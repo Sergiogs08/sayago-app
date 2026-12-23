@@ -1,0 +1,43 @@
+import type { Expediente } from './analisis.ts'
+import { corta, diasEntre, hace, iso } from './fechas.ts'
+import type { Mensaje } from './tipos.ts'
+
+export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar'
+export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string }
+/** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
+export const SILENCIO = 4, ANTES = 7
+const DIA = 864e5, dias = (n: number) => n === 1 ? '1 día' : `${n} días`
+
+/**
+ * Lo que espera una decisión del preparador, de más a menos urgente. No se guarda nada:
+ * se deduce de los datos, así que cada línea desaparece en cuanto se resuelve.
+ */
+export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensaje[], yo: string, ahora = new Date()): Pendiente[] {
+  const ref = iso(ahora), ps: Pendiente[] = []
+  for (const x of xs) {
+    const base = `/equipo/${x.id}`, quien = x.ficha.nombre, add = (clase: ClasePendiente, clave: string, urgencia: number, que: string, detalle: string, ir: string) => ps.push({ id: `${x.id}:${clase}:${clave}`, atletaId: x.id, clase, urgencia, quien, que, detalle, ir: base + ir })
+    for (const r of x.revisiones) if (!x.respuestas.has(r.id)) {
+      const e = iso(new Date(r.enviada)), mol = r.molestias.trim()
+      add('revision', r.id, 65 + Math.min(25, Math.max(0, diasEntre(e, ref)) * 5) + (mol ? 25 : 0), mol ? 'Revisión con molestias' : 'Revisión sin responder', `${mol ? `«${mol.slice(0, 90).replace(/[.,;:]+$/, '')}». ` : ''}La envió ${hace(e, ref)}.`, `/revision/${r.semana}`)
+    }
+    const ms = charla(x.id), sin = ms.filter((m) => m.autorId !== yo && !m.leido)
+    if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, `«${sin.at(-1)!.texto.slice(0, 90)}»`, '/mensajes')
+    const lleva = x.ficha.servicio ?? 'completo'
+    for (const tipo of ['rutina', 'dieta'] as const) {
+      const b = x.planes.findLast((p) => p.tipo === tipo && p.estado === 'borrador'), act = x[tipo], toca = lleva === 'completo' || (lleva === 'entreno') === (tipo === 'rutina')
+      const queda = act?.hasta ? diasEntre(ref, act.hasta) : null, vence = queda !== null && queda <= ANTES && toca
+      const prisa = !act && toca ? 78 : vence ? (queda < 0 ? 84 : 50 + (ANTES - queda) * 4) : 0
+      if (b) { const n = Math.max(0, diasEntre(iso(new Date(b.creado)), ref)); add('borrador', b.id, Math.max(prisa, 40 + Math.min(30, n * 4)), `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} sin aprobar`, !act ? `Es la primera: hasta que la apruebes no tiene ${tipo}.` : vence ? `La que tiene ${queda < 0 ? 'ha caducado' : 'está a punto de caducar'}.` : `Borrador de ${hace(iso(new Date(b.creado)), ref)}.`, `/${tipo}`) }
+      else if (!act && toca) add('sin-plan', tipo, prisa, `Sin ${tipo}`, `Cliente desde ${hace(x.ficha.alta, ref)}. Todavía no le has dado una.`, `/${tipo}`)
+      else if (vence) add('caduca', act!.id, prisa, `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} ${queda < 0 ? 'caducada' : 'a punto de caducar'}`, queda < 0 ? `Terminó el ${corta(act!.hasta!)}.` : queda === 0 ? 'Termina hoy.' : `Le ${queda === 1 ? 'queda' : 'quedan'} ${dias(queda)}, hasta el ${corta(act!.hasta!)}.`, `/${tipo}`)
+    }
+    // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.
+    const desde = [x.rutina?.aprobado, x.dieta?.aprobado].filter((q): q is string => !!q).map((q) => iso(new Date(q))).sort()[0]
+    if (desde) {
+      const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => q.peso || q.pasos || Object.values(q.comidas).some(Boolean))?.fecha, desde].filter((q): q is string => !!q).sort().at(-1)!
+      const n = diasEntre(ult, ref), escrito = ms.findLast((m) => m.autorId === yo)
+      if (n >= SILENCIO && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes')
+    }
+  }
+  return ps.sort((a, b) => b.urgencia - a.urgencia || a.quien.localeCompare(b.quien) || a.id.localeCompare(b.id))
+}

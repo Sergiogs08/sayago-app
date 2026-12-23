@@ -1,0 +1,54 @@
+import { useState } from 'react'
+import { nuevoId, useDatos } from '../datos/almacen.ts'
+import { num } from '../dominio/fechas.ts'
+import { IDS_MUSCULO, MUSCULOS, type Alimento, type Ejercicio, type Equipo, type Musculo } from '../dominio/tipos.ts'
+import { useMarco } from '../ui/contexto.tsx'
+import { Dialogo, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
+import { BotonVideo } from '../ui/Video.tsx'
+import { mayus } from './Equipo.tsx'
+
+const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export function Biblioteca() {
+  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(''), [ab, abrir] = useState<string | null>(null), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
+  const casa = (t: string) => llano(t).includes(llano(q)), por = <T extends { nombre: string }>(a: T, b: T) => a.nombre.localeCompare(b.nombre)
+  const es = [...d.ejercicios.values()].filter((e) => casa(e.nombre + ' ' + e.primarios.map((m) => MUSCULOS[m].nombre + ' ' + MUSCULOS[m].region).join(' ') + ' ' + e.equipo)).sort(por), as = [...d.alimentos.values()].filter((a) => casa(a.nombre + ' ' + a.grupo)).sort(por)
+  return (
+    <Lamina titulo="Biblioteca">
+      <div className="pila">
+        <header className="fila entre"><h1>Biblioteca</h1><button type="button" className="boton chico" onClick={() => ponE('nuevo')}>{v === 'ejercicios' ? 'Crear ejercicio' : 'Crear alimento'}</button></header>
+        <Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); abrir(null) }} />
+        <input className="entrada" type="search" aria-label="Buscar" placeholder={v === 'ejercicios' ? 'Nombre, músculo o material' : 'Nombre o grupo'} value={q} onChange={(e) => ponQ(e.target.value)} />
+        {v === 'ejercicios' ? <ul className="lista">{es.map((e) => <li key={e.id}><div className="fila"><button type="button" className="fila-boton crece" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><span><b>{e.nombre}</b>{e.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}</span></span></button><BotonVideo ej={e} /></div>
+          {ab === e.id && <div className="pila junta detalle"><p>{e.preparacion}</p><ol className="numerada">{e.claves.map((c) => <li key={c}>{c}</li>)}</ol>{e.error && <p><b>Error habitual.</b> {e.error}</p>}{e.propio && <button type="button" className="boton chico" onClick={() => ponE(e)}>Editar</button>}</div>}</li>)}</ul>
+          : <ul className="lista">{as.map((a) => <li key={a.id} className="fila-boton"><span className="crece"><b>{a.nombre}</b>{a.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica num">P {num(a.p)}, H {num(a.h)}, G {num(a.g)} por 100 g</span></span><span className="num fijo">{num(a.kcal, 0)} kcal</span>{a.propio && <button type="button" className="enlace" onClick={() => ponE(a)}>Editar</button>}</li>)}</ul>}
+        {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide con «{q}».</p>}
+      </div>
+      {edita && (v === 'ejercicios' ? <FormEj e={edita === 'nuevo' ? null : edita as Ejercicio} cerrar={() => ponE(null)} /> : <FormAl a={edita === 'nuevo' ? null : edita as Alimento} cerrar={() => ponE(null)} />)}
+    </Lamina>
+  )
+}
+const EQ: Equipo[] = ['barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower', 'suspensión']
+function FormEj({ e, cerrar }: { e: Ejercicio | null; cerrar: () => void }) {
+  const d = useDatos(), { avisar } = useMarco(), [f, pon] = useState({ nombre: e?.nombre ?? '', equipo: e?.equipo ?? 'máquina' as Equipo, salto: e?.salto ?? 2.5, preparacion: e?.preparacion ?? '', claves: e?.claves.join('\n') ?? '', error: e?.error ?? '', pri: e?.primarios ?? [] as Musculo[], sec: e?.secundarios ?? [] as Musculo[] })
+  const guardar = async () => { const id = e?.id ?? 'propio-' + nuevoId(); if (await d.guardar('ejercicio', id, null, { id, nombre: f.nombre.trim(), equipo: f.equipo, primarios: f.pri, secundarios: f.sec, salto: f.salto, preparacion: f.preparacion.trim(), claves: f.claves.split('\n').map((q) => q.trim()).filter(Boolean).slice(0, 8), error: f.error.trim(), propio: true })) { avisar('Ejercicio guardado.'); cerrar() } }
+  const quitar = (m: Musculo) => pon({ ...f, pri: f.pri.filter((q) => q !== m), sec: f.sec.filter((q) => q !== m) })
+  const Lista = ({ k, t, max }: { k: 'pri' | 'sec'; t: string; max: number }) => <div className="pila junta"><label className="campo"><span>{t}</span><select value="" disabled={f[k].length >= max} onChange={(x) => pon({ ...f, [k]: [...f[k], x.target.value as Musculo] })}><option value="">Añadir músculo</option>{IDS_MUSCULO.filter((m) => !f.pri.includes(m) && !f.sec.includes(m)).map((m) => <option key={m} value={m}>{MUSCULOS[m].nombre}</option>)}</select></label>{f[k].length > 0 && <div className="fila envuelve">{f[k].map((m) => <button key={m} type="button" className="boton chico" aria-label={`Quitar ${MUSCULOS[m].nombre}`} onClick={() => quitar(m)}>{MUSCULOS[m].nombre} ×</button>)}</div>}</div>
+  return <Dialogo titulo={e ? 'Editar ejercicio' : 'Crear ejercicio'} cerrar={cerrar}><form className="pila" onSubmit={(x) => { x.preventDefault(); void guardar() }}>
+    <label className="campo"><span>Nombre</span><input value={f.nombre} maxLength={80} required onChange={(x) => pon({ ...f, nombre: x.target.value })} /></label>
+    <div className="rejilla"><label className="campo"><span>Material</span><select value={f.equipo} onChange={(x) => pon({ ...f, equipo: x.target.value as Equipo })}>{EQ.map((q) => <option key={q} value={q}>{mayus(q)}</option>)}</select></label><label className="campo"><span>Salto de carga (kg)</span><Numero v={f.salto} max={20} alCambiar={(n) => pon({ ...f, salto: n ?? 0 })} /></label></div>
+    {Lista({ k: 'pri', t: 'Trabaja', max: 6 })}{Lista({ k: 'sec', t: 'Ayudan', max: 8 })}
+    <label className="campo"><span>Preparación</span><textarea value={f.preparacion} maxLength={600} onChange={(x) => pon({ ...f, preparacion: x.target.value })} /></label>
+    <label className="campo"><span>Claves de ejecución, una por línea</span><textarea value={f.claves} onChange={(x) => pon({ ...f, claves: x.target.value })} /></label>
+    <label className="campo"><span>Error habitual</span><input value={f.error} maxLength={400} onChange={(x) => pon({ ...f, error: x.target.value })} /></label>
+    <button className="boton principal lleno" disabled={!f.nombre.trim() || !f.pri.length}>{f.pri.length ? 'Guardar ejercicio' : 'Elige qué músculo trabaja'}</button></form></Dialogo>
+}
+const GR: Alimento['grupo'][] = ['proteína', 'hidratos', 'grasa', 'verdura', 'fruta', 'lácteo', 'otro']
+function FormAl({ a, cerrar }: { a: Alimento | null; cerrar: () => void }) {
+  const d = useDatos(), { avisar } = useMarco(), [f, pon] = useState({ nombre: a?.nombre ?? '', grupo: a?.grupo ?? 'otro' as Alimento['grupo'], p: a?.p ?? 0, h: a?.h ?? 0, g: a?.g ?? 0 }), kcal = Math.round(f.p * 4 + f.h * 4 + f.g * 9)
+  const guardar = async () => { const id = a?.id ?? 'propio-' + nuevoId(); if (await d.guardar('alimento', id, null, { ...f, id, nombre: f.nombre.trim(), kcal: Math.min(950, kcal), propio: true })) { avisar('Alimento guardado.'); cerrar() } }
+  return <Dialogo titulo={a ? 'Editar alimento' : 'Crear alimento'} cerrar={cerrar}><form className="pila" onSubmit={(x) => { x.preventDefault(); void guardar() }}>
+    <label className="campo"><span>Nombre</span><input value={f.nombre} maxLength={80} required onChange={(x) => pon({ ...f, nombre: x.target.value })} /></label>
+    <label className="campo"><span>Grupo</span><select value={f.grupo} onChange={(x) => pon({ ...f, grupo: x.target.value as Alimento['grupo'] })}>{GR.map((q) => <option key={q} value={q}>{mayus(q)}</option>)}</select></label>
+    <div className="rejilla" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>{([['p', 'Proteína'], ['h', 'Hidratos'], ['g', 'Grasa']] as const).map(([k, t]) => <label key={k} className="campo"><span>{t}, g</span><Numero v={f[k]} max={100} alCambiar={(n) => pon({ ...f, [k]: n ?? 0 })} /></label>)}</div>
+    <p className="suave num">Por 100 g. Salen {num(kcal, 0)} kcal.</p><button className="boton principal lleno" disabled={!f.nombre.trim() || f.p + f.h + f.g > 101}>Guardar alimento</button></form></Dialogo>
+}

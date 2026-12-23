@@ -1,0 +1,44 @@
+import { useRef, useState } from 'react'
+import { useDatos } from '../datos/almacen.ts'
+import { explicar, llamar } from '../datos/servidor.ts'
+import { hoy } from '../dominio/fechas.ts'
+import { useMarco } from './contexto.tsx'
+import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
+
+const TEMAS = [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']] as const, SINO = [['auto', 'Sí'], ['no', 'No']] as const
+const COPIA = 'sayago-ultima-copia'
+
+export function Ajustes() {
+  const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
+  const [pide, ponPide] = useState<'salir' | 'retirar' | 'borrar' | null>(null), [ocupado, ponO] = useState(''), fichero = useRef<HTMLInputElement>(null)
+  const [copia, ponCopia] = useState(() => localStorage.getItem(COPIA)), [porRestaurar, ponR] = useState<{ nombre: string; datos: unknown } | null>(null)
+  const hacer = async (que: string, f: () => Promise<unknown>) => { ponO(que); try { await f(); return true } catch (e) { avisar(explicar(e)); return false } finally { ponO('') } }
+  const copiar = () => hacer('copia', async () => { descargar(`sayago-copia-${hoy()}.json`, await llamar('copia_completa')); localStorage.setItem(COPIA, hoy()); ponCopia(hoy()); avisar('Copia descargada. Guárdala en un sitio seguro: contiene datos de salud.') })
+  const elegir = async (f: File) => { try { const x = JSON.parse(await f.text()) as { formato?: string }; if (x.formato !== 'sayago-1') throw 0; ponR({ nombre: f.name, datos: x }) } catch { avisar('Ese archivo no es una copia de SAYAGO.') } }
+  return (
+    <Lamina titulo="Ajustes" ancho={560}>
+      <div className="pila ancha">
+        <header><h1>Ajustes</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
+        <section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
+        <section className="pila"><div className="fila entre"><h2>Animaciones</h2><div style={{ width: 150 }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
+          <div className="fila entre"><h2>Sonido al acabar el descanso</h2><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
+        {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
+          <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
+        {prep && !demo && <section className="pila"><header><h2>Copia de seguridad</h2><p className="suave">{copia ? `Última copia en este dispositivo: ${copia.split('-').reverse().join('/')}.` : 'Todavía no has hecho ninguna en este dispositivo.'} El plan gratuito de Supabase no las hace por ti: descarga una por semana.</p></header>
+          <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void copiar()}>{ocupado === 'copia' ? 'Preparando la copia' : 'Descargar copia completa'}</button>
+          <input ref={fichero} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void elegir(f) }} />
+          <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => fichero.current?.click()}>Restaurar desde una copia</button></section>}
+        {!prep && !demo && <section className="pila"><header><h2>Tus datos</h2><p className="suave">Son tuyos. Puedes llevártelos o borrarlos cuando quieras.</p></header>
+          <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void hacer('exportar', async () => descargar(`sayago-mis-datos-${hoy()}.json`, await llamar('exportar_cliente', { atleta: d.usuario.id })))}>{ocupado === 'exportar' ? 'Preparando el archivo' : 'Descargar mis datos'}</button>
+          <button type="button" className="boton lleno" onClick={() => ponPide('retirar')}>Retirar mi permiso</button>
+          <button type="button" className="boton lleno peligro" onClick={() => ponPide('borrar')}>Borrar mi cuenta y mis datos</button></section>}
+        <section className="pila junta"><h2>Créditos</h2><p className="suave chica">Las figuras y los vídeos de ejecución de la biblioteca parten de Z-Anatomy, BodyParts3D y Écorché (Charleeh), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p></section>
+        <button type="button" className="boton lleno" onClick={() => demo || !d.pendientes ? salir() : ponPide('salir')}>{demo ? 'Salir de la demostración' : 'Cerrar sesión'}</button>
+      </div>
+      {pide === 'salir' && <Confirmar titulo="Hay cambios sin enviar" texto={`Si sales ahora se pierden ${d.pendientes} cambios que aún no han llegado al servidor.`} boton="Salir y perderlos" hacer={() => salir()} cerrar={() => ponPide(null)} />}
+      {pide === 'retirar' && <Confirmar titulo="Retirar mi permiso" texto="Tu preparador deja de ver tus datos ahora mismo y la app deja de registrarlos. No se borran: si vuelves a dar permiso, los recuperas." boton="Retirar permiso" hacer={() => hacer('retirar', async () => { await llamar('retirar_consentimiento'); await d.sincronizar() })} cerrar={() => ponPide(null)} />}
+      {pide === 'borrar' && <Confirmar titulo="Borrar mi cuenta" texto="Se borran tu cuenta, tus entrenos, tus revisiones y tus mensajes. No se puede deshacer. Descarga antes tus datos si los quieres." palabra="BORRAR" boton="Borrar para siempre" hacer={async () => { if (await hacer('borrar', () => llamar('eliminar_cliente', { atleta: d.usuario.id }))) salir() }} cerrar={() => ponPide(null)} />}
+      {porRestaurar && <Confirmar titulo="Restaurar copia" texto={`Se recuperan los datos de ${porRestaurar.nombre} de los clientes que siguen teniendo cuenta. Lo más nuevo que ya tengas no se pisa.`} palabra="RESTAURAR" boton="Restaurar" hacer={() => hacer('restaurar', async () => { const n = await llamar<number>('restaurar_copia', { copia: porRestaurar.datos }); avisar(`Copia restaurada: ${n} registros.`); await d.sincronizar() })} cerrar={() => ponR(null)} />}
+    </Lamina>
+  )
+}

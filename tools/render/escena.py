@@ -1,4 +1,4 @@
-"""Render de estudio con Cycles. uso: escena.py torso.npz salida.png claro|oscuro muestras ancho [arcilla]"""
+"""Render de estudio con Cycles. uso: escena.py torso.npz salida.png claro|oscuro muestras ancho [arcilla|mascara|marmol]"""
 import bpy, sys, math, numpy as np
 from mathutils import Vector
 npz, out, tema, mu, ancho = sys.argv[1:6]; mu = int(mu); W = int(ancho); arc = 'arcilla' in sys.argv; osc = tema == 'oscuro'
@@ -6,9 +6,10 @@ bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
 D = np.load(npz); v, f = D['v'], D['f']
 me = bpy.data.meshes.new('t'); me.vertices.add(len(v)); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.astype(np.int32).ravel()); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 3, dtype=np.int32)); me.update(calc_edges=True)
 me.polygons.foreach_set('use_smooth', np.ones(len(f), bool))
-for k in ('costura', 'hueco'): me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', D[k])
+for k in ('costura', 'hueco', 'surco', 'musculo'): me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', D[k].astype(np.float32))
+me.attributes.new('fibra', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', D['fibra'].astype(np.float32).ravel())
 o = bpy.data.objects.new('t', me); s.collection.objects.link(o)
-sm = o.modifiers.new('sm', 'SMOOTH'); sm.factor = .5; sm.iterations = 10
+sm = o.modifiers.new('sm', 'SMOOTH'); sm.factor = .5; sm.iterations = 4
 # ——— Materiales ———
 def nodo(t, tipo, **k):
     n = t.nodes.new(tipo)
@@ -34,17 +35,34 @@ def material():
     g2 = nodo(t, 'ShaderNodeMath', operation='MULTIPLY'); L(v2.outputs[0], g2.inputs[0]); g2.inputs[1].default_value = .07
     c1 = nodo(t, 'ShaderNodeMix', data_type='RGBA'); L(g1.outputs[0], c1.inputs[0]); L(base.outputs[2], c1.inputs[6]); c1.inputs[7].default_value = (.36, .33, .31, 1)
     c2 = nodo(t, 'ShaderNodeMix', data_type='RGBA'); L(g2.outputs[0], c2.inputs[0]); L(c1.outputs[2], c2.inputs[6]); c2.inputs[7].default_value = (.50, .38, .24, 1)
-    hu = nodo(t, 'ShaderNodeAttribute', attribute_name='hueco'); hm = nodo(t, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); L(hu.outputs['Fac'], hm.inputs[0]); hm.inputs[1].default_value = .0; hm.inputs[2].default_value = 6.; hm.inputs[4].default_value = .45
+    hu = nodo(t, 'ShaderNodeAttribute', attribute_name='hueco'); hm = nodo(t, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); su = nodo(t, 'ShaderNodeAttribute', attribute_name='surco'); sx = nodo(t, 'ShaderNodeMath', operation='MULTIPLY_ADD'); L(su.outputs['Fac'], sx.inputs[0]); sx.inputs[1].default_value = 4.2; L(hu.outputs['Fac'], sx.inputs[2]); L(sx.outputs[0], hm.inputs[0]); hm.inputs[1].default_value = .0; hm.inputs[2].default_value = 6.; hm.inputs[4].default_value = .45
     c3 = nodo(t, 'ShaderNodeMix', data_type='RGBA'); L(hm.outputs[0], c3.inputs[0]); L(c2.outputs[2], c3.inputs[6]); c3.inputs[7].default_value = (.36, .23, .13, 1)
     p = nodo(t, 'ShaderNodeBsdfPrincipled'); L(c3.outputs[2], p.inputs['Base Color']); p.inputs['Roughness'].default_value = .34; p.inputs['Subsurface Weight'].default_value = .18; p.inputs['Subsurface Radius'].default_value = (1., .75, .5); p.inputs['Subsurface Scale'].default_value = .003; p.inputs['Coat Weight'].default_value = .25; p.inputs['Coat Roughness'].default_value = .16
     # oro pulido con un satinado levísimo
-    r = nodo(t, 'ShaderNodeTexNoise', _Scale=60., _Detail=4); L(co.outputs['Object'], r.inputs['Vector']); rr = nodo(t, 'ShaderNodeMapRange'); L(r.outputs[0], rr.inputs[0]); rr.inputs[3].default_value = .25; rr.inputs[4].default_value = .33
+    r = nodo(t, 'ShaderNodeTexNoise', _Scale=60., _Detail=4); L(co.outputs['Object'], r.inputs['Vector']); rr = nodo(t, 'ShaderNodeMapRange'); L(r.outputs[0], rr.inputs[0]); rr.inputs[3].default_value = .27; rr.inputs[4].default_value = .34
     or_ = nodo(t, 'ShaderNodeBsdfPrincipled'); or_.inputs['Base Color'].default_value = (.86, .56, .21, 1); or_.inputs['Metallic'].default_value = 1; L(rr.outputs[0], or_.inputs['Roughness'])
-    mk = nodo(t, 'ShaderNodeMapRange'); L(at.outputs['Fac'], mk.inputs[0]); mk.inputs[1].default_value = -.07; mk.inputs[2].default_value = .07
+    fa = nodo(t, 'ShaderNodeAttribute', attribute_name='fibra'); mu_ = nodo(t, 'ShaderNodeAttribute', attribute_name='musculo')
+    def hebra(esc, det): n = nodo(t, 'ShaderNodeTexNoise', _Scale=esc, _Detail=det, _Roughness=.5); L(fa.outputs['Vector'], n.inputs['Vector']); return n
+    fino, grueso = hebra(520, 2), hebra(150, 2)
+    def op(o, a, b, c=None):
+        n = nodo(t, 'ShaderNodeMath', operation=o)
+        for k, q in enumerate((a, b, c)):
+            if q is None: continue
+            if isinstance(q, (int, float)): n.inputs[k].default_value = q
+            else: L(q, n.inputs[k])
+        return n.outputs[0]
+    alt = op('MULTIPLY', op('MULTIPLY_ADD', fino.outputs[0], .45, grueso.outputs[0]), mu_.outputs['Fac'])
+    bu = nodo(t, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = 1; bu.inputs['Distance'].default_value = .00125; L(alt, bu.inputs['Height'])
+    for q in (p, or_): L(bu.outputs[0], q.inputs['Normal'])
+    L(bu.outputs[0], p.inputs['Coat Normal'])
+    borde = op('ADD', at.outputs['Fac'], op('MULTIPLY', op('SUBTRACT', op('MULTIPLY_ADD', fino.outputs[0], .5, grueso.outputs[0]), .76), 15.))
+    mk = nodo(t, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); L(borde, mk.inputs[0]); mk.inputs[1].default_value = .2; mk.inputs[2].default_value = 3.6
+    if 'marmol' in sys.argv: mk.inputs[1].default_value, mk.inputs[2].default_value = 900, 999  # sin oro
+    # la piedra se calienta al acercarse al oro
+    ca = nodo(t, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); L(at.outputs['Fac'], ca.inputs[0]); ca.inputs[1].default_value = -15; ca.inputs[2].default_value = 1; ca.inputs[4].default_value = 0 if 'marmol' in sys.argv else .55
+    c4 = nodo(t, 'ShaderNodeMix', data_type='RGBA'); L(ca.outputs[0], c4.inputs[0]); L(c3.outputs[2], c4.inputs[6]); c4.inputs[7].default_value = (.66, .42, .17, 1); L(c4.outputs[2], p.inputs['Base Color'])
+    og = nodo(t, 'ShaderNodeMix', data_type='RGBA'); L(hm.outputs[0], og.inputs[0]); og.inputs[6].default_value = (.86, .56, .21, 1); og.inputs[7].default_value = (.42, .20, .05, 1); L(og.outputs[2], or_.inputs['Base Color'])
     mx = nodo(t, 'ShaderNodeMixShader'); L(mk.outputs[0], mx.inputs[0]); L(p.outputs[0], mx.inputs[1]); L(or_.outputs[0], mx.inputs[2]); L(mx.outputs[0], sal.inputs[0])
-    # junta fina entre piedra y oro
-    ab = nodo(t, 'ShaderNodeMath', operation='ABSOLUTE'); L(at.outputs['Fac'], ab.inputs[0]); ju = nodo(t, 'ShaderNodeMapRange', interpolation_type='SMOOTHERSTEP'); L(ab.outputs[0], ju.inputs[0]); ju.inputs[1].default_value = 0; ju.inputs[2].default_value = 1.6; ju.inputs[3].default_value = 0; ju.inputs[4].default_value = 1
-    bu = nodo(t, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = .8; bu.inputs['Distance'].default_value = .0016; L(ju.outputs[0], bu.inputs['Height']); L(bu.outputs[0], p.inputs['Normal']); L(bu.outputs[0], or_.inputs['Normal'])
     return m
 me.materials.append(material())
 # ——— Cámara: 390 × 336 pt de escena (la zona sobre el panel) ———

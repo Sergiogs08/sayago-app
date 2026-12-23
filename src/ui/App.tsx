@@ -1,100 +1,110 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
+import { cerrarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
-import type { Mundo } from '../mundo/mundo.ts'
-import { CtxMarco, guardarPref, hay3D, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
+import { CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
+import { Degradado, Icono, type Icono_ } from './iconos.tsx'
 import { Acceso } from './Acceso.tsx'
+import { Ajustes } from './Ajustes.tsx'
+import { Chat } from './Chat.tsx'
+import { Consentimiento } from './Consentimiento.tsx'
+import { Lamina } from './piezas.tsx'
 import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
+import { Dieta } from '../atleta/Dieta.tsx'
+import { Cuerpo } from '../atleta/Cuerpo.tsx'
+import { Progreso } from '../atleta/Progreso.tsx'
+import { Revision } from '../atleta/Revision.tsx'
+import { Equipo } from '../equipo/Equipo.tsx'
+import { Atleta } from '../equipo/Atleta.tsx'
+import { Biblioteca } from '../equipo/Biblioteca.tsx'
+import { Mensajes } from '../equipo/Mensajes.tsx'
 
 const ACCESO = 'sayago-acceso'
-export type Acceso_ = { modo: Modo; usuario: Usuario }
+type Entrada = { modo: Modo; usuario: Usuario }
 const usuarioDemo = (rol: Usuario['rol']): Usuario => rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
 
 export function App() {
-  const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false)
-  const [, ir] = useLocation()
-  const abrir = useCallback(async (a: Acceso_) => {
+  const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [, ir] = useLocation()
+  const abrir = useCallback(async (a: Entrada) => {
     const s = await Almacen.abrir(a.modo, a.usuario, a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
-    localStorage.setItem(ACCESO, JSON.stringify(a))
-    fijarAlmacen(s); ponAlmacen(s)
+    localStorage.setItem(ACCESO, JSON.stringify(a)); fijarAlmacen(s); ponAlmacen(s)
   }, [])
-  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Acceso_ | null; if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
-  const salir = useCallback(async (vaciar = false) => {
-    if (vaciar) await almacen?.vaciar(); else almacen?.cerrar()
-    localStorage.removeItem(ACCESO); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true })
+  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
+  /** Al salir se cierra la sesión y, salvo que caduque con datos sin enviar, no queda nada en el dispositivo */
+  const salir = useCallback(async (vaciar = true) => {
+    const real = almacen?.modo === 'servidor'
+    if (real && vaciar) await almacen?.vaciar(); else almacen?.cerrar()
+    if (real) await cerrarSesion().catch(() => {})
+    localStorage.removeItem(ACCESO); localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true })
   }, [almacen, ir])
   if (!listo) return null
-  if (!almacen) return <Acceso demo={(rol) => { void abrir({ modo: 'demo', usuario: usuarioDemo(rol) }).then(() => ir('/', { replace: true })) }} entrar={(u) => { void abrir({ modo: 'servidor', usuario: u }).then(() => ir('/', { replace: true })) }} />
+  const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
+  if (!almacen) return <Acceso demo={(rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) })} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
   return <Dentro key={almacen.usuario.id + almacen.modo} almacen={almacen} salir={salir} />
 }
 
-const RUTAS_ATLETA = [['/hoy', 'Hoy'], ['/entreno', 'Entreno'], ['/dieta', 'Dieta'], ['/cuerpo', 'Cuerpo'], ['/progreso', 'Progreso'], ['/revision', 'Revisión']] as const
+type Destino = readonly [string, string, Icono_]
+const ATLETA: Destino[] = [['/hoy', 'Hoy', 'hoy'], ['/entreno', 'Entreno', 'entreno'], ['/dieta', 'Dieta', 'dieta'], ['/cuerpo', 'Cuerpo', 'cuerpo'], ['/progreso', 'Progreso', 'progreso'], ['/revision', 'Revisión', 'revision']]
+const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => void }) {
-  const [pref, ponP] = useState(leerPref), [mundo, ponMundo] = useState<Mundo | null>(null), [sin3d, ponSin] = useState(false)
-  const [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
-  const caja = useRef<HTMLDivElement>(null), oyentes = useRef(new Map<string, (x: unknown) => void>()).current
-  const [ruta, ir] = useLocation(), refRuta = useRef(ruta); refRuta.current = ruta
-  const activo = pref.tres !== 'no' && !sin3d
+  const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
+  const [ruta] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
   const avisar = useCallback<Marco['avisar']>((t, a) => ponAviso({ t, a }), [])
   useEffect(() => { if (!aviso) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
-  useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => salir() }) }, [almacen, avisar, salir])
-
-  // El 3D se descarga después de pintar la interfaz: la app se puede usar desde el primer momento
-  useEffect(() => {
-    if (!activo) return
-    let m: Mundo | null = null, vivo = true
-    if (!hay3D()) { ponSin(true); return }
-    const rutas = almacen.usuario.rol === 'atleta' ? RUTAS_ATLETA.map((r) => r[0] as string) : []
-    const h = setTimeout(() => {
-      import('../mundo/mundo.ts').then(({ Mundo }) => {
-        if (!vivo || !caja.current) return
-        m = new Mundo(caja.current)
-        m.alAccion = (a, x) => oyentes.get(a)?.(x)
-        m.alSalir = (d) => { const i = rutas.findIndex((r) => refRuta.current === r), s = rutas[i + d]; if (i >= 0 && s) ir(s) }
-        m.alLento = () => avisar('El 3D va justo en este dispositivo.', { texto: 'Usar sin 3D', hacer: () => poner({ tres: 'no' }) })
-        m.alListo = () => caja.current?.classList.remove('apagado')
-        ponMundo(m)
-      }).catch(() => ponSin(true))
-    }, 30)
-    return () => { vivo = false; clearTimeout(h); m?.destruir(); ponMundo(null) }
-  }, [activo, almacen]) // eslint-disable-line
-  const reducido = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches
-  useEffect(() => { if (mundo) mundo.movimiento = !reducido }, [mundo, reducido])
-  // Al escribir, la escena se queda quieta
-  useEffect(() => { if (!mundo) return; const f = (e: FocusEvent) => { mundo.quieto = e.type === 'focusin' && /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName) }; addEventListener('focusin', f); addEventListener('focusout', f); return () => { removeEventListener('focusin', f); removeEventListener('focusout', f) } }, [mundo])
-  const poner = (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n })
-  const marco = useMemo<Marco>(() => ({ mundo, pref, ponerPref: poner, avisar, salir, oyentes }), [mundo, pref, avisar, salir, oyentes])
+  useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => salir(false) }) }, [almacen, avisar, salir])
+  const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
+  if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
+  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
   return (
     <CtxMarco value={marco}>
-      <div className={`app${activo ? '' : ' sin3d'}${reducido ? ' quieto' : ''}`}>
-        <div ref={caja} className="mundo apagado" />
-        <Marco_ />
-        <Sujeto id={almacen.usuario.atletaId ?? ATLETA_DEMO}>
+      <div className={'app' + (pref.movimiento === 'no' ? ' quieto' : '')}>
+        <Degradado />
+        {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
+        {!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
           <Switch>
-            <Route path="/hoy"><Hoy /></Route>
-            <Route path="/entreno"><Entreno /></Route>
-            <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
-            <Route><Redirect to="/hoy" replace /></Route>
+            <Route path="/equipo"><Equipo /></Route>
+            <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
+            <Route path="/mensajes"><Mensajes /></Route>
+            <Route path="/biblioteca"><Biblioteca /></Route>
+            <Route path="/ajustes"><Ajustes /></Route>
+            <Route><Redirect to="/equipo" replace /></Route>
           </Switch>
-        </Sujeto>
-        {aviso && <div className="aviso-flota" role="status"><span className="crece">{aviso.t}</span>{aviso.a && <button type="button" onClick={() => { aviso.a!.hacer(); ponAviso(null) }}>{aviso.a.texto}</button>}</div>}
+        ) : (
+          <Sujeto id={yo}>
+            <Switch>
+              <Route path="/hoy"><Hoy /></Route>
+              <Route path="/entreno"><Entreno /></Route>
+              <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
+              <Route path="/dieta"><Dieta /></Route>
+              <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
+              <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
+              <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
+              <Route path="/mensajes"><Chat atletaId={yo} con="Tu preparador" /></Route>
+              <Route path="/ajustes"><Ajustes /></Route>
+              <Route><Redirect to="/hoy" replace /></Route>
+            </Switch>
+          </Sujeto>
+        )}
+        <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>
+        {aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}
       </div>
     </CtxMarco>
   )
 }
+const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => <div className="aviso-flota" role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>
 
-const ESTADO = { local: ['', 'Demostración'], 'al-dia': ['', 'Al día'], enviando: ['espera', 'Enviando'], 'sin-conexion': ['espera', 'Sin conexión'], error: ['mal', 'Sin enviar'] } as const
-function Marco_() {
-  const d = useDatos(), [ruta] = useLocation(), [clase, texto] = ESTADO[d.conexion]
+export const ESTADO = { local: ['', 'Demostración'], 'al-dia': ['', 'Al día'], enviando: ['espera', 'Enviando'], 'sin-conexion': ['espera', 'Sin conexión'], error: ['mal', 'Sin enviar'] } as const
+function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: number }) {
+  const d = useDatos(), [clase, texto] = ESTADO[d.conexion], aqui = (r: string) => ruta === r ? 'page' as const : undefined
   return (
-    <div className="marco">
-      <Link href="/hoy" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
-      <div className="esquina mono"><Link href="/ajustes"><i className={'punto ' + clase} />{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</Link></div>
-      <nav className="nav" aria-label="Secciones">{RUTAS_ATLETA.map(([r, t]) => <Link key={r} href={r} aria-current={ruta.startsWith(r) ? 'page' : undefined}>{t}</Link>)}</nav>
-    </div>
+    <header className="cabecera-app">
+      <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
+      <span className="estado" role="status"><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
+      {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Ajustes" aria-current={aqui('/ajustes')}><Icono n="ajustes" /></Link></>}
+    </header>
   )
 }

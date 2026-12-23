@@ -3,7 +3,7 @@ import { Link, useLocation } from 'wouter'
 import { avance, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo } from '../dominio/analisis.ts'
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
-import { useAccion, useEscena, useSujeto } from '../ui/contexto.tsx'
+import { useSujeto } from '../ui/contexto.tsx'
 import { Barra, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
 type Vista = 'fuerza' | 'peso' | 'comparar' | 'historial'
@@ -16,22 +16,21 @@ export function Progreso({ que }: { que?: string }) {
   const ps = useMemo<Punto[]>(() => {
     if (vista === 'peso') return pesos(x.dias).slice(-120).map((p) => ({ id: p.fecha, fecha: p.fecha, v: p.v, texto: `${num(p.v)} kg` }))
     if (!ejId) return []
-    const ev = evolucion(x.sesiones, ejId), corporal = ev.every((e) => e.rm === 0)
-    return ev.map((e) => ({ id: e.fecha, fecha: e.fecha, v: corporal ? e.mejor.reps : Math.round(e.rm * 10) / 10, texto: `${num(e.mejor.kg, 2)} × ${e.mejor.reps}${e.mejor.rir !== null ? `, RIR ${e.mejor.rir}` : ''}` }))
+    const ev = evolucion(x.sesiones, ejId), corporal = ev.filter((e) => e.rm === 0).length > ev.length / 2 // sin máximo fiable (muchas repeticiones o sin carga) cuentan las repeticiones
+    return ev.filter((e) => corporal || e.rm > 0).map((e) => ({ id: e.fecha, fecha: e.fecha, v: corporal ? e.mejor.reps : Math.round(e.rm * 10) / 10, texto: `${num(e.mejor.kg, 2)} × ${e.mejor.reps}${e.mejor.rir !== null ? `, RIR ${e.mejor.rir}` : ''}` }))
   }, [vista, ejId, x.sesiones, x.dias])
+  const porReps = vista === 'fuerza' && !!ejId && (() => { const ev = evolucion(x.sesiones, ejId); return ev.filter((e) => e.rm === 0).length > ev.length / 2 })()
   const k = sel !== null && ps[sel] ? sel : ps.length ? ps.length - 1 : null, p = k !== null ? ps[k] : undefined, medias = vista === 'peso' ? mediaMovil(ps).map((q) => q.v) : undefined
-  useEscena('progreso', { puntos: ps.slice(-40).map((q) => ({ v: q.v, texto: q.texto, fecha: q.fecha })), sel: k === null ? null : k - Math.max(0, ps.length - 40), vista })
-  useAccion('punto', (i: number) => ponSel(i + Math.max(0, ps.length - 40)))
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
   return (
-    <Lamina titulo="Progreso" alto="media">
+    <Lamina titulo="Progreso">
       <div className="pila ancha">
         <Segmento nombre="Qué ver" v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
         {(vista === 'fuerza' || vista === 'peso') && <section className="pila">
           {vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span></button> : <header><h1>Peso corporal</h1>{rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>}
-          {ps.length > 0 && <Grafica ps={ps} sel={k} elegir={ponSel} unidad="kg" suave={medias} nombre={vista === 'peso' ? 'Peso' : ej?.nombre ?? ''} />}
+          {ps.length > 0 && <Grafica ps={ps} sel={k} elegir={ponSel} unidad={porReps ? 'repeticiones' : 'kg'} suave={medias} nombre={vista === 'peso' ? 'Peso' : ej?.nombre ?? ''} />}
           {p && <p className="fila entre"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
-          {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.</p>}
+          {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">{porReps ? 'La línea son las repeticiones de tu mejor serie: con tantas, el máximo no se puede estimar bien.' : 'La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.'}</p>}
           {vista === 'peso' && ps.length > 1 && <p className="suave chica">La línea gruesa es la media de siete días. Un día suelto no dice nada.</p>}
         </section>}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}

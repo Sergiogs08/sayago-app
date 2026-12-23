@@ -3,42 +3,33 @@ import { Link, useLocation } from 'wouter'
 import { mejorMarca, planDeHoy, propuesta, series, superaMarca, ultimaVez, valoresSerie } from '../dominio/analisis.ts'
 import { discos } from '../dominio/discos.ts'
 import { DIAS, hace, hoy, num } from '../dominio/fechas.ts'
-import type { Ejercicio, ItemRutina, Musculo, Rutina, Serie } from '../dominio/tipos.ts'
+import type { Ejercicio, ItemRutina, Rutina, Serie } from '../dominio/tipos.ts'
 import { MUSCULOS } from '../dominio/tipos.ts'
-import { useAccion, useEscena, useMarco, useSujeto } from '../ui/contexto.tsx'
-import { Lamina, Paso } from '../ui/piezas.tsx'
+import { useMarco, useSujeto, useTemaOscuro } from '../ui/contexto.tsx'
+import { Trazo } from '../ui/iconos.tsx'
+import { Lamina } from '../ui/piezas.tsx'
+import { BotonVideo } from '../ui/Video.tsx'
 import { editarSesion, empezar, enCurso, ponerSerie, resumenItem } from './acciones.ts'
 import { descanso, useDescanso } from './descanso.ts'
 
 export function Entreno() {
-  const { d, x } = useSujeto(), [, ir] = useLocation(), r = x.rutina?.contenido
-  const de = r && planDeHoy(r, hoy()), abierta = enCurso(x)
+  const { d, x } = useSujeto(), [, ir] = useLocation(), r = x.rutina?.contenido, de = r && planDeHoy(r, hoy()), abierta = enCurso(x)
   const [ab, ponAb] = useState<string | null>(de?.id ?? r?.dias[0]?.id ?? null)
-  const dia = r?.dias.find((q) => q.id === ab)
-  const ms = [...new Set((dia?.items ?? []).flatMap((i) => d.ejercicios.get(i.ejercicioId)?.primarios ?? []))]
-  useEscena('entreno', { musculos: ms, ayudan: [], barra: 100, descanso: null, general: true })
-  useAccion('musculo', (m: Musculo) => ir('/cuerpo/' + m))
   if (!r) return <Lamina titulo="Entreno"><h1>Sin rutina todavía</h1><p className="suave">Cuando tu preparador apruebe tu rutina, aparecerá aquí.</p></Lamina>
   const iniciar = async (id: string) => { const n = abierta?.id ?? await empezar(d, x, r.dias.find((q) => q.id === id)!); if (n) ir('/entreno/' + n) }
   return (
-    <Lamina titulo="Entreno" alto="media">
+    <Lamina titulo="Entreno">
       <div className="pila ancha">
         <header><h1>{r.nombre}</h1>{r.notas && <p className="suave">{r.notas}</p>}</header>
         {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno">Seguir con {abierta.nombre}</Link>}
-        <ul className="lista">
-          {r.dias.map((q) => (
-            <li key={q.id}>
-              <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}>
-                <span className="crece"><h2>{q.nombre}</h2><span className="suave">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} ejercicios</span></span>
-                {q.id === de?.id && <span className="pastilla oro">Hoy</span>}
-              </button>
-              {ab === q.id && <div className="pila" style={{ paddingBottom: 18 }}>
-                <ol className="pila junta">{q.items.map((i) => <li key={i.id} className="fila entre"><span>{d.ejercicios.get(i.ejercicioId)?.nombre}</span><span className="mono suave" style={{ whiteSpace: 'nowrap' }}>{resumenItem(i)}</span></li>)}</ol>
-                {!abierta && <button type="button" className="boton principal lleno" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
-              </div>}
-            </li>
-          ))}
-        </ul>
+        <ul className="lista">{r.dias.map((q) => (
+          <li key={q.id}>
+            <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} ejercicios</span></span>{q.id === de?.id && <span className="pastilla oro">Hoy</span>}</button>
+            {ab === q.id && <div className="pila detalle">
+              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre"><span className="crece">{ej?.nombre}<br /><span className="suave num chica">{resumenItem(i)}</span></span>{ej && <BotonVideo ej={ej} />}</li> })}</ol>
+              {!abierta && <button type="button" className="boton principal lleno" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
+            </div>}
+          </li>))}</ul>
       </div>
     </Lamina>
   )
@@ -46,99 +37,110 @@ export function Entreno() {
 
 export function EnCurso({ id }: { id: string }) {
   const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar } = useMarco()
-  const s = x.sesiones.find((q) => q.id === id)
-  const plan = x.planes.find((p) => p.id === s?.planId)?.contenido as Rutina | undefined
+  const s = x.sesiones.find((q) => q.id === id), plan = x.planes.find((p) => p.id === s?.planId)?.contenido as Rutina | undefined
   const items = useMemo(() => plan?.dias.find((q) => q.id === s?.diaId)?.items ?? [], [plan, s?.diaId])
   const hechas = (i: ItemRutina) => s ? series(s).filter((q) => q.itemId === i.id) : []
   const [n, ponN] = useState(() => { const h = items.findIndex((i) => '#' + i.id === location.hash); if (h >= 0) return h; const p = items.findIndex((i) => hechas(i).length < i.series); return p < 0 ? 0 : p })
-  const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId)
-  const des = useDescanso(id)
-  const [kg, ponKg] = useState<number | null>(null), [fin, ponFin] = useState(false)
-  const ultima = s && series(s).reduce<Serie | null>((a, b) => !a || b.at > a.at ? b : a, null)
-  useEscena('entreno', { musculos: ej?.primarios ?? [], ayudan: ej?.secundarios ?? [], barra: ej?.equipo === 'barra' ? kg ?? 20 : null, descanso: des ? Math.round(des.k * 200) / 200 : null, guardadas: s ? series(s).length : 0, marca: !!ultima && !!superaMarca(x.sesiones, ultima) })
-  useAccion('musculo', () => {})
+  const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId), [fin, ponFin] = useState(false)
   if (!s) return <Lamina titulo="Entreno"><h1>Este entreno no está en el dispositivo</h1><Link href="/entreno" className="enlace">Volver a la rutina</Link></Lamina>
   const total = series(s).length
   const terminar = async (esfuerzo?: number) => { descanso.parar(); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { avisar('Entreno guardado.'); ir('/hoy') } }
   if (fin || !item || !ej) return (
-    <Lamina titulo="Terminar entreno" alto="media">
+    <Lamina titulo="Terminar entreno" ancho={520}>
       <div className="pila ancha">
         <header><h1>{total >= s.previstas ? 'Entreno completo' : `${total} de ${s.previstas} series`}</h1><p className="suave">Valora el esfuerzo de toda la sesión, de 1 (muy fácil) a 10 (máximo).</p></header>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 }}>{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" className={'boton' + (s.esfuerzo === i + 1 ? ' principal' : '')} style={{ padding: 0 }} onClick={() => void terminar(i + 1)}>{i + 1}</button>)}</div>
+        <div className="esfuerzo">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" className={'boton' + (s.esfuerzo === i + 1 ? ' principal' : '')} onClick={() => void terminar(i + 1)}>{i + 1}</button>)}</div>
         <div className="fila"><button type="button" className="boton crece" onClick={() => ponFin(false)}>Volver</button><button type="button" className="boton crece" onClick={() => void terminar()}>Terminar sin valorar</button></div>
       </div>
     </Lamina>
   )
-  return (
-    <Lamina titulo={ej.nombre} fijo={0.66}>
-      <div className="pila">
-        <div className="barra-ej">{items.map((i, k) => <button key={i.id} type="button" data-e={hechas(i).length >= i.series ? 'hecho' : ''} aria-current={k === n ? 'step' : undefined} aria-label={`${k + 1}. ${d.ejercicios.get(i.ejercicioId)?.nombre}`} onClick={() => ponN(k)} />)}</div>
-        <Registro key={item.id} item={item} ej={ej} hechas={hechas(item)} sesion={s} alKg={ponKg}
-          siguiente={() => { const p = items.findIndex((i, k) => k > n && hechas(i).length < i.series), q = p >= 0 ? p : items.findIndex((i, k) => k !== n && hechas(i).length < i.series); if (q >= 0) ponN(q); else ponFin(true) }} />
-        <div className="fila"><button type="button" className="boton chico crece" onClick={() => ponFin(true)}>Terminar entreno</button><Link href="/entreno" className="boton chico crece">Ver rutina</Link></div>
-      </div>
-    </Lamina>
-  )
+  return <Registro key={item.id} item={item} ej={ej} hechas={hechas(item)} sesion={s} n={n} de={items.length} ir={ponN} terminar={() => ponFin(true)}
+    siguiente={() => { const p = items.findIndex((i, k) => k > n && hechas(i).length < i.series), q = p >= 0 ? p : items.findIndex((i, k) => k !== n && hechas(i).length < i.series); if (q >= 0) ponN(q); else ponFin(true) }} />
 }
 
-type Valores = { kg: number | null; reps: number | null; rir: number | null }
-const texto = (s: Valores) => `${num(s.kg ?? 0, 2)} × ${s.reps ?? 0}${s.rir !== null ? `, RIR ${s.rir}` : ''}`
+type Campo = 'kg' | 'reps' | 'rir'
+type Valores = Record<Campo, number | null>
+const texto = (s: Valores) => `${num(s.kg ?? 0, 2)} kg × ${s.reps ?? 0}${s.rir !== null ? `, RIR ${s.rir}` : ''}`
+const plano = (v: number | null) => v === null ? '–' : num(v, 2).replace(/\./g, '')
+
+/** Cifra grande: se mueve con los mandos y se puede tocar para escribirla */
+function Cifra({ v, c, nombre, alCambiar, unidad }: { v: number | null; c: Campo; nombre: string; alCambiar: (n: number | null) => void; unidad?: string }) {
+  const t = plano(v), antes = useRef({ t, v }), [escribe, ponE] = useState<string | null>(null), a = antes.current
+  useEffect(() => { antes.current = { t, v } }, [t, v])
+  const sentido = a.t === t ? '' : (v ?? -1) > (a.v ?? -1) ? ' sube' : ' baja', previo = a.t.length === t.length ? a.t : ''
+  return (
+    <div className={'valor' + (t.length > 4 ? ' xl' : t.length > 3 && c === 'kg' && !t.includes(',') ? ' l' : '')}>
+      <input aria-label={nombre} inputMode={c === 'kg' ? 'decimal' : 'numeric'} autoComplete="off" value={escribe ?? (v === null ? '' : t)} onFocus={(e) => { ponE(v === null ? '' : t); e.target.select() }} onBlur={() => ponE(null)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+        onChange={(e) => { const s = e.target.value; if (!(c === 'kg' ? /^\d{0,3}([.,]\d{0,2})?$/ : /^\d{0,2}$/).test(s)) return; ponE(s); alCambiar(s === '' ? (c === 'kg' ? 0 : null) : parseFloat(s.replace(',', '.'))) }} />
+      <span key={t} className={sentido.trim()} aria-hidden="true">{[...t].map((q, i) => q === ',' ? <span key={i} className="coma">,</span> : <span key={i} className={'cifra' + (previo[i] !== q ? ' n' : '')}>{q}</span>)}</span>
+      {unidad && <span className="unidad" aria-hidden="true">{unidad}</span>}
+    </div>
+  )
+}
+/** Mando de + o −. Si se mantiene pulsado, repite. */
+function Mando({ mas, nombre, mover }: { mas?: boolean; nombre: string; mover: () => void }) {
+  const f = useRef(mover), h = useRef<number[]>([]); f.current = mover
+  const parar = () => { h.current.forEach((q) => { clearTimeout(q); clearInterval(q) }); h.current = [] }
+  useEffect(() => parar, [])
+  return <button type="button" className="mando" aria-label={nombre} onClick={() => { f.current(); navigator.vibrate?.(7) }} onContextMenu={(e) => e.preventDefault()} onPointerDown={() => { parar(); h.current.push(window.setTimeout(() => { h.current.push(window.setInterval(() => f.current(), 95)) }, 480)) }} onPointerUp={parar} onPointerLeave={parar} onPointerCancel={parar}><Trazo n={mas ? 'mas' : 'menos'} /></button>
+}
 
 /** Cada serie llega rellena con la de la última vez. Nada se guarda hasta pulsar el botón. */
-function Registro({ item, ej, hechas, sesion, alKg, siguiente }: { item: ItemRutina; ej: Ejercicio; hechas: Serie[]; sesion: Parameters<typeof ponerSerie>[2]; alKg: (k: number | null) => void; siguiente: () => void }) {
-  const { d, x } = useSujeto(), des = useDescanso(sesion.id), { avisar } = useMarco()
+function Registro({ item, ej, hechas, sesion, n, de, ir, terminar, siguiente }: { item: ItemRutina; ej: Ejercicio; hechas: Serie[]; sesion: Parameters<typeof ponerSerie>[2]; n: number; de: number; ir: (n: number) => void; terminar: () => void; siguiente: () => void }) {
+  const { d, x } = useSujeto(), des = useDescanso(sesion.id), { avisar } = useMarco(), oscuro = useTemaOscuro()
   const previa = useMemo(() => ultimaVez(x.sesiones, ej.id, sesion.id), [x.sesiones, ej.id, sesion.id]), prop = propuesta(item, ej, previa)
   const mejor = useMemo(() => mejorMarca(x.sesiones, ej.id), [x.sesiones, ej.id])
-  const k = hechas.length, [edita, ponEdita] = useState<Serie | null>(null)
+  const k = hechas.length, [edita, ponEdita] = useState<Serie | null>(null), [luce, ponLuce] = useState(false)
   const ref = previa?.series[Math.min(edita ? hechas.findIndex((h) => h.id === edita.id) : k, previa.series.length - 1)]
   const [v, pon] = useState<Valores>(() => valoresSerie(item, previa, k, hechas)), ocupado = useRef(false)
   useEffect(() => { pon(edita ? { kg: edita.kg, reps: edita.reps, rir: edita.rir } : valoresSerie(item, previa, k, hechas)) }, [k, edita]) // eslint-disable-line
-  useEffect(() => { alKg(v.kg) }, [v.kg]) // eslint-disable-line
+  useEffect(() => { if (!luce) return; const h = setTimeout(() => ponLuce(false), 1400); return () => clearTimeout(h) }, [luce])
+  const PASO = { kg: ej.salto || 1, reps: 1, rir: 1 }, MAX = { kg: 1000, reps: 99, rir: 10 }
+  const mover = (c: Campo, q: number) => pon((a) => ({ ...a, [c]: Math.max(0, Math.min(MAX[c], Math.round(((a[c] ?? 0) + q * PASO[c]) * 100) / 100)) }))
   const guardar = async () => {
     if (!v.reps || ocupado.current) return
     ocupado.current = true; setTimeout(() => { ocupado.current = false }, 600) // un doble toque no guarda dos series
-    const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir: v.rir, at: Date.now() }
-    const marca = superaMarca(x.sesiones, s)
+    const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir: v.rir, at: Date.now() }, marca = superaMarca(x.sesiones, s)
     if (!(await ponerSerie(d, x, sesion, s))) return
+    navigator.vibrate?.(18)
     if (marca) avisar(marca.tipo === 'peso' ? `Tu mayor peso en ${ej.nombre}: ${num(s.kg, 2)} kg. Antes, ${num(marca.antes.kg, 2)} kg.` : `Nueva mejor marca en ${ej.nombre}: ${num(s.kg, 2)} × ${s.reps}. Antes, ${num(marca.antes.kg, 2)} × ${marca.antes.reps}.`)
     if (edita) { ponEdita(null); return }
-    descanso.iniciar(item.descanso, sesion.id)
-    if (k + 1 === item.series) siguiente()
+    descanso.iniciar(item.descanso, sesion.id); ponLuce(true)
+    if (k + 1 === item.series) setTimeout(siguiente, 1200)
   }
-  const sube = !edita && prop.kg !== null && ref && prop.kg > ref.kg && v.kg !== prop.kg
-  const barra = ej.equipo === 'barra' && v.kg ? discos(v.kg) : null
-  const filas = Array.from({ length: Math.max(item.series, k + (k >= item.series ? 1 : 0), previa?.series.length ?? 0) }, (_, i) => i).slice(0, Math.max(item.series, k + 1))
+  const pulsar = () => { if (ocupado.current) return; if (des && !edita) descanso.parar(); else void guardar() }
+  const sube = !edita && !des && prop.kg !== null && ref && prop.kg > ref.kg && v.kg !== prop.kg
+  const barra = ej.equipo === 'barra' && v.kg ? discos(v.kg) : null, corporal = ej.equipo === 'peso corporal'
+  const filas = Array.from({ length: Math.max(item.series, k + 1) }, (_, i) => i), pecho = ej.primarios.some((m) => m.startsWith('pecho')), largo = ej.nombre.length
+  const reloj = des && `${Math.floor(des.queda / 60)}:${String(des.queda % 60).padStart(2, '0')}`
   return (
-    <>
-      <header className="cabeza-ej">
-        <h1>{ej.nombre}</h1>
-        {!des && <p><span className="mono oro">{resumenItem(item)}</span> <span className="suave">{prop.texto}</span></p>}
-      {des && <div className="descanso" style={{ ['--k' as string]: des.k }} role="timer"><b>{Math.floor(des.queda / 60)}:{String(des.queda % 60).padStart(2, '0')}</b><span className="crece suave">Descanso</span><button type="button" onClick={() => descanso.sumar(-15)}>−15</button><button type="button" onClick={() => descanso.sumar(15)}>+15</button><button type="button" onClick={() => descanso.parar()}>Saltar</button></div>}
-      </header>
-      <div className="serie-actual">
-        <div className="fila entre"><h2>{edita ? `Corregir serie ${edita.orden + 1}` : k < item.series ? `Serie ${k + 1} de ${item.series}` : `Serie extra`}</h2>{mejor && <span className="suave num">Mejor {num(mejor.kg, 2)} × {mejor.reps}</span>}</div>
-        <div className="pasos">
-          <Paso nombre={ej.equipo === 'peso corporal' ? 'Lastre (kg)' : 'Kg'} v={v.kg} alCambiar={(q) => pon({ ...v, kg: q })} paso={ej.salto || 1} max={1000} antes={ref?.kg} />
-          <Paso nombre="Repeticiones" v={v.reps} alCambiar={(q) => pon({ ...v, reps: q })} paso={1} max={200} dec={0} antes={ref?.reps} />
-          <Paso nombre="RIR" v={v.rir} alCambiar={(q) => pon({ ...v, rir: q })} paso={1} max={10} dec={0} antes={ref?.rir ?? undefined} />
-        </div>
-        {barra && <p className="suave fila" style={{ gap: 8, minHeight: 24 }}>{barra.menor ? 'Menos que la barra de 20 kg' : barra.lado.length ? <><span className="discos" aria-hidden="true">{barra.lado.map((q, i) => <i key={i} style={{ height: 8 + Math.sqrt(q) * 3.4 }} />)}</span><span>Por lado: {barra.lado.map((q) => num(q, 2)).join(' + ')}</span></> : 'Solo la barra'}</p>}
-        {sube && <button type="button" className="boton chico lleno" onClick={() => pon({ kg: prop.kg, reps: item.repMin, rir: item.rir })}>Probar la subida: {num(prop.kg!, 2)} × {item.repMin}</button>}
-        <button type="button" className="boton principal lleno hecha" disabled={!v.reps} onClick={() => void guardar()}>{edita ? 'Guardar corrección' : `Guardar ${texto(v)}`}</button>
-        {edita && <div className="fila"><button type="button" className="boton chico crece" onClick={() => ponEdita(null)}>Cancelar</button><button type="button" className="boton chico crece peligro" onClick={() => { void ponerSerie(d, x, sesion, { ...edita, borrada: true, at: Date.now() }); ponEdita(null) }}>Borrar serie</button></div>}
+    <main className={'marcha' + (luce ? ' guardada' : '')} aria-label={ej.nombre}>
+      <div className="vista">
+        <div className="escena"><img src={`/estudio/${pecho ? 'pecho' : 'marmol'}-${oscuro ? 'oscuro' : 'claro'}.webp`} alt="" fetchPriority="high" />{pecho && <div className="destello" />}</div>
+        <div className="sobre-escena"><Link href="/entreno" className="boton redondo" aria-label="Volver a la rutina"><Trazo n="atras" /></Link>
+          <span className="fila" style={{ gap: 6 }}><button type="button" className="boton redondo" aria-label="Ejercicio anterior" disabled={!n} onClick={() => ir(n - 1)}><Trazo n="arriba" /></button><span className="pastilla">{n + 1} de {de}</span><button type="button" className="boton redondo" aria-label="Ejercicio siguiente" disabled={n + 1 >= de} onClick={() => ir(n + 1)}><Trazo n="abajo" /></button></span>
+          <BotonVideo ej={ej} icono /></div>
+        {(des || sube || edita) && <div className="ayuda-escena">{edita ? <><button type="button" className="boton chico" onClick={() => ponEdita(null)}>Cancelar</button><button type="button" className="boton chico peligro" onClick={() => { void ponerSerie(d, x, sesion, { ...edita, borrada: true, at: Date.now() }); ponEdita(null) }}>Borrar serie</button></>
+          : des ? <><button type="button" className="boton chico" onClick={() => descanso.sumar(-15)}>−15 s</button><button type="button" className="boton chico" onClick={() => descanso.sumar(15)}>+15 s</button></>
+          : <button type="button" className="boton chico" onClick={() => pon({ kg: prop.kg, reps: item.repMin, rir: item.rir })}>Probar la subida: {num(prop.kg!, 2)} × {item.repMin}</button>}</div>}
+        <section className="losa" aria-label="Registrar serie">
+          <header className="cab"><h1 className={largo > 21 ? 'xl' : largo > 13 ? 'l' : ''}>{ej.nombre}</h1><div className="serie"><span>{edita ? `Corregir ${hechas.findIndex((h) => h.id === edita.id) + 1}` : k < item.series ? `Serie ${k + 1} de ${item.series}` : 'Serie extra'}</span><span className={'pasos' + (item.series > 4 ? ' m' : '')}>{Array.from({ length: item.series }, (_, i) => <i key={i} className={i < k ? 'si' : i === k ? 'ya' : ''} />)}</span></div></header>
+          <div className="kg"><Mando nombre="Bajar kilos" mover={() => mover('kg', -1)} /><Cifra c="kg" nombre={corporal ? 'Lastre en kilos' : 'Kilos'} v={v.kg} unidad={corporal ? 'kg +' : 'kg'} alCambiar={(q) => pon({ ...v, kg: q })} /><Mando mas nombre="Subir kilos" mover={() => mover('kg', 1)} /></div>
+          <p className="antes">{ref ? `Última vez ${texto(ref)}` : `Primera vez. Busca ${resumenItem(item)}`}</p>
+          <div className="pozos">{(['reps', 'rir'] as const).map((c) => { const t = c === 'reps' ? 'repeticiones' : 'RIR'; return <div key={c} className="pozo"><Mando nombre={`Bajar ${t}`} mover={() => mover(c, -1)} /><div><Cifra c={c} nombre={c === 'reps' ? 'Repeticiones' : 'RIR'} v={v[c]} alCambiar={(q) => pon({ ...v, [c]: q })} /><p>{c === 'reps' ? 'reps' : 'RIR'}</p></div><Mando mas nombre={`Subir ${t}`} mover={() => mover(c, 1)} /></div> })}</div>
+          <button type="button" className="guardar" disabled={!v.reps} onClick={pulsar} aria-label={des && !edita && !luce ? `Descanso ${reloj}. Tocar para saltarlo` : undefined}><Trazo n="bien" /><span>{edita ? 'Guardar corrección' : luce ? 'Serie guardada' : des ? `Descanso ${reloj}` : 'Guardar serie'}</span></button>
+        </section>
       </div>
-      <table className="series">
-        <thead><tr><th>Serie</th><th>Hoy</th><th>{previa ? hace(previa.fecha) : 'Anterior'}</th></tr></thead>
-        <tbody>{filas.map((i) => { const h = hechas[i], p = previa?.series[i]; return <tr key={i} className={i === k && !edita ? 'actual' : ''}><td>{i + 1}</td><td>{h ? <button type="button" onClick={() => ponEdita(h)} aria-label={`Corregir serie ${i + 1}`}>{num(h.kg, 2)} × {h.reps}{h.rir !== null && <span className="suave"> RIR {h.rir}</span>}{superaMarca(x.sesiones, h) && <span className="marca-nueva">Marca</span>}</button> : i === k ? 'Ahora' : ''}</td><td className="suave">{p ? texto(p) : ''}</td></tr> })}</tbody>
-      </table>
-      <section className="pila junta">
-        <h2>Cómo hacerlo</h2>
-        {item.nota && <p className="oro">{item.nota}</p>}
-        <p>{ej.preparacion}</p>
-        <ol className="pila junta" style={{ listStyle: 'decimal', paddingLeft: 20 }}>{ej.claves.map((c) => <li key={c}>{c}</li>)}</ol>
-        <p><span className="suave">Error habitual:</span> {ej.error}</p>
-        <p className="suave">Trabaja {ej.primarios.map((m) => MUSCULOS[m].nombre.toLowerCase()).join(', ')}{ej.secundarios.length > 0 && `. Ayudan ${ej.secundarios.map((m) => MUSCULOS[m].nombre.toLowerCase()).join(', ')}`}.</p>
-      </section>
-    </>
+      <section className="bajo"><div className="pila ancha">
+        <table className="series">
+          <thead><tr><th>Serie</th><th>Hoy</th><th>{previa ? hace(previa.fecha)[0]!.toUpperCase() + hace(previa.fecha).slice(1) : 'Anterior'}</th></tr></thead>
+          <tbody>{filas.map((i) => { const h = hechas[i], p = previa?.series[i]; return <tr key={i} className={i === k && !edita ? 'actual' : ''}><td>{i + 1}</td><td>{h ? <button type="button" onClick={(e) => { ponEdita(h); e.currentTarget.closest('.marcha')?.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-label={`Corregir serie ${i + 1}`}>{num(h.kg, 2)} × {h.reps}{h.rir !== null && <span className="suave"> RIR {h.rir}</span>}{superaMarca(x.sesiones, h) && <span className="pastilla oro marca-nueva">Marca</span>}</button> : i === k ? 'Ahora' : ''}</td><td className="suave">{p ? `${num(p.kg, 2)} × ${p.reps}${p.rir !== null ? ` RIR ${p.rir}` : ''}` : ''}</td></tr> })}</tbody>
+        </table>
+        <section className="pila junta"><h2>Objetivo, {resumenItem(item)}</h2>{prop.texto && <p>{prop.texto}</p>}{mejor && <p className="suave">Tu mejor serie: {num(mejor.kg, 2)} kg × {mejor.reps}.</p>}{barra && <p className="suave">{barra.menor ? 'Menos que la barra de 20 kg.' : barra.lado.length ? `Discos por lado: ${barra.lado.map((q) => num(q, 2)).join(' + ')}.` : 'Solo la barra.'}</p>}{item.nota && <p className="oro">{item.nota}</p>}</section>
+        <section className="pila junta"><h2>Cómo hacerlo</h2><p>{ej.preparacion}</p><ol className="pila junta numerada">{ej.claves.map((c) => <li key={c}>{c}</li>)}</ol><p><b>Error habitual.</b> {ej.error}</p>
+          <p className="suave">Trabaja {ej.primarios.map((m) => MUSCULOS[m].nombre.toLowerCase()).join(', ')}{ej.secundarios.length > 0 && `. Ayudan ${ej.secundarios.map((m) => MUSCULOS[m].nombre.toLowerCase()).join(', ')}`}.</p></section>
+        <button type="button" className="boton lleno" onClick={terminar}>Terminar entreno</button>
+      </div></section>
+    </main>
   )
 }

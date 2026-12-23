@@ -46,7 +46,7 @@ const dieta = obj({
   }), 7),
 })
 const plan: V = (x, r) => {
-  const b = obj({ tipo: uno('rutina', 'dieta'), estado: uno('borrador', 'activo', 'anterior', 'descartado'), version: nro(0, 9999), motivo: txt(1000), basadoEn: nulo(id), creado: instante, aprobado: opc(instante), cambios: opc(lista(txt(300), 60)) })(x, r) as Record<string, unknown>
+  const b = obj({ tipo: uno('rutina', 'dieta'), estado: uno('borrador', 'activo', 'anterior', 'descartado'), version: nro(0, 9999), motivo: txt(1000), basadoEn: nulo(id), creado: instante, aprobado: opc(instante), cambios: opc(lista(txt(300), 60)), hasta: opc(fecha) })(x, r) as Record<string, unknown>
   return { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)((x as Record<string, unknown>).contenido, 'contenido') }
 }
 const nota5 = nro(1, 5)
@@ -55,7 +55,7 @@ const ESQUEMAS: Record<Clase, V> = {
   atleta: obj({
     nombre: txt(80), nivel: uno('principiante', 'intermedio', 'avanzado', 'competición'), fase: uno('definición', 'volumen', 'mantenimiento', 'preparación', 'aprendizaje'),
     objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)),
-    ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha), diaRevision: opc(nro(1, 7)),
+    ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha), diaRevision: opc(nro(1, 7)), servicio: opc(uno('completo', 'entreno', 'dieta')),
   }),
   plan,
   sesion: obj({

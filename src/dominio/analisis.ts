@@ -204,7 +204,7 @@ export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
   const ultR = x.revisiones.at(-1)
   if (!pend && diasEntre(ultR?.semana ?? x.ficha.alta, ref) > 13) add('sin-revision', 35, 'No envía la revisión', ultR ? `La última es de la semana del ${ultR.semana.split('-').reverse().slice(0, 2).join('/')}.` : 'Todavía no ha enviado ninguna.', 'revisiones')
   if (pend?.molestias.trim()) add('molestia', 85, 'Cuenta una molestia', `«${pend.molestias.slice(0, 110)}»`, 'revisiones')
-  if (!x.rutina) add('sin-plan', 60, 'Sin rutina activa', 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
+  if (!x.rutina && x.ficha.servicio !== 'dieta') add('sin-plan', 60, 'Sin rutina activa', 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
   const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = ult ? diasEntre(ult.fecha, ref) : diasEntre(x.ficha.alta, ref)
   if (x.rutina && sin >= 6) add('sin-entrenos', 55 + Math.min(35, sin * 2), 'Sin entrenos', ult ? `Lleva ${sin} días sin registrar una sesión.` : `No ha registrado ninguna sesión en ${sin} días.`, 'historial')
   else {

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { claveSecreta, configurado, entrar, explicar, recuperar, registrar, verInvitacion } from '../datos/servidor.ts'
+import { useTemaOscuro } from './contexto.tsx'
 import type { Usuario } from '../dominio/tipos.ts'
 
 type Vista = 'entrar' | 'invitacion' | 'recuperar'
@@ -23,6 +24,7 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
   }
   return (
     <main className="acceso">
+      <div className="acceso-foto"><img src={`/estudio/pecho-${useTemaOscuro() ? 'oscuro' : 'claro'}.webp`} alt="" /></div>
       <div className="acceso-caja pila ancha">
         <header className="pila junta"><p className="acceso-marca">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header>
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en Cloudflare y genera una secreta nueva en Supabase.</p>}
@@ -40,7 +42,7 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
         <section className="pila junta">
           <h2>{configurado ? 'Ver una demostración' : 'Demostración'}</h2>
           <p className="suave">Doce atletas inventados. Lo que toques se queda en este dispositivo.</p>
-          <div className="fila"><button type="button" className={'boton crece' + (configurado ? '' : ' principal')} onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>
+          <div className="fila"><button type="button" className={'boton crece'} onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>
         </section>
       </div>
     </main>

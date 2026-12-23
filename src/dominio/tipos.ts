@@ -51,6 +51,8 @@ export interface Atleta {
   /** Series semanales objetivo por músculo [mín, máx] */
   volumen: Partial<Record<Musculo, [number, number]>>
   pasos?: number; activo: boolean; competicion?: string
+  /** Qué le lleva el preparador. Sin fijar, todo. */
+  servicio?: 'completo' | 'entreno' | 'dieta'
   /** Día en que toca la revisión semanal (1 = lunes … 7 = domingo). Sin fijar, domingo. */
   diaRevision?: number
 }
@@ -65,7 +67,7 @@ export interface TipoDia { id: string; nombre: string; /** se aplica los días c
 export interface Dieta { nombre: string; dias: TipoDia[]; notas?: string }
 
 export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
-export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[] }
+export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[]; /** último día previsto; sin él no caduca */ hasta?: string }
 
 export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean }
 export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number> }

@@ -1,42 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
-import { useMarco, useMedia } from './contexto.tsx'
+import { useEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
+import { Trazo } from './iconos.tsx'
 
-type Alto = 'baja' | 'media' | 'alta'
-const PCT: Record<Alto, number> = { baja: 0.22, media: 0.48, alta: 0.94 }
-/**
- * Panel de contenido. En el móvil se arrastra entre tres alturas; en escritorio es una columna.
- * Siempre está de frente y, al escribir, inmóvil. Informa al mundo del espacio que deja libre.
- */
-export function Lamina({ titulo, alto = 'media', fijo, ancho = 430, pie, children }: { titulo: string; alto?: Alto; /** altura exacta en móvil (0–1) */ fijo?: number; ancho?: number; pie?: ReactNode; children: ReactNode }) {
-  const { mundo } = useMarco(), escritorio = useMedia('(min-width: 900px)')
-  const [h, ponH] = useState(fijo ?? PCT[alto]), [arr, ponArr] = useState(false)
-  const caja = useRef<HTMLDivElement>(null), g = useRef<{ y: number; h: number; t: number } | null>(null)
-  useEffect(() => { ponH(fijo ?? PCT[alto]) }, [alto, fijo])
-  useLayoutEffect(() => {
-    if (!mundo) return
-    const f = () => { const W = innerWidth, H = innerHeight; if (escritorio) mundo.zonaLibre(0, 60, W - ancho - 40, H - 60); else { const c = caja.current!.parentElement!.clientHeight; mundo.zonaLibre(0, 44, W, Math.max(120, c * (1 - Math.min(h, 0.8)) - 44)) } }
-    f(); addEventListener('resize', f); return () => removeEventListener('resize', f)
-  }, [mundo, escritorio, h, ancho])
-  const total = () => caja.current!.parentElement!.clientHeight
-  const baja = (e: PE) => { e.currentTarget.setPointerCapture(e.pointerId); g.current = { y: e.clientY, h, t: Date.now() }; ponArr(true) }
-  const mueve = (e: PE) => { if (g.current) ponH(Math.max(0.12, Math.min(0.96, g.current.h + (g.current.y - e.clientY) / total()))) }
-  const sube = (e: PE) => {
-    const q = g.current; g.current = null; ponArr(false)
-    if (!q) return
-    const d = q.y - e.clientY, paradas = [PCT.baja, fijo ?? PCT.media, PCT.alta].sort((a, b) => a - b)
-    if (Math.abs(d) < 6) return ponH(q.h > PCT.media + 0.2 ? paradas[1] : PCT.alta)
-    const v = d / Math.max(1, Date.now() - q.t), ahora = q.h + d / total()
-    ponH(Math.abs(v) > 0.45 ? (v > 0 ? paradas.find((x) => x > q.h + 0.02) ?? PCT.alta : paradas.findLast((x) => x < q.h - 0.02) ?? PCT.baja) : paradas.reduce((a, b) => Math.abs(b - ahora) < Math.abs(a - ahora) ? b : a))
-  }
+/** Losa de contenido: una sola superficie que se desplaza, con pie fijo si hace falta. */
+export function Lamina({ titulo, ancho, pie, children }: { titulo: string; ancho?: number; pie?: ReactNode; children: ReactNode }) {
   return (
-    <div className="hueco" style={{ ['--ancho' as string]: ancho + 'px' }}>
-      <section ref={caja} className={`lamina entra${arr ? ' arrastra' : ''}`} style={{ ['--h' as string]: h * 100 + '%' }} aria-label={titulo}>
-        <button type="button" className="asa" aria-label={h > 0.8 ? 'Reducir panel' : 'Ampliar panel'} onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={sube} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ponH(h > 0.8 ? PCT.media : PCT.alta) } }} />
-        <div className="cuerpo-lamina">{children}</div>
-        {pie && <div className="pie-lamina">{pie}</div>}
-      </section>
-    </div>
+    <main className="hoja" aria-label={titulo} style={ancho ? { ['--ancho' as string]: ancho + 'px' } : undefined}>
+      <div className="cuerpo-hoja"><div className="entra">{children}</div></div>
+      {pie && <div className="pie-hoja">{pie}</div>}
+    </main>
   )
 }
 
@@ -52,19 +24,19 @@ export function Numero({ v, alCambiar, id, dec = 2, max = 9999, ...r }: { v: num
     onChange={(e) => { const s = e.target.value; if (!/^\d*[.,]?\d*$/.test(s)) return; pon(s); const n = s === '' ? null : parseFloat(s.replace(',', '.')); if (n === null || (!isNaN(n) && n <= max)) alCambiar(n) }} />
 }
 
-export function Paso({ nombre, v, alCambiar, paso, min = 0, max, dec = 2, antes }: { /** valor de la última vez */ antes?: number; nombre: string; v: number | null; alCambiar: (n: number | null) => void; paso: number; min?: number; max: number; dec?: number }) {
-  const id = 'p-' + nombre.replace(/\W/g, ''), mover = (d: number) => alCambiar(Math.max(min, Math.min(max, Math.round(((v ?? 0) + d) * 100) / 100)))
+/** Valor con botones a los lados, para las fichas y los editores */
+export function Ajuste({ nombre, v, alCambiar, paso = 1, min = 0, max, dec = 0, u }: { nombre: string; v: number; alCambiar: (n: number) => void; paso?: number; min?: number; max: number; dec?: number; u?: string }) {
+  const id = 'a-' + nombre.replace(/\W/g, ''), mover = (q: number) => alCambiar(Math.max(min, Math.min(max, Math.round((v + q) * 100) / 100)))
   return (
-    <div className="paso">
-      <label htmlFor={id}>{nombre}</label>
-      <Numero id={id} v={v} alCambiar={alCambiar} dec={dec} max={max} />
-      <span className="antes" data-igual={antes === v || undefined}>{antes === undefined ? '' : `Última vez ${num(antes, dec)}`}</span>
-      <div><button type="button" onClick={() => mover(-paso)} aria-label={`Bajar ${nombre}`}>−</button><button type="button" onClick={() => mover(paso)} aria-label={`Subir ${nombre}`}>+</button></div>
-    </div>
+    <div className="ajuste"><span>{nombre}{u && `, ${u}`}</span><div className="pozo">
+      <button type="button" onClick={() => mover(-paso)} aria-label={`Bajar ${nombre.toLowerCase()}`}><Trazo n="menos" /></button>
+      <Numero id={id} aria-label={nombre} v={v} dec={dec} max={max} alCambiar={(n) => n !== null && n >= min && alCambiar(n)} />
+      <button type="button" onClick={() => mover(paso)} aria-label={`Subir ${nombre.toLowerCase()}`}><Trazo n="mas" /></button>
+    </div></div>
   )
 }
 
-export const Barra = ({ pct, tono }: { pct: number; tono?: 'bien' | 'ojo' }) => <span className={'barra' + (tono ? ' ' + tono : '')} aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})` }} /></span>
+export const Barra = ({ pct }: { pct: number }) => <span className={'barra'} aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})` }} /></span>
 
 export function Segmento<T extends string>({ nombre, v, op, alCambiar }: { nombre: string; v: T; op: readonly (readonly [T, string])[]; alCambiar: (v: T) => void }) {
   return <div className="segmento" role="group" aria-label={nombre}>{op.map(([k, t]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => alCambiar(k)}>{t}</button>)}</div>

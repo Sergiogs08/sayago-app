@@ -4,15 +4,16 @@ import { borrarVideo, explicar, subirVideo, urlVideo } from '../datos/servidor.t
 import { VIDEOS } from '../dominio/videos.ts'
 import type { Ejercicio } from '../dominio/tipos.ts'
 import { useMarco } from './contexto.tsx'
+import { Trazo } from './iconos.tsx'
 import { Confirmar, Dialogo, Segmento } from './piezas.tsx'
 
 export const tieneVideo = (d: ReturnType<typeof useDatos>, id: string) => !!VIDEOS[id] || !!d.videoPropio(id)
 
 /** Botón que abre el vídeo. Hasta entonces no se descarga nada. */
-export function BotonVideo({ ej, lleno }: { ej: Ejercicio; lleno?: boolean }) {
+export function BotonVideo({ ej, icono }: { ej: Ejercicio; /** solo el símbolo, sobre la escena */ icono?: boolean }) {
   const d = useDatos(), [abierto, pon] = useState(false), hay = tieneVideo(d, ej.id), prep = d.usuario.rol === 'preparador'
-  if (!hay && !prep) return <span className="suave chica">Sin vídeo todavía</span>
-  return <><button type="button" className={'boton chico' + (lleno ? ' lleno' : '')} onClick={() => pon(true)}>{hay ? 'Ver ejecución' : 'Sin vídeo: añadir uno'}</button>{abierto && <Video ej={ej} cerrar={() => pon(false)} />}</>
+  if (!hay && !prep) return <span className={icono ? 'pastilla' : 'suave chica fijo'}>Sin vídeo</span>
+  return <><button type="button" className={'boton ' + (icono ? 'redondo' : 'chico')} aria-label={hay ? `Ver ejecución de ${ej.nombre}` : `Añadir vídeo a ${ej.nombre}`} onClick={() => pon(true)}>{icono ? <Trazo n="ver" /> : hay ? 'Ver' : 'Añadir vídeo'}</button>{abierto && <Video ej={ej} cerrar={() => pon(false)} />}</>
 }
 function Video({ ej, cerrar }: { ej: Ejercicio; cerrar: () => void }) {
   const d = useDatos(), { avisar } = useMarco(), propio = d.videoPropio(ej.id), base = VIDEOS[ej.id], prep = d.usuario.rol === 'preparador'

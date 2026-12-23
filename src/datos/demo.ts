@@ -57,6 +57,8 @@ const BASE: Record<string, number> = { 'press-banca': 0.95, 'remo-barra': 0.85, 
 
 interface Perfil { id: string; n: string; kg: number; fuerza: number; nivel: Atleta['nivel']; fase: Atleta['fase']; obj: string; rutina: (d: number[]) => Rutina; dias: number[]; adh: number; mejora: number; frena?: number; peso: number; ritmo: [number, number]; kcal: number; sem: number; parado?: number; dietaAdh: number; rev: 'pendiente' | 'respondida' | 'falta'; est?: Partial<Revision>; comp?: string; lim?: string }
 
+/** Días que le quedan a la rutina de algunos atletas */
+const CADUCA: Record<string, number> = { a01: 24, a06: 5, a11: -2 }
 export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensaje[] } {
   const mensajes: Mensaje[] = []
   const w = (o: number) => ((diaSemana(ref) - 1 + o) % 7) + 1
@@ -87,7 +89,7 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
     const uno = v1.dias[0].items, sale = uno[uno.length - 1]
     sale.series = Math.max(1, sale.series - 1); v1.dias[1].items[1].repMin += 2; v1.dias[1].items[1].repMax += 2
     const plan = (id: string, tipo: Plan['tipo'], estado: Plan['estado'], version: number, motivo: string, contenido: Plan['contenido'], antes: Plan['contenido'] | null, f: string, basadoEn: string | null) =>
-      poner('plan', id, p.id, { tipo, estado, version, motivo, contenido, basadoEn, creado: new Date(ts(f, 9)).toISOString(), ...(estado !== 'borrador' && { aprobado: new Date(ts(f, 10)).toISOString() }), cambios: diferencias(antes, contenido, tipo, EJ, AL) }, ts(f, 10), PREPARADOR)
+      poner('plan', id, p.id, { tipo, estado, version, motivo, contenido, basadoEn, creado: new Date(ts(f, 9)).toISOString(), ...(estado !== 'borrador' && { aprobado: new Date(ts(f, 10)).toISOString() }), cambios: diferencias(antes, contenido, tipo, EJ, AL), ...(estado === 'activo' && tipo === 'rutina' && CADUCA[p.id] !== undefined && { hasta: sumar(ref, CADUCA[p.id]!) }) }, ts(f, 10), PREPARADOR)
     plan(`${p.id}-r1`, 'rutina', 'anterior', 1, 'Punto de partida según tu nivel, los días que tienes y tu objetivo.', v1, null, alta, null)
     plan(`${p.id}-r2`, 'rutina', 'activo', 2, `Has cumplido bien las primeras semanas. Añado una serie de ${EJ.get(sale.ejercicioId)!.nombre.toLowerCase()} y bajo el rango en ${EJ.get(v1.dias[1].items[1].ejercicioId)!.nombre.toLowerCase()} para que trabajes con más carga.`, rut, v1, cambio, `${p.id}-r1`)
     const d1 = dieta(p.kg, p.kcal + (p.peso < 0 ? 2 : -2))

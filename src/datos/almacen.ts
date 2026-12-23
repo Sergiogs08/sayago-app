@@ -4,6 +4,7 @@ import { expediente, type Alimentos, type Ejercicios, type Expediente } from '..
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
 import { llamar, servidor } from './servidor.ts'
+import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
 import type { Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
@@ -245,6 +246,8 @@ export class Almacen {
   /** Conversación de un atleta, de antiguo a reciente */
   charla(id: string): Mensaje[] { return this.memo('m:' + id, () => [...this.mensajes.values()].filter((m) => m.atletaId === id).sort((a, b) => a.creado.localeCompare(b.creado))) }
   noLeidos(id?: string): number { return this.memo('nl:' + id, () => [...this.mensajes.values()].filter((m) => (!id || m.atletaId === id) && m.autorId !== this.usuario.id && !m.leido).length) }
+  /** Lo que espera al preparador. Se recalcula con cada cambio. */
+  get pendientesMios(): Pendiente[] { return this.memo('pm', () => this.usuario.rol === 'preparador' ? pendientes(this.atletas, (id) => this.charla(id), this.usuario.id) : []) }
   get atletas(): Expediente[] { return this.memo('at', () => [...this.registros.values()].filter((r) => r.clase === 'atleta' && !r.borrado).map((r) => this.expediente(r.id)!).filter((x) => x?.ficha.activo)) }
 }
 
