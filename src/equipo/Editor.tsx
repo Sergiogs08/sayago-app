@@ -7,7 +7,7 @@ import { IDS_MUSCULO, MUSCULOS, type Comida, type DiaRutina, type Dieta, type It
 import { resumenItem } from '../atleta/acciones.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
-import { Ajuste, Confirmar, Lamina, Numero, Selector } from '../ui/piezas.tsx'
+import { Ajuste, Confirmar, Fecha, Lamina, Numero, Selector } from '../ui/piezas.tsx'
 
 type Tipo = Plan['tipo']
 const VACIO = { rutina: (): Rutina => ({ nombre: 'Rutina nueva', dias: [{ id: nuevoId(), nombre: 'Día 1', dia: 1, items: [] }] }), dieta: (): Dieta => ({ nombre: 'Dieta nueva', dias: [{ id: nuevoId(), nombre: 'Todos los días', cuando: 'siempre', comidas: [] }] }) }
@@ -69,7 +69,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
           {plan.tipo === 'rutina' && <Volumen c={c as Rutina} />}
           <section className="pila" ref={decision}><h2>{base ? 'Qué cambia' : 'Qué incluye'}</h2>{cs.length ? <ul className="cambios">{cs.map((q) => <li key={q}>{q}</li>)}</ul> : <p className="suave">Nada todavía.</p>}
             <label className="campo"><span>Motivo. Lo leerá {n1}</span><textarea value={motivo} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Por qué haces este cambio" /></label>
-            <label className="campo"><span>Dura hasta, si quieres que te avise para renovarla</span><input type="date" min={hoy()} value={hasta} onChange={(e) => ponH(e.target.value)} /></label>
+            <Fecha etiqueta="Dura hasta, si quieres que te avise para renovarla" min={hoy()} v={hasta} alCambiar={(q) => ponH(q)} />
             <button type="button" className="boton principal lleno" disabled={!!falta || ocupado} onClick={() => void aprobar()}>{falta || `Aprobar ${plan.tipo}`}</button>
             <button type="button" className="boton lleno peligro" onClick={() => ponF(true)}>Descartar borrador</button></section>
         </aside>

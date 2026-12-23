@@ -4,7 +4,7 @@ import { explicar, llamar } from '../datos/servidor.ts'
 import { DIAS, hoy } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Atleta } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
-import { Confirmar, descargar, Dialogo, Lamina, Numero } from '../ui/piezas.tsx'
+import { Confirmar, descargar, Dialogo, Fecha, Lamina, Numero } from '../ui/piezas.tsx'
 import { Codigo, FASES, mayus, NIVELES_ } from './Equipo.tsx'
 
 export function Ficha() {
@@ -26,7 +26,7 @@ export function Ficha() {
           <label className="campo"><span>Altura (cm)</span><Numero v={f.alturaCm ?? null} dec={0} max={230} alCambiar={(n) => p({ alturaCm: n && n >= 100 ? n : undefined })} /></label>
           <label className="campo"><span>Pasos al día</span><Numero v={f.pasos ?? null} dec={0} max={60000} alCambiar={(n) => p({ pasos: n ?? undefined })} /></label>
           <label className="campo"><span>Día de revisión</span><select value={f.diaRevision ?? 7} onChange={(e) => p({ diaRevision: +e.target.value })}>{DIAS.map((q, i) => <option key={q} value={i + 1}>{q}</option>)}</select></label>
-          <label className="campo"><span>Competición</span><input type="date" value={f.competicion ?? ''} onChange={(e) => p({ competicion: e.target.value || undefined })} /></label>
+          <Fecha etiqueta="Competición" v={f.competicion ?? ''} alCambiar={(q) => p({ competicion: q || undefined })} />
         </section>
         <section className="pila"><header><h2>Ritmo de peso buscado</h2><p className="suave chica">Cambio semanal en % del peso corporal. En negativo si tiene que bajar.</p></header>
           <div className="rejilla"><label className="campo"><span>Mínimo</span><input key={'a' + x.ficha.ritmo[0]} defaultValue={String(f.ritmo[0]).replace('.', ',')} onChange={(e) => ritmo(0, e.target.value)} /></label><label className="campo"><span>Máximo</span><input key={'b' + x.ficha.ritmo[1]} defaultValue={String(f.ritmo[1]).replace('.', ',')} onChange={(e) => ritmo(1, e.target.value)} /></label></div>{!rit && <p className="error">El mínimo no puede ser mayor que el máximo.</p>}</section>

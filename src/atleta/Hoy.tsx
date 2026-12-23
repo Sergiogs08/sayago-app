@@ -5,6 +5,7 @@ import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, semanaDe, ser
 import { aFecha, corta, DIAS, hoy, larga, num } from '../dominio/fechas.ts'
 import type { Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
+import { AvisoInstalar } from '../ui/Instalar.tsx'
 import { Lamina, Numero } from '../ui/piezas.tsx'
 import { empezar, enCurso, guardarDia, resumenItem } from './acciones.ts'
 
@@ -46,6 +47,7 @@ export function Hoy() {
           </section>
           {x.ficha.pasos ? <Pasos hechos={dd?.pasos} meta={x.ficha.pasos} guardar={(pasos) => guardarDia(d, x, f, { pasos })} /> : null}
         </div>
+        <AvisoInstalar />
       </div>
     </Lamina>
   )

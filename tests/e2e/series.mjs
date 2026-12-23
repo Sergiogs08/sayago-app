@@ -9,6 +9,8 @@ await enCada('series', async ({ p, foto }) => {
   const ref = async (i) => { const m = (await p.locator('.series tbody tr').nth(i).locator('td').nth(2).innerText()).match(/([\d.,]+) × (\d+)(?: RIR (\d+))?/); return [m[1], m[2], m[3] ?? ''] }
   const saltar = async () => { await p.getByRole('button', { name: 'Saltar' }).click(); await p.getByText('Guardar serie', { exact: true }).waitFor() }, reloj = p.locator('.reposo b')
   const r1 = await ref(0); assert.deepEqual(await val(), r1); assert.equal(await hechas(), 0); await foto('serie')
+  // Las barras de series van en una línea, dentro de la losa y sin pisar los mandos
+  const barras = await p.locator('.cab').evaluate((c) => { const k = [...c.querySelectorAll('.pasos > *')].map((e) => e.getBoundingClientRect()), l = c.closest('.losa').getBoundingClientRect(), m = document.querySelector('.losa .mando').getBoundingClientRect(); return { n: k.length, linea: Math.max(...k.map((r) => r.top)) - Math.min(...k.map((r) => r.top)), dentro: c.getBoundingClientRect().top >= l.top, libre: Math.max(...k.map((r) => r.bottom)) <= m.top } }); assert.ok(barras.n === 4 && barras.linea < 6 && barras.dentro && barras.libre, JSON.stringify(barras))
   // Nada tapa ni recorta el botón principal
   assert.ok(await G.evaluate((e) => { const r = e.getBoundingClientRect(); return [[.5, .04], [.5, .96], [.1, .5]].every(([x, y]) => { const q = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return q && e.contains(q) }) }), 'botón tapado')
   // Repetir: un toque (y un doble toque no guarda dos)

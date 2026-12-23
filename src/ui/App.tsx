@@ -11,6 +11,7 @@ import { Ajustes } from './Ajustes.tsx'
 import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
+import { PaginaPrivacidad } from './Privacidad.tsx'
 import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
 import { Dieta } from '../atleta/Dieta.tsx'
@@ -27,7 +28,7 @@ type Entrada = { modo: Modo; usuario: Usuario }
 const usuarioDemo = (rol: Usuario['rol']): Usuario => rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
 
 export function App() {
-  const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [, ir] = useLocation()
+  const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
     const s = await Almacen.abrir(a.modo, a.usuario, a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
     localStorage.setItem(ACCESO, JSON.stringify(a)); fijarAlmacen(s); ponAlmacen(s)
@@ -40,6 +41,7 @@ export function App() {
     if (real) await cerrarSesion().catch(() => {})
     localStorage.removeItem(ACCESO); localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true })
   }, [almacen, ir])
+  if (lugar === '/privacidad') return <PaginaPrivacidad />
   if (!listo) return null
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
   if (!almacen) return <Acceso demo={(rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) })} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />

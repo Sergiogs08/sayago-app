@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         id: '/', name: 'SAYAGO', short_name: 'SAYAGO', lang: 'es',
         description: 'Entrenamiento, nutrición y seguimiento con tu preparador.',
-        start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+        start_url: '/', scope: '/', display: 'standalone', dir: 'ltr', prefer_related_applications: false, orientation: 'portrait',
         background_color: '#0a1530', theme_color: '#0a1530', categories: ['fitness', 'health'],
         icons: [
           { src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },

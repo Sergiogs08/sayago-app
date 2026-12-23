@@ -5,6 +5,7 @@ import { explicar, llamar, servidor } from '../datos/servidor.ts'
 import { avisos, enSemana, semanaDe, type Aviso, type Expediente } from '../dominio/analisis.ts'
 import { hoy, hace } from '../dominio/fechas.ts'
 import { useMarco } from '../ui/contexto.tsx'
+import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Dialogo, Lamina } from '../ui/piezas.tsx'
 
@@ -17,6 +18,8 @@ export function Equipo() {
   const ps = d.pendientesMios, YA = ['revision', 'molestia', 'sin-plan', 'sin-entrenos', 'borrador'], [todas, ponT] = useState(false)
   // Los avisos de «Pendiente de mí» no se repiten en las fichas de abajo
   const xs = d.atletas.map((x) => ({ x, a: avisos(x, d.ejercicios, ref).filter((q) => !YA.includes(q.clave)) })), mal = xs.filter((q) => q.a.length).sort((p, q) => q.a[0]!.peso + q.a.length * 4 - p.a[0]!.peso - p.a.length * 4), bien = xs.filter((q) => !q.a.length).sort((p, q) => p.x.ficha.nombre.localeCompare(q.x.ficha.nombre))
+  const suyos = (id: string) => ps.filter((p) => p.atletaId === id), espero = bien.filter((q) => suyos(q.x.id).length), aldia = bien.filter((q) => !suyos(q.x.id).length)
+  const [resp, ponResp] = useResponsable(d.modo)
   const espera = d.clientes.filter((c) => !c.consiente), entrenan = xs.filter((q) => enSemana(q.x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
   const anular = async (i: Invitacion) => { try { await llamar('anular_invitacion', { invitacion: i.id }); otra(n + 1); avisar('Invitación anulada.') } catch (e) { avisar(explicar(e)) } }
   return (
@@ -29,18 +32,19 @@ export function Equipo() {
         {mal.length > 0 && <section className="pila"><header><h1>Señales en los datos</h1><p className="suave">Estancamientos, fatiga, adherencia y peso fuera de lo previsto.</p></header><ul className="equipo">{mal.map(({ x, a }) => <li key={x.id} className="tarjeta pila junta"><Link href={`/equipo/${x.id}`} className="fila entre" style={{ textDecoration: 'none' }}><span><h2>{x.ficha.nombre}</h2><span className="suave chica">{mayus(x.ficha.fase)}, nivel {x.ficha.nivel}</span></span>{d.noLeidos(x.id) > 0 && <b className="cuenta" aria-label={`${d.noLeidos(x.id)} mensajes sin leer`}>{d.noLeidos(x.id)}</b>}</Link>
           <ul className="cambios">{a.slice(0, 2).map((v) => <li key={v.clave}><Link href={`/equipo/${x.id}/${RUTA[v.ir]}`} style={{ textDecoration: 'none' }}><b>{v.titulo}.</b> <span className="suave">{v.detalle}</span></Link></li>)}</ul>{a.length > 2 && <Link href={`/equipo/${x.id}`} className="enlace" style={{ minHeight: 36 }}>{a.length - 2 === 1 ? 'Un aviso más' : `${a.length - 2} avisos más`}</Link>}</li>)}</ul></section>}
         <div className="dos par">
-          {bien.length > 0 && <section><h2>Sin avisos</h2><ul className="lista">{bien.map(({ x }) => <Uno key={x.id} x={x} sin={d.noLeidos(x.id)} />)}</ul></section>}
+          {espero.length > 0 && <section><h2>Con algo pendiente</h2><ul className="lista">{espero.map(({ x }) => <Uno key={x.id} x={x} sin={d.noLeidos(x.id)} falta={suyos(x.id).map((p) => p.que)} />)}</ul></section>}
+          {aldia.length > 0 && <section><h2>Al día</h2><ul className="lista">{aldia.map(({ x }) => <Uno key={x.id} x={x} sin={0} />)}</ul></section>}
           {(espera.length > 0 || invs.length > 0) && <section><h2>Por entrar</h2><ul className="lista">
             {espera.map((c) => <li key={c.id} className="fila-boton"><span className="crece"><b>{c.nombre}</b><br /><span className="suave chica">Tiene cuenta, pero no ha dado su permiso o lo ha retirado. No puedes ver sus datos.</span></span></li>)}
             {invs.map((i) => { const cad = i.caduca < new Date().toISOString(); return <li key={i.id} className="fila-boton"><span className="crece"><b>{i.nombre}</b><br /><span className="suave chica">{cad ? 'Invitación caducada' : `Invitación válida hasta el ${new Date(i.caduca).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`}</span></span><button type="button" className="boton chico" onClick={() => void anular(i)}>{cad ? 'Quitar' : 'Anular'}</button></li> })}
           </ul></section>}
         </div>
       </div>
-      {invita && <Invitar cerrar={() => { ponI(false); otra(n + 1) }} />}
+      {invita && resp === null && d.modo === 'servidor' ? <Dialogo titulo="Antes de invitar" cerrar={() => ponI(false)}><p>Tus clientes tienen que saber quién responde de sus datos. Rellénalo una vez; lo puedes cambiar en Ajustes.</p><FormResponsable r={null} listo={ponResp} /></Dialogo> : invita && <Invitar cerrar={() => { ponI(false); otra(n + 1) }} />}
     </Lamina>
   )
 }
-const Uno = ({ x, sin }: { x: Expediente; sin: number }) => { const u = x.sesiones.filter((s) => s.fin).at(-1); return <li><Link href={`/equipo/${x.id}`} className="fila-boton"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{mayus(x.ficha.fase)}. {u ? `Entrenó ${hace(u.fecha)}` : 'Aún no ha entrenado'}</span></span>{sin > 0 && <b className="cuenta">{sin}</b>}</Link></li> }
+const Uno = ({ x, sin, falta }: { x: Expediente; sin: number; falta?: string[] }) => { const u = x.sesiones.filter((s) => s.fin).at(-1); return <li><Link href={`/equipo/${x.id}`} className="fila-boton"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{mayus(x.ficha.fase)}. {u ? `Entrenó ${hace(u.fecha)}` : 'Aún no ha entrenado'}</span>{falta && <><br /><span className="chica">{falta.join('. ')}.</span></>}</span>{sin > 0 && <b className="cuenta">{sin}</b>}</Link></li> }
 
 export const FASES = ['volumen', 'definición', 'mantenimiento', 'preparación', 'aprendizaje'] as const, NIVELES_ = ['principiante', 'intermedio', 'avanzado', 'competición'] as const
 export const mayus = (s: string) => s[0]!.toUpperCase() + s.slice(1)

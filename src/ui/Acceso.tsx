@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { claveSecreta, configurado, entrar, explicar, recuperar, registrar, verInvitacion } from '../datos/servidor.ts'
+import { EnlacePrivacidad, Quien } from './Privacidad.tsx'
 import { useTemaOscuro } from './contexto.tsx'
 import type { Usuario } from '../dominio/tipos.ts'
 
@@ -34,6 +35,7 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
           {vista !== 'entrar' && <label className="campo"><span>{vista === 'invitacion' ? 'Código de invitación' : 'Código que te ha dado tu preparador'}</span><input value={codigo} onChange={(e) => ponC(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} required /></label>}
           {vista !== 'recuperar' && <label className="campo"><span>Correo</span><input type="email" value={correo} onChange={(e) => ponCorreo(e.target.value)} autoComplete="email" required /></label>}
           <label className="campo"><span>Contraseña{vista !== 'entrar' && ', 10 caracteres o más'}</span><input type="password" value={clave} onChange={(e) => ponClave(e.target.value)} autoComplete={vista === 'entrar' ? 'current-password' : 'new-password'} required /></label>
+          {vista === 'invitacion' && inv?.responsable && <div className="suave chica">Responsable de tus datos: <Quien r={inv.responsable} /></div>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : vista === 'entrar' ? 'Entrar' : vista === 'invitacion' ? 'Crear cuenta' : 'Guardar y entrar'}</button>
           <div className="fila envuelve">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
@@ -43,6 +45,7 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
           <h2>{configurado ? 'Ver una demostración' : 'Demostración'}</h2>
           <p className="suave">Doce atletas inventados. Lo que toques se queda en este dispositivo.</p>
           <div className="fila"><button type="button" className={'boton crece'} onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>
+          <p><EnlacePrivacidad r={inv?.responsable} /></p>
         </section>
       </div>
     </main>

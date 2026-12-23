@@ -13,6 +13,6 @@ const DIBUJOS = {
 } as const
 export type Icono_ = keyof typeof DIBUJOS
 export const Icono = ({ n }: { n: Icono_ }) => <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DIBUJOS[n] }} />
-const TRAZOS = { mas: 'M12 4.500v15M4.500 12h15', menos: 'M4.500 12h15', bien: 'M5 12.500l4.500 4.500L19 7.500', atras: 'M14.500 5l-7 7 7 7', delante: 'M9.500 5l7 7-7 7', ver: 'M8 5.500v13l10.500-6.500Z', arriba: 'M12 19V5M6 11l6-6 6 6', abajo: 'M12 5v14M6 13l6 6 6-6' } as const
+const TRAZOS = { calendario: 'M5 6.500h14v13H5zM5 10.500h14M8.500 4v4M15.500 4v4', mas: 'M12 4.500v15M4.500 12h15', menos: 'M4.500 12h15', bien: 'M5 12.500l4.500 4.500L19 7.500', atras: 'M14.500 5l-7 7 7 7', delante: 'M9.500 5l7 7-7 7', ver: 'M8 5.500v13l10.500-6.500Z', arriba: 'M12 19V5M6 11l6-6 6 6', abajo: 'M12 5v14M6 13l6 6 6-6' } as const
 export const Trazo = ({ n }: { n: keyof typeof TRAZOS }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[n]} /></svg>
 export const Degradado = () => <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--oro-a)' }} /><stop offset="1" style={{ stopColor: 'var(--oro-b)' }} /></linearGradient></svg>

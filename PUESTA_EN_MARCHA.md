@@ -15,7 +15,7 @@ Todo en planes gratuitos. Unos 20 minutos, una sola vez. No hace falta instalar 
 ## 2. La web: Cloudflare Pages
 
 1. <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git** y elige `sayago-app`.
-2. Rama de producción: la que tenga la app (`main` cuando fusiones la pull request).
+2. Rama de producción: `claude/awesome-shannon-q0fj7m`, la única que hay ahora en el repositorio.
 3. **Build command:** `npm run build`. **Build output directory:** `dist`.
 4. **Environment variables**, con estos nombres exactos:
 
@@ -36,7 +36,7 @@ En el SQL Editor de Supabase:
 select privado.invitar_preparador('Sergio');
 ```
 
-Devuelve un código que dura dos días y vale una vez. Abre `https://TU-DIRECCION.pages.dev/#invitacion=CODIGO` y crea tu cuenta. Solo puede haber un preparador: a partir de ahí, la función se niega a crear otro.
+Devuelve un código que dura dos días y vale una vez. Abre `https://TU-DIRECCION.pages.dev/#invitacion=CODIGO` y crea tu cuenta. Al entrar, en **Ajustes → Protección de datos**, rellena tu nombre y un correo de contacto: sin eso la app no deja invitar. Usa un correo profesional, porque lo verán tus clientes. Se guarda en tu base de datos, no en este repositorio. Solo puede haber un preparador: a partir de ahí, la función se niega a crear otro.
 
 ## 4. Antes de meter a un cliente real
 
@@ -47,9 +47,32 @@ Haz esta prueba con dos clientes inventados y dos móviles (o un móvil y una ve
 - [ ] El segundo no ve nada del primero.
 - [ ] El primero guarda una serie en modo avión. Al volver la conexión, la ves tú.
 - [ ] **Ajustes → Descargar copia completa**, y restauras esa copia.
-- [ ] Revisas el texto de consentimiento con quien te lleve la protección de datos. Son datos de salud: el responsable eres tú. Está en `src/ui/Consentimiento.tsx`.
+- [ ] Revisas el texto de consentimiento con quien te lleve la protección de datos. Son datos de salud: el responsable eres tú. Los dos textos, permiso y política de privacidad, son un borrador y están en `src/dominio/consentimiento.ts`.
 
-## 5. Mantenimiento
+## 5. En el móvil
+
+La app explica cómo instalarla en Ajustes y en Hoy. Lo que no funciona igual:
+
+| | iPhone | Android |
+|---|---|---|
+| Instalar | A mano: Compartir → Añadir a pantalla de inicio | Botón «Instalar» en la propia app (Chrome) |
+| Sesión tras instalar | Hay que volver a entrar: no se comparte con Safari | Se conserva |
+| Enlaces de invitación | Se abren en Safari, no en la app instalada | Pueden abrirse en la app instalada |
+| Vibración al acabar el descanso | No existe en la web | Sí |
+| Hora y batería | Siempre en blanco: en el tema claro llevan una franja azul detrás | Siguen el color de la app |
+| Datos sin instalar | Safari puede borrarlos tras 7 días sin abrir la web | Se conservan salvo falta de espacio |
+
+En los dos, con la pantalla bloqueada el aviso de fin de descanso no está garantizado: el reloj sigue bien, pero el sonido puede no sonar. Se resuelve con notificaciones o con la app de tienda.
+
+### Tiendas, más adelante
+
+Está preparada: una sola base de código, manifiesto con `id` estable, iconos, borrado de cuenta dentro de la app y política con dirección propia (`/privacidad`). Cuando toque:
+
+- **Google Play:** se envuelve la misma web (Trusted Web Activity, con PWABuilder o Bubblewrap) y se añade `/.well-known/assetlinks.json`.
+- **App Store:** con Capacitor. Apple suele rechazar una web envuelta sin más; conviene añadir entonces notificaciones y vibración nativas.
+- Las dos cuentas de desarrollador son de pago.
+
+## 6. Mantenimiento
 
 - **Copia de seguridad: una por semana**, desde Ajustes. El plan gratuito de Supabase no hace copias. La copia lleva datos de salud: guárdala cifrada y nunca en este repositorio, que es público. No incluye los vídeos que subas tú ni las contraseñas.
 - **Pausa por inactividad:** Supabase pausa los proyectos gratuitos tras unos 7 días sin uso. Con clientes entrando a diario no ocurre; si pasa, se reactiva desde su panel.
@@ -70,6 +93,7 @@ Sin variables de entorno, la app arranca en modo demostración con datos fictici
 | Asesoría completa, tres navegadores | `node tests/e2e/asesoria.mjs 1440 390` | Supabase local. **Vacía esa base** |
 | Registro de series, tres tamaños | `node tests/e2e/series.mjs` | `npm run dev` |
 | Contraste AA, dos temas | `node tests/e2e/contraste.mjs` | `npm run dev` |
+| iPhone y Android simulados | `node tests/e2e/moviles.mjs` | `npm run dev` |
 | Versión publicada, sin conexión | `node tests/e2e/publicada.mjs` | `npm run build` |
 
 Las pruebas de navegador usan un Playwright instalado de forma global.

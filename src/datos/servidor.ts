@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { huellaConsentimiento, VERSION_CONSENTIMIENTO } from '../dominio/consentimiento.ts'
+import { huellaConsentimiento, VERSION_CONSENTIMIENTO, type Responsable } from '../dominio/consentimiento.ts'
 import type { Usuario } from '../dominio/tipos.ts'
 
 const DIR = import.meta.env.VITE_SUPABASE_URL?.trim(), CLAVE = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
@@ -41,7 +41,7 @@ export async function entrar(correo: string, clave: string) {
   if (error) throw error
   return quienSoy()
 }
-export const verInvitacion = (codigo: string) => llamar<{ nombre: string; preparador: string | null } | null>('ver_invitacion', { codigo })
+export const verInvitacion = (codigo: string) => llamar<{ nombre: string; preparador: string | null; responsable: Responsable | null } | null>('ver_invitacion', { codigo })
 export async function registrar(codigo: string, correo: string, clave: string) {
   const { data, error } = await (await servidor()).auth.signUp({ email: correo.trim(), password: clave, options: { data: { codigo } } })
   if (error) throw error

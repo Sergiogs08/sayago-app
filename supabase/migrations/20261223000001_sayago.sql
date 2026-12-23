@@ -43,9 +43,19 @@ create table public.consentimientos (
   version text not null check (char_length(version) <= 20),
   texto_sha256 text not null check (texto_sha256 ~ '^[0-9a-f]{64}$'),
   aceptado timestamptz not null default now(),
-  retirado timestamptz
+  retirado timestamptz,
+  responsable jsonb not null -- quién respondía de los datos cuando lo aceptó
 );
 create unique index un_consentimiento_vigente on public.consentimientos (perfil_id) where retirado is null;
+
+-- Responsable del tratamiento. Lo rellena el preparador en Ajustes y sin él no se puede invitar.
+create table public.responsables (
+  preparador_id uuid primary key references public.perfiles (id) on delete cascade,
+  nombre text not null check (char_length(btrim(nombre)) between 3 and 120),
+  correo text not null check (char_length(correo) <= 200 and correo ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'),
+  domicilio text check (char_length(domicilio) <= 200),
+  actualizado timestamptz not null default now()
+);
 
 -- ——— Datos de entrenamiento y nutrición ———
 create sequence privado.orden_cambios;
@@ -121,6 +131,7 @@ create function privado.visible(espacio uuid, atleta uuid, clase text, datos jso
 alter table public.perfiles enable row level security;
 alter table public.invitaciones enable row level security;
 alter table public.consentimientos enable row level security;
+alter table public.responsables enable row level security; -- sin permisos directos: solo por sus funciones
 alter table public.registros enable row level security;
 alter table public.pulsos enable row level security;
 alter table public.mensajes enable row level security;
@@ -152,10 +163,27 @@ $$ select extensions.digest(upper(regexp_replace(codigo, '[^A-Za-z0-9]', '', 'g'
 create function privado.codigo_nuevo() returns text language sql volatile set search_path = '' as
 $$ select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + (get_byte(extensions.gen_random_bytes(1), 0) % 31), 1) || case when i in (4, 8, 12, 16) then '-' else '' end, '' order by i) from generate_series(1, 20) i $$;
 
+create function privado.responsable_de(preparador uuid) returns jsonb language sql stable security definer set search_path = '' as
+$$ select jsonb_build_object('nombre', r.nombre, 'correo', r.correo, 'domicilio', r.domicilio) from public.responsables r where r.preparador_id = preparador $$;
+/* El de mi preparador, o el mío si lo soy */
+create function public.ver_responsable() returns jsonb language sql stable security definer set search_path = '' as $$ select privado.responsable_de(privado.mi_preparador()) $$;
+create function public.fijar_responsable(nombre text, correo text, domicilio text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare y public.perfiles := privado.yo();
+begin
+  if y.rol is distinct from 'preparador' then raise exception 'Solo el preparador puede cambiar esto' using errcode = '42501'; end if;
+  if char_length(btrim(coalesce(nombre, ''))) not between 3 and 120 then raise exception 'Escribe tu nombre completo o tu razón social'; end if;
+  if btrim(coalesce(correo, '')) !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' then raise exception 'Ese correo no parece válido'; end if;
+  insert into public.responsables as r (preparador_id, nombre, correo, domicilio) values (y.id, btrim(fijar_responsable.nombre), btrim(fijar_responsable.correo), nullif(btrim(coalesce(fijar_responsable.domicilio, '')), ''))
+    on conflict (preparador_id) do update set nombre = excluded.nombre, correo = excluded.correo, domicilio = excluded.domicilio, actualizado = now();
+  insert into public.auditoria (preparador_id, quien, accion) values (y.id, y.id, 'Responsable de datos actualizado');
+  return privado.responsable_de(y.id);
+end $$;
+
 create function public.crear_invitacion(nombre text, ficha jsonb default '{}') returns text language plpgsql security definer set search_path = '' as $$
 declare c text := privado.codigo_nuevo(); y public.perfiles := privado.yo();
 begin
   if y.rol is distinct from 'preparador' then raise exception 'Solo el preparador puede invitar' using errcode = '42501'; end if;
+  if privado.responsable_de(y.id) is null then raise exception 'Antes de invitar, rellena en Ajustes quién es el responsable de los datos'; end if;
   if pg_column_size(ficha) > 4000 then raise exception 'La ficha es demasiado grande'; end if;
   insert into public.invitaciones (preparador_id, nombre, ficha, codigo_hash, caduca) values (y.id, btrim(crear_invitacion.nombre), ficha, privado.huella(c), now() + interval '7 days');
   return c;
@@ -166,7 +194,7 @@ $$ delete from public.invitaciones where id = invitacion and preparador_id = (se
 
 /* Lo que ve quien abre el enlace antes de registrarse */
 create function public.ver_invitacion(codigo text) returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('nombre', i.nombre, 'preparador', p.nombre) from public.invitaciones i left join public.perfiles p on p.id = i.preparador_id
+  select jsonb_build_object('nombre', i.nombre, 'preparador', p.nombre, 'responsable', privado.responsable_de(i.preparador_id)) from public.invitaciones i left join public.perfiles p on p.id = i.preparador_id
   where i.codigo_hash = privado.huella(codigo) and i.usada is null and i.caduca > now() $$;
 
 /* Sin invitación válida no se crea ninguna cuenta */
@@ -212,8 +240,9 @@ end $$;
 create function public.aceptar_consentimiento(version text, texto_sha256 text) returns void language plpgsql security definer set search_path = '' as $$
 begin
   if privado.yo() is null then raise exception 'Sin cuenta' using errcode = '42501'; end if;
+  if public.ver_responsable() is null then raise exception 'Tu preparador aún no ha indicado quién es el responsable de los datos'; end if;
   update public.consentimientos set retirado = now() where perfil_id = auth.uid() and retirado is null;
-  insert into public.consentimientos (perfil_id, version, texto_sha256) values (auth.uid(), version, texto_sha256);
+  insert into public.consentimientos (perfil_id, version, texto_sha256, responsable) values (auth.uid(), version, texto_sha256, public.ver_responsable());
   perform pg_advisory_xact_lock(hashtextextended(privado.mi_preparador()::text, 7));
   update public.registros set seq = nextval('privado.orden_cambios') where atleta_id = auth.uid(); -- vuelven a enviarse a quien los había perdido
   update public.pulsos set seq = nextval('privado.orden_cambios') where perfil_id in (auth.uid(), privado.mi_preparador());
@@ -407,7 +436,7 @@ revoke execute on all functions in schema public from public, anon, authenticate
 revoke execute on all functions in schema privado from public, anon, authenticated;
 alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
 grant execute on function public.ver_invitacion(text), public.usar_recuperacion(text, text) to anon, authenticated;
-grant execute on function public.crear_invitacion(text, jsonb), public.anular_invitacion(uuid), public.crear_recuperacion(uuid), public.aceptar_consentimiento(text, text), public.retirar_consentimiento(),
+grant execute on function public.crear_invitacion(text, jsonb), public.anular_invitacion(uuid), public.crear_recuperacion(uuid), public.ver_responsable(), public.fijar_responsable(text, text, text), public.aceptar_consentimiento(text, text), public.retirar_consentimiento(),
   public.sincronizar(bigint, jsonb), public.enviar_mensaje(uuid, uuid, text), public.marcar_leidos(uuid), public.exportar_cliente(uuid), public.copia_completa(), public.restaurar_copia(jsonb), public.eliminar_cliente(uuid) to authenticated;
 grant execute on function privado.es_mi_cliente(uuid), privado.accede(uuid), privado.mi_preparador(), privado.visible(uuid, uuid, text, jsonb), privado.consiente(uuid) to authenticated;
 

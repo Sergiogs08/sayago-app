@@ -4,7 +4,7 @@ import { avance, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { useSujeto } from '../ui/contexto.tsx'
-import { Barra, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
+import { Barra, Fecha, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
 type Vista = 'fuerza' | 'peso' | 'comparar' | 'historial'
 const VISTAS = [['fuerza', 'Fuerza'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
@@ -54,7 +54,7 @@ function Comparar({ x }: { x: Expediente }) {
   return <section className="pila">
     <header><h1>Comparar periodos</h1><p className="suave">Del {corta(a[0])} al {corta(a[1])}, frente al {corta(b[0])} a {corta(b[1])}.</p></header>
     <Segmento nombre="Duración" v={n} op={DUR} alCambiar={pon} />
-    <label className="campo"><span>Último día del periodo reciente</span><input type="date" max={hoy()} value={fin} onChange={(e) => e.target.value && ponF(e.target.value)} /></label>
+    <Fecha etiqueta="Último día del periodo reciente" max={hoy()} v={fin} alCambiar={(q) => q && ponF(q)} />
     <table className="tabla"><thead><tr><th>Media</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{filas.map(([t, p, r, dec]) => <tr key={t}><th>{t}</th><td className="num">{p === null ? 'Sin datos' : num(p, dec)}</td><td className="num"><b>{r === null ? 'Sin datos' : num(r, dec)}</b></td></tr>)}</tbody></table>
     {ej.length > 0 && <table className="tabla"><thead><tr><th>Mejor serie</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{ej.map(({ id, o, e, pct }) => <tr key={id}><th>{d.ejercicios.get(id)?.nombre}</th><td className="num">{num(o.mejor.kg, 2)} × {o.mejor.reps}</td><td className="num"><b>{num(e.mejor.kg, 2)} × {e.mejor.reps}</b><br /><span className="suave">{signo(pct)} %</span></td></tr>)}</tbody></table>}
   </section>

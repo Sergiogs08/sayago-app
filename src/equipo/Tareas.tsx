@@ -4,7 +4,7 @@ import { avance, cumplimiento, hechaEn, pesos } from '../dominio/analisis.ts'
 import { corta, hoy, num } from '../dominio/fechas.ts'
 import type { Objetivo, Tarea } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
-import { Barra, Dialogo, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
+import { Barra, Dialogo, Fecha, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
 
 const REP = [['una', 'Una vez'], ['diaria', 'Cada día'], ['semanal', 'Cada semana']] as const
 export function Tareas() {
@@ -31,7 +31,7 @@ function NuevaTarea({ cerrar }: { cerrar: () => void }) {
     <label className="campo"><span>Qué tiene que hacer</span><input value={t.titulo} maxLength={120} required autoFocus onChange={(e) => pon({ ...t, titulo: e.target.value })} /></label>
     <label className="campo"><span>Detalle, si hace falta</span><textarea value={t.detalle} maxLength={1000} onChange={(e) => pon({ ...t, detalle: e.target.value })} /></label>
     <Segmento nombre="Frecuencia" v={t.repetir} op={REP} alCambiar={(repetir) => pon({ ...t, repetir })} />
-    {t.repetir === 'una' && <label className="campo"><span>Para cuándo, si tiene fecha</span><input type="date" min={hoy()} value={t.para} onChange={(e) => pon({ ...t, para: e.target.value })} /></label>}
+    {t.repetir === 'una' && <Fecha etiqueta="Para cuándo, si tiene fecha" min={hoy()} v={t.para} alCambiar={(q) => pon({ ...t, para: q })} />}
     <button className="boton principal lleno" disabled={!t.titulo.trim()}>Enviar tarea</button></form></Dialogo>
 }
 function NuevoObjetivo({ cerrar }: { cerrar: () => void }) {
@@ -48,6 +48,6 @@ function NuevoObjetivo({ cerrar }: { cerrar: () => void }) {
     {tipo === 'libre' && <label className="campo"><span>Objetivo</span><input value={titulo} maxLength={120} onChange={(e) => ponTi(e.target.value)} /></label>}
     {tipo === 'marca' && <label className="campo"><span>Ejercicio</span><select value={ej} onChange={(e) => ponEj(e.target.value)}>{ids.map((i) => <option key={i} value={i}>{d.ejercicios.get(i)?.nombre}</option>)}</select></label>}
     {tipo !== 'libre' && <div className="rejilla"><label className="campo"><span>{tipo === 'peso' ? 'Peso corporal (kg)' : 'Kilos'}</span><Numero v={meta} alCambiar={ponM} max={1000} /></label>{tipo === 'marca' && <label className="campo"><span>Repeticiones</span><Numero v={reps} alCambiar={ponR} dec={0} max={60} /></label>}</div>}
-    <label className="campo"><span>Para cuándo, si tiene fecha</span><input type="date" min={hoy()} value={para} onChange={(e) => ponP(e.target.value)} /></label>
+    <Fecha etiqueta="Para cuándo, si tiene fecha" min={hoy()} v={para} alCambiar={(q) => ponP(q)} />
     <button className="boton principal lleno" disabled={!vale}>Guardar objetivo</button></form></Dialogo>
 }

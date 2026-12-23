@@ -10,11 +10,14 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Tareas, objetivos, mensajes en tiempo real, revisión semanal con respuesta
 - [x] «Pendiente de mí»: por urgencia, con contador, enlaza y desaparece al resolverlo
 - [x] Exportar, retirar permiso, borrar cuenta, copia y restauración
+- [x] Responsable de los datos (lo rellena el preparador), política de privacidad enlazada y con dirección propia
+- [x] Instalable en iPhone y Android, con notch e instrucciones dentro de la app
 - [x] Tema automático, claro y oscuro con contraste AA; instalable y sin conexión
 
 ## Falta
 - [ ] Probar contra un proyecto real de Supabase y publicar en Cloudflare (necesita a Sergio)
+- [ ] Icono con mancuerna: tres opciones enviadas, falta elegir
 - [ ] Probar en un iPhone y un Android de verdad
-- [ ] Subida de vídeo propio: programada, sin prueba de navegador
+- [x] Vídeo propio del preparador, privado (en la fase 1)
 - [ ] Figura con el músculo que toca en cada ejercicio: hoy solo el pecho va en oro
 - [ ] Escenarios propios de Dieta, Cuerpo, Progreso y Revisión, y «Tu semana»

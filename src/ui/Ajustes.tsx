@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import { explicar, llamar, olvidarSesion } from '../datos/servidor.ts'
 import { hoy } from '../dominio/fechas.ts'
+import { SeccionInstalar } from './Instalar.tsx'
+import { EnlacePrivacidad, FormResponsable, Quien, useResponsable } from './Privacidad.tsx'
 import { useMarco } from './contexto.tsx'
 import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
 
@@ -12,6 +14,7 @@ export function Ajustes() {
   const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
   const [pide, ponPide] = useState<'salir' | 'retirar' | 'borrar' | null>(null), [ocupado, ponO] = useState(''), fichero = useRef<HTMLInputElement>(null)
   const [copia, ponCopia] = useState(() => localStorage.getItem(COPIA)), [porRestaurar, ponR] = useState<{ nombre: string; datos: unknown } | null>(null)
+  const [resp, ponResp] = useResponsable(d.modo), [edita, ponEdita] = useState(false)
   const hacer = async (que: string, f: () => Promise<unknown>) => { ponO(que); try { await f(); return true } catch (e) { avisar(explicar(e)); return false } finally { ponO('') } }
   const copiar = () => hacer('copia', async () => { descargar(`sayago-copia-${hoy()}.json`, await llamar('copia_completa')); localStorage.setItem(COPIA, hoy()); ponCopia(hoy()); avisar('Copia descargada. Guárdala en un sitio seguro: contiene datos de salud.') })
   const elegir = async (f: File) => { try { const x = JSON.parse(await f.text()) as { formato?: string }; if (x.formato !== 'sayago-1') throw 0; ponR({ nombre: f.name, datos: x }) } catch { avisar('Ese archivo no es una copia de SAYAGO.') } }
@@ -22,8 +25,15 @@ export function Ajustes() {
         <section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
         <section className="pila"><div className="fila entre"><h2>Animaciones</h2><div style={{ width: 150 }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
           <div className="fila entre"><h2>Sonido al acabar el descanso</h2><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
+        <SeccionInstalar />
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
+        <section className="pila" id="responsable"><h2>Protección de datos</h2>
+          {prep && !edita && resp === null && <p>Rellena quién responde de los datos. Lo verán tus clientes antes de dar su permiso, y sin esto no puedes invitarlos.</p>}
+          {resp && !edita && <div className="suave">Responsable: <Quien r={resp} /></div>}
+          {prep && !demo && (edita || resp === null) && <FormResponsable r={resp} listo={(x) => { ponResp(x); ponEdita(false); avisar('Responsable guardado.') }} />}
+          {prep && !demo && resp && !edita && <button type="button" className="boton lleno" onClick={() => ponEdita(true)}>Cambiar responsable</button>}
+          <p><EnlacePrivacidad r={resp} /></p></section>
         {prep && !demo && <section className="pila"><header><h2>Copia de seguridad</h2><p className="suave">{copia ? `Última copia en este dispositivo: ${copia.split('-').reverse().join('/')}.` : 'Todavía no has hecho ninguna en este dispositivo.'} El plan gratuito de Supabase no las hace por ti: descarga una por semana.</p></header>
           <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void copiar()}>{ocupado === 'copia' ? 'Preparando la copia' : 'Descargar copia completa'}</button>
           <input ref={fichero} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void elegir(f) }} />

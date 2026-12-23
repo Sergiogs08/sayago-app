@@ -36,6 +36,8 @@ beforeAll(async () => {
   const c2 = 'OTRO-PREP-ARAD-OR23-4567'
   await bd.query("insert into public.invitaciones (nombre, codigo_hash, caduca) values ('Otro', privado.huella($1), now() + interval '1 day')", [c2])
   otro = await alta(c2, 'otro@prueba.test')
+  await expect(rpc(coach.c, 'crear_invitacion', { nombre: 'Sin responsable' })).rejects.toThrow(/responsable/)
+  await rpc(coach.c, 'fijar_responsable', { nombre: 'Preparador Prueba', correo: 'contacto@prueba.test' }); await rpc(otro.c, 'fijar_responsable', { nombre: 'Otro Preparador', correo: 'otro@prueba.test' })
   codigoAna = await rpc(coach.c, 'crear_invitacion', { nombre: 'Ana Ficticia', ficha: { fase: 'volumen' } })
   ana = await alta(codigoAna, 'ana@prueba.test')
   beto = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Beto Ficticio' }), 'beto@prueba.test')
@@ -71,6 +73,13 @@ describe('acceso', () => {
 })
 
 describe('consentimiento', () => {
+  test('el responsable solo lo cambia el preparador, y cada cliente ve el suyo', async () => {
+    await expect(rpc(ana.c, 'fijar_responsable', { nombre: 'Ana Intrusa', correo: 'ana@prueba.test' })).rejects.toThrow()
+    await expect(rpc(coach.c, 'fijar_responsable', { nombre: 'Preparador', correo: 'no-es-correo' })).rejects.toThrow(/correo/)
+    await expect(rpc(nuevo(), 'ver_responsable')).rejects.toThrow()
+    expect((await ana.c.from('responsables').select('*')).data ?? []).toEqual([])
+    expect((await rpc(ana.c, 'ver_responsable')).correo).toBe('contacto@prueba.test'); expect((await rpc(otro.c, 'ver_responsable')).nombre).toBe('Otro Preparador')
+  })
   test('sin consentimiento no se guardan ni se ven datos; al darlo aparece la ficha', async () => {
     const r = await sinc(coach, [plan(ana.id, 'p0')])
     expect(r.rechazadas[0].motivo).toMatch(/consentimiento/)

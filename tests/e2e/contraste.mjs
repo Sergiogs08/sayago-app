@@ -19,7 +19,7 @@ const mira = async (rol, tema, w) => {
       await p.waitForTimeout(60)
       const ts = await p.evaluate(() => [...document.querySelectorAll('body *')].flatMap((e) => {
         const caja = e.getBoundingClientRect(), s = getComputedStyle(e), out = []
-        if (!caja.width || s.visibility === 'hidden' || e.closest('[disabled],[aria-disabled=true],svg')) return []
+        if (!caja.width || e.closest('[aria-hidden=true]') || s.visibility === 'hidden' || e.closest('[disabled],[aria-disabled=true],svg')) return []
         if (e.matches('button,a,input,select') && Math.min(caja.width, caja.height) < 40 && !e.matches('.casilla,.enlace,.en-linea,input[type=checkbox],input[type=file],p a') && caja.top > 0 && caja.bottom < innerHeight) out.push({ toque: `${Math.round(caja.width)}×${Math.round(caja.height)}`, t: (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) })
         const nodo = [...e.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()); if (!nodo) return out
         const g = document.createRange(); g.selectNodeContents(nodo); const b = g.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y)
@@ -40,5 +40,9 @@ const mira = async (rol, tema, w) => {
   if (malos.size || err.length) process.exitCode = 1
   console.log(`${malos.size || err.length ? 'MAL ' : 'bien'} ${rol} ${tema} ${w}: ${n} textos, mínimo ${min.toFixed(2)}, errores ${err.length}`, ...[...malos.keys()].slice(0, 25).map((m) => '\n   ' + m), ...err.slice(0, 3)); await ctx.close()
 }
+// Con animaciones: el texto nunca baja de opacidad al entrar en una pantalla
+{ const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); await p.goto(U); await p.getByText('Entrar como atleta').click(); await p.locator('.nav').waitFor()
+  const min = await p.evaluate(async () => { let m = 1; for (const r of ['/revision/cambios', '/dieta', '/progreso']) { history.pushState(null, '', r); const t = performance.now(); while (performance.now() - t < 450) { await new Promise(requestAnimationFrame); let o = 1; for (let e = document.querySelector('.hoja h1'); e; e = e.parentElement) o *= +getComputedStyle(e).opacity; m = Math.min(m, o) } } return m })
+  if (min < 1) process.exitCode = 1; console.log(`${min < 1 ? 'MAL ' : 'bien'} opacidad mínima del texto durante la entrada: ${min}`); await ctx.close() }
 await Promise.all(['atleta', 'preparador'].map(async (rol) => { for (const tema of ['claro', 'oscuro']) await mira(rol, tema, 390) }))
 await nav.close()

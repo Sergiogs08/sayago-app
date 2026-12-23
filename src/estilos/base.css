@@ -60,7 +60,7 @@ h3 { font-size: 15.5px; font-weight: 660; line-height: 1.3; }
 .cuerpo-hoja > * { max-width: var(--ancho, 720px); margin-inline: auto; }
 .pie-hoja { flex: none; padding: 12px 18px 10px; box-shadow: 0 -1px 0 var(--surco), 0 -2px 0 var(--pozo-l); } .pie-hoja > * { max-width: var(--ancho, 720px); margin-inline: auto; }
 .hoja ~ .nav { box-shadow: 0 -1px 0 color-mix(in srgb, var(--surco) 55%, transparent); }
-.entra { animation: entra 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; } @keyframes entra { from { transform: translateY(14px); opacity: 0.3; } }
+.entra { animation: entra 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; } @keyframes entra { from { transform: translateY(10px); } }
 
 /* ——— Controles ——— */
 .boton { min-height: 48px; padding: 0 20px; border-radius: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 640; font-size: 15.5px; line-height: 1.15; text-align: center; text-decoration: none; background: linear-gradient(var(--ficha-a), var(--ficha-b)); box-shadow: inset 0 1px 0 var(--canto), 0 0 0 0.5px rgb(var(--sombra) / 0.3), 0 1px 1px rgb(var(--sombra) / 0.3), 0 5px 9px rgb(var(--sombra) / 0.2); transition: transform 0.24s cubic-bezier(0.2, 1.4, 0.4, 1), filter 0.2s; }
@@ -77,7 +77,7 @@ h3 { font-size: 15.5px; font-weight: 660; line-height: 1.3; }
 .segmento { display: flex; padding: 4px; border-radius: 26px; background: linear-gradient(var(--pozo-a), var(--pozo-b)); box-shadow: inset 0 2px 4px rgb(var(--sombra) / 0.28), inset 0 0 0 0.5px rgb(var(--sombra) / 0.22), 0 1px 0 var(--pozo-l); }
 .segmento button { flex: 1; min-height: 44px; border-radius: 22px; text-align: center; font-size: 14.5px; font-weight: 600; color: var(--media); padding: 0 6px; }
 .segmento button[aria-pressed='true'] { color: var(--tinta); font-weight: 680; background: linear-gradient(var(--ficha-a), var(--ficha-b)); box-shadow: inset 0 1px 0 var(--canto), 0 1px 2px rgb(var(--sombra) / 0.35), 0 3px 6px rgb(var(--sombra) / 0.2); }
-.campo { display: grid; gap: 7px; align-content: start; } .campo > span { font-size: 14px; font-weight: 560; color: var(--media); }
+.campo { display: grid; gap: 7px; align-content: start; } .campo > span, .campo > label { font-size: 14px; font-weight: 560; color: var(--media); }
 .entrada, .campo :is(input, select, textarea), .redactar textarea { width: 100%; min-height: 50px; border: 0; border-radius: 16px; background: linear-gradient(var(--pozo-a), var(--pozo-b)); box-shadow: inset 0 2px 4px rgb(var(--sombra) / 0.28), inset 0 0 0 0.5px rgb(var(--sombra) / 0.3), 0 1px 0 var(--pozo-l); padding: 12px 15px; font-size: 16px; line-height: 1.4; }
 .campo textarea { min-height: 96px; resize: vertical; } ::placeholder { color: var(--media); opacity: 1; }
 .campo select { appearance: none; padding-right: 34px; background: linear-gradient(45deg, transparent 50%, var(--oro) 50%) right 19px center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--oro) 50%) right 13px center / 6px 6px no-repeat, linear-gradient(var(--pozo-a), var(--pozo-b)); } option { background: var(--losa-a); color: var(--tinta); }
@@ -188,3 +188,12 @@ dialog { border: 0; padding: 0; color: inherit; background: linear-gradient(var(
 .series .hecha { display: flex; justify-content: space-between; align-items: center; } .series .hecha .enlace { padding: 0 8px; min-height: 46px; } .series .hecha .borra { color: var(--mal); padding-right: 0; }
 .video { cursor: pointer; } .bajo-video { display: flex; gap: 14px; align-items: center; min-height: 48px; } .bajo-video p { flex: 1; font-size: 16.5px; font-weight: 600; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
 @media (max-height: 760px) { .hueco-guardar { margin-top: 10px; } }
+/* Las entradas desplazan, nunca apagan el texto: se lee desde el primer fotograma */
+.fecha { display: flex; gap: 8px; align-items: center; position: relative; } .fecha > input:first-child { flex: 1; min-width: 0; } .fecha .redondo { flex: none; } .fecha .redondo svg { fill: none; stroke: currentColor; stroke-width: 1.8; width: 21px; height: 21px; stroke-linejoin: round; stroke-linecap: round; } .fecha .nativa { position: absolute; right: 0; bottom: 0; width: 48px; height: 0; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.responsable { font-style: normal; color: var(--tinta); font-size: 16px; overflow-wrap: anywhere; } .politica dd { margin-top: 3px; }
+:root { --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px); }
+:root[data-ios]:not([data-tema='oscuro']) body::before { content: ''; position: fixed; z-index: 40; inset: 0 0 auto; height: var(--arriba); background: #0a1530; pointer-events: none; }
+.acceso-caja { padding-bottom: calc(40px + var(--abajo)); } .acceso-caja.solo { padding-top: calc(28px + var(--arriba)); }
+@media (orientation: landscape) { .app, .acceso { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); } }
+.guia { display: grid; gap: 14px; counter-reset: p; } .guia li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; gap: 12px; } .guia li::before { content: counter(p); font: 400 24px/1.15 Marcellus, serif; color: var(--oro); text-align: center; }
+:root[data-ios]:not([data-tema='oscuro']) dialog::backdrop { background: linear-gradient(#0a1530 env(safe-area-inset-top, 0px), var(--velo) 0); }
