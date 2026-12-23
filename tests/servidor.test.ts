@@ -110,8 +110,8 @@ describe('permisos por fila', () => {
   test('nadie escribe directamente en las tablas', async () => {
     for (const x of [ana, coach]) for (const t of ['registros', 'perfiles', 'mensajes', 'consentimientos', 'invitaciones', 'auditoria', 'pulsos']) {
       const col = t === 'registros' ? 'espacio' : t === 'mensajes' ? 'atleta_id' : t === 'perfiles' || t === 'invitaciones' || t === 'auditoria' ? 'id' : 'perfil_id'
-      expect((await x.c.from(t).insert({ [col]: beto.id })).error, t).toBeTruthy()
-      expect((await x.c.from(t).update({ [col]: beto.id }).not(col, 'is', null)).error, t).toBeTruthy()
+      expect((await x.c.from(t).insert({ [col]: beto.id } as never)).error, t).toBeTruthy()
+      expect((await x.c.from(t).update({ [col]: beto.id } as never).not(col, 'is', null)).error, t).toBeTruthy()
       expect((await x.c.from(t).delete().not(col, 'is', null)).error, t).toBeTruthy()
     }
   })

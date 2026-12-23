@@ -51,6 +51,8 @@ export interface Atleta {
   /** Series semanales objetivo por músculo [mín, máx] */
   volumen: Partial<Record<Musculo, [number, number]>>
   pasos?: number; activo: boolean; competicion?: string
+  /** Día en que toca la revisión semanal (1 = lunes … 7 = domingo). Sin fijar, domingo. */
+  diaRevision?: number
 }
 
 export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string }
@@ -72,11 +74,17 @@ export interface Dia { fecha: string; peso?: number; pasos?: number; comidas: Re
 export interface Revision { semana: string; energia: number; sueno: number; hambre: number; estres: number; agujetas: number; dieta: number; molestias: string; comentario: string; enviada: string }
 export interface Respuesta { revisionId: string; texto: string; at: string }
 export interface Nota { texto: string; at: string }
+/** Encargo del preparador. El atleta marca cada periodo en un registro `cumplida` propio. */
+export interface Tarea { titulo: string; detalle?: string; repetir: 'una' | 'diaria' | 'semanal'; para?: string; creada: string; activa: boolean }
+export interface Cumplida { tareaId: string; /** fecha del día, lunes de la semana, o 'una' */ periodo: string; hecha: boolean; at: string }
+export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; meta?: number; reps?: number; ejercicioId?: string; desde?: number; para?: string; estado: 'abierto' | 'logrado' | 'cerrado'; creado: string }
+export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
 export interface Aplazada { clave: string; hasta: string }
 
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {
@@ -85,6 +93,6 @@ export interface Registro<K extends Clase = Clase> {
 }
 export type Operacion =
   | { opId: string; tipo: 'guardar'; clase: Clase; id: string; atletaId: string | null; datos: unknown; at: number }
-  | { opId: string; tipo: 'borrar'; clase: Clase; id: string; at: number }
-  | { opId: string; tipo: 'aprobar'; id: string; at: number }
-  | { opId: string; tipo: 'descartar'; id: string; at: number }
+  | { opId: string; tipo: 'borrar'; clase: Clase; id: string; atletaId: string | null; at: number }
+  | { opId: string; tipo: 'aprobar'; id: string; atletaId: string | null; at: number }
+  | { opId: string; tipo: 'descartar'; id: string; atletaId: string | null; at: number }

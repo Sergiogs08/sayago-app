@@ -1,0 +1,53 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { huellaConsentimiento, VERSION_CONSENTIMIENTO } from '../dominio/consentimiento.ts'
+import type { Usuario } from '../dominio/tipos.ts'
+
+const DIR = import.meta.env.VITE_SUPABASE_URL?.trim(), CLAVE = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+const rolDe = (k: string) => { try { return (JSON.parse(atob(k.split('.')[1]!)) as { role?: string }).role } catch { return '' } }
+/** La clave secreta no debe llegar nunca al navegador: si alguien la pone por error, la app se niega a usarla */
+export const claveSecreta = !!CLAVE && (CLAVE.startsWith('sb_secret_') || rolDe(CLAVE) === 'service_role')
+export const configurado = !!DIR && !!CLAVE && !claveSecreta
+
+let cliente: Promise<SupabaseClient> | null = null
+export const servidor = () => cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(DIR!, CLAVE!, { auth: { storageKey: 'sayago-sesion', detectSessionInUrl: false } }))
+
+const TRADUCE: [RegExp, string][] = [
+  [/invalid login/i, 'El correo o la contraseña no coinciden.'],
+  [/already registered|already been registered/i, 'Ese correo ya tiene una cuenta. Entra con ella.'],
+  [/database error|INVITACION_NO_VALIDA/i, 'La invitación no es válida o ya se ha usado. Pide otra a tu preparador.'],
+  [/not confirmed/i, 'Falta desactivar «Confirm email» en Supabase. Avisa a tu preparador.'],
+  [/rate limit|too many/i, 'Demasiados intentos seguidos. Espera unos minutos.'],
+  [/fetch|network|load failed/i, 'No hay conexión con el servidor. Comprueba internet e inténtalo de nuevo.'],
+  [/password should|weak/i, 'La contraseña es demasiado débil. Usa al menos 10 caracteres.'],
+  [/validate email|invalid format|email address/i, 'Ese correo no parece válido.'],
+]
+export const explicar = (e: unknown) => { const m = (e as { message?: string })?.message ?? String(e); return TRADUCE.find(([r]) => r.test(m))?.[1] ?? m }
+
+export async function llamar<T = unknown>(funcion: string, datos: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await (await servidor()).rpc(funcion, datos)
+  if (error) throw error
+  return data as T
+}
+async function quienSoy(): Promise<Usuario> {
+  const c = await servidor(), { data: { session } } = await c.auth.getSession()
+  if (!session) throw new Error('No hay sesión abierta.')
+  const { data, error } = await c.from('perfiles').select('id,rol,nombre').eq('id', session.user.id).single()
+  if (error) throw error
+  const p = data as { id: string; rol: Usuario['rol']; nombre: string }
+  return { ...p, atletaId: p.rol === 'atleta' ? p.id : null }
+}
+export async function entrar(correo: string, clave: string) {
+  const { error } = await (await servidor()).auth.signInWithPassword({ email: correo.trim(), password: clave })
+  if (error) throw error
+  return quienSoy()
+}
+export const verInvitacion = (codigo: string) => llamar<{ nombre: string; preparador: string | null } | null>('ver_invitacion', { codigo })
+export async function registrar(codigo: string, correo: string, clave: string) {
+  const { data, error } = await (await servidor()).auth.signUp({ email: correo.trim(), password: clave, options: { data: { codigo } } })
+  if (error) throw error
+  if (!data.session) throw new Error(data.user?.identities?.length === 0 ? 'already registered' : 'Email not confirmed')
+  return quienSoy()
+}
+export async function recuperar(codigo: string, clave: string) { return entrar(await llamar<string>('usar_recuperacion', { codigo, clave }), clave) }
+export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }
+export const consentir = async () => llamar('aceptar_consentimiento', { version: VERSION_CONSENTIMIENTO, texto_sha256: await huellaConsentimiento() })

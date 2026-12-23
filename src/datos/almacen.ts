@@ -2,15 +2,21 @@ import { useSyncExternalStore } from 'react'
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { expediente, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
-import type { Alimento, Clase, Contenidos, Ejercicio, Operacion, Plan, Registro, Usuario } from '../dominio/tipos.ts'
+import { validar } from '../dominio/validar.ts'
+import { llamar, servidor } from './servidor.ts'
+import type { Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
-export interface Sesion { modo: Modo; usuario: Usuario; consentimiento: boolean; versionConsentimiento: string }
+/** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
+export interface Cliente { id: string; nombre: string; consiente: boolean }
 export type Conexion = 'local' | 'al-dia' | 'enviando' | 'sin-conexion' | 'error'
 
 const abrirBase = (nombre: string) => new Promise<IDBDatabase>((ok, no) => {
-  const r = indexedDB.open(nombre, 1)
-  r.onupgradeneeded = () => { r.result.createObjectStore('registros', { keyPath: 'id' }); r.result.createObjectStore('cola', { keyPath: 'n', autoIncrement: true }); r.result.createObjectStore('meta') }
+  const r = indexedDB.open(nombre, 2)
+  r.onupgradeneeded = () => {
+    const d = r.result, crear = (n: string, o?: IDBObjectStoreParameters) => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, o) }
+    crear('registros', { keyPath: 'id' }); crear('cola', { keyPath: 'n', autoIncrement: true }); crear('meta'); crear('mensajes', { keyPath: 'id' })
+  }
   r.onsuccess = () => ok(r.result)
   r.onerror = () => no(r.error)
 })
@@ -19,6 +25,8 @@ const hecho = (t: IDBTransaction) => new Promise<void>((ok, no) => { t.oncomplet
 export const nuevoId = () => crypto.randomUUID()
 
 type EnCola = Operacion & { n: number }
+type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null }
+type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string }[]; atletas: Cliente[] }
 
 /**
  * Datos del dispositivo. Cada escritura entra en memoria y en IndexedDB (junto con su operación pendiente)
@@ -26,6 +34,10 @@ type EnCola = Operacion & { n: number }
  */
 export class Almacen {
   registros = new Map<string, Registro>()
+  mensajes = new Map<string, Mensaje>()
+  clientes: Cliente[] = []
+  /** null: aún no se sabe */
+  consiente: boolean | null = null
   version = 0
   conexion: Conexion = 'local'
   pendientes = 0
@@ -34,22 +46,30 @@ export class Almacen {
   private turno: Promise<unknown> = Promise.resolve()
   private reloj = 0
   private enviando = false
+  private repetir = false
+  private seq = 0
+  private canal: (() => void) | null = null
   private cerrado = false
   avisar: (texto: string) => void = () => {}
   alCaducar: () => void = () => {}
 
   private constructor(readonly modo: Modo, readonly usuario: Usuario, private db: IDBDatabase, readonly nombre: string) {}
 
-  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => Registro[]) {
-    const nombre = modo === 'demo' ? 'sayago-demo' : `sayago-${usuario.id}`
+  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }) {
+    const nombre = modo === 'demo' ? 'sayago-demo-2' : `sayago-${usuario.id}`
     const db = await abrirBase(nombre), a = new Almacen(modo, usuario, db, nombre)
     if (semilla && !(await pedir(db.transaction('meta').objectStore('meta').get('sembrado')))) {
-      const t = db.transaction(['registros', 'meta'], 'readwrite')
-      for (const r of semilla()) t.objectStore('registros').put(r)
+      const t = db.transaction(['registros', 'meta', 'mensajes'], 'readwrite'), s = semilla()
+      for (const r of s.registros) t.objectStore('registros').put(r)
+      for (const m of s.mensajes) t.objectStore('mensajes').put(m)
       t.objectStore('meta').put(Date.now(), 'sembrado')
       await hecho(t)
     }
     for (const r of await pedir(db.transaction('registros').objectStore('registros').getAll()) as Registro[]) if (puedeVer(usuario, r)) a.registros.set(r.id, r)
+    for (const m of await pedir(db.transaction('mensajes').objectStore('mensajes').getAll()) as Mensaje[]) if (usuario.rol === 'preparador' || m.atletaId === usuario.atletaId) a.mensajes.set(m.id, m)
+    const meta = <T,>(k: string) => pedir(db.transaction('meta').objectStore('meta').get(k)) as Promise<T | undefined>
+    a.seq = (await meta<number>('seq')) ?? 0; a.clientes = (await meta<Cliente[]>('clientes')) ?? []
+    a.consiente = modo === 'demo' || usuario.rol === 'preparador' ? true : a.clientes[0]?.consiente ?? null
     a.pendientes = await pedir(db.transaction('cola').objectStore('cola').count())
     void navigator.storage?.persist?.()
     if (modo === 'servidor') {
@@ -57,13 +77,27 @@ export class Almacen {
       addEventListener('online', a.despertar); addEventListener('offline', a.dormir)
       document.addEventListener('visibilitychange', a.despertar)
       a.reloj = window.setInterval(a.despertar, 60_000)
-      void a.sincronizar()
+      void a.escuchar(); void a.sincronizar()
     }
     return a
   }
   private despertar = () => { if (document.visibilityState === 'visible') void this.sincronizar() }
+  /** Tiempo real: el servidor avisa de que hay cambios y entrega los mensajes al momento */
+  private async escuchar() {
+    const c = await servidor(), yo = this.usuario.id
+    if (this.cerrado) return
+    const { data } = await c.auth.getSession(); if (data.session) await c.realtime.setAuth(data.session.access_token)
+    const mensaje = (e: { new: unknown }) => { const m = e.new as FilaMensaje; if (m?.id) void this.recibir([m]) }
+    const k = c.channel('sayago-' + yo)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pulsos', filter: `perfil_id=eq.${yo}` }, () => void this.sincronizar())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, mensaje)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'mensajes' }, mensaje)
+      .subscribe((e) => { if (e === 'SUBSCRIBED') void this.sincronizar() })
+    this.canal = () => { void c.removeChannel(k) }
+    if (this.cerrado) this.canal()
+  }
   private dormir = () => { this.conexion = 'sin-conexion'; this.emitir() }
-  cerrar() { this.cerrado = true; clearInterval(this.reloj); removeEventListener('online', this.despertar); removeEventListener('offline', this.dormir); document.removeEventListener('visibilitychange', this.despertar); this.db.close() }
+  cerrar() { if (this.cerrado) return; this.cerrado = true; this.canal?.(); clearInterval(this.reloj); removeEventListener('online', this.despertar); removeEventListener('offline', this.dormir); document.removeEventListener('visibilitychange', this.despertar); this.db.close() }
   /** Borra lo guardado en este dispositivo */
   async vaciar() { this.cerrar(); await pedir(indexedDB.deleteDatabase(this.nombre)) }
 
@@ -96,46 +130,107 @@ export class Almacen {
     return p
   }
   guardar = <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K]) => this.ejecutar({ opId: nuevoId(), tipo: 'guardar', clase, id, atletaId, datos, at: Date.now() })
-  borrar = (clase: Clase, id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'borrar', clase, id, at: Date.now() })
-  aprobar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'aprobar', id, at: Date.now() })
-  descartar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'descartar', id, at: Date.now() })
+  private duenyo = (id: string) => this.registros.get(id)?.atletaId ?? null
+  borrar = (clase: Clase, id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'borrar', clase, id, atletaId: this.duenyo(id), at: Date.now() })
+  aprobar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'aprobar', id, atletaId: this.duenyo(id), at: Date.now() })
+  descartar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'descartar', id, atletaId: this.duenyo(id), at: Date.now() })
+
+  // ——— Chat ———
+  private async ponerMensajes(ms: Mensaje[]) {
+    if (!ms.length || this.cerrado) return
+    const t = this.db.transaction('mensajes', 'readwrite')
+    for (const m of ms) { this.mensajes.set(m.id, m); t.objectStore('mensajes').put(m) }
+    this.emitir()
+    await hecho(t)
+  }
+  private recibir = (fs: FilaMensaje[]) => this.ponerMensajes(fs.map((f) => { const l = this.mensajes.get(f.id); return { id: f.id, atletaId: f.atleta_id, autorId: f.autor_id, texto: f.texto, creado: f.creado, leido: f.leido ?? l?.leido ?? null, ...(l?.leidoPendiente && !f.leido && { leidoPendiente: true }) } }))
+  async enviarMensaje(atletaId: string, texto: string) {
+    await this.ponerMensajes([{ id: nuevoId(), atletaId, autorId: this.usuario.id, texto: texto.trim(), creado: new Date().toISOString(), leido: null, ...(this.modo === 'servidor' && { pendiente: true }) }])
+    void this.sincronizar()
+  }
+  async marcarLeidos(atletaId: string) {
+    const ms = [...this.mensajes.values()].filter((m) => m.atletaId === atletaId && m.autorId !== this.usuario.id && !m.leido)
+    if (!ms.length) return
+    await this.ponerMensajes(ms.map((m) => ({ ...m, leido: new Date().toISOString(), ...(this.modo === 'servidor' && { leidoPendiente: true }) })))
+    void this.sincronizar()
+  }
+  private async sincronizarMensajes() {
+    if (!this.consiente) return
+    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente).sort((a, b) => a.creado.localeCompare(b.creado))) {
+      await llamar('enviar_mensaje', { id: m.id, atleta: m.atletaId, texto: m.texto })
+      const { pendiente: _p, ...q } = this.mensajes.get(m.id)!; await this.ponerMensajes([q])
+    }
+    for (const a of new Set([...this.mensajes.values()].filter((q) => q.leidoPendiente).map((q) => q.atletaId))) {
+      await llamar('marcar_leidos', { atleta: a })
+      await this.ponerMensajes([...this.mensajes.values()].filter((q) => q.leidoPendiente && q.atletaId === a).map(({ leidoPendiente: _l, ...q }) => q))
+    }
+    const c = await servidor()
+    for (;;) {
+      // Marca del servidor, con margen: dos mensajes simultáneos pueden confirmarse en otro orden
+      const ult = [...this.mensajes.values()].filter((m) => !m.pendiente && !m.leidoPendiente).reduce((a, m) => { const f = m.leido && m.leido > m.creado ? m.leido : m.creado; return f > a ? f : a }, '1970-01-01T00:00:00Z')
+      const d = new Date(Date.parse(ult) - 15_000).toISOString()
+      const { data, error } = await c.from('mensajes').select('*').or(`creado.gt.${d},leido.gt.${d}`).order('creado').limit(500)
+      if (error) throw error
+      const nuevos = (data as FilaMensaje[]).filter((f) => { const l = this.mensajes.get(f.id); return !l || (f.leido && l.leido !== f.leido) })
+      await this.recibir(nuevos)
+      if (data.length < 500 || !nuevos.length) return
+    }
+  }
 
   async sincronizar() {
-    if (this.enviando || this.cerrado || this.modo !== 'servidor') return
+    if (this.cerrado || this.modo !== 'servidor') return
+    if (this.enviando) { this.repetir = true; return }
     if (!navigator.onLine) return this.dormir()
     this.enviando = true
     try {
+      const { data: { session } } = await (await servidor()).auth.getSession()
+      if (!session) { this.conexion = 'error'; this.emitir(); this.alCaducar(); return }
       for (let mas = true; mas && !this.cerrado;) {
-        const desde = ((await pedir(this.db.transaction('meta').objectStore('meta').get('seq'))) as number) ?? 0
         const cola = (await pedir(this.db.transaction('cola').objectStore('cola').getAll(null, 100))) as EnCola[]
-        const res = await fetch('/api/sincronizar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desde, operaciones: cola.map(({ n: _n, ...o }) => o) }) })
-        if (res.status === 401 || res.status === 403) { this.conexion = 'error'; this.emitir(); this.alCaducar(); return }
-        if (!res.ok) throw new Error(String(res.status))
-        const d = (await res.json()) as { seq: number; mas: boolean; cambios: Registro[]; retirados: string[]; rechazadas: { opId: string; motivo: string }[] }
-        await (this.turno = this.turno.then(async () => {
-          const t = this.db.transaction(['registros', 'cola', 'meta'], 'readwrite')
-          const cs = t.objectStore('cola'), rs = t.objectStore('registros')
-          for (const o of cola) cs.delete(o.n)
-          for (const r of d.cambios) { this.registros.set(r.id, r); rs.put(r) }
-          for (const id of d.retirados) { this.registros.delete(id); rs.delete(id) }
-          t.objectStore('meta').put(d.seq, 'seq')
-          const resto = (await pedir(cs.getAll())) as EnCola[]
-          await hecho(t)
-          // Lo escrito mientras se enviaba se vuelve a aplicar encima de lo recibido
-          for (const { n: _n, ...o } of resto) {
-            const rr = await aplicar(o, this.usuario, this.lector).catch(() => [])
-            const t2 = this.db.transaction('registros', 'readwrite')
-            for (const r of rr) { this.registros.set(r.id, r); t2.objectStore('registros').put(r) }
-            await hecho(t2)
-          }
-          this.pendientes = resto.length
-        }))
+        const d = await llamar<Respuesta>('sincronizar', { desde: this.seq, operaciones: cola.map(({ n: _n, ...o }) => o) })
+        if (this.cerrado) return
+        await (this.turno = this.turno.then(() => this.incorporar(d, cola)))
         d.rechazadas.forEach((x) => this.avisar(x.motivo))
-        mas = d.mas || this.pendientes > 0
-        this.conexion = mas ? 'enviando' : 'al-dia'
-        this.emitir()
+        mas = d.mas || this.pendientes > 0 || d.rechazadas.length > 0
       }
-    } catch { this.conexion = navigator.onLine ? 'error' : 'sin-conexion'; this.emitir() } finally { this.enviando = false }
+      await this.sincronizarMensajes()
+      this.conexion = 'al-dia'; this.emitir()
+    } catch (e) {
+      if (this.cerrado) return
+      const q = e as { code?: string; message?: string }
+      this.conexion = !navigator.onLine || /fetch|network|load failed/i.test(q.message ?? '') ? 'sin-conexion' : 'error'; this.emitir()
+      if (q.code === '42501' || q.code === 'PGRST301' || q.code === 'PGRST303') this.alCaducar()
+    } finally { this.enviando = false; if (this.repetir) { this.repetir = false; void this.sincronizar() } }
+  }
+  private async incorporar(d: Respuesta, cola: EnCola[]) {
+    const t = this.db.transaction(['registros', 'cola', 'meta', 'mensajes'], 'readwrite'), cs = t.objectStore('cola'), rs = t.objectStore('registros')
+    const quitar = (id: string) => { this.registros.delete(id); rs.delete(id) }
+    for (const o of cola) cs.delete(o.n)
+    // Lo rechazado se deshace: se olvida aquí y se vuelve a pedir todo
+    for (const x of d.rechazadas) quitar(x.id)
+    this.seq = d.rechazadas.length ? 0 : d.seq
+    for (const c of d.cambios) {
+      const r: Registro = { ...c, at: Number(c.at), seq: Number(c.seq) }
+      try { if (!r.borrado) validar(r.clase, r.datos); this.registros.set(r.id, r); rs.put(r) } catch { console.warn('Registro ignorado', r.clase) }
+    }
+    // Quien ya no es cliente, o ha retirado el consentimiento, desaparece también de este dispositivo
+    this.clientes = d.atletas
+    const con = new Set(d.atletas.filter((a) => a.consiente).map((a) => a.id))
+    for (const r of [...this.registros.values()]) if (r.atletaId && !con.has(r.atletaId)) quitar(r.id)
+    for (const m of [...this.mensajes.values()]) if (!con.has(m.atletaId)) { this.mensajes.delete(m.id); t.objectStore('mensajes').delete(m.id) }
+    if (this.usuario.rol === 'atleta') this.consiente = d.atletas[0]?.consiente ?? false
+    t.objectStore('meta').put(this.seq, 'seq'); t.objectStore('meta').put(d.atletas, 'clientes')
+    const resto = (await pedir(cs.getAll())) as EnCola[]
+    await hecho(t)
+    // Lo escrito mientras se enviaba se vuelve a aplicar encima de lo recibido
+    for (const { n: _n, ...o } of resto) {
+      const rr = await aplicar(o, this.usuario, this.lector).catch(() => []), t2 = this.db.transaction('registros', 'readwrite')
+      for (const r of rr) { this.registros.set(r.id, r); t2.objectStore('registros').put(r) }
+      await hecho(t2)
+    }
+    this.pendientes = resto.length
+    this.conexion = d.mas || resto.length ? 'enviando' : this.conexion
+    this.emitir()
   }
 
   // ——— Lecturas (se calculan una vez por cambio) ———
@@ -146,6 +241,9 @@ export class Almacen {
   expediente(id: string): Expediente | null {
     return this.memo('x:' + id, () => expediente(id, this.memo('por', () => { const m = new Map<string, Registro[]>(); for (const r of this.registros.values()) if (r.atletaId) (m.get(r.atletaId) ?? m.set(r.atletaId, []).get(r.atletaId)!).push(r); return m }).get(id) ?? []))
   }
+  /** Conversación de un atleta, de antiguo a reciente */
+  charla(id: string): Mensaje[] { return this.memo('m:' + id, () => [...this.mensajes.values()].filter((m) => m.atletaId === id).sort((a, b) => a.creado.localeCompare(b.creado))) }
+  noLeidos(id?: string): number { return this.memo('nl:' + id, () => [...this.mensajes.values()].filter((m) => (!id || m.atletaId === id) && m.autorId !== this.usuario.id && !m.leido).length) }
   get atletas(): Expediente[] { return this.memo('at', () => [...this.registros.values()].filter((r) => r.clase === 'atleta' && !r.borrado).map((r) => this.expediente(r.id)!).filter((x) => x?.ficha.activo)) }
 }
 

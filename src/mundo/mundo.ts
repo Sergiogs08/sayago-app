@@ -84,7 +84,7 @@ export class Mundo {
   constructor(private caja: HTMLElement) {
     this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
     this.r.shadowMap.enabled = true
-    this.r.shadowMap.type = THREE.PCFSoftShadowMap
+    this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.shadowMap.autoUpdate = false
     this.r.domElement.setAttribute('aria-hidden', 'true')
     this.capa = document.createElement('div')
@@ -304,7 +304,7 @@ gl_FragColor=vec4(col,1.);}`,
   private rotular() {
     const W = this.caja.clientWidth, H = this.caja.clientHeight, L = this.libre
     const es = this.paso < 0.75 || this.v.k < 0.6 ? [] : this.act!.etiquetas(this.v)
-    const vistas = new Set<string>()
+    const vistas = new Set<string>(), puestas: { x: number; y: number; w: number }[] = []
     for (const e of es) {
       const p = this.proy.copy(e.punto).project(this.cam)
       const x = ((p.x + 1) / 2) * W, y = ((1 - p.y) / 2) * H
@@ -323,7 +323,12 @@ gl_FragColor=vec4(col,1.);}`,
       const w = +(b.dataset.w || (b.dataset.w = String(b.offsetWidth)))
       const izq = e.dx < 0
       let bx = x + e.dx - (izq ? w : 0); bx = Math.max(L.x + 14, Math.min(L.x + L.w - w - 14, bx))
-      const by = Math.max(L.y + 56, Math.min(L.y + L.h - 44, y + e.dy))
+      let by = Math.max(L.y + 56, Math.min(L.y + L.h - 44, y + e.dy))
+      // Si pisa a otra, baja; si no cabe, sube
+      const choca = () => puestas.find((q) => bx < q.x + q.w + 6 && q.x < bx + w + 6 && Math.abs(by - q.y) < 40)
+      for (let i = 0, q; i < 6 && (q = choca()); i++) by = q.y + 40
+      if (by > L.y + L.h - 44) { by = L.y + L.h - 44; for (let i = 0, q; i < 6 && (q = choca()); i++) by = q.y - 40 }
+      puestas.push({ x: bx, y: by, w })
       b.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`
       const ex = x < bx ? bx : x > bx + w ? bx + w : x
       n.l.setAttribute('x1', x.toFixed(1)); n.l.setAttribute('y1', y.toFixed(1)); n.l.setAttribute('x2', ex.toFixed(1)); n.l.setAttribute('y2', (by + (ex === x ? (y < by ? 0 : 34) : 9)).toFixed(1))

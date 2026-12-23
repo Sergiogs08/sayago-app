@@ -4,11 +4,11 @@ import { validar } from './validar.ts'
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
 export class Rechazo extends Error {}
 
-const DEL_ATLETA: Clase[] = ['sesion', 'dia', 'revision']
+const DEL_ATLETA: Clase[] = ['sesion', 'dia', 'revision', 'cumplida']
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
 const COMUNES: Clase[] = ['ejercicio', 'alimento']
 
-/** Qué puede leer cada usuario. Es la misma regla en el servidor y en el teléfono. */
+/** Qué puede leer cada usuario. El servidor aplica la misma regla por su cuenta (privado.visible). */
 export function puedeVer(u: Usuario, r: Registro): boolean {
   if (u.rol === 'preparador') return true
   if (SOLO_PREPARADOR.includes(r.clase)) return false
@@ -20,7 +20,7 @@ export function puedeVer(u: Usuario, r: Registro): boolean {
 
 /**
  * Única puerta de escritura. Comprueba permisos y reglas y devuelve los registros que hay que guardar juntos.
- * La usan el cliente (respuesta inmediata) y el servidor (decisión final).
+ * Da la respuesta inmediata en el teléfono; la decisión final la toma el servidor con las mismas reglas (privado.aplicar).
  */
 export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Registro[]> {
   const previo = await db.get(op.id)
@@ -45,7 +45,7 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    if (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento'].includes(previo.clase)) throw new Rechazo('No se puede borrar este dato')
+    if (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo'].includes(previo.clase)) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 

@@ -1,7 +1,7 @@
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { diferencias } from '../dominio/analisis.ts'
-import { diaSemana, hoy, lunes, sumar } from '../dominio/fechas.ts'
-import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, Registro, Revision, Rutina, Serie, Sesion } from '../dominio/tipos.ts'
+import { diaSemana, hoy, lunes, sumar, num } from '../dominio/fechas.ts'
+import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea } from '../dominio/tipos.ts'
 
 /** Datos inventados. Ninguna persona, medida o historia es real. */
 import { PREPARADOR } from './demo-ids.ts'
@@ -57,7 +57,8 @@ const BASE: Record<string, number> = { 'press-banca': 0.95, 'remo-barra': 0.85, 
 
 interface Perfil { id: string; n: string; kg: number; fuerza: number; nivel: Atleta['nivel']; fase: Atleta['fase']; obj: string; rutina: (d: number[]) => Rutina; dias: number[]; adh: number; mejora: number; frena?: number; peso: number; ritmo: [number, number]; kcal: number; sem: number; parado?: number; dietaAdh: number; rev: 'pendiente' | 'respondida' | 'falta'; est?: Partial<Revision>; comp?: string; lim?: string }
 
-export function datosDemo(ref = hoy()): Registro[] {
+export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensaje[] } {
+  const mensajes: Mensaje[] = []
   const w = (o: number) => ((diaSemana(ref) - 1 + o) % 7) + 1
   const P: Perfil[] = [
     { id: 'a01', n: 'Marcos Vidal', kg: 81.4, fuerza: 1, nivel: 'intermedio', fase: 'definición', obj: 'Perder grasa manteniendo la fuerza en los básicos.', rutina: TORSO_PIERNA, dias: [w(0), w(1), w(3), w(4)], adh: 0.96, mejora: 0.007, peso: -0.5, ritmo: [-0.8, -0.3], kcal: 30, sem: 11, dietaAdh: 0.9, rev: 'respondida' },
@@ -136,6 +137,17 @@ export function datosDemo(ref = hoy()): Registro[] {
       if (!(ultima && p.rev === 'pendiente')) poner('respuesta', `${id}-resp`, p.id, { revisionId: id, texto: ['Muy bien. Mantén el plan una semana más y prioriza dormir.', 'Se nota la constancia. Sigue anotando el RIR real de cada serie.', 'Buen trabajo. La semana que viene busca una repetición más en el primer ejercicio.'][s % 3], at: new Date(ts(env, 21, 15)).toISOString() }, ts(env, 21, 15), PREPARADOR)
     }
     if (n < 4) poner('nota', `${p.id}-n1`, p.id, { texto: ['Responde bien a poco volumen de pecho.', 'Vigilar el sueño: es lo primero que se le cae en preparación.', 'Viaja por trabajo a final de mes.', 'Grabar el press para revisar la posición del hombro.'][n], at: new Date(ts(sumar(ref, -12), 12)).toISOString() }, ts(sumar(ref, -12), 12), PREPARADOR)
+    // Tareas, objetivo y conversación
+    const tarea = (id: string, t: Omit<Tarea, 'activa' | 'creada'>, f: string) => poner('tarea', `${p.id}-${id}`, p.id, { ...t, creada: f, activa: true }, ts(f, 11), PREPARADOR)
+    tarea('t1', { titulo: 'Caminar 9.000 pasos', repetir: 'diaria' }, sumar(ref, -13))
+    for (let f = sumar(ref, -13); f < ref; f = sumar(f, 1)) if (r() < p.adh * 0.85) poner('cumplida', `${p.id}-t1:${f}`, p.id, { tareaId: `${p.id}-t1`, periodo: f, hecha: true, at: new Date(ts(f, 21)).toISOString() }, ts(f, 21), p.id)
+    if (n % 3 === 0) tarea('t2', { titulo: 'Grabar una serie de press de lado', detalle: 'La última serie, con el móvil a la altura del banco.', repetir: 'una', para: sumar(ref, n ? -2 : 2) }, sumar(ref, -5))
+    if (p.fase === 'definición' || p.fase === 'volumen') poner('objetivo', `${p.id}-o1`, p.id, { tipo: 'peso', titulo: p.peso < 0 ? 'Bajar de peso sin prisa' : 'Subir de peso despacio', desde: Math.round((p.kg - (p.peso / 100) * p.kg * p.sem) * 10) / 10, meta: Math.round((p.kg + (p.peso / 100) * p.kg * 5) * 10) / 10, para: sumar(ref, 35), estado: 'abierto', creado: alta }, ts(alta, 12), PREPARADOR)
+    const marca = Math.ceil((p.kg * 0.95 * p.fuerza * 1.02) / 2.5) * 2.5
+    if (p.nivel !== 'principiante') poner('objetivo', `${p.id}-o2`, p.id, { tipo: 'marca', titulo: `Press banca ${num(marca, 2)} kg × 5`, ejercicioId: 'press-banca', meta: marca, reps: 5, desde: Math.max(20, Math.round((marca * 0.8) / 2.5) * 2.5), estado: 'abierto', creado: alta }, ts(alta, 12), PREPARADOR)
+    const charla: [boolean, string, number, number][] = p.id === 'a01' ? [[false, 'He dejado el press en 72,5 porque la última se me atascó.', -2, 20], [true, 'Bien hecho. Quédate ahí hasta sacar 8 en todas y entonces subimos.', -2, 21], [false, 'Hecho. Mañana me toca torso.', -1, 19], [true, 'Perfecto. Grábame la última serie de press, quiero ver el recorrido.', -1, 22]]
+      : p.id === 'a04' ? [[false, 'Me molesta un poco el hombro al bajar en el press. ¿Lo dejo?', -1, 18]] : p.id === 'a08' ? [[true, '¿Qué tal la semana?', -3, 10], [false, 'Muy bien, aunque la prensa siempre está ocupada.', -3, 12]] : []
+    charla.forEach(([mio, texto, d, h], i) => mensajes.push({ id: `${p.id}-m${i}`, atletaId: p.id, autorId: mio ? PREPARADOR : p.id, texto, creado: new Date(ts(sumar(ref, d), h)).toISOString(), leido: i === charla.length - 1 ? null : new Date(ts(sumar(ref, d), h, 30)).toISOString() }))
   })
-  return out
+  return { registros: out, mensajes }
 }

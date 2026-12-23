@@ -7,7 +7,7 @@ import { BRONCE, Cuerpo } from '../cuerpo.ts'
 import { haz, polvo, superficie } from '../materiales.ts'
 import { liberar, type Contexto, type Escenario, type Etiqueta } from '../mundo.ts'
 
-export interface DatosEntreno { musculos: Musculo[]; ayudan: Musculo[]; /** kg en la barra, si el ejercicio la usa */ barra: number | null; /** 0–1: descanso consumido; null = sin descanso */ descanso: number | null; general?: boolean }
+export interface DatosEntreno { musculos: Musculo[]; ayudan: Musculo[]; /** kg en la barra, si el ejercicio la usa */ barra: number | null; /** 0–1: descanso consumido; null = sin descanso */ descanso: number | null; general?: boolean; /** series guardadas: al subir, la sala responde */ guardadas?: number; marca?: boolean }
 
 /** Sala de hierro. Un foco cae sobre el músculo del ejercicio actual y la barra lleva los discos reales. */
 export default async function entreno(ctx: Contexto): Promise<Escenario> {
@@ -88,7 +88,7 @@ float r=length(P.xz);float aro=smoothstep(.012,.006,abs(r-.86));col=mix(col,vec3
   const cuerpo = await Cuerpo.crear(BRONCE)
   escena.add(cuerpo.grupo)
 
-  let d: DatosEntreno = { musculos: ['pecho_medio'], ayudan: [], barra: null, descanso: null, general: true }, firma = ''
+  let d: DatosEntreno = { musculos: ['pecho_medio'], ayudan: [], barra: null, descanso: null, general: true }, firma = '', golpe = 0, brillo = 0
   const obj = { c: new THREE.Vector3(0, 1.1, 0), alto: 1.9, ancho: 0.9, az: 0.3 }, act = { c: obj.c.clone(), alto: 2.6, ancho: 1.2, az: 0.3 }
   const enfocar = () => {
     const ms = d.musculos.length ? d.musculos : (['pecho_medio'] as Musculo[]), b = new THREE.Box3()
@@ -110,7 +110,8 @@ float r=length(P.xz);float aro=smoothstep(.012,.006,abs(r-.86));col=mix(col,vec3
   return {
     escena, clima: { exposicion: 1.0, bloom: 0.6, vineta: 0.62, grano: 0.05, fondo: '#05080f' }, recorrido: false, duracion: 1300,
     datos(x) {
-      d = x as DatosEntreno; uD.value = d.descanso ?? 0
+      const antes = d.guardadas; d = x as DatosEntreno; if (antes !== undefined && (d.guardadas ?? 0) > antes) { golpe = 1; brillo = d.marca ? 1 : 0 }
+      uD.value = d.descanso ?? 0
       const f = JSON.stringify([d.musculos, d.ayudan, d.barra, d.general]); if (f === firma) return; firma = f
       cuerpo.pintar({ ...Object.fromEntries(d.ayudan.map((m) => [m, { color: '#7d6235', luz: 0.06 }])), ...Object.fromEntries(d.musculos.map((m) => [m, { color: '#c08a35', luz: 0.5 }])) })
       cargar(d.barra); enfocar()
@@ -123,8 +124,12 @@ float r=length(P.xz);float aro=smoothstep(.012,.006,abs(r-.86));col=mix(col,vec3
       act.c.lerp(obj.c, a); act.alto += (obj.alto - act.alto) * a; act.ancho += (obj.ancho - act.ancho) * a
       let g = (obj.az - act.az) % (Math.PI * 2); if (g > Math.PI) g -= Math.PI * 2; if (g < -Math.PI) g += Math.PI * 2
       act.az += g * a
-      const k = cuerpo.tick(dt)
-      return k || Math.abs(g) > 0.002 || Math.abs(obj.alto - act.alto) > 0.002
+      const k = cuerpo.tick(dt), vivo = golpe > 0.002
+      // Serie guardada: el foco golpea y la barra rebota. Con marca nueva, el polvo se enciende en oro.
+      golpe *= Math.exp(-dt / 0.32); brillo *= Math.exp(-dt / 1.3)
+      foco.intensity = 105 * (1 + golpe * 0.9 + brillo * 0.7); barra.position.y = 0.225 + Math.abs(Math.sin(golpe * 9)) * golpe * 0.05
+      motas.scale.setScalar(1 + brillo * 0.25); relleno.intensity = 1.5 + brillo * 14
+      return vivo || brillo > 0.01 || k || Math.abs(g) > 0.002 || Math.abs(obj.alto - act.alto) > 0.002
     },
     toma(o, v) {
       const fov = 26, tan = Math.tan((fov * Math.PI) / 360), dist = Math.max(act.alto / 2 / tan, act.ancho / 2 / tan / v.aspecto) + 0.25
