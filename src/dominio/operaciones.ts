@@ -1,0 +1,94 @@
+import type { Clase, Dia, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Usuario } from './tipos.ts'
+import { validar } from './validar.ts'
+
+export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
+export class Rechazo extends Error {}
+
+const DEL_ATLETA: Clase[] = ['sesion', 'dia', 'revision']
+const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
+const COMUNES: Clase[] = ['ejercicio', 'alimento']
+
+/** Qué puede leer cada usuario. Es la misma regla en el servidor y en el teléfono. */
+export function puedeVer(u: Usuario, r: Registro): boolean {
+  if (u.rol === 'preparador') return true
+  if (SOLO_PREPARADOR.includes(r.clase)) return false
+  if (r.atletaId === null) return COMUNES.includes(r.clase)
+  if (r.atletaId !== u.atletaId) return false
+  if (r.clase === 'plan') { const e = (r.datos as Plan).estado; return e === 'activo' || e === 'anterior' }
+  return true
+}
+
+/**
+ * Única puerta de escritura. Comprueba permisos y reglas y devuelve los registros que hay que guardar juntos.
+ * La usan el cliente (respuesta inmediata) y el servidor (decisión final).
+ */
+export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Registro[]> {
+  const previo = await db.get(op.id)
+  const firma = { at: op.at, autor: u.id }
+
+  if (op.tipo === 'aprobar' || op.tipo === 'descartar') {
+    if (u.rol !== 'preparador') throw new Rechazo('Solo el preparador puede aprobar o descartar')
+    if (!previo || previo.clase !== 'plan' || previo.borrado) throw new Rechazo('Ese borrador ya no existe')
+    const plan = previo.datos as Plan
+    if (plan.estado === 'activo' && op.tipo === 'aprobar') return []
+    if (plan.estado !== 'borrador') throw new Rechazo('Solo se puede decidir sobre un borrador')
+    if (op.tipo === 'descartar') return [{ ...previo, ...firma, datos: { ...plan, estado: 'descartado' } } as Registro]
+    if (plan.motivo.trim().length < 8) throw new Rechazo('Escribe el motivo del cambio antes de aprobarlo')
+    if (!contenidoCompleto(plan)) throw new Rechazo('El plan está vacío: añade contenido antes de aprobarlo')
+    const otros = await db.planes(previo.atletaId!, plan.tipo)
+    const version = Math.max(0, ...otros.filter((o) => o.datos.estado !== 'borrador' && o.datos.estado !== 'descartado').map((o) => o.datos.version)) + 1
+    return [
+      ...otros.filter((o) => o.id !== op.id && o.datos.estado === 'activo').map((o) => ({ ...o, ...firma, datos: { ...o.datos, estado: 'anterior' as const } })),
+      { ...previo, ...firma, datos: { ...plan, estado: 'activo', version, aprobado: new Date(op.at).toISOString() } } as Registro,
+    ]
+  }
+
+  if (op.tipo === 'borrar') {
+    if (!previo) return []
+    if (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento'].includes(previo.clase)) throw new Rechazo('No se puede borrar este dato')
+    return [{ ...previo, ...firma, borrado: true }]
+  }
+
+  const { clase, atletaId, id } = op
+  if (previo && (previo.clase !== clase || previo.atletaId !== atletaId)) throw new Rechazo('El identificador pertenece a otro dato')
+  if (COMUNES.includes(clase) !== (atletaId === null)) throw new Rechazo('Destino incorrecto')
+  if (DEL_ATLETA.includes(clase)) {
+    if (u.rol !== 'atleta' || u.atletaId !== atletaId) throw new Rechazo('Solo el propio atleta puede registrar esto')
+  } else if (u.rol !== 'preparador') throw new Rechazo('Solo el preparador puede cambiar esto')
+
+  let datos = validar(clase, op.datos)
+  if (clase === 'atleta' && id !== atletaId) throw new Rechazo('Identificador de atleta incorrecto')
+  if (clase === 'plan') {
+    const nuevo = datos as Plan
+    if (nuevo.estado !== 'borrador') throw new Rechazo('Los planes se guardan como borrador y se aprueban aparte')
+    if (previo && (previo.datos as Plan).estado !== 'borrador') throw new Rechazo('Un plan aprobado no se modifica: crea un borrador nuevo')
+  }
+  if (previo && clase === 'sesion') datos = unirSesion(previo.datos as Sesion, datos as Sesion)
+  else if (previo && clase === 'dia') datos = unirDia(previo.datos as Dia, datos as Dia)
+  else if (previo && previo.at > op.at) return [] // había una escritura posterior
+  return [{ clase, id, atletaId, datos, ...firma, at: Math.max(op.at, previo?.at ?? 0) } as Registro]
+}
+
+const contenidoCompleto = (p: Plan) => p.tipo === 'rutina'
+  ? (p.contenido as Rutina).dias.some((d) => d.items.length)
+  : (p.contenido as Dieta).dias.some((d) => d.comidas.some((c) => c.items.length))
+
+/** Une dos copias campo a campo: gana la marca de tiempo más reciente de cada uno, no la copia entera. */
+function unirCampos<T extends { m: Record<string, number> }>(a: T, b: T, campos: (keyof T & string)[]): T {
+  const r = { ...a, m: { ...a.m } }
+  for (const c of campos) if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r[c] = b[c]; r.m[c] = b.m[c] }
+  return r
+}
+export function unirSesion(a: Sesion, b: Sesion): Sesion {
+  const r = unirCampos(a, b, ['fin', 'esfuerzo', 'nota'])
+  r.inicio = Math.min(a.inicio, b.inicio)
+  r.series = { ...a.series }
+  for (const s of Object.values(b.series)) if (!r.series[s.id] || s.at > r.series[s.id].at) r.series[s.id] = s
+  return r
+}
+export function unirDia(a: Dia, b: Dia): Dia {
+  const r = unirCampos(a, b, ['peso', 'pasos'])
+  r.comidas = { ...a.comidas }
+  for (const [k, v] of Object.entries(b.comidas)) { const c = 'c:' + k; if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r.comidas[k] = v; r.m[c] = b.m[c] } }
+  return r
+}

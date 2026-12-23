@@ -1,0 +1,73 @@
+import type { Clase } from './tipos.ts'
+import { MUSCULOS } from './tipos.ts'
+import { Rechazo } from './operaciones.ts'
+
+/** Validación de forma y límites. Lo que no está en el esquema se elimina. */
+type V = (x: unknown, ruta: string) => unknown
+const no = (r: string, m: string): never => { throw new Rechazo(`${r}: ${m}`) }
+const txt = (max = 400): V => (x, r) => typeof x === 'string' && x.length <= max ? x : no(r, `texto de hasta ${max} caracteres`)
+const nro = (a: number, b: number): V => (x, r) => typeof x === 'number' && Number.isFinite(x) && x >= a && x <= b ? x : no(r, `número entre ${a} y ${b}`)
+const uno = (...o: unknown[]): V => (x, r) => o.includes(x) ? x : no(r, 'valor no admitido')
+const bool: V = (x, r) => typeof x === 'boolean' ? x : no(r, 'sí o no')
+const fecha: V = (x, r) => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x)) ? x : no(r, 'fecha no válida')
+const instante: V = (x, r) => typeof x === 'string' && !isNaN(Date.parse(x)) ? x : no(r, 'fecha no válida')
+const opc = (v: V): V => (x, r) => x === undefined || x === null ? undefined : v(x, r)
+const nulo = (v: V): V => (x, r) => x === null ? null : v(x, r)
+const lista = (v: V, max: number): V => (x, r) => Array.isArray(x) && x.length <= max ? x.map((e, i) => v(e, `${r}[${i}]`)) : no(r, `lista de hasta ${max}`)
+const esObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+const obj = (e: Record<string, V>): V => (x, r) => {
+  if (!esObj(x)) return no(r, 'objeto')
+  const o: Record<string, unknown> = {}
+  for (const k in e) { const v = e[k](x[k], r ? `${r}.${k}` : k); if (v !== undefined) o[k] = v }
+  return o
+}
+const mapa = (v: V, max: number, clave = /^[\w:.-]{1,80}$/): V => (x, r) => {
+  if (!esObj(x) || Object.keys(x).length > max) return no(r, 'demasiados elementos')
+  return Object.fromEntries(Object.entries(x).filter(([k]) => k !== '__proto__').map(([k, y]) => [clave.test(k) ? k : no(r, 'clave no válida'), v(y, `${r}.${k}`)]))
+}
+const id = txt(80), tiempo = nro(0, 4e12), musc = uno(...Object.keys(MUSCULOS))
+const par = (a: number, b: number): V => (x, r) => { const l = lista(nro(a, b), 2)(x, r) as number[]; return l.length === 2 && l[0] <= l[1] ? l : no(r, 'rango no válido') }
+
+const rutina = obj({
+  nombre: txt(80), notas: opc(txt(2000)),
+  dias: lista(obj({
+    id, nombre: txt(60), dia: nulo(nro(1, 7)),
+    items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), nota: opc(txt(400)) }), 20),
+  }), 7),
+})
+const dieta = obj({
+  nombre: txt(80), notas: opc(txt(2000)),
+  dias: lista(obj({
+    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'),
+    comidas: lista(obj({
+      id, nombre: txt(60), hora: txt(5), nota: opc(txt(400)),
+      items: lista(obj({ id, alimentoId: id, gramos: nro(0, 3000), cambios: opc(lista(obj({ alimentoId: id, gramos: nro(0, 3000) }), 6)) }), 20),
+    }), 10),
+  }), 7),
+})
+const plan: V = (x, r) => {
+  const b = obj({ tipo: uno('rutina', 'dieta'), estado: uno('borrador', 'activo', 'anterior', 'descartado'), version: nro(0, 9999), motivo: txt(1000), basadoEn: nulo(id), creado: instante, aprobado: opc(instante), cambios: opc(lista(txt(300), 60)) })(x, r) as Record<string, unknown>
+  return { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)((x as Record<string, unknown>).contenido, 'contenido') }
+}
+const nota5 = nro(1, 5)
+
+const ESQUEMAS: Record<Clase, V> = {
+  atleta: obj({
+    nombre: txt(80), nivel: uno('principiante', 'intermedio', 'avanzado', 'competición'), fase: uno('definición', 'volumen', 'mantenimiento', 'preparación', 'aprendizaje'),
+    objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)),
+    ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha),
+  }),
+  plan,
+  sesion: obj({
+    planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200),
+    series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool) }), 200), m: mapa(tiempo, 10),
+  }),
+  dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), comidas: mapa(bool, 30), m: mapa(tiempo, 40) }),
+  revision: obj({ semana: fecha, energia: nota5, sueno: nota5, hambre: nota5, estres: nota5, agujetas: nota5, dieta: nota5, molestias: txt(1000), comentario: txt(2000), enviada: instante }),
+  respuesta: obj({ revisionId: id, texto: txt(3000), at: instante }),
+  nota: obj({ texto: txt(3000), at: instante }),
+  aplazada: obj({ clave: txt(80), hasta: fecha }),
+  ejercicio: obj({ id, nombre: txt(80), equipo: uno('barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower'), primarios: lista(musc, 6), secundarios: lista(musc, 8), salto: nro(0, 20), preparacion: txt(600), claves: lista(txt(300), 8), error: txt(400), propio: opc(bool) }),
+  alimento: obj({ id, nombre: txt(80), grupo: uno('proteína', 'hidratos', 'grasa', 'verdura', 'fruta', 'lácteo', 'otro'), kcal: nro(0, 950), p: nro(0, 100), h: nro(0, 100), g: nro(0, 100), unidad: opc(obj({ nombre: txt(30), gramos: nro(1, 1000) })), propio: opc(bool) }),
+}
+export const validar = (c: Clase, x: unknown) => ESQUEMAS[c] ? ESQUEMAS[c](x, '') : no('clase', 'desconocida')

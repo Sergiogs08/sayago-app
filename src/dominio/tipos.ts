@@ -1,0 +1,90 @@
+export type Rol = 'preparador' | 'atleta'
+export interface Usuario { id: string; rol: Rol; nombre: string; atletaId: string | null }
+
+export const MUSCULOS = {
+  pecho_superior: { nombre: 'Pectoral superior', region: 'Pecho', vista: 'frente' },
+  pecho_medio: { nombre: 'Pectoral medio e inferior', region: 'Pecho', vista: 'frente' },
+  dorsal: { nombre: 'Dorsal ancho', region: 'Espalda', vista: 'espalda' },
+  trapecio_medio: { nombre: 'Trapecio medio y romboides', region: 'Espalda', vista: 'espalda' },
+  trapecio_superior: { nombre: 'Trapecio superior', region: 'Espalda', vista: 'espalda' },
+  lumbar: { nombre: 'Erectores espinales', region: 'Espalda', vista: 'espalda' },
+  manguito: { nombre: 'Rotadores externos', region: 'Hombro', vista: 'espalda' },
+  deltoides_anterior: { nombre: 'Deltoides anterior', region: 'Hombro', vista: 'frente' },
+  deltoides_lateral: { nombre: 'Deltoides lateral', region: 'Hombro', vista: 'lado' },
+  deltoides_posterior: { nombre: 'Deltoides posterior', region: 'Hombro', vista: 'espalda' },
+  biceps: { nombre: 'Bíceps', region: 'Brazo', vista: 'frente' },
+  braquial: { nombre: 'Braquial y braquiorradial', region: 'Brazo', vista: 'frente' },
+  triceps: { nombre: 'Tríceps', region: 'Brazo', vista: 'espalda' },
+  antebrazo: { nombre: 'Antebrazo', region: 'Brazo', vista: 'frente' },
+  abdomen: { nombre: 'Recto abdominal', region: 'Core', vista: 'frente' },
+  oblicuos: { nombre: 'Oblicuos', region: 'Core', vista: 'lado' },
+  serrato: { nombre: 'Serrato anterior', region: 'Core', vista: 'lado' },
+  gluteo_mayor: { nombre: 'Glúteo mayor', region: 'Pierna', vista: 'espalda' },
+  gluteo_medio: { nombre: 'Glúteo medio', region: 'Pierna', vista: 'lado' },
+  cuadriceps: { nombre: 'Cuádriceps', region: 'Pierna', vista: 'frente' },
+  isquios: { nombre: 'Isquiosurales', region: 'Pierna', vista: 'espalda' },
+  aductores: { nombre: 'Aductores', region: 'Pierna', vista: 'frente' },
+  gemelos: { nombre: 'Gemelos', region: 'Pierna', vista: 'espalda' },
+  soleo: { nombre: 'Sóleo', region: 'Pierna', vista: 'espalda' },
+  tibial: { nombre: 'Tibial anterior', region: 'Pierna', vista: 'frente' },
+} as const satisfies Record<string, { nombre: string; region: string; vista: 'frente' | 'espalda' | 'lado' }>
+export type Musculo = keyof typeof MUSCULOS
+export const IDS_MUSCULO = Object.keys(MUSCULOS) as Musculo[]
+
+export type Equipo = 'barra' | 'mancuernas' | 'polea' | 'máquina' | 'peso corporal' | 'multipower'
+export interface Ejercicio {
+  id: string; nombre: string; equipo: Equipo
+  primarios: Musculo[]; secundarios: Musculo[]
+  /** Salto mínimo de carga en kg */
+  salto: number
+  preparacion: string; claves: string[]; error: string
+  propio?: boolean
+}
+export interface Alimento { id: string; nombre: string; grupo: 'proteína' | 'hidratos' | 'grasa' | 'verdura' | 'fruta' | 'lácteo' | 'otro'; kcal: number; p: number; h: number; g: number; unidad?: { nombre: string; gramos: number }; propio?: boolean }
+
+export type Fase = 'definición' | 'volumen' | 'mantenimiento' | 'preparación' | 'aprendizaje'
+export interface Atleta {
+  nombre: string; nivel: 'principiante' | 'intermedio' | 'avanzado' | 'competición'; fase: Fase
+  objetivo: string; alta: string; nacimiento?: number; alturaCm?: number; limitaciones?: string
+  /** Variación de peso buscada, en % del peso corporal por semana [mín, máx] */
+  ritmo: [number, number]
+  /** Series semanales objetivo por músculo [mín, máx] */
+  volumen: Partial<Record<Musculo, [number, number]>>
+  pasos?: number; activo: boolean; competicion?: string
+}
+
+export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string }
+export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = domingo */ dia: number | null; items: ItemRutina[] }
+export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string }
+
+export interface ItemDieta { id: string; alimentoId: string; gramos: number; cambios?: { alimentoId: string; gramos: number }[] }
+export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string }
+export interface TipoDia { id: string; nombre: string; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; comidas: Comida[] }
+export interface Dieta { nombre: string; dias: TipoDia[]; notas?: string }
+
+export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
+export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[] }
+
+export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean }
+export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number> }
+/** Registro diario: cada campo lleva su marca de tiempo en `m` para poder unir cambios de varios dispositivos */
+export interface Dia { fecha: string; peso?: number; pasos?: number; comidas: Record<string, boolean>; m: Record<string, number> }
+export interface Revision { semana: string; energia: number; sueno: number; hambre: number; estres: number; agujetas: number; dieta: number; molestias: string; comentario: string; enviada: string }
+export interface Respuesta { revisionId: string; texto: string; at: string }
+export interface Nota { texto: string; at: string }
+export interface Aplazada { clave: string; hasta: string }
+
+export interface Contenidos {
+  atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
+  nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
+}
+export type Clase = keyof Contenidos
+export interface Registro<K extends Clase = Clase> {
+  clase: K; id: string; /** null = biblioteca común */ atletaId: string | null
+  datos: Contenidos[K]; borrado?: boolean; at: number; autor: string; seq?: number
+}
+export type Operacion =
+  | { opId: string; tipo: 'guardar'; clase: Clase; id: string; atletaId: string | null; datos: unknown; at: number }
+  | { opId: string; tipo: 'borrar'; clase: Clase; id: string; at: number }
+  | { opId: string; tipo: 'aprobar'; id: string; at: number }
+  | { opId: string; tipo: 'descartar'; id: string; at: number }
