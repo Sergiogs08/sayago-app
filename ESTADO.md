@@ -16,7 +16,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 
 ## Falta
 - [ ] Probar contra un proyecto real de Supabase y publicar en Cloudflare (necesita a Sergio)
-- [ ] Icono con mancuerna: tres opciones enviadas, falta elegir
+- [x] Icono: la S cruzada por una mancuerna (`tools/icono.mjs`), con original de 1024 px para las tiendas
 - [ ] Probar en un iPhone y un Android de verdad
 - [x] Vídeo propio del preparador, privado (en la fase 1)
 - [ ] Figura con el músculo que toca en cada ejercicio: hoy solo el pecho va en oro

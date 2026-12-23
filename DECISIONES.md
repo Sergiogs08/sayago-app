@@ -21,3 +21,4 @@
 - **Una versión nueva espera a que la persona pulse «Actualizar».** No recarga a mitad de una serie.
 - **Sin confirmación por correo.** La invitación de un solo uso ya identifica al cliente y el correo gratuito de Supabase es muy limitado.
 - **Los subtítulos van debajo del vídeo**, con un solo botón de pausa, para no tapar el movimiento.
+- **Icono:** la S cruzada por una mancuerna, en dos tintas planas. Sergio eligió la opción 1 de tres. Se regenera con `tools/icono.mjs`.
