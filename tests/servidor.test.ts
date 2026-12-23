@@ -1,0 +1,229 @@
+/* Pruebas contra un Supabase local de verdad (npx supabase start). No usa simulaciones:
+   entra con cuentas distintas y ataca la API directamente, como haría alguien con la clave pública. */
+import { execSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import pg from 'pg'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+
+const estado = Object.fromEntries(execSync('npx supabase status -o env 2>/dev/null').toString().split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replaceAll('"', '')]))
+const URL_ = estado.API_URL!, CLAVE = estado.PUBLISHABLE_KEY ?? estado.ANON_KEY!
+const bd = new pg.Client({ connectionString: estado.DB_URL })
+const nuevo = () => createClient(URL_, CLAVE, { auth: { persistSession: false, autoRefreshToken: false } })
+const HASH = 'a'.repeat(64), CONTRASENA = 'una clave larga'
+
+type Cuenta = { c: SupabaseClient; id: string; correo: string }
+async function alta(codigo: string, correo: string): Promise<Cuenta> {
+  const c = nuevo()
+  const { data, error } = await c.auth.signUp({ email: correo, password: CONTRASENA, options: { data: { codigo } } })
+  if (error) throw error
+  return { c, id: data.user!.id, correo }
+}
+const rpc = async (c: SupabaseClient, f: string, a: Record<string, unknown> = {}) => { const { data, error } = await c.rpc(f, a); if (error) throw new Error(error.message); return data }
+const sinc = (x: Cuenta, ops: unknown[] = [], desde = 0) => rpc(x.c, 'sincronizar', { desde, operaciones: ops.map((o) => ({ opId: randomUUID(), at: Date.now(), ...(o as object) })) })
+const plan = (atletaId: string, id: string, extra = {}) => ({ tipo: 'guardar', clase: 'plan', id, atletaId, datos: { tipo: 'rutina', estado: 'borrador', version: 0, motivo: 'Subimos volumen de espalda', contenido: { nombre: 'R', dias: [{ id: 'd', items: [{ id: 'i' }] }] }, ...extra } })
+const ver = (r: { cambios: { id: string; datos: Record<string, unknown> }[] }, id: string) => r.cambios.find((x) => x.id === id)
+const espera = async (f: () => boolean, ms = 8000) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise((r) => setTimeout(r, 50)); return f() }
+
+let coach: Cuenta, otro: Cuenta, ana: Cuenta, beto: Cuenta, codigoAna: string
+
+beforeAll(async () => {
+  await bd.connect()
+  await bd.query("delete from auth.users where email like '%@prueba.test' and id in (select id from public.perfiles where rol='atleta')")
+  await bd.query("delete from auth.users where email like '%@prueba.test'; delete from public.invitaciones")
+  const c1 = (await bd.query("select privado.invitar_preparador('Preparador Prueba') c")).rows[0].c
+  coach = await alta(c1, 'coach@prueba.test')
+  const c2 = 'OTRO-PREP-ARAD-OR23-4567'
+  await bd.query("insert into public.invitaciones (nombre, codigo_hash, caduca) values ('Otro', privado.huella($1), now() + interval '1 day')", [c2])
+  otro = await alta(c2, 'otro@prueba.test')
+  codigoAna = await rpc(coach.c, 'crear_invitacion', { nombre: 'Ana Ficticia', ficha: { fase: 'volumen' } })
+  ana = await alta(codigoAna, 'ana@prueba.test')
+  beto = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Beto Ficticio' }), 'beto@prueba.test')
+}, 60000)
+afterAll(async () => { for (const x of [coach, otro, ana, beto]) await x?.c.removeAllChannels(); await bd.end() })
+
+describe('acceso', () => {
+  test('sin invitación, con una inventada o ya usada no se crea cuenta', async () => {
+    for (const codigo of ['', 'AAAA-BBBB-CCCC-DDDD-EEEE', codigoAna]) await expect(alta(codigo, 'intruso@prueba.test')).rejects.toThrow()
+    expect((await bd.query("select 1 from auth.users where email='intruso@prueba.test'")).rowCount).toBe(0)
+  })
+  test('no se puede elegir el rol al registrarse', async () => {
+    const codigo = await rpc(coach.c, 'crear_invitacion', { nombre: 'Listo', ficha: { rol: 'preparador' } }), c = nuevo()
+    const { data } = await c.auth.signUp({ email: 'listo@prueba.test', password: CONTRASENA, options: { data: { codigo, rol: 'preparador', preparador_id: null } } })
+    expect((await bd.query('select rol, preparador_id from public.perfiles where id=$1', [data.user!.id])).rows[0]).toEqual({ rol: 'atleta', preparador_id: coach.id })
+    await rpc(c, 'eliminar_cliente', { atleta: data.user!.id })
+  })
+  test('el cliente queda vinculado a su preparador y solo ve a este', async () => {
+    const { data } = await ana.c.from('perfiles').select('id')
+    expect(data!.map((x) => x.id).sort()).toEqual([ana.id, coach.id].sort())
+    expect((await otro.c.from('perfiles').select('id')).data).toEqual([{ id: otro.id }])
+  })
+  test('un cliente no puede invitar ni crear códigos de acceso', async () => {
+    await expect(rpc(ana.c, 'crear_invitacion', { nombre: 'X' })).rejects.toThrow()
+    await expect(rpc(ana.c, 'crear_recuperacion', { atleta: beto.id })).rejects.toThrow()
+    await expect(rpc(otro.c, 'crear_recuperacion', { atleta: ana.id })).rejects.toThrow()
+  })
+  test('sin sesión no se lee nada', async () => {
+    for (const t of ['perfiles', 'registros', 'mensajes', 'invitaciones', 'consentimientos', 'auditoria', 'pulsos']) expect((await nuevo().from(t).select('*')).data ?? []).toEqual([])
+    await expect(rpc(nuevo(), 'sincronizar', { desde: 0, operaciones: [] })).rejects.toThrow()
+  })
+  test('la huella de las invitaciones no se puede leer', async () => { expect((await coach.c.from('invitaciones').select('codigo_hash')).error).toBeTruthy() })
+})
+
+describe('consentimiento', () => {
+  test('sin consentimiento no se guardan ni se ven datos; al darlo aparece la ficha', async () => {
+    const r = await sinc(coach, [plan(ana.id, 'p0')])
+    expect(r.rechazadas[0].motivo).toMatch(/consentimiento/)
+    expect(r.cambios).toEqual([])
+    for (const x of [ana, beto]) await rpc(x.c, 'aceptar_consentimiento', { version: '1', texto_sha256: HASH })
+    const f = ver(await sinc(ana), ana.id)
+    expect(f!.datos).toMatchObject({ nombre: 'Ana Ficticia', fase: 'volumen' })
+  })
+  test('retirarlo corta el acceso del preparador, y volver a darlo lo repone aunque ya estuviera al día', async () => {
+    const antes = await sinc(coach)
+    await rpc(beto.c, 'retirar_consentimiento')
+    expect((await coach.c.from('registros').select('id').eq('atleta_id', beto.id)).data).toEqual([])
+    expect((await sinc(coach)).atletas.find((a: { id: string }) => a.id === beto.id).consiente).toBe(false)
+    await expect(rpc(coach.c, 'exportar_cliente', { atleta: beto.id })).rejects.toThrow()
+    await rpc(beto.c, 'aceptar_consentimiento', { version: '1', texto_sha256: HASH })
+    expect(ver(await sinc(coach, [], antes.seq), beto.id)).toBeTruthy()
+  })
+})
+
+describe('permisos por fila', () => {
+  beforeAll(async () => {
+    const r = await sinc(coach, [plan(ana.id, 'borrador-ana'), plan(ana.id, 'activo-ana'), { tipo: 'aprobar', id: 'activo-ana', atletaId: ana.id }, { tipo: 'guardar', clase: 'nota', id: 'nota-ana', atletaId: ana.id, datos: { texto: 'privada' } }, plan(beto.id, 'activo-beto'), { tipo: 'aprobar', id: 'activo-beto', atletaId: beto.id }])
+    expect(r.rechazadas).toEqual([])
+  })
+  test('el cliente ve su plan aprobado, nunca borradores ni notas internas', async () => {
+    const r = await sinc(ana), ids = r.cambios.map((x: { id: string }) => x.id)
+    expect(ids).toContain('activo-ana'); expect(ids).not.toContain('borrador-ana'); expect(ids).not.toContain('nota-ana'); expect(ids).not.toContain('activo-beto')
+    const directo = (await ana.c.from('registros').select('id')).data!.map((x) => x.id)
+    expect(directo.sort()).toEqual(ids.sort())
+  })
+  test('un cliente no lee datos de otro aunque los pida por su identificador', async () => {
+    expect((await ana.c.from('registros').select('*').eq('atleta_id', beto.id)).data).toEqual([])
+    expect((await ana.c.from('perfiles').select('*').eq('id', beto.id)).data).toEqual([])
+    expect((await ana.c.from('consentimientos').select('*').eq('perfil_id', beto.id)).data).toEqual([])
+    for (const f of ['exportar_cliente', 'eliminar_cliente']) await expect(rpc(ana.c, f, { atleta: beto.id })).rejects.toThrow()
+  })
+  test('nadie escribe directamente en las tablas', async () => {
+    for (const x of [ana, coach]) for (const t of ['registros', 'perfiles', 'mensajes', 'consentimientos', 'invitaciones', 'auditoria', 'pulsos']) {
+      const col = t === 'registros' ? 'espacio' : t === 'mensajes' ? 'atleta_id' : t === 'perfiles' || t === 'invitaciones' || t === 'auditoria' ? 'id' : 'perfil_id'
+      expect((await x.c.from(t).insert({ [col]: beto.id })).error, t).toBeTruthy()
+      expect((await x.c.from(t).update({ [col]: beto.id }).not(col, 'is', null)).error, t).toBeTruthy()
+      expect((await x.c.from(t).delete().not(col, 'is', null)).error, t).toBeTruthy()
+    }
+  })
+  test('el cliente no puede escribir en nombre de otro, ni crear, aprobar o cambiar planes', async () => {
+    const r = await sinc(ana, [
+      { tipo: 'guardar', clase: 'sesion', id: 's-x', atletaId: beto.id, datos: { inicio: 1, series: {} } },
+      plan(ana.id, 'mio'), { tipo: 'aprobar', id: 'borrador-ana', atletaId: ana.id }, { tipo: 'descartar', id: 'borrador-ana', atletaId: ana.id },
+      { tipo: 'guardar', clase: 'atleta', id: ana.id, atletaId: ana.id, datos: { nombre: 'Hackeada' } },
+      { tipo: 'guardar', clase: 'tarea', id: 't-x', atletaId: ana.id, datos: {} }, { tipo: 'borrar', id: 'activo-ana', atletaId: ana.id },
+      { tipo: 'guardar', clase: 'ejercicio', id: 'e-x', datos: {} }, { tipo: 'guardar', clase: 'sesion', id: 'activo-ana', atletaId: ana.id, datos: {} },
+    ])
+    expect(r.rechazadas).toHaveLength(9)
+  })
+  test('otro preparador no ve ni toca a mis clientes', async () => {
+    expect((await sinc(otro, [plan(ana.id, 'intruso'), { tipo: 'aprobar', id: 'borrador-ana', atletaId: ana.id }])).rechazadas).toHaveLength(2)
+    expect((await otro.c.from('registros').select('*')).data).toEqual([])
+    await expect(rpc(otro.c, 'exportar_cliente', { atleta: ana.id })).rejects.toThrow()
+    await expect(rpc(otro.c, 'eliminar_cliente', { atleta: ana.id })).rejects.toThrow()
+  })
+  test('las funciones internas no se pueden llamar desde fuera', async () => { for (const f of ['aplicar', 'yo', 'invitar_preparador', 'al_registrarse']) expect((await ana.c.schema('privado').rpc(f)).error).toBeTruthy() })
+})
+
+describe('asignaciones y planes', () => {
+  test('aprobar archiva el anterior, numera la versión y exige motivo y contenido', async () => {
+    const r = await sinc(coach, [plan(ana.id, 'v2'), { tipo: 'aprobar', id: 'v2', atletaId: ana.id }, plan(ana.id, 'mudo', { motivo: 'x' }), { tipo: 'aprobar', id: 'mudo', atletaId: ana.id }, plan(ana.id, 'vacio', { contenido: { dias: [] } }), { tipo: 'aprobar', id: 'vacio', atletaId: ana.id }, plan(ana.id, 'v2')])
+    expect(r.rechazadas.map((x: { motivo: string }) => x.motivo)).toEqual([expect.stringMatching(/motivo/), expect.stringMatching(/vacío/), expect.stringMatching(/aprobado no se modifica/)])
+    const a = await sinc(ana)
+    expect(ver(a, 'v2')!.datos).toMatchObject({ estado: 'activo', version: 2 }); expect(ver(a, 'activo-ana')!.datos.estado).toBe('anterior')
+  })
+  test('una dieta y una rutina pueden estar activas a la vez', async () => {
+    const r = await sinc(coach, [plan(ana.id, 'dieta', { tipo: 'dieta', contenido: { dias: [{ comidas: [{ items: [{ id: 'arroz' }] }] }] } }), { tipo: 'aprobar', id: 'dieta', atletaId: ana.id }])
+    expect(r.rechazadas).toEqual([]); expect(ver(await sinc(ana), 'v2')!.datos.estado).toBe('activo')
+  })
+  test('el preparador asigna tarea y objetivo; el cliente marca la tarea y el preparador lo ve', async () => {
+    const t = await sinc(coach, [{ tipo: 'guardar', clase: 'tarea', id: 't1', atletaId: ana.id, datos: { texto: 'Sube fotos' } }, { tipo: 'guardar', clase: 'objetivo', id: 'o1', atletaId: ana.id, datos: { texto: '80 kg en banca' } }])
+    const a = await sinc(ana, [{ tipo: 'guardar', clase: 'cumplida', id: 'c:t1', atletaId: ana.id, datos: { tareaId: 't1', hecha: true } }])
+    expect(ver(a, 't1')).toBeTruthy(); expect(ver(a, 'o1')).toBeTruthy(); expect(ver(await sinc(beto), 't1')).toBeFalsy()
+    expect(ver(await sinc(coach, [], t.seq), 'c:t1')!.datos.hecha).toBe(true)
+  })
+  test('ni el preparador puede marcar por el cliente', async () => { expect((await sinc(coach, [{ tipo: 'guardar', clase: 'cumplida', id: 'c:t2', atletaId: ana.id, datos: {} }])).rechazadas).toHaveLength(1) })
+})
+
+describe('registro de entreno', () => {
+  const s = (series: object, m = {}, extra = {}) => ({ tipo: 'guardar', clase: 'sesion', id: 'ses1', atletaId: ana.id, datos: { inicio: 1000, series, m, ...extra } })
+  test('dos móviles sin conexión no se pisan las series, y repetir el envío no duplica', async () => {
+    const a = s({ 'i:0': { kg: 80, reps: 8, at: 10 } }), b = s({ 'i:1': { kg: 82, reps: 7, at: 11 }, 'i:0': { kg: 70, reps: 1, at: 5 } }, { fin: 20 }, { fin: 9000 })
+    await sinc(ana, [a]); await sinc(ana, [b]); await sinc(ana, [a, b])
+    const d = ver(await sinc(coach), 'ses1')!.datos as { series: Record<string, { kg: number }>; fin: number }
+    expect(d.series['i:0']!.kg).toBe(80); expect(d.series['i:1']!.kg).toBe(82); expect(Object.keys(d.series)).toHaveLength(2); expect(d.fin).toBe(9000)
+  })
+  test('peso y comidas del día se unen por campo', async () => {
+    const d = (datos: object) => ({ tipo: 'guardar', clase: 'dia', id: 'dia1', atletaId: ana.id, datos })
+    await sinc(ana, [d({ peso: 80, comidas: {}, m: { peso: 5 } }), d({ comidas: { c1: 1 }, m: { 'c:c1': 6 } }), d({ peso: 70, comidas: { c1: 0 }, m: { peso: 1, 'c:c1': 2 } })])
+    expect(ver(await sinc(coach), 'dia1')!.datos).toMatchObject({ peso: 80, comidas: { c1: 1 } })
+  })
+  test('solo se devuelve lo nuevo', async () => { const r = await sinc(ana); expect((await sinc(ana, [], r.seq)).cambios).toEqual([]) })
+})
+
+describe('chat', () => {
+  test('llega en tiempo real solo a los dos de la conversación, con aviso de leído', async () => {
+    const recibe = { ana: [] as string[], beto: [] as string[], coach: [] as string[], otro: [] as string[] }, listos: string[] = []
+    for (const [n, x] of Object.entries({ ana, beto, coach, otro }) as [keyof typeof recibe, Cuenta][]) {
+      await x.c.realtime.setAuth((await x.c.auth.getSession()).data.session!.access_token)
+      x.c.channel('m').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, (e) => recibe[n].push(e.new.texto)).subscribe((e) => { if (e === 'SUBSCRIBED') listos.push(n) })
+    }
+    expect(await espera(() => listos.length === 4, 15000)).toBe(true)
+    await new Promise((r) => setTimeout(r, 2500))
+    const id = randomUUID()
+    await rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: 'Hola' }); await rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: 'Hola' })
+    await rpc(coach.c, 'enviar_mensaje', { id: randomUUID(), atleta: ana.id, texto: 'Buenas' })
+    expect(await espera(() => recibe.ana.length >= 2 && recibe.coach.length >= 2)).toBe(true)
+    await new Promise((r) => setTimeout(r, 500))
+    expect(recibe).toEqual({ ana: ['Hola', 'Buenas'], coach: ['Hola', 'Buenas'], beto: [], otro: [] })
+    await rpc(ana.c, 'marcar_leidos', { atleta: ana.id })
+    const { data } = await coach.c.from('mensajes').select('texto,leido').order('creado')
+    expect(data!.map((x) => [x.texto, !!x.leido])).toEqual([['Hola', false], ['Buenas', true]])
+  }, 40000)
+  test('nadie más lee ni escribe en ella', async () => {
+    for (const x of [beto, otro]) { expect((await x.c.from('mensajes').select('*')).data).toEqual([]); await expect(rpc(x.c, 'enviar_mensaje', { id: randomUUID(), atleta: ana.id, texto: 'x' })).rejects.toThrow() }
+  })
+})
+
+describe('copias, exportación y borrado', () => {
+  test('la copia repone lo perdido sin pisar lo más reciente, y un cliente no puede hacerla', async () => {
+    await expect(rpc(ana.c, 'copia_completa')).rejects.toThrow()
+    const copia = await rpc(coach.c, 'copia_completa')
+    await bd.query("delete from public.registros where id in ('ses1','v2'); delete from public.mensajes")
+    await sinc(coach, [{ tipo: 'guardar', clase: 'tarea', id: 't1', atletaId: ana.id, at: Date.now() + 5, datos: { texto: 'Más nueva' } }])
+    await expect(rpc(ana.c, 'restaurar_copia', { copia })).rejects.toThrow()
+    await rpc(otro.c, 'restaurar_copia', { copia })
+    expect(ver(await sinc(ana), 'ses1')).toBeFalsy()
+    expect(await rpc(coach.c, 'restaurar_copia', { copia })).toBeGreaterThanOrEqual(4)
+    const r = await sinc(ana)
+    expect(ver(r, 'ses1')!.datos).toMatchObject({ fin: 9000 }); expect(ver(r, 'v2')!.datos.estado).toBe('activo'); expect(ver(r, 't1')!.datos.texto).toBe('Más nueva')
+    expect((await ana.c.from('mensajes').select('id')).data).toHaveLength(2)
+  })
+  test('el cliente exporta lo suyo, sin borradores', async () => {
+    const e = await rpc(ana.c, 'exportar_cliente', { atleta: ana.id }), ids = e.registros.map((x: { id: string }) => x.id)
+    expect(ids).toContain('ses1'); expect(ids).toContain('nota-ana'); expect(ids).not.toContain('borrador-ana')
+  })
+  test('el código de acceso nuevo cambia la contraseña una sola vez y cierra las sesiones', async () => {
+    const codigo = await rpc(coach.c, 'crear_recuperacion', { atleta: beto.id }), c = nuevo()
+    expect(await rpc(c, 'usar_recuperacion', { codigo, clave: 'otra clave larga' })).toBe(beto.correo)
+    await expect(rpc(c, 'usar_recuperacion', { codigo, clave: 'otra clave larga' })).rejects.toThrow()
+    expect((await c.auth.signInWithPassword({ email: beto.correo, password: CONTRASENA })).error).toBeTruthy()
+    expect((await c.auth.signInWithPassword({ email: beto.correo, password: 'otra clave larga' })).error).toBeNull()
+    expect((await beto.c.auth.refreshSession()).error).toBeTruthy()
+  })
+  test('borrar un cliente no deja ni rastro de sus datos', async () => {
+    await rpc(coach.c, 'eliminar_cliente', { atleta: ana.id })
+    for (const [t, col] of [['public.perfiles', 'id'], ['auth.users', 'id'], ['public.registros', 'espacio'], ['public.mensajes', 'atleta_id'], ['public.consentimientos', 'perfil_id'], ['public.invitaciones', 'usada_por']]) expect((await bd.query(`select 1 from ${t} where ${col}=$1`, [ana.id])).rowCount, t).toBe(0)
+    expect((await bd.query("select 1 from public.auditoria where detalle like '%Ana%'")).rowCount).toBe(0)
+    expect((await sinc(coach)).atletas).toHaveLength(1)
+  })
+})
