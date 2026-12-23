@@ -23,12 +23,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,glb}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/videos\//],
         cleanupOutdatedCaches: true,
       },
     }),
   ],
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
-  server: { proxy: { '/api': 'http://127.0.0.1:8788' } },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 })

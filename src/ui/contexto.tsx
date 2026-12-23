@@ -25,9 +25,10 @@ export function useSujeto(): { d: Almacen; x: Expediente; base: string; soyPrepa
   return { d, x: d.expediente(id)!, base: p ? `/equipo/${id}` : '', soyPreparador: p }
 }
 
+const LISTOS: Seccion[] = ['hoy', 'entreno']
 /** Lleva la cámara a una sección y le pasa sus datos. Sin 3D no hace nada: las láminas contienen todo. */
 export function useEscena(s: Seccion, datos: unknown) {
-  const { mundo } = useMarco(), f = JSON.stringify(datos)
+  const { mundo: m } = useMarco(), f = JSON.stringify(datos), mundo = LISTOS.includes(s) ? m : null
   useEffect(() => { mundo?.datos(s, JSON.parse(f)) }, [mundo, s, f])
   useEffect(() => { void mundo?.ir(s).catch(() => {}) }, [mundo, s])
 }

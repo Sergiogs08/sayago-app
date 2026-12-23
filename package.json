@@ -23,6 +23,11 @@
     "wouter": "^3.13.0"
   },
   "devDependencies": {
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@fontsource/marcellus-sc": "^5.3.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",

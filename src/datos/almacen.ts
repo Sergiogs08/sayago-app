@@ -4,7 +4,7 @@ import { expediente, type Alimentos, type Ejercicios, type Expediente } from '..
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
 import { llamar, servidor } from './servidor.ts'
-import type { Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario } from '../dominio/tipos.ts'
+import type { Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
 /** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
@@ -238,6 +238,7 @@ export class Almacen {
   private deClase = <K extends Clase>(c: K) => [...this.registros.values()].filter((r) => r.clase === c && !r.borrado).map((r) => r.datos as Contenidos[K])
   get ejercicios(): Ejercicios { return this.memo('ej', () => new Map([...EJERCICIOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
   get alimentos(): Alimentos { return this.memo('al', () => new Map([...ALIMENTOS, ...(this.deClase('alimento') as Alimento[])].map((e) => [e.id, e]))) }
+  videoPropio(id: string): VideoPropio | undefined { return this.memo('vp', () => new Map((this.deClase('video') as VideoPropio[]).map((v) => [v.ejercicioId, v]))).get(id) }
   expediente(id: string): Expediente | null {
     return this.memo('x:' + id, () => expediente(id, this.memo('por', () => { const m = new Map<string, Registro[]>(); for (const r of this.registros.values()) if (r.atletaId) (m.get(r.atletaId) ?? m.set(r.atletaId, []).get(r.atletaId)!).push(r); return m }).get(id) ?? []))
   }

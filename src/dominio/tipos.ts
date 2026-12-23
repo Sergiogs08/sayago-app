@@ -31,7 +31,7 @@ export const MUSCULOS = {
 export type Musculo = keyof typeof MUSCULOS
 export const IDS_MUSCULO = Object.keys(MUSCULOS) as Musculo[]
 
-export type Equipo = 'barra' | 'mancuernas' | 'polea' | 'máquina' | 'peso corporal' | 'multipower'
+export type Equipo = 'barra' | 'mancuernas' | 'polea' | 'máquina' | 'peso corporal' | 'multipower' | 'suspensión'
 export interface Ejercicio {
   id: string; nombre: string; equipo: Equipo
   primarios: Musculo[]; secundarios: Musculo[]
@@ -78,13 +78,15 @@ export interface Nota { texto: string; at: string }
 export interface Tarea { titulo: string; detalle?: string; repetir: 'una' | 'diaria' | 'semanal'; para?: string; creada: string; activa: boolean }
 export interface Cumplida { tareaId: string; /** fecha del día, lunes de la semana, o 'una' */ periodo: string; hecha: boolean; at: string }
 export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; meta?: number; reps?: number; ejercicioId?: string; desde?: number; para?: string; estado: 'abierto' | 'logrado' | 'cerrado'; creado: string }
+/** Vídeo propio del preparador que sustituye al de la biblioteca. `ruta` en el almacén privado. */
+export interface VideoPropio { ejercicioId: string; ruta: string; at: string }
 export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
 export interface Aplazada { clave: string; hasta: string }
 
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {

@@ -51,3 +51,13 @@ export async function registrar(codigo: string, correo: string, clave: string) {
 export async function recuperar(codigo: string, clave: string) { return entrar(await llamar<string>('usar_recuperacion', { codigo, clave }), clave) }
 export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }
 export const consentir = async () => llamar('aceptar_consentimiento', { version: VERSION_CONSENTIMIENTO, texto_sha256: await huellaConsentimiento() })
+
+// ——— Vídeos propios: almacén privado, se ven con un enlace firmado que caduca ———
+export async function subirVideo(yo: string, ejercicioId: string, f: File) {
+  const ext = f.type === 'video/quicktime' ? 'mov' : f.type === 'video/webm' ? 'webm' : 'mp4', ruta = `${yo}/${ejercicioId}/${crypto.randomUUID()}.${ext}`
+  const { error } = await (await servidor()).storage.from('videos').upload(ruta, f, { contentType: f.type || 'video/mp4' })
+  if (error) throw error
+  return ruta
+}
+export async function urlVideo(ruta: string) { const { data, error } = await (await servidor()).storage.from('videos').createSignedUrl(ruta, 3600); if (error) throw error; return data.signedUrl }
+export async function borrarVideo(ruta: string) { await (await servidor()).storage.from('videos').remove([ruta]) }

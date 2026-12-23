@@ -6,7 +6,7 @@ export class Rechazo extends Error {}
 
 const DEL_ATLETA: Clase[] = ['sesion', 'dia', 'revision', 'cumplida']
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
-const COMUNES: Clase[] = ['ejercicio', 'alimento']
+const COMUNES: Clase[] = ['ejercicio', 'alimento', 'video']
 
 /** Qué puede leer cada usuario. El servidor aplica la misma regla por su cuenta (privado.visible). */
 export function puedeVer(u: Usuario, r: Registro): boolean {
@@ -45,7 +45,7 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    if (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo'].includes(previo.clase)) throw new Rechazo('No se puede borrar este dato')
+    if (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video'].includes(previo.clase)) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 

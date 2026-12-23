@@ -52,7 +52,7 @@ create sequence privado.orden_cambios;
 create table public.registros (
   espacio uuid not null references public.perfiles (id) on delete cascade, -- atleta dueño, o preparador si es biblioteca común
   id text not null check (char_length(id) between 1 and 120),
-  clase text not null check (clase in ('atleta','plan','sesion','dia','revision','respuesta','nota','aplazada','ejercicio','alimento','tarea','cumplida','objetivo')),
+  clase text not null check (clase in ('atleta','plan','sesion','dia','revision','respuesta','nota','aplazada','ejercicio','alimento','tarea','cumplida','objetivo','video')),
   atleta_id uuid references public.perfiles (id) on delete cascade,
   datos jsonb not null check (pg_column_size(datos) < 200000),
   borrado boolean not null default false,
@@ -60,7 +60,7 @@ create table public.registros (
   seq bigint not null default nextval('privado.orden_cambios'),
   primary key (espacio, id),
   check (atleta_id is null or atleta_id = espacio),
-  check ((clase in ('ejercicio','alimento')) = (atleta_id is null))
+  check ((clase in ('ejercicio','alimento','video')) = (atleta_id is null))
 );
 create index on public.registros (espacio, seq);
 create index on public.registros (atleta_id);
@@ -87,6 +87,10 @@ create table public.auditoria (
   quien uuid, accion text not null, detalle text, cuando timestamptz not null default now()
 );
 create index on public.auditoria (preparador_id);
+
+-- ——— Vídeos propios del preparador: almacén privado, una carpeta por preparador ———
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('videos', 'videos', false, 52428800, array['video/mp4', 'video/quicktime', 'video/webm']) on conflict (id) do nothing;
 
 -- ——— Quién puede ver qué ———
 create function privado.yo() returns public.perfiles language sql stable security definer set search_path = '' as
@@ -136,6 +140,10 @@ create policy "datos propios o de mis clientes" on public.registros for select t
 create policy "mi pulso" on public.pulsos for select to authenticated using (perfil_id = (select auth.uid()));
 create policy "mi conversación" on public.mensajes for select to authenticated using (privado.accede(atleta_id));
 create policy "mi registro de actividad" on public.auditoria for select to authenticated using (preparador_id = (select auth.uid()));
+
+create policy "vídeos de mi equipo" on storage.objects for select to authenticated using (bucket_id = 'videos' and (storage.foldername(name))[1] = (select privado.mi_preparador())::text);
+create policy "subo mis vídeos" on storage.objects for insert to authenticated with check (bucket_id = 'videos' and (storage.foldername(name))[1] = (select auth.uid())::text and exists (select 1 from public.perfiles p where p.id = (select auth.uid()) and p.rol = 'preparador'));
+create policy "borro mis vídeos" on storage.objects for delete to authenticated using (bucket_id = 'videos' and (storage.foldername(name))[1] = (select auth.uid())::text and exists (select 1 from public.perfiles p where p.id = (select auth.uid()) and p.rol = 'preparador'));
 
 -- ——— Invitaciones y alta ———
 create function privado.huella(codigo text) returns bytea language sql immutable set search_path = '' as
@@ -275,7 +283,7 @@ begin
 
   if _tipo = 'borrar' then
     if p.id is null then return; end if;
-    if y.rol <> 'preparador' or p.clase not in ('nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo') then raise exception 'No se puede borrar este dato'; end if;
+    if y.rol <> 'preparador' or p.clase not in ('nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video') then raise exception 'No se puede borrar este dato'; end if;
     update public.registros set borrado = true, at = _at, autor = y.id, seq = nextval('privado.orden_cambios') where espacio = _esp and id = _id; return;
   end if;
   if _tipo is distinct from 'guardar' then raise exception 'Operación desconocida'; end if;
@@ -283,7 +291,7 @@ begin
   _clase := op ->> 'clase'; _datos := op -> 'datos';
   if jsonb_typeof(_datos) is distinct from 'object' then raise exception 'Datos no válidos'; end if;
   if p.id is not null and p.clase <> _clase then raise exception 'El identificador pertenece a otro dato'; end if;
-  if (_clase in ('ejercicio', 'alimento')) <> (_atleta is null) then raise exception 'Destino incorrecto'; end if;
+  if (_clase in ('ejercicio', 'alimento', 'video')) <> (_atleta is null) then raise exception 'Destino incorrecto'; end if;
   if _clase in ('sesion', 'dia', 'revision', 'cumplida') then
     if y.rol <> 'atleta' or y.id <> _atleta then raise exception 'Solo el propio atleta puede registrar esto'; end if;
   elsif y.rol <> 'preparador' then raise exception 'Solo el preparador puede cambiar esto'; end if;

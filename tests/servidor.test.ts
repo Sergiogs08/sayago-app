@@ -194,6 +194,21 @@ describe('chat', () => {
   })
 })
 
+describe('vídeos propios', () => {
+  test('el preparador sube, su cliente lo ve y nadie más; el cliente no puede subir ni borrar', async () => {
+    const f = new Blob(['falso'], { type: 'video/mp4' }), ruta = `${coach.id}/press-banca/${randomUUID()}.mp4`
+    expect((await coach.c.storage.from('videos').upload(ruta, f, { contentType: 'video/mp4' })).error).toBeNull()
+    expect((await sinc(coach, [{ tipo: 'guardar', clase: 'video', id: 'video:press-banca', atletaId: null, datos: { ejercicioId: 'press-banca', ruta, at: new Date().toISOString() } }])).rechazadas).toEqual([])
+    expect(ver(await sinc(ana), 'video:press-banca')!.datos.ruta).toBe(ruta); expect(ver(await sinc(otro), 'video:press-banca')).toBeFalsy()
+    const firma = await ana.c.storage.from('videos').createSignedUrl(ruta, 60); expect((await fetch(firma.data!.signedUrl)).status).toBe(200)
+    expect((await otro.c.storage.from('videos').createSignedUrl(ruta, 60)).error).toBeTruthy(); expect((await nuevo().storage.from('videos').createSignedUrl(ruta, 60)).error).toBeTruthy()
+    for (const r of [`${coach.id}/x/a.mp4`, `${ana.id}/x/a.mp4`]) expect((await ana.c.storage.from('videos').upload(r, f, { contentType: 'video/mp4' })).error).toBeTruthy()
+    expect((await coach.c.storage.from('videos').upload(`${coach.id}/x/a.exe`, new Blob(['x']), { contentType: 'application/octet-stream' })).error).toBeTruthy()
+    await ana.c.storage.from('videos').remove([ruta]); expect((await coach.c.storage.from('videos').createSignedUrl(ruta, 60)).error).toBeNull()
+    expect((await coach.c.storage.from('videos').remove([ruta])).data).toHaveLength(1)
+  })
+})
+
 describe('copias, exportación y borrado', () => {
   test('la copia repone lo perdido sin pisar lo más reciente, y un cliente no puede hacerla', async () => {
     await expect(rpc(ana.c, 'copia_completa')).rejects.toThrow()

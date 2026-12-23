@@ -1,0 +1,71 @@
+import { useMemo, useState } from 'react'
+import { Link, useLocation } from 'wouter'
+import { avance, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo } from '../dominio/analisis.ts'
+import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import type { Expediente } from '../dominio/analisis.ts'
+import { useAccion, useEscena, useSujeto } from '../ui/contexto.tsx'
+import { Barra, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
+
+type Vista = 'fuerza' | 'peso' | 'comparar' | 'historial'
+const VISTAS = [['fuerza', 'Fuerza'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
+
+export function Progreso({ que }: { que?: string }) {
+  const { d, x, base } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
+  const ids = useMemo(() => { const n = new Map<string, number>(); x.sesiones.forEach((s) => new Set(series(s).map((q) => q.ejercicioId)).forEach((id) => n.set(id, (n.get(id) ?? 0) + 1))); return [...n].sort((a, b) => b[1] - a[1]).map(([id]) => id) }, [x.sesiones])
+  const ejId = que && d.ejercicios.has(que) ? que : ids[0], ej = ejId ? d.ejercicios.get(ejId) : undefined, [elige, ponE] = useState(false), [sel, ponSel] = useState<number | null>(null)
+  const ps = useMemo<Punto[]>(() => {
+    if (vista === 'peso') return pesos(x.dias).slice(-120).map((p) => ({ id: p.fecha, fecha: p.fecha, v: p.v, texto: `${num(p.v)} kg` }))
+    if (!ejId) return []
+    const ev = evolucion(x.sesiones, ejId), corporal = ev.every((e) => e.rm === 0)
+    return ev.map((e) => ({ id: e.fecha, fecha: e.fecha, v: corporal ? e.mejor.reps : Math.round(e.rm * 10) / 10, texto: `${num(e.mejor.kg, 2)} × ${e.mejor.reps}${e.mejor.rir !== null ? `, RIR ${e.mejor.rir}` : ''}` }))
+  }, [vista, ejId, x.sesiones, x.dias])
+  const k = sel !== null && ps[sel] ? sel : ps.length ? ps.length - 1 : null, p = k !== null ? ps[k] : undefined, medias = vista === 'peso' ? mediaMovil(ps).map((q) => q.v) : undefined
+  useEscena('progreso', { puntos: ps.slice(-40).map((q) => ({ v: q.v, texto: q.texto, fecha: q.fecha })), sel: k === null ? null : k - Math.max(0, ps.length - 40), vista })
+  useAccion('punto', (i: number) => ponSel(i + Math.max(0, ps.length - 40)))
+  const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
+  return (
+    <Lamina titulo="Progreso" alto="media">
+      <div className="pila ancha">
+        <Segmento nombre="Qué ver" v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
+        {(vista === 'fuerza' || vista === 'peso') && <section className="pila">
+          {vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span></button> : <header><h1>Peso corporal</h1>{rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>}
+          {ps.length > 0 && <Grafica ps={ps} sel={k} elegir={ponSel} unidad="kg" suave={medias} nombre={vista === 'peso' ? 'Peso' : ej?.nombre ?? ''} />}
+          {p && <p className="fila entre"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
+          {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.</p>}
+          {vista === 'peso' && ps.length > 1 && <p className="suave chica">La línea gruesa es la media de siete días. Un día suelto no dice nada.</p>}
+        </section>}
+        {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}
+        {vista === 'comparar' && <Comparar x={x} />}
+        {vista === 'historial' && <Historial x={x} />}
+        {elige && <Selector titulo="Elegir ejercicio" op={ids.map((id) => ({ id, nombre: d.ejercicios.get(id)?.nombre ?? id, detalle: `${evolucion(x.sesiones, id).length} sesiones` }))} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`) }} cerrar={() => ponE(false)} />}
+      </div>
+    </Lamina>
+  )
+}
+export function Objetivos({ x, objs }: { x: Expediente; objs: Expediente['objetivos'] }) {
+  return <section className="pila"><h2>Objetivos</h2><ul className="pila">{objs.map((o) => { const a = avance(x, o); return <li key={o.id} className="pila junta"><div className="fila entre"><span>{o.titulo}</span><span className="num suave fijo">{o.estado === 'logrado' ? 'Logrado' : a.actual !== null && o.meta !== undefined ? `${num(a.actual)} de ${num(o.meta)} kg` : o.para ? `para el ${corta(o.para)}` : ''}</span></div>{a.pct !== null && <Barra pct={a.pct} />}</li> })}</ul></section>
+}
+
+const DUR = [['14', '2 semanas'], ['28', '4 semanas'], ['56', '8 semanas']] as const
+function Comparar({ x }: { x: Expediente }) {
+  const { d } = useSujeto(), [n, pon] = useState<'14' | '28' | '56'>('28'), [fin, ponF] = useState(hoy()), q = +n
+  const b = [sumar(fin, 1 - q), fin] as const, a = [sumar(b[0], -q), sumar(b[0], -1)] as const, A = resumenPeriodo(x, ...a, d.ejercicios), B = resumenPeriodo(x, ...b, d.ejercicios)
+  const filas: [string, number | null, number | null, number][] = [['Sesiones por semana', A.porSemana, B.porSemana, 1], ['Series por semana', A.series, B.series, 0], ['Peso medio (kg)', A.peso, B.peso, 1], ['Energía (1 a 5)', A.energia, B.energia, 1], ['Sueño (1 a 5)', A.sueno, B.sueno, 1]]
+  const ej = [...B.mejores].flatMap(([id, e]) => { const o = A.mejores.get(id); return o && o.rm && e.rm ? [{ id, o, e, pct: (e.rm / o.rm - 1) * 100 }] : [] }).sort((p, r) => r.pct - p.pct)
+  return <section className="pila">
+    <header><h1>Comparar periodos</h1><p className="suave">Del {corta(a[0])} al {corta(a[1])}, frente al {corta(b[0])} a {corta(b[1])}.</p></header>
+    <Segmento nombre="Duración" v={n} op={DUR} alCambiar={pon} />
+    <label className="campo"><span>Último día del periodo reciente</span><input type="date" max={hoy()} value={fin} onChange={(e) => e.target.value && ponF(e.target.value)} /></label>
+    <table className="tabla"><thead><tr><th>Media</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{filas.map(([t, p, r, dec]) => <tr key={t}><th>{t}</th><td className="num">{p === null ? 'Sin datos' : num(p, dec)}</td><td className="num"><b>{r === null ? 'Sin datos' : num(r, dec)}</b></td></tr>)}</tbody></table>
+    {ej.length > 0 && <table className="tabla"><thead><tr><th>Mejor serie</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{ej.map(({ id, o, e, pct }) => <tr key={id}><th>{d.ejercicios.get(id)?.nombre}</th><td className="num">{num(o.mejor.kg, 2)} × {o.mejor.reps}</td><td className="num"><b>{num(e.mejor.kg, 2)} × {e.mejor.reps}</b><br /><span className="suave">{signo(pct)} %</span></td></tr>)}</tbody></table>}
+  </section>
+}
+function Historial({ x }: { x: Expediente }) {
+  const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(null), [n, ponN] = useState(20), ss = [...x.sesiones].reverse()
+  return <section className="pila"><h1>Sesiones</h1>{!ss.length && <p className="suave">Todavía no hay ninguna.</p>}
+    <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = Map.groupBy ? Map.groupBy(q, (y) => y.ejercicioId) : new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
+      <li key={s.id}><button type="button" className="fila-boton" aria-expanded={ab === s.id} onClick={() => abrir(ab === s.id ? null : s.id)}><span className="crece"><h2>{s.nombre}</h2><span className="suave num">{larga(s.fecha)}</span></span><span className="num fijo">{q.length} de {s.previstas}<br /><span className="suave">{s.fin ? s.esfuerzo ? `esfuerzo ${s.esfuerzo}` : 'terminada' : 'sin terminar'}</span></span></button>
+        {ab === s.id && <div className="pila detalle"><dl className="pila junta">{[...por].map(([id, y]) => <div key={id}><dt>{d.ejercicios.get(id)?.nombre}</dt><dd className="num suave">{y.map((z) => `${num(z.kg, 2)} × ${z.reps}${z.rir !== null ? ` (${z.rir})` : ''}`).join(',  ')}</dd></div>)}</dl>{!soyPreparador && <Link href={'/entreno/' + s.id} className="boton chico">Corregir esta sesión</Link>}</div>}</li>) })}</ul>
+    {ss.length > n && <button type="button" className="boton lleno" onClick={() => ponN(n + 20)}>Ver más sesiones</button>}
+  </section>
+}
