@@ -18,6 +18,7 @@ export function BotonVideo({ ej, icono }: { ej: Ejercicio; /** solo el símbolo,
 function Video({ ej, cerrar }: { ej: Ejercicio; cerrar: () => void }) {
   const d = useDatos(), { avisar } = useMarco(), propio = d.videoPropio(ej.id), base = VIDEOS[ej.id], prep = d.usuario.rol === 'preparador'
   const [vista, ponV] = useState<'general' | 'detalle'>('general'), [url, ponU] = useState<string | null>(null), [error, ponE] = useState(''), [creditos, ponC] = useState<string | null>(null), [sube, ponS] = useState(false), [quitar, ponQ] = useState(false)
+  const peli = useRef<HTMLVideoElement>(null), [sub, ponSub] = useState(''), [pausa, ponPausa] = useState(false), alternar = () => { const q = peli.current; if (q) void (q.paused ? q.play() : q.pause()) }
   const fichero = useRef<HTMLInputElement>(null)
   useEffect(() => { let v = true; ponU(null); ponE(''); if (propio) urlVideo(propio.ruta).then((u) => { if (v) ponU(u) }).catch((e) => { if (v) ponE(explicar(e)) }); return () => { v = false } }, [propio?.ruta]) // eslint-disable-line
   const src = propio ? url : base ? `/videos/${base}${vista === 'detalle' ? '-detalle' : ''}.mp4` : null
@@ -30,9 +31,9 @@ function Video({ ej, cerrar }: { ej: Ejercicio; cerrar: () => void }) {
   return (
     <Dialogo titulo={ej.nombre} cerrar={cerrar}>
       {!propio && base && <Segmento nombre="Vista" v={vista} op={[['general', 'Vista general'], ['detalle', 'Detalle']]} alCambiar={ponV} />}
-      {src ? <video key={src} className="video" src={src} autoPlay loop muted playsInline controls onError={() => ponE('No se ha podido cargar el vídeo. Necesitas conexión para verlo.')}>{!propio && base && <track default kind="captions" srcLang="es" label="Español" src={`/videos/${base}.vtt`} />}</video> : <p className="suave">{propio ? 'Cargando el vídeo.' : 'Este ejercicio no tiene vídeo.'}</p>}
+      {src ? <><video key={src} ref={peli} onPlay={() => ponPausa(false)} onPause={() => ponPausa(true)} onClick={alternar} className="video" src={src} autoPlay loop muted playsInline onError={() => ponE('No se ha podido cargar el vídeo. Necesitas conexión para verlo.')}>{!propio && base && <track ref={(t) => { if (!t) return; t.track.mode = 'hidden'; t.track.oncuechange = () => { const q = t.track.activeCues?.[0] as VTTCue | undefined; if (q) ponSub(q.text) } }} kind="captions" srcLang="es" label="Español" src={`/videos/${base}.vtt`} />}</video><div className="bajo-video"><p aria-live="off">{sub}</p><button type="button" className="boton chico" onClick={alternar}>{pausa ? 'Seguir' : 'Pausar'}</button></div></> : <p className="suave">{propio ? 'Cargando el vídeo.' : 'Este ejercicio no tiene vídeo.'}</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      {!propio && base && <p className="suave chica">Lámina de SAYAGO a partir de Écorché (Charleeh), Z-Anatomy y BodyParts3D. CC BY-SA 4.0. <button type="button" className="en-linea" onClick={() => creditos ? ponC(null) : void fetch('/videos/CREDITOS-LAMINAS.txt').then((r) => r.text()).then(ponC)}>{creditos ? 'Ocultar créditos' : 'Ver créditos'}</button></p>}
+      {!propio && base && <p className="suave chica">Lámina de SAYAGO a partir de Écorché (Charleeh), Z‑Anatomy y BodyParts3D. CC BY-SA 4.0. <button type="button" className="en-linea" onClick={() => creditos ? ponC(null) : void fetch('/videos/CREDITOS-LAMINAS.txt').then((r) => r.text()).then(ponC)}>{creditos ? 'Ocultar créditos' : 'Ver créditos'}</button></p>}
       {creditos && <pre className="creditos">{creditos}</pre>}
       {prep && <div className="fila envuelve">
         <input ref={fichero} type="file" accept="video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void subir(f) }} />

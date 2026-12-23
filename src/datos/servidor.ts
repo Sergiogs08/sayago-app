@@ -50,6 +50,8 @@ export async function registrar(codigo: string, correo: string, clave: string) {
 }
 export async function recuperar(codigo: string, clave: string) { return entrar(await llamar<string>('usar_recuperacion', { codigo, clave }), clave) }
 export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }
+/** Tras borrar la cuenta ya no hay sesión que cerrar en el servidor: basta con olvidarla aquí */
+export const olvidarSesion = () => localStorage.removeItem('sayago-sesion')
 export const consentir = async () => llamar('aceptar_consentimiento', { version: VERSION_CONSENTIMIENTO, texto_sha256: await huellaConsentimiento() })
 
 // ——— Vídeos propios: almacén privado, se ven con un enlace firmado que caduca ———

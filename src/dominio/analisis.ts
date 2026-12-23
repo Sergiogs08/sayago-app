@@ -88,6 +88,13 @@ export function valoresSerie(item: ItemRutina, previa: ReturnType<typeof ultimaV
 /** Fuerza de una serie solo con lo levantado (kg y repeticiones), sin contar el RIR, que es una apreciación */
 const fuerza = (s: Pick<Serie, 'kg' | 'reps'>) => s.kg > 0 ? s.kg * (1 + s.reps / 30) : s.reps / 1000
 /** Mejor serie registrada de un ejercicio, sin contar `salvo` */
+/** Rango de kg de las cinco últimas sesiones si `kg` se sale mucho de él; null si es normal. Un error al teclear no debe convertirse en marca. */
+export function pesoRaro(ss: Sesion[], ejercicioId: string, kg: number, salto = 2.5): [number, number] | [] | null {
+  const ks = ss.filter((s) => series(s).some((q) => q.ejercicioId === ejercicioId)).slice(-5).flatMap((s) => series(s).filter((q) => q.ejercicioId === ejercicioId && q.kg > 0).map((q) => q.kg))
+  if (!ks.length) return kg > 200 ? [] : null
+  const a = Math.min(...ks), b = Math.max(...ks)
+  return kg > Math.max(b * 1.25, b + salto * 4) || (kg > 0 && kg < a * 0.4) ? [a, b] : null
+}
 export function mejorMarca(ss: Sesion[], ejercicioId: string, salvo?: string): Serie | null {
   return ss.flatMap(series).filter((s) => s.ejercicioId === ejercicioId && s.id !== salvo).reduce<Serie | null>((a, b) => !a || fuerza(b) > fuerza(a) ? b : a, null)
 }

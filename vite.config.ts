@@ -7,12 +7,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['iconos/*.png', 'modelos/cuerpo.glb'],
+      includeAssets: ['iconos/*.png', 'estudio/*.webp'],
       manifest: {
         id: '/', name: 'SAYAGO', short_name: 'SAYAGO', lang: 'es',
         description: 'Entrenamiento, nutrición y seguimiento con tu preparador.',
         start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
-        background_color: '#0c1a30', theme_color: '#0c1a30', categories: ['fitness', 'health'],
+        background_color: '#0a1530', theme_color: '#0a1530', categories: ['fitness', 'health'],
         icons: [
           { src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' },
@@ -20,7 +20,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,glb}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/videos\//],

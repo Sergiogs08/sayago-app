@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import type { Expediente } from '../src/dominio/analisis.ts'
+import { pesoRaro, type Expediente } from '../src/dominio/analisis.ts'
 import { pendientes } from '../src/dominio/pendientes.ts'
-import type { Mensaje, Plan } from '../src/dominio/tipos.ts'
+import type { Mensaje, Plan, Sesion } from '../src/dominio/tipos.ts'
 
 const AHORA = new Date('2026-12-23T12:00:00'), YO = 'prep'
 const plan = (o: Partial<Plan> = {}) => ({ id: 'p' + JSON.stringify(o).length, tipo: 'rutina', estado: 'activo', version: 1, motivo: '', contenido: { nombre: '', dias: [] }, basadoEn: null, creado: '2026-12-01T10:00:00Z', aprobado: '2026-12-01T10:00:00Z', ...o }) as Plan & { id: string }
@@ -49,4 +49,10 @@ describe('Pendiente de mí', () => {
     const ps = ver([atleta('Ana', { planes: [plan({ estado: 'borrador', creado: '2026-12-23T08:00:00Z' })] }), atleta('Beto', { revisiones: [rev('r2', '2026-12-23T08:00:00Z', 'Hombro')] }), atleta('Carla', { rutina: null })])
     expect(ps.map((p) => p.quien)).toEqual(['Beto', 'Carla', 'Ana'])
   })
+})
+
+test('peso fuera de lo habitual: pregunta con 300 si haces 72,5, no con una subida normal', () => {
+  const s = (kgs: number[]) => ({ fecha: '2026-12-20', series: Object.fromEntries(kgs.map((kg, i) => [i, { id: String(i), ejercicioId: 'pb', itemId: 'i', orden: i, kg, reps: 8, rir: 2, at: i }])) }) as unknown as Sesion, h = [s([70, 72.5, 72.5])]
+  expect(pesoRaro(h, 'pb', 300)).toEqual([70, 72.5]); expect(pesoRaro(h, 'pb', 7)).toEqual([70, 72.5]); expect(pesoRaro(h, 'pb', 80)).toBeNull(); expect(pesoRaro(h, 'pb', 40)).toBeNull(); expect(pesoRaro(h, 'pb', 0)).toBeNull()
+  expect(pesoRaro([s([6])], 'pb', 10, 2)).toBeNull(); expect(pesoRaro([], 'pb', 60)).toBeNull(); expect(pesoRaro([], 'pb', 300)).toEqual([])
 })

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
-import { explicar, llamar } from '../datos/servidor.ts'
+import { explicar, llamar, olvidarSesion } from '../datos/servidor.ts'
 import { hoy } from '../dominio/fechas.ts'
 import { useMarco } from './contexto.tsx'
 import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
@@ -37,7 +37,7 @@ export function Ajustes() {
       </div>
       {pide === 'salir' && <Confirmar titulo="Hay cambios sin enviar" texto={`Si sales ahora se pierden ${d.pendientes} cambios que aún no han llegado al servidor.`} boton="Salir y perderlos" hacer={() => salir()} cerrar={() => ponPide(null)} />}
       {pide === 'retirar' && <Confirmar titulo="Retirar mi permiso" texto="Tu preparador deja de ver tus datos ahora mismo y la app deja de registrarlos. No se borran: si vuelves a dar permiso, los recuperas." boton="Retirar permiso" hacer={() => hacer('retirar', async () => { await llamar('retirar_consentimiento'); await d.sincronizar() })} cerrar={() => ponPide(null)} />}
-      {pide === 'borrar' && <Confirmar titulo="Borrar mi cuenta" texto="Se borran tu cuenta, tus entrenos, tus revisiones y tus mensajes. No se puede deshacer. Descarga antes tus datos si los quieres." palabra="BORRAR" boton="Borrar para siempre" hacer={async () => { if (await hacer('borrar', () => llamar('eliminar_cliente', { atleta: d.usuario.id }))) salir() }} cerrar={() => ponPide(null)} />}
+      {pide === 'borrar' && <Confirmar titulo="Borrar mi cuenta" texto="Se borran tu cuenta, tus entrenos, tus revisiones y tus mensajes. No se puede deshacer. Descarga antes tus datos si los quieres." palabra="BORRAR" boton="Borrar para siempre" hacer={async () => { if (await hacer('borrar', () => llamar('eliminar_cliente', { atleta: d.usuario.id }))) { olvidarSesion(); salir() } }} cerrar={() => ponPide(null)} />}
       {porRestaurar && <Confirmar titulo="Restaurar copia" texto={`Se recuperan los datos de ${porRestaurar.nombre} de los clientes que siguen teniendo cuenta. Lo más nuevo que ya tengas no se pisa.`} palabra="RESTAURAR" boton="Restaurar" hacer={() => hacer('restaurar', async () => { const n = await llamar<number>('restaurar_copia', { copia: porRestaurar.datos }); avisar(`Copia restaurada: ${n} registros.`); await d.sincronizar() })} cerrar={() => ponR(null)} />}
     </Lamina>
   )

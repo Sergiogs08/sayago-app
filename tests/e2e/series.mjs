@@ -1,31 +1,39 @@
 /* Registro de series en la demostración: rellena con la última vez, repetir es un toque, ajustar no guarda, marca, corrección y recarga. */
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 await enCada('series', async ({ p, foto }) => {
-  await p.goto(URL_); await p.getByText('Entrar como atleta').click()
+  await p.goto(URL_); if (process.env.TEMA) { await p.evaluate((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), process.env.TEMA); await p.reload() } await p.getByText('Entrar como atleta').click()
   await p.getByRole('link', { name: 'Entreno', exact: true }).click()
   if (await p.getByRole('button', { name: /^Empezar/ }).count() === 0) await p.locator('.fila-boton').first().click()
   await p.getByRole('button', { name: /^Empezar/ }).first().click(); await p.locator('.losa').waitFor()
-  const val = () => p.locator('.valor input').evaluateAll((e) => e.map((x) => x.value)), G = p.locator('.guardar'), hechas = () => p.locator('.series tbody button').count()
+  const val = () => p.locator('.valor input').evaluateAll((e) => e.map((x) => x.value)), G = p.locator('.guardar'), hechas = () => p.locator('.series .hecha').count()
   const ref = async (i) => { const m = (await p.locator('.series tbody tr').nth(i).locator('td').nth(2).innerText()).match(/([\d.,]+) × (\d+)(?: RIR (\d+))?/); return [m[1], m[2], m[3] ?? ''] }
-  const saltar = async () => { await p.waitForTimeout(700); await G.click(); await p.getByText('Guardar serie', { exact: true }).waitFor() }
+  const saltar = async () => { await p.getByRole('button', { name: 'Saltar' }).click(); await p.getByText('Guardar serie', { exact: true }).waitFor() }, reloj = p.locator('.reposo b')
   const r1 = await ref(0); assert.deepEqual(await val(), r1); assert.equal(await hechas(), 0); await foto('serie')
+  // Nada tapa ni recorta el botón principal
+  assert.ok(await G.evaluate((e) => { const r = e.getBoundingClientRect(); return [[.5, .04], [.5, .96], [.1, .5]].every(([x, y]) => { const q = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return q && e.contains(q) }) }), 'botón tapado')
   // Repetir: un toque (y un doble toque no guarda dos)
   await G.dblclick(); await p.getByText('Serie guardada').waitFor(); await p.waitForTimeout(300); assert.equal(await hechas(), 1); await foto('guardada')
-  await p.getByText(/^Descanso \d:\d\d$/).waitFor(); await foto('descanso')
-  const antes = await G.innerText(); await p.getByRole('button', { name: '+15 s' }).click(); assert.notEqual(await G.innerText(), antes)
+  await reloj.waitFor(); await foto('descanso'); const seg = async () => { const [m, s] = (await reloj.innerText()).split(':'); return m * 60 + +s }
+  const antes = await seg(); await p.getByRole('button', { name: 'Añadir 15 segundos' }).click(); const mas = await seg(); assert.ok(mas - antes >= 13); await p.getByRole('button', { name: 'Quitar 15 segundos' }).click(); assert.ok(mas - await seg() >= 15)
   const r2 = await ref(1); assert.deepEqual(await val(), r2); await saltar(); assert.equal(await hechas(), 1)
   // Ajustar no guarda; al recargar sigue la serie 1 y se descarta el ajuste
   await p.getByRole('button', { name: 'Subir kilos' }).click(); assert.notEqual((await val())[0], r2[0]); assert.equal(await hechas(), 1)
   await p.reload(); await p.locator('.losa').waitFor(); assert.equal(await hechas(), 1); assert.deepEqual(await val(), r2)
   // Marca nueva, escribiendo el peso
-  await p.getByRole('textbox', { name: 'Kilos' }).fill('300'); await p.locator('.cab').click(); await G.click(); await p.getByRole('status').filter({ hasText: /mejor marca|mayor peso/ }).waitFor(); await foto('marca'); assert.equal(await p.locator('.marca-nueva').count(), 1)
+  await p.getByRole('textbox', { name: 'Kilos' }).fill('300'); await p.locator('.cab').click(); await G.click()
+  await p.getByRole('heading', { name: '¿Seguro que son 300 kg?' }).waitFor(); assert.equal(await hechas(), 1); await p.waitForTimeout(350); await foto('duda'); await p.getByRole('button', { name: 'Corregir el peso' }).click(); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Kilos')
+  // Un peso alto pero posible no pregunta y sí es marca
+  await p.getByRole('textbox', { name: 'Kilos' }).fill('80'); await p.locator('.cab').click(); await G.click(); await p.getByRole('status').filter({ hasText: /mejor marca|mayor peso/ }).waitFor(); await foto('marca'); assert.equal(await p.locator('.marca-nueva').count(), 1)
   // Corregirla quita la marca
-  await p.waitForTimeout(700); await p.getByRole('button', { name: 'Corregir serie 2' }).click(); await p.getByRole('textbox', { name: 'Kilos' }).fill('20'); await p.locator('.cab').click(); await G.click()
+  await reloj.waitFor(); await p.getByRole('button', { name: 'Editar o borrar' }).click(); await p.waitForTimeout(350); await foto('editar'); await p.getByRole('textbox', { name: 'Kilos' }).fill('70'); await p.locator('.cab').click(); await p.getByRole('button', { name: 'Guardar', exact: true }).click()
   await p.locator('.marca-nueva').waitFor({ state: 'detached' }); assert.equal(await hechas(), 2)
+  // Borrarla pide confirmación y queda borrada tras recargar
+  await p.waitForTimeout(650); await p.getByRole('button', { name: 'Borrar serie 2' }).click(); await p.waitForTimeout(350); await foto('tabla'); await p.getByRole('dialog').getByRole('button', { name: 'Borrar serie' }).click(); await p.getByText('Serie borrada.').waitFor(); assert.equal(await hechas(), 1); await p.reload(); await p.locator('.losa').waitFor(); assert.equal(await hechas(), 1)
   // Cambiar de ejercicio y vídeo: no se descarga hasta abrirlo
   const pedidos = []; p.on('request', (r) => r.url().includes('.mp4') && pedidos.push(r.url()))
   await p.waitForTimeout(300); assert.equal(pedidos.length, 0)
-  await p.getByRole('button', { name: /^Ver ejecución/ }).click(); await p.locator('video').waitFor(); const v = await p.locator('video').evaluate((e) => ({ l: e.loop, m: e.muted, t: e.querySelector('track')?.srclang })); assert.deepEqual(v, { l: true, m: true, t: 'es' }); await p.getByText('CC BY-SA 4.0').first().waitFor(); await p.waitForTimeout(500); await foto('video'); assert.ok(pedidos.length >= 1)
+  await p.getByRole('button', { name: /^Ver ejecución/ }).click(); await p.locator('video').waitFor(); const v = await p.locator('video').evaluate((e) => ({ l: e.loop, m: e.muted, t: e.querySelector('track')?.srclang })); assert.deepEqual(v, { l: true, m: true, t: 'es' }); await p.getByText('CC BY-SA 4.0').first().waitFor(); const cruce = await p.evaluate(() => { const v = document.querySelector('video').getBoundingClientRect(), t = document.querySelector('.bajo-video').getBoundingClientRect(); return { controles: document.querySelector('video').controls, tapa: t.top < v.bottom, texto: document.querySelector('.bajo-video p').textContent } }); assert.equal(cruce.controles, false); assert.equal(cruce.tapa, false)
+  await p.waitForFunction(() => document.querySelector('.bajo-video p').textContent.length > 5); await p.waitForTimeout(400); await foto('video'); assert.ok(pedidos.length >= 1)
   await p.getByRole('button', { name: 'Cerrar' }).click()
   await p.getByRole('button', { name: 'Ejercicio siguiente' }).click(); await p.getByText(/^2 de/).waitFor()
   // Terminar y comprobar que queda tras recargar
