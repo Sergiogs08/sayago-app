@@ -1,6 +1,6 @@
 # Renders de estudio
 
-`pecho-*.webp` son renders hechos con Blender (Cycles) a partir de `public/modelos/cuerpo.glb`, que adapta Z-Anatomy y BodyParts3D. Se distribuyen con la misma licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Cita y origen en `public/modelos/LICENCIA.md`.
+`pecho-*.webp` son renders hechos con Blender (Cycles) a partir de `tools/modelo/cuerpo.glb`, que adapta Z-Anatomy y BodyParts3D. Se distribuyen con la misma licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Cita y origen en `tools/modelo/LICENCIA.md`.
 
 `mando-*.webp` y `boton-*.webp` son originales de SAYAGO.
 

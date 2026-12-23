@@ -1,5 +1,5 @@
 /**
- * Construye public/modelos/cuerpo.glb a partir de Z-Anatomy (CC BY-SA 4.0).
+ * Construye tools/modelo/cuerpo.glb a partir de Z-Anatomy (CC BY-SA 4.0).
  *
  *   npm pack @authorod/svitylo-3d-anatomy-data@1.2.0   (≈70 MB, no se guarda en el repositorio)
  *   tar xzf authorod-*.tgz
@@ -229,8 +229,8 @@ for (const g of Object.keys(G)) {
   escena.addChild(doc.createNode(g).setMesh(doc.createMesh(g).addPrimitive(pr)))
 }
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeGeneric: 11 }))
-const sal = process.env.SALIDA ?? 'public/modelos/cuerpo.glb'
-fs.mkdirSync('public/modelos', { recursive: true })
+const sal = process.env.SALIDA ?? 'tools/modelo/cuerpo.glb'
+fs.mkdirSync('tools/modelo', { recursive: true })
 fs.writeFileSync(sal, await io.registerExtensions([EXTMeshoptCompression]).writeBinary(doc))
 console.log(extraer.vueltas, 'mallas reorientadas de', partes.length)
 console.log(tris, 'triángulos', (fs.statSync(sal).size / 1e6).toFixed(2), 'MB')

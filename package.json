@@ -15,17 +15,13 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/martian-mono": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0",
     "wouter": "^3.13.0"
   },
   "devDependencies": {
-    "@fontsource-variable/anybody": "^5.3.1",
     "@fontsource/big-shoulders-display": "^5.3.1",
-    "@fontsource/geist-mono": "^5.3.1",
     "@fontsource/marcellus": "^5.3.1",
     "@fontsource/marcellus-sc": "^5.3.1",
     "@gltf-transform/core": "^4.5.1",
@@ -42,6 +38,7 @@
     "pg": "^8.23.1",
     "sharp": "^0.35.6",
     "supabase": "^3.8.0",
+    "three": "^0.188.0",
     "three-mesh-bvh": "^0.10.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",

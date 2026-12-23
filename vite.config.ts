@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'prompt', injectRegister: false,
       includeAssets: ['iconos/*.png', 'estudio/*.webp'],
       manifest: {
         id: '/', name: 'SAYAGO', short_name: 'SAYAGO', lang: 'es',

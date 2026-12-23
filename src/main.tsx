@@ -2,8 +2,11 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource/marcellus/400.css'
 import './estilos/base.css'
+import { registerSW } from 'virtual:pwa-register'
 import { App } from './ui/App.tsx'
 import { aplicarTema } from './ui/contexto.tsx'
 
 aplicarTema()
+// La versión nueva espera a que la persona la acepte: nunca recarga a mitad de una serie
+if (import.meta.env.PROD) { const actualizar = registerSW({ onNeedRefresh: () => setTimeout(() => dispatchEvent(new CustomEvent('sayago-version', { detail: () => void actualizar(true) })), 1500) }) }
 createRoot(document.getElementById('raiz')!).render(<App />)

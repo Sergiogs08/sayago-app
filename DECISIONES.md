@@ -12,3 +12,12 @@
 - La figura ya no es la lámina de músculos sueltos: se convierte en volumen, se cierran los huecos, se le da hipertrofia y se suaviza (`tools/render/esculpir.py`). El músculo que se trabaja va en oro.
 - Sin cabeza: el encuadre empieza en el cuello.
 - Los mandos y el botón de guardar también son renders, con la misma luz que la figura.
+
+## Fase 1
+
+- **Panel de Entreno = sistema de diseño.** Toda la app usa sus tonos, mandos y tipografías. El 3D en tiempo real del diseño anterior se ha retirado (queda en el historial de git); el modelo está en `tools/modelo`.
+- **Peso raro.** Se pregunta si supera en más de un 25 % (y al menos cuatro saltos) lo más alto de las cinco últimas sesiones, o baja del 40 % de lo más bajo. Sin historial, a partir de 200 kg. Pregunta, nunca impide.
+- **«Pendiente de mí» se calcula, no se guarda.** Cada línea sale del dato que falta, así que se va sola al resolverlo. «Sin registrar» salta a los 4 días; el plan avisa 7 días antes de caducar.
+- **Una versión nueva espera a que la persona pulse «Actualizar».** No recarga a mitad de una serie.
+- **Sin confirmación por correo.** La invitación de un solo uso ya identifica al cliente y el correo gratuito de Supabase es muy limitado.
+- **Los subtítulos van debajo del vídeo**, con un solo botón de pausa, para no tapar el movimiento.
