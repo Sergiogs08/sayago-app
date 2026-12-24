@@ -51,9 +51,10 @@ function Raiz() {
   const saliendo = useRef(false), salir = useCallback(async (vaciar = true) => {
     if (saliendo.current) return; saliendo.current = true
     const real = almacen?.modo === 'servidor'
+    localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
-    localStorage.removeItem(ACCESO); localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
+    localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
   // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes
   useEffect(() => {

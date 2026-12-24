@@ -75,7 +75,8 @@ export class Almacen {
     for (const r of await pedir(db.transaction('registros').objectStore('registros').getAll()) as Registro[]) if (puedeVer(usuario, r)) a.registros.set(r.id, r)
     for (const m of await pedir(db.transaction('mensajes').objectStore('mensajes').getAll()) as Mensaje[]) if (usuario.rol === 'preparador' || m.atletaId === usuario.atletaId) a.mensajes.set(m.id, m)
     const meta = <T,>(k: string) => pedir(db.transaction('meta').objectStore('meta').get(k)) as Promise<T | undefined>
-    a.seq = (await meta<number>('seq')) ?? 0; a.clientes = (await meta<Cliente[]>('clientes')) ?? []
+    // Sin la marca de haber empezado desde el principio, `seq` no vale: otra pestaña pudo escribirlo en una base recién vaciada
+    a.seq = (await meta<boolean>('entera')) ? (await meta<number>('seq')) ?? 0 : 0; a.clientes = (await meta<Cliente[]>('clientes')) ?? []
     a.consiente = modo === 'demo' || usuario.rol === 'preparador' ? true : a.clientes[0]?.consiente ?? null
     a.pendientes = await pedir(db.transaction('cola').objectStore('cola').count())
     void navigator.storage?.persist?.()
@@ -293,7 +294,7 @@ export class Almacen {
     for (const o of cola) cs.delete(o.n)
     // Lo rechazado se deshace: se olvida aquí y se vuelve a pedir todo
     for (const x of d.rechazadas) quitar(x.id)
-    this.seq = d.rechazadas.length ? 0 : d.seq
+    const desdeCero = this.seq === 0; this.seq = d.rechazadas.length ? 0 : d.seq
     for (const c of d.cambios) {
       const r: Registro = { ...c, at: Number(c.at), seq: Number(c.seq) }
       try { if (!r.borrado) validar(r.clase, r.datos); this.registros.set(r.id, r); rs.put(r) } catch { console.warn('Registro ignorado', r.clase) }
@@ -304,6 +305,7 @@ export class Almacen {
     for (const r of [...this.registros.values()]) if (r.atletaId && !con.has(r.atletaId)) quitar(r.id)
     for (const m of [...this.mensajes.values()]) if (!con.has(m.atletaId)) { this.mensajes.delete(m.id); t.objectStore('mensajes').delete(m.id) }
     if (this.usuario.rol === 'atleta') this.consiente = d.atletas[0]?.consiente ?? false
+    if (desdeCero) t.objectStore('meta').put(true, 'entera')
     t.objectStore('meta').put(this.seq, 'seq'); t.objectStore('meta').put(d.atletas, 'clientes')
     const resto = (await pedir(cs.getAll())) as EnCola[]
     await hecho(t)
