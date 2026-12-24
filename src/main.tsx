@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/mona-sans/wdth.css'
 import '@fontsource/marcellus/400.css'
 import './estilos/base.css'
 import { registerSW } from 'virtual:pwa-register'

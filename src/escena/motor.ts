@@ -1,0 +1,185 @@
+import { IDS_MUSCULO, type Musculo } from '../dominio/tipos.ts'
+
+/* La estatua es una sola y vive detrás de toda la app. Cada pantalla dice cómo quiere verla (giro, encuadre y qué va en oro) y ella se mueve hasta ahí.
+   Los fotogramas salen de Cycles (tools/render): 32 ángulos en mármol, los mismos en oro y una máscara con músculo, borde y profundidad.
+   Con la profundidad se calculan los ángulos intermedios, así gira sin saltos; al parar se carga la versión de alta resolución. */
+export interface Pose {
+  /** grados: 0 de frente, 180 de espaldas */ giro: number
+  /** altura del centro del encuadre, en metros sobre el pedestal */ y: number
+  /** metros de estatua que caben en el alto del hueco */ alto: number
+  /** desplazamiento lateral del encuadre, en metros */ x?: number
+  oro?: Partial<Record<Musculo, number>>
+  /** 0 a 1: el oro sube desde los pies */ lleno?: number
+  /** músculo que se queda con la luz */ foco?: Musculo | null
+  fuerza?: number
+  /** grados por segundo: gira sola hasta que la tocan */ ronda?: number
+}
+const N = 32, PASO = 360 / N, AN = 0.96, AL = 1.62, ZC = 0.705
+const VS = `#version 300 es
+in vec2 a; uniform vec4 marco; uniform vec2 pant; out vec2 p; void main(){ vec2 c = a * pant; p = vec2((c.x - marco.x) / marco.z + marco.w, (marco.y - c.y) / marco.z); gl_Position = vec4(a.x * 2. - 1., 1. - a.y * 2., 0., 1.); }`
+const FS = `#version 300 es
+precision highp float; in vec2 p; out vec4 sale;
+uniform sampler2D ma, oa, xa, mb, ob, xb; uniform float da, db, mez, dos, giro, y0, oro[26], lleno, foco, focoF, opac, barre, luz;
+const float AN = ${AN.toFixed(4)}, AL = ${AL.toFixed(4)}, S = 0.0697565, C = 0.9975641;
+vec2 uv(vec2 q) { return vec2(q.x / AN + .5, .5 - q.y / AL); }
+vec4 cruda(sampler2D t, vec2 q) { vec2 u = uv(q); if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) return vec4(0.); ivec2 z = textureSize(t, 0); return texelFetch(t, min(ivec2(u * vec2(z)), z - 1), 0); }
+vec4 suave(sampler2D t, vec2 q) { vec2 u = uv(q); if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) return vec4(0.); return texture(t, u); }
+/* de dónde viene este punto en el fotograma, si la estatua ha girado d desde entonces */
+vec2 salto(vec2 s, float b, float c, float n) { float w = .5 - b, y = s.y * S + w * C; return vec2(s.x * c - y * n - s.x, (s.x * n + y * c - y) * S); }
+vec2 origen(sampler2D t, vec2 q, float d) {
+  float c = cos(d), n = sin(d), cerca = 0.; vec2 mejor = vec2(9.);
+  for (int k = 0; k < 5; k++) { // se prueba desde el propio punto y a los lados; gana lo que quede delante
+    vec2 s = q + vec2(k == 0 ? 0. : k == 1 ? .014 : k == 2 ? -.014 : k == 3 ? .032 : -.032, 0.); float b = 0.;
+    for (int i = 0; i < 4; i++) { b = cruda(t, s).b; if (b == 0.) break; s = q - salto(s, b, c, n); }
+    b = cruda(t, s).b; if (b == 0.) continue; vec2 e = s + salto(s, b, c, n) - q; if (dot(e, e) < 1.6e-5 && b > cerca + .004) { cerca = b; mejor = s; } if (k == 0 && cerca > 0. && abs(q.x) < .1) break;
+  } return mejor; }
+float az(vec3 q) { q = fract(q * .3183099 + .1); q *= 17.; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
+float ru(vec3 q) { vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(mix(az(i), az(i + vec3(1,0,0)), f.x), mix(az(i + vec3(0,1,0)), az(i + vec3(1,1,0)), f.x), f.y), mix(mix(az(i + vec3(0,0,1)), az(i + vec3(1,0,1)), f.x), mix(az(i + vec3(0,1,1)), az(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec4 capa(sampler2D m, sampler2D o, sampler2D x, vec2 q) {
+  vec4 a = suave(m, q), k = cruda(x, q); if (a.a < .004) return vec4(0.); vec3 c = a.rgb / a.a; float id = floor(k.r * 31.875 + .5);
+  if (k.b > 0.) {
+    float w = .5 - k.b, y = q.y * S + w * C, zr = q.y * C - w * S, g = suave(x, q).g; vec3 P = vec3(q.x * cos(giro) + y * sin(giro), -q.x * sin(giro) + y * cos(giro), zr);
+    float n = smoothstep(.2, .78, ru(P * 30.) * .62 + ru(P * 80.) * .27 + ru(P * 210.) * .11), t = oro[int(id)], e = t <= 0. ? 0. : t >= 1. ? g : g * smoothstep(n - .07, n + .07, t * 1.0 + .02);
+    float h = (zr + ${ZC.toFixed(3)}) / 1.43, l = lleno <= 0. ? 0. : smoothstep(-.006, .006, lleno * 1.03 + (n - .5) * .035 - h), r = lleno <= 0. || lleno >= .995 ? 0. : exp(-abs(lleno * 1.03 + (n - .5) * .035 - h) * 60.) * .8; e = max(e, l);
+    vec4 oa4 = suave(o, q); vec3 au = oa4.rgb / max(oa4.a, .01); float b = q.x * .5 + q.y - barre; au += vec3(1., .86, .56) * exp(-b * b * 90.) * .42; au *= luz; c = mix(c, au, e); c += vec3(1., .66, .24) * r * step(.001, lleno);
+    c *= mix(1., mix(.42, 1.06, id == foco ? smoothstep(0., .5, g) : 0.), focoF);
+  } else c *= mix(1., .5, focoF);
+  return vec4(c, 1.) * a.a; }
+void main() {
+  vec2 q = vec2(p.x, p.y + (y0 - ${ZC.toFixed(3)}) * C); vec4 c = capa(ma, oa, xa, dos > 0. ? origen(xa, q, da) : q); if (dos > 1.) { vec4 e = capa(mb, ob, xb, origen(xb, q, db)); float w = c.a * (1. - mez) + e.a * mez; if (w > 0.) c = vec4((c.rgb * (1. - mez) + e.rgb * mez) / w, 1.) * max(c.a * (1. - smoothstep(.85, 1., mez)), e.a * smoothstep(0., .15, mez)); }
+  float pie = smoothstep(-${(AL / 2).toFixed(3)}, -${(AL / 2 - 0.05).toFixed(3)}, q.y); sale = c * opac * pie; }`
+const VP = `#version 300 es
+in vec4 s; uniform float t, brote, dpr, cuanto; uniform vec2 pant, origenP; out float al; void main(){ float v = fract(s.w + t * (.012 + s.z * .02)); vec2 q = vec2(s.x + sin(t * .3 + s.w * 40.) * .02, 1. - v); float r = brote * (.35 + s.z * .9); vec2 b = origenP + vec2(cos(s.w * 6.283) * r * .42 * pant.y / pant.x, sin(s.w * 6.283) * r * .42 + brote * brote * .12); float eb = step(.5, s.y) * step(.001, brote); q = mix(q, b, eb); al = eb > .5 ? (1. - brote) * 1.4 : cuanto * sin(v * 3.1416) * (.25 + .6 * s.z); gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.); gl_PointSize = dpr * (1. + s.z * 2.6) * (eb > .5 ? 1.5 : 1.); }`
+const FP = `#version 300 es
+precision highp float; in float al; out vec4 c; void main(){ float r = length(gl_PointCoord - .5) * 2., a = smoothstep(1., .1, r) * al; c = vec4(vec3(1., .82, .5) * a, a * .5); }`
+
+type Tex = { m: WebGLTexture; o: WebGLTexture; x: WebGLTexture; bits: ImageBitmap; uso: number }
+const mod = (a: number, n: number) => ((a % n) + n) % n
+const nn = (k: number) => String(k).padStart(2, '0')
+const mapa = async (u: string, datos: boolean) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return createImageBitmap(await r.blob(), { premultiplyAlpha: datos ? 'none' : 'premultiply', colorSpaceConversion: 'none' }) }
+
+class Muelle { v: number; m = 0; d: number; constructor(v: number, public k = 60, public c = 14) { this.v = this.d = v } paso(h: number) { const a = (this.d - this.v) * this.k - this.m * this.c; this.m += a * h; this.v += this.m * h; if (Math.abs(this.d - this.v) < 1e-4 && Math.abs(this.m) < 1e-3) { this.v = this.d; this.m = 0; return false } return true } fija(v = this.d) { this.v = this.d = v; this.m = 0 } }
+
+class Motor {
+  private gl!: WebGL2RenderingContext; private lienzo: HTMLCanvasElement | null = null; private pr!: WebGLProgram; private pp!: WebGLProgram; private u = new Map<string, WebGLUniformLocation | null>(); private cuad!: WebGLVertexArrayObject; private motas!: WebGLVertexArrayObject
+  private tex = new Map<number, Tex>(); private pide = new Set<number>(); private hd: { k: number; m: WebGLTexture; o: WebGLTexture } | null = null; private hdPide = -1; private hdF = new Muelle(0, 90, 19)
+  private g = new Muelle(-70, 26, 10); private y = new Muelle(0.72, 42, 13); private al = new Muelle(1.7, 42, 13); private x = new Muelle(0, 42, 13); private cx = new Muelle(0, 70, 17); private cy = new Muelle(0, 70, 17); private op = new Muelle(0, 40, 13); private fo = new Muelle(0, 50, 14); private ll = new Muelle(0, 16, 8)
+  private oro = IDS_MUSCULO.map(() => new Muelle(0, 9, 6)); private focoId = 0; private huecos: { el: HTMLElement; pose: Pose }[] = []; private cuadro = 0; private antes = 0; private vela = 0; private brote = 0; private barre = -2; private t = 0; private primera = true
+  private tira: { x: number; g: number; v: number; t: number } | null = null; private suelto = 0; private incl = new Muelle(0, 20, 9); private muesca = 0; private caliente = false
+  quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; sinGl = false; alMuescar: (() => void) | null = null
+
+  montar(c: HTMLCanvasElement) {
+    this.lienzo = c; const gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) { this.sinGl = true; c.dataset.gl = 'no'; return () => {} }
+    this.gl = gl; this.preparar()
+    const des = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.cuadro); this.cuadro = 0; this.tex.clear(); this.pide.clear(); this.hd = null; this.hdPide = -1 }, res = () => { this.preparar(); this.despierta() }, mide = () => this.despierta(400), ve = () => { if (!document.hidden) this.despierta(600) }
+    c.addEventListener('webglcontextlost', des); c.addEventListener('webglcontextrestored', res); addEventListener('resize', mide); document.addEventListener('visibilitychange', ve); document.addEventListener('scroll', mide, { capture: true, passive: true })
+    const gira = (e: DeviceOrientationEvent) => { if (e.gamma === null || this.quieto) return; const v = Math.max(-14, Math.min(14, e.gamma * 0.45)); if (Math.abs(v - this.incl.d) > 0.6) { this.incl.d = v; this.despierta() } }, D = window.DeviceOrientationEvent as (typeof DeviceOrientationEvent & { requestPermission?: unknown }) | undefined
+    if (D && !D.requestPermission && matchMedia('(pointer: coarse)').matches) addEventListener('deviceorientation', gira)
+    this.despierta()
+    return () => { cancelAnimationFrame(this.cuadro); this.cuadro = 0; c.removeEventListener('webglcontextlost', des); c.removeEventListener('webglcontextrestored', res); removeEventListener('resize', mide); document.removeEventListener('visibilitychange', ve); document.removeEventListener('scroll', mide, { capture: true }); removeEventListener('deviceorientation', gira); this.tex.forEach((t) => { t.bits.close(); [t.m, t.o, t.x].forEach((q) => gl.deleteTexture(q)) }); this.tex.clear(); this.pide.clear(); this.hd = null; this.hdPide = -1; this.lienzo = null; this.primera = true }
+  }
+  private preparar() {
+    const gl = this.gl, hace = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const q = gl.createShader(t)!; gl.shaderSource(q, s); gl.compileShader(q); if (import.meta.env.DEV && !gl.getShaderParameter(q, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(p, q) } gl.linkProgram(p); return p }
+    this.pr = hace(VS, FS); this.pp = hace(VP, FP); this.u.clear()
+    const va = (p: WebGLProgram, n: string, d: Float32Array, k: number) => { const a = gl.createVertexArray()!; gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); return a }
+    this.cuad = va(this.pr, 'a', new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2); this.motas = va(this.pp, 's', Float32Array.from({ length: 4 * 150 }, () => Math.random()), 4)
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  }
+  private uni(p: WebGLProgram, n: string) { const k = (p === this.pr ? 'e' : 'p') + n; if (!this.u.has(k)) this.u.set(k, this.gl.getUniformLocation(p, n)); return this.u.get(k)! }
+  private textura(b: ImageBitmap) { const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, a, v); return t }
+
+  private trae(k: number) {
+    if (this.tex.has(k) || this.pide.has(k) || this.pide.size > 3 || (this.falla.get(k) ?? 0) > performance.now()) return; this.pide.add(k)
+    Promise.all(['m', 'o', 'x'].map((q) => mapa(`/estatua/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => {
+      if (!this.lienzo || !this.pide.has(k)) return; this.tex.set(k, { m: this.textura(m!), o: this.textura(o!), x: this.textura(x!), bits: x!, uso: performance.now() }); m!.close(); o!.close()
+      if (this.tex.size > 9) { const v = [...this.tex].filter(([q]) => q !== k).sort((a, b) => a[1].uso - b[1].uso)[0]!; [v[1].m, v[1].o, v[1].x].forEach((q) => this.gl.deleteTexture(q)); v[1].bits.close(); this.tex.delete(v[0]) }
+      this.falla.delete(k); this.despierta()
+    }).catch(() => { this.falla.set(k, performance.now() + 8000) /* sin red: se queda el ángulo más parecido y se reintenta */ }).finally(() => { this.pide.delete(k) })
+  }
+  private falla = new Map<number, number>()
+  private afina(k: number) {
+    if (this.hdPide === k) return; this.hdPide = k; const c = this.lienzo!; if (c.height / this.al.v * AL < 1050) return
+    Promise.all(['m', 'o'].map((q) => mapa(`/estatua/hd/${q}${nn(k)}.webp`, false))).then(([m, o]) => { if (!this.lienzo || this.hdPide !== k) return; if (this.hd) { this.gl.deleteTexture(this.hd.m); this.gl.deleteTexture(this.hd.o) } this.hd = { k, m: this.textura(m!), o: this.textura(o!) }; m!.close(); o!.close(); this.hdF.fija(0); this.hdF.d = 1; this.despierta() }, () => { this.hdPide = -1 })
+  }
+
+  /** La última pantalla que lo pide manda; al quitarla, la estatua se retira */
+  poner(el: HTMLElement, pose: Pose) {
+    const h = this.huecos.find((q) => q.el === el), nuevo = !h; if (h) h.pose = pose; else this.huecos.push({ el, pose })
+    if (this.huecos.at(-1)!.el === el) this.apunta(pose, nuevo); this.despierta()
+  }
+  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); this.despierta() }
+  private apunta(p: Pose, nuevo: boolean) {
+    if (nuevo && !this.primera) this.viaja = true
+    // por el camino corto, y siempre a un ángulo con fotograma propio: así, en reposo, se ve en alta resolución
+    if (nuevo || this.metaGiro !== p.giro) { const d = Math.round(p.giro / PASO) * PASO; this.g.d = this.g.v + mod(d - this.g.v + 180, 360) - 180; this.metaGiro = p.giro; this.suelto = 0 }
+    this.y.d = p.y; this.al.d = p.alto; this.x.d = p.x ?? 0; this.ll.d = p.lleno ?? 0; this.fo.d = p.foco ? p.fuerza ?? 1 : 0; if (p.foco) this.focoId = IDS_MUSCULO.indexOf(p.foco) + 1
+    IDS_MUSCULO.forEach((m, i) => { this.oro[i]!.d = p.oro?.[m] ?? 0 })
+  }
+  private metaGiro = NaN
+  /** Destello que recorre el oro; con `polvo`, además, saltan motas */
+  destello(polvo = false) { if (this.quieto) return; this.barre = -1.4; if (polvo) this.brote = 0.001; this.despierta() }
+  despierta(ms = 300) { this.vela = Math.max(this.vela, performance.now() + ms); if (!this.cuadro && this.lienzo && !this.sinGl) { this.antes = performance.now(); this.cuadro = requestAnimationFrame(this.pinta) } }
+
+  coge(x: number) { this.tira = { x, g: this.g.v, v: 0, t: performance.now() }; this.suelto = 0 }
+  arrastra(x: number, ancho: number) { const q = this.tira; if (!q) return; const g = q.g + ((x - q.x) / ancho) * 200, t = performance.now(), h = Math.max(8, t - q.t) / 1000; q.v = q.v * 0.6 + ((g - this.g.v) / h) * 0.4; q.t = t; this.g.fija(g); this.suena(); this.despierta() }
+  suelta() { const q = this.tira; if (!q) return; this.tira = null; const v = performance.now() - q.t > 90 ? 0 : Math.max(-420, Math.min(420, q.v)); this.g.d = Math.round((this.g.v + v * 0.42) / PASO) * PASO; this.g.m = v; this.suelto = 1; this.despierta() }
+  gira(grados: number) { this.g.d = Math.round((this.g.d + grados) / PASO) * PASO; this.suelto = 1; this.despierta() }
+  private suena() { const m = Math.round(this.g.v / PASO); if (m !== this.muesca) { this.muesca = m; this.alMuescar?.() } }
+  /** Músculo que hay bajo un punto de la pantalla */
+  toca(px: number, py: number): Musculo | null {
+    const t = this.tex.get(mod(Math.round(this.g.v / PASO), N)); if (!t || !this.lienzo) return null
+    const e = this.escala, q = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!, c = this.lienzo.getBoundingClientRect(), u = (px - c.left - this.cx.v) / e + this.x.v, v = (this.cy.v - (py - c.top)) / e + (this.y.v - ZC), W = t.bits.width, H = t.bits.height, r = 9; q.canvas.width = q.canvas.height = r * 2 + 1
+    q.drawImage(t.bits, -Math.round((u / AN + 0.5) * W) + r, -Math.round((0.5 - v / AL) * H) + r); const d = q.getImageData(0, 0, r * 2 + 1, r * 2 + 1).data, votos = new Map<number, number>()
+    for (let i = 0; i < d.length; i += 4) { const k = Math.round(d[i]! / 8); if (k && d[i + 2]) { const o = (i / 4) % (r * 2 + 1) - r, w = Math.floor(i / 4 / (r * 2 + 1)) - r; votos.set(k, (votos.get(k) ?? 0) + 1 / (1 + o * o + w * w)) } }
+    const g = [...votos].sort((a, b) => b[1] - a[1])[0]; return g ? IDS_MUSCULO[g[0] - 1] ?? null : null
+  }
+  private escala = 300
+
+  private pinta = (ahora: number) => {
+    this.cuadro = 0; const c = this.lienzo; if (!c || document.hidden) return; const h = Math.min(0.034, Math.max(0.001, (ahora - this.antes) / 1000)); this.antes = ahora; this.t += h
+    // si el móvil no llega a unos 40 cuadros por segundo, mientras se mueve se pinta con menos puntos; quieta, siempre con todos
+    if (h < 0.034) this.media += (h - this.media) * 0.08; else this.media += (0.034 - this.media) * 0.08; if (this.media > 0.025 && this.techo > 1 && ahora - this.cambio > 700) { this.techo = Math.max(1, this.techo * 0.75); this.cambio = ahora; this.media = 0.016 }
+    const gl = this.gl, dpr = Math.min(devicePixelRatio || 1, this.lento ? this.techo : 2.5), W = c.clientWidth, H = c.clientHeight, w = Math.round(W * dpr), a = Math.round(H * dpr); if (c.width !== w || c.height !== a) { c.width = w; c.height = a }
+    const u = this.huecos.at(-1); let vivo = ahora < this.vela
+    if (u) { const r = u.el.getBoundingClientRect(), o = c.getBoundingClientRect(), par = 0.45, top = r.top - o.top, base = r.height; this.cx.d = r.left - o.left + r.width / 2; this.cy.d = (top < 0 ? top * par : top) + base / 2; this.escala = base / this.al.v; if (r.bottom < 0) this.op.d = 0; else this.op.d = Math.max(0.0, Math.min(1, 1 + (top / base) * 0.9)) } else this.op.d = 0
+    const todos = [this.g, this.y, this.al, this.x, this.op, this.fo, this.ll, this.hdF, this.incl, ...this.oro]
+    if (this.primera && u) { this.cx.fija(); this.cy.fija(); this.y.fija(); this.al.fija(); this.x.fija(); if (!this.quieto) this.g.v = this.g.d - 150; this.primera = false }
+    // al desplazar la página la estatua acompaña sin retraso; entre pantallas, viaja
+    if (this.viaja && Math.abs(this.cy.d - this.cy.v) + Math.abs(this.cx.d - this.cx.v) < 0.8) this.viaja = false
+    if (this.viaja) todos.push(this.cx, this.cy); else { this.cx.fija(); this.cy.fija() }
+    if (u?.pose.ronda && !this.tira && !this.suelto && !this.quieto && this.tex.size) { this.g.d += u.pose.ronda * h; vivo = true }
+    for (const m of todos) { if (this.quieto) m.fija(); else if (!(m === this.g && this.tira)) { let v = false; for (let i = 0; i < 2; i++) v = m.paso(h / 2); vivo = v || vivo } } if (this.tira) vivo = true; if (this.suelto) this.suena()
+    if (this.barre > -2) { this.barre += h * 1.9; if (this.barre > 1.6) this.barre = -2; vivo = true } if (this.brote > 0) { this.brote += h * 0.8; if (this.brote >= 1) this.brote = 0; vivo = true }
+    gl.viewport(0, 0, w, a); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+    const giro = this.g.v + this.incl.v, f = mod(giro / PASO, N), k0 = Math.floor(f) % N, k1 = (k0 + 1) % N, r = f - Math.floor(f), cerca = r < 0.5 ? k0 : k1, justo = r < 0.012 || r > 0.988
+    if (u) { this.trae(cerca); if (!justo) { this.trae(k0); this.trae(k1) } const s = this.g.d > this.g.v ? 1 : -1; if (Math.abs(this.g.d - this.g.v) > PASO) for (let i = 1; i < 4; i++) this.trae(mod(cerca + s * i, N)) }
+    // los dos fotogramas vecinos; si alguno no ha llegado, el más cercano que haya
+    const hay = [...this.tex.keys()], dist = (k: number) => { const d = mod(f - k + N / 2, N) - N / 2; return d }, busca = (k: number) => this.tex.has(k) ? k : hay.sort((p, q) => Math.abs(dist(p)) - Math.abs(dist(q)))[0]
+    const A = busca(cerca), B = justo ? undefined : (this.tex.has(k0) && this.tex.has(k1) ? (cerca === k0 ? k1 : k0) : undefined)
+    if (A !== undefined && this.op.v > 0.003) {
+      const p = this.pr; gl.useProgram(p); gl.bindVertexArray(this.cuad); const ta = this.tex.get(A)!; ta.uso = ahora; const tb = B !== undefined ? this.tex.get(B)! : ta; tb.uso = ahora
+      const enHd = this.hd && this.hd.k === A && justo && this.hdF.v > 0, U = (n: string, ...v: number[]) => { const l = this.uni(p, n); if (v.length === 1) gl.uniform1f(l, v[0]!); else if (v.length === 2) gl.uniform2f(l, v[0]!, v[1]!); else gl.uniform4f(l, v[0]!, v[1]!, v[2]!, v[3]!) }
+      const pon = (n: string, i: number, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(this.uni(p, n), i) }
+      U('marco', this.cx.v, this.cy.v, this.escala, this.x.v); U('pant', W, H); U('y0', this.y.v); U('lleno', this.ll.v); U('foco', this.focoId); U('focoF', this.fo.v); U('barre', this.barre); U('luz', 1.06); U('giro', (giro * Math.PI) / 180)
+      gl.uniform1fv(this.uni(p, 'oro[0]'), new Float32Array([0, ...this.oro.map((q) => Math.max(0, Math.min(1, q.v)))]))
+      const rad = (k: number) => (dist(k) * PASO * Math.PI) / 180, dibuja = (m: WebGLTexture, o: WebGLTexture, op: number, solo: boolean) => { pon('ma', 0, m); pon('oa', 1, o); pon('xa', 2, ta.x); pon('mb', 3, tb.m); pon('ob', 4, tb.o); pon('xb', 5, tb.x); U('da', rad(A!)); U('db', B !== undefined ? rad(B) : 0); U('mez', Math.min(1, Math.abs(dist(A!)))); U('dos', solo || (justo && Math.abs(dist(A!)) < 0.02) ? 0 : B !== undefined ? 2 : 1); U('opac', op); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+      dibuja(ta.m, ta.o, this.op.v, false); if (enHd) dibuja(this.hd!.m, this.hd!.o, this.op.v * Math.min(1, this.hdF.v), true)
+      if (!this.tira && justo && !this.g.m && A === cerca) this.afina(A)
+      if (!this.caliente && !this.pide.size && A === cerca) { this.caliente = true; this.templa() }
+    } else if (u && A === undefined) vivo = vivo || this.pide.size > 0
+    if (!this.quieto && (this.brote > 0 || vivo) && u) { const p = this.pp; gl.useProgram(p); gl.bindVertexArray(this.motas); const s = (n: string, v: number) => gl.uniform1f(this.uni(p, n), v); s('t', this.t); s('brote', this.brote); s('dpr', dpr); s('cuanto', this.polvo * this.op.v); gl.uniform2f(this.uni(p, 'pant'), W, H); gl.uniform2f(this.uni(p, 'origenP'), this.cx.v / W, this.cy.v / H); gl.drawArrays(gl.POINTS, 0, 150) }
+    if (vivo) { this.lento = true; this.cuadro = requestAnimationFrame(this.pinta) } else if (this.lento && this.techo < Math.min(devicePixelRatio || 1, 2.5)) { this.lento = false; this.cuadro = requestAnimationFrame(this.pinta) }
+  }
+  private viaja = false; private media = 0.016; private techo = 2.5; private cambio = 0; private lento = false; polvo = 0
+  /** Deja el resto de ángulos en la caché, sin prisa, para que el primer giro ya vaya fino */
+  private templa() { const sig = [...Array(N).keys()].flatMap((k) => ['x', 'm', 'o'].map((q) => `/estatua/${q}${nn(k)}.webp`)), va = () => { const u = sig.shift(); if (u && this.lienzo) fetch(u).then((r) => r.blob()).catch(() => {}).finally(va) }; const c = (navigator as { connection?: { saveData?: boolean } }).connection; if (!c?.saveData) setTimeout(() => { va(); va() }, 1200) }
+}
+export const motor = new Motor()
+if (import.meta.env.DEV) Object.assign(globalThis, { motor })
+
+/** Encuadre para que se vea bien un músculo: ángulo, altura y metros que caben */
+export const VISTA: Record<Musculo, [giro: number, y: number, alto: number, x?: number]> = {
+  pecho_superior: [22, 1.24, 0.62], pecho_medio: [22, 1.2, 0.62], dorsal: [202, 1.14, 0.7], trapecio_medio: [191, 1.24, 0.62], trapecio_superior: [191, 1.32, 0.6], lumbar: [191, 1.02, 0.6], manguito: [202, 1.26, 0.56],
+  deltoides_anterior: [34, 1.26, 0.56], deltoides_lateral: [68, 1.26, 0.56], deltoides_posterior: [214, 1.26, 0.56], biceps: [34, 1.14, 0.62], braquial: [56, 1.02, 0.62], triceps: [214, 1.14, 0.62], antebrazo: [45, 0.94, 0.62],
+  abdomen: [11, 1.04, 0.62], oblicuos: [34, 1.04, 0.62], serrato: [45, 1.14, 0.6], gluteo_mayor: [202, 0.86, 0.66], gluteo_medio: [68, 0.88, 0.66], cuadriceps: [22, 0.62, 0.74], isquios: [191, 0.62, 0.74], aductores: [0, 0.68, 0.7], gemelos: [191, 0.32, 0.66], soleo: [202, 0.26, 0.62], tibial: [22, 0.28, 0.66],
+}

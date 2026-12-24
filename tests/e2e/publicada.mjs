@@ -4,7 +4,7 @@ const { chromium } = createRequire('/')('playwright'), T = { '.html': 'text/html
 const comunes = Object.fromEntries(readFileSync('dist/_headers', 'utf8').split(/^\/assets/m)[0].split('\n').slice(1).filter((l) => l.trim()).map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()] }))
 const s = createServer((q, r) => { let f = 'dist' + decodeURI(new URL(q.url, 'http://x').pathname); if (!existsSync(f) || statSync(f).isDirectory()) f = 'dist/index.html'; r.writeHead(200, { ...comunes, 'Content-Type': T[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)) }).listen(4199)
 const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), err = []; p.setDefaultTimeout(10000)
-p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/INTERNET_DISCONNECTED/.test(m.text())) err.push(m.text()) }); p.on('pageerror', (e) => err.push(e.message))
+p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/INTERNET_DISCONNECTED|GL Driver/.test(m.text())) err.push(m.text()) }); p.on('pageerror', (e) => err.push(e.message))
 await p.goto('http://localhost:4199/'); await p.evaluate(() => navigator.serviceWorker.ready); await p.getByText('Entrar como atleta').click(); await p.locator('.nav').waitFor()
 const m = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8')); for (const i of m.icons) assert.ok(existsSync('dist' + i.src), i.src)
 await p.waitForFunction(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).length))).reduce((a, b) => a + b, 0) > 20)

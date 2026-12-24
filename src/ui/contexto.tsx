@@ -12,16 +12,10 @@ const enOscuro = matchMedia('(prefers-color-scheme: dark)')
 export function aplicarTema(t = leerPref().tema) {
   const o = t === 'oscuro' || (t === 'auto' && enOscuro.matches)
   document.documentElement.dataset.tema = o ? 'oscuro' : 'claro'
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0a1530' : '#d9cbb4')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0a1229' : '#efe6d5')
 }
 enOscuro.addEventListener('change', () => aplicarTema())
 export const guardarPref = (p: Preferencias) => { localStorage.setItem(CLAVE, JSON.stringify(p)); aplicarTema(p.tema) }
-export function useTemaOscuro() {
-  const leer = () => document.documentElement.dataset.tema === 'oscuro', [v, p] = useState(leer)
-  useEffect(() => { const m = new MutationObserver(() => p(leer())); m.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] }); p(leer()); return () => m.disconnect() }, [])
-  return v
-}
-
 export interface Marco { pref: Preferencias; ponerPref: (p: Partial<Preferencias>) => void; avisar: (t: string, accion?: { texto: string; hacer: () => void }) => void; salir: (vaciar?: boolean) => void }
 export const CtxMarco = createContext<Marco>(null!)
 export const useMarco = () => useContext(CtxMarco)

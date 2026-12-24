@@ -7,12 +7,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt', injectRegister: false,
-      includeAssets: ['iconos/*.png', 'estudio/*.webp'],
+      includeAssets: ['iconos/*.png', 'estatua/*.webp'],
       manifest: {
         id: '/', name: 'SAYAGO', short_name: 'SAYAGO', lang: 'es',
         description: 'Entrenamiento, nutrición y seguimiento con tu preparador.',
         start_url: '/', scope: '/', display: 'standalone', dir: 'ltr', prefer_related_applications: false, orientation: 'portrait',
-        background_color: '#0a1530', theme_color: '#0a1530', categories: ['fitness', 'health'],
+        background_color: '#0a1229', theme_color: '#0a1229', categories: ['fitness', 'health'],
         icons: [
           { src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' },
@@ -24,6 +24,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/videos\//],
+        globIgnores: ['**/estatua/hd/**'],
+        // la versión de alta resolución se guarda según se va viendo
+        runtimeCaching: [{ urlPattern: /\/estatua\/hd\//, handler: 'CacheFirst', options: { cacheName: 'estatua-hd', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true,
       },
     }),

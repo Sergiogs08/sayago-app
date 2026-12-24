@@ -4,6 +4,9 @@ import { useDatos } from '../datos/almacen.ts'
 import { explicar, llamar, servidor } from '../datos/servidor.ts'
 import { avisos, enSemana, semanaDe, type Aviso, type Expediente } from '../dominio/analisis.ts'
 import { hoy, hace } from '../dominio/fechas.ts'
+import { Mini } from '../escena/Escena.tsx'
+import { IDS_MUSCULO } from '../dominio/tipos.ts'
+import { oroSemana } from '../escena/oro.ts'
 import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { useMarco } from '../ui/contexto.tsx'
 import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
@@ -23,15 +26,18 @@ export function Equipo() {
   const [resp, ponResp] = useResponsable(d.modo)
   const espera = d.clientes.filter((c) => !c.consiente), entrenan = xs.filter((q) => enSemana(q.x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
   const anular = async (i: Invitacion) => { try { await llamar('anular_invitacion', { invitacion: i.id }); otra(n + 1); avisar('Invitación anulada.') } catch (e) { avisar(explicar(e)) } }
+  const cab = <header className="fila entre envuelve"><div><h1>{xs.length ? 'Equipo' : espera.length || invs.length ? 'Esperando a tus clientes' : 'Tu equipo empieza aquí'}</h1><p className="suave">{xs.length ? `${xs.length} ${xs.length === 1 ? 'atleta' : 'atletas'}. ${!entrenan ? 'Nadie ha entrenado todavía' : `${entrenan} ya ${entrenan === 1 ? 'ha entrenado' : 'han entrenado'}`} esta semana.` : espera.length || invs.length ? 'En cuanto entren y den su permiso, podrás prepararles la rutina y la dieta.' : 'Invita a tu primer cliente: recibirá un enlace para crear su cuenta.'}</p></div><button type="button" className="boton" onClick={() => ponI(true)}>Invitar cliente</button></header>
+  // La estatua del equipo: la media de lo que cada atleta lleva entrenado esta semana. Sin atletas todavía, entera de oro.
+  const oros = xs.map(({ x }) => oroSemana(x, d.ejercicios, ref)), oro = Object.fromEntries(IDS_MUSCULO.map((m) => [m, Math.round(oros.reduce((s, o) => s + (o[m] ?? 0), 0) / (oros.length || 1) * 100) / 100]))
   return (
-    <Lamina titulo="Equipo" ancho={1180}>
+    <Lamina titulo="Equipo" ancho={1180} alto={xs.length ? 44 : 66} pose={xs.length ? { giro: 22, y: 0.99, alto: 1.06, oro } : { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta={xs.length ? 'Lo que ha entrenado tu equipo esta semana, en oro' : 'Estatua'} portada={xs.length ? <header className="fila"><h1>Pendiente de mí</h1>{ps.length > 0 && <b className="cuenta grande" role="status" aria-label={`${ps.length} pendientes`}>{ps.length}</b>}</header> : cab}>
       <div className="pila ancha">
         <AvisoClave />
-        {xs.length > 0 && <section aria-label="Pendiente de mí"><header className="fila"><h1>Pendiente de mí</h1>{ps.length > 0 && <b className="cuenta grande" role="status" aria-label={`${ps.length} pendientes`}>{ps.length}</b>}</header>
+        {xs.length > 0 && <section aria-label="Pendiente de mí">
           {ps.length ? <ol className="lista pendientes">{(todas ? ps : ps.slice(0, 8)).map((p) => <li key={p.id} data-clase={p.clase}><Link href={p.ir} className="fila-boton"><span className="crece"><b>{p.quien}.</b> {p.que}<br /><span className="suave chica recorta">{p.detalle}</span></span><Trazo n="delante" /></Link></li>)}</ol> : <p className="suave">Nada pendiente. Todo respondido, con plan y registrando.</p>}
           {ps.length > 8 && <button type="button" className="enlace" onClick={() => ponT(!todas)}>{todas ? 'Ver solo lo más urgente' : `Ver los ${ps.length}`}</button>}</section>}
-        <header className="fila entre envuelve"><div><h1>{xs.length ? 'Equipo' : espera.length || invs.length ? 'Esperando a tus clientes' : 'Tu equipo empieza aquí'}</h1><p className="suave">{xs.length ? `${xs.length} ${xs.length === 1 ? 'atleta' : 'atletas'}. ${!entrenan ? 'Nadie ha entrenado todavía' : `${entrenan} ya ${entrenan === 1 ? 'ha entrenado' : 'han entrenado'}`} esta semana.` : espera.length || invs.length ? 'En cuanto entren y den su permiso, podrás prepararles la rutina y la dieta.' : 'Invita a tu primer cliente: recibirá un enlace para crear su cuenta.'}</p></div><button type="button" className="boton" onClick={() => ponI(true)}>Invitar cliente</button></header>
-        {mal.length > 0 && <section className="pila"><header><h1>Señales en los datos</h1><p className="suave">Estancamientos, fatiga, adherencia y peso fuera de lo previsto.</p></header><ul className="equipo">{mal.map(({ x, a }) => <li key={x.id} className="tarjeta pila junta"><Link href={`/equipo/${x.id}`} className="fila entre" style={{ textDecoration: 'none' }}><span><h2>{x.ficha.nombre}</h2><span className="suave chica">{mayus(x.ficha.fase)}, nivel {x.ficha.nivel}</span></span>{d.noLeidos(x.id) > 0 && <b className="cuenta" aria-label={`${d.noLeidos(x.id)} mensajes sin leer`}>{d.noLeidos(x.id)}</b>}</Link>
+        {xs.length > 0 && cab}
+        {mal.length > 0 && <section className="pila"><header><h1>Señales en los datos</h1><p className="suave">Estancamientos, fatiga, adherencia y peso fuera de lo previsto.</p></header><ul className="equipo">{mal.map(({ x, a }) => <li key={x.id} className="tarjeta pila junta"><Link href={`/equipo/${x.id}`} className="fila" style={{ textDecoration: 'none' }}><Mini oro={oroSemana(x, d.ejercicios, ref)} /><span className="crece"><h2>{x.ficha.nombre}</h2><span className="suave chica">{mayus(x.ficha.fase)}, nivel {x.ficha.nivel}</span></span>{d.noLeidos(x.id) > 0 && <b className="cuenta" aria-label={`${d.noLeidos(x.id)} mensajes sin leer`}>{d.noLeidos(x.id)}</b>}</Link>
           <ul className="cambios">{a.slice(0, 2).map((v) => <li key={v.clave}><Link href={`/equipo/${x.id}/${RUTA[v.ir]}`} style={{ textDecoration: 'none' }}><b>{v.titulo}.</b> <span className="suave">{v.detalle}</span></Link></li>)}</ul>{a.length > 2 && <Link href={`/equipo/${x.id}`} className="enlace" style={{ minHeight: 36 }}>{a.length - 2 === 1 ? 'Un aviso más' : `${a.length - 2} avisos más`}</Link>}</li>)}</ul></section>}
         <div className="dos par">
           {espero.length > 0 && <section><h2>Con algo pendiente</h2><ul className="lista">{espero.map(({ x }) => <Uno key={x.id} x={x} sin={d.noLeidos(x.id)} falta={suyos(x.id).map((p) => p.que)} />)}</ul></section>}
@@ -46,7 +52,7 @@ export function Equipo() {
     </Lamina>
   )
 }
-const Uno = ({ x, sin, falta }: { x: Expediente; sin: number; falta?: string[] }) => { const u = x.sesiones.filter((s) => s.fin).at(-1); return <li><Link href={`/equipo/${x.id}`} className="fila-boton"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{mayus(x.ficha.fase)}. {u ? `Entrenó ${hace(u.fecha)}` : 'Aún no ha entrenado'}</span>{falta && <><br /><span className="chica">{falta.join('. ')}.</span></>}</span>{sin > 0 && <b className="cuenta">{sin}</b>}</Link></li> }
+const Uno = ({ x, sin, falta }: { x: Expediente; sin: number; falta?: string[] }) => { const d = useDatos(), u = x.sesiones.filter((s) => s.fin).at(-1); return <li><Link href={`/equipo/${x.id}`} className="fila-boton"><Mini oro={oroSemana(x, d.ejercicios, hoy())} /><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{mayus(x.ficha.fase)}. {u ? `Entrenó ${hace(u.fecha)}` : 'Aún no ha entrenado'}</span>{falta && <><br /><span className="chica">{falta.join('. ')}.</span></>}</span>{sin > 0 && <b className="cuenta">{sin}</b>}</Link></li> }
 
 export const FASES = ['volumen', 'definición', 'mantenimiento', 'preparación', 'aprendizaje'] as const, NIVELES_ = ['principiante', 'intermedio', 'avanzado', 'competición'] as const
 export const mayus = (s: string) => s[0]!.toUpperCase() + s.slice(1)

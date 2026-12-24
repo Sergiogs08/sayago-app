@@ -1,9 +1,18 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
+import type { Musculo } from '../dominio/tipos.ts'
+import { Hueco } from '../escena/Escena.tsx'
+import type { Pose } from '../escena/motor.ts'
 import { Trazo } from './iconos.tsx'
+import { sonar } from './sonido.ts'
 
-/** Losa de contenido: una sola superficie que se desplaza, con pie fijo si hace falta. */
-export function Lamina({ titulo, ancho, pie, children }: { titulo: string; ancho?: number; pie?: ReactNode; children: ReactNode }) {
+/** Pantalla. Con `pose`, la estatua ocupa la portada con el texto encima y el contenido sube sobre ella al desplazar. */
+export function Lamina({ titulo, ancho, pie, pose, portada, alto = 46, tocar, etiqueta, children }: { titulo: string; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo) => void; etiqueta?: string; children?: ReactNode }) {
+  if (pose) return (
+    <main className="hoja con" aria-label={titulo} style={{ ['--portada' as string]: alto + 'svh', ...(ancho && { ['--ancho' as string]: ancho + 'px' }) }}>
+      <div className="cuerpo-hoja"><section className="portada"><Hueco pose={pose} tocar={tocar} etiqueta={etiqueta} /><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
+    </main>
+  )
   return (
     <main className="hoja" aria-label={titulo} style={ancho ? { ['--ancho' as string]: ancho + 'px' } : undefined}>
       <div className="cuerpo-hoja"><div className="entra">{children}</div></div>
@@ -13,6 +22,13 @@ export function Lamina({ titulo, ancho, pie, children }: { titulo: string; ancho
 }
 
 export const Dato = ({ t, v, u }: { t: string; v: ReactNode; u?: string }) => <div className="dato"><dt>{t}</dt><dd>{v}{u && <small> {u}</small>}</dd></div>
+
+/** Cifra que sube hasta su valor al aparecer */
+export function Cuenta({ v, dec = 0 }: { v: number; dec?: number }) {
+  const [n, pon] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? v : 0), de = useRef(0)
+  useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pon(v); return } const a = de.current, t0 = performance.now(); let h = 0; const f = (t: number) => { const k = Math.min(1, (t - t0) / 900), q = a + (v - a) * (1 - (1 - k) ** 4); de.current = q; pon(q); if (k < 1) h = requestAnimationFrame(f) }; h = requestAnimationFrame(f); return () => cancelAnimationFrame(h) }, [v])
+  return <span className="num" aria-label={num(v, dec)}>{num(n, dec)}</span>
+}
 
 /** Acepta coma o punto decimal y no pelea con quien escribe */
 export function Numero({ v, alCambiar, id, dec = 2, max = 9999, ...r }: { v: number | null; alCambiar: (n: number | null) => void; dec?: number; max?: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'max'>) {
@@ -29,9 +45,9 @@ export function Ajuste({ nombre, v, alCambiar, paso = 1, min = 0, max, dec = 0, 
   const id = 'a-' + nombre.replace(/\W/g, ''), mover = (q: number) => alCambiar(Math.max(min, Math.min(max, Math.round((v + q) * 100) / 100)))
   return (
     <div className="ajuste"><span>{nombre}{u && `, ${u}`}</span><div className="pozo">
-      <button type="button" onClick={() => mover(-paso)} aria-label={`Bajar ${nombre.toLowerCase()}`}><Trazo n="menos" /></button>
+      <button type="button" data-son="rueda" onClick={() => mover(-paso)} aria-label={`Bajar ${nombre.toLowerCase()}`}><Trazo n="menos" /></button>
       <Numero id={id} aria-label={nombre} v={v} dec={dec} max={max} alCambiar={(n) => n !== null && n >= min && alCambiar(n)} />
-      <button type="button" onClick={() => mover(paso)} aria-label={`Subir ${nombre.toLowerCase()}`}><Trazo n="mas" /></button>
+      <button type="button" data-son="rueda" onClick={() => mover(paso)} aria-label={`Subir ${nombre.toLowerCase()}`}><Trazo n="mas" /></button>
     </div></div>
   )
 }
@@ -86,12 +102,12 @@ export function Grafica({ ps, sel, elegir, unidad, suave, nombre }: { ps: Punto[
   const t = (f: string) => new Date(f).getTime(), t0 = t(ps[0]!.fecha), t1 = t(ps.at(-1)!.fecha)
   const X = (i: number) => x0 + ((t(ps[i]!.fecha) - t0) / (t1 - t0 || 1)) * (x1 - x0), Y = (v: number) => y1 - ((v - a + m) / (b - a + m * 2 || 1)) * (y1 - y0)
   const linea = (v: number[]) => v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('')
-  const cerca = (e: PE<SVGSVGElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W; let k = 0; ps.forEach((_, i) => { if (Math.abs(X(i) - x) < Math.abs(X(k) - x)) k = i }); elegir(k) }
+  const cerca = (e: PE<SVGSVGElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W; let k = 0; ps.forEach((_, i) => { if (Math.abs(X(i) - x) < Math.abs(X(k) - x)) k = i }); if (k !== sel) sonar('rueda'); elegir(k) }
   return (
     <svg className="grafica" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${nombre}: de ${num(ps[0]!.v)} a ${num(ps.at(-1)!.v)} ${unidad}`} onPointerDown={cerca} onPointerMove={(e) => { if (e.buttons || e.pointerType === 'mouse') cerca(e) }}>
       {[a, (a + b) / 2, b].map((v, i) => <g key={i}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} /><text x={x0 - 6} y={Y(v) + 3} textAnchor="end">{num(v, b - a < 4 ? 1 : 0)}</text></g>)}
       <text x={x0} y={H - 6}>{ps[0]!.fecha.split('-').reverse().slice(0, 2).join('/')}</text><text x={x1} y={H - 6} textAnchor="end">{ps.at(-1)!.fecha.split('-').reverse().slice(0, 2).join('/')}</text>
-      <path d={linea(ps.map((p) => p.v))} className={suave ? 'tenue' : ''} />{suave && <path d={linea(suave)} />}
+      <path className="area" d={`${linea(suave ?? ps.map((p) => p.v))}L${x1} ${y1}L${x0} ${y1}Z`} /><path d={linea(ps.map((p) => p.v))} pathLength={1} className={suave ? 'tenue' : 'linea'} />{suave && <path className="linea" pathLength={1} d={linea(suave)} />}
       {ps.map((p, i) => <circle key={p.id} cx={X(i)} cy={Y(p.v)} r={i === sel ? 5.5 : suave ? 1.8 : 2.6} className={i === sel ? 'sel' : ''} />)}
       {sel !== null && ps[sel] && <line className="guia" x1={X(sel)} x2={X(sel)} y1={y0} y2={y1} />}
     </svg>

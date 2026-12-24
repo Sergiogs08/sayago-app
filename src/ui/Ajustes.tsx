@@ -37,7 +37,7 @@ export function Ajustes() {
         <header><h1>Ajustes</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
         <section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
         <section className="pila"><div className="fila entre"><h2>Animaciones</h2><div style={{ width: 150 }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
-          <div className="fila entre"><h2>Sonido al acabar el descanso</h2><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
+          <div className="fila entre"><div className="crece"><h2>Sonidos</h2><p className="suave chica">Botones, series, marcas y fin del descanso.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
         <SeccionInstalar />
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}

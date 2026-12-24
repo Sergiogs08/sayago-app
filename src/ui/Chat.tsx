@@ -8,7 +8,7 @@ import { Lamina } from './piezas.tsx'
 const dia = (s: string) => { const f = iso(new Date(s)); return f === hoy() ? 'Hoy' : corta(f) }
 const hora = (s: string) => new Date(s).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
-export function Chat({ atletaId, con, volver }: { atletaId: string; con: string; volver?: string }) {
+export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
   const d = useDatos(), ms = d.charla(atletaId), [t, pon] = useState(''), fin = useRef<HTMLDivElement>(null)
   const sin = d.noLeidos(atletaId)
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible' && sin) void d.marcarLeidos(atletaId) }; f(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [sin, atletaId, d])
@@ -22,7 +22,7 @@ export function Chat({ atletaId, con, volver }: { atletaId: string; con: string;
         <button className="boton principal" disabled={!t.trim()}>Enviar</button>
       </form>}>
       <div className="pila">
-        <header>{volver && <Link href={volver} className="enlace">Volver</Link>}<h1>{con}</h1></header>
+        <header>{volver && <Link href={volver} className="enlace">Volver</Link>}<h1 className={dentro ? 'oculto' : ''}>{con}</h1></header>
         {!ms.length && <p className="suave">Todavía no hay mensajes. Solo vosotros dos podéis leer esta conversación.</p>}
         <ol className="charla" aria-live="polite">{ms.map((m, i) => { const mio = m.autorId === d.usuario.id, f = dia(m.creado); return (
           <li key={m.id} className={mio ? 'mio' : ''}>{(!i || dia(ms[i - 1]!.creado) !== f) && <p className="suave dia">{f}</p>}<div><p>{m.texto}</p><span>{hora(m.creado)}{mio && (m.pendiente ? ', sin enviar' : m.leido ? ', leído' : ', enviado')}</span></div></li>) })}</ol>

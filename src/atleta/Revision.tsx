@@ -4,6 +4,7 @@ import { diferencias, revisionPendiente } from '../dominio/analisis.ts'
 import { corta, hoy, larga, sumar } from '../dominio/fechas.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
+import { oroSemana } from '../escena/oro.ts'
 import { Lamina } from '../ui/piezas.tsx'
 
 export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'Sueño', 'Malo', 'Muy bueno'], ['hambre', 'Hambre', 'Nada', 'Mucha'], ['estres', 'Estrés', 'Nada', 'Mucho'], ['agujetas', 'Agujetas', 'Nada', 'Muchas'], ['dieta', 'He seguido la dieta', 'Nada', 'Todo']] as const
@@ -16,10 +17,11 @@ export function Revision({ que }: { que?: string }) {
   if (enviando && pend) return <Enviar semana={pend} previa={undefined} />
   if (rev) return <Una rev={rev} />
   return (
-    <Lamina titulo="Revisión">
-      <div className="pila ancha">
+    <Lamina titulo="Revisión" alto={46} etiqueta="Estatua con lo entrenado esta semana en oro" pose={{ giro: 202, y: 0.96, alto: 1.1, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={<>
         <header><h1>Revisión semanal</h1><p className="suave">{soyPreparador ? 'Una por semana, con tu respuesta.' : 'Cuéntale a tu preparador cómo ha ido. Tardas un minuto.'}</p></header>
         {pend && !soyPreparador && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}
+      </>}>
+      <div className="pila ancha">
         {pend && soyPreparador && <p>Falta la de la semana del {corta(pend)}.</p>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
         <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span><span className={'pastilla ' + (x.respuestas.has(r.id) ? 'bien' : 'oro')}>{x.respuestas.has(r.id) ? 'Respondida' : soyPreparador ? 'Por responder' : 'Enviada'}</span></Link></li>)}</ul>

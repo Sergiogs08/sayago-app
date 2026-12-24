@@ -9,6 +9,7 @@ import { Revision } from '../atleta/Revision.tsx'
 import { Chat } from '../ui/Chat.tsx'
 import { Sujeto, useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { oroSemana } from '../escena/oro.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 import { nuevoId } from '../datos/almacen.ts'
 import { EditorPlan } from './Editor.tsx'
@@ -27,7 +28,7 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
     <Sujeto id={id}>
       <div className="sujeto"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1>{x.ficha.nombre}</h1></div>
         <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}>{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></div>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }
@@ -36,11 +37,10 @@ function Resumen() {
   const { d, x, base } = useSujeto(), ref = hoy(), { avisar } = useMarco(), as = avisos(x, d.ejercicios, ref), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter((s) => s.fin).at(-1)
   const [nota, ponN] = useState(''), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto')
   return (
-    <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1120}>
+    <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1120} alto={34} etiqueta={`Lo que ha entrenado ${x.ficha.nombre} esta semana, en oro`} pose={{ giro: 22, y: 1.0, alto: 1.0, oro: oroSemana(x, d.ejercicios, ref) }} portada={<header><h1 className="medio">{as.length ? 'Qué necesita' : 'Va según lo previsto'}</h1>{!as.length && <p className="suave">Ningún aviso. Entrena, cumple y avanza al ritmo marcado.</p>}</header>}>
       <div className="dos par">
         <div className="pila ancha">
-          <section className="pila"><h1>{as.length ? 'Qué necesita' : 'Va según lo previsto'}</h1>
-            {as.length ? <ul className="lista">{as.map((a) => <li key={a.clave} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul> : <p className="suave">Ningún aviso. Entrena, cumple y avanza al ritmo marcado.</p>}</section>
+          {as.length > 0 && <section className="pila">{ <ul className="lista">{as.map((a) => <li key={a.clave} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul>}</section>}
           {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
         </div>
         <div className="pila ancha">

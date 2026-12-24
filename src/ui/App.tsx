@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
@@ -6,6 +6,9 @@ import { cerrarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
 import { CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
 import { Degradado, Icono, type Icono_ } from './iconos.tsx'
+import { Escena } from '../escena/Escena.tsx'
+import { motor } from '../escena/motor.ts'
+import { escuchar, sonar } from './sonido.ts'
 import { Acceso } from './Acceso.tsx'
 import { Ajustes } from './Ajustes.tsx'
 import { Chat } from './Chat.tsx'
@@ -27,7 +30,12 @@ const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
 const usuarioDemo = (rol: Usuario['rol']): Usuario => rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
 
+/** El lienzo de la estatua queda por debajo de todo y sobrevive a los cambios de pantalla */
 export function App() {
+  useEffect(escuchar, [])
+  return <><Escena /><Degradado /><Raiz /></>
+}
+function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
     const s = await Almacen.abrir(a.modo, a.usuario, a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
@@ -55,17 +63,18 @@ const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensaje
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => void }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void }; fijo?: boolean } | null>(null)
   const [ruta] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
-  const avisar = useCallback<Marco['avisar']>((t, a) => ponAviso({ t, a }), [])
+  const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso || aviso.fijo) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => salir(false) }) }, [almacen, avisar, salir])
   useEffect(() => { const f = (e: Event) => ponAviso({ t: 'Hay una versión nueva de SAYAGO.', a: { texto: 'Actualizar', hacer: () => (e as CustomEvent<() => void>).detail() }, fijo: true }); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
+  useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; motor.despierta() }, [pref.movimiento])
   const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
+  const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja') }, [ruta])
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
   return (
     <CtxMarco value={marco}>
-      <div className={'app' + (pref.movimiento === 'no' ? ' quieto' : '')}>
-        <Degradado />
+      <div ref={caja} className={'app' + (pref.movimiento === 'no' ? ' quieto' : '')} data-marcha={enMarcha ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
         {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
         {!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
           <Switch>
@@ -92,7 +101,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}
-        <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>
+        {!enMarcha && <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}
       </div>
     </CtxMarco>

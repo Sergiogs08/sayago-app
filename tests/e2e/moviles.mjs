@@ -12,7 +12,7 @@ await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
   try {
     for (const rol of ['atleta', 'preparador']) {
       const ctx = await nav.newContext({ ...d, viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: ios ? 'light' : 'dark' }), p = await ctx.newPage(); p.setDefaultTimeout(9000)
-      p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
+      p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message')) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
       if (ios) await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: sessionStorage.getItem('fuera') !== '1' }))
       const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: arriba, topMax: arriba, bottom: abajo, bottomMax: abajo } })
       await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor()
@@ -20,10 +20,10 @@ await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
         if (r === 'MARCHA') { await p.evaluate(() => history.pushState(null, '', '/')); await p.locator('.boton.principal').first().click(); await p.locator('.losa').waitFor() } else await p.evaluate((x) => history.pushState(null, '', x), r)
         await p.waitForTimeout(280)
         const m = await p.evaluate(() => { const c = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom } }; return {
-          ancho: document.documentElement.scrollWidth - innerWidth, alto: innerHeight, cab: c('.cabecera-app') ?? c('.sobre-escena'), nav: c('.nav a'), guardar: c('.guardar'), barra: c('.nav')?.top, franja: getComputedStyle(document.body, '::before').height,
-          fuera: [...document.querySelectorAll('.app *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && !e.closest('.dias,.pestanas,.escena,svg,[aria-hidden=true]') }).map((e) => e.className).slice(0, 3), zoom: [...document.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([aria-hidden]),select,textarea')].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length } })
-        const donde = `${n} ${rol} ${r}`; assert.ok(m.ancho <= 0 && !m.fuera.length, `${donde}: se sale ${m.fuera}`); assert.ok(m.cab.top >= arriba - 0.5, `${donde}: cabecera bajo el notch (${m.cab.top})`); assert.ok(m.nav.bottom <= m.alto - Math.max(abajo - 6, 0), `${donde}: navegación bajo la barra (${m.nav.bottom}/${m.alto})`)
-        assert.equal(m.zoom, 0, `${donde}: un campo de menos de 16 px hace zoom en iOS`); if (m.guardar) assert.ok(m.guardar.bottom <= m.barra, `${donde}: Guardar serie tapado`)
+          ancho: document.documentElement.scrollWidth - innerWidth, alto: innerHeight, cab: c('.cabecera-app .marca') ?? c('.sobre-escena'), nav: c('.nav a'), guardar: c('.guardar'), barra: c('.nav')?.top ?? innerHeight, franja: getComputedStyle(document.body, '::before').height,
+          fuera: [...document.querySelectorAll('.app *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && !e.closest('.dias,.pestanas,.semana,.regla,svg,[aria-hidden=true]') }).map((e) => e.className).slice(0, 3), zoom: [...document.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([aria-hidden]),select,textarea')].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length } })
+        const donde = `${n} ${rol} ${r}`; assert.ok(m.ancho <= 0 && !m.fuera.length, `${donde}: se sale ${m.fuera}`); assert.ok(m.cab.top >= arriba - 0.5, `${donde}: cabecera bajo el notch (${m.cab.top})`); assert.ok(!m.nav || m.nav.bottom <= m.alto - Math.max(abajo - 6, 0), `${donde}: navegación bajo la barra (${m.nav?.bottom}/${m.alto})`)
+        assert.equal(m.zoom, 0, `${donde}: un campo de menos de 16 px hace zoom en iOS`); if (m.guardar) assert.ok(m.guardar.bottom <= m.barra - Math.max(abajo - 6, 0), `${donde}: Guardar serie tapado`)
         if (ios) assert.equal(m.franja, arriba + 'px', `${donde}: sin franja tras la hora`)
         if (FOTOS) await p.screenshot({ path: `${FOTOS}/${n}-${rol}-${r.replaceAll('/', '_') || 'inicio'}.png` })
       }

@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
-import { aFecha, corta, DIAS, hoy, larga, num } from '../dominio/fechas.ts'
-import type { Tarea } from '../dominio/tipos.ts'
+import { aFecha, corta, DIAS, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
+import { Mini, poseDe } from '../escena/Escena.tsx'
+import type { Pose } from '../escena/motor.ts'
+import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
 import { Lamina, Numero } from '../ui/piezas.tsx'
 import { empezar, enCurso, guardarDia, resumenItem } from './acciones.ts'
 
@@ -23,16 +27,23 @@ export function Hoy() {
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
+  // La estatua enseña el día: en oro lo que toca. Si se descansa, lo que ya se ha trabajado esta semana. Sin rutina todavía, entera de oro: el punto de llegada.
+  const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); return { ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.9, 1.56), oro } }, [r, dia, x, ej, f])
+  useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
+  const h = new Date().getHours(), hola = `${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}, ${x.ficha.nombre.split(' ')[0]}`
   return (
-    <Lamina titulo="Hoy" ancho={1080}>
+    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={68} etiqueta={dia ? `Estatua con los músculos de ${dia.nombre} en oro` : 'Estatua'} portada={<>
+          <header><p className="pista">{hola}. {larga(f)[0]!.toUpperCase() + larga(f).slice(1)}</p><h1>{dia ? dia.nombre : r ? 'Hoy descansas' : 'Tu plan está en camino'}</h1>
+            <p className="suave">{dia ? `${dia.items.length} ${dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}, ${total} series. Unos ${Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5} minutos.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : 'Tu preparador está preparando tu rutina. En cuanto la apruebe, la verás aquí.'}</p></header>
+          {dia && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
+    </>}>
+      <div className="pila ancha">
+      {r && <Semana r={r} f={f} />}
       <div className="dos par">
-        <section className="pila">
-          <header><p className="suave">{larga(f)[0]!.toUpperCase() + larga(f).slice(1)}</p><h1>{dia ? dia.nombre : 'Hoy descansas'}</h1>
-            <p className="suave">{dia ? `${dia.items.length} ${dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}, ${total} series. Unos ${Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5} minutos.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : 'Tu preparador todavía no ha publicado una rutina.'}</p></header>
-          {dia && <button type="button" className="boton principal lleno" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
+        {r && <section className="pila">
           {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
-          {dia && <ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol>}
-        </section>
+          {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
+        </section>}
         <div className="pila ancha">
           <AvisoClave />
           {(sin > 0 || pend || cambio) && <section className="pila junta">
@@ -51,8 +62,18 @@ export function Hoy() {
         </div>
         <AvisoInstalar />
       </div>
+      </div>
     </Lamina>
   )
+}
+/** La semana en siete figuras: las de los días entrenados quedan en oro */
+function Semana({ r, f }: { r: Rutina; f: string }) {
+  const { d, x } = useSujeto(), l = semanaDe(f), tira = useRef<HTMLOListElement>(null)
+  useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('.hoy'); if (t && a) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.clientWidth) / 2 }, [])
+  const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
+  return <section className="pila junta"><div className="fila entre"><h2>Tu semana</h2><span className="suave chica">{van} de {Math.max(tocan, van)} entrenos</span></div>
+    <ol className="semana" ref={tira}>{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : {}} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</b></>
+      return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : '')}>{ses ? <Link href={'/entreno/' + ses.id} aria-label={`${DIAS[i]}, ${ses.nombre}, hecho`}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
 }
 function Pasos({ hechos, meta, guardar }: { hechos?: number; meta: number; guardar: (n: number) => Promise<boolean> }) {
   const [n, pon] = useState<number | null>(null)

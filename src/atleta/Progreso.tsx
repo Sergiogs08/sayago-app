@@ -4,6 +4,8 @@ import { avance, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { useSujeto } from '../ui/contexto.tsx'
+import { Mini, poseMusculo } from '../escena/Escena.tsx'
+import { oroSemana, oroSesion } from '../escena/oro.ts'
 import { Barra, Fecha, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
 type Vista = 'fuerza' | 'peso' | 'comparar' | 'historial'
@@ -22,12 +24,15 @@ export function Progreso({ que }: { que?: string }) {
   const porReps = vista === 'fuerza' && !!ejId && (() => { const ev = evolucion(x.sesiones, ejId); return ev.filter((e) => e.rm === 0).length > ev.length / 2 })()
   const k = sel !== null && ps[sel] ? sel : ps.length ? ps.length - 1 : null, p = k !== null ? ps[k] : undefined, medias = vista === 'peso' ? mediaMovil(ps).map((q) => q.v) : undefined
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
+  const m0 = vista === 'fuerza' ? ej?.primarios[0] : undefined
   return (
-    <Lamina titulo="Progreso">
+    <Lamina titulo="Progreso" alto={40} etiqueta="Estatua" pose={m0 ? { ...poseMusculo(m0), alto: poseMusculo(m0).alto * 1.18, y: poseMusculo(m0).y - 0.05, oro: Object.fromEntries(ej!.primarios.map((q) => [q, 1])), foco: m0, fuerza: 0.35 } : { giro: vista === 'peso' ? 270 : vista === 'comparar' ? 191 : 22, y: 0.97, alto: 1.08, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={
+        vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1 className="medio">{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span></button>
+        : vista === 'peso' ? <header><h1 className="medio">Peso corporal</h1>{rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
+        : <h1 className="medio">{vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>}>
       <div className="pila ancha">
         <Segmento nombre="Qué ver" v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
         {(vista === 'fuerza' || vista === 'peso') && <section className="pila">
-          {vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span></button> : <header><h1>Peso corporal</h1>{rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>}
           {ps.length > 0 && <Grafica ps={ps} sel={k} elegir={ponSel} unidad={porReps ? 'repeticiones' : 'kg'} suave={medias} nombre={vista === 'peso' ? 'Peso' : ej?.nombre ?? ''} />}
           {p && <p className="fila entre"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
           {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">{porReps ? 'La línea son las repeticiones de tu mejor serie: con tantas, el máximo no se puede estimar bien.' : 'La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.'}</p>}
@@ -52,7 +57,7 @@ function Comparar({ x }: { x: Expediente }) {
   const filas: [string, number | null, number | null, number][] = [['Sesiones por semana', A.porSemana, B.porSemana, 1], ['Series por semana', A.series, B.series, 0], ['Peso medio (kg)', A.peso, B.peso, 1], ['Energía (1 a 5)', A.energia, B.energia, 1], ['Sueño (1 a 5)', A.sueno, B.sueno, 1]]
   const ej = [...B.mejores].flatMap(([id, e]) => { const o = A.mejores.get(id); return o && o.rm && e.rm ? [{ id, o, e, pct: (e.rm / o.rm - 1) * 100 }] : [] }).sort((p, r) => r.pct - p.pct)
   return <section className="pila">
-    <header><h1>Comparar periodos</h1><p className="suave">Del {corta(a[0])} al {corta(a[1])}, frente al {corta(b[0])} a {corta(b[1])}.</p></header>
+    <header><p className="suave">Del {corta(a[0])} al {corta(a[1])}, frente al {corta(b[0])} a {corta(b[1])}.</p></header>
     <Segmento nombre="Duración" v={n} op={DUR} alCambiar={pon} />
     <Fecha etiqueta="Último día del periodo reciente" max={hoy()} v={fin} alCambiar={(q) => q && ponF(q)} />
     <table className="tabla"><thead><tr><th>Media</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{filas.map(([t, p, r, dec]) => <tr key={t}><th>{t}</th><td className="num">{p === null ? 'Sin datos' : num(p, dec)}</td><td className="num"><b>{r === null ? 'Sin datos' : num(r, dec)}</b></td></tr>)}</tbody></table>
@@ -61,9 +66,9 @@ function Comparar({ x }: { x: Expediente }) {
 }
 function Historial({ x }: { x: Expediente }) {
   const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(null), [n, ponN] = useState(20), ss = [...x.sesiones].reverse()
-  return <section className="pila"><h1>Sesiones</h1>{!ss.length && <p className="suave">Todavía no hay ninguna.</p>}
+  return <section className="pila">{!ss.length && <p className="suave">Todavía no hay ninguna.</p>}
     <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = Map.groupBy ? Map.groupBy(q, (y) => y.ejercicioId) : new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
-      <li key={s.id}><button type="button" className="fila-boton" aria-expanded={ab === s.id} onClick={() => abrir(ab === s.id ? null : s.id)}><span className="crece"><h2>{s.nombre}</h2><span className="suave num">{larga(s.fecha)}</span></span><span className="num fijo">{q.length} de {s.previstas}<br /><span className="suave">{s.fin ? s.esfuerzo ? `esfuerzo ${s.esfuerzo}` : 'terminada' : 'sin terminar'}</span></span></button>
+      <li key={s.id}><button type="button" className="fila-boton" aria-expanded={ab === s.id} onClick={() => abrir(ab === s.id ? null : s.id)}><Mini oro={oroSesion(q, d.ejercicios)} /><span className="crece"><h2>{s.nombre}</h2><span className="suave num">{larga(s.fecha)}</span></span><span className="num fijo">{q.length} de {s.previstas}<br /><span className="suave">{s.fin ? s.esfuerzo ? `esfuerzo ${s.esfuerzo}` : 'terminada' : 'sin terminar'}</span></span></button>
         {ab === s.id && <div className="pila detalle"><dl className="pila junta">{[...por].map(([id, y]) => <div key={id}><dt>{d.ejercicios.get(id)?.nombre}</dt><dd className="num suave">{y.map((z) => `${num(z.kg, 2)} × ${z.reps}${z.rir !== null ? ` (${z.rir})` : ''}`).join(',  ')}</dd></div>)}</dl>{!soyPreparador && <Link href={'/entreno/' + s.id} className="boton chico">Corregir esta sesión</Link>}</div>}</li>) })}</ul>
     {ss.length > n && <button type="button" className="boton lleno" onClick={() => ponN(n + 20)}>Ver más sesiones</button>}
   </section>

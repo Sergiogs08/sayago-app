@@ -17,7 +17,7 @@ for (let i = 0; i < 60; i++) { if (await fetch(U).then((r) => r.ok, () => false)
 const nav = await chromium.launch(), errores = [], CLAVE = 'una clave larga'
 const persona = async (nombre, w, tema) => {
   const ctx = await nav.newContext({ viewport: { width: w, height: w < 900 ? 780 : 900 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: w < 900, colorScheme: tema, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true }), p = await ctx.newPage(); p.setDefaultTimeout(12000)
-  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/\[vite\]|ERR_INTERNET_DISCONNECTED|WebSocket/.test(m.text())) errores.push(`${nombre}: ${m.text().slice(0, 300)}`) }); p.on('pageerror', (e) => errores.push(`${nombre}: ${e.message}`))
+  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/\[vite\]|ERR_INTERNET_DISCONNECTED|WebSocket|GL Driver/.test(m.text())) errores.push(`${nombre}: ${m.text().slice(0, 300)}`) }); p.on('pageerror', (e) => errores.push(`${nombre}: ${e.message}`))
   return { p, ctx, nombre, foto: async (n) => { if (FOTOS) await p.screenshot({ path: `${FOTOS}/${nombre}-${n}-${w}.png` }); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'desbordamiento en ' + n) } }
 }
 const alta = async ({ p }, codigo, correo) => { await p.goto(`${U}#invitacion=${codigo}`); await p.getByRole('heading', { name: /^Hola/ }).waitFor(); await p.getByLabel('Correo').fill(correo); await p.getByLabel(/^Contraseña/).fill(CLAVE); await p.getByRole('button', { name: 'Crear cuenta' }).click() }

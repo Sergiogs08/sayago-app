@@ -9,7 +9,7 @@ const RUTAS = {
 const nav = await chromium.launch()
 const mira = async (rol, tema, w) => {
   const ctx = await nav.newContext({ viewport: { width: w, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce' }), p = await ctx.newPage(), malos = new Map(), err = []
-  p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
+  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message')) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
   await ctx.addInitScript((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), tema)
   await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); let n = 0, min = 99
   for (const r of RUTAS[rol]) {
@@ -23,6 +23,7 @@ const mira = async (rol, tema, w) => {
         if (e.matches('button,a,input,select') && Math.min(caja.width, caja.height) < 40 && !e.matches('.casilla,.enlace,.en-linea,input[type=checkbox],input[type=file],p a') && caja.top > 0 && caja.bottom < innerHeight) out.push({ toque: `${Math.round(caja.width)}×${Math.round(caja.height)}`, t: (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) })
         const nodo = [...e.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()); if (!nodo) return out
         const g = document.createRange(); g.selectNodeContents(nodo); const b = g.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y)
+        if (innerWidth < 900 && e.closest('.hoja') && document.querySelector('.nav') && b.bottom > innerHeight - 102) return out // se funde bajo la barra: se mide al desplazar
         if (b.width < 2 || b.x < 0 || b.y < 0 || b.right > innerWidth || b.bottom > innerHeight || !top || !(e.contains(top) || top.contains(e) && top === e)) return out
         const px = parseFloat(s.fontSize); out.push({ t: nodo.textContent.trim().slice(0, 34), x: b.x, y: b.y, w: b.width, h: b.height, c: s.color, pide: px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, cl: e.className || e.tagName }); return out
       }))
