@@ -347,3 +347,34 @@ describe('copias, exportación y borrado', () => {
     expect((await sinc(coach)).atletas).toHaveLength(1)
   })
 })
+
+describe('avisos en el móvil', () => {
+  const movil = (n: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${n}`, p256dh: 'B'.repeat(87), auth: 'A'.repeat(22) }), cola = async () => (await bd.query('delete from privado.cola_avisos returning perfil_id, datos')).rows as { perfil_id: string; datos: { titulo: string; texto: string; ir: string } }[]
+  let eva: Cuenta, fran: Cuenta
+  beforeAll(async () => {
+    eva = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Eva Ficticia' }), 'eva@prueba.test'); fran = await alta(await rpc(otro.c, 'crear_invitacion', { nombre: 'Fran Ficticio' }), 'fran@prueba.test')
+    for (const x of [eva, fran]) await rpc(x.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); await cola()
+  }, 30000)
+  afterAll(async () => { await rpc(eva.c, 'eliminar_cliente', { atleta: eva.id }); await rpc(fran.c, 'eliminar_cliente', { atleta: fran.id }) })
+  test('sin activarlos no se guarda nada; activados, llega a quien toca y sin el contenido', async () => {
+    await rpc(coach.c, 'enviar_mensaje', { id: randomUUID(), atleta: eva.id, texto: 'Secreto uno' }); expect(await cola()).toEqual([])
+    await rpc(eva.c, 'activar_avisos', movil('eva')); await rpc(coach.c, 'activar_avisos', movil('coach')); await rpc(fran.c, 'activar_avisos', movil('fran'))
+    await rpc(coach.c, 'enviar_mensaje', { id: randomUUID(), atleta: eva.id, texto: 'Secreto dos' }); let q = await cola(); expect(q).toMatchObject([{ perfil_id: eva.id, datos: { ir: '/mensajes', texto: 'Te ha escrito.' } }]); expect(JSON.stringify(q)).not.toContain('Secreto')
+    await rpc(eva.c, 'enviar_mensaje', { id: randomUUID(), atleta: eva.id, texto: 'Hola' }); q = await cola(); expect(q).toMatchObject([{ perfil_id: coach.id, datos: { titulo: 'Eva', ir: `/equipo/${eva.id}/mensajes` } }])
+  })
+  test('una rutina avisa al aprobarse, no en borrador ni si viene de una copia vieja', async () => {
+    await sinc(coach, [plan(eva.id, 'av1')]); expect(await cola()).toEqual([])
+    await sinc(coach, [{ tipo: 'aprobar', id: 'av1', atletaId: eva.id }]); expect(await cola()).toMatchObject([{ perfil_id: eva.id, datos: { titulo: 'Rutina nueva', ir: '/entreno' } }])
+    await sinc(coach, [plan(eva.id, 'av2')]); await sinc(coach, [{ tipo: 'aprobar', id: 'av2', atletaId: eva.id, at: Date.now() - 3 * 864e5 }]); expect(await cola()).toEqual([])
+  })
+  test('nadie lee la cola, las claves ni los móviles; solo la función', async () => {
+    for (const c of [eva.c, coach.c, nuevo()]) for (const f of ['avisos_tomar', 'avisos_claves', 'avisos_caducados']) await expect(rpc(c, f, f === 'avisos_caducados' ? { endpoints: [] } : {})).rejects.toThrow(/permission/)
+    await expect(rpc(nuevo(), 'activar_avisos', movil('anonimo'))).rejects.toThrow(/permission/); await expect(rpc(eva.c, 'activar_avisos', { ...movil('x'), endpoint: 'http://malo.test' })).rejects.toThrow()
+    const s = createClient(URL_, estado.SECRET_KEY ?? estado.SERVICE_ROLE_KEY!, { auth: { persistSession: false } }); await rpc(coach.c, 'enviar_mensaje', { id: randomUUID(), atleta: eva.id, texto: 'x' })
+    expect(await rpc(s, 'avisos_tomar')).toMatchObject([{ endpoint: movil('eva').endpoint }]); expect(await rpc(s, 'avisos_tomar')).toEqual([])
+  })
+  test('un cliente no puede dar de baja el móvil de otro, y cambiar la contraseña los da de baja', async () => {
+    const hay = async (x: Cuenta) => (await bd.query('select 1 from privado.moviles where perfil_id=$1', [x.id])).rowCount
+    await rpc(fran.c, 'quitar_avisos', { endpoint: movil('eva').endpoint }); expect(await hay(eva)).toBe(1); await eva.c.auth.updateUser({ password: 'clave nueva y larga' }); expect(await hay(eva)).toBe(0); await rpc(fran.c, 'quitar_avisos', { endpoint: movil('fran').endpoint }); expect(await hay(fran)).toBe(0)
+  })
+})

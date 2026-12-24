@@ -1,12 +1,12 @@
 """Estatua que se mueve: cuerpo articulado de MakeHuman (CC0) con la anatomía de nuestra escultura esculpida encima.
 La forma se envuelve sobre la escultura y su relieve fino se graba en mapas (normales, luz ambiente y músculo).
-uso: maniqui.py carpeta_makehuman escultura.npz carpeta_salida
+uso: maniqui.py carpeta_makehuman piezas.npz luz.npz carpeta_salida
 Unidades: decímetros, Y arriba, mira a +Z, izquierda en +X."""
 import sys, json, numpy as np
 from scipy import sparse
 from scipy.spatial import cKDTree
 from scipy.interpolate import RBFInterpolator
-D, NPZ, SAL = sys.argv[1:4]; ANCHO = 1.045
+D, NPZ, LUZ, SAL = sys.argv[1:5]; ANCHO = 1.045
 V, F, FT, UV, OJ, g = [], [], [], [], [], None
 for l in open(D + '/base.obj'):
     if l.startswith('v '): V.append([float(x) for x in l.split()[1:4]])
@@ -99,9 +99,9 @@ def postura(di):
             X += w1[:, None] * (A_ + (V - A_) @ R1.T - V) + w2[:, None] * (m1 + (V - M_) @ Rb.T - V) + w3[:, None] * (f1 - F_)
             RT += w1[:, None, None] * R1.T + w2[:, None, None] * Rb.T + w3[:, None, None] * np.eye(3); tot += w1 + w2 + w3; ju[a + l], ju[m + l], ju[f + l] = A_, m1, f1
     return X, RT + (1 - tot)[:, None, None] * np.eye(3), ju
-Z = np.load(NPZ); z = Z['v'].astype(float); hz = z[:, 2]; ss = lambda a, b, t: np.clip((t - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((t - a) / (b - a), 0, 1))
-# a la escultura se le deshace la torsión
-z[:, 0] -= .012 * np.sin(np.clip((hz - .1) / 1.3, 0, 1) * np.pi); z[:, 2] -= z[:, 0] * .055 * ss(.95, 1.3, hz); an = -(np.radians(11) * ss(.86, 1.32, hz) - np.radians(3)); x, y = z[:, 0].copy(), z[:, 1].copy(); z[:, 0] = x * np.cos(an) - y * np.sin(an); z[:, 1] = x * np.sin(an) + y * np.cos(an)
+# de las piezas solo sirve lo que se ve: las capas de dentro confundirían al envolver
+Z = np.load(NPZ); LZ = np.load(LUZ); no_ = [str(x) for x in Z['nomb']]; PA = [k for k, g_ in zip(no_, Z['grupo']) if str(g_)]; NP = len(PA) + 1; ide = np.array([PA.index(k) + 1 if str(g_) else 0 for k, g_ in zip(no_, Z['grupo'])])[Z['p']]; piel_ = np.isin(Z['p'], [i for i, k in enumerate(no_) if k in ('piel', 'pelo')])
+z = Z['v'].astype(float); hz = z[:, 2]; visto = (LZ['lejos'] > .16) & (LZ['cerca'] > .22); ss = lambda a, b, t: np.clip((t - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((t - a) / (b - a), 0, 1))
 z = np.c_[z[:, 0], z[:, 2], -z[:, 1]]; z[:, 1] -= z[:, 1].min()
 en = lambda p: p[(np.abs(p[:, 0]) < .012) & (p[:, 1] < 1.05) & (p[:, 1] > .6)][:, 1].min()
 def corte(p, h_, brazo):
@@ -115,7 +115,7 @@ def corte(p, h_, brazo):
 di = dict(brazo=[np.array([.16, -1, -.02]), np.array([.10, -1, .04])], pierna=[np.array([.02, -1, 0]), np.array([.02, -1, 0])])
 for vuelta in range(9):
     Xd, RT, ju = postura(di); suelo = Xd[:, 1].min(); X = np.c_[Xd[:, 0], Xd[:, 1] - suelo, Xd[:, 2]] / 10; jy = {k: (v[1] - suelo) / 10 for k, v in ju.items()}; iM = en(X)
-    fy = PchipInterpolator([0, .075, .462, .80, 1.335, 1.474], [0, jy['footL'], jy['lowerleg01L'], iM, jy['upperarm01L'], jy['upperarm01L'] + .145]); zz = np.c_[z[:, 0] * ANCHO, fy(z[:, 1]), z[:, 2] * ANCHO]
+    fy = PchipInterpolator([0, .075, .435, .795, 1.385, 1.524], [0, jy['footL'], jy['lowerleg01L'], iM, jy['upperarm01L'], jy['upperarm01L'] + .145]); zz = np.c_[z[:, 0] * ANCHO, fy(z[:, 1]), z[:, 2] * ANCHO]
     YS = np.linspace(iM + .03, jy['upperarm01L'] - .06, 22); dz = gau(np.array([corte(X, h, 0)[2] - corte(zz, h, 0)[2] for h in YS]), 2, mode='nearest'); zz[:, 2] += np.interp(zz[:, 1], YS, dz)
     for g, (j1, j2, j3), br in (('brazo', ('upperarm01', 'lowerarm01', 'wrist'), 1), ('pierna', ('upperleg01', 'lowerleg01', 'foot'), 0)):
         er = []
@@ -126,7 +126,7 @@ for vuelta in range(9):
         for t in (0, 1): d = di[g][t] / np.linalg.norm(di[g][t]); L = np.linalg.norm(ju[(j2, j3)[t] + 'L'] - ju[(j1, j2)[t] + 'L']); n = d * L + np.nan_to_num(er[t]) * .7; di[g][t] = n / np.linalg.norm(n)
         if vuelta in (0, 8): print(g, 'desvío mm', [(e * 10).round(1).tolist() for e in er], [d.round(3).tolist() for d in di[g]])
 Jp = {l: (ju['upperarm01' + l], ju['lowerarm01' + l], ju['wrist' + l]) for l in 'LR'}
-fz = Z['f']; nz = normales(zz, fz); mitad = zz[:, 0] > -.012; ZZ, NZ, IZ = zz[mitad], nz[mitad], Z['id'][mitad].astype(int); HZ = Z['hueco'][mitad]; arbol = cKDTree(ZZ)
+fz = Z['f']; nz = normales(zz, fz); mitad = (zz[:, 0] > -.012) & visto; ZZ, NZ, IZ = zz[mitad], nz[mitad], ide[mitad].astype(int); HZ = LZ['cerca'][mitad]; TZ = Z['t'][mitad]; arbol = cKDTree(ZZ)
 esp = np.array([1., 1, 1])
 def cerca(p, n, k=10, umbral=.2):
     """punto y normal de la escultura junto a p, trabajando siempre en el lado izquierdo"""
@@ -155,67 +155,4 @@ for _ in range(3):  # donde la malla quedó estirada o arrugada, se vuelve al cu
 es = cKDTree(X).query(X * [-1, 1, 1])[1]; dW = W0 - X; dW = (dW + dW[es] * [-1, 1, 1]) / 2; W0 = X + dW
 # de vuelta a la postura de reposo
 V0 = V.copy(); V = V + np.einsum('nij,nj->ni', RT, dW) * 10
-# ——— pelo de escultura clásica: rizos en espiral sobre el cráneo ———
-CR = np.array([0, 8.2, .55]); fi = np.arange(190); f_ = np.arccos(1 - 2 * (fi + .5) / 190); g_ = np.pi * (1 + 5 ** .5) * fi; azar = np.random.default_rng(8); DR = np.c_[np.cos(g_) * np.sin(f_), np.cos(f_), np.sin(g_) * np.sin(f_)] + azar.normal(0, .045, (190, 3)); DR /= np.linalg.norm(DR, axis=1, keepdims=True); GR = azar.choice([-1, 1], 190); FR = azar.uniform(0, 6.28, 190)
-def linea(p):
-    """1 dentro del pelo"""
-    fi_ = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2] - .45)); y = np.interp(fi_, [0, 14, 34, 52, 66, 76, 88, 100, 118, 150, 180], [8.93, 8.98, 9.0, 8.84, 8.55, 8.12, 8.12, 8.3, 7.72, 7.5, 7.46]) + .035 * np.sin(fi_ * .31) + .025 * np.sin(fi_ * .83 + 1)
-    m = paso(-.03, .10, p[:, 1] - y); d = np.sqrt(((np.abs(p[:, 0]) - .80) / .30) ** 2 + ((p[:, 1] - 8.02) / .38) ** 2 + ((p[:, 2] - .40) / .30) ** 2); return m * paso(1., 1.25, d)
-def rizo(p):
-    d = p - CR; d = d / np.linalg.norm(d, axis=1, keepdims=True); c = d @ DR.T; o = np.argpartition(-c, 3, 1)[:, :3]; h = np.zeros(len(p)); H_ = np.full(len(p), -9.)
-    for k in range(3):
-        q = o[:, k]; D_ = DR[q]; t1 = np.cross(D_, [.3, 1, .2]); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(D_, t1); u, v = (d * t1).sum(1), (d * t2).sum(1); r = np.hypot(u, v) / .19; th = np.arctan2(v, u) * GR[q] + FR[q]
-        dom = np.sqrt(np.clip(1 - (r * .82) ** 2, 0, 1)); es_ = np.sin(2 * th + r * 9.5); mech = np.sin(6 * th + r * 27); g = .17 * dom + (.030 * es_ + .007 * mech) * paso(.03, .3, r) * paso(1.25, .9, r); H_ = np.maximum(H_, g)
-    return H_ + .02
-pelo_v = linea(V) * H('cuello') * (1 - np.clip(OJ_V, 0, 1)); V = V + normales(suave(V, 8)) * (pelo_v * rizo(V) * .9)[:, None]
-# ——— vértices únicos por textura ———
-esq = Q.ravel(); tq = QT.reshape(-1, 2); cl = np.c_[esq, np.round(tq * 8192).astype(int)]; _, i1, inv = np.unique(cl, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); QQ = inv.reshape(-1, 4); de_v = esq[i1]; TX = tq[i1]; print('con costuras', len(de_v)); assert len(de_v) < 65536
-# ——— grabado ———
-R = 2048; T3 = np.r_[QQ[:, [0, 1, 2]], QQ[:, [0, 2, 3]]]; px = np.c_[TX[:, 0], 1 - TX[:, 1]] * R - .5
-tri = np.full((R, R), -1, np.int32); ba = np.zeros((R, R, 2), np.float32); a_, b_, c_ = (px[T3[:, i]] for i in range(3)); ar2 = (b_[:, 0] - a_[:, 0]) * (c_[:, 1] - a_[:, 1]) - (b_[:, 1] - a_[:, 1]) * (c_[:, 0] - a_[:, 0])
-lo = np.floor(np.minimum(np.minimum(a_, b_), c_)).astype(int); hi = np.ceil(np.maximum(np.maximum(a_, b_), c_)).astype(int); solape = 0
-for t in range(len(T3)):
-    if abs(ar2[t]) < 1e-9: continue
-    x0, y0 = np.maximum(lo[t], 0); x1, y1 = np.minimum(hi[t], R - 1); xx, yy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); A_, B_, C_ = a_[t], b_[t], c_[t]
-    u = ((B_[0] - xx) * (C_[1] - yy) - (B_[1] - yy) * (C_[0] - xx)) / ar2[t]; v = ((C_[0] - xx) * (A_[1] - yy) - (C_[1] - yy) * (A_[0] - xx)) / ar2[t]; m = (u >= -.001) & (v >= -.001) & (u + v <= 1.001)
-    if m.any(): yy, xx = yy[m], xx[m]; tri[yy, xx] = t; ba[yy, xx, 0] = u[m]; ba[yy, xx, 1] = v[m]
-ys, xs = np.nonzero(tri >= 0); t = tri[ys, xs]; bb = np.c_[ba[ys, xs], 1 - ba[ys, xs].sum(1)]; vt3 = de_v[T3[t]]; print('téxeles', len(t), len(t) / R / R)
-itp = lambda q: (q[vt3] * bb.reshape(len(bb), 3, *([1] * (q.ndim - 1)))).sum(1)
-Nw, Nr = normales(W0), normales(V); pw, nw, nr, km = itp(W0), itp(Nw), itp(Nr), itp(KM); nw /= np.linalg.norm(nw, axis=1, keepdims=True); nr /= np.linalg.norm(nr, axis=1, keepdims=True)
-sal = [cerca(q, n, 8, .0) for q, n in zip(np.array_split(pw, 12), np.array_split(nw, 12))]; _, nd, va, iz, wz, dz = (np.concatenate(k) for k in zip(*sal))
-RTx = np.concatenate([(RT[v3] * b3[:, :, None, None]).sum(1) for v3, b3 in zip(np.array_split(vt3, 20), np.array_split(bb, 20))]); nd = np.einsum('nij,nj->ni', RTx, nd); nd /= np.linalg.norm(nd, axis=1, keepdims=True) + 1e-9
-ac = (np.einsum('nij,nj->ni', RTx, nw) * nd).sum(1); kk = km * va * paso(.15, .55, ac) * (1 - paso(.012, .03, dz[:, 0])) * (1 - .8 * itp(pol)) * (1 - itp(lisa)); nf = nr * (1 - kk[:, None]) + nd * kk[:, None]; nf /= np.linalg.norm(nf, axis=1, keepdims=True)
-# músculo por téxel: mayoría ponderada
-votos = np.zeros((len(t), 26), np.float32); idz = IZ[iz]
-for k in range(8): np.add.at(votos, (np.arange(len(t)), idz[:, k]), wz[:, k])
-votos[:, 0] *= .8; mu = votos.argmax(1); mu[(km < .5) | ~va] = 0
-xs_, zs_ = Jp['L'][0][0] / 10, Jp['L'][0][2] / 10; an = np.degrees(np.arctan2(pw[:, 2] - zs_ + .004, np.abs(pw[:, 0]) - xs_ + .025)); de_ = (mu >= 8) & (mu <= 10); mu[de_] = np.where(an[de_] > 34, 8, np.where(an[de_] < -38, 10, 9))  # el hombro se reparte en tres
-PV = itp(V); pm = (itp(H('cuello')) > .5) & (PV[:, 1] > 7.2) & (itp(OJ_V) < .5); pr = np.nonzero(pm)[0]; lp = linea(PV[pr]); pr = pr[lp > .001]; b_ = PV[pr]; e_ = .012; n0 = nr[pr]; t1 = np.cross(n0, [.31, .2, .93]); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(n0, t1); alt = lambda q: linea(q) * rizo(q); g1 = (alt(b_ + t1 * e_) - alt(b_ - t1 * e_)) / (2 * e_); g2 = (alt(b_ + t2 * e_) - alt(b_ - t2 * e_)) / (2 * e_); r_ = b_ - CR; r_ /= np.linalg.norm(r_, axis=1, keepdims=True); mz = linea(b_)[:, None]; bs = n0 * (1 - mz) + r_ * mz; nf[pr] = bs - t1 * g1[:, None] * .85 - t2 * g2[:, None] * .85; nf /= np.linalg.norm(nf, axis=1, keepdims=True)
-hon = (HZ[iz] * wz).sum(1) * va; hon = np.clip(1 - np.clip(hon, 0, 24) / 26, .3, 1) * km + 1 - km; hon = hon; hon[pr] *= np.clip(.42 + alt(b_) * 3.6, .35, 1) * mz[:, 0] + 1 - mz[:, 0]
-np.savez(SAL + '/paso.npz', V=V, Q=Q, QQ=QQ, de_v=de_v, TX=TX, W0=W0, P=P, KM=KM, OJ_V=OJ_V, ys=ys, xs=xs, nf=nf, mu=mu, hon=hon, pw=pw, km=km, X=X, juntas=json.dumps({k: list(v) for k, v in J.items()}))
-
-# ——— luz ambiente: Cycles, con el cuerpo en reposo ———
-import bpy
-from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
-bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; v = V[de_v]; me = bpy.data.meshes.new('a'); me.from_pydata([(x, -z_, y) for x, y, z_ in v], [], QQ.tolist()); me.polygons.foreach_set('use_smooth', np.ones(len(QQ), bool)); uv = me.uv_layers.new(name='u'); uv.data.foreach_set('uv', TX[QQ.ravel()].astype(np.float32).ravel()); o = bpy.data.objects.new('a', me); s.collection.objects.link(o)
-im = bpy.data.images.new('ao', 1024, 1024, float_buffer=True); mt = bpy.data.materials.new('m'); mt.use_nodes = True; nt = mt.node_tree.nodes.new('ShaderNodeTexImage'); nt.image = im; mt.node_tree.nodes.active = nt; me.materials.append(mt); s.world = bpy.data.worlds.new('w'); s.world.light_settings.distance = 1.3; s.render.engine = 'CYCLES'; s.cycles.samples = 24; o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='AO', margin=8); ao = np.array(im.pixels, np.float32).reshape(1024, 1024, 4)[::-1, :, 0]; ao = gaussian_filter(ao, .9); ao = np.asarray(Image.fromarray(ao).resize((R, R), Image.BICUBIC)); print('luz', ao[ys, xs].mean())
-hay = np.zeros((R, R), bool); hay[ys, xs] = True; ds, (iy, ix_) = distance_transform_edt(~hay, return_indices=True)
-def llena(q, fondo=0): m = np.full((R, R), fondo, np.uint8); m[ys, xs] = q; m = m[iy, ix_]; m[ds > 14] = fondo; return m
-g_ = np.zeros((R, R), np.float32); g_[ys, xs] = hon; g_ = gaussian_filter(np.where(hay, g_, g_[iy, ix_]), 2.5); hon = np.where(itp(H('cuello')) > .5, hon, g_[ys, xs])
-capas = [llena(np.round(nf[:, e] * 127 + 128), 128) for e in range(3)] + [llena(np.round(np.clip(np.maximum(np.clip(ao[ys, xs], 0, 1) ** .9, .62 * itp(H('cuello')) * (1 - .5 * itp(H('cuello')) * (pw[:, 1] < cu_y + .06))) * hon, 0, 1) * 255), 255)]
-Image.fromarray(np.vstack([np.hstack(capas[:2]), np.hstack(capas[2:])])).save(SAL + '/relieve.webp', quality=86, method=5); m2 = llena(mu)[::2, ::2]; h2 = (ds < 14)[::2, ::2]; mejor = np.zeros((R // 2, R // 2), np.float32); mL = np.zeros((R // 2, R // 2), np.uint8); h3 = gaussian_filter(h2.astype(np.float32), 5) + 1e-3
-for k in range(26):  # bordes limpios entre músculos
-    g_ = gaussian_filter((m2 == k).astype(np.float32) * h2, 5) / h3; c_ = g_ > mejor; mL[c_] = k; mejor[c_] = g_[c_]
-Image.fromarray(mL * 10).save(SAL + '/musculo.webp', lossless=True, method=6); Image.fromarray(np.dstack(capas[:3])).save(SAL + '/n.png', compress_level=1)
-import os; print({f: os.path.getsize(SAL + '/' + f) // 1024 for f in ('relieve.webp', 'musculo.webp')})
-
-# ——— malla ———
-tx = np.clip((np.c_[TX[:, 0], 1 - TX[:, 1]] * R).astype(int), 0, R - 1); mm = mL[tx[:, 1] // 2, tx[:, 0] // 2].astype(int); idv = np.zeros(len(V), int); idv[de_v] = mm; uno = suave(np.eye(26)[idv], 9); cen = uno[np.arange(len(V)), idv]; idv[P[:, HU.index('cuello')] > .5] = 0
-top4 = np.argsort(-P, 1)[:, :4]; pq = np.take_along_axis(P, top4, 1); pq /= pq.sum(1, keepdims=True); pq = np.round(pq * 255).astype(int); pq[:, 0] += 255 - pq.sum(1)
-NV = normales(V); T3 = np.r_[QQ[:, [0, 1, 2]], QQ[:, [0, 2, 3]]]; ce = V[de_v][T3].mean(1); fondo = (np.abs(ce[:, 0]) < .30) & (ce[:, 1] > 7.45) & (ce[:, 1] < 7.95) & (ce[:, 2] < 1.15) & (ce[:, 2] > .3); T3 = T3[~fondo]; print('boca por dentro', fondo.sum())
-or_ = np.lexsort((T3[:, 0],)); esc = np.abs(V).max(); jt = lambda b: jo(b).round(4).tolist()
-cab = dict(v=len(de_v), t=len(T3), escala=float(esc), suelo=float(V[:, 1].min()), huesos=HU, juntas={**{k: jt(b) for k, b in dict(pelvis='root', esp1='spine05', esp2='spine03', esp3='spine01', cuello='neck01').items()}, **{f'{k}.{l}': jt(f'{b}.{l}') for l in 'LR' for k, b in dict(clav='clavicle', homb='shoulder01', bra1='upperarm01', bra2='upperarm02', ant1='lowerarm01', ant2='lowerarm02', mano='wrist', mus1='upperleg01', mus2='upperleg02', pie1='lowerleg01', pie='foot', dedos='toe2-1').items()}, **{f'{k}.{l}': np.round(J[f'{k}.{l}'], 4).tolist() for l in 'LR' for k in ('agarre', 'eje')}})
-ht = json.dumps(cab, separators=(',', ':')).encode(); ht += b' ' * (-(len(ht) + 4) % 4); d_ = de_v
-bl = [np.c_[np.round(V[d_] / esc * 32767), np.round(cen[d_] * 32767)].astype('<i2'), np.c_[top4, pq][d_].astype('u1'), np.round(np.c_[TX[:, 0], 1 - TX[:, 1]] * 65535).astype('<u2'), np.c_[np.round(NV[d_] * 127), idv[d_]].astype('i1'), T3[or_].astype('<u2')]
-bi = len(ht).to_bytes(4, 'little') + ht + b''.join(b.tobytes() for b in bl); open(SAL + '/cuerpo.bin', 'wb').write(bi); import gzip; open(SAL + '/cuerpo.sgz', 'wb').write(gzip.compress(bi, 9, mtime=0)); print('malla', len(bi) // 1024, os.path.getsize(SAL + '/cuerpo.sgz') // 1024)
+np.savez(SAL + '/base.npz', V=V, V0=V0, RT=RT, X=X, W0=W0, P=P, Q=Q, KM=KM, OJ_V=OJ_V, zz=zz.astype('f4'), alto=alto, juntas=json.dumps({k: list(v) for k, v in J.items()}), huesos=HU, cabezas=json.dumps({b: E['bones'][b]['head'] for b in E['bones']})); print('base')

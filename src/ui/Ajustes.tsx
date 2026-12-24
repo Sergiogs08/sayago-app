@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import { cambiarClave, explicar, llamar, vaciarEnvios, olvidarSesion } from '../datos/servidor.ts'
 import { hoy } from '../dominio/fechas.ts'
+import { SeccionAvisos } from './Avisos.tsx'
 import { SeccionInstalar } from './Instalar.tsx'
 import { EnlacePrivacidad, FormResponsable, Quien, useResponsable } from './Privacidad.tsx'
 import { useMarco } from './contexto.tsx'
@@ -38,6 +39,7 @@ export function Ajustes() {
         <section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
         <section className="pila"><div className="fila entre"><h2>Animaciones</h2><div style={{ width: 150 }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
           <div className="fila entre"><div className="crece"><h2>Sonidos</h2><p className="suave chica">Botones, series, marcas y fin del descanso.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
+        <SeccionAvisos />
         <SeccionInstalar />
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
@@ -57,7 +59,7 @@ export function Ajustes() {
           <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void hacer('exportar', async () => descargar(`sayago-mis-datos-${hoy()}.json`, await llamar('exportar_cliente', { atleta: d.usuario.id })))}>{ocupado === 'exportar' ? 'Preparando el archivo' : 'Descargar mis datos'}</button>
           <button type="button" className="boton lleno" onClick={() => ponPide('retirar')}>Retirar mi permiso</button>
           <button type="button" className="boton lleno peligro" onClick={() => ponPide('borrar')}>Borrar mi cuenta y mis datos</button></section>}
-        <section className="pila junta"><h2>Créditos</h2><p className="suave chica">La escultura y las figuras parten de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>; la cabeza, las manos y los pies, de MakeHuman (CC0). Las obras derivadas se comparten con la misma licencia.</p></section>
+        <section className="pila junta"><h2>Créditos</h2><p className="suave chica">La escultura y las figuras parten de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>; el esqueleto y los puños, de MakeHuman (CC0). Las obras derivadas se comparten con la misma licencia.</p></section>
         <button type="button" className="boton lleno" onClick={() => demo || !d.pendientes ? salir() : ponPide('salir')}>{demo ? 'Salir de la demostración' : 'Cerrar sesión'}</button>
       </div>
       {pide === 'salir' && <Confirmar titulo="Hay cambios sin enviar" texto={`Si sales ahora se pierden ${d.pendientes} cambios que aún no han llegado al servidor.`} boton="Salir y perderlos" hacer={() => salir()} cerrar={() => ponPide(null)} />}

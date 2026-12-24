@@ -16,6 +16,7 @@ import { Trazo } from '../ui/iconos.tsx'
 import { Ajuste, Confirmar, Dialogo, Fecha, Lamina, Numero, Selector } from '../ui/piezas.tsx'
 
 type Tipo = Plan['tipo']
+const TraerDieta = lazy(() => import('./TraerDieta.tsx').then((m) => ({ default: m.TraerDieta })))
 const TraerRutina = lazy(() => import('./TraerRutina.tsx').then((m) => ({ default: m.TraerRutina })))
 const VACIO = { rutina: (): Rutina => ({ nombre: 'Rutina nueva', dias: [{ id: nuevoId(), nombre: 'Día 1', dia: 1, items: [] }] }), dieta: (): Dieta => ({ nombre: 'Dieta nueva', dias: [{ id: nuevoId(), nombre: 'Todos los días', cuando: 'siempre', comidas: [] }] }) }
 const cambiar = <T extends { id: string }>(xs: T[], id: string, c: Partial<T>) => xs.map((q) => q.id === id ? { ...q, ...c } : q)
@@ -34,7 +35,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
   const deNuevo = (c: Rutina | Dieta) => tipo === 'rutina' ? desdeLunes(c as Rutina, hoy()) : c, sig = rut?.bloque && [sumar(finBloque(rut)!, 1), lunes(hoy())].sort().at(-1)!
   const opciones: [string, string, () => void][] = [
     ...(rut && sig ? [['Preparar el siguiente bloque', `Parte de este y empieza el ${corta(sig)}. Cambias lo que quieras.`, () => void crear(desdeLunes(rut, hoy(), sig))] as [string, string, () => void]] : []),
-    ...(tipo === 'rutina' ? [['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] as [string, string, () => void]] : []),
+    tipo === 'rutina' ? ['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] : ['Traer una dieta de Excel', 'Tu plan nutricional, con los siete días.', () => ponHoja(true)],
     ...d.plantillas.flatMap((p) => p.tipo === tipo ? [[p.nombre, 'Tu plantilla.', () => void crear(deNuevo(p.contenido))] as [string, string, () => void]] : []),
     ...(otros.length ? [[`Copiar la de otro atleta`, 'Y la adaptas a su caso.', () => ponC(true)] as [string, string, () => void]] : []),
     ...(rut ? [['Preparar una descarga', 'La de ahora con un 40 % menos de series y más margen.', () => void crear(descarga(rut), 'Semana de descarga: menos series y más margen para recuperar.')] as [string, string, () => void]] : []),
@@ -55,7 +56,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
       </div>
       {copia && <Selector titulo={`Copiar una ${tipo}`} op={otros} elegir={(id) => void crear(deNuevo(otros.find((o) => o.id === id)!.c))} cerrar={() => ponC(false)} />}
       {menu && <Dialogo titulo={`${act ? 'Otra' : 'Crear la'} ${tipo}`} cerrar={() => ponMenu(false)}><p className="suave">Siempre se crea un borrador. {n1} no ve nada hasta que lo apruebes.</p><div className="opciones">{opciones.map(([t, q, hacer]) => <button key={t} type="button" onClick={() => { ponMenu(false); hacer() }}><b>{t}</b><span className="suave chica">{q}</span></button>)}</div></Dialogo>}
-      {hoja && <Suspense><TraerRutina cerrar={() => ponHoja(false)} crear={crear} /></Suspense>}
+      {hoja && <Suspense>{tipo === 'rutina' ? <TraerRutina cerrar={() => ponHoja(false)} crear={crear} /> : <TraerDieta cerrar={() => ponHoja(false)} crear={crear} />}</Suspense>}
     </Lamina>
   )
 }

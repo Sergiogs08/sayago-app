@@ -1,0 +1,20 @@
+# De un atlas de anatomía al atleta de SAYAGO
+
+Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los ejercicios) sale de aquí. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
+
+| Paso | Qué hace |
+| --- | --- |
+| `1-abrir.mjs paquete/releases/1.2.0 datos` | Vuelca el atlas Z-Anatomy (`@authorod/svitylo-3d-anatomy-data` 1.2.0) |
+| `2-piezas.py pz.npz 1 datos` | Separa 45 porciones de músculo, les da volumen y coloca la postura |
+| `3-luz.py pz.npz luz.npz` | Oclusión de cada pieza |
+| `4-esqueleto.py makehuman pz.npz luz.npz mq` | Encaja el esqueleto y los puños de MakeHuman |
+| `5-piel.py pz.npz luz.npz pl.npz 2` | Una sola piel cerrada sobre los músculos, con pantalón. Guarda a qué porción pertenece cada punto |
+| `5b-lumbar.py pl.npz` | Da su sitio a la zona lumbar, que el dorsal tapa |
+| `5c-pulir.py pl.npz pg.npz` | Rehace lo que quedaba rugoso (antebrazo, palma, costado, tobillo, nuca) y alisa los bordes entre músculos sin que ninguno pierda superficie |
+| `6-maniqui.py pg.npz mq/base.npz mq 100000` | Simplifica y articula: `public/maniqui/cuerpo.*` |
+| `7-cara.py cara.png` | Cejas, ojos y labios de la estatua (el maniquí los dibuja en el sombreador con la misma fórmula) |
+| `8-estatua.py pg.npz fin 1800 12 mox 0,1,…,31` | Mármol, oro y máscara desde 32 ángulos |
+| `9-empaquetar.py fin public/estatua` | Lo que descarga el móvil |
+| `encuadra.py pg.npz src/escena/partes.ts` | Mide desde dónde se ve mejor cada músculo, para `VISTA` |
+
+El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

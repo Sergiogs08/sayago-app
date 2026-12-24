@@ -1,23 +1,29 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { poseMusculo } from '../escena/Escena.tsx'
 import { dorados, oroSemana } from '../escena/oro.ts'
+import { CUBIERTA, PARTES, partesDe, type Parte } from '../escena/partes.ts'
 import { rutinaEn } from '../dominio/bloque.ts'
 import { enSemana, NIVELES, nivelVolumen, progresoMusculo, semanaDe, signo, volumenHecho, volumenPrevisto } from '../dominio/analisis.ts'
 import { hoy, num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Musculo } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { Cuenta, Lamina, Segmento } from '../ui/piezas.tsx'
+import { sonar } from '../ui/sonido.ts'
 
 export function Cuerpo({ m }: { m?: string }) {
-  const { d, x, base, soyPreparador } = useSujeto(), [, ir] = useLocation(), oro = oroSemana(x, d.ejercicios, hoy()), tocar = (q: Musculo) => ir(`${base}/cuerpo/${q}`), l = semanaDe(hoy()), sel = m && m in MUSCULOS ? (m as Musculo) : null
+  const { d, x, base, soyPreparador } = useSujeto(), [, ir] = useLocation(), oro = oroSemana(x, d.ejercicios, hoy()), l = semanaDe(hoy()), sel = m && m in MUSCULOS ? (m as Musculo) : null, [toque, ponParte] = useState<Parte | null>(null), parte = sel && toque && PARTES[toque].de === sel ? toque : null
+  // tocar la estatua lleva al músculo; ya dentro, enseña la porción que hay bajo el dedo
+  const tocar = (q: Musculo, p: Parte) => { ponParte(q === sel && p !== parte ? p : null); if (q !== sel) ir(`${base}/cuerpo/${q}`) }
   const v = volumenHecho(enSemana(x.sesiones, l), d.ejercicios), pv = x.rutina && volumenPrevisto(rutinaEn(x.rutina.contenido, l), d.ejercicios), nivel = (q: Musculo) => nivelVolumen(v[q], x.ficha.volumen[q])
   const n1 = (n: number) => num(n, 1)
   if (sel) {
-    const o = x.ficha.volumen[sel], pr = progresoMusculo(x, sel, l, d.ejercicios), otros = x.rutina ? [...new Set(x.rutina.contenido.dias.flatMap((q) => q.items.map((i) => i.ejercicioId)))].filter((id) => d.ejercicios.get(id)?.primarios.includes(sel) && !pr.some((p) => p.id === id)) : []
+    const porciones = partesDe(sel), o = x.ficha.volumen[sel], pr = progresoMusculo(x, sel, l, d.ejercicios), otros = x.rutina ? [...new Set(x.rutina.contenido.dias.flatMap((q) => q.items.map((i) => i.ejercicioId)))].filter((id) => d.ejercicios.get(id)?.primarios.includes(sel) && !pr.some((p) => p.id === id)) : []
     return (
-      <Lamina titulo={MUSCULOS[sel].nombre} pose={{ ...poseMusculo(sel), oro: { ...oro, [sel]: Math.max(0.34, oro[sel] ?? 0) }, foco: sel, fuerza: 0.75 }} alto={52} tocar={tocar} etiqueta={`${MUSCULOS[sel].nombre} en la estatua`} portada={<header><Link href={base + '/cuerpo'} className="enlace">Todo el cuerpo</Link><h1 className="medio">{MUSCULOS[sel].nombre}</h1><p><span className="num">{n1(v[sel])} series esta semana</span><span className="suave">{o ? `, objetivo de ${o[0]} a ${o[1]}` : ''}. {NIVELES[nivel(sel)].nombre}.</span></p>{pv && <p className="suave num">Con tu rutina completa llegas a {n1(pv[sel])}.</p>}</header>}>
+      <Lamina titulo={MUSCULOS[sel].nombre} pose={{ ...poseMusculo(sel), oro: { ...oro, [sel]: Math.max(0.34, oro[sel] ?? 0) }, foco: sel, parte: parte && (CUBIERTA[parte] ?? parte), fuerza: 0.75 }} alto={52} tocar={tocar} etiqueta={`${MUSCULOS[sel].nombre} en la estatua`} portada={<header><Link href={base + '/cuerpo'} className="enlace">Todo el cuerpo</Link><h1 className="medio">{MUSCULOS[sel].nombre}</h1><p><span className="num">{n1(v[sel])} series esta semana</span><span className="suave">{o ? `, objetivo de ${o[0]} a ${o[1]}` : ''}. {NIVELES[nivel(sel)].nombre}.</span></p>{pv && <p className="suave num">Con tu rutina completa llegas a {n1(pv[sel])}.</p>}</header>}>
         <div className="pila ancha">
+          <section className="pila junta"><h2>{porciones.length > 1 ? 'Sus partes' : 'Qué hace'}</h2>{porciones.length > 1 ? <ul className="lista">{porciones.map((p) => <li key={p}><button type="button" className="fila-boton porcion" aria-pressed={parte === p} onClick={() => { sonar('marca'); ponParte(parte === p ? null : p) }}><span className="crece">{PARTES[p].nombre}<br /><span className="suave">{PARTES[p].hace}{parte === p && CUBIERTA[p] && `. No se ve: la estatua te enseña dónde está, bajo el ${PARTES[CUBIERTA[p]].nombre.toLowerCase()}`}</span></span></button></li>)}</ul> : <p>{PARTES[porciones[0]!].hace}.</p>}</section>
           {pr.length > 0 && <section className="pila junta"><h2>Esta semana</h2><ul className="lista">{pr.map((p) => <li key={p.id}><Link href={`${base}/progreso/${p.id}`} className="fila-boton"><span className="crece">{p.nombre}<br /><span className="suave num">{num(p.mejor.kg, 2)} × {p.mejor.reps}{p.antes && `, antes ${num(p.antes.kg, 2)} × ${p.antes.reps}`}</span></span>{p.pct !== null && Math.abs(p.pct) >= 0.5 && <span className={'pastilla ' + (p.pct > 0 ? 'bien' : 'mal')}>{signo(p.pct)} %</span>}</Link></li>)}</ul></section>}
           {otros.length > 0 && <section className="pila junta"><h2>{pr.length ? 'Todavía por hacer' : 'Lo trabajas con'}</h2><ul className="lista">{otros.map((id) => <li key={id}><Link href={`${base}/progreso/${id}`} className="fila-boton">{d.ejercicios.get(id)?.nombre}</Link></li>)}</ul></section>}
           {!pr.length && !otros.length && <p className="suave">Tu rutina no tiene ejercicios que lo trabajen de forma directa.</p>}

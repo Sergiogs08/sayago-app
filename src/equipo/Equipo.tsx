@@ -1,3 +1,4 @@
+import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -37,6 +38,7 @@ export function Equipo() {
         {xs.length > 0 && <section aria-label="Pendiente de mí">
           {ps.length ? <ol className="lista pendientes">{(todas ? ps : ps.slice(0, 8)).map((p) => <li key={p.id} data-clase={p.clase}><Link href={p.ir} className="fila-boton"><span className="crece"><b>{p.quien}.</b> {p.que}<br /><span className="suave chica recorta">{p.detalle}</span></span><Trazo n="delante" /></Link></li>)}</ol> : <p className="suave">Nada pendiente. Todo respondido, con plan y registrando.</p>}
           {ps.length > 8 && <button type="button" className="enlace" onClick={() => ponT(!todas)}>{todas ? 'Ver solo lo más urgente' : `Ver los ${ps.length}`}</button>}</section>}
+        <ProponerAvisos />
         <GraficoEquipo />
         {xs.length > 0 && cab}
         {mal.length > 0 && <section className="pila"><header><h1>Señales en los datos</h1><p className="suave">Estancamientos, fatiga, adherencia y peso fuera de lo previsto.</p></header><ul className="equipo">{mal.map(({ x, a }) => <li key={x.id} className="tarjeta pila junta"><Link href={`/equipo/${x.id}`} className="fila" style={{ textDecoration: 'none' }}><Mini oro={oroSemana(x, d.ejercicios, ref)} /><span className="crece"><h2>{x.ficha.nombre}</h2><span className="suave chica">{mayus(x.ficha.fase)}, nivel {x.ficha.nivel}</span></span>{d.noLeidos(x.id) > 0 && <b className="cuenta" aria-label={`${d.noLeidos(x.id)} mensajes sin leer`}>{d.noLeidos(x.id)}</b>}</Link>

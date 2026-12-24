@@ -8,6 +8,7 @@ import { aFecha, corta, DIAS, hoy, larga, num, sumar } from '../dominio/fechas.t
 import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { AvisoClave } from '../ui/AvisoClave.tsx'
+import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
 import { Mini, MiniEj, poseDe } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
@@ -55,7 +56,7 @@ export function Hoy() {
         </section>}
         <div className="pila ancha">
           <AvisoClave />
-          {!r && <Primeros />}
+          {!r && <><Primeros /><ProponerAvisos /></>}
           {(sin > 0 || pend || cambio || x.siguiente) && <section className="pila junta">
             {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
             {pend && <Link href="/revision/enviar" className="tarjeta" style={{ textDecoration: 'none' }}><b>Toca enviar la revisión</b><br /><span className="suave chica">Semana del {corta(pend)}. Tardas un minuto.</span></Link>}
@@ -69,7 +70,7 @@ export function Hoy() {
           {d.ampliado(x.id) ? <TuDia fecha={f} /> : <><Link href="/permiso" className="tarjeta" style={{ textDecoration: 'none' }}><b>Activa tu seguimiento</b><br /><span className="suave chica">Agua, sueño, medidas y fotos de control. Necesitan que leas y aceptes el permiso ampliado.</span></Link><Peso fecha={f} />{x.ficha.pasos ? <Pasos fecha={f} /> : null}</>}
           <Grafico que="constancia" />
         </div>
-        <AvisoInstalar />
+        <AvisoInstalar />{r && <ProponerAvisos />}
       </div>
       </div>
     </Lamina>
@@ -81,6 +82,6 @@ function Semana({ r, f }: { r: Rutina; f: string }) {
   useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('.hoy'); if (t && a) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.clientWidth) / 2 }, [])
   const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
   return <section className="pila junta"><div className="fila entre"><h2>Tu semana</h2><span className="suave chica">{van} de {Math.max(tocan, van)} entrenos</span></div>
-    <ol className="semana" ref={tira}>{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : {}} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</b></>
-      return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : '')}>{ses ? <Link href={'/entreno/' + ses.id} aria-label={`${DIAS[i]}, ${ses.nombre}, hecho`}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
+    <ol className="semana" ref={tira}>{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : {}} marco={ses || !plan ? undefined : oroDe(plan.items, d.ejercicios)} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</b></>
+      return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : '')}>{ses ? <Link href={'/entreno/' + ses.id} aria-label={`${q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)} ${ses.nombre}, ${DIAS[i]}, hecho`}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
 }

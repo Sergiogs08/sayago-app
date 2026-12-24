@@ -14,4 +14,6 @@ for (const [ruta, px, escala, radio] of [['public/iconos/icono-512.png', 512, 1.
   await p.setContent(`<style>@font-face{font-family:M;src:url(data:font/woff2;base64,${fuente})}*{margin:0}html,body{background:transparent}svg{display:block;border-radius:${radio * px}px}</style><svg viewBox="0 0 512 512" width="${px}" height="${px}"><rect width="512" height="512" fill="${N}"/><g transform="translate(256 256) scale(${escala}) translate(-256 -256)">${DIBUJO}</g></svg>`)
   await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: ruta, omitBackground: true })
 }
+// silueta blanca para la barra de avisos de Android
+await p.setViewportSize({ width: 96, height: 96 }); await p.setContent(`<style>@font-face{font-family:M;src:url(data:font/woff2;base64,${fuente})}*{margin:0}html,body{background:transparent}svg{display:block}</style><svg viewBox="40 40 432 432" width="96" height="96"><text x="256" y="394" text-anchor="middle" font-family="M" font-size="400" fill="#fff" stroke="#fff" stroke-width="26">S</text></svg>`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: 'public/iconos/aviso-96.png', omitBackground: true })
 await nav.close()

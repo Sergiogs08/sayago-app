@@ -1,8 +1,10 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { comido, dietaDe, type Expediente } from '../src/dominio/analisis.ts'
 import { ALIMENTOS, EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { fotoDe, FOTOS, rutaFoto } from '../src/dominio/fotos.ts'
+import { leerHoja } from '../src/datos/hoja.ts'
+import { interpretarDieta, leerLinea, montarDieta } from '../src/dominio/importarDieta.ts'
 import { unirDia } from '../src/dominio/operaciones.ts'
 import type { Comida, Dia, Dieta, TipoDia } from '../src/dominio/tipos.ts'
 import { validar } from '../src/dominio/validar.ts'
@@ -44,4 +46,16 @@ test('biblioteca sin repetidos y con calorías que cuadran con sus macros', () =
   for (const xs of [ALIMENTOS, EJERCICIOS]) expect(new Set(xs.map((a) => a.id)).size).toBe(xs.length)
   const CON_ALCOHOL = ['cerveza', 'cerveza-sin', 'vino', 'cava', 'combinado']
   expect(ALIMENTOS.filter((a) => !CON_ALCOHOL.includes(a.id) && Math.abs(4 * a.p + 4 * a.h + 9 * a.g - a.kcal) > Math.max(20, a.kcal * 0.17)).map((a) => a.id)).toEqual([])
+})
+
+describe('traer una dieta de Excel', async () => {
+  const b = readFileSync('tests/muestras/dieta-ficticia.xlsx'), t = interpretarDieta(await leerHoja(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), ALIMENTOS), M = new Map(ALIMENTOS.map((q) => [q.id, q])); let n = 0; const d = montarDieta(t, M, () => `i${n++}`)
+  test('junta los días iguales y sabe cuáles son de entreno', () => { expect(d.dias.map((q) => [q.nombre, q.cuando, q.dias, q.comidas.map((c) => c.nombre)])).toEqual([['Lunes, martes, jueves y viernes', 'entreno', [1, 2, 4, 5], ['Desayuno', 'Comida', 'Cena']], ['Miércoles y sábado', 'descanso', [3, 6], ['Desayuno', 'Comida', 'Cena']], ['Domingo', 'descanso', [7], ['Desayuno', 'Comida', 'Cena']]]); expect(t.cliente).toBe('Nora'); expect(t.kcal[1]).toBe(1650) })
+  test('gramos, piezas, equivalencias y comida libre', () => {
+    const [des, com, cena] = d.dias[0]!.comidas, corto = (c: typeof des) => c!.items.map((i) => [i.alimentoId, i.gramos])
+    expect(corto(des)).toEqual([['pan-blanco', 100], ['pavo-loncheado', 60], ['platano', 120]]); expect(corto(com)).toEqual([['arroz', 120], ['pollo', 150], ['aceite', 10]]); expect(com!.items[1]!.cambios).toEqual([{ alimentoId: 'merluza', gramos: 200 }]); expect(corto(cena)).toEqual([['patata', 400], ['huevo', 120]]); expect(d.dias[2]!.comidas[2]).toMatchObject({ libre: true, items: [] })
+  })
+  test('lo que no conoce lo pregunta, no lo inventa', () => { expect(t.casa.filter((q) => !q.seguro).map((q) => q.nombre)).toEqual(['Plato raro']) })
+  test('el resultado pasa la validación del servidor', () => { const e = { ...t, casa: t.casa.map((q) => ({ ...q, id: q.id || 'arroz' })) }; expect(() => validar('plan', { tipo: 'dieta', estado: 'borrador', version: 0, motivo: '', basadoEn: null, creado: '2027-01-01T00:00:00.000Z', contenido: montarDieta(e, M, () => crypto.randomUUID()) })).not.toThrow() })
+  test('entiende las formas habituales de escribir una cantidad', () => { expect(['120 g de pan', 'Leche 0,5 l', 'Huevos 3 uds', '½ aguacate', '• Avena: 60gr', 'Sal'].map(leerLinea)).toEqual([{ nombre: 'pan', gramos: 120 }, { nombre: 'Leche', gramos: 500 }, { nombre: 'Huevos', piezas: 3 }, { nombre: 'aguacate', piezas: 0.5 }, { nombre: 'Avena', gramos: 60 }, { nombre: 'Sal' }]) })
 })

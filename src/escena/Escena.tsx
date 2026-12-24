@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { IDS_MUSCULO, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { sonar } from '../ui/sonido.ts'
 import { motor, VISTA, type Pose } from './motor.ts'
+import { IDS_PARTE, PARTES, type Parte } from './partes.ts'
 
 export type Oro = NonNullable<Pose['oro']>
 /** El lienzo es uno y no se desmonta nunca: por eso la estatua viaja de una pantalla a otra en vez de recargarse */
@@ -11,7 +12,7 @@ export function Escena() {
   return <><div className="sala" aria-hidden="true" /><canvas ref={r} className="lienzo" aria-hidden="true" /></>
 }
 /** Hueco de la pantalla por el que se ve la estatua. Se gira con el dedo; con `tocar`, además, se elige músculo. */
-export function Hueco({ pose, tocar, etiqueta }: { pose: Pose; tocar?: (m: Musculo) => void; etiqueta?: string }) {
+export function Hueco({ pose, tocar, etiqueta }: { pose: Pose; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string }) {
   const r = useRef<HTMLDivElement>(null), clave = JSON.stringify(pose), ini = useRef<[number, number, boolean] | null>(null)
   useLayoutEffect(() => { motor.poner(r.current!, pose) }, [clave]) // eslint-disable-line
   useLayoutEffect(() => { const e = r.current!; return () => motor.quitar(e) }, [])
@@ -19,10 +20,10 @@ export function Hueco({ pose, tocar, etiqueta }: { pose: Pose; tocar?: (m: Muscu
   return <div ref={r} className="hueco" role={etiqueta ? 'img' : undefined} aria-label={etiqueta} aria-hidden={etiqueta ? undefined : true}
     onPointerDown={(e) => { if (e.button) return; ini.current = [e.clientX, e.clientY, false] }}
     onPointerMove={(e) => { const q = ini.current; if (!q) return; if (!q[2]) { if (Math.abs(e.clientX - q[0]) < 6) return; q[2] = true; r.current!.setPointerCapture(e.pointerId); motor.coge(e.clientX) } motor.arrastra(e.clientX, Math.min(520, r.current!.clientWidth)) }}
-    onPointerUp={(e) => { const q = ini.current; if (q && !q[2] && tocar && Math.hypot(e.clientX - q[0], e.clientY - q[1]) < 8) { const m = motor.toca(e.clientX, e.clientY); if (m) { sonar('marca'); tocar(m) } } suelta() }} onPointerCancel={suelta} />
+    onPointerUp={(e) => { const q = ini.current; if (q && !q[2] && tocar && Math.hypot(e.clientX - q[0], e.clientY - q[1]) < 8) { const m = motor.toca(e.clientX, e.clientY); if (m) { sonar('marca'); tocar(PARTES[m].de, m) } } suelta() }} onPointerCancel={suelta} />
 }
 /** Encuadre de varios músculos a la vez: de frente o de espaldas según dónde esté la mayoría */
-export function poseDe(ms: readonly Musculo[], y = 0.86, alto = 1.42): Pose { const v = ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0); return { giro: v > 0 ? 202 : 22, y, alto } }
+export function poseDe(ms: readonly Musculo[], y = 0.86, alto = 1.42): Pose { const v = ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0); const bajos = ms.filter((m) => VISTA[m][1] < 0.95), giro = v > 0 ? 202 : 22; return bajos.length * 2 > ms.length ? { giro, y: bajos.reduce((a, m) => a + VISTA[m][1], 0) / bajos.length, alto: alto * 0.94, bajo: true } : { giro, y, alto } }
 export const poseMusculo = (m: Musculo): Pose => { const [giro, y, alto, x] = VISTA[m]; return { giro, y, alto, x: x ?? 0 } }
 
 /** Retrato pequeño para las listas: la misma estatua, compuesta una vez y quieta. Se encuadra sola donde está el oro, de frente o de espaldas. */
@@ -30,16 +31,18 @@ type Capas = ImageBitmap[]
 const capas = new Map<string, Promise<Capas>>(), AN = 144, AL = 182
 const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => createImageBitmap(await (await fetch(`/estatua/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))); return capas.get(v)! }
 let lienzo: CanvasRenderingContext2D | null = null
-export function Mini({ oro, peq }: { oro: Oro; peq?: boolean }) {
-  const r = useRef<HTMLCanvasElement>(null), clave = JSON.stringify(oro)
+/** `marco`: músculos que mandan en el encuadre cuando aún no hay oro (un día por hacer) */
+export function Mini({ oro, marco, peq }: { oro: Oro; marco?: Oro; peq?: boolean }) {
+  const r = useRef<HTMLCanvasElement>(null), clave = JSON.stringify([oro, marco])
   useEffect(() => {
-    let vivo = true; const ms = IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.3), suma = ms.reduce((a, m) => a + oro[m]!, 0), v = ms.reduce((a, m) => a + oro[m]! * (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0) > 0 ? '18' : '02'
-    const alto = peq ? 0.8 : 0.98, medio = Math.min(1.5 - alto / 2, Math.max(alto / 2 - 0.1, suma ? ms.reduce((a, m) => a + oro[m]! * VISTA[m][1], 0) / suma : 1.02))
+    let vivo = true; const f = marco ?? oro, ms = IDS_MUSCULO.filter((m) => (f[m] ?? 0) > 0.3), suma = ms.reduce((a, m) => a + f[m]!, 0), v = ms.reduce((a, m) => a + f[m]! * (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0) > 0 ? '18' : '02'
+    const alto = peq ? 0.8 : 0.98, centro = suma ? ms.reduce((a, m) => a + f[m]! * VISTA[m][1], 0) / suma : 1.3
+    const medio = centro + alto / 2 > 1.5 ? 1.79 - alto / 2 : Math.max(alto / 2 - 0.1, centro) // la cabeza, entera o fuera: nunca cortada
     trae(v).then((bs) => {
       const c = r.current; if (!vivo || !c) return; lienzo ??= Object.assign(document.createElement('canvas'), { width: AN, height: AL }).getContext('2d', { willReadFrequently: true })!; const g = lienzo
-      const [m, o, x] = bs.map((b, i) => { const h = (alto / 1.62) * b.height, w = (h * AN) / AL; g.clearRect(0, 0, AN, AL); g.imageSmoothingEnabled = i < 2; g.imageSmoothingQuality = 'high'; g.drawImage(b, b.width / 2 - w / 2, (0.5 - (medio + alto / 2 - 0.705) / 1.62) * b.height, w, h, 0, 0, AN, AL); return g.getImageData(0, 0, AN, AL).data }) as [Uint8ClampedArray, Uint8ClampedArray, Uint8ClampedArray]
-      const s = c.getContext('2d')!, d = s.createImageData(AN, AL), t = [0, ...IDS_MUSCULO.map((q) => oro[q] ?? 0)]
-      for (let i = 0; i < d.data.length; i += 4) { const e = Math.min(1, t[Math.round(x[i]! / 8)] ?? 0) * (x[i + 1]! / 248), pie = Math.min(1, (AL - i / 4 / AN) / 36); for (let k = 0; k < 3; k++) d.data[i + k] = m[i + k]! * (1 - e) + o[i + k]! * 1.06 * e; d.data[i + 3] = m[i + 3]! * pie }
+      const [m, o, x] = bs.map((b, i) => { const h = (alto / 1.92) * b.height, w = (h * AN) / AL; g.clearRect(0, 0, AN, AL); g.imageSmoothingEnabled = i < 2; g.imageSmoothingQuality = 'high'; g.drawImage(b, b.width / 2 - w / 2, (0.5 - (medio + alto / 2 - 0.865) / 1.92) * b.height, w, h, 0, 0, AN, AL); return g.getImageData(0, 0, AN, AL).data }) as [Uint8ClampedArray, Uint8ClampedArray, Uint8ClampedArray]
+      const s = c.getContext('2d')!, d = s.createImageData(AN, AL), t = [0, ...IDS_PARTE.map((q) => oro[PARTES[q].de] ?? 0)]
+      for (let i = 0; i < d.data.length; i += 4) { const e = Math.min(1, t[Math.round(x[i]! / 4)] ?? 0) * (x[i + 1]! / 255), pie = Math.min(1, (AL - i / 4 / AN) / 36); for (let k = 0; k < 3; k++) d.data[i + k] = m[i + k]! * (1 - e) + o[i + k]! * 1.06 * e; d.data[i + 3] = m[i + 3]! * pie }
       s.putImageData(d, 0, 0)
     }, () => { capas.delete(v) }); return () => { vivo = false }
   }, [clave]) // eslint-disable-line

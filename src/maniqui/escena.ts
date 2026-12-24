@@ -1,12 +1,12 @@
 import type { Ejercicio } from '../dominio/tipos.ts'
-import { IDS_MUSCULO } from '../dominio/tipos.ts'
+import { IDS_PARTE, PARTES } from '../escena/partes.ts'
 import { conCarga, type Demo } from './material.ts'
 import { resolver, type Mano, type Pie, type Postura, type Reposo } from './esqueleto.ts'
 import { espejo, gira, mas, por, type V } from './mates.ts'
 import type { Encuadre, Pieza } from './motor.ts'
 
 /** Oro por músculo: entero en los principales y suave en los que ayudan */
-export function oroDe(ej: Pick<Ejercicio, 'primarios' | 'secundarios'>) { const o = new Float32Array(26); IDS_MUSCULO.forEach((m, i) => { o[i + 1] = ej.primarios.includes(m) ? 1 : ej.secundarios.includes(m) ? 0.3 : 0 }); return o }
+export function oroDe(ej: Pick<Ejercicio, 'primarios' | 'secundarios'>) { const o = new Float32Array(IDS_PARTE.length + 1); IDS_PARTE.forEach((q, i) => { const m = PARTES[q].de; o[i + 1] = ej.primarios.includes(m) ? 1 : ej.secundarios.includes(m) ? 0.3 : 0 }); return o }
 /** La misma postura vista en un espejo: para los que alternan los lados */
 const otroLado = (p: Postura): Postura => { const t = p.tronco, mano = (m: Mano): Mano => ({ p: espejo(m.p), eje: espejo(m.eje), polo: espejo(m.polo) }), pie = (f: Pie): Pie => ({ ...f, p: espejo(f.p), giro: -(f.giro ?? 8), polo: f.polo && espejo(f.polo) }), v = (r?: V): V | undefined => r && [r[0], -r[1], -r[2]]
   return { ...p, tronco: { ...t, cadera: espejo(t.cadera), rot: v(t.rot), esp: v(t.esp) }, manos: (b) => { const m = p.manos(b); return Array.isArray(m) ? [mano(m[1]), mano(m[0])] : m }, pies: (b) => { const f = typeof p.pies === 'function' ? p.pies(b) : p.pies; return Array.isArray(f) ? [pie(f[1]), pie(f[0])] : f } } }

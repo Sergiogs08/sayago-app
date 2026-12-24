@@ -4,6 +4,7 @@ import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
 import { cerrarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
+import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
 import { Degradado, Icono, type Icono_ } from './iconos.tsx'
 import { Escena } from '../escena/Escena.tsx'
@@ -47,7 +48,7 @@ function Raiz() {
   const salir = useCallback(async (vaciar = true) => {
     const real = almacen?.modo === 'servidor'
     if (real && vaciar) await almacen?.vaciar(); else almacen?.cerrar()
-    if (real) await cerrarSesion().catch(() => {})
+    if (real) { await quitarAvisos().catch(() => {}); await cerrarSesion().catch(() => {}) }
     localStorage.removeItem(ACCESO); localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true })
   }, [almacen, ir])
   if (lugar === '/privacidad') return <PaginaPrivacidad />
@@ -63,12 +64,15 @@ const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensaje
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => void }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void }; fijo?: boolean } | null>(null)
-  const [ruta] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
+  const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja') }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso || aviso.fijo) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => salir(false) }) }, [almacen, avisar, salir])
   useEffect(() => { const f = (e: Event) => ponAviso({ t: 'Hay una versión nueva de SAYAGO.', a: { texto: 'Actualizar', hacer: () => (e as CustomEvent<() => void>).detail() }, fijo: true }); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
+  useEffect(() => { if (almacen.modo === 'servidor') void refrescarAvisos().catch(() => {}) }, [almacen])
+  // tocar un aviso con la app abierta lleva a su pantalla
+  useEffect(() => { const s = navigator.serviceWorker, f = (e: MessageEvent<{ sayago?: string; ir?: string }>) => { if (e.data?.sayago === 'ir' && e.data.ir?.startsWith('/')) irA(e.data.ir) }; s?.addEventListener('message', f); return () => s?.removeEventListener('message', f) }, [irA])
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; motor.despierta() }, [pref.movimiento])
   const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>

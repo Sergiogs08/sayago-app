@@ -16,12 +16,15 @@ const Medir = lazy(() => import('../maniqui/Medir.tsx').then((m) => ({ default: 
 export const useBase = () => { const { base, soyPreparador } = useSujeto(); return soyPreparador ? base + '/seguimiento' : '/medidas' }
 const MUSCULO: Record<string, Musculo> = { cuello: 'trapecio_superior', hombros: 'deltoides_lateral', pecho: 'pecho_medio', brazo: 'biceps', antebrazo: 'antebrazo', cintura: 'oblicuos', abdomen: 'abdomen', cadera: 'gluteo_mayor', muslo: 'cuadriceps', gemelo: 'gemelos', 'pl-triceps': 'triceps', 'pl-subescapular': 'dorsal', 'pl-suprailiaco': 'oblicuos', 'pl-abdominal': 'abdomen', 'pl-muslo': 'cuadriceps' }
 const musculoDe = (id: string) => MUSCULO[id.replace(/-[di]$/, '')]!
+/** Todo lo que abraza la cinta, no solo un lado */
+const ZONA: Partial<Record<string, Musculo[]>> = { hombros: ['deltoides_anterior', 'deltoides_lateral', 'deltoides_posterior'], pecho: ['pecho_superior', 'pecho_medio'], cintura: ['abdomen', 'oblicuos'], abdomen: ['abdomen', 'oblicuos'], brazo: ['biceps', 'triceps', 'braquial'], cadera: ['gluteo_mayor', 'gluteo_medio'], muslo: ['cuadriceps', 'aductores', 'isquios'] }
+const zonaDe = (id: string) => ZONA[id.replace(/-[di]$/, '')] ?? [musculoDe(id)]
 export const cuando = (c: NonNullable<ReturnType<typeof proximoControl>>) => c.faltan > 1 ? `${c.semana ? `Siguiente control, semana ${c.semana}: ` : 'Primer control: '}${larga(c.prevista)}, dentro de ${c.faltan} días.` : c.faltan === 1 ? 'Mañana toca control.' : c.faltan === 0 ? 'Hoy toca control.' : `El control de la semana ${c.semana} era el ${corta(c.prevista)}.`
 
 export function Medidas({ que }: { que?: string }) {
   const { x } = useSujeto(), [, ir] = useLocation(), c = proximoControl(x), [sel, ponSel] = useState<string>('cintura')
   if (que) return <Tomar key={que} que={que} />
-  return <Lamina titulo="Medidas" alto={46} pose={{ ...poseMusculo(musculoDe(sel)), oro: { [musculoDe(sel)]: 1 }, foco: musculoDe(sel), fuerza: 0.35 }} etiqueta="Estatua con la zona elegida en oro" portada={<><header><h1 className="medio">Tus medidas</h1>{c && <p className="suave">{cuando(c)}</p>}</header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
+  return <Lamina titulo="Medidas" alto={46} pose={{ ...poseMusculo(musculoDe(sel)), oro: Object.fromEntries(zonaDe(sel).map((m) => [m, 1])), foco: zonaDe(sel), fuerza: 0.35 }} etiqueta="Estatua con la zona elegida en oro" portada={<><header><h1 className="medio">Tus medidas</h1>{c && <p className="suave">{cuando(c)}</p>}</header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
     <div className="pila ancha"><Segmento nombre="Qué ver" v="medidas" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'cuerpo') ir('/cuerpo') }} /><Evolucion sel={sel} ponSel={ponSel} /></div>
   </Lamina>
 }
@@ -31,7 +34,7 @@ export function Evolucion({ sel, ponSel }: { sel: string; ponSel: (id: string) =
   if (!ms.length) return <p className="suave">{soyPreparador ? 'Todavía no hay ninguna medida. Puede tomarlas desde su app o puedes apuntarlas tú.' : 'Todavía no has tomado ninguna. Con las primeras tendrás el punto de partida con el que comparar.'}</p>
   const con = PUNTOS.filter((p) => serieDe(x, p.id).length), p = PUNTO.get(sel), ps = serieDe(x, sel).map((q) => ({ id: q.fecha, fecha: q.fecha, v: q.v, texto: `${num(q.v)} ${p!.u}` })), i = k !== null && ps[k] ? k : ps.length - 1
   const elige = (id: string) => { ponK(null); ponSel(id); if (dir.current && dir.current.getBoundingClientRect().top < 60) dir.current.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
-  const Fila = ({ a, b, nombre }: { a: Punto_; b?: Punto_; nombre: string }) => { const q = cambioDe(x, a.id), z = b && cambioDe(x, b.id), una = (w: ReturnType<typeof cambioDe>, id: string, lado?: string) => w && <button type="button" className="medida" aria-pressed={sel === id} aria-label={`${PUNTO.get(id)!.nombre}, ${num(w.ultima.v)} ${a.u}`} onClick={() => elige(id)}>{lado && <span className="suave chica">{lado}</span>}<b className="num">{num(w.ultima.v)}</b><span className="suave chica num">{w.cambio === null ? a.u : `${signo(w.cambio)}`}</span></button>
+  const Fila = ({ a, b, nombre }: { a: Punto_; b?: Punto_; nombre: string }) => { const q = cambioDe(x, a.id), z = b && cambioDe(x, b.id), una = (w: ReturnType<typeof cambioDe>, id: string, lado?: string) => w && <button type="button" className="medida" aria-pressed={sel === id} aria-label={`${lado ? lado + ' ' : ''}${num(w.ultima.v)} ${w.cambio === null ? a.u : signo(w.cambio)}, ${PUNTO.get(id)!.nombre}`} onClick={() => elige(id)}>{lado && <span className="suave chica">{lado}</span>}<b className="num">{num(w.ultima.v)}</b><span className="suave chica num">{w.cambio === null ? a.u : `${signo(w.cambio)}`}</span></button>
     return <li className="fila entre"><span className="crece">{nombre}</span>{una(q, a.id, b && 'Dcho.')}{b && una(z ?? null, b.id, 'Izdo.')}</li> }
   const filas = (xs: Punto_[]) => <ul className="lista medidas">{xs.filter((q) => con.includes(q) && !q.id.endsWith('-i') || (q.id.endsWith('-i') && con.includes(q) && !con.some((o) => o.id === q.par))).map((q) => { const b = q.id.endsWith('-d') ? PUNTO.get(q.par!) : undefined; return <Fila key={q.id} a={q} b={b && con.includes(b) ? b : undefined} nombre={b && con.includes(b) ? q.nombre.replace(' derecho', '') : q.nombre} /> })}</ul>
   const u = ms.at(-1)!, cc = cinturaCadera(u.v), su = sumaPliegues(u.v), plie = PLIEGUES.filter((q) => con.includes(q))
@@ -53,10 +56,11 @@ export function Tomar({ que }: { que: string }) {
   const { d, x, soyPreparador } = useSujeto(), { avisar } = useMarco(), [, ir] = useLocation(), base = useBase(), ref = hoy(), nueva = que === 'nueva', [fecha, ponF] = useState(nueva ? ref : que), m = x.medidas.find((q) => q.fecha === fecha), previa = x.medidas.findLast((q) => q.fecha < fecha)
   const [plie, ponP] = useState(() => soyPreparador || PLIEGUES.some((p) => (m ?? previa)?.v[p.id] !== undefined)), pasos = plie ? PUNTOS : PERIMETROS, [modo, ponM] = useState<'guia' | 'lista'>(nueva && !soyPreparador ? 'guia' : 'lista'), [i, ponI] = useState(() => { const k = PERIMETROS.findIndex((p) => m?.v[p.id] === undefined); return k < 0 ? PERIMETROS.length : k })
   const [n, ponN] = useState<number | null>(null), campo = useRef<HTMLFormElement>(null), [borra, ponB] = useState(false), [nota, ponNota] = useState<string | null>(null)
-  useEffect(() => { ponN(null) }, [i, fecha])
+  useEffect(() => { ponN(null) }, [fecha])
   if (!nueva && (!/^\d{4}-\d\d-\d\d$/.test(que) || !m)) return <Redirect to={base} replace />
   const fin = i >= pasos.length, p = pasos[Math.min(i, pasos.length - 1)]!, v = n ?? m?.v[p.id] ?? null, ant = previa?.v[p.id] ?? (p.par ? m?.v[p.par] : undefined), raro = n !== null && ant !== undefined && Math.abs(n / ant - 1) > 0.12 && n >= (p.u === 'cm' ? 10 : 2), vale = (q: number | null): q is number => q !== null && q >= 1 && q <= 400
-  const pasa = async (k: number) => { if (vale(n) && n !== m?.v[p.id]) { await guardarMedida(d, x, fecha, { v: { [p.id]: n } }); sonar('serie', Math.min(10, k)) } ponI(Math.max(0, Math.min(pasos.length, k))); if (document.activeElement instanceof HTMLInputElement) requestAnimationFrame(() => campo.current?.querySelector('input')?.select()) }
+  // primero se avanza y luego se guarda: lo que se escribe deprisa en la siguiente no se pierde
+  const pasa = (k: number) => { if (vale(n) && n !== m?.v[p.id]) { void guardarMedida(d, x, fecha, { v: { [p.id]: n } }); sonar('serie', Math.min(10, k)) } ponN(null); ponI(Math.max(0, Math.min(pasos.length, k))); if (document.activeElement instanceof HTMLInputElement) requestAnimationFrame(() => campo.current?.querySelector('input')?.select()) }
   const hechas = pasos.filter((q) => m?.v[q.id] !== undefined).length
   return (
     <Lamina titulo="Tomar medidas"><div className={'pila' + (modo === 'guia' ? '' : ' ancha')}>
@@ -66,11 +70,11 @@ export function Tomar({ que }: { que: string }) {
         <ol className="hilo" aria-hidden="true">{[...pasos, null].map((q, k) => <li key={k} className={(k === i ? 'aqui' : '') + (q && m?.v[q.id] !== undefined ? ' si' : '')} />)}</ol>
         {!fin ? <>
           <Suspense fallback={<div className="demo-escena medir"><p className="demo-carga">Preparando la escultura</p></div>}><Medir id={p.id} nombre={p.nombre} /></Suspense>
-          <form ref={campo} className="pila" onSubmit={(e) => { e.preventDefault(); void pasa(i + 1) }}>
+          <form ref={campo} className="pila" onSubmit={(e) => { e.preventDefault(); pasa(i + 1) }}>
             <header><h2 className="grande">{p.nombre}</h2><p>{p.como}</p></header>
             <div className="fila"><Numero aria-label={`${p.nombre} en ${p.u === 'cm' ? 'centímetros' : 'milímetros'}`} className="entrada cifra-medida" v={v} alCambiar={ponN} dec={1} max={400} placeholder={ant !== undefined ? num(ant) : ''} enterKeyHint="next" /><span className="suave">{p.u}</span><span className="crece suave chica num" style={{ textAlign: 'right' }}>{previa?.v[p.id] !== undefined ? <>Antes, {num(previa.v[p.id]!)}{vale(v) && <><br /><b className="oro">{signo(v - previa.v[p.id]!)} {p.u}</b></>}</> : ''}</span></div>
             {raro && <p className="aviso-suave" role="status">Es mucha diferencia con {previa?.v[p.id] !== undefined ? 'la vez anterior' : 'el otro lado'} ({num(ant!)} {p.u}). Comprueba la cinta antes de seguir.</p>}
-            <div className="fila"><button type="button" className="boton" disabled={!i} onClick={() => void pasa(i - 1)}>Anterior</button><button className="boton principal chico crece">{vale(v) ? 'Siguiente' : 'Saltar'}</button></div>
+            <div className="fila"><button type="button" className="boton" disabled={!i} onClick={() => pasa(i - 1)}>Anterior</button><button className="boton principal chico crece">{vale(v) ? 'Siguiente' : 'Saltar'}</button></div>
           </form></> : <Remate x={x} fecha={fecha} terminar={() => { sonar('final'); avisar('Control guardado.'); ir(base) }} volver={() => ponI(0)} />}
       </section> : <>
         {nueva && <Fecha etiqueta="Día en que se tomaron" v={fecha} max={ref} min="2015-01-01" alCambiar={(q) => { if (q) ponF(q) }} />}

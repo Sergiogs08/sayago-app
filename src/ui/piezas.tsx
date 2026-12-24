@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
+import type { Parte } from '../escena/partes.ts'
 import type { Musculo } from '../dominio/tipos.ts'
 import { Hueco } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
@@ -7,7 +8,7 @@ import { Trazo } from './iconos.tsx'
 import { sonar } from './sonido.ts'
 
 /** Pantalla. Con `pose`, la estatua ocupa la portada con el texto encima y el contenido sube sobre ella al desplazar. */
-export function Lamina({ titulo, ancho, pie, pose, portada, alto = 46, tocar, etiqueta, children }: { titulo: string; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo) => void; etiqueta?: string; children?: ReactNode }) {
+export function Lamina({ titulo, ancho, pie, pose, portada, alto = 46, tocar, etiqueta, children }: { titulo: string; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string; children?: ReactNode }) {
   if (pose) return (
     <main className="hoja con" aria-label={titulo} style={{ ['--portada' as string]: alto + 'svh', ...(ancho && { ['--ancho' as string]: ancho + 'px' }) }}>
       <div className="cuerpo-hoja"><section className="portada"><Hueco pose={pose} tocar={tocar} etiqueta={etiqueta} /><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
@@ -33,11 +34,12 @@ export function Cuenta({ v, dec = 0 }: { v: number; dec?: number }) {
 /** Acepta coma o punto decimal y no pelea con quien escribe */
 export function Numero({ v, alCambiar, id, dec = 2, max = 9999, ...r }: { v: number | null; alCambiar: (n: number | null) => void; dec?: number; max?: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'max'>) {
   const texto = v === null ? '' : num(v, dec).replace(/\./g, '')
-  const [t, pon] = useState(texto), foco = useRef(false)
-  useEffect(() => { if (!foco.current) pon(texto) }, [texto])
+  const [t, pon] = useState(texto), foco = useRef(false), escrito = useRef(v)
+  // mientras se escribe manda el teclado, salvo que el valor cambie desde fuera (el paso siguiente de una guía)
+  useEffect(() => { if (!foco.current || v !== escrito.current) { escrito.current = v; pon(texto) } }, [texto, v])
   return <input {...r} id={id} type="text" inputMode={dec ? 'decimal' : 'numeric'} autoComplete="off" value={t}
     onFocus={(e) => { foco.current = true; e.target.select() }} onBlur={() => { foco.current = false; pon(texto) }}
-    onChange={(e) => { const s = e.target.value; if (!/^\d*[.,]?\d*$/.test(s)) return; pon(s); const n = s === '' ? null : parseFloat(s.replace(',', '.')); if (n === null || (!isNaN(n) && n <= max)) alCambiar(n) }} />
+    onChange={(e) => { const s = e.target.value; if (!/^\d*[.,]?\d*$/.test(s)) return; pon(s); const n = s === '' ? null : parseFloat(s.replace(',', '.')); if (n === null || (!isNaN(n) && n <= max)) { escrito.current = n; alCambiar(n) } }} />
 }
 
 /** Valor con botones a los lados, para las fichas y los editores */

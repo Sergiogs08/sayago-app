@@ -4,7 +4,7 @@ import { abreTaller } from './Demo.tsx'
 import { guia } from './cinta.ts'
 import type { Encuadre } from './motor.ts'
 
-const SIN = new Float32Array(26)
+const SIN = new Float32Array(46)
 /** La escultura con la cinta puesta donde toca. Al cambiar de medida la cámara viaja de una a otra. */
 export function Medir({ id, nombre }: { id: string; nombre: string }) {
   const caja = useRef<HTMLDivElement>(null), [listo, ponListo] = useState(false), [fallo, ponF] = useState(false), e = useRef({ id, c: null as Encuadre | null, giro: 0, toca: false, pide: () => {} }).current

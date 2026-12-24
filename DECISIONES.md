@@ -46,8 +46,17 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 
 ## Demostraciones en 3D (24/12/2026)
 
-- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 124 ejercicios.
+- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 126 ejercicios.
 - **Máquinas propias, no copias.** Se han tomado como referencia los tipos de construcción de Hammer Strength, Prime, Technogym y Nautilus: palancas independientes, levas en espiral, bastidor de tubo y pila con pasador. Sin sus logotipos: en los discos pone SAYAGO.
 - **El peso es el de la serie.** `src/dominio/carga.ts` traduce los kilos a discos por lado, placa o mancuerna, y es lo mismo que se lee y lo que se dibuja. Desde la demostración se puede probar otro peso y llevarlo a la serie. En la biblioteca, sin atleta, se usa un peso de ejemplo.
 - **En las máquinas de discos se anota la suma de los dos lados,** sin contar la máquina, porque cada marca pesa distinto y la app no puede saberlo.
 - **El vídeo propio del preparador manda** cuando existe; la versión en 3D queda a un toque.
+
+## Figura y avisos (24/12/2026)
+
+- **La figura se rehízo desde cero.** La anterior enseñaba los músculos sin piel y parecía un bicho raro. Ahora una piel continua se ajusta sobre los músculos reales de Z-Anatomy (CC BY-SA) con cara y manos de MakeHuman (CC0), y lo que trabaja se pinta de oro. La anatomía manda por debajo; por fuera es una persona.
+- **Los músculos profundos se enseñan en el que los tapa** (romboides bajo el trapecio, vasto intermedio bajo el recto femoral) y el texto lo dice. Pintarlos encima sería falso.
+- **El ángulo de cada ejercicio sale de medir** cuánta superficie del músculo principal se ve cada 30 grados.
+- **Avisos sin terceros.** La base apunta a quién avisar y una función propia cifra y envía con el estándar de los navegadores. Las claves las crea la función y no salen de la base de datos. El aviso nunca lleva el texto del mensaje ni datos de salud, porque se ve con el móvil bloqueado.
+- **Los avisos se piden con un botón, nunca al abrir,** y se dan de baja al cerrar sesión o cambiar la contraseña.
+- **Un aviso que falla no impide guardar.** El dato es lo primero.

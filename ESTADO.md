@@ -31,4 +31,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; Mona Sans; sonidos nuevos
 - [x] La estatua cumple una función propia en Hoy, Entreno, Dieta, Cuerpo, Progreso, Revisión y Equipo; «Tu semana» en Hoy
 - [x] Seguimiento: agua, peso, diario de 11 apartados, medidas y pliegues con cinta en 3D, fotos comparables, resumen semanal automático e importador de la hoja de seguimiento
-- [x] 124 ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real
+- [x] 126 ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real
+- [x] Figura nueva, desde cero: hombre atlético con piel, cara, pelo y pantalón, 45 porciones musculares; misma anatomía en el maniquí en 3D y en la estatua. Se regenera con `tools/render`
+- [x] Cuestionario inicial, bloques por semanas, plantillas, respuestas guardadas; importar rutinas y dietas de Excel
+- [x] Avisos en el móvil (`supabase/functions/avisar`), con prueba de punta a punta en `tests/e2e/avisos.mjs`
