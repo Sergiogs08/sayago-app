@@ -30,7 +30,7 @@ export function Equipo() {
   // La estatua del equipo: la media de lo que cada atleta lleva entrenado esta semana. Sin atletas todavía, entera de oro.
   const oros = xs.map(({ x }) => oroSemana(x, d.ejercicios, ref)), oro = Object.fromEntries(IDS_MUSCULO.map((m) => [m, Math.round(oros.reduce((s, o) => s + (o[m] ?? 0), 0) / (oros.length || 1) * 100) / 100]))
   return (
-    <Lamina titulo="Equipo" ancho={1180} alto={xs.length ? 44 : 66} pose={xs.length ? { giro: 22, y: 1.01, alto: 1.2, oro } : { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta={xs.length ? 'Lo que ha entrenado tu equipo esta semana, en oro' : 'Estatua'} portada={xs.length ? <header className="fila"><h1>Pendiente de mí</h1>{ps.length > 0 && <b className="cuenta grande" role="status" aria-label={`${ps.length} pendientes`}>{ps.length}</b>}</header> : cab}>
+    <Lamina titulo="Equipo" ancho={1180} alto={xs.length ? 44 : 66} pose={xs.length ? { giro: 22, y: 1.04, alto: 1.24, oro } : { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta={xs.length ? 'Lo que ha entrenado tu equipo esta semana, en oro' : 'Estatua'} portada={xs.length ? <header className="fila"><h1>Pendiente de mí</h1>{ps.length > 0 && <b className="cuenta grande" role="status" aria-label={`${ps.length} pendientes`}>{ps.length}</b>}</header> : cab}>
       <div className="pila ancha">
         <AvisoClave />
         {xs.length > 0 && <section aria-label="Pendiente de mí">
