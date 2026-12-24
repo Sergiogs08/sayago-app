@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!videos/|assets/|estatua/|comidas/).*)",
+      "source": "/((?!maniqui/|assets/|estatua/|comidas/).*)",
       "destination": "/index.html"
     }
   ],
@@ -54,7 +54,7 @@
       ]
     },
     {
-      "source": "/videos/(.*)",
+      "source": "/maniqui/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

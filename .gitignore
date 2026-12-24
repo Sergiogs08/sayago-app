@@ -10,3 +10,4 @@ __pycache__
 
 # Solo datos públicos
 !.env.production
+*.tsbuildinfo

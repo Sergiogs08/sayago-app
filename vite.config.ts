@@ -23,10 +23,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/videos\//],
-        globIgnores: ['**/estatua/hd/**', '**/comidas/**'],
+        navigateFallbackDenylist: [/^\/maniqui\//],
+        globIgnores: ['**/estatua/hd/**', '**/comidas/**', '**/maniqui/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/estatua\/hd\//, handler: 'CacheFirst', options: { cacheName: 'estatua-hd', expiration: { maxEntries: 80 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-2', expiration: { maxEntries: 8 } } }, { urlPattern: /\/estatua\/hd\//, handler: 'CacheFirst', options: { cacheName: 'estatua-hd', expiration: { maxEntries: 80 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true,
       },
     }),

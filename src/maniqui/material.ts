@@ -1,0 +1,97 @@
+import type { Base, Mano, Pie, Postura, Resuelto } from './esqueleto.ts'
+import { cruz, eje as giraEje, entre, espejo, euler, G, gira, hacia, largo, mas, menos, por, pun, qm, uni, type Q, type V } from './mates.ts'
+import { barraDe, montaje, pasador, porLado } from '../dominio/carga.ts'
+import { disco, piezaMalla, tubo, type Mat, type Pieza } from './motor.ts'
+import { barraOlimpica, chapa, cierre, cojin, columna, cordon, discoHierro, eje, elegidas, fija, grueso, kilosPlaca, mancuerna, montante, malla, perfil, puno, rodillo, roldana, torno, type Obra } from './taller.ts'
+
+/** Un ejercicio: postura y material según el recorrido `k`, de 0 (inicio) a 1 (final) */
+export interface Demo { /** la primera mitad es la bajada */ baja: boolean; postura: (k: number) => Postura; cosas?: (r: Resuelto, k: number) => Pieza[]; /** desde dónde se ve mejor, en grados */ giro?: number; alza?: number; /** isométrico: solo respira */ quieto?: boolean; /** alterna los lados en cada repetición */ alterna?: boolean }
+
+export const m = (a: number, b: number, k: number) => a + (b - a) * k
+export const DE_PIE = 9.46, X: V = [1, 0, 0]
+// ——— material ———
+/** Kilos que se están pintando: `conCarga` los fija justo antes de montar el material */
+let kg = 40, entra = 1
+export const laCarga = () => kg
+export const conCarga = <T>(k: number, haz: () => T, e = 1): T => { kg = k; entra = e; return haz() }
+/** Al cambiar el peso los discos entran por la punta de la barra, uno detrás de otro */
+const mete = (i: number) => { const t = Math.max(0, Math.min(1, entra * (1 + i * 0.22) - i * 0.22)); return 3.4 * (1 - t) ** 3 }
+/** Discos en fila a partir de un punto, hacia fuera */
+export const enfila = (a: V, u: V, discos: number[], cierra = true): Pieza[] => { const q = hacia([1, 0, 0], u), r: Pieza[] = []; let x = 0; for (const d of discos) { const g = grueso(d); r.push(piezaMalla(discoHierro(d), mas(a, por(u, x + g / 2 + mete(r.length))), q)); x += g } return cierra && discos.length ? [...r, piezaMalla(cierre(), mas(a, por(u, x + 0.14 + mete(r.length))), q)] : r }
+/** Barra con los discos que tocan. `guiada`: la del multipower, que no se cuenta */
+export const barra = (c: V, corta = false, guiada = false): Pieza[] => { const b = guiada ? 0 : corta ? 10 : barraDe(kg), l = corta ? 8.3 : 9.9, ca = corta ? 5.3 : 6.35, { discos } = montaje(kg, b); return [piezaMalla(barraOlimpica(l, ca), c), ...[-1, 1].flatMap((s) => enfila(mas(c, [s * (ca + 0.17), 0, 0]), [s, 0, 0], discos))] }
+/** Cinturón, cadena y discos colgando entre las piernas */
+export const lastre = (r: Resuelto): Pieza[] => { const { discos } = porLado(kg); if (!discos.length) return []; const c = r.T('pelvis', [0, 1.5, 0]), f = r.T('pelvis', [0, 0.9, 2.0]), abajo: V = [c[0], c[1] - 5.4, c[2] + 1.9]; return [piezaMalla(malla('cinturon', (o) => { for (const y of [-0.3, -0.1, 0.1, 0.3]) cordon(o, Array.from({ length: 36 }, (_, i): V => { const a = (i / 36) * 2 * Math.PI; return [Math.cos(a) * 1.92, y, Math.sin(a) * 1.62] }), 0.11, 5) }), c), ...[-1, 1].map((s) => tubo(r.T('pelvis', [1.5 * s, 1.0, 1.1]), mas(abajo, [0, 1.0, 0]), 0.06, 2)), tubo(mas(f, [0, -0.4, 0]), mas(abajo, [0, 0.9, 0]), 0.05, 2), ...enfila(mas(abajo, [0, 0, -0.3]), [0, 0, 1], discos, false)] }
+export const manc = (q: Mano): Pieza[] => [piezaMalla(mancuerna(Math.max(1, Math.round(kg * 4) / 4)), q.p, hacia([1, 0, 0], uni(q.eje)))]
+export const mancs = (r: Resuelto) => r.manos.flatMap((q) => manc(q))
+export const de = (v: number) => Math.round(v * 20) / 20
+export const aX = (d: V) => hacia([1, 0, 0], uni(d))
+export const asa = (q: Mano, l = 0.75): Pieza => piezaMalla(malla('puno' + l, (o) => puno(o, l)), q.p, aX(q.eje))
+export const cable = (a: V, b: V): Pieza => tubo(a, b, 0.05, 2)
+export const polea = (p: V): Pieza[] => [piezaMalla(malla('roldana', (o) => roldana(o)), p)]
+/** Con tapizado (0) es un rodillo; si no, un cilindro */
+export const cil = (a: V, b: V, r: number, k: Mat = 0): Pieza => { if (k) return tubo(a, b, r, k); const l = de(largo(menos(b, a)) / 2), q = de(r); return l < 0.35 || r > 0.9 ? disco(a, b, r) : piezaMalla(malla(`rodillo${l},${q}`, (o) => rodillo(o, l, q)), entre(a, b, 0.5), aX(menos(b, a))) }
+/** Columna de polea con su pila de placas */
+export const torre = (x: number, z: number, alto = 21, frente = 1): Pieza[] => { const q = euler(0, frente > 0 ? 0 : 180), al = de(alto), { salto, placa } = pasador(kg), ro = kilosPlaca(salto); return [piezaMalla(malla(`columna${al},${salto},${placa}`, (o) => columna(o, al, placa), ro), [x, 0, z], q), piezaMalla(malla(`elegidas${salto},${placa}`, (o) => elegidas(o, placa), ro), [x, 0, z], q, 2.6), tubo([x, 5.4, z - 0.98 * frente], [x, alto - 0.5, z - 0.98 * frente], 0.05, 2)] }
+/** Tapizado: centro, medios lados y cabeceo */
+export const pad = (c: V, s: V, cab = 0, ley = 0, forma: 'recto' | 'escudo' = 'recto'): Pieza[] => { const w = de(s[0]), g = Math.max(0.24, de(s[1])), l = de(s[2]); return [piezaMalla(malla(`cojin${w},${g},${l}${forma}`, (o) => cojin(o, w, g, l, forma)), c, euler(cab, 0, ley))] }
+export const pata = (x: number, z: number, alto: number, an = 1.4): Pieza[] => { const h = de(alto); return [piezaMalla(malla(`pata${h},${an}`, (o) => { perfil(o, [[0, 0.2, 0], [0, h + 0.1, 0]], 0.3, 0.22); perfil(o, [[-an, 0.2, 0], [an, 0.2, 0]], 0.27, 0.2, 4, { topes: true }) }), [x, 0, z])] }
+/** Respaldo entre dos puntos del costado */
+export const respaldo = (a: V, b: V, ancho = 1.35, gr = 0.32): Pieza[] => { const c = entre(a, b, 0.5), d = menos(b, a), l = Math.hypot(...d) / 2, cab = Math.atan2(d[1], -d[2]) / G; return l > 2.2 ? [...pad(c, [ancho + 0.1, gr, l], cab + 180, 0, 'escudo').map((p) => ({ ...p, q: qm(euler(cab), euler(0, 180)) }))] : pad(c, [ancho, gr, l], cab) }
+/** Banco: asiento en z y respaldo con inclinación en grados (0 tumbado, 90 vertical), pegado a la espalda de la cadera `c` */
+export const banco = (c: V, inc: number, largo_ = 7.4, asiento = true): Pieza[] => {
+  const a = inc * G, u: V = [0, Math.sin(a), -Math.cos(a)], n: V = [0, -Math.cos(a), -Math.sin(a)], b = mas(c, por(n, 1.35)), p = mas(b, por(u, -0.4)), f = mas(b, por(u, largo_)), con = asiento && inc > 5, z0 = c[2] + 0.6, fr = mas(f, por(n, 0.55)), pr = mas(p, por(n, 0.55)), zt = Math.min(fr[2], -1.6) - 0.4
+  return [...(inc < 5 ? pad(entre(p, f, 0.5), [1.4, 0.36, largo_ / 2 + 0.2], 0) : respaldo(p, f)), ...(con ? pad([0, c[1] - 1.36, c[2] + 0.85], [1.45, 0.34, 1.35], -6) : []),
+    fija(`banco${[...c, inc, largo_, con].join()}`, (o) => {
+      const y = c[1] - 2.15
+      if (inc < 5) { const yb = b[1] - 0.62; perfil(o, [[0, yb, p[2] - 0.7], [0, yb, f[2] + 0.7]], 0.32, 0.26); for (const z of [z0 - 0.6, f[2] + 1.2]) { perfil(o, [[0, yb, z], [0, 0.3, z]], 0.3, 0.24); perfil(o, [[-1.7, 0.2, z], [1.7, 0.2, z]], 0.27, 0.2, 4, { topes: true }); for (const s of [-1, 1]) chapa(o, 0.33 * s, [[z - 0.8, yb], [z + 0.8, yb], [z + 0.24, yb - 1], [z - 0.24, yb - 1]], 0.03, 4) } perfil(o, [[0, 0.62, z0 - 0.6], [0, 0.62, f[2] + 1.2]], 0.24, 0.18); return }
+      // bastidor en arco: del asiento al suelo y de ahí al respaldo
+      perfil(o, [[0, y, z0 + 0.9], [0, y, Math.min(-0.9, pr[2])], fr], 0.3, 0.24, 4, { codo: 1.2 }); perfil(o, [[0, y - 0.1, z0 + 0.3], [0, 0.42, z0 + 0.3], [0, 0.42, zt], ...(inc > 50 ? [[0, Math.min(fr[1] - 0.8, 9.5), zt] as V, fr] : [])], 0.32, 0.26, 4, { codo: 1.1 }); if (inc <= 50) perfil(o, [[0, 0.42, zt + 0.4], mas(entre(pr, fr, 0.72), [0, 0, 0])], 0.24, 0.2)
+      for (const z of [z0 + 0.3, zt]) perfil(o, [[-1.7, 0.2, z], [1.7, 0.2, z]], 0.29, 0.2, 4, { topes: true }); eje(o, [0, y, Math.min(-0.9, pr[2])], 0.42, 0.36)
+      for (const s of [-1, 1]) chapa(o, 0.345 * s, [[z0 + 0.95, y + 0.24], [z0 - 1.1, y + 0.24], [z0 - 0.05, y - 1.5], [z0 + 0.6, y - 1.5]], 0.03, 4); torno(o, [0.36, y - 0.8, z0 + 0.3], [1, 0, 0], [[0, 0.09], [0.3, 0.09], [0.3, 0.2], [0.55, 0.2], [0.6, 0.12], [0.6, 0]], 1, 18)
+    })] }
+export const asiento = (c: V, l = 1.5): Pieza[] => [...pad([0, c[1] - 1.38, c[2] + 0.35], [1.5, 0.34, l]), fija(`asiento${[...c, l].join()}`, (o) => { const y = c[1] - 2, z = c[2] + 0.2; perfil(o, [[0, y, z], [0, 0.3, z]], 0.32, 0.28); perfil(o, [[0, 2.2, z], [0, 0.25, z]], 0.42, 0.38, 4, { canto: 0.18 }); perfil(o, [[-0.9, y + 0.12, z], [0.9, y + 0.12, z]], 0.8, 0.09); perfil(o, [[-1.7, 0.2, z - 1], [1.7, 0.2, z - 1]], 0.29, 0.2, 4, { topes: true }); perfil(o, [[0, 0.2, z - 1.1], [0, 0.2, z + 2.6]], 0.32, 0.18); torno(o, [0.4, 2, z], [1, 0, 0], [[0, 0.09], [0.35, 0.09], [0.35, 0.22], [0.62, 0.22], [0.68, 0.13], [0.68, 0]], 1, 18) })]
+export const jaula = (z: number, alto: number, x = 5.2): Pieza[] => [fija(`jaula${[z, alto, x].join()}`, (o) => { for (const s of [-1, 1]) { montante(o, x * s, z, 0.3, alto); perfil(o, [[x * s, 0.22, z - 2], [x * s, 0.22, z + 2]], 0.36, 0.22, 4, { topes: true }); perfil(o, [[x * s, 2.4, z], [x * s, 0.4, z - 1.7]], 0.2, 0.16); perfil(o, [[x * s, alto - 0.95, z + 0.3], [x * s, alto - 0.95, z + 1.15], [x * s, alto - 0.35, z + 1.15]], 0.16, 0.1, 1, { codo: 0.25 }); perfil(o, [[x * s, alto - 0.82, z + 0.4], [x * s, alto - 0.82, z + 1.02]], 0.2, 0.04, 5) } perfil(o, [[-x, 0.5, z - 1.6], [x, 0.5, z - 1.6]], 0.24, 0.2) })]
+// ——— cuerpo ———
+export const pie = (x = 1.5, z = 0, giro = 10, mas_: Partial<Pie> = {}): Pie => ({ p: [x, 0, z], giro, ...mas_ })
+export const ATRAS: V = [0.25, 0.1, -1]
+export const SUP: V = [1, 0.12, 0], PRO: V = [-1, 0.05, 0], NEU: V = [0, 0.15, 1], ARR: V = [0, 1, 0.1]
+export const quieta = (b: Base, x = 0.35): Mano => ({ p: mas(b.S, [x, -5.75, 0.55]), eje: NEU, polo: ATRAS })
+/** Mano sobre la cadera */
+export const jarra = (b: Base, s = 1): Mano => { const p = b.T('pelvis', [1.75 * s, 2.35, 0.75]); return { p, eje: [-0.2 * s, -0.5, 1], polo: [1 * s, 0.1, -0.7] } }
+export const giraX = (o: V, r: number, g: number): V => [o[0], o[1] - Math.cos(g * G) * r, o[2] + Math.sin(g * G) * r]
+/** De pie con las rodillas sueltas */
+export const pie_ = (inc = 0, y = DE_PIE - 0.12, z = 0): Postura['tronco'] => ({ cadera: [0, y, z - inc * 0.028], rot: [inc, 0, 0] })
+export const curl = (e: V, x: number, polo: V, sup: V, r = 3.35) => (b: Base, g: number): Mano => ({ p: giraX(mas(b.S, [x, e[1], e[2]]), r, g), eje: sup, polo })
+
+export const giraEjeX = (v: V, g: number): V => gira(giraEje(X, g * G), v)
+/** Sentado con respaldo casi vertical */
+export const sentado = (inc = -8, y = 5.9): Postura['tronco'] => ({ cadera: [0, y, 0], rot: [inc, 0, 0] })
+export const silla = (inc = 82, y = 5.85, l = 6.3): Pieza[] => banco([0, y, 0], inc, l)
+
+// ——— mecánica ———
+/** Palanca rígida que gira sobre un eje: `en` lleva un punto del reposo a su sitio en el recorrido */
+export interface Mec { P: V; d: V; a: number; q: (k: number) => Q; en: (k: number, v: V) => V; dir: (k: number, v: V) => V }
+export const gozne = (P: V, d: V, a: number, a0 = 0): Mec => { const q = (k: number) => giraEje(d, (a0 + a * k) * G); return { P, d, a, q, en: (k, v) => mas(P, gira(q(k), menos(v, P))), dir: (k, v) => gira(q(k), v) } }
+/** Busca el eje que lleva la mano de `p0` a `p1`, lo más cerca posible de `ap` */
+export const mec = (p0: V, p1: V, ap: V): Mec => { const n = uni(menos(p1, p0)), P = menos(ap, por(n, pun(menos(ap, entre(p0, p1, 0.5)), n))), a = menos(p0, P), b = menos(p1, P); return gozne(P, uni(cruz(a, b)), Math.acos(Math.max(-1, Math.min(1, pun(uni(a), uni(b))))) / G) }
+/** Lleva un punto del mundo (lado izquierdo, en reposo) a la pieza; `s` = -1 en el brazo derecho */
+export type Local = (v: V) => V
+export const brazos = (clave: string, M: Mec, k: number, haz: (o: Obra, l: Local, s: number) => void, solo?: 1 | -1): Pieza[] => (solo ? [solo] : [1, -1]).map((s) => { const q = M.q(k); return piezaMalla(malla(clave + s, (o) => haz(o, (v) => { const w = menos(v, M.P); return [w[0] * s, w[1], w[2]] }, s)), [M.P[0] * s, M.P[1], M.P[2]], s > 0 ? q : [q[0], -q[1], -q[2], q[3]]) })
+/** Una sola pieza en el centro */
+export const palanca = (clave: string, M: Mec, k: number, haz: (o: Obra, l: Local) => void): Pieza => piezaMalla(malla(clave, (o) => haz(o, (v) => menos(v, M.P))), M.P, M.q(k))
+/** Carro que corre por una guía */
+export const carro = (clave: string, c: V, haz: (o: Obra) => void): Pieza => piezaMalla(malla(clave, haz), c)
+export const F = (o: Obra, pts: V[], w = 0.3, h = 0.24, codo = 1) => perfil(o, pts, w, h, 4, { codo })
+export const pie_suelo = (o: Obra, z: number, an = 1.7) => perfil(o, [[-an, 0.2, z], [an, 0.2, z]], 0.29, 0.2, 4, { topes: true })
+/** Empuñadura dentro de una pieza: centro, eje y media longitud */
+export const agarre = (o: Obra, c: V, d: V, l = 0.8) => { const u = uni(d), a = (t: number) => mas(c, por(u, t)); torno(o, c, u, [[-l, 0], [-l, 0.17], [-l + 0.04, 0.19], [l - 0.04, 0.19], [l, 0.17], [l, 0]], 5, 20); for (const s of [-1, 1]) torno(o, a(s * l), por(u, s), [[-0.02, 0.15], [-0.02, 0.24], [0.03, 0.25], [0.12, 0.23], [0.12, 0]], 1, 20) }
+/** Cuerno con los discos de un lado, en un punto y una dirección cualesquiera */
+export const cuerno = (p: V, u: V, l = 2, partes = 1): Pieza[] => { const q = hacia([1, 0, 0], uni(u)); return [piezaMalla(malla('cuerno' + l, (o) => { torno(o, [0, 0, 0], [1, 0, 0], [[-0.1, 0], [-0.1, 0.36], [-0.04, 0.42], [0.04, 0.42], [0.08, 0.36], [0.08, 0.24], [l - 0.05, 0.24], [l, 0.2], [l, 0]], 2, 28); torno(o, [0, 0, 0], [1, 0, 0], [[l - 0.01, 0.16], [l + 0.03, 0.14], [l + 0.03, 0]], 1, 20) }), p, q), ...enfila(mas(p, por(uni(u), 0.1)), uni(u), porLado(kg / 2 / partes).discos, false)] }
+/** Los dos cuernos de unas palancas, que se mueven con ellas */
+export const cuernosDe = (M: Mec, k: number, v: V, u: V = [1, 0, 0], l = 2): Pieza[] => { const p = M.en(k, v), d = M.dir(k, u); return [...cuerno(p, d, l), ...cuerno(espejo(p), espejo(d), l)] }
+export const mano = (M: Mec, k: number, p0: V, eje0: V, polo: V): Mano => ({ p: M.en(k, p0), eje: M.dir(k, eje0), polo })
+/** Hombro izquierdo de un tronco sin doblar */
+export const hombroDe = (c: V, rot: number): V => mas(c, giraEjeX([2.14, 4.57, 0.24], rot))
+/** Plataforma de chapa estriada */
+export const plataforma = (c: V, an: number, fo: number, cab = 0): Pieza => piezaMalla(malla(`plataforma${an},${fo}`, (o) => { perfil(o, [[0, 0, -fo], [0, 0, fo]], an, 0.12, 4, { canto: 0.06 }); for (let z = -fo + 0.3; z < fo - 0.2; z += 0.36) perfil(o, [[-an + 0.25, 0.13, z], [an - 0.25, 0.13, z]], 0.05, 0.03, 5, { canto: 0.02 }); for (const s of [-1, 1]) perfil(o, [[(an - 0.09) * s, 0.13, -fo + 0.15], [(an - 0.09) * s, 0.13, fo - 0.15]], 0.03, 0.02, 1, { canto: 0.01 }) }), c, euler(cab))

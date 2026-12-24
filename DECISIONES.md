@@ -33,3 +33,11 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 - **La clave pública está en `.env.production`,** con permiso expreso de Sergio (24/12/2026): viaja dentro de la web, así que no es secreta. La secreta sigue prohibida en el repositorio.
 - **El alta la hace `crear_cuenta`, no el registro de Supabase.** Exige una invitación válida, admite correo o usuario y no envía correos, así que «Confirm email» da igual y no hay que tocar nada en el panel.
 - **Aviso de contraseña corta** en Hoy y Equipo hasta que se cambie.
+
+## Demostraciones en 3D (24/12/2026)
+
+- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 124 ejercicios.
+- **Máquinas propias, no copias.** Se han tomado como referencia los tipos de construcción de Hammer Strength, Prime, Technogym y Nautilus: palancas independientes, levas en espiral, bastidor de tubo y pila con pasador. Sin sus logotipos: en los discos pone SAYAGO.
+- **El peso es el de la serie.** `src/dominio/carga.ts` traduce los kilos a discos por lado, placa o mancuerna, y es lo mismo que se lee y lo que se dibuja. Desde la demostración se puede probar otro peso y llevarlo a la serie. En la biblioteca, sin atleta, se usa un peso de ejemplo.
+- **En las máquinas de discos se anota la suma de los dos lados,** sin contar la máquina, porque cada marca pesa distinto y la app no puede saberlo.
+- **El vídeo propio del preparador manda** cuando existe; la versión en 3D queda a un toque.
