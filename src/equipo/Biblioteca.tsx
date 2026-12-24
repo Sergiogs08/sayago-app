@@ -16,7 +16,7 @@ export function Biblioteca() {
   const zonas = v === 'ejercicios' ? ZONAS : [...new Set([...d.alimentos.values()].map((a) => a.grupo))].sort(), de = (z: string) => !zona || z === zona
   const es = [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region)) && casa(e.nombre + ' ' + e.primarios.map((m) => MUSCULOS[m].nombre + ' ' + MUSCULOS[m].region).join(' ') + ' ' + e.equipo)).sort(por), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)
   return (
-    <Lamina titulo="Biblioteca">
+    <Lamina titulo="Biblioteca" ancho={1120}>
       <div className="pila ancha">
         <header className="fila entre"><h1>Biblioteca</h1><button type="button" className="boton chico" onClick={() => ponE('nuevo')}>{v === 'ejercicios' ? 'Crear ejercicio' : 'Crear alimento'}</button></header>
         <Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); ponZ(''); abrir(null) }} />

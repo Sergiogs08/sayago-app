@@ -50,8 +50,11 @@ Evidencia: 127 pruebas; asesoría completa con tres cuentas; 809 mandos pulsados
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.
 
 ## Aprendido
+- Un recurso cacheado que cambia de contenido cambia también de dirección. La figura nueva habría convivido una semana con la antigua en los móviles.
+- Una prueba de tiempo que falla con la máquina ocupada se repite sola antes de tocar nada.
+- `pointer-events: none` en una cabecera se hereda: los mandos de dentro tienen que recuperarlo.
 - La estatua se encuadra sola entre la cabecera y el texto: la cabeza sale entera o no sale; de cerca manda el músculo.
-- El oro acaba donde acaba el músculo: fronteras alisadas al empaquetar, brillo dorado (nunca blanco) y sin manchar el pantalón.
+- El oro acaba donde acaba el músculo: fronteras alisadas al empaquetar, brillo ámbar (nunca blanco). El pantalón solo se ilumina en el glúteo: si no, en Hip thrust no se veía nada encendido.
 - Escribir rápido en una guía por pasos perdía la cifra siguiente: primero se avanza y después se guarda.
 - Con la máquina de trabajo cargada las pruebas fallan por tiempo. Se repiten solas antes de creerlas, y una a una.
 - Una prueba que lee un contador tiene que descontar el tiempo que pasa de verdad entre lecturas: la del descanso fallaba con la máquina cargada.

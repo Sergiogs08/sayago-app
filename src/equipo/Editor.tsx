@@ -42,16 +42,16 @@ function Vigente({ tipo }: { tipo: Tipo }) {
     ...(rut ? [['Preparar una descarga', 'La de ahora con un 40 % menos de series y más margen.', () => void crear(descarga(rut), 'Semana de descarga: menos series y más margen para recuperar.')] as [string, string, () => void]] : []),
     ['Empezar en blanco', tipo === 'rutina' ? 'Días y ejercicios a mano, por semanas si quieres.' : 'Días y comidas a mano.', () => void crear(VACIO[tipo]())]]
   return (
-    <Lamina titulo={tipo === 'rutina' ? 'Rutina' : 'Dieta'}>
+    <Lamina titulo={tipo === 'rutina' ? 'Rutina' : 'Dieta'} ancho={1120}>
       <div className="pila ancha">
         <header>{act ? <><h1>{act.contenido.nombre}</h1><p className="suave">Versión {act.version}, desde el {corta(act.aprobado!.slice(0, 10))}. {act.motivo}{act.hasta && ` ${diasEntre(hoy(), act.hasta) < 0 ? 'Caducó' : 'Dura hasta'} el ${corta(act.hasta)}.`}</p>{tipo === 'rutina' && x.siguiente && <p><b>Empieza el {corta(x.siguiente.contenido.bloque!.inicio)}.</b> Hasta entonces {n1} sigue con «{x.rutina!.contenido.nombre}», versión {x.rutina!.version}.</p>}</> : <><h1>Sin {tipo} activa</h1><p className="suave">{n1} no ve nada en {tipo === 'rutina' ? 'Entreno' : 'Dieta'} hasta que apruebes una.</p></>}</header>
-        <div className="pila junta">
+        <div className="pila junta acciones">
           {act && <button type="button" className="boton principal lleno" onClick={() => void crear(act.contenido, '', act.hasta)}>Modificar la {tipo}</button>}
           <button type="button" className={'boton lleno' + (act ? '' : ' principal')} onClick={() => ponMenu(true)}>{act ? `Empezar otra ${tipo}` : `Crear la ${tipo}`}</button>
           {act && <Link href={`${base}/revision/cambios`} className="enlace">Ver todas las versiones</Link>}
         </div>
         {rut && <Semanas r={rut} k={k} pon={ponK} hoy={aqui} />}
-        {rut && rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><span>{d.ejercicios.get(i.ejercicioId)?.nombre}{i.tecnica && <span className="oro chica"><br />{TECNICAS[i.tecnica.tipo].nombre}</span>}</span><span className="suave num chica fijo">{resumenItem(i)}</span></li>)}</ul></section>)}
+        {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><span>{d.ejercicios.get(i.ejercicioId)?.nombre}{i.tecnica && <span className="oro chica"><br />{TECNICAS[i.tecnica.tipo].nombre}</span>}</span><span className="suave num chica fijo">{resumenItem(i)}</span></li>)}</ul></section>)}</div>}
         {act && tipo === 'dieta' && <MenuActivo dieta={act.contenido as Dieta} />}
         {tipo === 'dieta' ? <Comido /> : <Pedidos />}
       </div>

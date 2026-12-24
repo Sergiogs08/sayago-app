@@ -47,7 +47,7 @@ function Resumen() {
           {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
         </div>
         <div className="pila ancha">
-          <dl className="datos">
+          <dl className="datos en-cuatro">
             <Dato t="Entrenos, 4 semanas" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Comidas marcadas" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="Ritmo por semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
           </dl>
           <section><h2>{x.ficha.objetivo || 'Sin objetivo escrito'}</h2><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p>{x.ficha.limitaciones && <p>{x.ficha.limitaciones}</p>}</section>
