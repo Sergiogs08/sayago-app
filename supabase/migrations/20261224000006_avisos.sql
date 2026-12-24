@@ -1,6 +1,6 @@
 -- Avisos en el móvil (Web Push). La base de datos apunta a quién avisar y despierta a la función `avisar`, que cifra y envía.
 -- Los textos no llevan datos de salud ni el contenido del mensaje: se ven con el móvil bloqueado.
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 create table privado.moviles (
   endpoint text primary key check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
