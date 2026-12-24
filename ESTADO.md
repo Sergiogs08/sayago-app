@@ -14,6 +14,9 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Instalable en iPhone y Android, con notch e instrucciones dentro de la app
 - [x] Tema automático, claro y oscuro con contraste AA; instalable y sin conexión
 
+- [x] Rediseño completo: 32 ángulos de estatua renderizados, repasados contraste (dos temas), móviles, series (360, 390 y 1440), botones (390 y 1440) y asesoría con servidor local
+- [x] Corregido: un dato que llegaba a mitad de una revisión borraba lo escrito, y la app se rompía justo después de aceptar el consentimiento
+
 ## Falta
 - [x] Proyecto real de Supabase «SAYAGO App» (gratuito, Fráncfort): esquema idéntico al del repositorio, 23 comprobaciones de permisos y prueba con tres navegadores (preparador asigna, le llega al cliente, la otra clienta no lo ve)
 - [x] Alta con invitación sin depender del correo de Supabase

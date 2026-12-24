@@ -1,4 +1,5 @@
-/* Pulsa uno a uno todos los botones, enlaces y desplegables de cada pantalla, en los dos papeles, y busca errores, pantallas vacías, desbordes y textos rotos.
+/* Sin WebGL a propósito: va más rápido y comprueba que la app funciona entera sin la estatua.
+   Pulsa uno a uno todos los botones, enlaces y desplegables de cada pantalla, en los dos papeles, y busca errores, pantallas vacías, desbordes y textos rotos.
    Uso: npm run build && node tests/e2e/botones.mjs [ancho] [papel o trozo de ruta] (usa la demostración, no toca ningún servidor) */
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -34,7 +35,7 @@ const recorre = async (nav, rol, r) => {
   await ctx.close().catch(() => {})
 }
 const cola = Object.entries(RUTAS).flatMap(([rol, rs]) => rs.map((r) => [rol, r])).filter((q) => q.join(' ').includes(process.argv[3] ?? '')), T = Date.now()
-await Promise.all(Array.from({ length: 6 }, async () => { for (let q; (q = cola.shift());) { const nav = await chromium.launch(); await recorre(nav, ...q); await nav.close().catch(() => {}) } }))
+await Promise.all(Array.from({ length: 6 }, async () => { for (let q; (q = cola.shift());) { const nav = await chromium.launch({ args: ['--disable-3d-apis'] }); await recorre(nav, ...q); await nav.close().catch(() => {}) } }))
  try { process.kill(-v.pid) } catch { /* ya cerrado */ }
 for (const [q, d] of fallos) console.log(`MAL   ${q}   (${d})`)
 console.log(`${fallos.size ? 'MAL' : 'bien'}  ${pulsados} mandos pulsados a ${W}px en ${((Date.now() - T) / 1000).toFixed(0)}s`); process.exitCode = fallos.size ? 1 : 0

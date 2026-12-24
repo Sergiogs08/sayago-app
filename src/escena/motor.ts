@@ -16,9 +16,9 @@ export interface Pose {
 }
 const N = 32, PASO = 360 / N, AN = 0.96, AL = 1.62, ZC = 0.705
 const VS = `#version 300 es
-in vec2 a; uniform vec4 marco; uniform vec2 pant; out vec2 p; void main(){ vec2 c = a * pant; p = vec2((c.x - marco.x) / marco.z + marco.w, (marco.y - c.y) / marco.z); gl_Position = vec4(a.x * 2. - 1., 1. - a.y * 2., 0., 1.); }`
+in vec2 a; uniform vec4 marco; uniform vec2 pant; out vec2 p; out float alt; void main(){ vec2 c = a * pant; alt = c.y; p = vec2((c.x - marco.x) / marco.z + marco.w, (marco.y - c.y) / marco.z); gl_Position = vec4(a.x * 2. - 1., 1. - a.y * 2., 0., 1.); }`
 const FS = `#version 300 es
-precision highp float; in vec2 p; out vec4 sale;
+precision highp float; in vec2 p; in float alt; out vec4 sale; uniform float techo;
 uniform sampler2D ma, oa, xa, mb, ob, xb; uniform float da, db, mez, dos, giro, y0, oro[26], lleno, foco, focoF, opac, barre, luz;
 const float AN = ${AN.toFixed(4)}, AL = ${AL.toFixed(4)}, S = 0.0697565, C = 0.9975641;
 vec2 uv(vec2 q) { return vec2(q.x / AN + .5, .5 - q.y / AL); }
@@ -47,7 +47,7 @@ vec4 capa(sampler2D m, sampler2D o, sampler2D x, vec2 q) {
   return vec4(c, 1.) * a.a; }
 void main() {
   vec2 q = vec2(p.x, p.y + (y0 - ${ZC.toFixed(3)}) * C); vec4 c = capa(ma, oa, xa, dos > 0. ? origen(xa, q, da) : q); if (dos > 1.) { vec4 e = capa(mb, ob, xb, origen(xb, q, db)); float w = c.a * (1. - mez) + e.a * mez; if (w > 0.) c = vec4((c.rgb * (1. - mez) + e.rgb * mez) / w, 1.) * max(c.a * (1. - smoothstep(.85, 1., mez)), e.a * smoothstep(0., .15, mez)); }
-  float pie = smoothstep(-${(AL / 2).toFixed(3)}, -${(AL / 2 - 0.05).toFixed(3)}, q.y); sale = c * opac * pie; }`
+  float pie = smoothstep(-${(AL / 2).toFixed(3)}, -${(AL / 2 - 0.05).toFixed(3)}, q.y); sale = c * opac * pie * (techo > 0. ? smoothstep(techo - 12., techo + 30., alt) : 1.); }`
 const VP = `#version 300 es
 in vec4 s; uniform float t, brote, dpr, cuanto; uniform vec2 pant, origenP; out float al; void main(){ float v = fract(s.w + t * (.012 + s.z * .02)); vec2 q = vec2(s.x + sin(t * .3 + s.w * 40.) * .02, 1. - v); float r = brote * (.35 + s.z * .9); vec2 b = origenP + vec2(cos(s.w * 6.283) * r * .42 * pant.y / pant.x, sin(s.w * 6.283) * r * .42 + brote * brote * .12); float eb = step(.5, s.y) * step(.001, brote); q = mix(q, b, eb); al = eb > .5 ? (1. - brote) * 1.4 : cuanto * sin(v * 3.1416) * (.25 + .6 * s.z); gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.); gl_PointSize = dpr * (1. + s.z * 2.6) * (eb > .5 ? 1.5 : 1.); }`
 const FP = `#version 300 es
@@ -71,12 +71,12 @@ class Motor {
   montar(c: HTMLCanvasElement) {
     this.lienzo = c; const gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) { this.sinGl = true; c.dataset.gl = 'no'; return () => {} }
     this.gl = gl; this.preparar()
-    const des = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.cuadro); this.cuadro = 0; this.tex.clear(); this.pide.clear(); this.hd = null; this.hdPide = -1 }, res = () => { this.preparar(); this.despierta() }, mide = () => this.despierta(400), ve = () => { if (!document.hidden) this.despierta(600) }
-    c.addEventListener('webglcontextlost', des); c.addEventListener('webglcontextrestored', res); addEventListener('resize', mide); document.addEventListener('visibilitychange', ve); document.addEventListener('scroll', mide, { capture: true, passive: true })
+    const des = (e: Event) => { e.preventDefault(); cancelAnimationFrame(this.cuadro); this.cuadro = 0; this.tex.clear(); this.pide.clear(); this.hd = null; this.hdPide = -1 }, res = () => { this.preparar(); this.despierta() }, mide = () => this.despierta(400), talla = () => { this.mideTecho(); this.despierta(400) }, ve = () => { if (!document.hidden) this.despierta(600) }
+    c.addEventListener('webglcontextlost', des); c.addEventListener('webglcontextrestored', res); addEventListener('resize', talla); document.addEventListener('visibilitychange', ve); document.addEventListener('scroll', mide, { capture: true, passive: true })
     const gira = (e: DeviceOrientationEvent) => { if (e.gamma === null || this.quieto) return; const v = Math.max(-14, Math.min(14, e.gamma * 0.45)); if (Math.abs(v - this.incl.d) > 0.6) { this.incl.d = v; this.despierta() } }, D = window.DeviceOrientationEvent as (typeof DeviceOrientationEvent & { requestPermission?: unknown }) | undefined
     if (D && !D.requestPermission && matchMedia('(pointer: coarse)').matches) addEventListener('deviceorientation', gira)
     this.despierta()
-    return () => { cancelAnimationFrame(this.cuadro); this.cuadro = 0; c.removeEventListener('webglcontextlost', des); c.removeEventListener('webglcontextrestored', res); removeEventListener('resize', mide); document.removeEventListener('visibilitychange', ve); document.removeEventListener('scroll', mide, { capture: true }); removeEventListener('deviceorientation', gira); this.tex.forEach((t) => { t.bits.close(); [t.m, t.o, t.x].forEach((q) => gl.deleteTexture(q)) }); this.tex.clear(); this.pide.clear(); this.hd = null; this.hdPide = -1; this.lienzo = null; this.primera = true }
+    return () => { cancelAnimationFrame(this.cuadro); this.cuadro = 0; c.removeEventListener('webglcontextlost', des); c.removeEventListener('webglcontextrestored', res); removeEventListener('resize', talla); document.removeEventListener('visibilitychange', ve); document.removeEventListener('scroll', mide, { capture: true }); removeEventListener('deviceorientation', gira); this.tex.forEach((t) => { t.bits.close(); [t.m, t.o, t.x].forEach((q) => gl.deleteTexture(q)) }); this.tex.clear(); this.pide.clear(); this.hd = null; this.hdPide = -1; this.lienzo = null; this.primera = true }
   }
   private preparar() {
     const gl = this.gl, hace = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const q = gl.createShader(t)!; gl.shaderSource(q, s); gl.compileShader(q); if (import.meta.env.DEV && !gl.getShaderParameter(q, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(p, q) } gl.linkProgram(p); return p }
@@ -108,7 +108,10 @@ class Motor {
     if (this.huecos.at(-1)!.el === el) this.apunta(pose, nuevo); this.despierta()
   }
   quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); this.despierta() }
+  /** La estatua se funde antes de llegar a la cabecera, para que se lea */
+  private techoY = 0; private mideTecho() { const s = document.querySelector('.sujeto'), c = innerWidth < 900 && !document.querySelector('.marcha') ? document.querySelector('.cabecera-app') : null; this.techoY = (s ?? c)?.getBoundingClientRect().bottom ?? 0 }
   private apunta(p: Pose, nuevo: boolean) {
+    this.mideTecho()
     if (nuevo && !this.primera) this.viaja = true
     // por el camino corto, y siempre a un ángulo con fotograma propio: así, en reposo, se ve en alta resolución
     if (nuevo || this.metaGiro !== p.giro) { const d = Math.round(p.giro / PASO) * PASO; this.g.d = this.g.v + mod(d - this.g.v + 180, 360) - 180; this.metaGiro = p.giro; this.suelto = 0 }
@@ -160,7 +163,7 @@ class Motor {
       const p = this.pr; gl.useProgram(p); gl.bindVertexArray(this.cuad); const ta = this.tex.get(A)!; ta.uso = ahora; const tb = B !== undefined ? this.tex.get(B)! : ta; tb.uso = ahora
       const enHd = this.hd && this.hd.k === A && justo && this.hdF.v > 0, U = (n: string, ...v: number[]) => { const l = this.uni(p, n); if (v.length === 1) gl.uniform1f(l, v[0]!); else if (v.length === 2) gl.uniform2f(l, v[0]!, v[1]!); else gl.uniform4f(l, v[0]!, v[1]!, v[2]!, v[3]!) }
       const pon = (n: string, i: number, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(this.uni(p, n), i) }
-      U('marco', this.cx.v, this.cy.v, this.escala, this.x.v); U('pant', W, H); U('y0', this.y.v); U('lleno', this.ll.v); U('foco', this.focoId); U('focoF', this.fo.v); U('barre', this.barre); U('luz', 1.06); U('giro', ((B === undefined ? A * PASO : giro) * Math.PI) / 180)
+      U('marco', this.cx.v, this.cy.v, this.escala, this.x.v); U('pant', W, H); U('y0', this.y.v); U('techo', this.techoY); U('lleno', this.ll.v); U('foco', this.focoId); U('focoF', this.fo.v); U('barre', this.barre); U('luz', 1.06); U('giro', ((B === undefined ? A * PASO : giro) * Math.PI) / 180)
       gl.uniform1fv(this.uni(p, 'oro[0]'), new Float32Array([0, ...this.oro.map((q) => Math.max(0, Math.min(1, q.v)))]))
       const rad = (k: number) => (dist(k) * PASO * Math.PI) / 180, dibuja = (m: WebGLTexture, o: WebGLTexture, op: number, solo: boolean) => { pon('ma', 0, m); pon('oa', 1, o); pon('xa', 2, ta.x); pon('mb', 3, tb.m); pon('ob', 4, tb.o); pon('xb', 5, tb.x); U('da', rad(A!)); U('db', B !== undefined ? rad(B) : 0); U('mez', Math.min(1, Math.abs(dist(A!)))); U('dos', solo || B === undefined ? 0 : 2); /* sin los dos vecinos no se deforma: mejor un ángulo parecido que uno roto */ U('opac', op); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
       dibuja(ta.m, ta.o, this.op.v, false); if (enHd) dibuja(this.hd!.m, this.hd!.o, this.op.v * Math.min(1, this.hdF.v), true)

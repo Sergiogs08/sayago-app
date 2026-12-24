@@ -70,7 +70,7 @@ header > h1 + p, header > h2 + p, div > h1 + p { margin-top: 7px; } .portada-tex
 .nav a[aria-current] { color: var(--tinta); font-weight: 700; } .nav a[aria-current]::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 28px; background: radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--o2) 42%, transparent), transparent), var(--hundido); view-transition-name: pestana; animation: posa 0.4s var(--salta); } @keyframes posa { from { transform: scale(0.7); opacity: 0; } }
 .nav .cuenta { position: absolute; top: 2px; left: calc(50% + 6px); }
 
-.app::after { content: ''; position: fixed; z-index: 5; inset: auto 0 0; height: calc(var(--nav) + 18px); background: linear-gradient(transparent, var(--fondo-2) 78%); pointer-events: none; } .app[data-marcha]::after { display: none; } .app:has(.sujeto) .cabecera-app::before { display: none; } .app:has([data-cerca]) .cabecera-app::before { opacity: 0.86; }
+.app::after { content: ''; position: fixed; z-index: 5; inset: auto 0 0; height: calc(var(--nav) + 18px); background: linear-gradient(transparent, var(--fondo-2) 78%); pointer-events: none; } .app[data-marcha]::after { display: none; } .app:has(.sujeto) .cabecera-app::before { display: none; }
 
 /* ——— Hojas ——— */
 .hoja { grid-row: 3; position: relative; min-height: 0; display: flex; flex-direction: column; } .hoja.con { grid-row: 1 / 4; } .sujeto ~ .hoja.con { grid-row: 3; }
@@ -204,7 +204,6 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--hoja); box-sha
 @media (max-height: 760px) { .marcha { --alto: 412px; } .marcha .vista { min-height: 580px; } .losa { padding-top: 18px; } .kg { margin-top: 6px; } .kg .valor { height: 84px; line-height: 84px; font-size: 82px; } .pozos { margin-top: 10px; } .pozos .pozo { height: 68px; } .guardar, .hueco-guardar { margin-top: 12px; } }
 @media (max-width: 375px) { :root { --lado: 18px; } .kg .valor { font-size: 80px; } .kg .valor.l { font-size: 64px; } .kg .valor.xl { font-size: 50px; } .pozos { gap: 8px; } .pozos .pozo { padding: 0 6px; } .pozos .mando { width: 48px; height: 48px; } .pozos .valor { font-size: 30px; } .cab h1 { font-size: 26px; } .cab h1.l { font-size: 20px; } .cab h1.xl { font-size: 16.5px; } .estado .texto { display: none; } .nav { left: 8px; right: 8px; } .nav a { font-size: 10.5px; } }
 @media (min-width: 900px) {
-  .app:has([data-cerca]):not([data-baja]) .cabecera-app::before { opacity: 0; }
   .sala { background: radial-gradient(60% 80% at 34% 34%, #fffaf0 0%, #f3e9d7 42%, transparent 78%), linear-gradient(#e9dfcb, #dccfb6); } :root[data-tema='oscuro'] .sala { background: radial-gradient(56% 78% at 34% 34%, #2a4180 0%, #16244d 42%, transparent 80%), linear-gradient(#0a1229, #050917); } .sala::after { inset: 0 32% 0 0; } .app::after { display: none; }
   :root { --nav: 0px; --lado: 44px; }
   .app { grid-template: auto auto minmax(0, 1fr) / 112px minmax(0, 1fr); } .app > * { grid-column: 2; }

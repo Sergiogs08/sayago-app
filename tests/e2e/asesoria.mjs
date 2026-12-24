@@ -65,7 +65,10 @@ try {
   assert.ok(!(await local(b)).includes('Subo peso')); await b.p.goto(U + 'mensajes'); await b.p.getByText('Todavía no hay mensajes').waitFor(); paso('conversación en tiempo real, leídos y privada')
   // Revisión semanal
   await c.p.goto(`${U}equipo/${id}/ficha`); await c.p.getByLabel('Día de revisión').selectOption(String(new Date().getDay() || 7)); await c.p.getByRole('button', { name: 'Guardar ficha' }).click(); await ir(a, 'Hoy'); await a.p.getByText('Toca enviar la revisión').click()
-  for (const g of await a.p.locator('.escala').all()) await g.getByRole('button').nth(2).click(); await a.p.getByLabel(/Molestias/).fill('Rodilla al bajar'); await a.foto('revision'); await a.p.getByRole('button', { name: 'Enviar revisión' }).click(); await a.p.getByText('Esperando respuesta').waitFor()
+  for (const g of await a.p.locator('.escala').all()) await g.getByRole('button').nth(2).click(); await a.p.getByLabel(/Molestias/).fill('Rodilla al bajar'); await a.foto('revision')
+  // Un dato que llega a mitad no puede borrar lo escrito
+  await c.p.goto(`${U}equipo/${id}/mensajes`); await c.p.getByRole('textbox', { name: 'Mensaje' }).fill('Mándame la revisión cuando puedas.'); await c.p.getByRole('button', { name: 'Enviar' }).click(); await a.p.locator('.cabecera-app').getByRole('link', { name: /Mensajes.*1/ }).waitFor(); assert.equal(await a.p.getByLabel(/Molestias/).inputValue(), 'Rodilla al bajar')
+  await a.p.getByRole('button', { name: 'Enviar revisión' }).click(); await a.p.getByText('Esperando respuesta').waitFor()
   await ir(c, 'Equipo'); await linea(c, 'Revisión con molestias').waitFor(); assert.match(await c.p.locator('.pendientes li').first().innerText(), /Revisión con molestias/); await linea(c, 'Revisión con molestias').click(); await c.p.getByLabel('Tu respuesta').fill('Baja más despacio y mándame un vídeo.'); await c.p.getByRole('button', { name: 'Responder revisión' }).click(); await a.p.getByText('Baja más despacio').waitFor()
   await ir(c, 'Equipo'); await c.p.getByRole('heading', { name: 'Al día' }).waitFor(); assert.equal(await linea(c, 'Revisión con molestias').count(), 0); paso('revisión enviada, primera por urgencia, respondida y fuera de la lista')
   // Vídeo propio del preparador: privado, y su cliente lo ve
