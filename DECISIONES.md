@@ -28,7 +28,7 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 - **Icono:** la S cruzada por una mancuerna, en dos tintas planas. Sergio eligió la opción 1 de tres. Se regenera con `tools/icono.mjs`.
 - **Usuario en vez de correo.** Quien escribe un nombre sin arroba entra con `nombre@sayago.invalid`, una dirección que no existe. Esas cuentas las crea el preparador; las invitaciones siguen pidiendo correo.
 - **Cuentas de prueba con contraseña corta.** Las pidió Sergio para probar, solo con datos ficticios. Cambiarlas exige 10 caracteres y cierra las demás sesiones.
-- **Vercel para probar, Cloudflare para trabajar.** Sergio ya tiene cuenta en Vercel, pero su plan gratuito es solo para uso no comercial. `vercel.json` repite las cabeceras de `public/_headers`: si cambia una, cambia la otra.
+- **Vercel para probar, Cloudflare para trabajar.** Sergio ya tiene cuenta en Vercel, pero su plan gratuito es solo para uso no comercial. `vercel.json` repite las cabeceras de `public/_headers`: si cambia una, cambia la otra. En Cloudflare va como Worker de solo archivos estáticos (`wrangler.jsonc`), que se publica con cada push sin guardar ninguna clave aquí.
 - **La clave pública está en `.env.production`,** con permiso expreso de Sergio (24/12/2026): viaja dentro de la web, así que no es secreta. La secreta sigue prohibida en el repositorio.
 - **El alta la hace `crear_cuenta`, no el registro de Supabase.** Exige una invitación válida, admite correo o usuario y no envía correos, así que «Confirm email» da igual y no hay que tocar nada en el panel.
 - **Aviso de contraseña corta** en Hoy y Equipo hasta que se cambie.

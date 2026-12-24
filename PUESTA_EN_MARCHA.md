@@ -18,21 +18,16 @@ Todo en planes gratuitos. Unos 20 minutos, una sola vez. No hace falta instalar 
 
 **Para probar, en Vercel:** <https://vercel.com/new> → importa `sayago-app` → **Deploy**. La dirección y la clave pública están en `.env.production`; lo demás, en `vercel.json`. Con cada push se publica sola. Su plan gratuito no permite uso comercial, así que con clientes de pago toca Cloudflare.
 
-### Cloudflare Pages
+### Cloudflare
 
-1. <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git** y elige `sayago-app`.
-2. Rama de producción: `claude/awesome-shannon-q0fj7m`, la única que hay ahora en el repositorio.
-3. **Build command:** `npm run build`. **Build output directory:** `dist`.
-4. **Environment variables**, con estos nombres exactos:
+Todo está ya en el repositorio: `wrangler.jsonc` (compilación y rutas), `public/_headers` (seguridad) y `.env.production` (datos públicos). No hay que escribir variables.
 
-   | Nombre | Valor |
-   |---|---|
-   | `VITE_SUPABASE_URL` | la URL del paso 1.5 |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY` | la clave publishable |
-   | `NODE_VERSION` | `22` |
+1. <https://dash.cloudflare.com> → **Workers & Pages → Create → Import a repository** (o «Connect to Git») y elige `Sergiogs08/sayago-app`.
+2. Nombre `sayago-app`, rama `claude/awesome-shannon-q0fj7m`. **Build command** puede quedar vacío; **Deploy command:** `npx wrangler deploy`.
+3. **Deploy**. Te da una dirección `https://sayago-app.….workers.dev`, y desde ahí se publica sola con cada push.
+4. En Supabase, **Authentication → URL Configuration → Site URL**: pega esa dirección.
 
-5. **Save and Deploy**. Te da una dirección `https://….pages.dev`.
-6. En Supabase, **Authentication → URL Configuration → Site URL**: pega esa dirección.
+Después: cambiar «Vercel» por «Cloudflare» en `src/dominio/consentimiento.ts` y avisar a quien tenga instalada la dirección antigua.
 
 ## 3. Tu cuenta de preparador
 
@@ -42,7 +37,7 @@ En el SQL Editor de Supabase:
 select privado.invitar_preparador('Sergio');
 ```
 
-Devuelve un código que dura dos días y vale una vez. Abre `https://TU-DIRECCION.pages.dev/#invitacion=CODIGO` y crea tu cuenta. Al entrar, en **Ajustes → Protección de datos**, rellena tu nombre y un correo de contacto: sin eso la app no deja invitar. Usa un correo profesional, porque lo verán tus clientes. Se guarda en tu base de datos, no en este repositorio. Solo puede haber un preparador: a partir de ahí, la función se niega a crear otro.
+Devuelve un código que dura dos días y vale una vez. Abre `https://TU-DIRECCION/#invitacion=CODIGO` y crea tu cuenta. Al entrar, en **Ajustes → Protección de datos**, rellena tu nombre y un correo de contacto: sin eso la app no deja invitar. Usa un correo profesional, porque lo verán tus clientes. Se guarda en tu base de datos, no en este repositorio. Solo puede haber un preparador: a partir de ahí, la función se niega a crear otro.
 
 ## 4. Antes de meter a un cliente real
 

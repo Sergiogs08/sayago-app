@@ -25,6 +25,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Web publicada en <https://sayago-app.vercel.app> para la prueba, comprobada con las tres cuentas en la dirección real: se vuelve a publicar sola con cada push
 - [ ] Antes de clientes reales: cambiar las contraseñas de prueba, poner el responsable verdadero y mover la web a Cloudflare (y cambiar «Vercel» en la política, `src/dominio/consentimiento.ts`)
 - [x] Icono: la S cruzada por una mancuerna (`tools/icono.mjs`), con original de 1024 px para las tiendas
+- [x] Preparada para Cloudflare (`wrangler.jsonc`), comprobada en su servidor local: cabeceras, rutas y sin conexión. Falta que Sergio conecte el repositorio en su cuenta
 - [ ] Probar en un iPhone y un Android de verdad
 - [x] Vídeo propio del preparador, privado (en la fase 1)
 - [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; Mona Sans; sonidos nuevos
