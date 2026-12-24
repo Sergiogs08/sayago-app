@@ -100,6 +100,7 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
 
   P.forEach((p, n) => {
     const r = azar(101 + n * 77), alta = sumar(lunes(ref), -7 * p.sem), rut = p.rutina(p.dias), die = p.id === 'a01' ? menuSemanal(p.kg, p.kcal, p.dias) : dieta(p.kg, p.kcal), rx = azar(900 + n)
+    if (p.id === 'a01') for (const q of rut.dias.slice(0, 3)) q.items[0].video = true
     poner('atleta', p.id, p.id, { nombre: p.n, nivel: p.nivel, fase: p.fase, objetivo: p.obj, alta, ritmo: p.ritmo, volumen: VOL(p.nivel === 'principiante' ? 0.5 : p.nivel === 'intermedio' ? 0.85 : 1.05), pasos: 9000, activo: true, ...(p.comp && { competicion: p.comp }), ...(p.lim && { limitaciones: p.lim }) }, ts(alta, 10), PREPARADOR)
 
     // Rutina: versión inicial y ajuste a mitad de camino, con su motivo

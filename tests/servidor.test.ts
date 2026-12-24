@@ -199,6 +199,28 @@ describe('registro de entreno', () => {
   test('solo se devuelve lo nuevo', async () => { const r = await sinc(ana); expect((await sinc(ana, [], r.seq)).cambios).toEqual([]) })
 })
 
+describe('vídeos del chat', () => {
+  const adj = (at: string, id: string, o = {}) => ({ tipo: 'video', ruta: `${at}/${id}.mp4`, titulo: 'Sentadilla', dur: 8, ...o }), f = new Blob(['vídeo'], { type: 'video/mp4' }), sube = (x: Cuenta, r: string) => x.c.storage.from('envios').upload(r, f, { contentType: 'video/mp4' }), firma = (x: Cuenta, r: string) => x.c.storage.from('envios').createSignedUrl(r, 60)
+  test('solo lo ven el atleta y su preparador; nadie más puede ver, subir ni borrar', async () => {
+    const id = randomUUID(), r = `${ana.id}/${id}.mp4`
+    expect((await sube(ana, r)).error).toBeNull(); await rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: '', adjunto: adj(ana.id, id) })
+    const { data } = await coach.c.from('mensajes').select('*').eq('id', id); expect(data![0].adjunto.titulo).toBe('Sentadilla')
+    expect((await fetch((await firma(coach, r)).data!.signedUrl)).status).toBe(200)
+    for (const x of [beto, otro]) { expect((await firma(x, r)).error).toBeTruthy(); expect((await sube(x, `${ana.id}/${randomUUID()}.mp4`)).error).toBeTruthy(); await x.c.storage.from('envios').remove([r]); expect((await x.c.from('mensajes').select('*').eq('id', id)).data).toEqual([]) }
+    expect((await firma(ana, r)).error).toBeNull()
+    await expect(rpc(beto.c, 'enviar_mensaje', { id: randomUUID(), atleta: beto.id, texto: 'x', adjunto: adj(ana.id, id) })).rejects.toThrow()
+    await rpc(beto.c, 'borrar_adjunto', { mensaje: id }); expect((await coach.c.from('mensajes').select('adjunto').eq('id', id)).data![0]!.adjunto.borrado).toBeUndefined()
+    await rpc(coach.c, 'borrar_adjunto', { mensaje: id }); expect((await coach.c.storage.from('envios').remove([r])).data).toHaveLength(1)
+    expect((await ana.c.from('mensajes').select('adjunto').eq('id', id)).data![0]!.adjunto.borrado).toBe(true); expect((await firma(ana, r)).error).toBeTruthy()
+  })
+  test('no se acepta un mensaje cuyo archivo no existe ni otro tipo de archivo', async () => {
+    const id = randomUUID(); await expect(rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: '', adjunto: adj(ana.id, id) })).rejects.toThrow('no es válido')
+    await expect(rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: ' ' })).rejects.toThrow()
+    expect((await ana.c.storage.from('envios').upload(`${ana.id}/${id}.exe`, new Blob(['x']), { contentType: 'application/octet-stream' })).error).toBeTruthy()
+    await bd.query('delete from public.mensajes')
+  })
+})
+
 describe('chat', () => {
   test('llega en tiempo real solo a los dos de la conversación, con aviso de leído', async () => {
     const recibe = { ana: [] as string[], beto: [] as string[], coach: [] as string[], otro: [] as string[] }, listos: string[] = []

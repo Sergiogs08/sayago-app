@@ -74,4 +74,24 @@ export async function subirVideo(yo: string, ejercicioId: string, f: File) {
   return ruta
 }
 export async function urlVideo(ruta: string) { const { data, error } = await (await servidor()).storage.from('videos').createSignedUrl(ruta, 3600); if (error) throw error; return data.signedUrl }
+
+// ——— Vídeos, fotos y notas de voz del chat ———
+/** Sube con aviso de avance. Repetirlo tras un corte no duplica: si ya estaba, vale. */
+export async function subirEnvio(ruta: string, b: Blob, avance: (k: number) => void) {
+  const { data: { session } } = await (await servidor()).auth.getSession()
+  await new Promise<void>((ok, no) => {
+    const x = new XMLHttpRequest(); x.open('POST', `${DIR}/storage/v1/object/envios/${ruta}`)
+    x.setRequestHeader('authorization', `Bearer ${session?.access_token}`); x.setRequestHeader('apikey', CLAVE!); x.setRequestHeader('content-type', b.type.split(';')[0]!)
+    x.upload.onprogress = (e) => { if (e.lengthComputable) avance(e.loaded / e.total) }
+    x.onload = () => { if (x.status < 300 || /Duplicate|already exists/i.test(x.responseText)) ok(); else no(new Error(x.status >= 500 ? 'network' : x.status === 413 ? 'El archivo pesa demasiado.' : 'El servidor no ha aceptado el archivo.')) }
+    x.onerror = x.ontimeout = () => no(new Error('network')); x.send(b)
+  })
+}
+export async function urlEnvio(ruta: string) { const { data, error } = await (await servidor()).storage.from('envios').createSignedUrl(ruta, 3600); if (error) throw error; return data.signedUrl }
+export async function quitarEnvios(rutas: string[]) { const { error } = await (await servidor()).storage.from('envios').remove(rutas); if (error) throw error }
+/** Todos los archivos de un cliente: antes de borrar su cuenta o al retirar el permiso */
+export async function vaciarEnvios(atletaId: string) {
+  const s = (await servidor()).storage.from('envios')
+  for (;;) { const { data, error } = await s.list(atletaId, { limit: 100 }); if (error) throw error; if (!data.length) return; const q = await s.remove(data.map((f) => `${atletaId}/${f.name}`)); if (q.error) throw q.error; if (!q.data.length) throw new Error('No se han podido borrar los vídeos. Inténtalo de nuevo.') }
+}
 export async function borrarVideo(ruta: string) { await (await servidor()).storage.from('videos').remove([ruta]) }

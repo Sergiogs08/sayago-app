@@ -32,7 +32,7 @@ const rutina = obj({
   nombre: txt(80), notas: opc(txt(2000)),
   dias: lista(obj({
     id, nombre: txt(60), dia: nulo(nro(1, 7)),
-    items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), nota: opc(txt(400)) }), 20),
+    items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), video: opc(bool), nota: opc(txt(400)) }), 20),
   }), 7),
 })
 const dieta = obj({

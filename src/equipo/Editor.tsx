@@ -8,6 +8,7 @@ import { resumenItem } from '../atleta/acciones.ts'
 import { fotoDe, FOTOS, rutaFoto, SIN_FOTO } from '../dominio/fotos.ts'
 import { Foto } from '../ui/Foto.tsx'
 import { Comido } from './Comido.tsx'
+import { Pedidos } from '../ui/Pedidos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Ajuste, Confirmar, Dialogo, Fecha, Lamina, Numero, Selector } from '../ui/piezas.tsx'
@@ -39,7 +40,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
           {act && <Link href={`${base}/revision/cambios`} className="enlace">Ver todas las versiones</Link>}
         </div>
         {act && tipo === 'rutina' && (act.contenido as Rutina).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><span>{d.ejercicios.get(i.ejercicioId)?.nombre}</span><span className="suave num chica fijo">{resumenItem(i)}</span></li>)}</ul></section>)}
-        {tipo === 'dieta' && <Comido />}
+        {tipo === 'dieta' ? <Comido /> : <Pedidos />}
         {act && tipo === 'dieta' && (act.contenido as Dieta).dias.map((q) => { const m = macrosDia(q, d.alimentos); return <section key={q.id}><h2>{q.nombre}</h2><p className="suave num">{num(m.kcal, 0)} kcal. {num(m.p, 0)} g de proteína, {num(m.h, 0)} de hidratos, {num(m.g, 0)} de grasa.</p><ul className="lista">{q.comidas.map((c) => <li key={c.id} className="pila junta" style={{ padding: '14px 0' }}><Foto c={c} clase="redonda" /><div><b>{c.nombre}</b> <span className="suave num">{c.hora}</span><p className="suave chica">{c.items.map((i) => `${d.alimentos.get(i.alimentoId)?.nombre} ${i.gramos} g`).join(', ') || 'Comida libre'}</p></div></li>)}</ul></section> })}
       </div>
       {copia && <Selector titulo={`Copiar una ${tipo}`} op={otros} elegir={(id) => void crear(otros.find((o) => o.id === id)!.c)} cerrar={() => ponC(false)} />}
@@ -58,7 +59,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
   useEffect(() => { const f = () => { if (vivo.current.sucio && !vivo.current.cerrado) void guardar() }; addEventListener('pagehide', f); return () => { removeEventListener('pagehide', f); f() } }, [guardar])
   const cs = useMemo(() => [...diferencias(base, c, plan.tipo, d.ejercicios, d.alimentos), ...(base && (act?.hasta ?? '') !== hasta ? [hasta ? `Dura hasta el ${corta(hasta)}` : 'Sin fecha de fin'] : [])], [base, c, plan.tipo, d.ejercicios, d.alimentos, act?.hasta, hasta])
   const aprobar = async () => { ponO(true); vivo.current.cerrado = true; if (await guardar(cs.slice(0, 60).map((q) => q.slice(0, 300))) && await d.aprobar(plan.id)) avisar(`${plan.tipo === 'rutina' ? 'Rutina' : 'Dieta'} aprobada. ${n1} ya la tiene.`); else { vivo.current.cerrado = false; ponO(false) } }
-  const lleno = plan.tipo === 'rutina' ? (c as Rutina).dias.some((q) => q.items.length) : (c as Dieta).dias.some((q) => q.comidas.some((m) => m.items.length)), falta = !lleno ? 'Añade contenido antes de aprobar' : motivo.trim().length < 8 ? 'Escribe el motivo para aprobar' : base && !cs.length ? 'Todavía no hay cambios' : ''
+  const lleno = plan.tipo === 'rutina' ? (c as Rutina).dias.some((q) => q.items.length) : (c as Dieta).dias.some((q) => q.comidas.some((m) => m.items.length || m.libre)), falta = !lleno ? 'Añade contenido antes de aprobar' : motivo.trim().length < 8 ? 'Escribe el motivo para aprobar' : base && !cs.length ? 'Todavía no hay cambios' : ''
   const irADecidir = () => { decision.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); decision.current?.querySelector('textarea')?.focus({ preventScroll: true }) }
   return (
     <Lamina titulo={`Borrador de ${plan.tipo}`} ancho={1180} pie={<div className="fila"><span className="crece suave chica" role="status">{guardado ? 'Borrador guardado.' : 'Guardando.'} {cs.length ? `${cs.length} ${cs.length === 1 ? 'cambio' : 'cambios'}` : 'Sin cambios'}</span><button type="button" className="boton chico" onClick={irADecidir}>Revisar y aprobar</button></div>}>
@@ -103,8 +104,9 @@ function Rutina_({ c, pon }: { c: Rutina; pon: (c: Rutina) => void }) {
     <section className="pila"><Dias dias={c.dias} sel={dia?.id ?? ''} elegir={(id) => { ponS(id); abrir(null) }} anadir={nuevoDia} max={7} />
       {dia && <>
         <div className="rejilla"><label className="campo"><span>Nombre del día</span><input value={dia.nombre} maxLength={60} onChange={(e) => pd({ nombre: e.target.value })} /></label><label className="campo"><span>Cuándo</span><select value={dia.dia ?? ''} onChange={(e) => pd({ dia: e.target.value ? +e.target.value : null })}><option value="">Día libre</option>{DIAS.map((q, i) => <option key={q} value={i + 1}>{q}</option>)}</select></label></div>
+        {dia.items.length > 0 && <p className="suave chica">Pulsa la cámara en los ejercicios que quieras que te grabe cada semana.</p>}
         <ol className="lista">{dia.items.map((i, k) => { const ej = d.ejercicios.get(i.ejercicioId), a = ab === i.id; return (
-          <li key={i.id}><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : i.id)}><span className="crece"><b>{ej?.nombre ?? 'Ejercicio retirado'}</b><br /><span className="suave num chica">{resumenItem(i)}, descanso {i.descanso} s</span></span><span className="oro">{a ? 'Cerrar' : 'Cambiar'}</span></button>
+          <li key={i.id}><div className="fila con-camara"><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : i.id)}><span className="crece"><b>{ej?.nombre ?? 'Ejercicio retirado'}</b><br /><span className="suave num chica">{resumenItem(i)}, descanso {i.descanso} s</span></span><span className="oro">{a ? 'Cerrar' : 'Cambiar'}</span></button><button type="button" className="camara" aria-pressed={!!i.video} aria-label={`Pedir vídeo de ${ej?.nombre ?? 'este ejercicio'}`} onClick={() => pi(i.id, { video: i.video ? undefined : true })}><Trazo n="camara" /></button></div>
             {a && <div className="pila detalle"><div className="ajustes">
               <Ajuste nombre="Series" v={i.series} min={1} max={12} alCambiar={(series) => pi(i.id, { series })} /><Ajuste nombre="RIR" v={i.rir} max={6} alCambiar={(rir) => pi(i.id, { rir })} />
               <Ajuste nombre="Reps mínimas" v={i.repMin} min={1} max={60} alCambiar={(repMin) => pi(i.id, { repMin, repMax: Math.max(repMin, i.repMax) })} /><Ajuste nombre="Reps máximas" v={i.repMax} min={1} max={60} alCambiar={(repMax) => pi(i.id, { repMax, repMin: Math.min(repMax, i.repMin) })} />

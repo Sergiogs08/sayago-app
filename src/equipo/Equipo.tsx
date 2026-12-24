@@ -11,6 +11,7 @@ import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { useMarco } from '../ui/contexto.tsx'
 import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { GraficoEquipo } from '../graficos/Graficos.tsx'
 import { Dialogo, Lamina } from '../ui/piezas.tsx'
 
 export const RUTA: Record<Aviso['ir'], string> = { revisiones: 'revision', rutina: 'rutina', dieta: 'dieta', progreso: 'progreso', historial: 'progreso/historial', ficha: 'ficha', tareas: 'tareas' }
@@ -36,6 +37,7 @@ export function Equipo() {
         {xs.length > 0 && <section aria-label="Pendiente de mí">
           {ps.length ? <ol className="lista pendientes">{(todas ? ps : ps.slice(0, 8)).map((p) => <li key={p.id} data-clase={p.clase}><Link href={p.ir} className="fila-boton"><span className="crece"><b>{p.quien}.</b> {p.que}<br /><span className="suave chica recorta">{p.detalle}</span></span><Trazo n="delante" /></Link></li>)}</ol> : <p className="suave">Nada pendiente. Todo respondido, con plan y registrando.</p>}
           {ps.length > 8 && <button type="button" className="enlace" onClick={() => ponT(!todas)}>{todas ? 'Ver solo lo más urgente' : `Ver los ${ps.length}`}</button>}</section>}
+        <GraficoEquipo />
         {xs.length > 0 && cab}
         {mal.length > 0 && <section className="pila"><header><h1>Señales en los datos</h1><p className="suave">Estancamientos, fatiga, adherencia y peso fuera de lo previsto.</p></header><ul className="equipo">{mal.map(({ x, a }) => <li key={x.id} className="tarjeta pila junta"><Link href={`/equipo/${x.id}`} className="fila" style={{ textDecoration: 'none' }}><Mini oro={oroSemana(x, d.ejercicios, ref)} /><span className="crece"><h2>{x.ficha.nombre}</h2><span className="suave chica">{mayus(x.ficha.fase)}, nivel {x.ficha.nivel}</span></span>{d.noLeidos(x.id) > 0 && <b className="cuenta" aria-label={`${d.noLeidos(x.id)} mensajes sin leer`}>{d.noLeidos(x.id)}</b>}</Link>
           <ul className="cambios">{a.slice(0, 2).map((v) => <li key={v.clave}><Link href={`/equipo/${x.id}/${RUTA[v.ir]}`} style={{ textDecoration: 'none' }}><b>{v.titulo}.</b> <span className="suave">{v.detalle}</span></Link></li>)}</ul>{a.length > 2 && <Link href={`/equipo/${x.id}`} className="enlace" style={{ minHeight: 36 }}>{a.length - 2 === 1 ? 'Un aviso más' : `${a.length - 2} avisos más`}</Link>}</li>)}</ul></section>}

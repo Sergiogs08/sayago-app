@@ -1,5 +1,6 @@
 import type { Expediente } from './analisis.ts'
 import { corta, diasEntre, hace, iso } from './fechas.ts'
+import { resumenMensaje } from './envios.ts'
 import type { Mensaje } from './tipos.ts'
 
 export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar'
@@ -21,7 +22,7 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
       add('revision', r.id, 65 + Math.min(25, Math.max(0, diasEntre(e, ref)) * 5) + (mol ? 25 : 0), mol ? 'Revisión con molestias' : 'Revisión sin responder', `${mol ? `«${mol.slice(0, 90).replace(/[.,;:]+$/, '')}». ` : ''}La envió ${hace(e, ref)}.`, `/revision/${r.semana}`)
     }
     const ms = charla(x.id), sin = ms.filter((m) => m.autorId !== yo && !m.leido)
-    if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, `«${sin.at(-1)!.texto.slice(0, 90)}»`, '/mensajes')
+    if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes')
     const lleva = x.ficha.servicio ?? 'completo'
     for (const tipo of ['rutina', 'dieta'] as const) {
       const b = x.planes.findLast((p) => p.tipo === tipo && p.estado === 'borrador'), act = x[tipo], toca = lleva === 'completo' || (lleva === 'entreno') === (tipo === 'rutina')
@@ -34,7 +35,7 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.
     const desde = [x.rutina?.aprobado, x.dieta?.aprobado].filter((q): q is string => !!q).map((q) => iso(new Date(q))).sort()[0]
     if (desde) {
-      const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => q.peso || q.pasos || Object.values(q.comidas).some(Boolean))?.fecha, desde].filter((q): q is string => !!q).sort().at(-1)!
+      const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => q.peso || q.pasos || Object.values(q.comidas).some(Boolean) || Object.keys(q.extras ?? {}).length)?.fecha, desde].filter((q): q is string => !!q).sort().at(-1)!
       const n = diasEntre(ult, ref), escrito = ms.findLast((m) => m.autorId === yo)
       if (n >= SILENCIO && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes')
     }

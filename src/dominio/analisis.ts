@@ -277,6 +277,7 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
         else {
           if (desc(w) !== desc(i)) out.push(`${d.nombre}: ${n(i)} pasa de ${desc(w)} a ${desc(i)}.`)
           if (w.descanso !== i.descanso) out.push(`${d.nombre}: descanso de ${n(i)}, de ${w.descanso} a ${i.descanso} s.`)
+          if (!!w.video !== !!i.video) out.push(`${d.nombre}: ${i.video ? 'se pide vídeo de' : 'ya no hace falta vídeo de'} ${n(i)}.`)
           if ((w.nota ?? '') !== (i.nota ?? '')) out.push(`${d.nombre}: nueva indicación en ${n(i)}.`)
         }
       }

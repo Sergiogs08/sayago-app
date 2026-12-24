@@ -13,7 +13,7 @@ const DIBUJOS = {
 } as const
 export type Icono_ = keyof typeof DIBUJOS
 export const Icono = ({ n }: { n: Icono_ }) => <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DIBUJOS[n] }} />
-const TRAZOS = { calendario: 'M5 6.500h14v13H5zM5 10.500h14M8.500 4v4M15.500 4v4', mas: 'M12 4.500v15M4.500 12h15', menos: 'M4.500 12h15', bien: 'M5 12.500l4.500 4.500L19 7.500', atras: 'M14.500 5l-7 7 7 7', delante: 'M9.500 5l7 7-7 7', ver: 'M8 5.500v13l10.500-6.500Z', arriba: 'M12 19V5M6 11l6-6 6 6', abajo: 'M12 5v14M6 13l6 6 6-6' } as const
+const TRAZOS = { calendario: 'M5 6.500h14v13H5zM5 10.500h14M8.500 4v4M15.500 4v4', mas: 'M12 4.500v15M4.500 12h15', menos: 'M4.500 12h15', bien: 'M5 12.500l4.500 4.500L19 7.500', atras: 'M14.500 5l-7 7 7 7', delante: 'M9.500 5l7 7-7 7', ver: 'M8 5.500v13l10.500-6.500Z', arriba: 'M12 19V5M6 11l6-6 6 6', abajo: 'M12 5v14M6 13l6 6 6-6', cerrar: 'M6 6l12 12M18 6L6 18', pausa: 'M8.500 5.500v13M15.500 5.500v13', camara: 'M3.500 7.500a1.500 1.500 0 0 1 1.500-1.500h8.500a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500H5a1.500 1.500 0 0 1-1.500-1.500ZM15 10.500l5.500-3v9l-5.500-3', micro: 'M12 3.500a2.700 2.700 0 0 1 2.700 2.700v5a2.700 2.700 0 0 1-5.400 0v-5A2.700 2.700 0 0 1 12 3.500ZM6 11.200a6 6 0 0 0 12 0M12 17.200v3.300M9 20.500h6' } as const
 export const Trazo = ({ n }: { n: keyof typeof TRAZOS }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[n]} /></svg>
 const PARADAS = [[0, 'var(--o1)'], [0.55, 'var(--o2)'], [1, 'var(--o3)']] as const
 export const Degradado = () => <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">

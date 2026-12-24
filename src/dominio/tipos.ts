@@ -57,7 +57,7 @@ export interface Atleta {
   diaRevision?: number
 }
 
-export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string }
+export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string; /** el atleta tiene que mandar un vídeo de este ejercicio cada semana */ video?: boolean }
 export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = domingo */ dia: number | null; items: ItemRutina[] }
 export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string }
 
@@ -84,7 +84,8 @@ export interface Cumplida { tareaId: string; /** fecha del día, lunes de la sem
 export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; meta?: number; reps?: number; ejercicioId?: string; desde?: number; para?: string; estado: 'abierto' | 'logrado' | 'cerrado'; creado: string }
 /** Vídeo propio del preparador que sustituye al de la biblioteca. `ruta` en el almacén privado. */
 export interface VideoPropio { ejercicioId: string; ruta: string; at: string }
-export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
+export interface Adjunto { tipo: 'video' | 'foto' | 'audio'; ruta: string; /** miniatura en data URI */ mini?: string; ancho?: number; alto?: number; dur?: number; /** ejercicio y lugar de la rutina que se ha grabado */ ejercicioId?: string; itemId?: string; /** cómo se llama el ejercicio y qué serie es */ titulo?: string; detalle?: string; borrado?: boolean }
+export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; editado?: string | null; adjunto?: Adjunto; /** por qué no se pudo enviar */ fallo?: string; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
 export interface Aplazada { clave: string; hasta: string }
 
 export interface Contenidos {

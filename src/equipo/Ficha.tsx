@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation } from 'wouter'
-import { explicar, llamar } from '../datos/servidor.ts'
+import { explicar, llamar, vaciarEnvios } from '../datos/servidor.ts'
 import { DIAS, hoy } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Atleta } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
@@ -37,7 +37,7 @@ export function Ficha() {
           <button type="button" className="boton lleno" onClick={() => void probar(async () => descargar(`sayago-${x.ficha.nombre.toLowerCase().replace(/\W+/g, '-')}-${hoy()}.json`, await llamar('exportar_cliente', { atleta: x.id })))}>Descargar sus datos</button>
           <button type="button" className="boton lleno peligro" onClick={() => ponB(true)}>Eliminar cliente</button></section>}
         {codigo && <Dialogo titulo="Código de acceso" cerrar={() => ponC('')}><Codigo tipo="acceso" codigo={codigo} texto="Con este enlace pones una contraseña nueva en SAYAGO. Vale una vez y dura 24 horas." /></Dialogo>}
-        {borra && <Confirmar titulo={`Eliminar a ${x.ficha.nombre}`} texto="Se borran su cuenta y todos sus datos, también los mensajes. No se puede deshacer." palabra="ELIMINAR" boton="Eliminar para siempre" cerrar={() => ponB(false)} hacer={async () => { if (await probar(() => llamar('eliminar_cliente', { atleta: x.id }))) { await d.sincronizar(); avisar('Cliente eliminado.'); ir('/equipo') } }} />}
+        {borra && <Confirmar titulo={`Eliminar a ${x.ficha.nombre}`} texto="Se borran su cuenta y todos sus datos, también los mensajes. No se puede deshacer." palabra="ELIMINAR" boton="Eliminar para siempre" cerrar={() => ponB(false)} hacer={async () => { if (await probar(async () => { await vaciarEnvios(x.id); await llamar('eliminar_cliente', { atleta: x.id }) })) { await d.sincronizar(); avisar('Cliente eliminado.'); ir('/equipo') } }} />}
       </div>
     </Lamina>
   )

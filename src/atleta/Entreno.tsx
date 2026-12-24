@@ -13,6 +13,7 @@ import { sonar } from '../ui/sonido.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { Cuenta, Dialogo, Lamina } from '../ui/piezas.tsx'
 import { BotonVideo } from '../ui/Video.tsx'
+import { BotonPedido, Pedidos } from '../ui/Pedidos.tsx'
 import { editarSesion, empezar, enCurso, ponerSerie, resumenItem } from './acciones.ts'
 import { descanso, useDescanso } from './descanso.ts'
 
@@ -31,10 +32,11 @@ export function Entreno() {
           <li key={q.id}>
             <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><Mini oro={oroDe(q.items, d.ejercicios)} /><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === de?.id && <span className="pastilla oro">Hoy</span>}</button>
             {ab === q.id && <div className="pila detalle">
-              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre"><span className="crece">{ej?.nombre}<br /><span className="suave num chica">{resumenItem(i)}</span></span>{ej && <BotonVideo ej={ej} />}</li> })}</ol>
+              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre"><span className="crece">{ej?.nombre}<br /><span className="suave num chica">{resumenItem(i)}</span></span>{i.video && <BotonPedido item={i} />}{ej && <BotonVideo ej={ej} />}</li> })}</ol>
               {!abierta && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
             </div>}
           </li>))}</ul>
+        <Pedidos />
       </div>
     </Lamina>
   )
@@ -143,7 +145,7 @@ function Registro({ oro, item, ej, hechas, sesion, n, de, ir, terminar, siguient
         <section className="portada"><Hueco pose={{ ...poseMusculo(ej.primarios[0]!), oro, foco: ej.primarios[0]!, fuerza: 0.3 }} etiqueta={`${MUSCULOS[ej.primarios[0]!].nombre}: se dora con cada serie`} /></section>
         <div className="sobre-escena"><Link href="/entreno" className="boton redondo" aria-label="Volver a la rutina"><Trazo n="atras" /></Link>
           <span className="fila" style={{ gap: 6 }}><button type="button" className="boton redondo" aria-label="Ejercicio anterior" disabled={!n} onClick={() => ir(n - 1)}><Trazo n="arriba" /></button><span className="pastilla">{n + 1} de {de}</span><button type="button" className="boton redondo" aria-label="Ejercicio siguiente" disabled={n + 1 >= de} onClick={() => ir(n + 1)}><Trazo n="abajo" /></button></span>
-          <BotonVideo ej={ej} icono /></div>
+          <span className="dos-botones"><BotonVideo ej={ej} icono />{item.video && <BotonPedido item={item} redondo detalle={ultima ? `Serie ${k}: ${num(ultima.kg, 2)} × ${ultima.reps}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} />}</span></div>
         <section className="losa" aria-label="Registrar serie">
           <header className="cab"><h1 className={largo > 21 ? 'xl' : largo > 13 ? 'l' : ''}>{ej.nombre}</h1><div className="serie"><span>{edita ? `Corregir ${hechas.findIndex((h) => h.id === edita.id) + 1}` : k < item.series ? `Serie ${k + 1} de ${item.series}` : 'Serie extra'}</span><span className={'pasos' + (item.series > 4 ? ' m' : '')}>{Array.from({ length: item.series }, (_, i) => <i key={i} className={(i < k ? 'si' : '') + (i === (edita ? hechas.findIndex((h) => h.id === edita.id) : k) ? ' ya' : '')} />)}</span></div></header>
           <div className="kg" ref={kilos}><Mando nombre="Bajar kilos" mover={() => mover('kg', -1)} /><Cifra c="kg" nombre={corporal ? 'Lastre en kilos' : 'Kilos'} v={v.kg} unidad={corporal ? 'kg +' : 'kg'} alCambiar={(q) => pon({ ...v, kg: q })} /><Mando mas nombre="Subir kilos" mover={() => mover('kg', 1)} /></div>
@@ -157,6 +159,7 @@ function Registro({ oro, item, ej, hechas, sesion, n, de, ir, terminar, siguient
         </section>
       </div>
       <section className="bajo"><div className="pila ancha">
+        {item.video && <section className="fila entre"><div className="crece"><h2>Graba una serie</h2><p className="suave chica">Tu preparador quiere ver cómo lo haces. De lado y con el cuerpo entero.</p></div><BotonPedido item={item} detalle={ultima ? `Serie ${k}: ${num(ultima.kg, 2)} × ${ultima.reps}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} /></section>}
         <table className="series">
           <thead><tr><th>Serie</th><th>Hoy</th><th>{previa ? hace(previa.fecha)[0]!.toUpperCase() + hace(previa.fecha).slice(1) : 'Anterior'}</th></tr></thead>
           <tbody>{filas.map((i) => { const h = hechas[i], p = previa?.series[i]; return <tr key={i} className={i === k && !edita ? 'actual' : ''}><td>{i + 1}</td><td colSpan={h ? 2 : 1}>{h ? <div className="hecha"><span><b>{num(h.kg, 2)} × {h.reps}</b>{h.rir !== null && <span className="suave"> RIR {h.rir}</span>}{superaMarca(x.sesiones, h) && <span className="pastilla oro marca-nueva">Marca</span>}</span><span><button type="button" className="enlace" aria-label={`Editar serie ${i + 1}`} onClick={(e) => editar(h, e)}>Editar</button><button type="button" className="enlace borra" aria-label={`Borrar serie ${i + 1}`} onClick={() => ponBorrar(h)}>Borrar</button></span></div> : i === k ? 'Ahora' : ''}</td>{!h && <td className="suave">{p ? `${num(p.kg, 2)} × ${p.reps}${p.rir !== null ? ` RIR ${p.rir}` : ''}` : ''}</td>}</tr> })}</tbody>

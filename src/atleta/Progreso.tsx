@@ -4,6 +4,7 @@ import { avance, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { useSujeto } from '../ui/contexto.tsx'
+import { Grafico } from '../graficos/Graficos.tsx'
 import { Mini, poseMusculo } from '../escena/Escena.tsx'
 import { oroSemana, oroSesion } from '../escena/oro.ts'
 import { Barra, Fecha, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
@@ -38,6 +39,9 @@ export function Progreso({ que }: { que?: string }) {
           {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">{porReps ? 'La línea son las repeticiones de tu mejor serie: con tantas, el máximo no se puede estimar bien.' : 'La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.'}</p>}
           {vista === 'peso' && ps.length > 1 && <p className="suave chica">La línea gruesa es la media de siete días. Un día suelto no dice nada.</p>}
         </section>}
+        {vista === 'fuerza' && <Grafico que="fuerza" />}
+        {vista === 'peso' && <Grafico que="peso" />}
+        {vista === 'historial' && <Grafico que="constancia" />}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}
         {vista === 'comparar' && <Comparar x={x} />}
         {vista === 'historial' && <Historial x={x} />}

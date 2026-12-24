@@ -3,9 +3,9 @@ import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { expediente, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
-import { llamar, servidor } from './servidor.ts'
+import { llamar, quitarEnvios, servidor, subirEnvio, urlEnvio } from './servidor.ts'
 import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
-import type { Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
+import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
 /** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
@@ -13,10 +13,10 @@ export interface Cliente { id: string; nombre: string; consiente: boolean }
 export type Conexion = 'local' | 'al-dia' | 'enviando' | 'sin-conexion' | 'error'
 
 const abrirBase = (nombre: string) => new Promise<IDBDatabase>((ok, no) => {
-  const r = indexedDB.open(nombre, 2)
+  const r = indexedDB.open(nombre, 3)
   r.onupgradeneeded = () => {
     const d = r.result, crear = (n: string, o?: IDBObjectStoreParameters) => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, o) }
-    crear('registros', { keyPath: 'id' }); crear('cola', { keyPath: 'n', autoIncrement: true }); crear('meta'); crear('mensajes', { keyPath: 'id' })
+    crear('registros', { keyPath: 'id' }); crear('cola', { keyPath: 'n', autoIncrement: true }); crear('meta'); crear('mensajes', { keyPath: 'id' }); crear('adjuntos')
   }
   r.onsuccess = () => ok(r.result)
   r.onerror = () => no(r.error)
@@ -26,7 +26,7 @@ const hecho = (t: IDBTransaction) => new Promise<void>((ok, no) => { t.oncomplet
 export const nuevoId = () => crypto.randomUUID()
 
 type EnCola = Operacion & { n: number }
-type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null }
+type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; adjunto?: Adjunto | null; editado?: string | null }
 type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string }[]; atletas: Cliente[] }
 
 /**
@@ -42,6 +42,10 @@ export class Almacen {
   version = 0
   conexion: Conexion = 'local'
   pendientes = 0
+  /** Avance de las subidas en curso, de 0 a 1 */
+  subidas = new Map<string, number>()
+  private subiendo = false
+  private limpio = false
   private cache = new Map<string, unknown>()
   private oyentes = new Set<() => void>()
   private turno: Promise<unknown> = Promise.resolve()
@@ -144,10 +148,57 @@ export class Almacen {
     this.emitir()
     await hecho(t)
   }
-  private recibir = (fs: FilaMensaje[]) => this.ponerMensajes(fs.map((f) => { const l = this.mensajes.get(f.id); return { id: f.id, atletaId: f.atleta_id, autorId: f.autor_id, texto: f.texto, creado: f.creado, leido: f.leido ?? l?.leido ?? null, ...(l?.leidoPendiente && !f.leido && { leidoPendiente: true }) } }))
+  /** Los avisos en tiempo real omiten los campos grandes que no han cambiado (texto largo, adjunto): se conserva lo que ya había */
+  private recibir = (fs: FilaMensaje[]) => this.ponerMensajes(fs.filter((f) => f.texto !== undefined || this.mensajes.has(f.id)).map((f) => { const l = this.mensajes.get(f.id); return { id: f.id, atletaId: f.atleta_id, autorId: f.autor_id, texto: f.texto ?? l?.texto ?? '', creado: f.creado, leido: f.leido ?? l?.leido ?? null, ...(f.editado && { editado: f.editado }), ...((f.adjunto ?? l?.adjunto) && { adjunto: f.adjunto ?? l?.adjunto }), ...(l?.leidoPendiente && !f.leido && { leidoPendiente: true }) } }))
   async enviarMensaje(atletaId: string, texto: string) {
     await this.ponerMensajes([{ id: nuevoId(), atletaId, autorId: this.usuario.id, texto: texto.trim(), creado: new Date().toISOString(), leido: null, ...(this.modo === 'servidor' && { pendiente: true }) }])
     void this.sincronizar()
+  }
+  /** El archivo se guarda en el dispositivo con el mensaje y sale cuando haya conexión */
+  async enviarAdjunto(atletaId: string, texto: string, b: Blob, a: Omit<Adjunto, 'ruta'>) {
+    const id = nuevoId(), ext = { 'video/quicktime': 'mov', 'video/webm': 'webm', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'audio/mp4': 'm4a', 'audio/webm': 'weba' }[b.type.split(';')[0]!] ?? 'mp4'
+    const m: Mensaje = { id, atletaId, autorId: this.usuario.id, texto: texto.trim(), creado: new Date().toISOString(), leido: null, adjunto: { ...a, ruta: `${atletaId}/${id}.${ext}` }, ...(this.modo === 'servidor' && { pendiente: true }) }
+    try { const t = this.db.transaction('adjuntos', 'readwrite'); t.objectStore('adjuntos').put(b, id); await hecho(t) } catch { this.avisar('No hay espacio en el móvil para guardar el archivo.'); return false }
+    await this.ponerMensajes([m]); void this.subirAdjuntos(); return true
+  }
+  private archivo = (id: string) => pedir(this.db.transaction('adjuntos').objectStore('adjuntos').get(id)) as Promise<Blob | undefined>
+  private async soltar(id: string) { const t = this.db.transaction('adjuntos', 'readwrite'); t.objectStore('adjuntos').delete(id); await hecho(t) }
+  private async subirAdjuntos() {
+    if (this.subiendo || this.modo !== 'servidor' || !this.consiente || !navigator.onLine) return
+    this.subiendo = true
+    try {
+      for (;;) {
+        const m = [...this.mensajes.values()].filter((q) => q.pendiente && q.adjunto && !q.fallo).sort((a, b) => a.creado.localeCompare(b.creado))[0]
+        if (!m || this.cerrado) return
+        try {
+          const b = await this.archivo(m.id); if (!b) throw new Error('El archivo ya no está en este dispositivo.')
+          let visto = 0; this.subidas.set(m.id, 0); this.emitir()
+          await subirEnvio(m.adjunto!.ruta, b, (k) => { if (k - visto > 0.03 || k === 1) { visto = k; this.subidas.set(m.id, k); this.emitir() } })
+          await llamar('enviar_mensaje', { id: m.id, atleta: m.atletaId, texto: m.texto, adjunto: m.adjunto })
+          const { pendiente: _p, ...q } = this.mensajes.get(m.id)!; await this.ponerMensajes([q]); await this.soltar(m.id)
+        } catch (e) {
+          const t = (e as { message?: string }).message ?? ''
+          if (!navigator.onLine || /fetch|network|load failed|jwt/i.test(t)) return // se reintenta en la próxima sincronización
+          await this.ponerMensajes([{ ...m, fallo: t || 'No se ha podido enviar.' }])
+        } finally { this.subidas.delete(m.id); this.emitir() }
+      }
+    } finally { this.subiendo = false }
+  }
+  async reintentar(id: string) { const { fallo: _f, ...m } = this.mensajes.get(id)!; await this.ponerMensajes([m]); void this.subirAdjuntos() }
+  /** Quita un mensaje que aún no ha salido de este dispositivo */
+  async quitarSinEnviar(id: string) { const t = this.db.transaction(['mensajes', 'adjuntos'], 'readwrite'); this.mensajes.delete(id); t.objectStore('mensajes').delete(id); t.objectStore('adjuntos').delete(id); this.emitir(); await hecho(t) }
+  /** Dirección para verlo: la copia del dispositivo si está; si no, un enlace firmado que caduca */
+  async verAdjunto(m: Mensaje) { const b = await this.archivo(m.id); return b ? URL.createObjectURL(b) : urlEnvio(m.adjunto!.ruta) }
+  async borrarAdjunto(m: Mensaje) {
+    if (this.modo === 'servidor') { await llamar('borrar_adjunto', { mensaje: m.id }); await quitarEnvios([m.adjunto!.ruta]) } else await this.soltar(m.id)
+    const { mini: _m, ...a } = m.adjunto!; await this.ponerMensajes([{ ...this.mensajes.get(m.id)!, adjunto: { ...a, borrado: true } }])
+  }
+  /** Los archivos caducan a los 60 días: caben en el plan gratuito y no se guardan imágenes de nadie más de lo necesario */
+  private async caducarAdjuntos() {
+    if (this.limpio) return
+    this.limpio = true
+    const tope = new Date(Date.now() - 60 * 864e5).toISOString()
+    for (const m of [...this.mensajes.values()].filter((q) => q.adjunto && !q.adjunto.borrado && !q.pendiente && q.creado < tope)) await this.borrarAdjunto(m).catch(() => {})
   }
   async marcarLeidos(atletaId: string) {
     const ms = [...this.mensajes.values()].filter((m) => m.atletaId === atletaId && m.autorId !== this.usuario.id && !m.leido)
@@ -157,7 +208,7 @@ export class Almacen {
   }
   private async sincronizarMensajes() {
     if (!this.consiente) return
-    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente).sort((a, b) => a.creado.localeCompare(b.creado))) {
+    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente && !q.adjunto).sort((a, b) => a.creado.localeCompare(b.creado))) {
       await llamar('enviar_mensaje', { id: m.id, atleta: m.atletaId, texto: m.texto })
       const { pendiente: _p, ...q } = this.mensajes.get(m.id)!; await this.ponerMensajes([q])
     }
@@ -168,14 +219,15 @@ export class Almacen {
     const c = await servidor()
     for (;;) {
       // Marca del servidor, con margen: dos mensajes simultáneos pueden confirmarse en otro orden
-      const ult = [...this.mensajes.values()].filter((m) => !m.pendiente && !m.leidoPendiente).reduce((a, m) => { const f = m.leido && m.leido > m.creado ? m.leido : m.creado; return f > a ? f : a }, '1970-01-01T00:00:00Z')
+      const ult = [...this.mensajes.values()].filter((m) => !m.pendiente && !m.leidoPendiente).reduce((a, m) => { for (const f of [m.creado, m.leido, m.editado]) if (f && f > a) a = f; return a }, '1970-01-01T00:00:00Z')
       const d = new Date(Date.parse(ult) - 15_000).toISOString()
-      const { data, error } = await c.from('mensajes').select('*').or(`creado.gt.${d},leido.gt.${d}`).order('creado').limit(500)
+      const { data, error } = await c.from('mensajes').select('*').or(`creado.gt.${d},leido.gt.${d},editado.gt.${d}`).order('creado').limit(500)
       if (error) throw error
-      const nuevos = (data as FilaMensaje[]).filter((f) => { const l = this.mensajes.get(f.id); return !l || (f.leido && l.leido !== f.leido) })
+      const nuevos = (data as FilaMensaje[]).filter((f) => { const l = this.mensajes.get(f.id); return !l || (f.leido && l.leido !== f.leido) || (f.editado && l.editado !== f.editado) })
       await this.recibir(nuevos)
-      if (data.length < 500 || !nuevos.length) return
+      if (data.length < 500 || !nuevos.length) break
     }
+    void this.subirAdjuntos(); void this.caducarAdjuntos()
   }
 
   async sincronizar() {

@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'wouter'
+import { Grafico } from '../graficos/Graficos.tsx'
 import { poseMusculo } from '../escena/Escena.tsx'
 import { dorados, oroSemana } from '../escena/oro.ts'
 import { enSemana, NIVELES, nivelVolumen, progresoMusculo, semanaDe, signo, volumenHecho, volumenPrevisto } from '../dominio/analisis.ts'
@@ -27,6 +28,7 @@ export function Cuerpo({ m }: { m?: string }) {
   return (
     <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro }} alto={72} tocar={tocar} etiqueta="Estatua con lo entrenado esta semana en oro. Debajo está la misma información en una lista." portada={<div className="fila entre" style={{ alignItems: 'end' }}><header><h1 className="medio">Volumen de la semana</h1><p className="suave">Gírala con el dedo y toca un músculo.</p></header><p className="cifra-grande"><b className="cifron"><Cuenta v={dorados(oro)} /></b><span className="fijo">de {IDS_MUSCULO.length} en oro</span></p></div>}>
       <div className="pila ancha">
+        <Grafico que="volumen" />
         {reg.map((g) => <section key={g}><h2>{g}</h2><ul className="lista">{IDS_MUSCULO.filter((q) => MUSCULOS[q].region === g).map((q) => { const o = x.ficha.volumen[q], tope = Math.max(o?.[1] ?? 0, v[q], 1) * 1.15; return (
           <li key={q}><Link href={`${base}/cuerpo/${q}`} className="fila-boton musculo"><span className="crece">{MUSCULOS[q].nombre}</span><span className="rango" aria-hidden="true">{o && <i className="obj" style={{ left: `${(o[0] / tope) * 100}%`, right: `${100 - (o[1] / tope) * 100}%` }} />}<i className="val" style={{ width: `${(v[q] / tope) * 100}%` }} /></span><span className="num fijo">{n1(v[q])}{o && <span className="suave"> / {o[0]}–{o[1]}</span>}</span></Link></li>) })}</ul></section>)}
       </div>

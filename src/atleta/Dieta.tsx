@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { comido, dietaDe, extrasDe, macros, macrosDia, planDeHoy } from '../dominio/analisis.ts'
 import { corta, DIAS, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import type { Alimento, Extra, ItemDieta } from '../dominio/tipos.ts'
+import { Grafico } from '../graficos/Graficos.tsx'
 import { useSujeto } from '../ui/contexto.tsx'
 import { motor } from '../escena/motor.ts'
 import { Foto } from '../ui/Foto.tsx'
@@ -51,6 +52,7 @@ export function Dieta() {
               </div>
             </li>) })}</ol>
           <Diario f={f} abrir={() => ponAp({})} editar={(edita) => ponAp({ edita })} />
+          <Grafico que="calorias" />
         </> : <ol className="menu-semana">{DIAS.map((t, i) => { const q = sumar(l, i), pd = dietaDe(x.dieta!.contenido, r, q)!, e = r && planDeHoy(r, q); return (
           <li key={q}><button type="button" className="fila-boton" onClick={() => { ponF(q); ponV('dia') }}><span className="crece"><b>{t}</b>{q === h && <span className="pastilla">Hoy</span>}<br /><span className="suave chica num">{e ? e.nombre : 'Descanso'}, {num(macrosDia(pd, d.alimentos).kcal, 0)} kcal</span></span><Trazo n="delante" /></button>
             <ul>{pd.comidas.map((c) => <li key={c.id}><Foto c={c} /><b className="chica">{c.nombre}</b><span className="suave chica">{c.libre && !c.items.length ? 'Comida libre' : c.items.slice(0, 3).map((o) => d.alimentos.get(o.alimentoId)?.nombre).join(', ')}</span></li>)}</ul></li>) })}</ol>}
