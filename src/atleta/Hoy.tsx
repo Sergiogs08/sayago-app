@@ -5,6 +5,7 @@ import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, semanaDe, ser
 import { aFecha, corta, DIAS, hoy, larga, num } from '../dominio/fechas.ts'
 import type { Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
+import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
 import { Lamina, Numero } from '../ui/piezas.tsx'
 import { empezar, enCurso, guardarDia, resumenItem } from './acciones.ts'
@@ -33,6 +34,7 @@ export function Hoy() {
           {dia && <ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol>}
         </section>
         <div className="pila ancha">
+          <AvisoClave />
           {(sin > 0 || pend || cambio) && <section className="pila junta">
             {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre fila-aviso" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
             {pend && <Link href="/revision/enviar" className="tarjeta" style={{ textDecoration: 'none' }}><b>Toca enviar la revisión</b><br /><span className="suave chica">Semana del {corta(pend)}. Tardas un minuto.</span></Link>}

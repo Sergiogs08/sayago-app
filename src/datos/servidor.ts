@@ -36,20 +36,19 @@ async function quienSoy(): Promise<Usuario> {
   const p = data as { id: string; rol: Usuario['rol']; nombre: string }
   return { ...p, atletaId: p.rol === 'atleta' ? p.id : null }
 }
+/** Entró con una contraseña de menos de 10 caracteres: la app se lo recuerda hasta que la cambie */
+const CORTA = 'sayago-clave-corta'
+export const claveCorta = () => localStorage.getItem(CORTA) === '1'
 /** Quien entra con un usuario en vez de un correo tiene por dentro una dirección que no existe fuera de aquí */
 export const aCorreo = (x: string) => { const t = x.trim().toLowerCase(); return t.includes('@') ? t : `${t}@sayago.invalid` }
 export async function entrar(correo: string, clave: string) {
   const { error } = await (await servidor()).auth.signInWithPassword({ email: aCorreo(correo), password: clave })
   if (error) throw error
+  if (clave.length < 10) localStorage.setItem(CORTA, '1'); else localStorage.removeItem(CORTA)
   return quienSoy()
 }
 export const verInvitacion = (codigo: string) => llamar<{ nombre: string; preparador: string | null; responsable: Responsable | null } | null>('ver_invitacion', { codigo })
-export async function registrar(codigo: string, correo: string, clave: string) {
-  const { data, error } = await (await servidor()).auth.signUp({ email: correo.trim(), password: clave, options: { data: { codigo } } })
-  if (error) throw error
-  if (!data.session) throw new Error(data.user?.identities?.length === 0 ? 'already registered' : 'Email not confirmed')
-  return quienSoy()
-}
+export async function registrar(codigo: string, correo: string, clave: string) { return entrar(await llamar<string>('crear_cuenta', { codigo, correo, clave }), clave) }
 export async function recuperar(codigo: string, clave: string) { return entrar(await llamar<string>('usar_recuperacion', { codigo, clave }), clave) }
 /** Pide la actual: un móvil desbloqueado no basta para quedarse con la cuenta */
 export async function cambiarClave(actual: string, nueva: string) {
@@ -59,6 +58,7 @@ export async function cambiarClave(actual: string, nueva: string) {
   if (mal) throw /invalid login/i.test(mal.message) ? new Error('La contraseña actual no es esa.') : mal
   const { error } = await c.auth.updateUser({ password: nueva })
   if (error) throw error
+  localStorage.removeItem(CORTA)
   await c.auth.signOut({ scope: 'others' })
 }
 export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }

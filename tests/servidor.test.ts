@@ -49,6 +49,19 @@ describe('acceso', () => {
     for (const codigo of ['', 'AAAA-BBBB-CCCC-DDDD-EEEE', codigoAna]) await expect(alta(codigo, 'intruso@prueba.test')).rejects.toThrow()
     expect((await bd.query("select 1 from auth.users where email='intruso@prueba.test'")).rowCount).toBe(0)
   })
+  test('alta directa: exige invitación, vale una vez, admite usuario y no deja elegir rol', async () => {
+    const c = nuevo(), crear = (codigo: string, correo: string, clave = CONTRASENA) => rpc(c, 'crear_cuenta', { codigo, correo, clave }) as Promise<string>
+    await expect(crear('AAAA-BBBB-CCCC-DDDD-EEEE', 'nadie')).rejects.toThrow(/INVITACION/)
+    const codigo = await rpc(coach.c, 'crear_invitacion', { nombre: 'Dani Ficticio', ficha: { rol: 'preparador' } })
+    await expect(crear(codigo, 'dani', 'corta')).rejects.toThrow(/10 caracteres/)
+    await expect(crear(codigo, 'da ni')).rejects.toThrow(/usuario/)
+    await expect(crear(codigo, 'ana@prueba.test')).rejects.toThrow(/ya tiene una cuenta/)
+    expect(await crear(codigo, ' Dani ')).toBe('dani@sayago.invalid')
+    await expect(crear(codigo, 'dani2')).rejects.toThrow(/INVITACION/)
+    const { data, error } = await c.auth.signInWithPassword({ email: 'dani@sayago.invalid', password: CONTRASENA }); expect(error).toBeNull()
+    expect((await bd.query('select rol, preparador_id from public.perfiles where id=$1', [data.user!.id])).rows[0]).toEqual({ rol: 'atleta', preparador_id: coach.id })
+    await rpc(c, 'eliminar_cliente', { atleta: data.user!.id })
+  })
   test('no se puede elegir el rol al registrarse', async () => {
     const codigo = await rpc(coach.c, 'crear_invitacion', { nombre: 'Listo', ficha: { rol: 'preparador' } }), c = nuevo()
     const { data } = await c.auth.signUp({ email: 'listo@prueba.test', password: CONTRASENA, options: { data: { codigo, rol: 'preparador', preparador_id: null } } })

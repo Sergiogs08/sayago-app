@@ -6,13 +6,13 @@ Todo en planes gratuitos. Unos 20 minutos, una sola vez. No hace falta instalar 
 
 1. Entra en <https://supabase.com/dashboard> y pulsa **New project**. Tiene que ser un proyecto **nuevo**, no el del piloto. Región: una de la Unión Europea (por ejemplo, Frankfurt). Guarda la contraseña de la base en tu gestor de contraseñas: la app no la usa.
 2. Menú **SQL Editor** → **New query**. Abre `supabase/migrations/20261223000001_sayago.sql` en GitHub, botón **Copy raw file**, pega y pulsa **Run**. Debe terminar en «Success».
-3. **Authentication → Sign In / Providers → Email**: desactiva **Confirm email** y guarda. El correo que incluye el plan gratuito es muy limitado; aquí la puerta es la invitación, que vale una vez y caduca. Sin invitación nadie puede crear cuenta.
-4. En la misma pantalla, longitud mínima de contraseña: **10**.
+3. Repite el paso 2 con `20261224000001_alta_directa.sql`. Así los clientes se registran con su invitación sin depender del correo de Supabase.
+4. **Authentication → Sign In / Providers → Email**: longitud mínima de contraseña: **10**.
 5. **Project Settings → API Keys**: copia la **Publishable key** (`sb_publishable_…`). En **Data API** copia la **URL** (`https://….supabase.co`).
 
 > La clave **secret** (`sb_secret_…` o `service_role`) no se usa en ningún sitio. No la pegues en la app, en GitHub ni en un chat.
 
-> Hecho: el proyecto «SAYAGO App» ya existe con el esquema aplicado. Quedan los pasos 3 y 4, necesarios para que los clientes se registren solos con una invitación.
+> Hecho: el proyecto «SAYAGO App» ya existe con el esquema aplicado. Solo queda el paso 4, recomendable.
 
 ## 2. La web
 
