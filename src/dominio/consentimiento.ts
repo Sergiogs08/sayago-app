@@ -1,25 +1,25 @@
 /** Quién responde de los datos. Lo rellena el preparador en Ajustes: nunca va escrito en el código, que es público. */
 export interface Responsable { nombre: string; correo: string; domicilio: string | null }
 /** Textos que acepta cada cliente. Al aceptar se guarda su huella, la versión y el responsable de ese momento. */
-export const VERSION_CONSENTIMIENTO = '2'
+export const VERSION_CONSENTIMIENTO = '3'
 export const CONSENTIMIENTO = {
   resumen: 'SAYAGO guarda datos sobre tu cuerpo y tu salud para que tu preparador pueda llevar tu asesoría. Necesitamos tu permiso expreso.',
   puntos: [
-    ['Qué se guarda', 'Tu ficha, tus entrenos, peso, pasos, lo que comes, revisiones semanales (energía, sueño, molestias), tareas, objetivos y los mensajes con tu preparador.'],
+    ['Qué se guarda', 'Tu ficha, tus entrenos, peso, pasos, lo que comes, revisiones semanales (energía, sueño, molestias), tareas, objetivos y los mensajes con tu preparador, con los vídeos, fotos y notas de voz que tú decidas enviarle.'],
     ['Para qué', 'Solo para planificar y seguir tu entrenamiento y tu alimentación. No se venden, no se usan para publicidad y la app no hace diagnósticos médicos.'],
     ['Quién lo ve', 'Tú y tu preparador. Ningún otro cliente. Se alojan en Supabase, que los trata por encargo.'],
-    ['Durante cuánto', 'Mientras dure tu asesoría o hasta que los borres.'],
+    ['Durante cuánto', 'Mientras dure tu asesoría o hasta que los borres. Los vídeos, fotos y audios, 60 días como mucho.'],
     ['Tus derechos', 'Desde Ajustes puedes descargar todos tus datos, retirar este permiso o borrar tu cuenta cuando quieras. Si retiras el permiso, tu preparador deja de ver tus datos en ese momento.'],
   ],
   casilla: 'He leído lo anterior y la política de privacidad, soy mayor de edad y acepto que mi preparador trate mis datos de salud para mi asesoría.',
 } as const
 /** Borrador para que lo revise quien lleve la protección de datos del preparador */
 export const PRIVACIDAD = [
-  ['Qué datos se tratan', 'Tu nombre y tu correo; tu ficha, entrenos, peso, pasos, lo que marcas o apuntas que comes, revisiones semanales, tareas y objetivos; y los mensajes con tu preparador. Algunos, como el peso o las molestias, son datos de salud.'],
+  ['Qué datos se tratan', 'Tu nombre y tu correo; tu ficha, entrenos, peso, pasos, lo que marcas o apuntas que comes, revisiones semanales, tareas y objetivos; y los mensajes con tu preparador, con los vídeos, fotos y notas de voz que decidas enviarle, en los que se te puede reconocer. Algunos, como el peso o las molestias, son datos de salud.'],
   ['Para qué y con qué base', 'Para llevar tu asesoría de entrenamiento y nutrición. La base es tu consentimiento explícito (artículos 6.1.a y 9.2.a del Reglamento General de Protección de Datos). Sin él no se guarda ningún dato de salud y no se puede prestar la asesoría en la app.'],
-  ['Quién los recibe', 'Tu preparador. Como encargados técnicos, Supabase aloja la base de datos y los vídeos, y Vercel sirve la página web. No se ceden ni se venden a nadie más, salvo obligación legal.'],
+  ['Quién los recibe', 'Tu preparador. Como encargados técnicos, Supabase aloja la base de datos y los archivos, y Vercel sirve la página web. No se ceden ni se venden a nadie más, salvo obligación legal.'],
   ['Transferencias fuera de la Unión Europea', 'Supabase y Vercel son empresas internacionales. Si algún dato se tratara fuera de la Unión Europea, sería con las garantías recogidas en sus contratos de tratamiento de datos.'],
-  ['Cuánto tiempo', 'Mientras dure la asesoría. Si borras tu cuenta, tus datos se eliminan de la base en ese momento. Las copias de seguridad que ya tuviera tu preparador se eliminan al renovarlas.'],
+  ['Cuánto tiempo', 'Mientras dure la asesoría. Los vídeos, fotos y notas de voz del chat se borran a los 60 días, o antes si los borras tú. Si borras tu cuenta, tus datos se eliminan de la base en ese momento. Las copias de seguridad que ya tuviera tu preparador se eliminan al renovarlas.'],
   ['Tus derechos', 'Puedes acceder a tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte, y retirar tu permiso cuando quieras sin que afecte a lo anterior. Casi todo lo haces tú desde Ajustes; para el resto, escribe al correo del responsable. Si crees que no se han respetado, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).'],
   ['Decisiones automáticas', 'La app señala tendencias en tus registros, pero las decisiones las toma tu preparador. No se elaboran perfiles con fines comerciales.'],
   ['Cookies', 'No hay cookies de publicidad ni de análisis. La app guarda en tu dispositivo tu sesión, tus ajustes y lo que registras, para funcionar sin conexión. Se borra al cerrar sesión.'],
