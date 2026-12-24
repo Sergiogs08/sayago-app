@@ -98,6 +98,8 @@ export class Almacen {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pulsos', filter: `perfil_id=eq.${yo}` }, () => void this.sincronizar())
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, mensaje)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'mensajes' }, mensaje)
+      // «SUBSCRIBED» llega antes de que la base empiece a retransmitir. Lo escrito en ese hueco no se anuncia: se pide al recibir la confirmación de verdad.
+      .on('system', {}, (e: { extension?: string; status?: string }) => { if (e.extension === 'postgres_changes' && e.status === 'ok') void this.sincronizar() })
       .subscribe((e) => { if (e === 'SUBSCRIBED') void this.sincronizar() })
     this.canal = () => { void c.removeChannel(k) }
     if (this.cerrado) this.canal()

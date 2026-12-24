@@ -260,10 +260,9 @@ describe('chat', () => {
     const recibe = { ana: [] as string[], beto: [] as string[], coach: [] as string[], otro: [] as string[] }, listos: string[] = []
     for (const [n, x] of Object.entries({ ana, beto, coach, otro }) as [keyof typeof recibe, Cuenta][]) {
       await x.c.realtime.setAuth((await x.c.auth.getSession()).data.session!.access_token)
-      x.c.channel('m').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, (e) => recibe[n].push(e.new.texto)).subscribe((e) => { if (e === 'SUBSCRIBED') listos.push(n) })
+      x.c.channel('m').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, (e) => recibe[n].push(e.new.texto)).on('system', {}, (e) => { if (e.extension === 'postgres_changes' && e.status === 'ok') listos.push(n) }).subscribe()
     }
-    expect(await espera(() => listos.length === 4, 15000)).toBe(true)
-    await new Promise((r) => setTimeout(r, 2500))
+    expect(await espera(() => listos.length === 4, 25000)).toBe(true)
     const id = randomUUID()
     await rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: 'Hola' }); await rpc(ana.c, 'enviar_mensaje', { id, atleta: ana.id, texto: 'Hola' })
     await rpc(coach.c, 'enviar_mensaje', { id: randomUUID(), atleta: ana.id, texto: 'Buenas' })
