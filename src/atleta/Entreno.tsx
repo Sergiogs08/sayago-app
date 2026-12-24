@@ -24,7 +24,7 @@ export function Entreno() {
         {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno">Seguir con {abierta.nombre}</Link>}
         <ul className="lista">{r.dias.map((q) => (
           <li key={q.id}>
-            <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} ejercicios</span></span>{q.id === de?.id && <span className="pastilla oro">Hoy</span>}</button>
+            <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === de?.id && <span className="pastilla oro">Hoy</span>}</button>
             {ab === q.id && <div className="pila detalle">
               <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre"><span className="crece">{ej?.nombre}<br /><span className="suave num chica">{resumenItem(i)}</span></span>{ej && <BotonVideo ej={ej} />}</li> })}</ol>
               {!abierta && <button type="button" className="boton principal lleno" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}

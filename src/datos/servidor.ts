@@ -12,7 +12,7 @@ let cliente: Promise<SupabaseClient> | null = null
 export const servidor = () => cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(DIR!, CLAVE!, { auth: { storageKey: 'sayago-sesion', detectSessionInUrl: false } }))
 
 const TRADUCE: [RegExp, string][] = [
-  [/invalid login/i, 'El correo o la contraseña no coinciden.'],
+  [/invalid login/i, 'El usuario o la contraseña no coinciden.'],
   [/already registered|already been registered/i, 'Ese correo ya tiene una cuenta. Entra con ella.'],
   [/database error|INVITACION_NO_VALIDA/i, 'La invitación no es válida o ya se ha usado. Pide otra a tu preparador.'],
   [/not confirmed/i, 'Falta desactivar «Confirm email» en Supabase. Avisa a tu preparador.'],
@@ -36,8 +36,10 @@ async function quienSoy(): Promise<Usuario> {
   const p = data as { id: string; rol: Usuario['rol']; nombre: string }
   return { ...p, atletaId: p.rol === 'atleta' ? p.id : null }
 }
+/** Quien entra con un usuario en vez de un correo tiene por dentro una dirección que no existe fuera de aquí */
+export const aCorreo = (x: string) => { const t = x.trim().toLowerCase(); return t.includes('@') ? t : `${t}@sayago.invalid` }
 export async function entrar(correo: string, clave: string) {
-  const { error } = await (await servidor()).auth.signInWithPassword({ email: correo.trim(), password: clave })
+  const { error } = await (await servidor()).auth.signInWithPassword({ email: aCorreo(correo), password: clave })
   if (error) throw error
   return quienSoy()
 }
@@ -49,6 +51,16 @@ export async function registrar(codigo: string, correo: string, clave: string) {
   return quienSoy()
 }
 export async function recuperar(codigo: string, clave: string) { return entrar(await llamar<string>('usar_recuperacion', { codigo, clave }), clave) }
+/** Pide la actual: un móvil desbloqueado no basta para quedarse con la cuenta */
+export async function cambiarClave(actual: string, nueva: string) {
+  const c = await servidor(), { data: { session } } = await c.auth.getSession()
+  if (!session?.user.email) throw new Error('No hay sesión abierta.')
+  const { error: mal } = await c.auth.signInWithPassword({ email: session.user.email, password: actual })
+  if (mal) throw /invalid login/i.test(mal.message) ? new Error('La contraseña actual no es esa.') : mal
+  const { error } = await c.auth.updateUser({ password: nueva })
+  if (error) throw error
+  await c.auth.signOut({ scope: 'others' })
+}
 export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }
 /** Tras borrar la cuenta ya no hay sesión que cerrar en el servidor: basta con olvidarla aquí */
 export const olvidarSesion = () => localStorage.removeItem('sayago-sesion')

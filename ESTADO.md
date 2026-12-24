@@ -15,7 +15,10 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Tema automático, claro y oscuro con contraste AA; instalable y sin conexión
 
 ## Falta
-- [ ] Probar contra un proyecto real de Supabase y publicar en Cloudflare (necesita a Sergio)
+- [x] Proyecto real de Supabase «SAYAGO App» (gratuito, Fráncfort): esquema idéntico al del repositorio, 23 comprobaciones de permisos y prueba con tres navegadores (preparador asigna, le llega al cliente, la otra clienta no lo ve)
+- [x] Entrar con usuario o correo; cambiar la contraseña en Ajustes
+- [ ] Publicar la web (necesita a Sergio: importar el repositorio en Vercel para la prueba)
+- [ ] Antes de clientes reales: cambiar las contraseñas de prueba, poner el responsable verdadero, desactivar «Confirm email» y mover la web a Cloudflare
 - [x] Icono: la S cruzada por una mancuerna (`tools/icono.mjs`), con original de 1024 px para las tiendas
 - [ ] Probar en un iPhone y un Android de verdad
 - [x] Vídeo propio del preparador, privado (en la fase 1)

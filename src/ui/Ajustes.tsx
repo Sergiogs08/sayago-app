@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
-import { explicar, llamar, olvidarSesion } from '../datos/servidor.ts'
+import { cambiarClave, explicar, llamar, olvidarSesion } from '../datos/servidor.ts'
 import { hoy } from '../dominio/fechas.ts'
 import { SeccionInstalar } from './Instalar.tsx'
 import { EnlacePrivacidad, FormResponsable, Quien, useResponsable } from './Privacidad.tsx'
@@ -10,11 +10,24 @@ import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
 const TEMAS = [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']] as const, SINO = [['auto', 'Sí'], ['no', 'No']] as const
 const COPIA = 'sayago-ultima-copia'
 
+function FormClave({ listo }: { listo: () => void }) {
+  const [actual, ponA] = useState(''), [nueva, ponN] = useState(''), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
+  return <form className="pila" onSubmit={(e) => {
+    e.preventDefault(); if (ocupado) return
+    if (nueva.length < 10) return ponE('La nueva necesita al menos 10 caracteres.')
+    if (nueva === actual) return ponE('La nueva tiene que ser distinta de la actual.')
+    ponO(true); ponE(''); cambiarClave(actual, nueva).then(listo).catch((x) => ponE(explicar(x))).finally(() => ponO(false))
+  }}>
+    <label className="campo"><span>Contraseña actual</span><input type="password" value={actual} onChange={(e) => ponA(e.target.value)} autoComplete="current-password" required /></label>
+    <label className="campo"><span>Contraseña nueva, 10 caracteres o más</span><input type="password" value={nueva} onChange={(e) => ponN(e.target.value)} autoComplete="new-password" required /></label>
+    {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : 'Guardar contraseña'}</button></form>
+}
+
 export function Ajustes() {
   const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
   const [pide, ponPide] = useState<'salir' | 'retirar' | 'borrar' | null>(null), [ocupado, ponO] = useState(''), fichero = useRef<HTMLInputElement>(null)
   const [copia, ponCopia] = useState(() => localStorage.getItem(COPIA)), [porRestaurar, ponR] = useState<{ nombre: string; datos: unknown } | null>(null)
-  const [resp, ponResp] = useResponsable(d.modo), [edita, ponEdita] = useState(false)
+  const [resp, ponResp] = useResponsable(d.modo), [edita, ponEdita] = useState(false), [clave, ponClave] = useState(false)
   const hacer = async (que: string, f: () => Promise<unknown>) => { ponO(que); try { await f(); return true } catch (e) { avisar(explicar(e)); return false } finally { ponO('') } }
   const copiar = () => hacer('copia', async () => { descargar(`sayago-copia-${hoy()}.json`, await llamar('copia_completa')); localStorage.setItem(COPIA, hoy()); ponCopia(hoy()); avisar('Copia descargada. Guárdala en un sitio seguro: contiene datos de salud.') })
   const elegir = async (f: File) => { try { const x = JSON.parse(await f.text()) as { formato?: string }; if (x.formato !== 'sayago-1') throw 0; ponR({ nombre: f.name, datos: x }) } catch { avisar('Ese archivo no es una copia de SAYAGO.') } }
@@ -28,6 +41,8 @@ export function Ajustes() {
         <SeccionInstalar />
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
+        {!demo && <section className="pila"><h2>Contraseña</h2>{clave ? <FormClave listo={() => { ponClave(false); avisar('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.') }} />
+          : <button type="button" className="boton lleno" onClick={() => ponClave(true)}>Cambiar contraseña</button>}</section>}
         <section className="pila" id="responsable"><h2>Protección de datos</h2>
           {prep && !edita && resp === null && <p>Rellena quién responde de los datos. Lo verán tus clientes antes de dar su permiso, y sin esto no puedes invitarlos.</p>}
           {resp && !edita && <div className="suave">Responsable: <Quien r={resp} /></div>}

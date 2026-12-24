@@ -12,7 +12,13 @@ Todo en planes gratuitos. Unos 20 minutos, una sola vez. No hace falta instalar 
 
 > La clave **secret** (`sb_secret_…` o `service_role`) no se usa en ningún sitio. No la pegues en la app, en GitHub ni en un chat.
 
-## 2. La web: Cloudflare Pages
+> Hecho: el proyecto «SAYAGO App» ya existe con el esquema aplicado. Quedan los pasos 3 y 4, necesarios para que los clientes se registren solos con una invitación.
+
+## 2. La web
+
+**Para probar, en Vercel:** <https://vercel.com/new> → importa `sayago-app` → añade las dos variables `VITE_…` de la tabla de abajo → **Deploy**. Lo demás está en `vercel.json`. Su plan gratuito no permite uso comercial, así que con clientes de pago toca Cloudflare.
+
+### Cloudflare Pages
 
 1. <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git** y elige `sayago-app`.
 2. Rama de producción: `claude/awesome-shannon-q0fj7m`, la única que hay ahora en el repositorio.
