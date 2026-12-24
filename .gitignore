@@ -7,3 +7,6 @@ dist
 test-results
 copias/
 __pycache__
+
+# Solo datos públicos
+!.env.production

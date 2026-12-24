@@ -25,3 +25,4 @@
 - **Usuario en vez de correo.** Quien escribe un nombre sin arroba entra con `nombre@sayago.invalid`, una dirección que no existe. Esas cuentas las crea el preparador; las invitaciones siguen pidiendo correo.
 - **Cuentas de prueba con contraseña corta.** Las pidió Sergio para probar, solo con datos ficticios. Cambiarlas exige 10 caracteres y cierra las demás sesiones.
 - **Vercel para probar, Cloudflare para trabajar.** Sergio ya tiene cuenta en Vercel, pero su plan gratuito es solo para uso no comercial. `vercel.json` repite las cabeceras de `public/_headers`: si cambia una, cambia la otra.
+- **La clave pública está en `.env.production`,** con permiso expreso de Sergio (24/12/2026): viaja dentro de la web, así que no es secreta. La secreta sigue prohibida en el repositorio.

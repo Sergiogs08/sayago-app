@@ -16,7 +16,7 @@ Todo en planes gratuitos. Unos 20 minutos, una sola vez. No hace falta instalar 
 
 ## 2. La web
 
-**Para probar, en Vercel:** <https://vercel.com/new> → importa `sayago-app` → añade las dos variables `VITE_…` de la tabla de abajo → **Deploy**. Lo demás está en `vercel.json`. Su plan gratuito no permite uso comercial, así que con clientes de pago toca Cloudflare.
+**Para probar, en Vercel:** <https://vercel.com/new> → importa `sayago-app` → **Deploy**. La dirección y la clave pública están en `.env.production`; lo demás, en `vercel.json`. Con cada push se publica sola. Su plan gratuito no permite uso comercial, así que con clientes de pago toca Cloudflare.
 
 ### Cloudflare Pages
 
