@@ -8,7 +8,7 @@ import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
-import { Mini, poseDe } from '../escena/Escena.tsx'
+import { Mini, MiniEj, poseDe } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
 import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
 import { Lamina, Numero } from '../ui/piezas.tsx'
@@ -28,11 +28,11 @@ export function Hoy() {
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
   // La estatua enseña el día: en oro lo que toca. Si se descansa, lo que ya se ha trabajado esta semana. Sin rutina todavía, entera de oro: el punto de llegada.
-  const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); return { ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.9, 1.56), oro } }, [r, dia, x, ej, f])
+  const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); return { ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.5), oro } }, [r, dia, x, ej, f])
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
   const h = new Date().getHours(), hola = `${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}, ${x.ficha.nombre.split(' ')[0]}`
   return (
-    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={68} etiqueta={dia ? `Estatua con los músculos de ${dia.nombre} en oro` : 'Estatua'} portada={<>
+    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={64} etiqueta={dia ? `Estatua con los músculos de ${dia.nombre} en oro` : 'Estatua'} portada={<>
           <header><p className="pista">{hola}. {larga(f)[0]!.toUpperCase() + larga(f).slice(1)}</p><h1>{dia ? dia.nombre : r ? 'Hoy descansas' : 'Tu plan está en camino'}</h1>
             <p className="suave">{dia ? `${dia.items.length} ${dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}, ${total} series. Unos ${Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5} minutos.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : 'Tu preparador está preparando tu rutina. En cuanto la apruebe, la verás aquí.'}</p></header>
           {dia && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
@@ -42,12 +42,12 @@ export function Hoy() {
       <div className="dos par">
         {r && <section className="pila">
           {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
-          {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
+          {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><MiniEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
         </section>}
         <div className="pila ancha">
           <AvisoClave />
           {(sin > 0 || pend || cambio) && <section className="pila junta">
-            {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre fila-aviso" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
+            {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
             {pend && <Link href="/revision/enviar" className="tarjeta" style={{ textDecoration: 'none' }}><b>Toca enviar la revisión</b><br /><span className="suave chica">Semana del {corta(pend)}. Tardas un minuto.</span></Link>}
             {cambio && <Link href="/revision/cambios" className="tarjeta" style={{ textDecoration: 'none' }}><b>Tu {cambio.tipo} ha cambiado</b><br /><span className="suave chica">{cambio.motivo}</span></Link>}
           </section>}

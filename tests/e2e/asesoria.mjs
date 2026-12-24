@@ -34,7 +34,7 @@ try {
   const kA = await invitar('Ana Ficticia'), kB = await invitar('Beto Ficticio')
   await alta(a, kA, 'ana@prueba.test'); await a.p.getByRole('heading', { name: /permiso/ }).waitFor(); await a.p.getByText('contacto@prueba.test').waitFor(); await a.foto('consentimiento'); await a.p.getByRole('link', { name: 'Política de privacidad' }).click(); await a.p.getByText('Agencia Española').waitFor(); await a.p.waitForTimeout(400); await a.foto('privacidad'); await a.p.getByRole('button', { name: 'Cerrar' }).click()
   await a.p.goto(U + 'entreno'); await a.p.getByRole('heading', { name: /permiso/ }).waitFor() // sin permiso no se entra por ninguna ruta
-  await consentir(a); await alta(b, kB, 'beto@prueba.test'); await consentir(b)
+  await consentir(a); if (FOTOS) await a.p.waitForTimeout(3500); await a.foto('vacio'); await alta(b, kB, 'beto@prueba.test'); await consentir(b)
   await b.p.goto(`${U}#invitacion=${kA}`); paso('acceso, invitaciones de un uso y consentimiento')
   await linea(c, 'Ana Ficticia').first().waitFor(); assert.equal(await linea(c, 'Ana Ficticia').count(), 2) // sin rutina y sin dieta
   assert.equal(await c.p.getByRole('heading', { name: 'Al día' }).count(), 0, 'quien tiene algo pendiente no puede salir como al día')

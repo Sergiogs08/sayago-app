@@ -36,7 +36,7 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
     <main className="acceso">
       <section className="portada"><Vitrina /><header className="portada-texto"><p className="acceso-marca">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header></section>
       <div className="acceso-caja pila ancha">
-        {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en Cloudflare y genera una secreta nueva en Supabase.</p>}
+        {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>
           <h1>{vista === 'entrar' ? 'Entra en tu cuenta' : vista === 'invitacion' ? (inv ? `Hola, ${inv.nombre.split(' ')[0]}` : 'Crea tu cuenta') : 'Pon una contraseña nueva'}</h1>
           {vista === 'invitacion' && inv && <p className="suave">{inv.preparador ? `${inv.preparador} te ha invitado. ` : ''}Elige con qué correo o nombre de usuario vas a entrar, y una contraseña.</p>}

@@ -20,9 +20,9 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] `tests/e2e/botones.mjs`: más de 1.100 mandos pulsados uno a uno en todas las pantallas, a 390 y 1440 px, sin errores
 - [x] Entrar con usuario o correo; cambiar la contraseña en Ajustes
 - [x] Web publicada en <https://sayago-app.vercel.app> para la prueba, comprobada con las tres cuentas en la dirección real: se vuelve a publicar sola con cada push
-- [ ] Antes de clientes reales: cambiar las contraseñas de prueba, poner el responsable verdadero y mover la web a Cloudflare
+- [ ] Antes de clientes reales: cambiar las contraseñas de prueba, poner el responsable verdadero y mover la web a Cloudflare (y cambiar «Vercel» en la política, `src/dominio/consentimiento.ts`)
 - [x] Icono: la S cruzada por una mancuerna (`tools/icono.mjs`), con original de 1024 px para las tiendas
 - [ ] Probar en un iPhone y un Android de verdad
 - [x] Vídeo propio del preparador, privado (en la fase 1)
-- [ ] Figura con el músculo que toca en cada ejercicio: hoy solo el pecho va en oro
-- [ ] Escenarios propios de Dieta, Cuerpo, Progreso y Revisión, y «Tu semana»
+- [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; Mona Sans; sonidos nuevos
+- [x] La estatua cumple una función propia en Hoy, Entreno, Dieta, Cuerpo, Progreso, Revisión y Equipo; «Tu semana» en Hoy

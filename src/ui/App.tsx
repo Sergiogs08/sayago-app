@@ -63,6 +63,7 @@ const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensaje
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => void }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void }; fijo?: boolean } | null>(null)
   const [ruta] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
+  const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja') }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso || aviso.fijo) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => salir(false) }) }, [almacen, avisar, salir])
@@ -70,7 +71,6 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; motor.despierta() }, [pref.movimiento])
   const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
-  const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja') }, [ruta])
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
   return (
     <CtxMarco value={marco}>

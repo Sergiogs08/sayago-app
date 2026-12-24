@@ -4,6 +4,7 @@ import { num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Alimento, type Ejercicio, type Equipo, type Musculo } from '../dominio/tipos.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { Dialogo, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
+import { MiniEj } from '../escena/Escena.tsx'
 import { BotonVideo } from '../ui/Video.tsx'
 import { mayus } from './Equipo.tsx'
 
@@ -18,7 +19,7 @@ export function Biblioteca() {
         <header className="fila entre"><h1>Biblioteca</h1><button type="button" className="boton chico" onClick={() => ponE('nuevo')}>{v === 'ejercicios' ? 'Crear ejercicio' : 'Crear alimento'}</button></header>
         <Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); abrir(null) }} />
         <input className="entrada" type="search" aria-label="Buscar" placeholder={v === 'ejercicios' ? 'Nombre, músculo o material' : 'Nombre o grupo'} value={q} onChange={(e) => ponQ(e.target.value)} />
-        {v === 'ejercicios' ? <ul className="lista">{es.map((e) => <li key={e.id}><div className="fila"><button type="button" className="fila-boton crece" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><span><b>{e.nombre}</b>{e.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}</span></span></button><BotonVideo ej={e} /></div>
+        {v === 'ejercicios' ? <ul className="lista">{es.map((e) => <li key={e.id}><div className="fila"><button type="button" className="fila-boton crece" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><MiniEj ej={e} /><span><b>{e.nombre}</b>{e.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}</span></span></button><BotonVideo ej={e} /></div>
           {ab === e.id && <div className="pila junta detalle"><p>{e.preparacion}</p><ol className="numerada">{e.claves.map((c) => <li key={c}>{c}</li>)}</ol>{e.error && <p><b>Error habitual.</b> {e.error}</p>}{e.propio && <button type="button" className="boton chico" onClick={() => ponE(e)}>Editar</button>}</div>}</li>)}</ul>
           : <ul className="lista">{as.map((a) => <li key={a.id} className="fila-boton"><span className="crece"><b>{a.nombre}</b>{a.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica num">P {num(a.p)}, H {num(a.h)}, G {num(a.g)} por 100 g</span></span><span className="num fijo">{num(a.kcal, 0)} kcal</span>{a.propio && <button type="button" className="enlace" onClick={() => ponE(a)}>Editar</button>}</li>)}</ul>}
         {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide con «{q}».</p>}

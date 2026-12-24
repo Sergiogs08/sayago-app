@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { IDS_MUSCULO, type Musculo } from '../dominio/tipos.ts'
+import { IDS_MUSCULO, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { sonar } from '../ui/sonido.ts'
 import { motor, VISTA, type Pose } from './motor.ts'
 
@@ -25,18 +25,24 @@ export function Hueco({ pose, tocar, etiqueta }: { pose: Pose; tocar?: (m: Muscu
 export function poseDe(ms: readonly Musculo[], y = 0.86, alto = 1.42): Pose { const v = ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0); return { giro: v > 0 ? 202 : 22, y, alto } }
 export const poseMusculo = (m: Musculo): Pose => { const [giro, y, alto, x] = VISTA[m]; return { giro, y, alto, x: x ?? 0 } }
 
-/** Retrato pequeño para las listas: la misma estatua, compuesta una vez y quieta. De frente o de espaldas, según lo que haya en oro. */
-type Capas = [Uint8ClampedArray, Uint8ClampedArray, Uint8ClampedArray]
-const capas = new Map<string, Promise<Capas>>(), AN = 150, AL = 190
-const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => {
-  const r = await fetch(`/estatua/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`), b = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas'); c.width = AN; c.height = AL
-  const g = c.getContext('2d', { willReadFrequently: true })!, w = b.width * 0.7, h = (w * AL) / AN; g.imageSmoothingEnabled = k !== 'x'; g.imageSmoothingQuality = 'high'; g.drawImage(b, b.width * 0.155, -b.height * 0.012, w, h, 0, 0, AN, AL); b.close(); return g.getImageData(0, 0, AN, AL).data
-})) as unknown as Promise<Capas>); return capas.get(v)! }
-export function Mini({ oro }: { oro: Oro }) {
+/** Retrato pequeño para las listas: la misma estatua, compuesta una vez y quieta. Se encuadra sola donde está el oro, de frente o de espaldas. */
+type Capas = ImageBitmap[]
+const capas = new Map<string, Promise<Capas>>(), AN = 144, AL = 182
+const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => createImageBitmap(await (await fetch(`/estatua/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))); return capas.get(v)! }
+let lienzo: CanvasRenderingContext2D | null = null
+export function Mini({ oro, peq }: { oro: Oro; peq?: boolean }) {
   const r = useRef<HTMLCanvasElement>(null), clave = JSON.stringify(oro)
   useEffect(() => {
-    let vivo = true; const v = IDS_MUSCULO.reduce((a, m) => a + (oro[m] ?? 0) * (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0) > 0 ? '18' : '02'
-    trae(v).then(([m, o, x]) => { const c = r.current; if (!vivo || !c) return; const g = c.getContext('2d')!, d = g.createImageData(AN, AL), t = [0, ...IDS_MUSCULO.map((q) => oro[q] ?? 0)]; for (let i = 0; i < d.data.length; i += 4) { const e = Math.min(1, t[Math.round(x[i]! / 8)] ?? 0) * (x[i + 1]! / 248), pie = Math.min(1, (AL - i / 4 / AN) / 40); for (let k = 0; k < 3; k++) d.data[i + k] = m[i + k]! * (1 - e) + o[i + k]! * 1.06 * e; d.data[i + 3] = m[i + 3]! * pie } g.putImageData(d, 0, 0) }, () => { capas.delete(v) }); return () => { vivo = false }
+    let vivo = true; const ms = IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.3), suma = ms.reduce((a, m) => a + oro[m]!, 0), v = ms.reduce((a, m) => a + oro[m]! * (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0) > 0 ? '18' : '02'
+    const alto = peq ? 0.8 : 0.98, medio = Math.min(1.5 - alto / 2, Math.max(alto / 2 - 0.1, suma ? ms.reduce((a, m) => a + oro[m]! * VISTA[m][1], 0) / suma : 1.02))
+    trae(v).then((bs) => {
+      const c = r.current; if (!vivo || !c) return; lienzo ??= Object.assign(document.createElement('canvas'), { width: AN, height: AL }).getContext('2d', { willReadFrequently: true })!; const g = lienzo
+      const [m, o, x] = bs.map((b, i) => { const h = (alto / 1.62) * b.height, w = (h * AN) / AL; g.clearRect(0, 0, AN, AL); g.imageSmoothingEnabled = i < 2; g.imageSmoothingQuality = 'high'; g.drawImage(b, b.width / 2 - w / 2, (0.5 - (medio + alto / 2 - 0.705) / 1.62) * b.height, w, h, 0, 0, AN, AL); return g.getImageData(0, 0, AN, AL).data }) as [Uint8ClampedArray, Uint8ClampedArray, Uint8ClampedArray]
+      const s = c.getContext('2d')!, d = s.createImageData(AN, AL), t = [0, ...IDS_MUSCULO.map((q) => oro[q] ?? 0)]
+      for (let i = 0; i < d.data.length; i += 4) { const e = Math.min(1, t[Math.round(x[i]! / 8)] ?? 0) * (x[i + 1]! / 248), pie = Math.min(1, (AL - i / 4 / AN) / 36); for (let k = 0; k < 3; k++) d.data[i + k] = m[i + k]! * (1 - e) + o[i + k]! * 1.06 * e; d.data[i + 3] = m[i + 3]! * pie }
+      s.putImageData(d, 0, 0)
+    }, () => { capas.delete(v) }); return () => { vivo = false }
   }, [clave]) // eslint-disable-line
-  return <canvas ref={r} className="mini" width={AN} height={AL} aria-hidden="true" />
+  return <canvas ref={r} className={'mini' + (peq ? ' peq' : '')} width={AN} height={AL} aria-hidden="true" />
 }
+export const MiniEj = ({ ej }: { ej?: Ejercicio }) => <Mini oro={Object.fromEntries((ej?.primarios ?? []).map((m) => [m, 1]))} peq />
