@@ -2,7 +2,7 @@ import type { Musculo } from '../dominio/tipos.ts'
 import { IDS_PARTE, PARTES, type Parte } from './partes.ts'
 
 /* La estatua es una sola y vive detrás de toda la app. Cada pantalla dice cómo quiere verla (giro, encuadre y qué va en oro) y ella se mueve hasta ahí.
-   Los fotogramas salen de Cycles (tools/render): 32 ángulos en mármol, los mismos en oro y una máscara con porción (45), carne o tendón, y profundidad.
+   Los fotogramas salen de Cycles (tools/render): 32 ángulos en grafito, los mismos con el músculo encendido y una máscara con porción (45), carne o tendón, y profundidad.
    Con la profundidad se calculan los ángulos intermedios, así gira sin saltos; al parar se carga la versión de alta resolución. */
 export interface Pose {
   /** grados: 0 de frente, 180 de espaldas */ giro: number
@@ -50,7 +50,7 @@ vec4 capa(sampler2D m, sampler2D o, sampler2D x, vec2 q) {
     vec2 tam = vec2(textureSize(x, 0)), t = uv(q) * tam - .5; ivec2 i0 = ivec2(floor(t)), fin = ivec2(tam) - 1; vec2 fr = t - floor(t);
     for (int j = 0; j < 4; j++) { ivec2 d = ivec2(j & 1, j >> 1); vec4 v = texelFetch(x, clamp(i0 + d, ivec2(0), fin), 0); float pe = (d.x == 1 ? fr.x : 1. - fr.x) * (d.y == 1 ? fr.y : 1. - fr.y); int id = int(v.r * 63.75 + .5); float o1 = oro[id] * (${TRONCO} ? cinto : 1.); e += pe * v.g * clamp(o1 + (n - .5) * o1 * (1. - o1) * .9, 0., 1.); luzF += pe * foco[id] * (${TRONCO} ? cinto : 1.); }
     float h = (zr + ${ZC.toFixed(3)}) / ${TALLA}, l = lleno <= 0. ? 0. : smoothstep(-.006, .006, lleno * 1.03 + (n - .5) * .035 - h), r = lleno <= 0. || lleno >= .995 ? 0. : exp(-abs(lleno * 1.03 + (n - .5) * .035 - h) * 60.) * .8; e = max(e, l);
-    vec4 oa4 = suave(o, q); vec3 au = oa4.rgb / max(oa4.a, .01); float b = q.x * .5 + q.y - barre; au += vec3(1., .86, .56) * exp(-b * b * 90.) * .42; au *= luz; /* donde el oro se quema a blanco, brillo dorado con el relieve del mármol */ au = mix(au, vec3(1., .82, .47) * (.5 + .55 * smoothstep(.35, .95, dot(c, vec3(.3, .6, .1)))), smoothstep(.45, .95, au.b) * .85); c = mix(c, au, e); c += vec3(1., .66, .24) * r * step(.001, lleno);
+    vec4 oa4 = suave(o, q); vec3 au = oa4.rgb / max(oa4.a, .01); float b = q.x * .5 + q.y - barre; au += vec3(1., .66, .30) * exp(-b * b * 90.) * .42; au *= luz; /* donde el fuego se quema a blanco, brillo ámbar con el relieve de la figura */ float lc = dot(c, vec3(.3, .6, .1)); au = mix(au, vec3(1., .57, .15) * (.42 + .62 * lc) + vec3(.16, .13, .07) * smoothstep(.7, 1., lc), smoothstep(.22, .7, au.b) * .92); c = mix(c, au, e); c += vec3(1., .66, .24) * r * step(.001, lleno);
     c *= mix(1., mix(.42, 1.06, luzF), focoF);
   } else c *= mix(1., .5, focoF);
   return vec4(c, 1.) * a.a; }
@@ -60,7 +60,7 @@ void main() {
 const VP = `#version 300 es
 in vec4 s; uniform float t, brote, dpr, cuanto; uniform vec2 pant, origenP; out float al; void main(){ float v = fract(s.w + t * (.012 + s.z * .02)); vec2 q = vec2(s.x + sin(t * .3 + s.w * 40.) * .02, 1. - v); float r = brote * (.35 + s.z * .9); vec2 b = origenP + vec2(cos(s.w * 6.283) * r * .42 * pant.y / pant.x, sin(s.w * 6.283) * r * .42 + brote * brote * .12); float eb = step(.5, s.y) * step(.001, brote); q = mix(q, b, eb); al = eb > .5 ? (1. - brote) * 1.4 : cuanto * sin(v * 3.1416) * (.25 + .6 * s.z); gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.); gl_PointSize = dpr * (1. + s.z * 2.6) * (eb > .5 ? 1.5 : 1.); }`
 const FP = `#version 300 es
-precision highp float; in float al; out vec4 c; void main(){ float r = length(gl_PointCoord - .5) * 2., a = smoothstep(1., .1, r) * al; c = vec4(vec3(1., .82, .5) * a, a * .5); }`
+precision highp float; in float al; out vec4 c; void main(){ float r = length(gl_PointCoord - .5) * 2., a = smoothstep(1., .1, r) * al; c = vec4(vec3(1., .88, .74) * a, a * .5); }`
 
 type Tex = { m: WebGLTexture; o: WebGLTexture; x: WebGLTexture; bits: ImageBitmap; uso: number }
 const mod = (a: number, n: number) => ((a % n) + n) % n
@@ -99,7 +99,7 @@ class Motor {
 
   private trae(k: number) {
     if (this.tex.has(k) || this.pide.has(k) || this.pide.size > 3 || (this.falla.get(k) ?? 0) > performance.now()) return; this.pide.add(k)
-    Promise.all(['m', 'o', 'x'].map((q) => mapa(`/estatua/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => {
+    Promise.all(['m', 'o', 'x'].map((q) => mapa(`/figura/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => {
       if (!this.lienzo || !this.pide.has(k)) return; this.tex.set(k, { m: this.textura(m!), o: this.textura(o!), x: this.textura(x!), bits: x!, uso: performance.now() }); m!.close(); o!.close()
       if (this.tex.size > 9) { const v = [...this.tex].filter(([q]) => q !== k).sort((a, b) => a[1].uso - b[1].uso)[0]!; [v[1].m, v[1].o, v[1].x].forEach((q) => this.gl.deleteTexture(q)); v[1].bits.close(); this.tex.delete(v[0]) }
       this.falla.delete(k); this.despierta()
@@ -108,7 +108,7 @@ class Motor {
   private falla = new Map<number, number>()
   private afina(k: number) {
     if (this.hdPide === k) return; this.hdPide = k; const c = this.lienzo!; if (c.height / this.al.v * AL < 1050) return
-    Promise.all(['m', 'o', 'x'].map((q) => mapa(`/estatua/hd/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => { if (!this.lienzo || this.hdPide !== k) return; if (this.hd) { this.gl.deleteTexture(this.hd.m); this.gl.deleteTexture(this.hd.o); this.gl.deleteTexture(this.hd.x) } this.hd = { k, m: this.textura(m!), o: this.textura(o!), x: this.textura(x!) }; m!.close(); o!.close(); x!.close(); this.hdF.fija(0); this.hdF.d = 1; this.despierta() }, () => { this.hdPide = -1 })
+    Promise.all(['m', 'o', 'x'].map((q) => mapa(`/figura/hd/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => { if (!this.lienzo || this.hdPide !== k) return; if (this.hd) { this.gl.deleteTexture(this.hd.m); this.gl.deleteTexture(this.hd.o); this.gl.deleteTexture(this.hd.x) } this.hd = { k, m: this.textura(m!), o: this.textura(o!), x: this.textura(x!) }; m!.close(); o!.close(); x!.close(); this.hdF.fija(0); this.hdF.d = 1; this.despierta() }, () => { this.hdPide = -1 })
   }
 
   /** La última pantalla que lo pide manda; al quitarla, la estatua se retira */
@@ -130,8 +130,8 @@ class Motor {
   /** Coloca la estatua en lo que de verdad se ve: entre la cabecera y el texto. Entera o de medio cuerpo, con la cabeza dentro; de cerca, el músculo en el centro. */
   private medido = 0; private encaja() {
     const u = this.huecos.at(-1); if (!u) return; this.medido = performance.now(); const p = u.pose, r = u.el.getBoundingClientRect(), H = r.height; if (!H) { this.y.d = p.y; this.al.d = p.alto; return }
-    const baja = u.el.closest('.cuerpo-hoja')?.scrollTop ?? 0, t = u.el.parentElement?.querySelector('.portada-texto')?.getBoundingClientRect(), tapa = t && t.left < r.left + r.width / 2, a = Math.max(tapa ? 0 : H * 0.03, tapa ? this.techoY - r.top - baja : 0) + 8, b = tapa ? Math.max(a + H * 0.3, t.top - r.top) : H - 8
-    if (p.foco || p.bajo) { /* en escritorio, sin que los brazos pisen la columna del texto */ this.al.d = tapa ? p.alto : Math.max(p.alto, (0.68 * H) / r.width); this.y.d = p.y - ((H / 2 - (a + b) / 2) * this.al.d) / H }
+    const baja = u.el.closest('.cuerpo-hoja')?.scrollTop ?? 0, t = u.el.parentElement?.querySelector('.portada-texto')?.getBoundingClientRect(), tapa = t && t.left < r.left + r.width / 2, a = Math.max(tapa ? 0 : H * 0.03, tapa ? this.techoY - r.top - baja : 0) + 8, b = tapa ? Math.max(a + H * 0.3, t.top - r.top) : H - 8, bb = r.width < 600 ? b - 40 : b
+    if (p.foco || p.bajo) { /* en escritorio, sin que los brazos pisen la columna del texto */ const busto = !tapa && p.y > 1.12; /* si la cabeza asoma, entra entera y el músculo queda debajo */ this.al.d = tapa ? p.alto : Math.max(busto ? (H * (1.79 - p.y + p.alto * 0.34)) / (bb - a) : p.alto, (0.68 * H) / r.width); this.y.d = busto ? 1.79 - ((H / 2 - a) * this.al.d) / H : p.y - ((H / 2 - (a + b) / 2) * this.al.d) / H }
     else { this.al.d = p.alto >= 2 ? (H * 1.84) / (b + (tapa ? 22 : 0) - a) : p.alto; this.y.d = 1.765 - ((H / 2 - a) * this.al.d) / H }
   }
   private metaGiro = NaN
@@ -192,7 +192,7 @@ class Motor {
   }
   private viaja = false; private media = 0.016; private techo = 2.5; private cambio = 0; private lento = false; polvo = 0
   /** Deja el resto de ángulos en la caché, sin prisa, para que el primer giro ya vaya fino */
-  private templa() { const sig = [...Array(N).keys()].flatMap((k) => ['x', 'm', 'o'].map((q) => `/estatua/${q}${nn(k)}.webp`)), va = () => { const u = sig.shift(); if (u && this.lienzo) fetch(u).then((r) => r.blob()).catch(() => {}).finally(va) }; const c = (navigator as { connection?: { saveData?: boolean } }).connection; if (!c?.saveData) setTimeout(() => { va(); va() }, 1200) }
+  private templa() { const sig = [...Array(N).keys()].flatMap((k) => ['x', 'm', 'o'].map((q) => `/figura/${q}${nn(k)}.webp`)), va = () => { const u = sig.shift(); if (u && this.lienzo) fetch(u).then((r) => r.blob()).catch(() => {}).finally(va) }; const c = (navigator as { connection?: { saveData?: boolean } }).connection; if (!c?.saveData) setTimeout(() => { va(); va() }, 1200) }
 }
 export const motor = new Motor()
 if (import.meta.env.DEV) Object.assign(globalThis, { motor })

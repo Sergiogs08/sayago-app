@@ -10,7 +10,8 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 5. Nada simulado, ni botones sin función, ni cifras que la app no pueda saber.
 
 ## Listón visual
-- Mármol, oro y azul noche. El cuerpo es un hombre atlético normal: piel lisa sobre anatomía real, cara, pelo y pantalón corto. Nada de músculos en carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
+- Plató a oscuras, atleta de grafito, fuego solo donde hay trabajo (ver «Dirección de arte» en `DECISIONES.md`). El cuerpo es un hombre atlético normal, con cara, pelo y pantalón corto. Fibras solo en el músculo que trabaja; nada de carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
+- Una sola familia tipográfica, dos radios, un acento. Antes de añadir otro color, otra letra u otra sombra, quitar algo.
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
 - Zonas táctiles de 40 px o más y contraste de 4,5 o más.
 

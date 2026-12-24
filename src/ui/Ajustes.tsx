@@ -8,7 +8,7 @@ import { EnlacePrivacidad, FormResponsable, Quien, useResponsable } from './Priv
 import { useMarco } from './contexto.tsx'
 import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
 
-const TEMAS = [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']] as const, SINO = [['auto', 'Sí'], ['no', 'No']] as const
+const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']] as const, SINO = [['auto', 'Sí'], ['no', 'No']] as const
 const COPIA = 'sayago-ultima-copia'
 
 function FormClave({ listo }: { listo: () => void }) {
@@ -59,7 +59,7 @@ export function Ajustes() {
           <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void hacer('exportar', async () => descargar(`sayago-mis-datos-${hoy()}.json`, await llamar('exportar_cliente', { atleta: d.usuario.id })))}>{ocupado === 'exportar' ? 'Preparando el archivo' : 'Descargar mis datos'}</button>
           <button type="button" className="boton lleno" onClick={() => ponPide('retirar')}>Retirar mi permiso</button>
           <button type="button" className="boton lleno peligro" onClick={() => ponPide('borrar')}>Borrar mi cuenta y mis datos</button></section>}
-        <section className="pila junta"><h2>Créditos</h2><p className="suave chica">La escultura y las figuras parten de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>; el esqueleto y los puños, de MakeHuman (CC0). Las obras derivadas se comparten con la misma licencia.</p></section>
+        <section className="pila junta"><h2>Créditos</h2><p className="suave chica">Las figuras parten de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>; el esqueleto y los puños, de MakeHuman (CC0). Las obras derivadas se comparten con la misma licencia.</p></section>
         <button type="button" className="boton lleno" disabled={ocupado === 'salir'} onClick={() => demo || !d.pendientes ? (ponO('salir'), void salir()) : ponPide('salir')}>{ocupado === 'salir' ? 'Cerrando sesión' : demo ? 'Salir de la demostración' : 'Cerrar sesión'}</button>
       </div>
       {pide === 'salir' && <Confirmar titulo="Hay cambios sin enviar" texto={`Si sales ahora se pierden ${d.pendientes} cambios que aún no han llegado al servidor.`} boton="Salir y perderlos" hacer={() => salir()} cerrar={() => ponPide(null)} />}

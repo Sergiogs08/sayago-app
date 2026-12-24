@@ -50,7 +50,7 @@ function contorno(c: Cuerpo, r: Resuelto, O: V, n: V, vale: (hueso: string) => b
 function banda(o: number[], con: V[], n: V) {
   const K = con.length, c = por(con.reduce((a, p) => mas(a, p), [0, 0, 0] as V), 1 / K), fuera = con.map((p, i) => { const t = uni(menos(con[(i + 1) % K]!, con[(i + K - 1) % K]!)); let f = uni(cruz(t, n)); if (pun(f, menos(p, c)) < 0) f = por(f, -1); return f })
   const aro = (al: number, g: number, nor: (i: number) => V): P[] => con.map((p, i) => ({ p: mas(mas(p, por(fuera[i]!, g)), por(n, al)), n: nor(i) })), H = 0.13, a0 = 0.02, a1 = 0.06
-  tela(o, aro(-H, a1, (i) => fuera[i]!), aro(H, a1, (i) => fuera[i]!), 1); tela(o, aro(H, a1, () => n), aro(H, a0, () => n), 1); tela(o, aro(-H, a0, () => por(n, -1)), aro(-H, a1, () => por(n, -1)), 1)
+  tela(o, aro(-H, a1, (i) => fuera[i]!), aro(H, a1, (i) => fuera[i]!), 3); tela(o, aro(H, a1, () => n), aro(H, a0, () => n), 3); tela(o, aro(-H, a0, () => por(n, -1)), aro(-H, a1, () => por(n, -1)), 3)
   // Rayas: una por centímetro y más larga cada cinco
   const L = con.map((p, i) => Math.hypot(...menos(con[(i + 1) % K]!, p))), T = L.reduce((a, b) => a + b, 0), m: Mat = 5, en = (s: number): [V, V] => { let j = 0; s = ((s % T) + T) % T; while (s > L[j]!) s -= L[j++]!; const f = s / L[j]!, k = (j + 1) % K; return [entre(con[j]!, con[k]!, f), uni(entre(fuera[j]!, fuera[k]!, f))] }
   for (let i = 0; i * 0.1 < T - 0.05; i++) { const [p, f] = en(i * 0.1), [q, g] = en(i * 0.1 + 0.022), y1 = H - 0.012, y0 = H - (i % 5 ? 0.09 : 0.17), e = a1 + 0.004, v = (x: V, d: V, y: number): P => ({ p: mas(mas(x, por(d, e)), por(n, y)), n: d }); tela(o, [v(p, f, y0), v(q, g, y0)], [v(p, f, y1), v(q, g, y1)], m, false) }
@@ -60,6 +60,6 @@ function pinza(id: string, con: V[], c: V, hacia: V, dir: V): Pieza[] {
   const f = uni(hacia), p = con.reduce((a, q) => pun(menos(q, c), f) / Math.hypot(...menos(q, c)) > pun(menos(a, c), f) / Math.hypot(...menos(a, c)) ? q : a), d = uni(menos(dir, por(f, pun(dir, f)))), l = uni(cruz(d, f)), at = (x: number, y: number, z: number) => mas(p, mas(mas(por(l, x), por(d, y)), por(f, z)))
   return [piezaMalla(malla('pinza-' + id, (o) => {
     for (const s of [-1, 1]) { const N = 28, aro = (r: number, x: number, nor: (a: number) => V): P[] => Array.from({ length: N }, (_, i) => { const a = (i / N) * 2 * Math.PI; return { p: at(s * x, Math.cos(a) * r * 1.5, 0.2 + Math.sin(a) * r), n: nor(a) } }), lat = (a: number) => uni(mas(por(d, Math.cos(a)), por(f, Math.sin(a)))), cara = por(l, s)
-      tela(o, aro(0.27, 0.14, lat), aro(0.27, 0.24, lat), 1); tela(o, aro(0.27, 0.24, () => cara), aro(0.001, 0.26, () => cara), 1); tela(o, aro(0.27, 0.14, () => por(cara, -1)), aro(0.001, 0.14, () => por(cara, -1)), 1) }
+      tela(o, aro(0.27, 0.14, lat), aro(0.27, 0.24, lat), 3); tela(o, aro(0.27, 0.24, () => cara), aro(0.001, 0.26, () => cara), 3); tela(o, aro(0.27, 0.14, () => por(cara, -1)), aro(0.001, 0.14, () => por(cara, -1)), 3) }
   }))]
 }

@@ -5,17 +5,17 @@ import type { Expediente } from '../dominio/analisis.ts'
 
 export type Tema = 'auto' | 'claro' | 'oscuro'
 export interface Preferencias { tema: Tema; movimiento: 'auto' | 'no'; sonido: boolean }
-const CLAVE = 'sayago-preferencias', BASE: Preferencias = { tema: 'auto', movimiento: 'auto', sonido: true }
-export const leerPref = (): Preferencias => { try { return { ...BASE, ...JSON.parse(localStorage.getItem(CLAVE) ?? '{}') } } catch { return BASE } }
+const CLAVE = 'sayago-preferencias', BASE: Preferencias = { tema: 'oscuro', movimiento: 'auto', sonido: true }
+export const leerPref = (): Preferencias => { try { const p = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Partial<Preferencias> & { v?: number }; /* antes «automático» venía puesto de serie: ahora solo cuenta si se elige */ if (p.tema === 'auto' && !p.v) delete p.tema; return { ...BASE, ...p } } catch { return BASE } }
 const enOscuro = matchMedia('(prefers-color-scheme: dark)')
 /** El mismo cálculo se hace en index.html antes de pintar, para que no haya un destello del otro tema */
 export function aplicarTema(t = leerPref().tema) {
   const o = t === 'oscuro' || (t === 'auto' && enOscuro.matches)
   document.documentElement.dataset.tema = o ? 'oscuro' : 'claro'
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0a1229' : '#efe6d5')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0b0d10' : '#e9eaea')
 }
 enOscuro.addEventListener('change', () => aplicarTema())
-export const guardarPref = (p: Preferencias) => { localStorage.setItem(CLAVE, JSON.stringify(p)); aplicarTema(p.tema) }
+export const guardarPref = (p: Preferencias) => { localStorage.setItem(CLAVE, JSON.stringify({ ...p, v: 2 })); aplicarTema(p.tema) }
 export interface Marco { pref: Preferencias; ponerPref: (p: Partial<Preferencias>) => void; avisar: (t: string, accion?: { texto: string; hacer: () => void }) => void; salir: (vaciar?: boolean) => Promise<void> }
 export const CtxMarco = createContext<Marco>(null!)
 export const useMarco = () => useContext(CtxMarco)

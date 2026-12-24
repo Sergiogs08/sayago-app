@@ -3,20 +3,32 @@
 | Tema | Decisión | Motivo |
 |---|---|---|
 | Modelo 3D | Z-Anatomy (CC BY-SA 4.0) unido en 25 músculos seleccionables | Es el único modelo libre completo con cabezas separadas. BodyParts3D a secas no trae dorsal ancho ni recto abdominal. |
-| Aspecto del cuerpo | Estatua de mármol; lo trabajado, en pan de oro | Identidad propia y lectura inmediata. |
+| Aspecto del cuerpo | Atleta de grafito; lo trabajado, encendido con sus fibras | El color solo aparece donde hay trabajo: se lee de un vistazo. |
 
-## Rediseño: la estatua (24/12/2026)
+## Dirección de arte: plató a oscuras (noche del 24/12/2026)
+
+Sustituye al mármol, el oro y el azul noche. Sergio pidió no reconocer el aspecto anterior y dio autonomía de criterio.
+
+- **Una idea: un plató a oscuras y un atleta de grafito. El color solo aparece donde hay trabajo.** Fuego (`--fuego`) es músculo que trabaja, serie guardada, marca u objetivo cumplido. Los botones principales son hueso; el resto, grafito. Si algo es naranja y no es trabajo hecho o por hacer, sobra.
+- **Oscuro de serie.** Claro y automático se eligen en Ajustes, con el mismo contraste AA. Antes venía «automático» sin que nadie lo eligiera: ese valor antiguo cuenta como oscuro.
+- **Una sola letra, Archivo** (OFL): estrecha y con peso en títulos y cifras, normal en el texto y expandida solo en la palabra SAYAGO. Las cifras se leen a un metro, en el suelo del gimnasio.
+- **Las fibras siguen la anatomía.** `tools/render/fibras.py` da a cada punto su dirección de fibra según origen e inserción (abanico o fusiforme con su penación). La usan los renders y también el sombreador de las demostraciones.
+- **Las demostraciones comparten plató con la figura:** cuatro cajas de luz, sombra de la principal, oclusión calculada sobre la propia escena, suelo de goma que solo existe donde llega la luz. Maquinaria negra lacada, acero solo donde se agarra o se carga.
+- **La cámara encuadra el recorrido entero** desde cualquier ángulo: el atleta llena la pantalla y la cabeza no se corta. Las puntas de una barra larga pueden salirse.
+- **3D en vivo y no vídeo grabado.** Un vídeo no se gira, no se para en el punto que interesa ni carga los kilos de la serie, y 126 vídeos pesarían cientos de megas. El vídeo propio del preparador sigue teniendo prioridad si lo sube.
+- **Icono:** la misma idea que eligió Sergio (S cruzada por una mancuerna), con la letra y los colores nuevos.
+- Radios: 14 y 10 px, 22 en hojas. Sin sombras de adorno ni degradados dorados.
+
+## La figura (24/12/2026)
 
 Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, letras, números, botones y sonidos.
 
-- **Una sola estatua, viva, detrás de toda la app.** No se recarga: viaja de una pantalla a otra. En cada una dice algo: en Hoy, lo que toca; en el entreno, el músculo se dora con cada serie; en Dieta, el oro sube desde los pies con lo comido; en Cuerpo, el volumen de la semana, y se toca para abrir un músculo; en Equipo, la media de los atletas. El oro significa siempre «hecho» o «toca», nunca adorno.
-- **Fotogramas de Cycles, no 3D en tiempo real.** 32 ángulos en mármol y en oro, más una máscara con músculo y profundidad. Un WebGL ligero los mezcla, calcula los ángulos intermedios con la profundidad y dora cada músculo. Da calidad de render en un móvil normal y pesa unos 160 KB por ángulo. Al parar carga la versión grande.
+- **Una sola estatua, viva, detrás de toda la app.** No se recarga: viaja de una pantalla a otra. En cada una dice algo: en Hoy, lo que toca; en el entreno, el músculo se enciende con cada serie; en Dieta, el oro sube desde los pies con lo comido; en Cuerpo, el volumen de la semana, y se toca para abrir un músculo; en Equipo, la media de los atletas. El oro significa siempre «hecho» o «toca», nunca adorno.
+- **Fotogramas de Cycles, no 3D en tiempo real.** 32 ángulos en grafito y con el músculo encendido, más una máscara con músculo y profundidad. Un WebGL ligero los mezcla, calcula los ángulos intermedios con la profundidad y enciende cada músculo. Da calidad de render en un móvil normal y pesa unos 160 KB por ángulo. Al parar carga la versión grande.
 - **Si el móvil va justo**, baja la resolución solo mientras se mueve. Sin WebGL2 se ve la app sin estatua, con toda la información en texto.
-- **Una letra, Mona Sans** (licencia OFL): ancha en títulos y cifras, normal en el texto. Marcellus queda solo para la palabra SAYAGO.
 - **Sonidos sintetizados, sin archivos:** piedra al tocar, trinquete en más y menos, una campana que sube una nota por serie y un acorde en las marcas. Se apagan en Ajustes.
 - **Regla de pesos** bajo los kilos: se arrastra y cada raya es un salto. Repite lo que hacen los mandos.
 - Los dos temas siguen siendo obligatorios, con contraste AA medido sobre los píxeles. Se respeta «reducir movimiento».
-- Sin cabeza y sin detalle íntimo: es una pieza de museo, no una persona.
 
 ## Fase 1
 
@@ -25,7 +37,7 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 - **Una versión nueva espera a que la persona pulse «Actualizar».** No recarga a mitad de una serie.
 - **Sin confirmación por correo.** La invitación de un solo uso ya identifica al cliente y el correo gratuito de Supabase es muy limitado.
 - **Los subtítulos van debajo del vídeo**, con un solo botón de pausa, para no tapar el movimiento.
-- **Icono:** la S cruzada por una mancuerna, en dos tintas planas. Sergio eligió la opción 1 de tres. Se regenera con `tools/icono.mjs`.
+- **Icono:** la S cruzada por una mancuerna, en tintas planas. Sergio eligió la opción 1 de tres. Se regenera con `tools/icono.mjs`.
 - **Usuario en vez de correo.** Quien escribe un nombre sin arroba entra con `nombre@sayago.invalid`, una dirección que no existe. Esas cuentas las crea el preparador; las invitaciones siguen pidiendo correo.
 - **Cuentas de prueba con contraseña corta.** Las pidió Sergio para probar, solo con datos ficticios. Cambiarlas exige 10 caracteres y cierra las demás sesiones.
 - **La web se queda en Vercel** (decisión de Sergio, 24/12/2026: uso interno, sabiendo que el plan gratuito no permite uso comercial). Cloudflare queda preparado por si hace falta.

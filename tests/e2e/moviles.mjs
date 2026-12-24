@@ -14,6 +14,7 @@ await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
       const ctx = await nav.newContext({ ...d, viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: ios ? 'light' : 'dark' }), p = await ctx.newPage(); p.setDefaultTimeout(9000)
       p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message')) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
       if (ios) await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: sessionStorage.getItem('fuera') !== '1' }))
+      if (ios) await ctx.addInitScript(() => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: 'claro', v: 2 }))) // en claro la hora del iPhone, que es blanca, necesita su franja oscura
       const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: arriba, topMax: arriba, bottom: abajo, bottomMax: abajo } })
       await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor()
       for (const r of RUTAS[rol]) {

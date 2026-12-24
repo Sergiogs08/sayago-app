@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
 import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
-import { aFecha, corta, DIAS, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { AvisoClave } from '../ui/AvisoClave.tsx'
@@ -39,10 +39,9 @@ export function Hoy() {
   const ps = r ? null : pasosPrimeros(d, x), van = ps ? ps.filter((q) => q.hecho).length / ps.length : 0, sigue = ps?.[0]!.hecho === false ? ps[0]! : null
   const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 0.3 + 0.7 * van }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); return { ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.5), oro } }, [r, dia, x, ej, f, van])
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
-  const h = new Date().getHours(), hola = `${h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'}, ${x.ficha.nombre.split(' ')[0]}`
   return (
-    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={64} etiqueta={dia ? `Estatua con los músculos de ${dia.nombre} en oro` : 'Estatua'} portada={<>
-          <header><p className="pista">{hola}. {larga(f)[0]!.toUpperCase() + larga(f).slice(1)}</p><h1>{dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino'}</h1>
+    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={64} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
+          <header><h1>{dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino'}</h1>
             <p className="suave">{dia ? `${dia.items.length} ${dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}, ${total} series. Unos ${Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5} minutos.${sem ? ` ${tituloSemana(r!, sem.k)}.` : ''}` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p></header>
           {dia && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
@@ -78,10 +77,9 @@ export function Hoy() {
 }
 /** La semana en siete figuras: las de los días entrenados quedan en oro */
 function Semana({ r, f }: { r: Rutina; f: string }) {
-  const { d, x } = useSujeto(), l = semanaDe(f), tira = useRef<HTMLOListElement>(null)
-  useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('.hoy'); if (t && a) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.clientWidth) / 2 }, [])
+  const { d, x } = useSujeto(), l = semanaDe(f)
   const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
   return <section className="pila junta"><div className="fila entre"><h2>Tu semana</h2><span className="suave chica">{van} de {Math.max(tocan, van)} entrenos</span></div>
-    <ol className="semana" ref={tira}>{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : {}} marco={ses || !plan ? undefined : oroDe(plan.items, d.ejercicios)} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</b></>
-      return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : '')}>{ses ? <Link href={'/entreno/' + ses.id} aria-label={`${q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)} ${ses.nombre}, ${DIAS[i]}, hecho`}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
+    <ol className="semana">{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : oroDe(plan!.items, d.ejercicios)} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? <span className="oculto">Descanso</span>}{ses && <i className="ya" />}</b></>
+      return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : plan ? '' : ' libre')}>{ses ? <Link href={'/entreno/' + ses.id} aria-label={`${q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)} ${ses.nombre}, ${DIAS[i]}, hecho`}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
 }

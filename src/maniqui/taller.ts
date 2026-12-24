@@ -82,7 +82,7 @@ export const rodillo = (o: Obra, l: number, r: number) => { const e = Math.min(0
 export const puno = (o: Obra, l: number) => { const pf: [number, number][] = [[-l, 0.15]]; const N = Math.round(l * 9); for (let i = 0; i < N; i++) { const a = -l + (i / N) * 2 * l, d = 2 * l / N; pf.push([a + d * 0.12, 0.178], [a + d * 0.78, 0.178], [a + d * 0.88, 0.166]) } pf.push([l, 0.15]); torno(o, [0, 0, 0], [1, 0, 0], pf, 5, 20); for (const s of [-1, 1]) torno(o, [0, 0, 0], [s, 0, 0], [[l - 0.02, 0.15], [l - 0.02, 0.235], [l + 0.03, 0.25], [l + 0.12, 0.24], [l + 0.15, 0.2], [l + 0.15, 0]], 1, 24) }
 /** Polea con canal y soporte */
 export const roldana = (o: Obra, r = 0.52) => { torno(o, [0, 0, 0], [1, 0, 0], [[-0.13, r * 0.4], [-0.13, r * 0.92], [-0.1, r], [-0.04, r * 0.86], [0.04, r * 0.86], [0.1, r], [0.13, r * 0.92], [0.13, r * 0.4]], 5, 36); eje(o, [0, 0, 0], 0.17, r * 0.42) }
-const LETRA = (p: number, q: string) => `${p} ${q} "Mona Sans Variable", "Arial Black", sans-serif`
+const LETRA = (p: number, q: string) => `${p} ${q} "Archivo Variable", "Arial Black", sans-serif`
 const num = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
 const PASO = 0.27, Y0 = 0.9, ZP = -0.98
 /** Columna de polea con su pila. Mira hacia +Z y las placas van detrás; `n` son las que se lleva el pasador */

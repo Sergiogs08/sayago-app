@@ -5,14 +5,14 @@ import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { DEMOS } from './ejercicios.ts'
-import { encuadre, oroDe, plantea } from './escena.ts'
+import { encuadre, enmarca, oroDe, plantea } from './escena.ts'
 import { mas, por, type V } from './mates.ts'
 import { cargarCuerpo, Escultura, type Cuerpo, type Encuadre } from './motor.ts'
 
 /** Una sola escultura para toda la app: el lienzo se muda de sitio, no se vuelve a montar */
 let taller: { c: Cuerpo; e: Escultura; lz: HTMLCanvasElement } | null = null
 export async function abreTaller() {
-  const [c] = await Promise.all([cargarCuerpo(), document.fonts?.load('800 40px "Mona Sans Variable"', 'SAYAGO 0123456789').catch(() => {})]); if (taller) return taller // la letra tiene que estar antes de grabarla en el hierro
+  const [c] = await Promise.all([cargarCuerpo(), document.fonts?.load('800 40px "Archivo Variable"', 'SAYAGO 0123456789').catch(() => {})]); if (taller) return taller // la letra tiene que estar antes de grabarla en el hierro
   const lz = document.createElement('canvas'); lz.setAttribute('aria-hidden', 'true'); lz.addEventListener('webglcontextlost', () => { taller = null }, { once: true })
   return taller = { c, e: new Escultura(lz, c), lz }
 }
@@ -59,18 +59,17 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         e.entra = Math.min(1, e.entra + dt * 1.9); const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : momento(e.t, d.baja), { r, piezas } = plantea(ta.c, d, q.k, !!d.alterna && n % 2 === 1, pesoRef.current, e.entra), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
         const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
-        let c: Encuadre = { ...base, giro: e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), alza: e.alza, radio: base.radio / e.zoom }
+        let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); c.radio /= e.zoom
         if (e.cerca > 0 && foco) { const p = r.p[foco[0]]!, z = e.cerca, m = (a: number, b: number) => a + (b - a) * z; c = { ...c, centro: mas(por(c.centro, 1 - z), por(p, z)) as V, radio: m(c.radio, foco[2] * 1.15 / e.zoom) } }
-        try { ta.e.pintar(r, piezas, oro, 0.25 + activo * 0.75, c, document.documentElement.dataset.tema === 'oscuro') } catch { ponFallo('El dibujo se ha parado.'); return }
+        try { ta.e.pintar(r, piezas, oro, 0.25 + activo * 0.75, c) } catch { ponFallo('El dibujo se ha parado.'); return }
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
         if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca) raf = requestAnimationFrame(pinta); else antes = 0
       }
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
       const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => e.pide()); ro.observe(cj)
-      const tema = new MutationObserver(() => e.pide()); tema.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] })
       const perdido = () => { if (vivo) ponIntento((x) => x + 1) }; ta.lz.addEventListener('webglcontextlost', perdido); const rueda = (w: WheelEvent) => { if (!w.ctrlKey) return; w.preventDefault(); e.mZoom = Math.max(0.8, Math.min(3, e.mZoom * Math.exp(-w.deltaY * 0.01))); e.pide() }; cj.addEventListener('wheel', rueda, { passive: false })
-      lim.push(() => { io.disconnect(); ro.disconnect(); tema.disconnect(); ta.lz.removeEventListener('webglcontextlost', perdido); cj.removeEventListener('wheel', rueda); if (ta.lz.parentElement === cj) ta.lz.remove() })
+      lim.push(() => { io.disconnect(); ro.disconnect(); ta.lz.removeEventListener('webglcontextlost', perdido); cj.removeEventListener('wheel', rueda); if (ta.lz.parentElement === cj) ta.lz.remove() })
       ponListo(true); e.pide()
     }).catch((x: unknown) => { if (vivo) ponFallo(x instanceof Error && x.message === 'Sin modelo' || x instanceof TypeError ? 'La figura se descarga una vez y luego funciona sin conexión. Conéctate y vuelve a intentarlo.' : 'Este navegador no puede dibujar en 3D. Sigue los pasos escritos.') })
     return () => { vivo = false; cancelAnimationFrame(raf); e.pide = () => {}; lim.forEach((f) => f()) }
@@ -100,17 +99,17 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
   return (
     <div className="demo pila junta">
       <div ref={caja} className="demo-escena" data-listo={listo || undefined} role="application" tabIndex={0} aria-label={`${ej.nombre} en 3D. Flechas para girar, espacio para parar.`} onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onDoubleClick={() => { ponVista(null); const b = taller && encuadre(taller.c, d, peso); if (b) { e.mGiro = cerca(e.giro, b.giro); e.mAlza = b.alza }; e.mZoom = 1; e.mCerca = 0; e.tocado = false; e.pide() }} onKeyDown={tecla}>
-        {!listo && <p className="demo-carga">Preparando la escultura</p>}
+        {!listo && <p className="demo-carga">Preparando la demostración</p>}
       </div>
       <div className="demo-vistas" role="group" aria-label="Desde dónde mirar">{VISTAS.map(([k, t]) => <button key={k} type="button" aria-pressed={vista === k} onClick={() => mira(k)}>{t}</button>)}</div>
-      {forma && <div className="demo-peso" role="group" aria-label="Peso de la demostración"><button type="button" className="mando" aria-label="Ver con menos peso" onClick={() => pesa(-1)}><Trazo n="menos" /></button><p aria-live="polite"><b className="num">{forma === 'lastre' && !peso ? 'Sin lastre' : `${num(peso, 2)} kg`}</b><span>{explica({ id: demo, equipo: ej.equipo }, peso)}</span></p><button type="button" className="mando" aria-label="Ver con más peso" onClick={() => pesa(1)}><Trazo n="mas" /></button></div>}
-      {forma && usar && peso !== suyo && <button type="button" className="boton chico demo-usar" onClick={() => usar(peso)}>Poner {num(peso, 2)} kg en mi serie</button>}
       <div className="demo-mando">
         <button type="button" className="demo-anda" aria-label={anda ? 'Parar' : 'Mover'} onClick={() => ponAnda(!anda)}><Trazo n={anda ? 'pausa' : 'ver'} /></button>
         <div className="crece"><b className="demo-fase" aria-live="off">{rotulo}</b><input ref={riel} type="range" className="linea-tiempo" min={0} max={1000} defaultValue={0} aria-label="Punto de la repetición" onInput={(x) => { e.t = Math.floor(e.t / CICLO) * CICLO + Number(x.currentTarget.value) / 1000.01 * CICLO; ponAnda(false); e.pide() }} onPointerUp={(x) => x.currentTarget.blur()} /></div>
         <button type="button" className="boton chico" aria-pressed={lenta} onClick={() => ponLenta(!lenta)}>{lenta ? 'Lenta' : 'Normal'}</button>
       </div>
       <p className="demo-clave" key={rep % Math.max(1, ej.claves.length)}>{clave}</p>
+      {forma && <div className="demo-peso" role="group" aria-label="Peso de la demostración"><button type="button" className="mando" aria-label="Ver con menos peso" onClick={() => pesa(-1)}><Trazo n="menos" /></button><p aria-live="polite"><b className="num">{forma === 'lastre' && !peso ? 'Sin lastre' : `${num(peso, 2)} kg`}</b><span>{explica({ id: demo, equipo: ej.equipo }, peso)}</span></p><button type="button" className="mando" aria-label="Ver con más peso" onClick={() => pesa(1)}><Trazo n="mas" /></button></div>}
+      {forma && usar && peso !== suyo && <button type="button" className="boton chico demo-usar" onClick={() => usar(peso)}>Poner {num(peso, 2)} kg en mi serie</button>}
       <p className="demo-musculos"><span><i className="oro-lleno" />{nombres(ej.primarios)}</span>{ej.secundarios.length > 0 && <span><i className="oro-suave" />Ayudan: {nombres(ej.secundarios)}</span>}</p>
     </div>
   )

@@ -29,13 +29,13 @@ export const poseMusculo = (m: Musculo): Pose => { const [giro, y, alto, x] = VI
 /** Retrato pequeño para las listas: la misma estatua, compuesta una vez y quieta. Se encuadra sola donde está el oro, de frente o de espaldas. */
 type Capas = ImageBitmap[]
 const capas = new Map<string, Promise<Capas>>(), AN = 144, AL = 182
-const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => createImageBitmap(await (await fetch(`/estatua/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))); return capas.get(v)! }
+const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => createImageBitmap(await (await fetch(`/figura/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))); return capas.get(v)! }
 let lienzo: CanvasRenderingContext2D | null = null
 /** `marco`: músculos que mandan en el encuadre cuando aún no hay oro (un día por hacer) */
 export function Mini({ oro, marco, peq }: { oro: Oro; marco?: Oro; peq?: boolean }) {
   const r = useRef<HTMLCanvasElement>(null), clave = JSON.stringify([oro, marco])
   useEffect(() => {
-    let vivo = true; const f = marco ?? oro, ms = IDS_MUSCULO.filter((m) => (f[m] ?? 0) > 0.3), suma = ms.reduce((a, m) => a + f[m]!, 0), v = ms.reduce((a, m) => a + f[m]! * (Math.abs(VISTA[m][0] - 180) < 75 ? 1 : -1), 0) > 0 ? '18' : '02'
+    let vivo = true; const f = marco ?? oro, ms = IDS_MUSCULO.filter((m) => (f[m] ?? 0) > 0.3), suma = ms.reduce((a, m) => a + f[m]!, 0), v = ms.reduce((a, m) => a + f[m]! * (Math.abs(VISTA[m][0] - 180) < 75 || m === 'gluteo_medio' ? 1 : -1), 0) > 0 ? '18' : '02'
     const alto = peq ? 0.8 : 0.98, centro = suma ? ms.reduce((a, m) => a + f[m]! * VISTA[m][1], 0) / suma : 1.3
     const medio = centro + alto / 2 > 1.5 ? 1.79 - alto / 2 : Math.max(alto / 2 - 0.1, centro) // la cabeza, entera o fuera: nunca cortada
     trae(v).then((bs) => {

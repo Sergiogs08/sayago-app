@@ -31,11 +31,11 @@ function Video({ ej, cerrar, kg, usar }: { ej: Ejercicio; cerrar: () => void } &
     ponS(false)
   }
   return (
-    <Dialogo titulo={ej.nombre} cerrar={cerrar}>
-      {propio && base && <Segmento nombre="Qué ver" v={vista} op={[['suyo', prep ? 'Mi vídeo' : 'Vídeo de tu preparador'], ['3d', 'En 3D']]} alCambiar={ponV} />}
-      {en3d ? <Suspense fallback={<div className="demo-escena"><p className="demo-carga">Preparando la escultura</p></div>}><Demo ej={ej} demo={ej.id} kg={kg} usar={usar} /></Suspense>
+    <Dialogo titulo={ej.nombre} cerrar={cerrar} cine>
+      {en3d ? <Suspense fallback={<div className="demo-escena"><p className="demo-carga">Preparando la demostración</p></div>}><Demo ej={ej} demo={ej.id} kg={kg} usar={usar} /></Suspense>
         : propio && url ? <><video ref={peli} onPlay={() => ponPausa(false)} onPause={() => ponPausa(true)} onClick={alternar} className="video" src={url} autoPlay loop muted playsInline onError={() => ponE('No se ha podido cargar el vídeo. Necesitas conexión para verlo.')} /><div className="bajo-video"><p /><button type="button" className="boton chico" onClick={alternar}>{pausa ? 'Seguir' : 'Pausar'}</button></div></>
         : <p className="suave">{propio ? 'Cargando el vídeo.' : 'Este ejercicio todavía no tiene demostración.'}</p>}
+      {propio && base && <Segmento nombre="Qué ver" v={vista} op={[['suyo', prep ? 'Mi vídeo' : 'Vídeo de tu preparador'], ['3d', 'En 3D']]} alCambiar={ponV} />}
       {error && <p className="error" role="alert">{error}</p>}
       {prep && <div className="fila envuelve">
         <input ref={fichero} type="file" accept="video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void subir(f) }} />

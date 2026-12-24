@@ -24,7 +24,7 @@ export const cuando = (c: NonNullable<ReturnType<typeof proximoControl>>) => c.f
 export function Medidas({ que }: { que?: string }) {
   const { x } = useSujeto(), [, ir] = useLocation(), c = proximoControl(x), [sel, ponSel] = useState<string>('cintura')
   if (que) return <Tomar key={que} que={que} />
-  return <Lamina titulo="Medidas" alto={46} pose={{ ...poseMusculo(musculoDe(sel)), oro: Object.fromEntries(zonaDe(sel).map((m) => [m, 1])), foco: zonaDe(sel), fuerza: 0.35 }} etiqueta="Estatua con la zona elegida en oro" portada={<><header><h1 className="medio">Tus medidas</h1>{c && <p className="suave">{cuando(c)}</p>}</header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
+  return <Lamina titulo="Medidas" alto={46} pose={{ ...poseMusculo(musculoDe(sel)), oro: Object.fromEntries(zonaDe(sel).map((m) => [m, 1])), foco: zonaDe(sel), fuerza: 0.35 }} etiqueta="Figura con la zona elegida resaltada" portada={<><header><h1 className="medio">Tus medidas</h1>{c && <p className="suave">{cuando(c)}</p>}</header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
     <div className="pila ancha"><Segmento nombre="Qué ver" v="medidas" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'cuerpo') ir('/cuerpo') }} /><Evolucion sel={sel} ponSel={ponSel} /></div>
   </Lamina>
 }
@@ -69,7 +69,7 @@ export function Tomar({ que }: { que: string }) {
       {modo === 'guia' ? <section className="toma">
         <ol className="hilo" aria-hidden="true">{[...pasos, null].map((q, k) => <li key={k} className={(k === i ? 'aqui' : '') + (q && m?.v[q.id] !== undefined ? ' si' : '')} />)}</ol>
         {!fin ? <>
-          <Suspense fallback={<div className="demo-escena medir"><p className="demo-carga">Preparando la escultura</p></div>}><Medir id={p.id} nombre={p.nombre} /></Suspense>
+          <Suspense fallback={<div className="demo-escena medir"><p className="demo-carga">Preparando la demostración</p></div>}><Medir id={p.id} nombre={p.nombre} /></Suspense>
           <form ref={campo} className="pila" onSubmit={(e) => { e.preventDefault(); pasa(i + 1) }}>
             <header><h2 className="grande">{p.nombre}</h2><p>{p.como}</p></header>
             <div className="fila"><Numero aria-label={`${p.nombre} en ${p.u === 'cm' ? 'centímetros' : 'milímetros'}`} className="entrada cifra-medida" v={v} alCambiar={ponN} dec={1} max={400} placeholder={ant !== undefined ? num(ant) : ''} enterKeyHint="next" /><span className="suave">{p.u}</span><span className="crece suave chica num" style={{ textAlign: 'right' }}>{previa?.v[p.id] !== undefined ? <>Antes, {num(previa.v[p.id]!)}{vale(v) && <><br /><b className="oro">{signo(v - previa.v[p.id]!)} {p.u}</b></>}</> : ''}</span></div>

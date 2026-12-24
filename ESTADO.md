@@ -2,6 +2,11 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## Transformación visual (noche del 24/12/2026)
+- [x] Nueva dirección de arte en todas las pantallas: plató a oscuras, atleta de grafito, fuego solo donde hay trabajo; Archivo como única letra; icono, gráficos 3D, agua, navegación y diálogos rehechos
+- [x] Demostraciones: motor de luz nuevo, fibras musculares, máquinas negras y acero, encuadre automático, reproductor a sangre; los 126 repasados
+- [x] Figura principal renderizada de nuevo: 32 ángulos
+
 ## Fase 1, terminada y probada en local
 - [x] Acceso por invitación de un uso, dos papeles, recuperación de contraseña, consentimiento
 - [x] Permisos por fila: un cliente no lee ni escribe lo de otro ni ve borradores
@@ -12,7 +17,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Exportar, retirar permiso, borrar cuenta, copia y restauración
 - [x] Responsable de los datos (lo rellena el preparador), política de privacidad enlazada y con dirección propia
 - [x] Instalable en iPhone y Android, con notch e instrucciones dentro de la app
-- [x] Tema automático, claro y oscuro con contraste AA; instalable y sin conexión
+- [x] Tema oscuro de serie, claro y automático con contraste AA; instalable y sin conexión
 
 - [x] Rediseño completo: 32 ángulos de estatua renderizados, repasados contraste (dos temas), móviles, series (360, 390 y 1440), botones (390 y 1440) y asesoría con servidor local
 - [x] Corregido: un dato que llegaba a mitad de una revisión borraba lo escrito, y la app se rompía justo después de aceptar el consentimiento
@@ -28,7 +33,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Preparada para Cloudflare (`wrangler.jsonc`), comprobada en su servidor local: cabeceras, rutas y sin conexión. Queda en reserva: Sergio ha decidido seguir en Vercel
 - [ ] Probar en un iPhone y un Android de verdad
 - [x] Vídeo propio del preparador, privado (en la fase 1)
-- [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; Mona Sans; sonidos nuevos
+- [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; sonidos nuevos
 - [x] La estatua cumple una función propia en Hoy, Entreno, Dieta, Cuerpo, Progreso, Revisión y Equipo; «Tu semana» en Hoy
 - [x] Seguimiento: agua, peso, diario de 11 apartados, medidas y pliegues con cinta en 3D, fotos comparables, resumen semanal automático e importador de la hoja de seguimiento
 - [x] 126 ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real

@@ -13,8 +13,9 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `5c-pulir.py pl.npz pg.npz` | Rehace lo que quedaba rugoso (antebrazo, palma, costado, tobillo, nuca) y alisa los bordes entre músculos sin que ninguno pierda superficie |
 | `6-maniqui.py pg.npz mq/base.npz mq 100000` | Simplifica y articula: `public/maniqui/cuerpo.*` |
 | `7-cara.py cara.png` | Cejas, ojos y labios de la estatua (el maniquí los dibuja en el sombreador con la misma fórmula) |
-| `8-estatua.py pg.npz fin 1800 12 mox 0,1,…,31` | Mármol, oro y máscara desde 32 ángulos |
-| `9-empaquetar.py fin public/estatua` | Lo que descarga el móvil |
+| `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |
+| `8-estatua.py pg.npz fin 1800 12 mox 0,1,…,31` | Grafito, músculo encendido y máscara desde 32 ángulos |
+| `9-empaquetar.py fin public/figura` | Lo que descarga el móvil |
 | `encuadra.py pg.npz src/escena/partes.ts` | Mide desde dónde se ve mejor cada músculo, para `VISTA` |
 
 El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

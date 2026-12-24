@@ -27,7 +27,7 @@ export function Entreno() {
   const iniciar = async (id: string) => { const n = abierta?.id ?? await empezar(d, x, r.dias.find((q) => q.id === id)!); if (n) ir('/entreno/' + n) }
   const ver = r.dias.find((q) => q.id === ab), oro = ver ? oroDe(ver.items, d.ejercicios) : {}
   return (
-    <Lamina titulo="Entreno" alto={52} etiqueta={ver ? `Músculos de ${ver.nombre} en oro` : 'Estatua'} pose={{ ...poseDe(IDS_MUSCULO.filter((m) => oro[m]), 0.93, 1.36), oro }} portada={<>
+    <Lamina titulo="Entreno" alto={52} etiqueta={ver ? `Músculos de ${ver.nombre} resaltados` : 'Figura'} pose={{ ...poseDe(IDS_MUSCULO.filter((m) => oro[m]), 0.93, 1.36), oro }} portada={<>
         <header><h1 className="medio">{r.nombre}</h1>{r.notas && <p className="suave">{r.notas}</p>}</header>
         {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>}</>}>
       <div className="pila ancha">
@@ -61,7 +61,7 @@ export function EnCurso({ id }: { id: string }) {
   const terminar = async (esfuerzo?: number) => { descanso.parar(); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { avisar('Entreno guardado.'); ir('/hoy') } }
   const oro = oroDe(items, d.ejercicios, (i) => Math.min(1, hechas(i).length / i.series))
   if (fin || !item || !ej) return (
-    <Lamina titulo="Terminar entreno" ancho={520} alto={62} etiqueta="Estatua con los músculos de hoy en oro" pose={{ ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.84, 1.46), oro }} portada={<><h1>{total >= s.previstas ? 'Entreno completo' : `${total} de ${s.previstas} series`}</h1><Balance s={s} /></>}>
+    <Lamina titulo="Terminar entreno" ancho={520} alto={62} etiqueta="Figura con los músculos de hoy resaltados" pose={{ ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.84, 1.46), oro }} portada={<><h1>{total >= s.previstas ? 'Entreno completo' : `${total} de ${s.previstas} series`}</h1><Balance s={s} /></>}>
       <div className="pila ancha">
         <header><p className="suave">Valora el esfuerzo de toda la sesión, de 1 (muy fácil) a 10 (máximo).</p></header>
         <div className="esfuerzo">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" className={'boton' + (s.esfuerzo === i + 1 ? ' principal' : '')} onClick={() => void terminar(i + 1)}>{i + 1}</button>)}</div>
@@ -154,7 +154,7 @@ function Registro({ semana, inicio, oro, item, ej, hechas, sesion, n, de, ir, te
   return (
     <main className={'marcha' + (luce ? ' guardada' : '')} aria-label={ej.nombre}>
       <div className="vista">
-        <section className="portada"><Hueco pose={{ ...poseMusculo(ej.primarios[0]!), oro, foco: ej.primarios[0]!, fuerza: 0.3 }} etiqueta={`${MUSCULOS[ej.primarios[0]!].nombre}: se dora con cada serie`} /></section>
+        <section className="portada"><Hueco pose={{ ...poseMusculo(ej.primarios[0]!), oro, foco: ej.primarios[0]!, fuerza: 0.3 }} etiqueta={`${MUSCULOS[ej.primarios[0]!].nombre}: se enciende con cada serie`} /></section>
         <div className="sobre-escena"><Link href="/entreno" className="boton redondo" aria-label="Volver a la rutina"><Trazo n="atras" /></Link>
           <span className="fila" style={{ gap: 6 }}><button type="button" className="boton redondo" aria-label="Ejercicio anterior" disabled={!n} onClick={() => ir(n - 1)}><Trazo n="arriba" /></button><span className="pastilla">{n + 1} de {de}</span><button type="button" className="boton redondo" aria-label="Ejercicio siguiente" disabled={n + 1 >= de} onClick={() => ir(n + 1)}><Trazo n="abajo" /></button></span>
           <span className="dos-botones"><BotonVideo ej={ej} icono kg={v.kg} usar={(kg) => pon((a) => ({ ...a, kg }))} />{item.video && <BotonPedido item={item} redondo detalle={ultima ? `Serie ${k}: ${num(ultima.kg, 2)} × ${ultima.reps}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} />}</span></div>

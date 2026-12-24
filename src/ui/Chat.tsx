@@ -44,7 +44,7 @@ export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con:
         {seg !== null ? <><button type="button" className="boton redondo" aria-label="Descartar la nota de voz" onClick={() => void parar(false)}><Trazo n="cerrar" /></button><p className="grabando" role="timer"><i />{reloj(seg)}</p><button type="button" className="boton principal" onClick={() => void parar(true)}>Enviar</button></> : <>
           <button type="button" className="boton redondo" aria-label="Vídeo o foto" onClick={abrir}><Trazo n="camara" /></button>
           {yo !== atletaId && <button type="button" className="boton redondo" aria-label="Respuestas guardadas" onClick={() => ponRap(true)}><Trazo n="rapida" /></button>}
-          <textarea ref={caja} rows={1} aria-label="Mensaje" placeholder="Escribe un mensaje" maxLength={4000} value={t} onChange={(e) => pon(e.target.value)} onKeyDown={(e) => { if (!movil && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar() } }} />
+          <textarea ref={caja} rows={1} aria-label="Mensaje" placeholder="Escribe aquí" maxLength={4000} value={t} onChange={(e) => pon(e.target.value)} onKeyDown={(e) => { if (!movil && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar() } }} />
           {t.trim() ? <button className="boton principal">Enviar</button> : <button type="button" className="boton redondo" aria-label="Grabar nota de voz" onClick={() => void hablar()}><Trazo n="micro" /></button>}</>}
       </form>}>
       <div className="pila">

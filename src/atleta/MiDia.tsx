@@ -11,8 +11,8 @@ import { sonar } from '../ui/sonido.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { guardarDia } from './acciones.ts'
 
-const ANFORA = 'M43 8h34v7h-5c0 14 1 22 9 29 15 11 23 22 23 38 0 28-21 50-34 66v7h9v7H41v-7h9v-7C37 132 16 110 16 82c0-16 8-27 23-38 8-7 9-15 9-29h-5Z', FONDO = 152, BOCA = 30
-/** Agua del día: el ánfora se llena con cada vaso */
+const BOTELLA = 'M38 40h44c10 6 15 14 15 26v78c0 11-6 18-17 18H40c-11 0-17-7-17-18V66c0-12 5-20 15-26Z', FONDO = 160, BOCA = 52
+/** Agua del día: la botella se llena con cada vaso */
 export function Agua({ fecha }: { fecha: string }) {
   const { d, x } = useSujeto(), dd = x.dias.find((q) => q.fecha === fecha), meta = x.ficha.metas?.agua, tope = meta ?? 2.5, [l, pon] = useState(dd?.agua ?? 0), ref = useRef(l), van = useRef(0), id = `agua${fecha}`
   useEffect(() => { if (!van.current) { ref.current = dd?.agua ?? 0; pon(ref.current) } }, [dd?.agua])
@@ -24,10 +24,10 @@ export function Agua({ fecha }: { fecha: string }) {
   const k = Math.min(1, l / tope), y = FONDO - (FONDO - BOCA) * k, lleno = !!meta && l >= meta
   return (
     <section className="agua" aria-label="Agua" data-lleno={lleno || undefined}>
-      <svg className="anfora" viewBox="0 0 120 170" aria-hidden="true"><defs><clipPath id={id}><path d={ANFORA} /></clipPath></defs>
-        <path className="asa" d="M47 19C19 14 10 38 30 52M73 19c28-5 37 19 17 33" /><path className="barro" d={ANFORA} />
-        <g clipPath={`url(#${id})`}><g className="nivel" style={{ transform: `translateY(${y}px)` }}><path className="ola tras" d="M-120 4q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V180H-120Z" /><path className="ola" d="M-120 4q15 6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V180H-120Z" /></g><path className="brillo" d="M31 66c-7 14-4 30 5 44" /></g>
-        <path className="perfil" d={ANFORA} /></svg>
+      <svg className="botella" viewBox="0 0 120 170" aria-hidden="true"><defs><clipPath id={id}><path d={BOTELLA} /></clipPath></defs>
+        <path className="tapon" d="M50 4h20c3 0 5 2 5 5v9H45V9c0-3 2-5 5-5Z" /><path className="rosca" d="M36 21h48c3 0 5 2 5 5v6c0 3-2 5-5 5H36c-3 0-5-2-5-5v-6c0-3 2-5 5-5Z" /><path className="vidrio" d={BOTELLA} />
+        <g clipPath={`url(#${id})`}><g className="nivel" style={{ transform: `translateY(${y}px)` }}><path className="ola tras" d="M-120 4q15-5 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V180H-120Z" /><path className="ola" d="M-120 4q15 5 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V180H-120Z" /></g>
+          {[0.25, 0.5, 0.75, 1].map((q) => <path key={q} className="marca-agua" d={`M97 ${FONDO - (FONDO - BOCA) * q}h${q % 0.5 ? -10 : -17}`} />)}</g></svg>
       <div className="pila junta crece">
         <div className="fila entre"><h2>Agua</h2><button type="button" className="boton redondo" data-son="no" aria-label="Quitar 250 ml" disabled={!l} onClick={() => echa(-0.25)}><Trazo n="menos" /></button></div>
         <p aria-live="polite"><b className="cifron agua-cifra">{num(l, 2)}</b> <span className="suave num">{meta ? `de ${num(meta, 1)} litros` : 'litros'}</span></p>

@@ -23,7 +23,7 @@ export function Medir({ id, nombre }: { id: string; nombre: string }) {
         const K = Math.min(devicePixelRatio, 2), W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         const vaiven = quieto || e.toca ? 0 : Math.sin((ahora - nace) / 1700) * 0.16
-        try { ta.e.pintar(g.r, g.piezas, SIN, 0, { ...e.c, giro: e.c.giro + vaiven }, document.documentElement.dataset.tema === 'oscuro') } catch { ponF(true); return }
+        try { ta.e.pintar(g.r, g.piezas, SIN, 0, { ...e.c, giro: e.c.giro + vaiven }) } catch { ponF(true); return }
         const resto = Math.abs(meta - e.c.giro) + Math.abs(m.radio - e.c.radio) + Math.hypot(m.centro[0] - e.c.centro[0], m.centro[1] - e.c.centro[1]); if (!quieto && !e.toca || resto > 0.004) raf = requestAnimationFrame(pinta); else antes = 0
       }
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
@@ -33,5 +33,5 @@ export function Medir({ id, nombre }: { id: string; nombre: string }) {
   }, []) // eslint-disable-line
   const x0 = useRef<number | null>(null), mueve = (p: Puntero) => { if (x0.current === null) return; e.giro -= (p.clientX - x0.current) * 0.0105; x0.current = p.clientX; e.toca = true; e.pide() }
   if (fallo) return null // el texto de al lado ya explica cómo se mide
-  return <div ref={caja} className="demo-escena medir" role="img" aria-label={`Dónde va la cinta para medir ${nombre.toLowerCase()}`} data-listo={listo || undefined} onPointerDown={(p) => { p.currentTarget.setPointerCapture(p.pointerId); x0.current = p.clientX }} onPointerMove={mueve} onPointerUp={() => { x0.current = null }} onPointerCancel={() => { x0.current = null }}>{!listo && <p className="demo-carga">Preparando la escultura</p>}</div>
+  return <div ref={caja} className="demo-escena medir" role="img" aria-label={`Dónde va la cinta para medir ${nombre.toLowerCase()}`} data-listo={listo || undefined} onPointerDown={(p) => { p.currentTarget.setPointerCapture(p.pointerId); x0.current = p.clientX }} onPointerMove={mueve} onPointerUp={() => { x0.current = null }} onPointerCancel={() => { x0.current = null }}>{!listo && <p className="demo-carga">Preparando la demostración</p>}</div>
 }

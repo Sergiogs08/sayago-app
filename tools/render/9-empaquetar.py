@@ -1,4 +1,4 @@
-"""Pasa los renders a lo que descarga el móvil. uso: empaquetar.py carpeta_png public/estatua
+"""Pasa los renders a lo que descarga el móvil. uso: empaquetar.py carpeta_png public/figura
 La máscara va sin pérdida: R es el número de porción por 4, G si ahí hay músculo, B la profundidad."""
 import sys, os, glob, numpy as np
 from PIL import Image
