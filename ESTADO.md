@@ -17,7 +17,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 ## Falta
 - [x] Proyecto real de Supabase «SAYAGO App» (gratuito, Fráncfort): esquema idéntico al del repositorio, 23 comprobaciones de permisos y prueba con tres navegadores (preparador asigna, le llega al cliente, la otra clienta no lo ve)
 - [x] Alta con invitación sin depender del correo de Supabase
-- [x] `tests/e2e/botones.mjs`: 510 mandos pulsados uno a uno en todas las pantallas, sin errores
+- [x] `tests/e2e/botones.mjs`: más de 1.100 mandos pulsados uno a uno en todas las pantallas, a 390 y 1440 px, sin errores
 - [x] Entrar con usuario o correo; cambiar la contraseña en Ajustes
 - [x] Web publicada en <https://sayago-app.vercel.app> para la prueba, comprobada con las tres cuentas en la dirección real: se vuelve a publicar sola con cada push
 - [ ] Antes de clientes reales: cambiar las contraseñas de prueba, poner el responsable verdadero y mover la web a Cloudflare

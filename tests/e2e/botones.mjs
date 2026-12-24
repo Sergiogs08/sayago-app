@@ -1,13 +1,14 @@
 /* Pulsa uno a uno todos los botones, enlaces y desplegables de cada pantalla, en los dos papeles, y busca errores, pantallas vacías, desbordes y textos rotos.
-   Uso: npm run build && node tests/e2e/botones.mjs (usa la demostración, no toca ningún servidor) */
+   Uso: npm run build && node tests/e2e/botones.mjs [ancho] [papel o trozo de ruta] (usa la demostración, no toca ningún servidor) */
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
-const { chromium } = createRequire('/')('playwright'), PUERTO = 5311, U = `http://localhost:${PUERTO}/`, W = +(process.argv[2] ?? 390)
-const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort'], { detached: true, stdio: 'ignore' })
+const { chromium } = createRequire('/')('playwright'), PUERTO = 5311 + process.pid % 80, U = `http://localhost:${PUERTO}/`, W = +(process.argv[2] ?? 390)
+process.on('exit', () => { try { process.kill(-v.pid) } catch { /* ya cerrado */ } })
+const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--bypass-lock'], { detached: true, stdio: 'ignore' })
 for (let i = 0; i < 60; i++) { if (await fetch(U).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)) }
 const RUTAS = {
   atleta: ['/hoy', '/entreno', '/dieta', '/cuerpo', '/progreso', '/progreso/historial', '/revision', '/revision/enviar', '/revision/cambios', '/mensajes', '/ajustes'],
-  preparador: ['/equipo', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/a01/progreso', '/equipo/a01/volumen', '/equipo/a01/revisiones', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
+  preparador: ['/equipo', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
 }
 const MANDOS = 'button:not([disabled]), a[href], select, input:not([type=file]):not([type=hidden]), textarea', TOPE = 45, fallos = new Map(); let pulsados = 0
 const apunta = (d, q) => fallos.set(q, fallos.get(q) ?? d)
@@ -32,7 +33,7 @@ const recorre = async (nav, rol, r) => {
   } catch (e) { apunta(donde, `se corta en ${donde}: ${e.message.slice(0, 160)}`) }
   await ctx.close().catch(() => {})
 }
-const cola = Object.entries(RUTAS).flatMap(([rol, rs]) => rs.map((r) => [rol, r])), T = Date.now()
+const cola = Object.entries(RUTAS).flatMap(([rol, rs]) => rs.map((r) => [rol, r])).filter((q) => q.join(' ').includes(process.argv[3] ?? '')), T = Date.now()
 await Promise.all(Array.from({ length: 6 }, async () => { for (let q; (q = cola.shift());) { const nav = await chromium.launch(); await recorre(nav, ...q); await nav.close().catch(() => {}) } }))
  try { process.kill(-v.pid) } catch { /* ya cerrado */ }
 for (const [q, d] of fallos) console.log(`MAL   ${q}   (${d})`)
