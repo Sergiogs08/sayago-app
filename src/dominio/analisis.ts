@@ -1,6 +1,7 @@
 import { diasEntre, diaSemana, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, ItemRutina, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, Sesion, Tarea, TipoDia } from './tipos.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, ItemRutina, Medida, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, Sesion, Tarea, TipoDia } from './tipos.ts'
 import { IDS_MUSCULO, MUSCULOS } from './tipos.ts'
+import { proximoControl } from './seguimiento.ts'
 
 /** Todo lo que se sabe de un atleta, ordenado de antiguo a reciente. */
 export interface Expediente {
@@ -10,6 +11,7 @@ export interface Expediente {
   rutina: (Plan<Rutina> & { id: string }) | null; dieta: (Plan<Dieta> & { id: string }) | null
   planes: (Plan & { id: string })[]; aplazadas: Aplazada[]
   tareas: (Tarea & { id: string })[]; cumplidas: Map<string, Cumplida>; objetivos: (Objetivo & { id: string })[]; notas: (Nota & { id: string })[]
+  medidas: (Medida & { id: string })[]
 }
 export type Ejercicios = Map<string, Ejercicio>
 export type Alimentos = Map<string, Alimento>
@@ -30,6 +32,7 @@ export function expediente(id: string, rs: Registro[]): Expediente | null {
     rutina: activo('rutina') as Expediente['rutina'], dieta: activo('dieta') as Expediente['dieta'],
     aplazadas: sacar<Aplazada>('aplazada'),
     tareas: sacar<Tarea>('tarea').sort((a, b) => a.creada.localeCompare(b.creada)), cumplidas: new Map(sacar<Cumplida>('cumplida').map((c) => [`${c.tareaId}:${c.periodo}`, c])),
+    medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
     objetivos: sacar<Objetivo>('objetivo').sort((a, b) => a.creado.localeCompare(b.creado)), notas: sacar<Nota>('nota').sort((a, b) => b.at.localeCompare(a.at)),
   }
 }
@@ -176,8 +179,8 @@ export function ritmoPeso(x: Expediente, ref: string) {
 }
 
 // ——— Atención ———
-export type Motivo = 'revision' | 'sin-revision' | 'sin-entrenos' | 'adherencia' | 'estancamiento' | 'fatiga' | 'molestia' | 'peso' | 'sin-plan' | 'borrador' | 'tarea'
-export interface Aviso { clave: Motivo; peso: number; titulo: string; detalle: string; ir: 'revisiones' | 'rutina' | 'dieta' | 'progreso' | 'historial' | 'ficha' | 'tareas' }
+export type Motivo = 'revision' | 'sin-revision' | 'sin-entrenos' | 'adherencia' | 'estancamiento' | 'fatiga' | 'molestia' | 'peso' | 'sin-plan' | 'borrador' | 'tarea' | 'medidas'
+export interface Aviso { clave: Motivo; peso: number; titulo: string; detalle: string; ir: 'revisiones' | 'rutina' | 'dieta' | 'progreso' | 'historial' | 'ficha' | 'tareas' | 'seguimiento' }
 
 /** Mejor marca estimada de las tres últimas semanas frente a las tres anteriores, por ejercicio de la rutina */
 export function tendencias(x: Expediente, ej: Ejercicios, ref: string) {
@@ -237,11 +240,13 @@ export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
   if (est.length) add('estancamiento', 40 + est.length * 2, 'Estancamiento', `Tres semanas sin mejorar en ${est.slice(0, 3).map((e) => e.nombre.toLowerCase()).join(', ')}.`, 'progreso')
   const rp = ritmoPeso(x, ref)
   if (rp && (rp.pct < x.ficha.ritmo[0] - 0.15 || rp.pct > x.ficha.ritmo[1] + 0.15)) add('peso', 42, 'Peso fuera del ritmo', `${signo(rp.pct)} % por semana; el objetivo es de ${signo(x.ficha.ritmo[0])} a ${signo(x.ficha.ritmo[1])} %.`, 'progreso')
+  const pc = x.medidas.length ? proximoControl(x, ref) : null
+  if (pc && pc.faltan < -7) add('medidas', 32, 'Falta el control de medidas', `Era el ${pc.prevista.split('-').reverse().slice(0, 2).join('/')}, el de la semana ${pc.semana}.`, 'seguimiento')
   return a.filter((v) => !x.aplazadas.some((p) => p.clave === v.clave && p.hasta >= ref)).sort((p, q) => q.peso - p.peso)
 }
 const rel = (d: number) => d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`
 const mayus = (s: string) => s[0].toUpperCase() + s.slice(1)
-export const signo = (n: number, dec = 1) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), dec)
+export const signo = (x: number, dec = 1, n = Math.round(x * 10 ** dec) / 10 ** dec) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), dec)
 
 // ——— Comparación entre periodos ———
 export function resumenPeriodo(x: Expediente, a: string, b: string, ej: Ejercicios) {

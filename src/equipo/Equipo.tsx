@@ -14,7 +14,7 @@ import { Trazo } from '../ui/iconos.tsx'
 import { GraficoEquipo } from '../graficos/Graficos.tsx'
 import { Dialogo, Lamina } from '../ui/piezas.tsx'
 
-export const RUTA: Record<Aviso['ir'], string> = { revisiones: 'revision', rutina: 'rutina', dieta: 'dieta', progreso: 'progreso', historial: 'progreso/historial', ficha: 'ficha', tareas: 'tareas' }
+export const RUTA: Record<Aviso['ir'], string> = { revisiones: 'revision', rutina: 'rutina', dieta: 'dieta', progreso: 'progreso', historial: 'progreso/historial', ficha: 'ficha', tareas: 'tareas', seguimiento: 'seguimiento' }
 interface Invitacion { id: string; nombre: string; caduca: string; usada: string | null }
 
 export function Equipo() {

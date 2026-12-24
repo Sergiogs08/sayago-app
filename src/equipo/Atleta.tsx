@@ -15,9 +15,10 @@ import { nuevoId } from '../datos/almacen.ts'
 import { EditorPlan } from './Editor.tsx'
 import { Ficha } from './Ficha.tsx'
 import { RUTA } from './Equipo.tsx'
+import { Seguimiento } from './Seguimiento.tsx'
 import { Tareas } from './Tareas.tsx'
 
-const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['revision', 'Revisiones'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
+const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['revision', 'Revisiones'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
 
 export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: string }) {
   const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, tira = useRef<HTMLElement>(null), sin = d.noLeidos(id)
@@ -28,7 +29,7 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
     <Sujeto id={id}>
       <div className="sujeto"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1>{x.ficha.nombre}</h1></div>
         <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}>{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></div>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }

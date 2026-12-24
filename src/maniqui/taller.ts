@@ -13,9 +13,9 @@ export function malla(clave: string, haz: (o: Obra) => void, rotulo?: Rotulo): M
 /** Pieza fija, ya en su sitio */
 export const fija = (clave: string, haz: (o: Obra) => void): Pieza => piezaMalla(malla(clave, haz))
 
-type P = { p: V; n: V }
+export type P = { p: V; n: V }
 const tri = (o: Obra, a: P, b: P, c: P, m: Mat) => { for (const q of [a, b, c]) o.push(q.p[0], q.p[1], q.p[2], q.n[0], q.n[1], q.n[2], m) }
-const tela = (o: Obra, A: P[], B: P[], m: Mat, cierra = true) => { const n = A.length; for (let i = 0; i < (cierra ? n : n - 1); i++) { const j = (i + 1) % n; tri(o, A[i]!, B[i]!, B[j]!, m); tri(o, A[i]!, B[j]!, A[j]!, m) } }
+export const tela = (o: Obra, A: P[], B: P[], m: Mat, cierra = true) => { const n = A.length; for (let i = 0; i < (cierra ? n : n - 1); i++) { const j = (i + 1) % n; tri(o, A[i]!, B[i]!, B[j]!, m); tri(o, A[i]!, B[j]!, A[j]!, m) } }
 const tapa = (o: Obra, A: V[], n: V, m: Mat) => { const c = por(A.reduce((s, q) => mas(s, q), [0, 0, 0] as V), 1 / A.length); for (let i = 0; i < A.length; i++) tri(o, { p: c, n }, { p: A[i]!, n }, { p: A[(i + 1) % A.length]!, n }, m) }
 /** Sección rectangular de cantos redondos: [x, y, nx, ny] */
 const seccion = (w: number, h: number, c: number, K = 5) => { const r: [number, number, number, number][] = []; for (const [sx, sy, g] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]] as const) for (let i = 0; i <= K; i++) { const a = (g + i / K) * Math.PI / 2, x = Math.cos(a), y = Math.sin(a); r.push([sx * (w - c) + x * c, sy * (h - c) + y * c, x, y]) } return r }

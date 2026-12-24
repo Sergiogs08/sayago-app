@@ -34,6 +34,16 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 - **El alta la hace `crear_cuenta`, no el registro de Supabase.** Exige una invitación válida, admite correo o usuario y no envía correos, así que «Confirm email» da igual y no hay que tocar nada en el panel.
 - **Aviso de contraseña corta** en Hoy y Equipo hasta que se cambie.
 
+## Seguimiento (24/12/2026)
+
+- **Sale de la hoja de seguimiento de Sergio,** apartado por apartado: diario, medidas cada seis semanas, tres fotos de control, check-in y cuadro general. Lo que allí se copiaba a mano (medias, cumplimiento, resumen semanal) aquí se calcula.
+- **Vacío no es cero.** Ningún mando propone un valor: si no se toca, no hay dato y no cuenta en las medias.
+- **La cinta en 3D se calcula cortando la piel de la figura** a la altura de cada medida, así que rodea de verdad. Es una guía de dónde medir; la app no mide a nadie ni estima grasa corporal.
+- **Las medidas no se pintan de verde ni de rojo.** Que la cintura baje es bueno o malo según la fase: eso lo juzga el preparador.
+- **Permiso ampliado (versión 4).** Medidas, fotos y diario completo exigen aceptarlo; quien tenía el anterior sigue con lo de siempre. Lo comprueba la base de datos, no solo la pantalla.
+- **Lo que trae el preparador de una hoja rellena huecos** y nunca pisa lo que anotó el atleta. Antes de guardar enseña qué ha entendido y qué deja fuera.
+- **Las fotos de control van en un almacén aparte del chat,** porque se conservan para comparar. Solo las ven los dos y se borran con la cuenta o al retirar el permiso. La copia de seguridad en archivo no las incluye.
+
 ## Demostraciones en 3D (24/12/2026)
 
 - **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 124 ejercicios.

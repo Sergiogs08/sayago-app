@@ -1,9 +1,10 @@
 import type { Expediente } from './analisis.ts'
 import { corta, diasEntre, hace, iso } from './fechas.ts'
 import { resumenMensaje } from './envios.ts'
+import { anotado } from './seguimiento.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar'
+export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -21,6 +22,8 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
       const e = iso(new Date(r.enviada)), mol = r.molestias.trim()
       add('revision', r.id, 65 + Math.min(25, Math.max(0, diasEntre(e, ref)) * 5) + (mol ? 25 : 0), mol ? 'Revisión con molestias' : 'Revisión sin responder', `${mol ? `«${mol.slice(0, 90).replace(/[.,;:]+$/, '')}». ` : ''}La envió ${hace(e, ref)}.`, `/revision/${r.semana}`)
     }
+    const med = x.medidas.filter((m) => !x.aplazadas.some((q) => q.clave === 'med:' + m.fecha)).at(-1)
+    if (med) { const nf = Object.keys(med.fotos).length, k = Object.keys(med.v).length; add('medidas', med.fecha, 46, 'Medidas nuevas', `${k} ${k === 1 ? 'medida' : 'medidas'}${nf ? ` y ${nf} ${nf === 1 ? 'foto' : 'fotos'}` : ''} del ${corta(med.fecha)}.`, '/seguimiento/medidas') }
     const ms = charla(x.id), sin = ms.filter((m) => m.autorId !== yo && !m.leido)
     if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes')
     const lleva = x.ficha.servicio ?? 'completo'
@@ -35,7 +38,7 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.
     const desde = [x.rutina?.aprobado, x.dieta?.aprobado].filter((q): q is string => !!q).map((q) => iso(new Date(q))).sort()[0]
     if (desde) {
-      const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => q.peso || q.pasos || Object.values(q.comidas).some(Boolean) || Object.keys(q.extras ?? {}).length)?.fecha, desde].filter((q): q is string => !!q).sort().at(-1)!
+      const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => anotado(q) > 0 || Object.values(q.comidas).some(Boolean) || Object.keys(q.extras ?? {}).length)?.fecha, desde].filter((q): q is string => !!q).sort().at(-1)!
       const n = diasEntre(ult, ref), escrito = ms.findLast((m) => m.autorId === yo)
       if (n >= SILENCIO && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes')
     }

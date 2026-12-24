@@ -6,7 +6,7 @@ import type { Mensaje, Plan, Sesion } from '../src/dominio/tipos.ts'
 const AHORA = new Date('2026-12-23T12:00:00'), YO = 'prep'
 const plan = (o: Partial<Plan> = {}) => ({ id: 'p' + JSON.stringify(o).length, tipo: 'rutina', estado: 'activo', version: 1, motivo: '', contenido: { nombre: '', dias: [] }, basadoEn: null, creado: '2026-12-01T10:00:00Z', aprobado: '2026-12-01T10:00:00Z', ...o }) as Plan & { id: string }
 /** Atleta al día: con rutina y dieta, y registro de hoy */
-const atleta = (id: string, o: Record<string, unknown> = {}) => ({ id, ficha: { nombre: id, alta: '2026-11-01' }, planes: [], revisiones: [], respuestas: new Map(), sesiones: [], dias: [{ fecha: '2026-12-23', peso: 80, comidas: {}, m: {} }], rutina: plan(), dieta: plan({ tipo: 'dieta' }), ...o }) as unknown as Expediente
+const atleta = (id: string, o: Record<string, unknown> = {}) => ({ id, ficha: { nombre: id, alta: '2026-11-01' }, planes: [], revisiones: [], respuestas: new Map(), sesiones: [], medidas: [], aplazadas: [], dias: [{ fecha: '2026-12-23', peso: 80, comidas: {}, m: {} }], rutina: plan(), dieta: plan({ tipo: 'dieta' }), ...o }) as unknown as Expediente
 const ver = (xs: Expediente[], ms: Partial<Mensaje>[] = []) => pendientes(xs, (id) => ms.filter((m) => m.atletaId === id) as Mensaje[], YO, AHORA)
 const rev = (id: string, enviada: string, molestias = '') => ({ id, semana: '2026-12-14', enviada, molestias })
 const msg = (autorId: string, creado: string, leido: string | null = null) => ({ id: creado, atletaId: 'Ana', autorId, texto: 'Hola', creado, leido })
@@ -44,6 +44,11 @@ describe('Pendiente de mí', () => {
     expect(ver([x('2026-12-20')])).toEqual([]); expect(ver([x('2026-12-19')])).toMatchObject([{ clase: 'sin-registrar', que: '4 días sin registrar nada' }])
     expect(ver([x('2026-12-15')], [msg(YO, '2026-12-23T09:00:00Z')])).toEqual([]); expect(ver([x('2026-12-15')], [msg(YO, '2026-12-19T09:00:00Z')])).toHaveLength(1)
     expect(ver([atleta('Ana', { dias: [], rutina: plan({ aprobado: '2026-12-22T10:00:00Z' }), dieta: plan({ tipo: 'dieta', aprobado: '2026-12-22T10:00:00Z' }) })])).toEqual([])
+  })
+  test('medidas nuevas: avisa hasta que las abre', () => {
+    const medidas = [{ id: 'm', fecha: '2026-12-22', v: { cintura: 80, pecho: 100 }, fotos: { perfil: 'x' }, m: {} }]
+    expect(ver([atleta('Ana', { medidas })])[0]).toMatchObject({ clase: 'medidas', ir: '/equipo/Ana/seguimiento/medidas', detalle: '2 medidas y 1 foto del 22 dic.' })
+    expect(ver([atleta('Ana', { medidas, aplazadas: [{ clave: 'med:2026-12-22', hasta: '2099-12-31' }] })])).toEqual([])
   })
   test('ordena por urgencia: la molestia va primero', () => {
     const ps = ver([atleta('Ana', { planes: [plan({ estado: 'borrador', creado: '2026-12-23T08:00:00Z' })] }), atleta('Beto', { revisiones: [rev('r2', '2026-12-23T08:00:00Z', 'Hombro')] }), atleta('Carla', { rutina: null })])

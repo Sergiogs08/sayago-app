@@ -55,7 +55,10 @@ export interface Atleta {
   servicio?: 'completo' | 'entreno' | 'dieta'
   /** Día en que toca la revisión semanal (1 = lunes … 7 = domingo). Sin fijar, domingo. */
   diaRevision?: number
+  /** Objetivos del seguimiento. Los pasos van aparte, en `pasos`. */
+  metas?: Metas
 }
+export interface Metas { /** litros al día */ agua?: number; /** horas por noche */ sueno?: number; /** kcal por semana */ cardio?: number; /** peso al que se quiere llegar */ peso?: number; /** día del primer control de medidas; sin él, el del alta */ inicio?: string; /** semanas entre controles; 0 = sin medidas */ cada?: number }
 
 export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string; /** el atleta tiene que mandar un vídeo de este ejercicio cada semana */ video?: boolean }
 export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = domingo */ dia: number | null; items: ItemRutina[] }
@@ -71,8 +74,17 @@ export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: Es
 
 export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean }
 export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number> }
+/** Lo que el atleta anota de su día. Sin dato no es lo mismo que cero. */
+export interface Diario {
+  /** kg, en ayunas */ peso?: number; pasos?: number; /** litros */ agua?: number; /** horas */ sueno?: number; /** kcal */ cardio?: number
+  /** De 0 a 10 */ calidad?: number; energia?: number; hambre?: number; estres?: number; digestion?: number
+  molestia?: boolean; dieta?: 'si' | 'parcial' | 'no'; /** solo en días traídos de una hoja: en la app se deduce de las sesiones */ entreno?: boolean; nota?: string
+}
+export type Foto3 = 'frontal' | 'perfil' | 'espalda'
+/** Control de medidas. `v` guarda cada medida por su clave: cm en los perímetros y mm en los pliegues. */
+export interface Medida { fecha: string; v: Record<string, number>; /** ruta en el almacén privado */ fotos: Partial<Record<Foto3, string>>; nota?: string; m: Record<string, number> }
 /** Registro diario: cada campo lleva su marca de tiempo en `m` para poder unir cambios de varios dispositivos */
-export interface Dia { fecha: string; peso?: number; pasos?: number; comidas: Record<string, boolean>; extras?: Record<string, Extra>; m: Record<string, number> }
+export interface Dia extends Diario { fecha: string; comidas: Record<string, boolean>; extras?: Record<string, Extra>; m: Record<string, number> }
 /** Algo comido que el atleta apunta por su cuenta. Guarda sus valores: no cambian aunque cambie el alimento. */
 export interface Extra { id: string; nombre: string; alimentoId?: string; gramos?: number; kcal: number; p: number; h: number; g: number; /** comida trampa o libre */ libre?: boolean; /** comida del plan a la que sustituye */ comidaId?: string; at: number; borrada?: boolean }
 export interface Revision { semana: string; energia: number; sueno: number; hambre: number; estres: number; agujetas: number; dieta: number; molestias: string; comentario: string; enviada: string }
@@ -91,7 +103,7 @@ export interface Aplazada { clave: string; hasta: string }
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {

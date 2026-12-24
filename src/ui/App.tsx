@@ -19,6 +19,8 @@ import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
 import { Dieta } from '../atleta/Dieta.tsx'
 import { Cuerpo } from '../atleta/Cuerpo.tsx'
+import { Medidas } from '../atleta/Medidas.tsx'
+import { MiDia } from '../atleta/MiDia.tsx'
 import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 import { Equipo } from '../equipo/Equipo.tsx'
@@ -93,6 +95,9 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
               <Route path="/dieta"><Dieta /></Route>
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
+              {d.ampliado(yo) ? <Route path="/dia/:fecha?">{(p) => <MiDia fecha={p.fecha} />}</Route> : <Route path="/dia/:fecha?"><Redirect to="/permiso" replace /></Route>}
+              {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
+              <Route path="/permiso">{d.ampliado(yo) ? <Redirect to="/dia" replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
               <Route path="/mensajes"><Chat atletaId={yo} con="Tu preparador" /></Route>
@@ -101,7 +106,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}
-        {!enMarcha && <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && ruta.startsWith('/dia')) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}
       </div>
     </CtxMarco>

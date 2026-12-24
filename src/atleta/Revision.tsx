@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'wouter'
-import { diferencias, revisionPendiente } from '../dominio/analisis.ts'
-import { corta, hoy, larga, sumar } from '../dominio/fechas.ts'
+import { diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
+import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { oroSemana } from '../escena/oro.ts'
-import { Lamina } from '../ui/piezas.tsx'
+import { Dato, Lamina } from '../ui/piezas.tsx'
 
 export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'Sueño', 'Malo', 'Muy bueno'], ['hambre', 'Hambre', 'Nada', 'Mucha'], ['estres', 'Estrés', 'Nada', 'Mucho'], ['agujetas', 'Agujetas', 'Nada', 'Muchas'], ['dieta', 'He seguido la dieta', 'Nada', 'Todo']] as const
 type Notas = Record<(typeof PREGUNTAS)[number][0], number>
@@ -34,12 +35,14 @@ export function Revision({ que }: { que?: string }) {
 // Fuera de Revision a propósito: dentro se volverían a crear con cada dato que llega y borrarían lo que se está escribiendo
 function Enviar({ semana, previa }: { semana: string; previa?: Rev }) {
   const { d, x } = useSujeto(), [, ir] = useLocation()
-  const { avisar } = useMarco(), [n, ponN] = useState<Partial<Notas>>(previa ?? {}), [mol, ponM] = useState(previa?.molestias ?? ''), [com, ponC] = useState(previa?.comentario ?? '')
+  const { avisar } = useMarco(), [n, ponN] = useState<Partial<Notas>>(() => { if (previa) return previa; const s = resumen(x, semana), q = { energia: aCinco(s.energia), sueno: aCinco(s.calidad), hambre: aCinco(s.hambre), estres: aCinco(s.estres) }; return Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined)) }), [traidas] = useState(() => !previa && Object.keys(n).length > 0), [mol, ponM] = useState(previa?.molestias ?? ''), [com, ponC] = useState(previa?.comentario ?? '')
   const falta = PREGUNTAS.filter(([k]) => !n[k]).length
   const enviar = async () => { if (await d.guardar('revision', `${x.id}-rev-${semana}`, x.id, { ...(n as Notas), semana, molestias: mol.trim(), comentario: com.trim(), enviada: new Date().toISOString() })) { avisar('Revisión enviada.'); ir('/revision/' + semana) } }
   return (
     <Lamina titulo="Enviar revisión"><div className="pila ancha">
       <header><Link href="/revision" className="enlace">Todas las semanas</Link><h1>Semana del {corta(semana)} al {corta(sumar(semana, 6))}</h1></header>
+      <EnDatos x={x} semana={semana} />
+      {traidas && <p className="suave chica">Algunas respuestas ya salen de lo que has anotado cada día. Cámbialas si no te encajan.</p>}
       {PREGUNTAS.map(([k, t, a, b]) => <fieldset key={k} className="escala"><legend>{t}</legend><div>{[1, 2, 3, 4, 5].map((v) => <button key={v} type="button" aria-pressed={n[k] === v} aria-label={`${t}: ${v} de 5`} onClick={() => ponN({ ...n, [k]: v })}>{v}</button>)}</div><p className="fila entre suave chica"><span>{a}</span><span>{b}</span></p></fieldset>)}
       <label className="campo"><span>Molestias o dolor, si hay</span><textarea value={mol} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Dónde, cuándo y con qué ejercicio" /></label>
       <label className="campo"><span>Cómo ha ido la semana</span><textarea value={com} maxLength={2000} onChange={(e) => ponC(e.target.value)} /></label>
@@ -48,12 +51,18 @@ function Enviar({ semana, previa }: { semana: string; previa?: Rev }) {
     </div></Lamina>
   )
 }
+/** La semana en cifras, sin que nadie tenga que copiarlas */
+function EnDatos({ x, semana }: { x: Expediente; semana: string }) {
+  const s = resumen(x, semana), qs: [string, string, string][] = []; if (s.peso !== null) qs.push(['Peso medio', num(s.peso), 'kg']); if (s.variacion !== null) qs.push(['Cambio', signo(s.variacion), 'kg']); if (s.entrenos || s.previstos) qs.push(['Entrenos', String(s.entrenos), s.previstos ? `de ${s.previstos}` : '']); if (s.dieta) qs.push(['Días con dieta', String(s.dieta.bien), `de ${s.dieta.total}`]); if (s.agua !== null) qs.push(['Agua', num(s.agua), 'l']); if (s.sueno !== null) qs.push(['Sueño', num(s.sueno), 'h']); if (s.pasos !== null) qs.push(['Pasos', num(s.pasos, 0), '']); if (s.cardio) qs.push(['Cardio', num(s.cardio, 0), 'kcal'])
+  return qs.length ? <section className="tarjeta pila"><h2>La semana en datos</h2><dl className="datos menudos">{qs.map(([t, v, u]) => <Dato key={t} t={t} v={v} u={u} />)}</dl></section> : null
+}
 function Una({ rev: r }: { rev: Rev & { id: string } }) {
   const { d, x, base, soyPreparador } = useSujeto()
   const { avisar } = useMarco(), res = x.respuestas.get(r.id), [t, pon] = useState(res?.texto ?? '')
   return (
     <Lamina titulo={`Semana del ${corta(r.semana)}`}><div className="pila ancha">
       <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">Enviada el {larga(r.enviada.slice(0, 10))}</p></header>
+      <EnDatos x={x} semana={r.semana} />
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
       {r.comentario && <section className="pila junta"><h2>Comentario</h2><p>{r.comentario}</p></section>}

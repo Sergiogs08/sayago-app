@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useLocation } from 'wouter'
 import { explicar, llamar, vaciarEnvios } from '../datos/servidor.ts'
 import { DIAS, hoy } from '../dominio/fechas.ts'
-import { IDS_MUSCULO, MUSCULOS, type Atleta } from '../dominio/tipos.ts'
+import { IDS_MUSCULO, MUSCULOS, type Atleta, type Metas } from '../dominio/tipos.ts'
+import { CADA } from '../dominio/seguimiento.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Confirmar, descargar, Dialogo, Fecha, Lamina, Numero } from '../ui/piezas.tsx'
 import { Codigo, FASES, mayus, NIVELES_ } from './Equipo.tsx'
@@ -10,6 +11,7 @@ import { Codigo, FASES, mayus, NIVELES_ } from './Equipo.tsx'
 export function Ficha() {
   const { d, x } = useSujeto(), { avisar } = useMarco(), [, ir] = useLocation(), [f, pon] = useState<Atleta>(x.ficha), [vol, ponV] = useState(false), [codigo, ponC] = useState(''), [borra, ponB] = useState(false)
   const cambio = JSON.stringify(f) !== JSON.stringify(x.ficha), p = (c: Partial<Atleta>) => pon({ ...f, ...c }), real = d.modo === 'servidor', rit = f.ritmo[0] <= f.ritmo[1]
+  const meta = (c: Partial<Metas>) => { const m = { ...f.metas, ...c }; for (const k of Object.keys(m) as (keyof Metas)[]) if (m[k] === undefined) delete m[k]; const g = { ...f }; if (Object.keys(m).length) g.metas = m; else delete g.metas; pon(g) }
   const probar = async (h: () => Promise<unknown>) => { try { await h(); return true } catch (e) { avisar(explicar(e)); return false } }
   // El signo no cabe en un teclado numérico: se elige si busca subir, bajar o mantener
   const ritmo = (i: 0 | 1, t: string) => { const n = parseFloat(t.replace(',', '.')); if (!isNaN(n) && Math.abs(n) <= 3) p({ ritmo: i ? [f.ritmo[0], n] : [n, f.ritmo[1]] }) }
@@ -26,8 +28,15 @@ export function Ficha() {
           <label className="campo"><span>Altura (cm)</span><Numero v={f.alturaCm ?? null} dec={0} max={230} alCambiar={(n) => p({ alturaCm: n && n >= 100 ? n : undefined })} /></label>
           <label className="campo"><span>Pasos al día</span><Numero v={f.pasos ?? null} dec={0} max={60000} alCambiar={(n) => p({ pasos: n ?? undefined })} /></label>
           <label className="campo"><span>Día de revisión</span><select value={f.diaRevision ?? 7} onChange={(e) => p({ diaRevision: +e.target.value })}>{DIAS.map((q, i) => <option key={q} value={i + 1}>{q}</option>)}</select></label>
+          <label className="campo"><span>Peso objetivo (kg)</span><Numero v={f.metas?.peso ?? null} dec={1} max={350} alCambiar={(n) => meta({ peso: n && n >= 25 ? n : undefined })} /></label>
           <Fecha etiqueta="Competición" v={f.competicion ?? ''} alCambiar={(q) => p({ competicion: q || undefined })} />
         </section>
+        <section className="pila"><header><h2>Seguimiento diario</h2><p className="suave chica">Los objetivos que verá cada día. Vacío es sin objetivo.</p></header><div className="rejilla">
+          <label className="campo"><span>Agua (litros al día)</span><Numero v={f.metas?.agua ?? null} dec={1} max={15} alCambiar={(n) => meta({ agua: n || undefined })} /></label>
+          <label className="campo"><span>Sueño (horas)</span><Numero v={f.metas?.sueno ?? null} dec={1} max={14} alCambiar={(n) => meta({ sueno: n || undefined })} /></label>
+          <label className="campo"><span>Cardio (kcal a la semana)</span><Numero v={f.metas?.cardio ?? null} dec={0} max={30000} alCambiar={(n) => meta({ cardio: n || undefined })} /></label>
+          <label className="campo"><span>Medidas y fotos</span><select value={f.metas?.cada ?? CADA} onChange={(e) => meta({ cada: +e.target.value })}>{[2, 3, 4, 6, 8, 12].map((q) => <option key={q} value={q}>Cada {q} semanas</option>)}<option value={0}>No hace falta</option></select></label>
+          <Fecha etiqueta="Primer control" v={f.metas?.inicio ?? f.alta} alCambiar={(q) => meta({ inicio: q || undefined })} /></div></section>
         <section className="pila"><header><h2>Ritmo de peso buscado</h2><p className="suave chica">Cambio semanal en % del peso corporal. En negativo si tiene que bajar.</p></header>
           <div className="rejilla"><label className="campo"><span>Mínimo</span><input key={'a' + x.ficha.ritmo[0]} defaultValue={String(f.ritmo[0]).replace('.', ',')} onChange={(e) => ritmo(0, e.target.value)} /></label><label className="campo"><span>Máximo</span><input key={'b' + x.ficha.ritmo[1]} defaultValue={String(f.ritmo[1]).replace('.', ',')} onChange={(e) => ritmo(1, e.target.value)} /></label></div>{!rit && <p className="error">El mínimo no puede ser mayor que el máximo.</p>}</section>
         <section className="pila"><button type="button" className="fila-boton cabecera" aria-expanded={vol} onClick={() => ponV(!vol)}><span className="crece"><h2>Series semanales por músculo</h2><span className="suave chica">{Object.keys(f.volumen).length ? `${Object.keys(f.volumen).length} músculos con objetivo` : 'Sin objetivos puestos'}</span></span><span className="oro">{vol ? 'Cerrar' : 'Cambiar'}</span></button>

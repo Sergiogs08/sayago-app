@@ -99,9 +99,9 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
   const poner = <K extends Clase>(clase: K, id: string, atletaId: string, datos: Contenidos[K], at: number, autor: string) => { out.push({ clase, id, atletaId, datos, at, autor }) }
 
   P.forEach((p, n) => {
-    const r = azar(101 + n * 77), alta = sumar(lunes(ref), -7 * p.sem), rut = p.rutina(p.dias), die = p.id === 'a01' ? menuSemanal(p.kg, p.kcal, p.dias) : dieta(p.kg, p.kcal), rx = azar(900 + n)
+    const r = azar(101 + n * 77), alta = sumar(lunes(ref), -7 * p.sem), rut = p.rutina(p.dias), die = p.id === 'a01' ? menuSemanal(p.kg, p.kcal, p.dias) : dieta(p.kg, p.kcal), rx = azar(900 + n), ry = azar(5000 + n), litros = Math.round(p.kg * 0.4) / 10
     if (p.id === 'a01') for (const q of rut.dias.slice(0, 3)) q.items[0].video = true
-    poner('atleta', p.id, p.id, { nombre: p.n, nivel: p.nivel, fase: p.fase, objetivo: p.obj, alta, ritmo: p.ritmo, volumen: VOL(p.nivel === 'principiante' ? 0.5 : p.nivel === 'intermedio' ? 0.85 : 1.05), pasos: 9000, activo: true, ...(p.comp && { competicion: p.comp }), ...(p.lim && { limitaciones: p.lim }) }, ts(alta, 10), PREPARADOR)
+    poner('atleta', p.id, p.id, { nombre: p.n, nivel: p.nivel, fase: p.fase, objetivo: p.obj, alta, ritmo: p.ritmo, volumen: VOL(p.nivel === 'principiante' ? 0.5 : p.nivel === 'intermedio' ? 0.85 : 1.05), pasos: 9000, activo: true, metas: { agua: litros, sueno: 7.5 }, ...(p.comp && { competicion: p.comp }), ...(p.lim && { limitaciones: p.lim }) }, ts(alta, 10), PREPARADOR)
 
     // Rutina: versión inicial y ajuste a mitad de camino, con su motivo
     const v1: Rutina = structuredClone(rut), cambio = sumar(alta, Math.floor(p.sem / 2) * 7)
@@ -129,6 +129,11 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
       for (const c of dietaDe(die, rut, f)!.comidas) { comidas[c.id] = r() < p.dietaAdh; m['c:' + c.id] = ts(f, 21) }
       const dia: Dia = { fecha: f, comidas, pasos: Math.round(7200 + r() * 4500), m }
       if (rx() < 0.22) { const [al, gr, li] = FUERA[Math.floor(rx() * FUERA.length)]!, a = AL.get(al)!, k = gr / 100, id = `x${d}`; dia.extras = { [id]: { id, nombre: a.nombre, alimentoId: al, gramos: gr, kcal: Math.round(a.kcal * k), p: Math.round(a.p * k), h: Math.round(a.h * k), g: Math.round(a.g * k), ...(li && { libre: true }), at: ts(f, 21) } } }
+      if (ry() < p.dietaAdh) {
+        const cans = p.id === 'a02' && sem >= p.sem - 2 ? 2 : 0, e10 = (b: number) => Math.max(0, Math.min(10, Math.round(b + (ry() - 0.5) * 3)))
+        Object.assign(dia, { agua: Math.round((litros * (0.72 + ry() * 0.42)) * 4) / 4, sueno: Math.round((6.6 + ry() * 1.6 - cans * 0.4) * 2) / 2, calidad: e10(7.2 - cans), energia: e10(7.4 - cans), hambre: e10(p.peso < 0 ? 5.5 : 3), estres: e10(3.6 + cans), digestion: e10(8), molestia: false, dieta: ry() < p.dietaAdh ? 'si' : 'parcial' })
+        for (const k of ['agua', 'sueno', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta']) m[k] = ts(f, 22)
+      }
       if (r() < 0.86) dia.peso = Math.round((kg + (r() - 0.5) * 0.9) * 10) / 10
       poner('dia', `${p.id}:${f}`, p.id, dia, ts(f, 22), p.id)
       if (!entreno || f > ult || r() > p.adh) continue
@@ -147,6 +152,14 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
       }
       const ses: Sesion = { planId: `${p.id}-r2`, diaId: entreno.id, nombre: entreno.nombre, fecha: f, inicio: t0, fin: t + 6e4, esfuerzo: cae < 1 ? 9 : 7 + Math.round(r()), previstas: entreno.items.reduce((a, i) => a + i.series, 0), series: ser, m: { fin: t, esfuerzo: t } }
       poner('sesion', `${p.id}-s-${f}`, p.id, ses, t, p.id)
+    }
+
+    // Medidas cada seis semanas. El cuerpo cambia despacio y de acuerdo con lo que hace el peso
+    for (let s = 0; s * 7 < p.sem * 7; s += 6) {
+      const f = sumar(alta, s * 7), k = Math.sqrt(p.kg / 80), pct = p.peso * s, u = (b: number, dieta: number, mus: number) => Math.round((b * k * (1 + (pct * dieta + p.mejora * 100 * s * mus) / 100) + (ry() - 0.5) * 0.3) * 10) / 10
+      const v = { cuello: u(38.5, 0.3, 0.02), hombros: u(121, 0.3, 0.1), pecho: u(103, 0.4, 0.1), 'brazo-d': u(36.4, 0.3, 0.2), 'brazo-i': u(36.1, 0.3, 0.2), 'antebrazo-d': u(29.6, 0.2, 0.1), 'antebrazo-i': u(29.3, 0.2, 0.1), cintura: u(83, 1.1, 0), abdomen: u(87, 1.2, 0), cadera: u(99, 0.6, 0.05), 'muslo-d': u(59, 0.4, 0.15), 'muslo-i': u(58.6, 0.4, 0.15), 'gemelo-d': u(38.2, 0.2, 0.05), 'gemelo-i': u(38, 0.2, 0.05) }
+      poner('medida', `${p.id}:med:${f}`, p.id, { fecha: f, v, fotos: {}, m: Object.fromEntries(Object.keys(v).map((q) => ['v:' + q, ts(f, 9)])) }, ts(f, 9), p.id)
+      if (p.id !== 'a08' || s + 6 < p.sem) poner('aplazada', `${p.id}:apl:med:${f}`, p.id, { clave: 'med:' + f, hasta: '2099-12-31' }, ts(f, 20), PREPARADOR)
     }
 
     // Revisiones semanales y respuestas

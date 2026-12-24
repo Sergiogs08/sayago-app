@@ -30,4 +30,5 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Vídeo propio del preparador, privado (en la fase 1)
 - [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; Mona Sans; sonidos nuevos
 - [x] La estatua cumple una función propia en Hoy, Entreno, Dieta, Cuerpo, Progreso, Revisión y Equipo; «Tu semana» en Hoy
+- [x] Seguimiento: agua, peso, diario de 11 apartados, medidas y pliegues con cinta en 3D, fotos comparables, resumen semanal automático e importador de la hoja de seguimiento
 - [x] 124 ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real

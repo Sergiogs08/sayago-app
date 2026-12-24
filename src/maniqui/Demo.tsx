@@ -11,7 +11,7 @@ import { cargarCuerpo, Escultura, type Cuerpo, type Encuadre } from './motor.ts'
 
 /** Una sola escultura para toda la app: el lienzo se muda de sitio, no se vuelve a montar */
 let taller: { c: Cuerpo; e: Escultura; lz: HTMLCanvasElement } | null = null
-async function abreTaller() {
+export async function abreTaller() {
   const [c] = await Promise.all([cargarCuerpo(), document.fonts?.load('800 40px "Mona Sans Variable"', 'SAYAGO 0123456789').catch(() => {})]); if (taller) return taller // la letra tiene que estar antes de grabarla en el hierro
   const lz = document.createElement('canvas'); lz.setAttribute('aria-hidden', 'true'); lz.addEventListener('webglcontextlost', () => { taller = null }, { once: true })
   return taller = { c, e: new Escultura(lz, c), lz }

@@ -65,3 +65,22 @@ export function equipo(xs: Expediente[], hoy: string, n = 6): Datos | null {
   return { titulo: 'Cómo va tu equipo', que: 'Entrenos hechos de los previstos', filas: de.map(({ x }) => x.ficha.nombre.split(' ')[0]!), cols: ss.map((l) => `semana del ${corta(l)}`), bajo: claros(ss.map((l) => corta(l)), 2), max: 100, grosor: 0.74, leyenda: [[0, 'A medias'], [1, 'Todo hecho']],
     celdas: de.map(({ x }) => { const prev = diasFijos(x.rutina!.contenido); return ss.map((l): Celda => { if (sumar(l, 7) <= x.ficha.alta) return { trozos: [], texto: 'Aún no era cliente' }; const h = x.sesiones.filter((s) => s.fin && s.fecha >= l && s.fecha < sumar(l, 7)).length, p = Math.min(100, (h / Math.max(1, prev)) * 100); return { trozos: [{ v: p, mat: p >= 99 ? 1 : 0 }], texto: `${h} de ${prev} entrenos` } }) }) }
 }
+
+/** Agua de cada día frente al objetivo */
+export function agua(x: Expediente, hoy: string, n = 14): Datos | null {
+  const fs = Array.from({ length: n }, (_, i) => sumar(hoy, i + 1 - n)), por = new Map(x.dias.map((q) => [q.fecha, q.agua])), vs = fs.map((f) => por.get(f)), hay = vs.filter((v) => v !== undefined); if (hay.length < 2) return null
+  const meta = x.ficha.metas?.agua ?? 0, max = Math.max(meta * 1.15, ...hay, 1)
+  return { titulo: 'Tu agua', que: 'Litros de cada día', filas: [''], cols: fs.map((f) => `${DIAS[diaSemana(f) - 1]} ${corta(f)}`), bajo: claros(fs.map((f) => corta(f)), 4), max, grosor: 0.7, ...(meta && { meta, rotuloMeta: `Objetivo, ${num(meta, 1)} l` }), leyenda: meta ? [[0, 'Por debajo'], [1, 'Objetivo cumplido']] : [[0, 'Litros']],
+    celdas: [vs.map((v): Celda => v ? { trozos: [{ v, mat: meta && v >= meta ? 1 : 0 }], texto: `${num(v, 2)} litros` } : { ...vacio, texto: v === 0 ? '0 litros' : vacio.texto })] }
+}
+
+/** Cuánto ha cambiado cada perímetro desde el primer control. Los dos lados se promedian y la base se recorta. */
+export function medidas(x: Expediente): Datos | null {
+  const ms = x.medidas.slice(-8); if (ms.length < 2) return null
+  const zonas: [string, string[]][] = [['Hombros', ['hombros']], ['Pecho', ['pecho']], ['Brazo', ['brazo-d', 'brazo-i']], ['Cintura', ['cintura']], ['Cadera', ['cadera']], ['Muslo', ['muslo-d', 'muslo-i']], ['Gemelo', ['gemelo-d', 'gemelo-i']]]
+  const filas = zonas.map(([t, ids]) => { const de = (m: (typeof ms)[number]) => { const v = ids.map((i) => m.v[i]).filter((q) => q !== undefined); return v.length === ids.length ? v.reduce((a, b) => a + b, 0) / v.length : null }, vs = ms.map(de), base = vs.find((v) => v !== null); return { t, vs, pct: vs.map((v) => v === null || !base ? null : (v / base - 1) * 100), base } }).filter((f) => f.vs.filter((v) => v !== null).length >= 2)
+  if (!filas.length) return null
+  const ps = filas.flatMap((f) => f.pct).filter((p) => p !== null), min = Math.min(0, ...ps), top = Math.max(1, ...ps), suelo = min - (top - min) * 0.25
+  return { titulo: 'Cómo cambia tu cuerpo', que: 'Cambio de cada medida desde el primer control', filas: filas.map((f) => f.t), cols: ms.map((m) => `control del ${corta(m.fecha)}`), bajo: ms.map((m) => corta(m.fecha)), max: top - suelo, grosor: 0.72, leyenda: [[0, 'Controles anteriores'], [1, 'El último']],
+    celdas: filas.map((f) => f.pct.map((p, i): Celda => p === null ? vacio : { trozos: [{ v: p - suelo, mat: i === ms.length - 1 ? 1 : 0 }], texto: `${num(f.vs[i]!, 1)} cm${i && f.vs[i] !== f.base ? `, ${p >= 0 ? '+' : '−'}${num(Math.abs(f.vs[i]! - f.base!), 1)} desde el inicio` : ''}` })) }
+}

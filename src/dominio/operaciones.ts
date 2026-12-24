@@ -1,10 +1,14 @@
-import type { Clase, Dia, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Usuario } from './tipos.ts'
+import type { Clase, Dia, Medida, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Usuario } from './tipos.ts'
 import { validar } from './validar.ts'
 
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
 export class Rechazo extends Error {}
 
-const DEL_ATLETA: Clase[] = ['sesion', 'dia', 'revision', 'cumplida']
+const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida']
+/** También los puede escribir el preparador: las medidas que toma él y los días que trae de sus hojas */
+const DE_AMBOS: Clase[] = ['dia', 'medida']
+/** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
+export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
 const COMUNES: Clase[] = ['ejercicio', 'alimento', 'video']
 
@@ -45,7 +49,8 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    if (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video'].includes(previo.clase)) throw new Rechazo('No se puede borrar este dato')
+    const suya = previo.clase === 'medida' && previo.atletaId === u.atletaId
+    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 
@@ -54,6 +59,8 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
   if (COMUNES.includes(clase) !== (atletaId === null)) throw new Rechazo('Destino incorrecto')
   if (DEL_ATLETA.includes(clase)) {
     if (u.rol !== 'atleta' || u.atletaId !== atletaId) throw new Rechazo('Solo el propio atleta puede registrar esto')
+  } else if (DE_AMBOS.includes(clase)) {
+    if (u.rol !== 'preparador' && u.atletaId !== atletaId) throw new Rechazo('Sin permiso sobre este atleta')
   } else if (u.rol !== 'preparador') throw new Rechazo('Solo el preparador puede cambiar esto')
 
   let datos = validar(clase, op.datos)
@@ -63,8 +70,10 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
     if (nuevo.estado !== 'borrador') throw new Rechazo('Los planes se guardan como borrador y se aprueban aparte')
     if (previo && (previo.datos as Plan).estado !== 'borrador') throw new Rechazo('Un plan aprobado no se modifica: crea un borrador nuevo')
   }
+  if (clase === 'dia' && u.rol === 'preparador') datos = traido(datos as Dia)
   if (previo && clase === 'sesion') datos = unirSesion(previo.datos as Sesion, datos as Sesion)
   else if (previo && clase === 'dia') datos = unirDia(previo.datos as Dia, datos as Dia)
+  else if (previo && !previo.borrado && clase === 'medida') datos = unirMedida(previo.datos as Medida, datos as Medida)
   else if (previo && previo.at > op.at) return [] // había una escritura posterior
   return [{ clase, id, atletaId, datos, ...firma, at: Math.max(op.at, previo?.at ?? 0) } as Registro]
 }
@@ -76,7 +85,7 @@ const contenidoCompleto = (p: Plan) => p.tipo === 'rutina'
 /** Une dos copias campo a campo: gana la marca de tiempo más reciente de cada uno, no la copia entera. */
 function unirCampos<T extends { m: Record<string, number> }>(a: T, b: T, campos: (keyof T & string)[]): T {
   const r = { ...a, m: { ...a.m } }
-  for (const c of campos) if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r[c] = b[c]; r.m[c] = b.m[c] }
+  for (const c of campos) if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { if (b[c] === undefined) delete r[c]; else r[c] = b[c]; r.m[c] = b.m[c]! }
   return r
 }
 export function unirSesion(a: Sesion, b: Sesion): Sesion {
@@ -87,9 +96,24 @@ export function unirSesion(a: Sesion, b: Sesion): Sesion {
   return r
 }
 export function unirDia(a: Dia, b: Dia): Dia {
-  const r = unirCampos(a, b, ['peso', 'pasos'])
+  const r = unirCampos(a, b, [...CAMPOS_DIA])
   r.comidas = { ...a.comidas }
   for (const [k, v] of Object.entries(b.comidas)) { const c = 'c:' + k; if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r.comidas[k] = v; r.m[c] = b.m[c] } }
   if (a.extras || b.extras) { r.extras = { ...a.extras }; for (const e of Object.values(b.extras ?? {})) if (!r.extras[e.id] || e.at > r.extras[e.id]!.at) r.extras[e.id] = e }
+  return r
+}
+/** Lo que trae el preparador rellena huecos y nunca pisa lo que anotó el atleta: sus marcas van en segundos y las del atleta en milésimas, así que siempre pierden. */
+export function traido(d: Dia): Dia {
+  const m = Object.fromEntries(CAMPOS_DIA.filter((c) => d.m[c]).map((c) => [c, Math.floor(d.m[c]! / 1000)])), r: Dia = { fecha: d.fecha, comidas: {}, m }
+  for (const c of CAMPOS_DIA) if (m[c] && d[c] !== undefined) Object.assign(r, { [c]: d[c] })
+  return r
+}
+export function unirMedida(a: Medida, b: Medida): Medida {
+  const r = unirCampos(a, b, ['nota'])
+  for (const g of ['v', 'fotos'] as const) {
+    const q: Record<string, unknown> = { ...a[g] }, n: Record<string, unknown> = b[g]
+    for (const [c, t] of Object.entries(b.m)) if (c.startsWith(g + ':') && t > (a.m[c] ?? 0)) { const k = c.slice(g.length + 1); if (n[k] === undefined) delete q[k]; else q[k] = n[k]; r.m[c] = t }
+    Object.assign(r, { [g]: q })
+  }
   return r
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
@@ -14,8 +14,9 @@ import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { Foto } from '../ui/Foto.tsx'
-import { Lamina, Numero } from '../ui/piezas.tsx'
-import { empezar, enCurso, guardarDia, resumenItem } from './acciones.ts'
+import { Lamina } from '../ui/piezas.tsx'
+import { empezar, enCurso, resumenItem } from './acciones.ts'
+import { Pasos, Peso, TuDia } from './MiDia.tsx'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
 const FREC = { una: '', diaria: 'Cada día', semanal: 'Cada semana' }
@@ -25,7 +26,7 @@ export function Hoy() {
   const r = x.rutina?.contenido ?? null, dia = r && planDeHoy(r, f), ej = d.ejercicios
   const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && s.fin && s.diaId === dia?.id), ses = abierta ?? hecha
   const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), sig = comidas?.comidas.find((c) => !dd?.comidas[c.id])
-  const [peso, ponPeso] = useState<number | null>(null), tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id)
+  const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id)
   const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
@@ -58,12 +59,7 @@ export function Hoy() {
           <Pedidos />
           {sig && <section className="fila entre"><div className="crece"><h2>{sig.nombre}, a las {sig.hora}</h2><p className="suave num chica">{num(macros(sig.items, d.alimentos).kcal, 0)} kcal, {num(macros(sig.items, d.alimentos).p, 0)} g de proteína</p></div><Link href="/dieta" className="boton chico">Ver comida</Link></section>}
           {sig && <Link href="/dieta" aria-label={`Ver ${sig.nombre.toLowerCase()}`}><Foto c={sig} clase="redonda" /></Link>}
-          <section className="fila entre">
-            <label className="crece" htmlFor="peso-hoy"><h2>Peso de hoy</h2><span className="suave chica">{dd?.peso ? `Guardado: ${num(dd.peso)} kg` : 'En ayunas, si puedes'}</span></label>
-            <Numero id="peso-hoy" className="entrada" style={{ width: 88, textAlign: 'center' }} v={peso ?? dd?.peso ?? null} alCambiar={ponPeso} dec={1} max={350} placeholder="kg" />
-            <button type="button" className="boton chico" disabled={!peso || peso < 25} onClick={() => { void guardarDia(d, x, f, { peso: peso! }).then(() => ponPeso(null)) }}>Guardar</button>
-          </section>
-          {x.ficha.pasos ? <Pasos hechos={dd?.pasos} meta={x.ficha.pasos} guardar={(pasos) => guardarDia(d, x, f, { pasos })} /> : null}
+          {d.ampliado(x.id) ? <TuDia fecha={f} /> : <><Link href="/permiso" className="tarjeta" style={{ textDecoration: 'none' }}><b>Activa tu seguimiento</b><br /><span className="suave chica">Agua, sueño, medidas y fotos de control. Necesitan que leas y aceptes el permiso ampliado.</span></Link><Peso fecha={f} />{x.ficha.pasos ? <Pasos fecha={f} /> : null}</>}
           <Grafico que="constancia" />
         </div>
         <AvisoInstalar />
@@ -80,8 +76,4 @@ function Semana({ r, f }: { r: Rutina; f: string }) {
   return <section className="pila junta"><div className="fila entre"><h2>Tu semana</h2><span className="suave chica">{van} de {Math.max(tocan, van)} entrenos</span></div>
     <ol className="semana" ref={tira}>{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : {}} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</b></>
       return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : '')}>{ses ? <Link href={'/entreno/' + ses.id} aria-label={`${DIAS[i]}, ${ses.nombre}, hecho`}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
-}
-function Pasos({ hechos, meta, guardar }: { hechos?: number; meta: number; guardar: (n: number) => Promise<boolean> }) {
-  const [n, pon] = useState<number | null>(null)
-  return <section className="fila entre"><label className="crece" htmlFor="pasos-hoy"><h2>Pasos</h2><span className="suave chica num">Objetivo, {num(meta, 0)}</span></label><Numero id="pasos-hoy" className="entrada" style={{ width: 88, textAlign: 'center' }} v={n ?? hechos ?? null} alCambiar={pon} dec={0} max={99999} /><button type="button" className="boton chico" disabled={n === null} onClick={() => { void guardar(n!).then(() => pon(null)) }}>Guardar</button></section>
 }

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 const { chromium, devices } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/', FOTOS = process.env.FOTOS
 const EQUIPOS = [['iphone-15', devices['iPhone 15'], 393, 852, 59, 34], ['iphone-se', devices['iPhone SE (3rd gen)'], 375, 667, 20, 0], ['pixel-7', devices['Pixel 7'], 412, 892, 24, 24], ['android-360', devices['Galaxy S9+'], 360, 740, 24, 0]]
-const RUTAS = { atleta: ['/', '/entreno', 'MARCHA', '/dieta', '/cuerpo', '/progreso', '/revision', '/mensajes', '/ajustes'], preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/mensajes', '/biblioteca', '/ajustes'] }
+const RUTAS = { atleta: ['/', '/entreno', 'MARCHA', '/dieta', '/cuerpo', '/dia', '/medidas', '/medidas/nueva', '/progreso', '/revision', '/mensajes', '/ajustes'], preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/seguimiento', '/equipo/a01/mensajes', '/biblioteca', '/ajustes'] }
 const nav = await chromium.launch()
 await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
   const ios = n.startsWith('iphone'), err = [], { defaultBrowserType: _, ...d } = dev
@@ -21,7 +21,7 @@ await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
         await p.waitForTimeout(280)
         const m = await p.evaluate(() => { const c = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom } }; return {
           ancho: document.documentElement.scrollWidth - innerWidth, alto: innerHeight, cab: c('.cabecera-app .marca') ?? c('.sobre-escena'), nav: c('.nav a'), guardar: c('.guardar'), barra: c('.nav')?.top ?? innerHeight, franja: getComputedStyle(document.body, '::before').height,
-          fuera: [...document.querySelectorAll('.app *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && !e.closest('.dias,.pestanas,.semana,.regla,svg,[aria-hidden=true]') }).map((e) => e.className).slice(0, 3), zoom: [...document.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([aria-hidden]),select,textarea')].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length } })
+          fuera: [...document.querySelectorAll('.app *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && !e.closest('.dias,.pestanas,.semana,.regla,svg,.ancho-libre,.tira-dias,[aria-hidden=true]') }).map((e) => e.className).slice(0, 3), zoom: [...document.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([aria-hidden]),select,textarea')].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).length } })
         const donde = `${n} ${rol} ${r}`; assert.ok(m.ancho <= 0 && !m.fuera.length, `${donde}: se sale ${m.fuera}`); assert.ok(m.cab.top >= arriba - 0.5, `${donde}: cabecera bajo el notch (${m.cab.top})`); assert.ok(!m.nav || m.nav.bottom <= m.alto - Math.max(abajo - 6, 0), `${donde}: navegación bajo la barra (${m.nav?.bottom}/${m.alto})`)
         assert.equal(m.zoom, 0, `${donde}: un campo de menos de 16 px hace zoom en iOS`); if (m.guardar) assert.ok(m.guardar.bottom <= m.barra - Math.max(abajo - 6, 0), `${donde}: Guardar serie tapado`)
         if (ios) assert.equal(m.franja, arriba + 'px', `${donde}: sin franja tras la hora`)

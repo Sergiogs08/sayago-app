@@ -3,8 +3,8 @@
 import { createRequire } from 'node:module'
 const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/'
 const RUTAS = {
-  atleta: ['/', '/entreno', '/dieta', '/cuerpo', '/progreso', '/revision', '/revision/cambios', '/mensajes', '/ajustes'],
-  preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
+  atleta: ['/', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/revision', '/revision/cambios', '/mensajes', '/ajustes'],
+  preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
 }
 const nav = await chromium.launch()
 const mira = async (rol, tema, w) => {
@@ -13,7 +13,7 @@ const mira = async (rol, tema, w) => {
   await ctx.addInitScript((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), tema)
   await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); let n = 0, min = 99
   for (const r of RUTAS[rol]) {
-    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350)
+    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350); if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor()
     for (let k = 0; k < 6; k++) {
       const sigue = await p.evaluate((k) => { const c = document.querySelector('.cuerpo-hoja, .marcha'); if (!c) return k === 0; const y = k * (c.clientHeight - 80); if (k && y > c.scrollHeight - c.clientHeight + c.clientHeight - 80) return false; c.scrollTo(0, y); return true }, k); if (!sigue) break
       await p.waitForTimeout(60)
@@ -25,14 +25,14 @@ const mira = async (rol, tema, w) => {
         const g = document.createRange(); g.selectNodeContents(nodo); const b = g.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y)
         if (innerWidth < 900 && e.closest('.hoja') && document.querySelector('.nav') && b.bottom > innerHeight - 102) return out // se funde bajo la barra: se mide al desplazar
         if (b.width < 2 || b.x < 0 || b.y < 0 || b.right > innerWidth || b.bottom > innerHeight || !top || !(e.contains(top) || top.contains(e) && top === e)) return out
-        const px = parseFloat(s.fontSize); out.push({ t: nodo.textContent.trim().slice(0, 34), x: b.x, y: b.y, w: b.width, h: b.height, c: s.color, pide: px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, cl: e.className || e.tagName }); return out
+        const px = parseFloat(s.fontSize); out.push({ t: nodo.textContent.trim().slice(0, 34), x: b.x, y: b.y, w: b.width, h: b.height, c: s.color, gr: s.backgroundClip === 'text' ? s.backgroundImage.match(/rgb\([^)]*\)/g) : null, pide: px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, cl: e.className || e.tagName }); return out
       }))
-      const estilo = await p.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; transition: none !important; caret-color: transparent !important } ::placeholder { color: transparent !important }' })
+      const estilo = await p.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; transition: none !important; caret-color: transparent !important } ::placeholder { color: transparent !important } .cifron { background: none !important }' })
       const img = (await p.screenshot()).toString('base64'); await estilo.evaluate((e) => e.remove())
       const rs = await p.evaluate(async ({ img, ts }) => {
         const i = new Image(); i.src = 'data:image/png;base64,' + img; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0)
         const L = (a) => { const f = a.map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2] }
-        return ts.filter((t) => t.c).map((t) => { const m = t.c.match(/[\d.]+/g).map(Number), al = m[3] ?? 1, d = g.getImageData(t.x, t.y, Math.max(1, t.w), Math.max(1, t.h)).data, v = []; for (let k = 0; k < d.length; k += 4) { const f = [d[k], d[k + 1], d[k + 2]], a = L(m.slice(0, 3).map((q, j) => q * al + f[j] * (1 - al))), b = L(f); v.push((Math.max(a, b) + .05) / (Math.min(a, b) + .05)) } v.sort((a, b) => a - b); return { ...t, r: v[Math.floor(v.length * .03)] } })
+        return ts.filter((t) => t.c).flatMap((t) => t.gr ? t.gr.map((c) => ({ ...t, c })) : [t]).map((t) => { const m = t.c.match(/[\d.]+/g).map(Number), al = m[3] ?? 1, d = g.getImageData(t.x, t.y, Math.max(1, t.w), Math.max(1, t.h)).data, v = []; for (let k = 0; k < d.length; k += 4) { const f = [d[k], d[k + 1], d[k + 2]], a = L(m.slice(0, 3).map((q, j) => q * al + f[j] * (1 - al))), b = L(f); v.push((Math.max(a, b) + .05) / (Math.min(a, b) + .05)) } v.sort((a, b) => a - b); return { ...t, r: v[Math.floor(v.length * .03)] } })
       }, { img, ts })
       for (const t of ts.filter((t) => t.toque)) malos.set(`${r} toque «${t.t}» ${t.toque}`, 1)
       for (const t of rs) { n++; min = Math.min(min, t.r / t.pide * 4.5); if (t.r < t.pide) malos.set(`${r} «${t.t}» ${t.r.toFixed(2)} < ${t.pide} (${t.cl})`, 1) }

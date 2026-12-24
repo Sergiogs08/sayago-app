@@ -25,6 +25,7 @@ const mapa = (v: V, max: number, clave = /^[\w:.-]{1,80}$/): V => (x, r) => {
   if (!esObj(x) || Object.keys(x).length > max) return no(r, 'demasiados elementos')
   return Object.fromEntries(Object.entries(x).filter(([k]) => k !== '__proto__').map(([k, y]) => [clave.test(k) ? k : no(r, 'clave no válida'), v(y, `${r}.${k}`)]))
 }
+const ruta: V = (x, r) => typeof x === 'string' && /^[\w-]{1,40}\/[0-9a-f-]{36}\.jpg$/.test(x) ? x : no(r, 'foto no válida')
 const id = txt(80), tiempo = nro(0, 4e12), musc = uno(...Object.keys(MUSCULOS))
 const par = (a: number, b: number): V => (x, r) => { const l = lista(nro(a, b), 2)(x, r) as number[]; return l.length === 2 && l[0] <= l[1] ? l : no(r, 'rango no válido') }
 
@@ -49,22 +50,25 @@ const plan: V = (x, r) => {
   const b = obj({ tipo: uno('rutina', 'dieta'), estado: uno('borrador', 'activo', 'anterior', 'descartado'), version: nro(0, 9999), motivo: txt(1000), basadoEn: nulo(id), creado: instante, aprobado: opc(instante), cambios: opc(lista(txt(300), 60)), hasta: opc(fecha) })(x, r) as Record<string, unknown>
   return { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)((x as Record<string, unknown>).contenido, 'contenido') }
 }
-const nota5 = nro(1, 5)
+const nota5 = nro(1, 5), nota10 = nro(0, 10)
 
 const ESQUEMAS: Record<Clase, V> = {
   atleta: obj({
     nombre: txt(80), nivel: uno('principiante', 'intermedio', 'avanzado', 'competición'), fase: uno('definición', 'volumen', 'mantenimiento', 'preparación', 'aprendizaje'),
     objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)),
     ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha), diaRevision: opc(nro(1, 7)), servicio: opc(uno('completo', 'entreno', 'dieta')),
+    metas: opc(obj({ agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 30000)), peso: opc(nro(25, 350)), inicio: opc(fecha), cada: opc(nro(0, 26)) })),
   }),
   plan,
   sesion: obj({
     planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200),
     series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool) }), 200), m: mapa(tiempo, 10),
   }),
-  dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), comidas: mapa(bool, 30), m: mapa(tiempo, 40),
+  dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 10000)), calidad: opc(nota10), energia: opc(nota10), hambre: opc(nota10), estres: opc(nota10), digestion: opc(nota10),
+    molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), m: mapa(tiempo, 60),
     extras: opc(mapa(obj({ id, nombre: txt(80), alimentoId: opc(id), gramos: opc(nro(0, 5000)), kcal: nro(0, 10000), p: nro(0, 1000), h: nro(0, 1500), g: nro(0, 1000), libre: opc(bool), comidaId: opc(id), at: tiempo, borrada: opc(bool) }), 80)) }),
   revision: obj({ semana: fecha, energia: nota5, sueno: nota5, hambre: nota5, estres: nota5, agujetas: nota5, dieta: nota5, molestias: txt(1000), comentario: txt(2000), enviada: instante }),
+  medida: obj({ fecha, v: mapa(nro(1, 400), 40), nota: opc(txt(500)), m: mapa(tiempo, 60), fotos: obj({ frontal: opc(ruta), perfil: opc(ruta), espalda: opc(ruta) }) }),
   respuesta: obj({ revisionId: id, texto: txt(3000), at: instante }),
   nota: obj({ texto: txt(3000), at: instante }),
   aplazada: obj({ clave: txt(80), hasta: fecha }),

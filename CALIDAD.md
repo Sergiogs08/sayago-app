@@ -18,8 +18,10 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 - [x] Estatua viva en los 124 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
 - [x] La demostración carga el peso que pone el atleta: discos por lado, placa del pasador, mancuerna o lastre.
-- [ ] Seguimiento diario completo con objetivos (peso, agua, sueño, pasos, cardio, energía, hambre, estrés, digestión, dieta, molestias), medidas y pliegues cada 6 semanas, fotos de control y check-in semanal calculado.
-- [ ] Traer a la app el historial de las hojas de cálculo de Sergio, cliente a cliente y con su consentimiento.
+- [x] Seguimiento diario completo con objetivos (peso, agua, sueño, pasos, cardio, energía, hambre, estrés, digestión, dieta, molestias), medidas y pliegues cada 6 semanas, fotos de control y check-in semanal calculado.
+- [x] Importador de las hojas de seguimiento de Sergio, probado con su formato real.
+- [ ] Pasar el historial de cada cliente: hace falta que tenga cuenta y acepte el permiso ampliado.
+- [ ] Importar también sus hojas de rutina y de dieta.
 - [ ] Herramientas para el preparador: plantillas, copiar planes entre clientes, bloques por semanas.
 - [x] Selector de día de la dieta por encima de 40 px.
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.

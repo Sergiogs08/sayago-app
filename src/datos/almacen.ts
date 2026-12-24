@@ -3,13 +3,14 @@ import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { expediente, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
+import { VERSION_CONSENTIMIENTO } from '../dominio/consentimiento.ts'
 import { llamar, quitarEnvios, servidor, subirEnvio, urlEnvio } from './servidor.ts'
 import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
 import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
 /** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
-export interface Cliente { id: string; nombre: string; consiente: boolean }
+export interface Cliente { id: string; nombre: string; consiente: boolean; /** versión del permiso que ha aceptado */ permiso?: number }
 export type Conexion = 'local' | 'al-dia' | 'enviando' | 'sin-conexion' | 'error'
 
 const abrirBase = (nombre: string) => new Promise<IDBDatabase>((ok, no) => {
@@ -193,6 +194,30 @@ export class Almacen {
     if (this.modo === 'servidor') { await llamar('borrar_adjunto', { mensaje: m.id }); await quitarEnvios([m.adjunto!.ruta]) } else await this.soltar(m.id)
     const { mini: _m, ...a } = m.adjunto!; await this.ponerMensajes([{ ...this.mensajes.get(m.id)!, adjunto: { ...a, borrado: true } }])
   }
+  /** El permiso ampliado cubre medidas, fotos de control y diario completo. Sin él, esa parte no se enseña ni se guarda. */
+  ampliado = (atletaId: string) => this.modo === 'demo' || (this.clientes.find((c) => c.id === atletaId)?.permiso ?? 0) >= +VERSION_CONSENTIMIENTO
+
+  // ——— Fotos de control: se guardan aquí y suben cuando haya conexión ———
+  private async anotar(clave: string, v?: Blob | string) { const t = this.db.transaction('adjuntos', 'readwrite'), s = t.objectStore('adjuntos'); if (v === undefined) s.delete(clave); else s.put(v, clave); await hecho(t) }
+  async guardarFoto(atletaId: string, b: Blob) {
+    const ruta = `${atletaId}/${nuevoId()}.jpg`
+    try { await this.anotar('foto:' + ruta, b) } catch { this.avisar('No hay espacio en el móvil para guardar la foto.'); return null }
+    void this.subirFotos(); return ruta
+  }
+  async verFoto(ruta: string) { const b = await this.archivo('foto:' + ruta); return b ? URL.createObjectURL(b) : urlEnvio(ruta, 'fotos') }
+  async quitarFoto(ruta: string) { await this.anotar('foto:' + ruta); if (this.modo === 'servidor') { await this.anotar('quitar:' + ruta, ruta); void this.subirFotos() } }
+  private subiendoFotos = false
+  private async subirFotos() {
+    if (this.subiendoFotos || this.modo !== 'servidor' || !this.consiente || !navigator.onLine) return
+    this.subiendoFotos = true
+    try {
+      for (const k of (await pedir(this.db.transaction('adjuntos').objectStore('adjuntos').getAllKeys())) as string[]) {
+        if (this.cerrado) return
+        if (k.startsWith('quitar:')) { await quitarEnvios([k.slice(7)], 'fotos'); await this.anotar(k) }
+        else if (k.startsWith('foto:')) { const b = await this.archivo(k); if (b) { await subirEnvio(k.slice(5), b, () => {}, 'fotos'); await this.anotar(k) } }
+      }
+    } catch { /* se reintenta en la próxima sincronización */ } finally { this.subiendoFotos = false }
+  }
   /** Los archivos caducan a los 60 días: caben en el plan gratuito y no se guardan imágenes de nadie más de lo necesario */
   private async caducarAdjuntos() {
     if (this.limpio) return
@@ -227,7 +252,7 @@ export class Almacen {
       await this.recibir(nuevos)
       if (data.length < 500 || !nuevos.length) break
     }
-    void this.subirAdjuntos(); void this.caducarAdjuntos()
+    void this.subirAdjuntos(); void this.subirFotos(); void this.caducarAdjuntos()
   }
 
   async sincronizar() {

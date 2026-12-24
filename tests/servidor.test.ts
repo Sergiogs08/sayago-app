@@ -29,7 +29,7 @@ let coach: Cuenta, otro: Cuenta, ana: Cuenta, beto: Cuenta, codigoAna: string
 
 beforeAll(async () => {
   await bd.connect()
-  await bd.query("delete from auth.users where email like '%@prueba.test' and id in (select id from public.perfiles where rol='atleta')")
+  await bd.query("delete from auth.users where id in (select a.id from public.perfiles a join auth.users p on p.id = a.preparador_id where p.email like '%@prueba.test')")
   await bd.query("delete from auth.users where email like '%@prueba.test'; delete from public.invitaciones")
   const c1 = (await bd.query("select privado.invitar_preparador('Preparador Prueba') c")).rows[0].c
   coach = await alta(c1, 'coach@prueba.test')
@@ -197,6 +197,40 @@ describe('registro de entreno', () => {
     expect(ver(await sinc(beto), 'dia2')).toBeUndefined()
   })
   test('solo se devuelve lo nuevo', async () => { const r = await sinc(ana); expect((await sinc(ana, [], r.seq)).cambios).toEqual([]) })
+})
+
+describe('seguimiento', () => {
+  const dia = (x: Cuenta, f: string, datos: object) => ({ tipo: 'guardar', clase: 'dia', id: `${x.id}:${f}`, atletaId: x.id, datos: { fecha: f, comidas: {}, ...datos } }), med = (x: Cuenta, datos: object) => ({ tipo: 'guardar', clase: 'medida', id: `${x.id}:med:2026-12-01`, atletaId: x.id, datos: { fecha: '2026-12-01', v: {}, fotos: {}, m: {}, ...datos } })
+  const foto = new Blob(['foto'], { type: 'image/jpeg' }), sube = (q: Cuenta, r: string, b = foto, t = 'image/jpeg') => q.c.storage.from('fotos').upload(r, b, { contentType: t }), firma = (q: Cuenta, r: string) => q.c.storage.from('fotos').createSignedUrl(r, 60)
+  test('con el permiso anterior sigue el diario de siempre, pero nada de lo nuevo', async () => {
+    expect((await sinc(ana, [dia(ana, '2026-12-01', { peso: 80, m: { peso: 5 } })])).rechazadas).toEqual([])
+    const r = await sinc(ana, [dia(ana, '2026-12-01', { agua: 2, m: { agua: 5 } }), med(ana, { v: { cintura: 80 }, m: { 'v:cintura': 5 } })]); expect(r.rechazadas.map((q: { motivo: string }) => q.motivo).join()).toMatch(/permiso ampliado.*permiso ampliado/)
+    expect((await sinc(coach, [dia(ana, '2026-12-02', { peso: 80, m: { peso: 5 } })])).rechazadas).toHaveLength(1); expect((await sube(ana, `${ana.id}/${randomUUID()}.jpg`)).error).toBeTruthy()
+    expect((await sinc(coach)).atletas.find((q: { id: string }) => q.id === ana.id).permiso).toBe(1)
+  })
+  test('al aceptarlo se guarda todo, y las medidas se unen una a una', async () => {
+    for (const q of [ana, beto]) await rpc(q.c, 'aceptar_consentimiento', { version: '4', texto_sha256: HASH })
+    expect((await sinc(ana, [dia(ana, '2026-12-01', { agua: 2.5, molestia: false, m: { agua: 50, molestia: 50 } }), med(ana, { v: { cintura: 80, pecho: 100 }, m: { 'v:cintura': 50, 'v:pecho': 50 } })])).rechazadas).toEqual([])
+    expect((await sinc(coach, [med(ana, { v: { cintura: 70, cadera: 95 }, m: { 'v:cintura': 40, 'v:cadera': 60, 'v:pecho': 60 } })])).rechazadas).toEqual([])
+    const r = await sinc(ana); expect(ver(r, `${ana.id}:2026-12-01`)!.datos).toMatchObject({ peso: 80, agua: 2.5, molestia: false }); expect(ver(r, `${ana.id}:med:2026-12-01`)!.datos.v).toEqual({ cintura: 80, cadera: 95 })
+  })
+  test('lo que trae el preparador rellena huecos: ni pisa lo del atleta ni marca comidas', async () => {
+    const t = Date.now(); await sinc(ana, [dia(ana, '2026-12-03', { peso: 79, m: { peso: t - 1000 } })])
+    expect((await sinc(coach, [dia(ana, '2026-12-03', { peso: 60, sueno: 8, comidas: { c1: true }, m: { peso: t, sueno: t, 'c:c1': t } })])).rechazadas).toEqual([])
+    const d = ver(await sinc(ana), `${ana.id}:2026-12-03`)!.datos; expect(d).toMatchObject({ peso: 79, sueno: 8 }); expect(d.comidas).toEqual({})
+    await sinc(ana, [dia(ana, '2026-12-03', { sueno: 6, m: { sueno: t - 5000 } })]); expect(ver(await sinc(ana), `${ana.id}:2026-12-03`)!.datos.sueno).toBe(6)
+  })
+  test('nadie más lee, escribe ni borra diario, medidas o fotos', async () => {
+    const r = `${ana.id}/${randomUUID()}.jpg`, id = `${ana.id}:med:2026-12-01`; expect((await sube(ana, r)).error).toBeNull(); expect((await fetch((await firma(coach, r)).data!.signedUrl)).status).toBe(200)
+    for (const q of [beto, otro]) {
+      expect((await sinc(q, [dia(ana, '2026-12-01', { peso: 1, m: { peso: 9e12 } }), med(ana, { v: { cintura: 1 }, m: { 'v:cintura': 9e12 } }), { tipo: 'borrar', id, atletaId: ana.id }])).rechazadas).toHaveLength(3)
+      expect((await q.c.from('registros').select('id').eq('atleta_id', ana.id)).data).toEqual([]); expect((await firma(q, r)).error).toBeTruthy(); expect((await sube(q, `${ana.id}/${randomUUID()}.jpg`)).error).toBeTruthy(); await q.c.storage.from('fotos').remove([r])
+    }
+    expect((await nuevo().storage.from('fotos').createSignedUrl(r, 60)).error).toBeTruthy(); expect((await firma(ana, r)).error).toBeNull()
+    expect((await sube(ana, `${ana.id}/x.html`, new Blob(['<b>']), 'text/html')).error).toBeTruthy()
+    expect((await ana.c.storage.from('fotos').remove([r])).data).toHaveLength(1); expect((await firma(coach, r)).error).toBeTruthy()
+  })
+  test('el atleta puede borrar un control suyo; otros datos, no', async () => { const r = await sinc(ana, [{ tipo: 'borrar', id: `${ana.id}:med:2026-12-01`, atletaId: ana.id }, { tipo: 'borrar', id: 'nota-ana', atletaId: ana.id }]); expect(r.rechazadas).toHaveLength(1) })
 })
 
 describe('vídeos del chat', () => {
