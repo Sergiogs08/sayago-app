@@ -1,0 +1,23 @@
+import { useState } from 'react'
+import { dietaDe, macros, macrosDia, pesos } from '../dominio/analisis.ts'
+import { hoy, num } from '../dominio/fechas.ts'
+import type { Dieta } from '../dominio/tipos.ts'
+import { Foto } from '../ui/Foto.tsx'
+import { useSujeto } from '../ui/contexto.tsx'
+
+/** El plan vigente, un día cada vez: se comparan los siete por sus calorías y se lee el elegido sin desplazarse */
+export function MenuActivo({ dieta }: { dieta: Dieta }) {
+  const { d, x } = useSujeto(), [id, elegir] = useState(() => dietaDe(dieta, x.rutina?.contenido ?? null, hoy())?.id), q = dieta.dias.find((t) => t.id === id) ?? dieta.dias[0]
+  if (!q) return null
+  const m = macrosDia(q, d.alimentos), kg = pesos(x.dias).at(-1)?.v
+  return (
+    <section className="pila">
+      <h2>Lo que tiene puesto</h2>
+      {dieta.dias.length > 1 && <div className="zonas menu-dias" role="group" aria-label="Día del menú">{dieta.dias.map((t) => <button key={t.id} type="button" aria-pressed={t === q} onClick={() => elegir(t.id)}>{t.nombre}<span className="num">{num(macrosDia(t, d.alimentos).kcal, 0)}</span></button>)}</div>}
+      <dl className="datos menudos cuatro">{([['Calorías', m.kcal, 'kcal'], ['Proteína', m.p, 'g'], ['Hidratos', m.h, 'g'], ['Grasa', m.g, 'g']] as const).map(([t, v, u], i) => <div key={t} className="dato"><dt>{t}</dt><dd>{num(v, 0)}<small> {u}</small></dd>{kg ? <span className="suave chica num">{num(v / kg, i ? 1 : 0)} {u} por kilo</span> : null}</div>)}</dl>
+      <ul className="comidas">{q.comidas.map((c) => <li key={c.id}><Foto c={c} /><div><p className="fila entre"><b>{c.nombre}</b><span className="suave chica num fijo">{c.hora}</span></p>
+        {c.items.length ? <ul>{c.items.map((i, k) => { const a = d.alimentos.get(i.alimentoId); return <li key={k} className="fila entre"><span>{a?.nombre}</span><span className="num fijo">{num(i.gramos, 0)} g</span></li> })}</ul> : <p className="suave chica">Comida libre.</p>}
+        {c.items.length > 0 && <p className="suave chica num">{num(macros(c.items, d.alimentos).kcal, 0)} kcal, {num(macros(c.items, d.alimentos).p, 0)} g de proteína</p>}</div></li>)}</ul>
+    </section>
+  )
+}

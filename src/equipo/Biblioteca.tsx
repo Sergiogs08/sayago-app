@@ -9,20 +9,24 @@ import { BotonVideo } from '../ui/Video.tsx'
 import { mayus } from './Equipo.tsx'
 
 const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const ZONAS: string[] = [...new Set(IDS_MUSCULO.map((m) => MUSCULOS[m].region))]
 export function Biblioteca() {
-  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(''), [ab, abrir] = useState<string | null>(null), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
-  const casa = (t: string) => llano(t).includes(llano(q)), por = <T extends { nombre: string }>(a: T, b: T) => a.nombre.localeCompare(b.nombre)
-  const es = [...d.ejercicios.values()].filter((e) => casa(e.nombre + ' ' + e.primarios.map((m) => MUSCULOS[m].nombre + ' ' + MUSCULOS[m].region).join(' ') + ' ' + e.equipo)).sort(por), as = [...d.alimentos.values()].filter((a) => casa(a.nombre + ' ' + a.grupo)).sort(por)
+  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(''), [ab, abrir] = useState<string | null>(null), [zona, ponZ] = useState(''), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
+  const casa = (t: string) => { const u = llano(t); return llano(q).split(/\s+/).every((w) => u.includes(w)) }, por = <T extends { nombre: string }>(a: T, b: T) => a.nombre.localeCompare(b.nombre)
+  const zonas = v === 'ejercicios' ? ZONAS : [...new Set([...d.alimentos.values()].map((a) => a.grupo))].sort(), de = (z: string) => !zona || z === zona
+  const es = [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region)) && casa(e.nombre + ' ' + e.primarios.map((m) => MUSCULOS[m].nombre + ' ' + MUSCULOS[m].region).join(' ') + ' ' + e.equipo)).sort(por), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)
   return (
     <Lamina titulo="Biblioteca">
-      <div className="pila">
+      <div className="pila ancha">
         <header className="fila entre"><h1>Biblioteca</h1><button type="button" className="boton chico" onClick={() => ponE('nuevo')}>{v === 'ejercicios' ? 'Crear ejercicio' : 'Crear alimento'}</button></header>
-        <Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); abrir(null) }} />
+        <Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); ponZ(''); abrir(null) }} />
         <input className="entrada" type="search" aria-label="Buscar" placeholder={v === 'ejercicios' ? 'Nombre, músculo o material' : 'Nombre o grupo'} value={q} onChange={(e) => ponQ(e.target.value)} />
-        {v === 'ejercicios' ? <ul className="lista">{es.map((e) => <li key={e.id}><div className="fila"><button type="button" className="fila-boton crece" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><MiniEj ej={e} /><span><b>{e.nombre}</b>{e.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}</span></span></button><BotonVideo ej={e} /></div>
+        <div className="zonas" role="group" aria-label="Filtrar">{['', ...zonas].map((z) => <button key={z} type="button" aria-pressed={zona === z} onClick={() => { ponZ(z); abrir(null) }}>{z ? mayus(z) : 'Todos'}</button>)}</div>
+        <p className="suave chica num" role="status">{(v === 'ejercicios' ? es : as).length} {v}</p>
+        {v === 'ejercicios' ? <ul className="lista doble">{es.map((e) => <li key={e.id}><div className="fila"><button type="button" className="fila-boton crece" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><MiniEj ej={e} /><span><b>{e.nombre}</b>{e.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}</span></span></button><BotonVideo ej={e} /></div>
           {ab === e.id && <div className="pila junta detalle"><p>{e.preparacion}</p><ol className="numerada">{e.claves.map((c) => <li key={c}>{c}</li>)}</ol>{e.error && <p><b>Error habitual.</b> {e.error}</p>}{e.propio && <button type="button" className="boton chico" onClick={() => ponE(e)}>Editar</button>}</div>}</li>)}</ul>
-          : <ul className="lista">{as.map((a) => <li key={a.id} className="fila-boton"><span className="crece"><b>{a.nombre}</b>{a.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica num">P {num(a.p)}, H {num(a.h)}, G {num(a.g)} por 100 g</span></span><span className="num fijo">{num(a.kcal, 0)} kcal</span>{a.propio && <button type="button" className="enlace" onClick={() => ponE(a)}>Editar</button>}</li>)}</ul>}
-        {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide con «{q}».</p>}
+          : <ul className="lista doble">{as.map((a) => <li key={a.id} className="fila-boton"><span className="crece"><b>{a.nombre}</b>{a.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica num">P {num(a.p)}, H {num(a.h)}, G {num(a.g)} por 100 g</span></span><span className="num fijo">{num(a.kcal, 0)} kcal</span>{a.propio && <button type="button" className="enlace" onClick={() => ponE(a)}>Editar</button>}</li>)}</ul>}
+        {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide{q && ` con «${q}»`}{zona && ` en ${zona.toLowerCase()}`}.</p>}
       </div>
       {edita && (v === 'ejercicios' ? <FormEj e={edita === 'nuevo' ? null : edita as Ejercicio} cerrar={() => ponE(null)} /> : <FormAl a={edita === 'nuevo' ? null : edita as Alimento} cerrar={() => ponE(null)} />)}
     </Lamina>

@@ -10,6 +10,7 @@ import { GuardarPlantilla } from './Plantillas.tsx'
 import { fotoDe, FOTOS, rutaFoto, SIN_FOTO } from '../dominio/fotos.ts'
 import { Foto } from '../ui/Foto.tsx'
 import { Comido } from './Comido.tsx'
+import { MenuActivo } from './Menu.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
@@ -51,8 +52,8 @@ function Vigente({ tipo }: { tipo: Tipo }) {
         </div>
         {rut && <Semanas r={rut} k={k} pon={ponK} hoy={aqui} />}
         {rut && rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><span>{d.ejercicios.get(i.ejercicioId)?.nombre}{i.tecnica && <span className="oro chica"><br />{TECNICAS[i.tecnica.tipo].nombre}</span>}</span><span className="suave num chica fijo">{resumenItem(i)}</span></li>)}</ul></section>)}
+        {act && tipo === 'dieta' && <MenuActivo dieta={act.contenido as Dieta} />}
         {tipo === 'dieta' ? <Comido /> : <Pedidos />}
-        {act && tipo === 'dieta' && (act.contenido as Dieta).dias.map((q) => { const m = macrosDia(q, d.alimentos); return <section key={q.id}><h2>{q.nombre}</h2><p className="suave num">{num(m.kcal, 0)} kcal. {num(m.p, 0)} g de proteína, {num(m.h, 0)} de hidratos, {num(m.g, 0)} de grasa.</p><ul className="lista">{q.comidas.map((c) => <li key={c.id} className="pila junta" style={{ padding: '14px 0' }}><Foto c={c} clase="redonda" /><div><b>{c.nombre}</b> <span className="suave num">{c.hora}</span><p className="suave chica">{c.items.map((i) => `${d.alimentos.get(i.alimentoId)?.nombre} ${i.gramos} g`).join(', ') || 'Comida libre'}</p></div></li>)}</ul></section> })}
       </div>
       {copia && <Selector titulo={`Copiar una ${tipo}`} op={otros} elegir={(id) => void crear(deNuevo(otros.find((o) => o.id === id)!.c))} cerrar={() => ponC(false)} />}
       {menu && <Dialogo titulo={`${act ? 'Otra' : 'Crear la'} ${tipo}`} cerrar={() => ponMenu(false)}><p className="suave">Siempre se crea un borrador. {n1} no ve nada hasta que lo apruebes.</p><div className="opciones">{opciones.map(([t, q, hacer]) => <button key={t} type="button" onClick={() => { ponMenu(false); hacer() }}><b>{t}</b><span className="suave chica">{q}</span></button>)}</div></Dialogo>}
