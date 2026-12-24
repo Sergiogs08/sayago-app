@@ -33,7 +33,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Biblioteca | 9 | 9 | 9 | 8 | 9 | 9 | |
 | Ajustes, copia y baja | 8 | 8 | 8 | 9 | 9 | 8 | La copia no incluye fotos ni vídeos |
 
-Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría completa con tres cuentas; 1.616 pulsaciones de mandos a 390 y 1440 px sin error; 4 móviles emulados con notch; más de 5.000 textos con contraste de 4,8 o más en los dos temas; avisos, caída y uso sin conexión en verde. Sin medir: fluidez del 3D en teléfonos reales.
+Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría completa con tres cuentas; 1.616 pulsaciones de mandos a 390 y 1440 px sin error; 4 móviles emulados con notch; más de 5.000 textos con contraste de 4,8 o más en los dos temas; avisos, caída y uso sin conexión en verde; axe sin avisos en 18 pantallas. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
 - [x] Estatua viva en los 126 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
@@ -50,6 +50,7 @@ Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría c
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.
 
 ## Aprendido
+- Las pruebas corren con el reloj de Madrid: pasada la medianoche, el día en UTC es otro y fallaban sin motivo.
 - Un recurso cacheado que cambia de contenido cambia también de dirección. La figura nueva habría convivido una semana con la antigua en los móviles.
 - Una prueba de tiempo que falla con la máquina ocupada se repite sola antes de tocar nada.
 - `pointer-events: none` en una cabecera se hereda: los mandos de dentro tienen que recuperarlo.
