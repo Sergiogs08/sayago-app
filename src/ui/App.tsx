@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
-import { cerrarSesion } from '../datos/servidor.ts'
+import { cerrarSesion, olvidarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
 import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
@@ -30,6 +30,9 @@ import { Revision } from '../atleta/Revision.tsx'
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
+const leerAcceso = () => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; return a && a.usuario.id + a.modo } catch { return null } }
+/** Salir nunca se queda esperando: cada paso tiene un tope y un fallo no detiene los demás */
+const comoMucho = (ms: number, p: Promise<unknown>) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, ms))])
 const usuarioDemo = (rol: Usuario['rol']): Usuario => rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
 
 /** El lienzo de la estatua queda por debajo de todo y sobrevive a los cambios de pantalla */
@@ -45,12 +48,19 @@ function Raiz() {
   }, [])
   useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
   /** Al salir se cierra la sesión y, salvo que caduque con datos sin enviar, no queda nada en el dispositivo */
-  const salir = useCallback(async (vaciar = true) => {
+  const saliendo = useRef(false), salir = useCallback(async (vaciar = true) => {
+    if (saliendo.current) return; saliendo.current = true
     const real = almacen?.modo === 'servidor'
-    if (real && vaciar) await almacen?.vaciar(); else almacen?.cerrar()
-    if (real) { await quitarAvisos().catch(() => {}); await cerrarSesion().catch(() => {}) }
-    localStorage.removeItem(ACCESO); localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true })
+    if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
+    if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
+    localStorage.removeItem(ACCESO); localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
+  // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes
+  useEffect(() => {
+    if (!almacen) return
+    const f = () => { if (!saliendo.current && leerAcceso() !== almacen.usuario.id + almacen.modo) { almacen.cerrar(); location.replace('/') } }
+    addEventListener('storage', f); document.addEventListener('visibilitychange', f); return () => { removeEventListener('storage', f); document.removeEventListener('visibilitychange', f) }
+  }, [almacen])
   if (lugar === '/privacidad') return <PaginaPrivacidad />
   if (!listo) return null
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
@@ -62,13 +72,13 @@ type Destino = readonly [string, string, Icono_]
 const ATLETA: Destino[] = [['/hoy', 'Hoy', 'hoy'], ['/entreno', 'Entreno', 'entreno'], ['/dieta', 'Dieta', 'dieta'], ['/cuerpo', 'Cuerpo', 'cuerpo'], ['/progreso', 'Progreso', 'progreso'], ['/revision', 'Revisión', 'revision']]
 const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
 
-function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => void }) {
+function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void }; fijo?: boolean } | null>(null)
   const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja') }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso || aviso.fijo) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
-  useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => salir(false) }) }, [almacen, avisar, salir])
+  useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => void salir(false) }) }, [almacen, avisar, salir])
   useEffect(() => { const f = (e: Event) => ponAviso({ t: 'Hay una versión nueva de SAYAGO.', a: { texto: 'Actualizar', hacer: () => (e as CustomEvent<() => void>).detail() }, fijo: true }); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
   useEffect(() => { if (almacen.modo === 'servidor') void refrescarAvisos().catch(() => {}) }, [almacen])
   // tocar un aviso con la app abierta lleva a su pantalla

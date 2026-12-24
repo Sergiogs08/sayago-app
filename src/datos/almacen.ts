@@ -107,8 +107,12 @@ export class Almacen {
   }
   private dormir = () => { this.conexion = 'sin-conexion'; this.emitir() }
   cerrar() { if (this.cerrado) return; this.cerrado = true; this.canal?.(); clearInterval(this.reloj); removeEventListener('online', this.despertar); removeEventListener('offline', this.dormir); document.removeEventListener('visibilitychange', this.despertar); this.db.close() }
-  /** Borra lo guardado en este dispositivo */
-  async vaciar() { this.cerrar(); await pedir(indexedDB.deleteDatabase(this.nombre)) }
+  /** Borra lo guardado en este dispositivo. Se vacía, no se elimina la base: eliminarla espera a que se cierren las demás pestañas, y una dormida en el móvil no se cierra nunca. */
+  async vaciar() {
+    if (this.cerrado) return
+    const t = this.db.transaction([...this.db.objectStoreNames], 'readwrite'), fin = hecho(t); for (const n of this.db.objectStoreNames) t.objectStore(n).clear()
+    this.cerrar(); await fin
+  }
 
   suscribir = (f: () => void) => { this.oyentes.add(f); return () => { this.oyentes.delete(f) } }
   private emitir() { this.version++; this.cache.clear(); this.oyentes.forEach((f) => f()) }

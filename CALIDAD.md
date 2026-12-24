@@ -54,6 +54,7 @@ Evidencia: 127 pruebas; asesoría completa con tres cuentas; 809 mandos pulsados
 - Escribir rápido en una guía por pasos perdía la cifra siguiente: primero se avanza y después se guarda.
 - Con la máquina de trabajo cargada las pruebas fallan por tiempo. Se repiten solas antes de creerlas, y una a una.
 - Una prueba que lee un contador tiene que descontar el tiempo que pasa de verdad entre lecturas: la del descanso fallaba con la máquina cargada.
+- Cerrar sesión no respondía con otra pestaña abierta (visto en un iPhone real): eliminar la base local espera a las demás pestañas. Ahora se vacía, cada paso tiene tope y las otras pestañas salen también.
 - El ángulo de cámara se mide, no se elige: en peso muerto se veía el 10 % del músculo que trabaja.
 - «El músculo que hay debajo» no sirve para la zona lumbar: la tapa el dorsal. Se le da su sitio a mano.
 - Lo que tarda se guarda por partes y se puede reanudar: la máquina de trabajo se reinicia.

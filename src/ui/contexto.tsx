@@ -16,7 +16,7 @@ export function aplicarTema(t = leerPref().tema) {
 }
 enOscuro.addEventListener('change', () => aplicarTema())
 export const guardarPref = (p: Preferencias) => { localStorage.setItem(CLAVE, JSON.stringify(p)); aplicarTema(p.tema) }
-export interface Marco { pref: Preferencias; ponerPref: (p: Partial<Preferencias>) => void; avisar: (t: string, accion?: { texto: string; hacer: () => void }) => void; salir: (vaciar?: boolean) => void }
+export interface Marco { pref: Preferencias; ponerPref: (p: Partial<Preferencias>) => void; avisar: (t: string, accion?: { texto: string; hacer: () => void }) => void; salir: (vaciar?: boolean) => Promise<void> }
 export const CtxMarco = createContext<Marco>(null!)
 export const useMarco = () => useContext(CtxMarco)
 
