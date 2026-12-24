@@ -1,11 +1,11 @@
 /** Quién responde de los datos. Lo rellena el preparador en Ajustes: nunca va escrito en el código, que es público. */
 export interface Responsable { nombre: string; correo: string; domicilio: string | null }
 /** Textos que acepta cada cliente. Al aceptar se guarda su huella, la versión y el responsable de ese momento. */
-export const VERSION_CONSENTIMIENTO = '4'
+export const VERSION_CONSENTIMIENTO = '5'
 export const CONSENTIMIENTO = {
   resumen: 'SAYAGO guarda datos sobre tu cuerpo y tu salud para que tu preparador pueda llevar tu asesoría. Necesitamos tu permiso expreso.',
   puntos: [
-    ['Qué se guarda', 'Tu ficha, tus entrenos, tu diario (peso, agua, pasos, sueño, lo que comes y cómo te encuentras), tus medidas corporales y pliegues, revisiones semanales, tareas, objetivos y los mensajes con tu preparador, con los vídeos, fotos y notas de voz que tú decidas enviarle. También las fotos de control de tu cuerpo, solo si tú las subes.'],
+    ['Qué se guarda', 'Tu ficha y el cuestionario inicial (qué buscas, tus horarios, y las lesiones, alergias o problemas de salud que quieras contar), tus entrenos, tu diario (peso, agua, pasos, sueño, lo que comes y cómo te encuentras), tus medidas corporales y pliegues, revisiones semanales, tareas, objetivos y los mensajes con tu preparador, con los vídeos, fotos y notas de voz que tú decidas enviarle. También las fotos de control de tu cuerpo, solo si tú las subes.'],
     ['Para qué', 'Solo para planificar y seguir tu entrenamiento y tu alimentación. No se venden, no se usan para publicidad y la app no hace diagnósticos médicos.'],
     ['Quién lo ve', 'Tú y tu preparador. Ningún otro cliente. Se alojan en Supabase, que los trata por encargo. Si tu preparador ya llevaba tu seguimiento en una hoja, puede pasar esos datos a la app.'],
     ['Durante cuánto', 'Mientras dure tu asesoría o hasta que los borres. Los vídeos, fotos y audios del chat, 60 días como mucho. Las fotos de control, hasta que las borres tú o termine la asesoría.'],
@@ -15,7 +15,7 @@ export const CONSENTIMIENTO = {
 } as const
 /** Borrador para que lo revise quien lleve la protección de datos del preparador */
 export const PRIVACIDAD = [
-  ['Qué datos se tratan', 'Tu nombre y tu correo; tu ficha, entrenos, tu diario (peso, agua, pasos, sueño, cardio, lo que marcas o apuntas que comes y cómo te encuentras), medidas corporales y pliegues, revisiones semanales, tareas y objetivos; las fotos de control que decidas subir; y los mensajes con tu preparador, con los vídeos, fotos y notas de voz que decidas enviarle. En las imágenes se te puede reconocer. Muchos de estos datos, como el peso, las medidas o las molestias, son datos de salud. Tu preparador puede traer a la app los que ya tuviera en sus hojas de seguimiento.'],
+  ['Qué datos se tratan', 'Tu nombre y tu correo; tu ficha y tus respuestas al cuestionario inicial, con las lesiones, alergias o problemas de salud que decidas contar; tus entrenos, tu diario (peso, agua, pasos, sueño, cardio, lo que marcas o apuntas que comes y cómo te encuentras), medidas corporales y pliegues, revisiones semanales, tareas y objetivos; las fotos de control que decidas subir; y los mensajes con tu preparador, con los vídeos, fotos y notas de voz que decidas enviarle. En las imágenes se te puede reconocer. Muchos de estos datos, como el peso, las medidas, las lesiones o las molestias, son datos de salud. Tu preparador puede traer a la app los que ya tuviera en sus hojas de seguimiento.'],
   ['Para qué y con qué base', 'Para llevar tu asesoría de entrenamiento y nutrición. La base es tu consentimiento explícito (artículos 6.1.a y 9.2.a del Reglamento General de Protección de Datos). Sin él no se guarda ningún dato de salud y no se puede prestar la asesoría en la app.'],
   ['Quién los recibe', 'Tu preparador. Como encargados técnicos, Supabase aloja la base de datos y los archivos, y Vercel sirve la página web. No se ceden ni se venden a nadie más, salvo obligación legal.'],
   ['Transferencias fuera de la Unión Europea', 'Supabase y Vercel son empresas internacionales. Si algún dato se tratara fuera de la Unión Europea, sería con las garantías recogidas en sus contratos de tratamiento de datos.'],

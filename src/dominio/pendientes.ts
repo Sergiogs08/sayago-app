@@ -4,7 +4,7 @@ import { resumenMensaje } from './envios.ts'
 import { anotado } from './seguimiento.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas'
+export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -24,15 +24,16 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     }
     const med = x.medidas.filter((m) => !x.aplazadas.some((q) => q.clave === 'med:' + m.fecha)).at(-1)
     if (med) { const nf = Object.keys(med.fotos).length, k = Object.keys(med.v).length; add('medidas', med.fecha, 46, 'Medidas nuevas', `${k} ${k === 1 ? 'medida' : 'medidas'}${nf ? ` y ${nf} ${nf === 1 ? 'foto' : 'fotos'}` : ''} del ${corta(med.fecha)}.`, '/seguimiento/medidas') }
+    if (x.inicial?.enviada && !x.aplazadas.some((q) => q.clave === 'inicial:' + x.inicial!.enviada)) add('cuestionario', x.inicial.enviada, 72, 'Cuestionario respondido', x.inicial.meta ? `«${x.inicial.meta.slice(0, 90)}»` : 'Ya puedes preparar su plan.', '')
     const ms = charla(x.id), sin = ms.filter((m) => m.autorId !== yo && !m.leido)
     if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes')
     const lleva = x.ficha.servicio ?? 'completo'
     for (const tipo of ['rutina', 'dieta'] as const) {
-      const b = x.planes.findLast((p) => p.tipo === tipo && p.estado === 'borrador'), act = x[tipo], toca = lleva === 'completo' || (lleva === 'entreno') === (tipo === 'rutina')
+      const b = x.planes.findLast((p) => p.tipo === tipo && p.estado === 'borrador'), act = tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, toca = lleva === 'completo' || (lleva === 'entreno') === (tipo === 'rutina')
       const queda = act?.hasta ? diasEntre(ref, act.hasta) : null, vence = queda !== null && queda <= ANTES && toca
       const prisa = !act && toca ? 78 : vence ? (queda < 0 ? 84 : 50 + (ANTES - queda) * 4) : 0
       if (b) { const n = Math.max(0, diasEntre(iso(new Date(b.creado)), ref)); add('borrador', b.id, Math.max(prisa, 40 + Math.min(30, n * 4)), `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} sin aprobar`, !act ? `Es la primera: hasta que la apruebes no tiene ${tipo}.` : vence ? `La que tiene ${queda < 0 ? 'ha caducado' : 'está a punto de caducar'}.` : `Borrador de ${hace(iso(new Date(b.creado)), ref)}.`, `/${tipo}`) }
-      else if (!act && toca) add('sin-plan', tipo, prisa, `Sin ${tipo}`, `Cliente desde ${hace(x.ficha.alta, ref)}. Todavía no le has dado una.`, `/${tipo}`)
+      else if (!act && toca) add('sin-plan', tipo, prisa, `Sin ${tipo}`, `Cliente desde ${hace(x.ficha.alta, ref)}. ${x.inicial?.enviada ? 'Ya ha respondido el cuestionario.' : 'Todavía no ha respondido el cuestionario.'}`, `/${tipo}`)
       else if (vence) add('caduca', act!.id, prisa, `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} ${queda < 0 ? 'caducada' : 'a punto de caducar'}`, queda < 0 ? `Terminó el ${corta(act!.hasta!)}.` : queda === 0 ? 'Termina hoy.' : `Le ${queda === 1 ? 'queda' : 'quedan'} ${dias(queda)}, hasta el ${corta(act!.hasta!)}.`, `/${tipo}`)
     }
     // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.

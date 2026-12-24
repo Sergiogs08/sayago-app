@@ -1,10 +1,11 @@
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { dietaDe, diferencias } from '../dominio/analisis.ts'
 import { diaSemana, hoy, lunes, sumar, num } from '../dominio/fechas.ts'
-import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea } from '../dominio/tipos.ts'
+import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, PautaSemana, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea } from '../dominio/tipos.ts'
 
 /** Datos inventados. Ninguna persona, medida o historia es real. */
 import { PREPARADOR } from './demo-ids.ts'
+import { conSemanas, pautaDescarga, sinBloque } from '../dominio/bloque.ts'
 const EJ = new Map(EJERCICIOS.map((e) => [e.id, e])), AL = new Map(ALIMENTOS.map((a) => [a.id, a]))
 const azar = (s: number) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 
@@ -103,12 +104,18 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
     if (p.id === 'a01') for (const q of rut.dias.slice(0, 3)) q.items[0].video = true
     poner('atleta', p.id, p.id, { nombre: p.n, nivel: p.nivel, fase: p.fase, objetivo: p.obj, alta, ritmo: p.ritmo, volumen: VOL(p.nivel === 'principiante' ? 0.5 : p.nivel === 'intermedio' ? 0.85 : 1.05), pasos: 9000, activo: true, metas: { agua: litros, sueno: 7.5 }, ...(p.comp && { competicion: p.comp }), ...(p.lim && { limitaciones: p.lim }) }, ts(alta, 10), PREPARADOR)
 
+    if (p.id === 'a01') { // un bloque de seis semanas por la cuarta, con todo lo que permite la app
+      const fases: [string, string, number, number?][] = [['Referencias', 'Apunta los pesos reales. Esta semana no se fuerza nada.', 2, 3], ['Sobrecarga', 'Sube repeticiones o el mínimo peso, con la misma técnica.', 2], ['Intensificación', 'Entran las técnicas en la última serie de los aislados.', 1, 2], ['Consolidación', 'Aprieta en la última serie de los ejercicios de aislamiento.', 1], ['Pico', 'Es la semana más dura. Descansa bien entre series.', 0, 1]]
+      rut.bloque = { inicio: sumar(lunes(ref), -21), semanas: [...fases.map(([nombre, nota]) => ({ nombre, nota })), { nombre: 'Descarga', nota: 'Menos series y sin llegar al fallo. Toca recuperar.', descarga: true }] }
+      for (const q of rut.dias) q.items = q.items.map((i, k) => { const aisla = k >= q.items.length - 2, ps: PautaSemana[] = fases.map(([, , rir, rirMax], w) => ({ series: Array.from({ length: i.series }, (_, s) => ({ repMin: i.repMin, repMax: i.repMax, ...(aisla && s === i.series - 1 && w > 1 ? { rir: 0 } : { rir, ...(rirMax && { rirMax }) }) })), ...(aisla && k === q.items.length - 1 && w > 1 && { tecnica: { tipo: w % 2 ? 'myo' : 'rp' } as const }) })); return conSemanas(i, [...ps, pautaDescarga(ps[1]!)]) })
+    }
+
     // Rutina: versión inicial y ajuste a mitad de camino, con su motivo
-    const v1: Rutina = structuredClone(rut), cambio = sumar(alta, Math.floor(p.sem / 2) * 7)
+    const v1: Rutina = p.id === 'a01' ? sinBloque(structuredClone(rut), 1) : structuredClone(rut), cambio = sumar(alta, Math.floor(p.sem / 2) * 7)
     const uno = v1.dias[0].items, sale = uno[uno.length - 1]
     sale.series = Math.max(1, sale.series - 1); v1.dias[1].items[1].repMin += 2; v1.dias[1].items[1].repMax += 2
     const plan = (id: string, tipo: Plan['tipo'], estado: Plan['estado'], version: number, motivo: string, contenido: Plan['contenido'], antes: Plan['contenido'] | null, f: string, basadoEn: string | null) =>
-      poner('plan', id, p.id, { tipo, estado, version, motivo, contenido, basadoEn, creado: new Date(ts(f, 9)).toISOString(), ...(estado !== 'borrador' && { aprobado: new Date(ts(f, 10)).toISOString() }), cambios: diferencias(antes, contenido, tipo, EJ, AL), ...(estado === 'activo' && tipo === 'rutina' && CADUCA[p.id] !== undefined && { hasta: sumar(ref, CADUCA[p.id]!) }) }, ts(f, 10), PREPARADOR)
+      poner('plan', id, p.id, { tipo, estado, version, motivo, contenido, basadoEn, creado: new Date(ts(f, 9)).toISOString(), ...(estado !== 'borrador' && { aprobado: new Date(ts(f, 10)).toISOString() }), cambios: diferencias(antes, contenido, tipo, EJ, AL), ...(estado === 'activo' && tipo === 'rutina' && (CADUCA[p.id] !== undefined || rut.bloque) && { hasta: rut.bloque ? sumar(rut.bloque.inicio, 41) : sumar(ref, CADUCA[p.id]!) }) }, ts(f, 10), PREPARADOR)
     plan(`${p.id}-r1`, 'rutina', 'anterior', 1, 'Punto de partida según tu nivel, los días que tienes y tu objetivo.', v1, null, alta, null)
     plan(`${p.id}-r2`, 'rutina', 'activo', 2, `Has cumplido bien las primeras semanas. Añado una serie de ${EJ.get(sale.ejercicioId)!.nombre.toLowerCase()} y bajo el rango en ${EJ.get(v1.dias[1].items[1].ejercicioId)!.nombre.toLowerCase()} para que trabajes con más carga.`, rut, v1, cambio, `${p.id}-r1`)
     const d1 = dieta(p.kg, p.kcal + (p.peso < 0 ? 2 : -2))

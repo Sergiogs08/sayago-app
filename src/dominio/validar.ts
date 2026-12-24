@@ -29,11 +29,12 @@ const ruta: V = (x, r) => typeof x === 'string' && /^[\w-]{1,40}\/[0-9a-f-]{36}\
 const id = txt(80), tiempo = nro(0, 4e12), musc = uno(...Object.keys(MUSCULOS))
 const par = (a: number, b: number): V => (x, r) => { const l = lista(nro(a, b), 2)(x, r) as number[]; return l.length === 2 && l[0] <= l[1] ? l : no(r, 'rango no válido') }
 
+const pauta = obj({ series: lista(obj({ repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), rirMax: opc(nro(0, 6)), amrap: opc(bool) }), 12), tecnica: opc(obj({ tipo: uno('rp', 'myo', 'drop', 'parciales'), detalle: opc(txt(80)) })), video: opc(bool) })
 const rutina = obj({
-  nombre: txt(80), notas: opc(txt(2000)),
+  nombre: txt(80), notas: opc(txt(2000)), bloque: opc(obj({ inicio: fecha, semanas: lista(obj({ nombre: opc(txt(60)), nota: opc(txt(300)), descarga: opc(bool) }), 16) })),
   dias: lista(obj({
     id, nombre: txt(60), dia: nulo(nro(1, 7)),
-    items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), video: opc(bool), nota: opc(txt(400)) }), 20),
+    items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), video: opc(bool), nota: opc(txt(400)), semanas: opc(lista(nulo(pauta), 16)) }), 20),
   }), 7),
 })
 const dieta = obj({
@@ -53,6 +54,14 @@ const plan: V = (x, r) => {
 const nota5 = nro(1, 5), nota10 = nro(0, 10)
 
 const ESQUEMAS: Record<Clase, V> = {
+  inicial: obj({
+    meta: opc(txt(300)), para: opc(fecha), experiencia: opc(uno('nada', 'menos1', 'de1a3', 'mas3')), dias: opc(lista(nro(1, 7), 7)), minutos: opc(nro(10, 300)), lugar: opc(uno('gimnasio', 'casa', 'ambos')), material: opc(txt(500)), gusta: opc(txt(500)), evita: opc(txt(500)),
+    lesiones: opc(txt(500)), salud: opc(txt(450)), comidas: opc(nro(1, 8)), horario: opc(uno('mañana', 'mediodía', 'tarde', 'noche')), alergias: opc(txt(500)), noCome: opc(txt(500)), trabajo: opc(uno('sentado', 'de pie', 'físico')), sueno: opc(nro(0, 24)), alturaCm: opc(nro(100, 230)), nacimiento: opc(nro(1920, 2020)), mas: opc(txt(1000)), enviada: opc(instante),
+  }),
+  plantilla: (x, r) => {
+    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
+    return b.tipo === 'mensaje' ? { ...b, texto: txt(2000)(o.texto, 'texto') } : { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)(o.contenido, 'contenido') }
+  },
   atleta: obj({
     nombre: txt(80), nivel: uno('principiante', 'intermedio', 'avanzado', 'competición'), fase: uno('definición', 'volumen', 'mantenimiento', 'preparación', 'aprendizaje'),
     objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)),
@@ -61,8 +70,8 @@ const ESQUEMAS: Record<Clase, V> = {
   }),
   plan,
   sesion: obj({
-    planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200),
-    series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool) }), 200), m: mapa(tiempo, 10),
+    planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200), traida: opc(uno(true)),
+    series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool), extra: opc(nro(0, 60)) }), 200), m: mapa(tiempo, 10),
   }),
   dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 10000)), calidad: opc(nota10), energia: opc(nota10), hambre: opc(nota10), estres: opc(nota10), digestion: opc(nota10),
     molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), m: mapa(tiempo, 60),

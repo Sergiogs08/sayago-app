@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
@@ -14,20 +14,19 @@ import { Ajustes } from './Ajustes.tsx'
 import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
+import { Red } from './Red.tsx'
 import { PaginaPrivacidad } from './Privacidad.tsx'
 import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
+import { Cuestionario } from '../atleta/Cuestionario.tsx'
 import { Dieta } from '../atleta/Dieta.tsx'
 import { Cuerpo } from '../atleta/Cuerpo.tsx'
 import { Medidas } from '../atleta/Medidas.tsx'
 import { MiDia } from '../atleta/MiDia.tsx'
 import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
-import { Equipo } from '../equipo/Equipo.tsx'
-import { Atleta } from '../equipo/Atleta.tsx'
-import { Biblioteca } from '../equipo/Biblioteca.tsx'
-import { Mensajes } from '../equipo/Mensajes.tsx'
 
+const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
 const usuarioDemo = (rol: Usuario['rol']): Usuario => rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
@@ -78,21 +77,15 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
     <CtxMarco value={marco}>
       <div ref={caja} className={'app' + (pref.movimiento === 'no' ? ' quieto' : '')} data-marcha={enMarcha ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
         {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
-        {!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
-          <Switch>
-            <Route path="/equipo"><Equipo /></Route>
-            <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
-            <Route path="/mensajes"><Mensajes /></Route>
-            <Route path="/biblioteca"><Biblioteca /></Route>
-            <Route path="/ajustes"><Ajustes /></Route>
-            <Route><Redirect to="/equipo" replace /></Route>
-          </Switch>
+        <Red ruta={ruta}>{!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
+          <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Preparador /></Suspense>
         ) : (
           <Sujeto id={yo}>
             <Switch>
               <Route path="/hoy"><Hoy /></Route>
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
+              <Route path="/cuestionario"><Cuestionario /></Route>
               <Route path="/dieta"><Dieta /></Route>
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
               {d.ampliado(yo) ? <Route path="/dia/:fecha?">{(p) => <MiDia fecha={p.fecha} />}</Route> : <Route path="/dia/:fecha?"><Redirect to="/permiso" replace /></Route>}
@@ -105,8 +98,8 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route><Redirect to="/hoy" replace /></Route>
             </Switch>
           </Sujeto>
-        )}
-        {!enMarcha && <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && ruta.startsWith('/dia')) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        )}</Red>
+        {!enMarcha && <nav className="nav" aria-label="Secciones">{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}
       </div>
     </CtxMarco>

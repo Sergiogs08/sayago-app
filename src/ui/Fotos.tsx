@@ -35,7 +35,7 @@ function Camara({ lado, antes, hecha, cerrar }: { lado: Foto3; antes?: string; h
   useEffect(() => { if (!cuenta) return; sonar('cuenta'); const h = setTimeout(() => { if (cuenta === 1) { ponC(0); tira() } else ponC(cuenta - 1) }, 1000); return () => clearTimeout(h) }, [cuenta]) // eslint-disable-line
   return <Dialogo titulo={NOMBRE.get(lado)!} cerrar={cerrar}>
     {error ? <p className="error" role="alert">{error}</p> : <>
-      <div className="camara"><video ref={v} playsInline muted className={cara === 'user' ? 'espejo' : ''} />{guia && vieja.url && <img src={vieja.url} alt="" className="fantasma" />}<i className="eje" />{cuenta > 0 && <b className="cifron" role="status">{cuenta}</b>}</div>
+      <div className="visor"><video ref={v} playsInline muted className={cara === 'user' ? 'espejo' : ''} />{guia && vieja.url && <img src={vieja.url} alt="" className="fantasma" />}<i className="eje" />{cuenta > 0 && <b className="cifron" role="status">{cuenta}</b>}</div>
       <p className="suave chica">{vieja.url ? 'La sombra es tu foto anterior: colócate encima, a la misma distancia.' : 'Cuerpo entero, buena luz y el móvil a la altura del ombligo. Los próximos controles copiarán este encuadre.'}</p>
       <Segmento nombre="Cuenta atrás" v={espera} op={[['0', 'Ya'], ['5', '5 s'], ['10', '10 s']]} alCambiar={ponEsp} />
       <div className="fila"><button type="button" className="boton crece" onClick={() => ponCara(cara === 'user' ? 'environment' : 'user')}>Girar cámara</button>{vieja.url && <button type="button" className="boton crece" aria-pressed={guia} onClick={() => ponG(!guia)}>{guia ? 'Quitar sombra' : 'Ver sombra'}</button>}</div>

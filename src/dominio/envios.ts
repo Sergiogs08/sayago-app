@@ -1,4 +1,5 @@
 import type { Expediente } from './analisis.ts'
+import { rutinaEn } from './bloque.ts'
 import { iso, lunes } from './fechas.ts'
 import type { DiaRutina, ItemRutina, Mensaje } from './tipos.ts'
 
@@ -13,7 +14,7 @@ export interface Pedido { dia: DiaRutina; item: ItemRutina; /** el más reciente
 /** Vídeos que la rutina pide cada semana y cuáles han llegado (o esperan conexión) en la semana de esa fecha */
 export function pedidos(x: Expediente, charla: Mensaje[], fecha: string): Pedido[] {
   const l = lunes(fecha), de = charla.filter((m) => m.autorId === x.id && m.adjunto?.itemId && lunes(iso(new Date(m.creado))) === l)
-  return (x.rutina?.contenido.dias ?? []).flatMap((dia) => dia.items.filter((i) => i.video).map((item) => ({ dia, item, enviado: de.findLast((m) => m.adjunto!.itemId === item.id) ?? null })))
+  return (x.rutina ? rutinaEn(x.rutina.contenido, fecha).dias : []).flatMap((dia) => dia.items.filter((i) => i.video).map((item) => ({ dia, item, enviado: de.findLast((m) => m.adjunto!.itemId === item.id) ?? null })))
 }
 /** Vídeos del mismo ejercicio, de antiguo a reciente, para comparar la técnica */
 export const mismoEjercicio = (charla: Mensaje[], m: Mensaje) => charla.filter((q) => q.adjunto?.tipo === 'video' && !q.adjunto.borrado && q.adjunto.ejercicioId && q.adjunto.ejercicioId === m.adjunto?.ejercicioId && q.id !== m.id)

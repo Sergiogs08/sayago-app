@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { mejorMarca, pesoRaro, planDeHoy, propuesta, series, superaMarca, ultimaVez, valoresSerie } from '../dominio/analisis.ts'
+import { itemEn, objetivoSerie, papel, resumenItem, rutinaEn, rutinaSemana, semanaBloque, seriesDe, TECNICAS, type Donde, type ItemSemana } from '../dominio/bloque.ts'
+import { Semanas } from '../ui/Bloque.tsx'
 import { explica } from '../dominio/carga.ts'
 import { DIAS, hace, hoy, num } from '../dominio/fechas.ts'
-import type { Ejercicio, ItemRutina, Rutina, Serie } from '../dominio/tipos.ts'
+import type { Ejercicio, Rutina, Serie, Sesion } from '../dominio/tipos.ts'
 import { IDS_MUSCULO, MUSCULOS } from '../dominio/tipos.ts'
 import { Hueco, Mini, poseDe, poseMusculo, type Oro } from '../escena/Escena.tsx'
 import { motor } from '../escena/motor.ts'
@@ -11,16 +13,17 @@ import { oroDe } from '../escena/oro.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { Trazo } from '../ui/iconos.tsx'
-import { Cuenta, Dialogo, Lamina } from '../ui/piezas.tsx'
+import { Ajuste, Cuenta, Dialogo, Lamina } from '../ui/piezas.tsx'
 import { BotonVideo } from '../ui/Video.tsx'
 import { BotonPedido, Pedidos } from '../ui/Pedidos.tsx'
-import { editarSesion, empezar, enCurso, ponerSerie, resumenItem } from './acciones.ts'
+import { Tecnica } from './Tecnica.tsx'
+import { editarSesion, empezar, enCurso, ponerSerie } from './acciones.ts'
 import { descanso, useDescanso } from './descanso.ts'
 
 export function Entreno() {
-  const { d, x } = useSujeto(), [, ir] = useLocation(), r = x.rutina?.contenido, de = r && planDeHoy(r, hoy()), abierta = enCurso(x)
+  const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), de = entera && planDeHoy(entera, hoy()), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
   const [ab, ponAb] = useState<string | null>(de?.id ?? r?.dias[0]?.id ?? null)
-  if (!r) return <Lamina titulo="Entreno" alto={64} pose={{ giro: 202, y: 0.86, alto: 1.5 }} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Cuando tu preparador apruebe tu rutina, aparecerá aquí.</p></header>} />
+  if (!r || !entera) return <Lamina titulo="Entreno" alto={52} pose={{ giro: 202, y: 0.93, alto: 1.36 }} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
   const iniciar = async (id: string) => { const n = abierta?.id ?? await empezar(d, x, r.dias.find((q) => q.id === id)!); if (n) ir('/entreno/' + n) }
   const ver = r.dias.find((q) => q.id === ab), oro = ver ? oroDe(ver.items, d.ejercicios) : {}
   return (
@@ -28,25 +31,29 @@ export function Entreno() {
         <header><h1 className="medio">{r.nombre}</h1>{r.notas && <p className="suave">{r.notas}</p>}</header>
         {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>}</>}>
       <div className="pila ancha">
+        <Semanas r={entera} k={k} pon={ponK} hoy={aqui} />
         <ul className="lista">{r.dias.map((q) => (
           <li key={q.id}>
-            <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><Mini oro={oroDe(q.items, d.ejercicios)} /><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === de?.id && <span className="pastilla oro">Hoy</span>}</button>
+            <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><Mini oro={oroDe(q.items, d.ejercicios)} /><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === de?.id && !otra && <span className="pastilla oro">Hoy</span>}</button>
             {ab === q.id && <div className="pila detalle">
-              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre"><span className="crece">{ej?.nombre}<br /><span className="suave num chica">{resumenItem(i)}</span></span>{i.video && <BotonPedido item={i} />}{ej && <BotonVideo ej={ej} />}</li> })}</ol>
-              {!abierta && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
+              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre"><span className="crece">{ej?.nombre}<br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span>{i.video && !otra && <BotonPedido item={i} />}{ej && <BotonVideo ej={ej} />}</li> })}</ol>
+              {!abierta && !otra && q.items.length > 0 && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
             </div>}
           </li>))}</ul>
         <Pedidos />
+        <Tecnica />
       </div>
     </Lamina>
   )
 }
 
+/** Si el plan de esa sesión ya no está, los ejercicios salen de lo que se registró */
+const deLoHecho = (s: Sesion): ItemSemana[] => [...new Set(series(s).map((q) => q.itemId))].map((id) => { const qs = series(s).filter((q) => q.itemId === id), rs = qs.map((q) => q.reps); return itemEn({ id, ejercicioId: qs[0]!.ejercicioId, series: qs.length, repMin: Math.min(...rs), repMax: Math.max(...rs), rir: Math.min(6, qs[0]!.rir ?? 1), descanso: 120 }) })
 export function EnCurso({ id }: { id: string }) {
   const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar } = useMarco()
   const s = x.sesiones.find((q) => q.id === id), plan = x.planes.find((p) => p.id === s?.planId)?.contenido as Rutina | undefined
-  const items = useMemo(() => plan?.dias.find((q) => q.id === s?.diaId)?.items ?? [], [plan, s?.diaId])
-  const hechas = (i: ItemRutina) => s ? series(s).filter((q) => q.itemId === i.id) : []
+  const items = useMemo(() => s ? (plan && rutinaEn(plan, s.fecha).dias.find((q) => q.id === s.diaId)?.items) ?? deLoHecho(s) : [], [plan, s?.diaId, s?.fecha]) // eslint-disable-line
+  const hechas = (i: ItemSemana) => s ? series(s).filter((q) => q.itemId === i.id) : []
   const [n, ponN] = useState(() => { const h = items.findIndex((i) => '#' + i.id === location.hash); if (h >= 0) return h; const p = items.findIndex((i) => hechas(i).length < i.series); return p < 0 ? 0 : p })
   const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId), [fin, ponFin] = useState(false)
   if (!s) return <Lamina titulo="Entreno"><h1>Este entreno no está en el dispositivo</h1><Link href="/entreno" className="enlace">Volver a la rutina</Link></Lamina>
@@ -62,13 +69,13 @@ export function EnCurso({ id }: { id: string }) {
       </div>
     </Lamina>
   )
-  return <Registro key={item.id} oro={oro} item={item} ej={ej} hechas={hechas(item)} sesion={s} n={n} de={items.length} ir={ponN} terminar={() => ponFin(true)}
+  return <Registro key={item.id} semana={plan ? semanaBloque(plan, s.fecha) : null} inicio={plan?.bloque?.inicio} oro={oro} item={item} ej={ej} hechas={hechas(item)} sesion={s} n={n} de={items.length} ir={ponN} terminar={() => ponFin(true)}
     siguiente={() => { const p = items.findIndex((i, k) => k > n && hechas(i).length < i.series), q = p >= 0 ? p : items.findIndex((i, k) => k !== n && hechas(i).length < i.series); if (q >= 0) ponN(q); else ponFin(true) }} />
 }
 
 /** Lo que se ha movido hoy, contando hacia arriba mientras la estatua da una vuelta */
 function Balance({ s }: { s: Parameters<typeof ponerSerie>[2] }) {
-  const { x } = useSujeto(), q = series(s), kg = q.reduce((a, z) => a + z.kg * z.reps, 0), marcas = new Set(q.filter((z) => superaMarca(x.sesiones, z)).map((z) => z.ejercicioId)).size
+  const { x } = useSujeto(), q = series(s), kg = q.reduce((a, z) => a + z.kg * (z.reps + (z.extra ?? 0)), 0), marcas = new Set(q.filter((z) => superaMarca(x.sesiones, z)).map((z) => z.ejercicioId)).size
   useEffect(() => { sonar('final'); motor.gira(360); const h = [500, 1900].map((t, i) => setTimeout(() => motor.destello(!i), t)); return () => h.forEach(clearTimeout) }, [])
   return <dl className="resumen"><div><dt>Series</dt><dd><Cuenta v={q.length} /></dd></div><div><dt>Kilos movidos</dt><dd><Cuenta v={Math.round(kg)} /></dd></div>{marcas > 0 && <div><dt>{marcas === 1 ? 'Marca nueva' : 'Marcas nuevas'}</dt><dd className="oro"><Cuenta v={marcas} /></dd></div>}</dl>
 }
@@ -109,11 +116,13 @@ function Regla({ v, paso, mover }: { v: number; paso: number; mover: (n: number)
 }
 
 /** Cada serie llega rellena con la de la última vez. Nada se guarda hasta pulsar el botón. */
-function Registro({ oro, item, ej, hechas, sesion, n, de, ir, terminar, siguiente }: { oro: Oro; item: ItemRutina; ej: Ejercicio; hechas: Serie[]; sesion: Parameters<typeof ponerSerie>[2]; n: number; de: number; ir: (n: number) => void; terminar: () => void; siguiente: () => void }) {
+function Registro({ semana, inicio, oro, item, ej, hechas, sesion, n, de, ir, terminar, siguiente }: { semana: Donde | null; inicio?: string; oro: Oro; item: ItemSemana; ej: Ejercicio; hechas: Serie[]; sesion: Parameters<typeof ponerSerie>[2]; n: number; de: number; ir: (n: number) => void; terminar: () => void; siguiente: () => void }) {
   const { d, x } = useSujeto(), des = useDescanso(sesion.id), { avisar } = useMarco()
-  const previa = useMemo(() => ultimaVez(x.sesiones, ej.id, sesion.id), [x.sesiones, ej.id, sesion.id]), prop = propuesta(item, ej, previa)
+  const previa = useMemo(() => ultimaVez(x.sesiones, ej.id, sesion.id), [x.sesiones, ej.id, sesion.id])
   const mejor = useMemo(() => mejorMarca(x.sesiones, ej.id), [x.sesiones, ej.id])
   const k = hechas.length, [edita, ponEdita] = useState<Serie | null>(null), [luce, ponLuce] = useState(false), [duda, ponDuda] = useState<[number, number] | [] | null>(null), [borrar, ponBorrar] = useState<Serie | null>(null), kilos = useRef<HTMLDivElement>(null)
+  const primera = useMemo(() => inicio ? series(x.sesiones.find((q) => q.fecha >= inicio && q.id !== sesion.id && series(q).some((z) => z.itemId === item.id)) ?? sesion).find((z) => z.itemId === item.id)?.kg : undefined, [x.sesiones, inicio, item.id, sesion])
+  const va = edita ? hechas.findIndex((h) => h.id === edita.id) : k, pide = seriesDe(item)[Math.min(va, item.series - 1)]!, prop = propuesta(item, ej, previa, va, { descarga: semana?.descarga, kgInicio: primera }), [tec, ponTec] = useState<{ s: Serie; n: number } | null>(null)
   const ref = previa?.series[Math.min(edita ? hechas.findIndex((h) => h.id === edita.id) : k, previa.series.length - 1)]
   const [v, pon] = useState<Valores>(() => valoresSerie(item, previa, k, hechas)), ocupado = useRef(false)
   useEffect(() => { pon(edita ? { kg: edita.kg, reps: edita.reps, rir: edita.rir } : valoresSerie(item, previa, k, hechas)) }, [k, edita]) // eslint-disable-line
@@ -124,15 +133,18 @@ function Registro({ oro, item, ej, hechas, sesion, n, de, ir, terminar, siguient
     if (!v.reps || ocupado.current) return
     if (!seguro) { const q = pesoRaro(x.sesiones.map((s) => edita && s.id === sesion.id ? { ...s, series: { ...s.series, [edita.id]: { ...edita, borrada: true } } } : s), ej.id, v.kg ?? 0, ej.salto); if (q) return ponDuda(q) }
     ocupado.current = true; setTimeout(() => { ocupado.current = false }, 600) // un doble toque no guarda dos series
-    const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir: v.rir, at: Date.now() }, marca = superaMarca(x.sesiones, s)
+    const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir: v.rir, at: Date.now(), ...(edita?.extra && { extra: edita.extra }) }, marca = superaMarca(x.sesiones, s)
     if (!(await ponerSerie(d, x, sesion, s))) return
     if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
     if (!edita) motor.destello(true)
     if (marca) avisar(marca.tipo === 'peso' ? `Tu mayor peso en ${ej.nombre}: ${num(s.kg, 2)} kg. Antes, ${num(marca.antes.kg, 2)} kg.` : `Nueva mejor marca en ${ej.nombre}: ${num(s.kg, 2)} × ${s.reps}. Antes, ${num(marca.antes.kg, 2)} × ${marca.antes.reps}.`)
     if (edita) { ponEdita(null); return }
-    descanso.iniciar(item.descanso, sesion.id); ponLuce(true)
+    ponLuce(true)
+    if (item.tecnica && k + 1 === item.series) return void setTimeout(() => ponTec({ s, n: s.extra ?? 0 }), 900) // la técnica va pegada a la última serie: el descanso empieza después
+    descanso.iniciar(item.descanso, sesion.id)
     if (k + 1 === item.series) setTimeout(siguiente, 1200)
   }
+  const cierraTec = async (n: number) => { const q = tec; if (!q) return; if (n && !(await ponerSerie(d, x, sesion, { ...q.s, extra: n, at: Date.now() }))) return; ponTec(null); descanso.iniciar(item.descanso, sesion.id); siguiente() }
   const quitar = (q: Serie) => { void ponerSerie(d, x, sesion, { ...q, borrada: true, at: Date.now() }).then((ok) => { if (ok) avisar('Serie borrada.') }); ponBorrar(null); ponEdita(null) }
   const editar = (q: Serie, e?: { currentTarget: Element }) => { ponEdita(q); e?.currentTarget.closest('.marcha')?.scrollTo({ top: 0, behavior: 'smooth' }) }, ultima = hechas.at(-1)
   const sube = !edita && !des && prop.kg !== null && ref && prop.kg > ref.kg && v.kg !== prop.kg
@@ -146,12 +158,13 @@ function Registro({ oro, item, ej, hechas, sesion, n, de, ir, terminar, siguient
         <div className="sobre-escena"><Link href="/entreno" className="boton redondo" aria-label="Volver a la rutina"><Trazo n="atras" /></Link>
           <span className="fila" style={{ gap: 6 }}><button type="button" className="boton redondo" aria-label="Ejercicio anterior" disabled={!n} onClick={() => ir(n - 1)}><Trazo n="arriba" /></button><span className="pastilla">{n + 1} de {de}</span><button type="button" className="boton redondo" aria-label="Ejercicio siguiente" disabled={n + 1 >= de} onClick={() => ir(n + 1)}><Trazo n="abajo" /></button></span>
           <span className="dos-botones"><BotonVideo ej={ej} icono kg={v.kg} usar={(kg) => pon((a) => ({ ...a, kg }))} />{item.video && <BotonPedido item={item} redondo detalle={ultima ? `Serie ${k}: ${num(ultima.kg, 2)} × ${ultima.reps}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} />}</span></div>
+        <p className="meta-serie">{papel(item, va) && <b>{papel(item, va)}</b>}<span>{va < item.series ? objetivoSerie(item, va) : `Objetivo cumplido, ${resumenItem(item)}`}</span>{item.tecnica && va === item.series - 1 && <b className="oro">{TECNICAS[item.tecnica.tipo].nombre}</b>}</p>
         <section className="losa" aria-label="Registrar serie">
           <header className="cab"><h1 className={largo > 21 ? 'xl' : largo > 13 ? 'l' : ''}>{ej.nombre}</h1><div className="serie"><span>{edita ? `Corregir ${hechas.findIndex((h) => h.id === edita.id) + 1}` : k < item.series ? `Serie ${k + 1} de ${item.series}` : 'Serie extra'}</span><span className={'pasos' + (item.series > 4 ? ' m' : '')}>{Array.from({ length: item.series }, (_, i) => <i key={i} className={(i < k ? 'si' : '') + (i === (edita ? hechas.findIndex((h) => h.id === edita.id) : k) ? ' ya' : '')} />)}</span></div></header>
           <div className="kg" ref={kilos}><Mando nombre="Bajar kilos" mover={() => mover('kg', -1)} /><Cifra c="kg" nombre={corporal ? 'Lastre en kilos' : 'Kilos'} v={v.kg} unidad={corporal ? 'kg +' : 'kg'} alCambiar={(q) => pon({ ...v, kg: q })} /><Mando mas nombre="Subir kilos" mover={() => mover('kg', 1)} /></div>
           <Regla v={v.kg ?? 0} paso={PASO.kg} mover={(q) => mover('kg', q)} />
           <p className="antes">{des && !edita && ultima ? <>Guardada: {num(ultima.kg, 2)} × {ultima.reps} <button type="button" className="en-linea" onClick={() => editar(ultima)}>Editar o borrar</button></>
-            : !ref ? `Primera vez. Busca ${resumenItem(item)}` : sube ? <>Última vez {num(ref.kg, 2)} × {ref.reps} <button type="button" className="en-linea" onClick={() => pon({ kg: prop.kg, reps: item.repMin, rir: item.rir })}>Probar {num(prop.kg!, 2)} × {item.repMin}</button></> : `Última vez ${texto(ref)}`}</p>
+            : !ref ? `Primera vez. Busca ${resumenItem(item)}` : sube ? <>Última vez {num(ref.kg, 2)} × {ref.reps} <button type="button" className="en-linea" onClick={() => pon({ kg: prop.kg, reps: pide.repMin, rir: pide.rir })}>Probar {num(prop.kg!, 2)} × {pide.repMin}</button></> : `Última vez ${texto(ref)}`}</p>
           <div className="pozos">{(['reps', 'rir'] as const).map((c) => { const t = c === 'reps' ? 'repeticiones' : 'RIR'; return <div key={c} className="pozo"><Mando nombre={`Bajar ${t}`} mover={() => mover(c, -1)} /><div><Cifra c={c} nombre={c === 'reps' ? 'Repeticiones' : 'RIR'} v={v[c]} alCambiar={(q) => pon({ ...v, [c]: q })} /><p>{c === 'reps' ? 'reps' : 'RIR'}</p></div><Mando mas nombre={`Subir ${t}`} mover={() => mover(c, 1)} /></div> })}</div>
           {edita ? <div className="hueco-guardar"><button type="button" className="boton peligro" onClick={() => ponBorrar(edita)}>Borrar</button><button type="button" className="boton principal" data-son="no" disabled={!v.reps} onClick={() => void guardar()}>Guardar</button><button type="button" className="boton" onClick={() => ponEdita(null)}>Cancelar</button></div>
             : des && !luce ? <div className="hueco-guardar reposo pozo" style={{ ['--k' as string]: des.k }} role="group" aria-label="Descanso"><button type="button" className="boton" aria-label="Quitar 15 segundos" onClick={() => descanso.sumar(-15)}>−15 s</button><div role="timer"><b>{reloj}</b><span>Descanso</span></div><button type="button" className="boton" aria-label="Añadir 15 segundos" onClick={() => descanso.sumar(15)}>+15 s</button><button type="button" className="boton saltar" onClick={() => descanso.parar()}>Saltar</button></div>
@@ -162,13 +175,15 @@ function Registro({ oro, item, ej, hechas, sesion, n, de, ir, terminar, siguient
         {item.video && <section className="fila entre"><div className="crece"><h2>Graba una serie</h2><p className="suave chica">Tu preparador quiere ver cómo lo haces. De lado y con el cuerpo entero.</p></div><BotonPedido item={item} detalle={ultima ? `Serie ${k}: ${num(ultima.kg, 2)} × ${ultima.reps}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} /></section>}
         <table className="series">
           <thead><tr><th>Serie</th><th>Hoy</th><th>{previa ? hace(previa.fecha)[0]!.toUpperCase() + hace(previa.fecha).slice(1) : 'Anterior'}</th></tr></thead>
-          <tbody>{filas.map((i) => { const h = hechas[i], p = previa?.series[i]; return <tr key={i} className={i === k && !edita ? 'actual' : ''}><td>{i + 1}</td><td colSpan={h ? 2 : 1}>{h ? <div className="hecha"><span><b>{num(h.kg, 2)} × {h.reps}</b>{h.rir !== null && <span className="suave"> RIR {h.rir}</span>}{superaMarca(x.sesiones, h) && <span className="pastilla oro marca-nueva">Marca</span>}</span><span><button type="button" className="enlace" aria-label={`Editar serie ${i + 1}`} onClick={(e) => editar(h, e)}>Editar</button><button type="button" className="enlace borra" aria-label={`Borrar serie ${i + 1}`} onClick={() => ponBorrar(h)}>Borrar</button></span></div> : i === k ? 'Ahora' : ''}</td>{!h && <td className="suave">{p ? `${num(p.kg, 2)} × ${p.reps}${p.rir !== null ? ` RIR ${p.rir}` : ''}` : ''}</td>}</tr> })}</tbody>
+          <tbody>{filas.map((i) => { const h = hechas[i], p = previa?.series[i]; return <tr key={i} className={i === k && !edita ? 'actual' : ''}><td>{i + 1}</td><td colSpan={h ? 2 : 1}>{h ? <div className="hecha"><span><b>{num(h.kg, 2)} × {h.reps}{h.extra ? ` + ${h.extra}` : ''}</b>{h.rir !== null && <span className="suave"> RIR {h.rir}</span>}{superaMarca(x.sesiones, h) && <span className="pastilla oro marca-nueva">Marca</span>}</span><span><button type="button" className="enlace" aria-label={`Editar serie ${i + 1}`} onClick={(e) => editar(h, e)}>Editar</button><button type="button" className="enlace borra" aria-label={`Borrar serie ${i + 1}`} onClick={() => ponBorrar(h)}>Borrar</button></span></div> : i === k ? 'Ahora' : ''}</td>{!h && <td className="suave">{p ? `${num(p.kg, 2)} × ${p.reps}${p.rir !== null ? ` RIR ${p.rir}` : ''}` : ''}</td>}</tr> })}</tbody>
         </table>
-        <section className="pila junta"><h2>Objetivo, {resumenItem(item)}</h2>{prop.texto && <p>{prop.texto}</p>}{mejor && <p className="suave">Tu mejor serie: {num(mejor.kg, 2)} kg × {mejor.reps}.</p>}{montar && <p className="suave">{montar}.</p>}{item.nota && <p className="oro">{item.nota}</p>}</section>
+        <section className="pila junta"><h2>Objetivo, {resumenItem(item)}</h2>{semana && <p className="suave">Semana {semana.k + 1} de {semana.n}{semana.nombre && `: ${semana.nombre}`}.</p>}{prop.texto && <p>{prop.texto}</p>}{item.tecnica && <p><b>{TECNICAS[item.tecnica.tipo].nombre} en la última serie.</b> {TECNICAS[item.tecnica.tipo].como} {item.tecnica.detalle ?? TECNICAS[item.tecnica.tipo].detalle}.</p>}{mejor && <p className="suave">Tu mejor serie: {num(mejor.kg, 2)} kg × {mejor.reps}.</p>}{montar && <p className="suave">{montar}.</p>}{item.nota && <p className="oro">{item.nota}</p>}</section>
         <section className="pila junta"><h2>Cómo hacerlo</h2><p>{ej.preparacion}</p><ol className="pila junta numerada">{ej.claves.map((c) => <li key={c}>{c}</li>)}</ol><p><b>Error habitual.</b> {ej.error}</p>
           <p className="suave">Trabaja {ej.primarios.map((m) => MUSCULOS[m].nombre.toLowerCase()).join(', ')}{ej.secundarios.length > 0 && `. Ayudan ${ej.secundarios.map((m) => MUSCULOS[m].nombre.toLowerCase()).join(', ')}`}.</p></section>
         <button type="button" className="boton lleno" onClick={terminar}>Terminar entreno</button>
       </div></section>
+      {tec && item.tecnica && <Dialogo titulo={TECNICAS[item.tecnica.tipo].nombre} cerrar={() => void cierraTec(0)}><p>{TECNICAS[item.tecnica.tipo].como} <b>{item.tecnica.detalle ?? TECNICAS[item.tecnica.tipo].detalle}.</b></p>
+        <Ajuste nombre="Repeticiones de más" v={tec.n} max={60} alCambiar={(n) => ponTec({ ...tec, n })} /><button type="button" className="boton principal lleno" disabled={!tec.n} onClick={() => void cierraTec(tec.n)}>{tec.n ? `Guardar ${tec.n} más` : 'Pon cuántas has sacado'}</button><button type="button" className="boton lleno" onClick={() => void cierraTec(0)}>Hoy no la hago</button></Dialogo>}
       {duda && <Dialogo titulo={`¿Seguro que son ${num(v.kg ?? 0, 2)}\u00a0kg?`} cerrar={() => ponDuda(null)}><p>{duda.length ? duda[0] === duda[1] ? `En ${ej.nombre} vienes haciendo ${num(duda[0], 2)} kg.` : `En ${ej.nombre} te mueves entre ${num(duda[0], 2)} y ${num(duda[1], 2)} kg.` : `Es tu primera vez en ${ej.nombre}.`} Todavía no se ha guardado.</p>
         <button type="button" className="boton principal lleno" onClick={() => { ponDuda(null); setTimeout(() => kilos.current?.querySelector('input')?.focus(), 60) }}>Corregir el peso</button><button type="button" className="boton lleno" onClick={() => { ponDuda(null); void guardar(true) }}>Sí, guardar {num(v.kg ?? 0, 2)} kg</button></Dialogo>}
       {borrar && <Dialogo titulo={`Borrar la serie de ${num(borrar.kg, 2)}\u00a0×\u00a0${borrar.reps}`} cerrar={() => ponBorrar(null)}><p>Deja de contar en tu progreso y en tus marcas.</p><button type="button" className="boton lleno peligro" onClick={() => quitar(borrar)}>Borrar serie</button></Dialogo>}

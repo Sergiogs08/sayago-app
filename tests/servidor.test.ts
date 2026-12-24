@@ -209,7 +209,7 @@ describe('seguimiento', () => {
     expect((await sinc(coach)).atletas.find((q: { id: string }) => q.id === ana.id).permiso).toBe(1)
   })
   test('al aceptarlo se guarda todo, y las medidas se unen una a una', async () => {
-    for (const q of [ana, beto]) await rpc(q.c, 'aceptar_consentimiento', { version: '4', texto_sha256: HASH })
+    for (const q of [ana, beto]) await rpc(q.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH })
     expect((await sinc(ana, [dia(ana, '2026-12-01', { agua: 2.5, molestia: false, m: { agua: 50, molestia: 50 } }), med(ana, { v: { cintura: 80, pecho: 100 }, m: { 'v:cintura': 50, 'v:pecho': 50 } })])).rechazadas).toEqual([])
     expect((await sinc(coach, [med(ana, { v: { cintura: 70, cadera: 95 }, m: { 'v:cintura': 40, 'v:cadera': 60, 'v:pecho': 60 } })])).rechazadas).toEqual([])
     const r = await sinc(ana); expect(ver(r, `${ana.id}:2026-12-01`)!.datos).toMatchObject({ peso: 80, agua: 2.5, molestia: false }); expect(ver(r, `${ana.id}:med:2026-12-01`)!.datos.v).toEqual({ cintura: 80, cadera: 95 })
@@ -290,6 +290,27 @@ describe('vídeos propios', () => {
     expect((await coach.c.storage.from('videos').upload(`${coach.id}/x/a.exe`, new Blob(['x']), { contentType: 'application/octet-stream' })).error).toBeTruthy()
     await ana.c.storage.from('videos').remove([ruta]); expect((await coach.c.storage.from('videos').createSignedUrl(ruta, 60)).error).toBeNull()
     expect((await coach.c.storage.from('videos').remove([ruta])).data).toHaveLength(1)
+  })
+})
+
+describe('cuestionario, plantillas y entrenos traídos', () => {
+  const ini = (x: Cuenta, datos: object) => ({ tipo: 'guardar', clase: 'inicial', id: `${x.id}:inicial`, atletaId: x.id, datos }), pl = (id: string) => ({ tipo: 'guardar', clase: 'plantilla', id, atletaId: null, datos: { tipo: 'mensaje', nombre: 'Ánimo', creada: '2026-12-24', texto: 'Muy bien' } })
+  const ses = (x: Cuenta, id: string, extra = {}) => ({ tipo: 'guardar', clase: 'sesion', id, atletaId: x.id, datos: { planId: 'p', diaId: 'd', nombre: 'A', fecha: '2026-11-30', inicio: 1, fin: 2, previstas: 1, series: { s: { id: 's', ejercicioId: 'press-banca', itemId: 'i', orden: 0, kg: 80, reps: 6, rir: null, at: 1 } }, m: {}, ...extra } })
+  const motivo = async (q: Cuenta, op: object) => (await sinc(q, [op])).rechazadas[0]?.motivo ?? ''
+  test('el cuestionario lo escribe el cliente, lo lee su preparador y nadie más', async () => {
+    expect(await motivo(ana, ini(ana, { meta: 'Ganar fuerza' }))).toBe(''); expect(ver(await sinc(coach), `${ana.id}:inicial`)!.datos).toMatchObject({ meta: 'Ganar fuerza' })
+    expect(await motivo(coach, ini(ana, { meta: 'Otra' }))).toMatch(/propio atleta/)
+    for (const q of [beto, otro]) { expect(await motivo(q, ini(ana, { meta: 'x' }))).toMatch(/permiso/i); expect(ver(await sinc(q), `${ana.id}:inicial`)).toBeUndefined(); expect((await q.c.from('registros').select('id').eq('clase', 'inicial').eq('atleta_id', ana.id)).data).toEqual([]) }
+  })
+  test('las plantillas solo las ve y las toca su preparador', async () => {
+    expect(await motivo(coach, pl('pl1'))).toBe(''); expect(ver(await sinc(coach), 'pl1')).toBeTruthy()
+    for (const q of [ana, beto, otro]) { expect(ver(await sinc(q), 'pl1')).toBeUndefined(); expect((await q.c.from('registros').select('id').eq('id', 'pl1')).data).toEqual([]) }
+    expect(await motivo(ana, pl('pl2'))).toMatch(/preparador/); expect(await motivo(coach, { tipo: 'borrar', clase: 'plantilla', id: 'pl1', atletaId: null })).toBe('')
+  })
+  test('el preparador trae entrenos marcados, sin tocar los del cliente', async () => {
+    expect(await motivo(coach, ses(ana, 'tr1'))).toMatch(/propio atleta/); expect(await motivo(coach, ses(ana, 'tr1', { traida: true }))).toBe(''); expect(ver(await sinc(ana), 'tr1')!.datos.traida).toBe(true)
+    expect(await motivo(ana, ses(ana, 'suya', { traida: true }))).toBe(''); expect(ver(await sinc(ana), 'suya')!.datos.traida).toBeUndefined()
+    expect(await motivo(coach, ses(ana, 'suya', { traida: true }))).toMatch(/propio atleta/); expect(await motivo(otro, ses(ana, 'tr2', { traida: true }))).toMatch(/permiso/i)
   })
 })
 

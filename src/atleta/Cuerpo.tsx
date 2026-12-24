@@ -2,6 +2,7 @@ import { Link, useLocation } from 'wouter'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { poseMusculo } from '../escena/Escena.tsx'
 import { dorados, oroSemana } from '../escena/oro.ts'
+import { rutinaEn } from '../dominio/bloque.ts'
 import { enSemana, NIVELES, nivelVolumen, progresoMusculo, semanaDe, signo, volumenHecho, volumenPrevisto } from '../dominio/analisis.ts'
 import { hoy, num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Musculo } from '../dominio/tipos.ts'
@@ -10,7 +11,7 @@ import { Cuenta, Lamina, Segmento } from '../ui/piezas.tsx'
 
 export function Cuerpo({ m }: { m?: string }) {
   const { d, x, base, soyPreparador } = useSujeto(), [, ir] = useLocation(), oro = oroSemana(x, d.ejercicios, hoy()), tocar = (q: Musculo) => ir(`${base}/cuerpo/${q}`), l = semanaDe(hoy()), sel = m && m in MUSCULOS ? (m as Musculo) : null
-  const v = volumenHecho(enSemana(x.sesiones, l), d.ejercicios), pv = x.rutina && volumenPrevisto(x.rutina.contenido, d.ejercicios), nivel = (q: Musculo) => nivelVolumen(v[q], x.ficha.volumen[q])
+  const v = volumenHecho(enSemana(x.sesiones, l), d.ejercicios), pv = x.rutina && volumenPrevisto(rutinaEn(x.rutina.contenido, l), d.ejercicios), nivel = (q: Musculo) => nivelVolumen(v[q], x.ficha.volumen[q])
   const n1 = (n: number) => num(n, 1)
   if (sel) {
     const o = x.ficha.volumen[sel], pr = progresoMusculo(x, sel, l, d.ejercicios), otros = x.rutina ? [...new Set(x.rutina.contenido.dias.flatMap((q) => q.items.map((i) => i.ejercicioId)))].filter((id) => d.ejercicios.get(id)?.primarios.includes(sel) && !pr.some((p) => p.id === id)) : []

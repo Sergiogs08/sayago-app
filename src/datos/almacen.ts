@@ -6,7 +6,8 @@ import { validar } from '../dominio/validar.ts'
 import { VERSION_CONSENTIMIENTO } from '../dominio/consentimiento.ts'
 import { llamar, quitarEnvios, servidor, subirEnvio, urlEnvio } from './servidor.ts'
 import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
-import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
+import { hoy } from '../dominio/fechas.ts'
+import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Plantilla, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
 /** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
@@ -319,8 +320,9 @@ export class Almacen {
   get ejercicios(): Ejercicios { return this.memo('ej', () => new Map([...EJERCICIOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
   get alimentos(): Alimentos { return this.memo('al', () => new Map([...ALIMENTOS, ...(this.deClase('alimento') as Alimento[])].map((e) => [e.id, e]))) }
   videoPropio(id: string): VideoPropio | undefined { return this.memo('vp', () => new Map((this.deClase('video') as VideoPropio[]).map((v) => [v.ejercicioId, v]))).get(id) }
+  get plantillas(): (Plantilla & { id: string })[] { return this.memo('pl', () => [...this.registros.values()].filter((r) => r.clase === 'plantilla' && !r.borrado).map((r) => ({ ...(r.datos as Plantilla), id: r.id })).sort((a, b) => a.nombre.localeCompare(b.nombre))) }
   expediente(id: string): Expediente | null {
-    return this.memo('x:' + id, () => expediente(id, this.memo('por', () => { const m = new Map<string, Registro[]>(); for (const r of this.registros.values()) if (r.atletaId) (m.get(r.atletaId) ?? m.set(r.atletaId, []).get(r.atletaId)!).push(r); return m }).get(id) ?? []))
+    return this.memo(`x:${id}:${hoy()}`, () => expediente(id, this.memo('por', () => { const m = new Map<string, Registro[]>(); for (const r of this.registros.values()) if (r.atletaId) (m.get(r.atletaId) ?? m.set(r.atletaId, []).get(r.atletaId)!).push(r); return m }).get(id) ?? []))
   }
   /** Conversación de un atleta, de antiguo a reciente */
   charla(id: string): Mensaje[] { return this.memo('m:' + id, () => [...this.mensajes.values()].filter((m) => m.atletaId === id).sort((a, b) => a.creado.localeCompare(b.creado))) }

@@ -60,9 +60,14 @@ export interface Atleta {
 }
 export interface Metas { /** litros al día */ agua?: number; /** horas por noche */ sueno?: number; /** kcal por semana */ cardio?: number; /** peso al que se quiere llegar */ peso?: number; /** día del primer control de medidas; sin él, el del alta */ inicio?: string; /** semanas entre controles; 0 = sin medidas */ cada?: number }
 
-export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string; /** el atleta tiene que mandar un vídeo de este ejercicio cada semana */ video?: boolean }
+export type Tecnica = 'rp' | 'myo' | 'drop' | 'parciales'
+export interface SeriePauta { repMin: number; repMax: number; rir: number; /** «RIR 1–2» */ rirMax?: number; /** todas las repeticiones posibles */ amrap?: boolean }
+/** Lo que pide un ejercicio una semana. Sin series, esa semana no toca. */
+export interface PautaSemana { series: SeriePauta[]; /** se hace en la última serie */ tecnica?: { tipo: Tecnica; detalle?: string }; /** manda sobre el vídeo fijo del ejercicio */ video?: boolean }
+export interface SemanaBloque { nombre?: string; nota?: string; descarga?: boolean }
+export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string; /** el atleta tiene que mandar un vídeo de este ejercicio cada semana */ video?: boolean; /** pauta por semanas del bloque; null hereda la anterior. Sin ella valen los campos de arriba */ semanas?: (PautaSemana | null)[] }
 export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = domingo */ dia: number | null; items: ItemRutina[] }
-export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string }
+export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string; /** `inicio` es el lunes de la primera semana */ bloque?: { inicio: string; semanas: SemanaBloque[] } }
 
 export interface ItemDieta { id: string; alimentoId: string; gramos: number; cambios?: { alimentoId: string; gramos: number }[] }
 export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string; /** foto elegida a mano; sin ella se busca la que más se parece */ foto?: string; /** el atleta come lo que quiera y lo apunta */ libre?: boolean }
@@ -72,8 +77,8 @@ export interface Dieta { nombre: string; dias: TipoDia[]; notas?: string }
 export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
 export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[]; /** último día previsto; sin él no caduca */ hasta?: string }
 
-export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean }
-export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number> }
+export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean; /** repeticiones de más con la técnica de la última serie */ extra?: number }
+export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number>; /** la pasó el preparador desde sus hojas: se sabe la semana, no la hora */ traida?: true }
 /** Lo que el atleta anota de su día. Sin dato no es lo mismo que cero. */
 export interface Diario {
   /** kg, en ayunas */ peso?: number; pasos?: number; /** litros */ agua?: number; /** horas */ sueno?: number; /** kcal */ cardio?: number
@@ -100,10 +105,23 @@ export interface Adjunto { tipo: 'video' | 'foto' | 'audio'; ruta: string; /** m
 export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; editado?: string | null; adjunto?: Adjunto; /** por qué no se pudo enviar */ fallo?: string; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
 export interface Aplazada { clave: string; hasta: string }
 
+/** Lo que cuenta el cliente antes de tener plan. Uno por cliente; se guarda a medias y se envía al final. */
+export interface Inicial {
+  meta?: string; para?: string
+  experiencia?: 'nada' | 'menos1' | 'de1a3' | 'mas3'; dias?: number[]; minutos?: number
+  lugar?: 'gimnasio' | 'casa' | 'ambos'; material?: string; gusta?: string; evita?: string
+  lesiones?: string; salud?: string
+  comidas?: number; horario?: 'mañana' | 'mediodía' | 'tarde' | 'noche'; alergias?: string; noCome?: string
+  trabajo?: 'sentado' | 'de pie' | 'físico'; sueno?: number; alturaCm?: number; nacimiento?: number; mas?: string
+  enviada?: string
+}
+/** Trabajo del preparador para usar con cualquiera: planes enteros y respuestas escritas. Los clientes no la ven. */
+export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string })
+
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {

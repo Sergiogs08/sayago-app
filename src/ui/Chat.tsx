@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { pedidos } from '../dominio/envios.ts'
@@ -11,6 +11,7 @@ import { Trazo } from './iconos.tsx'
 import { Lamina } from './piezas.tsx'
 import { useAdjunto, Visor } from './Visor.tsx'
 
+const Rapidas = lazy(() => import('../equipo/Plantillas.tsx').then((m) => ({ default: m.Rapidas })))
 const dia = (s: string) => { const f = iso(new Date(s)); return f === hoy() ? 'Hoy' : corta(f) }
 const hora = (s: string) => new Date(s).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
@@ -25,7 +26,7 @@ function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
 
 export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
   const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), [t, pon] = useState(''), fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
-  const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(null), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
+  const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
   const voz = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [seg, ponSeg] = useState<number | null>(null)
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible' && sin) void d.marcarLeidos(atletaId) }; f(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [sin, atletaId, d])
   useLayoutEffect(() => { fin.current?.scrollIntoView({ block: 'end' }) }, [ms.length])
@@ -42,6 +43,7 @@ export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con:
         {entrada}
         {seg !== null ? <><button type="button" className="boton redondo" aria-label="Descartar la nota de voz" onClick={() => void parar(false)}><Trazo n="cerrar" /></button><p className="grabando" role="timer"><i />{reloj(seg)}</p><button type="button" className="boton principal" onClick={() => void parar(true)}>Enviar</button></> : <>
           <button type="button" className="boton redondo" aria-label="Vídeo o foto" onClick={abrir}><Trazo n="camara" /></button>
+          {yo !== atletaId && <button type="button" className="boton redondo" aria-label="Respuestas guardadas" onClick={() => ponRap(true)}><Trazo n="rapida" /></button>}
           <textarea ref={caja} rows={1} aria-label="Mensaje" placeholder="Escribe un mensaje" maxLength={4000} value={t} onChange={(e) => pon(e.target.value)} onKeyDown={(e) => { if (!movil && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar() } }} />
           {t.trim() ? <button className="boton principal">Enviar</button> : <button type="button" className="boton redondo" aria-label="Grabar nota de voz" onClick={() => void hablar()}><Trazo n="micro" /></button>}</>}
       </form>}>
@@ -56,6 +58,7 @@ export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con:
         <div ref={fin} />
       </div>
       {ve && <Visor m={ms.find((q) => q.id === ve.id) ?? ve} cerrar={() => ponVe(null)} {...(ve.autorId !== yo && { responder: (q: string) => { pon(q); setTimeout(() => { caja.current?.focus(); caja.current?.setSelectionRange(q.length, q.length) }, 60) } })} />}
+      {rap && <Suspense><Rapidas nombre={con.split(' ')[0]!} escrito={t} cerrar={() => ponRap(false)} usar={(q) => { pon(t.trim() && !q.includes(t.trim()) ? `${t.trimEnd()} ${q}` : q); ponRap(false); setTimeout(() => caja.current?.focus(), 60) }} /></Suspense>}
       {f && <Enviar f={f} atletaId={atletaId} opciones={yo === atletaId ? opciones : undefined} cerrar={() => ponF(null)} />}
     </Lamina>
   )

@@ -39,6 +39,7 @@ export function Progreso({ que }: { que?: string }) {
           {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">{porReps ? 'La línea son las repeticiones de tu mejor serie: con tantas, el máximo no se puede estimar bien.' : 'La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.'}</p>}
           {vista === 'peso' && ps.length > 1 && <p className="suave chica">La línea gruesa es la media de siete días. Un día suelto no dice nada.</p>}
         </section>}
+        {!base && !ids.length && vista !== 'peso' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
         {vista === 'fuerza' && <Grafico que="fuerza" />}
         {vista === 'peso' && <Grafico que="peso" />}
         {vista === 'historial' && <Grafico que="constancia" />}

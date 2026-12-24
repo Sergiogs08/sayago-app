@@ -2,9 +2,8 @@ import type { Almacen } from '../datos/almacen.ts'
 import { nuevoId } from '../datos/almacen.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { hoy } from '../dominio/fechas.ts'
-import type { Dia, DiaRutina, Diario, Extra, Foto3, ItemRutina, Medida, Serie, Sesion } from '../dominio/tipos.ts'
+import type { Dia, DiaRutina, Diario, Extra, Foto3, Medida, Serie, Sesion } from '../dominio/tipos.ts'
 
-export const resumenItem = (i: ItemRutina) => `${i.series} × ${i.repMin === i.repMax ? i.repMin : `${i.repMin}–${i.repMax}`}  RIR ${i.rir}`
 export const enCurso = (x: Expediente) => x.sesiones.findLast((s) => !s.fin && Date.now() - s.inicio < 12 * 36e5) ?? null
 
 export async function empezar(d: Almacen, x: Expediente, dia: DiaRutina) {

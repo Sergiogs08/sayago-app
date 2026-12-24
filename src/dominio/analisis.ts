@@ -1,6 +1,7 @@
-import { diasEntre, diaSemana, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, ItemRutina, Medida, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, Sesion, Tarea, TipoDia } from './tipos.ts'
+import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia } from './tipos.ts'
 import { IDS_MUSCULO, MUSCULOS } from './tipos.ts'
+import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { proximoControl } from './seguimiento.ts'
 
 /** Todo lo que se sabe de un atleta, ordenado de antiguo a reciente. */
@@ -8,30 +9,33 @@ export interface Expediente {
   id: string; ficha: Atleta
   sesiones: (Sesion & { id: string })[]; dias: Dia[]
   revisiones: (Revision & { id: string })[]; respuestas: Map<string, Respuesta>
-  rutina: (Plan<Rutina> & { id: string }) | null; dieta: (Plan<Dieta> & { id: string }) | null
+  /** la que toca hoy */ rutina: (Plan<Rutina> & { id: string }) | null; /** ya aprobada, pero su bloque empieza más adelante */ siguiente: (Plan<Rutina> & { id: string }) | null; dieta: (Plan<Dieta> & { id: string }) | null
   planes: (Plan & { id: string })[]; aplazadas: Aplazada[]
   tareas: (Tarea & { id: string })[]; cumplidas: Map<string, Cumplida>; objetivos: (Objetivo & { id: string })[]; notas: (Nota & { id: string })[]
-  medidas: (Medida & { id: string })[]
+  medidas: (Medida & { id: string })[]; /** cuestionario de entrada, también a medias */ inicial: Inicial | null
 }
 export type Ejercicios = Map<string, Ejercicio>
 export type Alimentos = Map<string, Alimento>
 
-export function expediente(id: string, rs: Registro[]): Expediente | null {
+export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente | null {
   const de = rs.filter((r) => !r.borrado && r.atletaId === id)
   const ficha = de.find((r) => r.clase === 'atleta')?.datos as Atleta | undefined
   if (!ficha) return null
   const sacar = <T,>(c: string) => de.filter((r) => r.clase === c).map((r) => ({ ...(r.datos as object), id: r.id }) as T & { id: string })
   const planes = sacar<Plan>('plan').sort((a, b) => (a.aprobado ?? a.creado).localeCompare(b.aprobado ?? b.creado))
   const activo = (t: string) => planes.findLast((p) => p.tipo === t && p.estado === 'activo') ?? null
+  // Un bloque aprobado con antelación no quita el que se está haciendo: se cambia el día que empieza
+  const act = activo('rutina') as Expediente['rutina'], antes = act?.contenido.bloque && act.contenido.bloque.inicio > ref ? planes.findLast((p) => p.tipo === 'rutina' && p.estado === 'anterior' && !((p.contenido as Rutina).bloque && (p.contenido as Rutina).bloque!.inicio > ref)) as Expediente['rutina'] ?? null : null
   return {
     id, ficha, planes,
     sesiones: sacar<Sesion>('sesion').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio),
     dias: sacar<Dia>('dia').sort((a, b) => a.fecha.localeCompare(b.fecha)),
     revisiones: sacar<Revision>('revision').sort((a, b) => a.semana.localeCompare(b.semana)),
     respuestas: new Map(sacar<Respuesta>('respuesta').map((r) => [r.revisionId, r])),
-    rutina: activo('rutina') as Expediente['rutina'], dieta: activo('dieta') as Expediente['dieta'],
+    rutina: antes ?? act, siguiente: antes ? act : null, dieta: activo('dieta') as Expediente['dieta'],
     aplazadas: sacar<Aplazada>('aplazada'),
     tareas: sacar<Tarea>('tarea').sort((a, b) => a.creada.localeCompare(b.creada)), cumplidas: new Map(sacar<Cumplida>('cumplida').map((c) => [`${c.tareaId}:${c.periodo}`, c])),
+    inicial: sacar<Inicial>('inicial')[0] ?? null,
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
     objetivos: sacar<Objetivo>('objetivo').sort((a, b) => a.creado.localeCompare(b.creado)), notas: sacar<Nota>('nota').sort((a, b) => b.at.localeCompare(a.at)),
   }
@@ -84,8 +88,9 @@ export const ultimaVez = (ss: (Sesion & { id: string })[], ejercicioId: string, 
 
 /** Con qué se rellena la serie n: lo que se hizo en esa misma serie la última vez. Sin historial, lo de hoy o lo que pide el plan. */
 export function valoresSerie(item: ItemRutina, previa: ReturnType<typeof ultimaVez>, n: number, deHoy: Serie[]): Pick<Serie, 'reps' | 'rir'> & { kg: number | null } {
-  const s = previa?.series[Math.min(n, previa.series.length - 1)] ?? deHoy.at(-1)
-  return s ? { kg: s.kg, reps: s.reps, rir: s.rir } : { kg: null, reps: item.repMin, rir: item.rir }
+  const ps = seriesDe(item), p: SeriePauta = ps[Math.min(n, ps.length - 1)] ?? item, s = previa?.series[Math.min(n, previa.series.length - 1)], a = deHoy.at(-1), pa = ps[Math.min(n - 1, ps.length - 1)]
+  if (s) return { kg: s.kg, reps: s.reps, rir: s.rir }
+  return a && (!pa || mismoRango(pa, p)) ? { kg: a.kg, reps: a.reps, rir: a.rir } : { kg: a?.kg ?? null, reps: p.repMin, rir: p.rir }
 }
 
 /** Fuerza de una serie solo con lo levantado (kg y repeticiones), sin contar el RIR, que es una apreciación */
@@ -111,18 +116,23 @@ export function superaMarca(ss: Sesion[], s: Serie): { antes: Serie; tipo: 'peso
   return s.kg > pesada.kg ? { antes: pesada, tipo: 'peso' } : null
 }
 
-/** Doble progresión: primero repeticiones, después carga. */
-export function propuesta(item: ItemRutina, ej: Ejercicio, previa: ReturnType<typeof ultimaVez>): { kg: number | null; texto: string } {
-  if (!previa) return { kg: null, texto: `Primera vez: elige una carga con la que llegues a ${item.repMin}–${item.repMax} dejando ${item.rir} en reserva.` }
-  const kg = Math.max(...previa.series.map((s) => s.kg))
-  const top = previa.series.filter((s) => s.kg === kg)
-  const cumple = top.length >= Math.min(item.series, previa.series.length) && top.every((s) => s.reps >= item.repMax && (s.rir ?? item.rir) >= item.rir)
-  if (cumple && ej.salto > 0) return { kg: kg + ej.salto, texto: `Completaste ${item.repMax} en todas. Sube a ${num(kg + ej.salto, 2)} kg.` }
-  if (top.every((s) => s.reps < item.repMin)) return { kg, texto: `Te quedaste por debajo de ${item.repMin}. Repite ${num(kg, 2)} kg o baja un poco.` }
-  return { kg, texto: `Repite ${num(kg, 2)} kg y busca una repetición más. Con ${item.repMax} en todas, subes.` }
+/** Doble progresión: primero repeticiones, después carga. Compara cada serie con las que tienen su mismo rango, para no mezclar top set y back-off. */
+export function propuesta(item: ItemRutina, ej: Ejercicio, previa: ReturnType<typeof ultimaVez>, n = 0, ctx: { descarga?: boolean; /** kg de la primera serie al empezar el bloque */ kgInicio?: number } = {}): { kg: number | null; texto: string } {
+  const ps = seriesDe(item), en = (i: number): SeriePauta => ps[Math.min(i, ps.length - 1)] ?? item, p = en(n)
+  if (p.amrap) return { kg: ctx.kgInicio ?? null, texto: `Haz todas las repeticiones que puedas con buena técnica${ctx.kgInicio ? `, con los ${num(ctx.kgInicio, 2)} kg con los que empezaste el bloque` : ''}.` }
+  if (!previa) return { kg: null, texto: `Primera vez: elige una carga con la que llegues a ${p.repMin}–${p.repMax} dejando ${textoRir(p)} en reserva.` }
+  const mias = previa.series.map((s, i) => ({ s, p: en(i) })).filter((q) => mismoRango(q.p, p))
+  if (!mias.length) return { kg: null, texto: `Aún no la has hecho en ${p.repMin}–${p.repMax}. Baja un poco el peso de la serie pesada.` }
+  const kg = Math.max(...mias.map((q) => q.s.kg)), top = mias.filter((q) => q.s.kg === kg), piden = ps.filter((q) => mismoRango(q, p)).length
+  if (ctx.descarga) return { kg, texto: `Semana de descarga: ${num(kg, 2)} kg o algo menos, dejando ${textoRir(p)} en reserva. Hoy no toca subir.` }
+  const cumple = top.length >= Math.min(piden, mias.length) && top.every((q) => q.s.reps >= p.repMax && (q.s.rir ?? q.p.rir) >= q.p.rir)
+  if (cumple && ej.salto > 0) return { kg: kg + ej.salto, texto: `Completaste ${p.repMax} en todas. Sube a ${num(kg + ej.salto, 2)} kg.` }
+  if (top.every((q) => q.s.reps < p.repMin)) return { kg, texto: `Te quedaste por debajo de ${p.repMin}. Repite ${num(kg, 2)} kg o baja un poco.` }
+  return { kg, texto: `Repite ${num(kg, 2)} kg y busca una repetición más. Con ${p.repMax} en todas, subes.` }
 }
 
-export const planDeHoy = (r: Rutina, fecha: string) => r.dias.find((d) => d.dia === diaSemana(fecha)) ?? null
+/** El entreno de una fecha, con las series que tocan esa semana del bloque */
+export const planDeHoy = (r: Rutina, fecha: string): DiaSemana | null => rutinaEn(r, fecha).dias.find((d) => d.dia === diaSemana(fecha) && (d.items.length > 0 || !r.dias.find((q) => q.id === d.id)!.items.length)) ?? null
 export const diasFijos = (r: Rutina) => r.dias.filter((d) => d.dia).length || r.dias.length
 
 /** Sesiones terminadas frente a previstas en los últimos `n` días completos */
@@ -221,10 +231,11 @@ export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
   const pend = x.revisiones.filter((r) => !x.respuestas.has(r.id)).at(-1)
   if (pend) add('revision', 70 + Math.min(20, diasEntre(pend.enviada.slice(0, 10), ref) * 4), 'Revisión pendiente', `Enviada ${rel(diasEntre(pend.enviada.slice(0, 10), ref))}. Espera tu respuesta.`, 'revisiones')
   const ultR = x.revisiones.at(-1)
-  if (!pend && diasEntre(ultR?.semana ?? x.ficha.alta, ref) > 13) add('sin-revision', 35, 'No envía la revisión', ultR ? `La última es de la semana del ${ultR.semana.split('-').reverse().slice(0, 2).join('/')}.` : 'Todavía no ha enviado ninguna.', 'revisiones')
+  const plan1 = conPlanDesde(x)
+  if (!pend && plan1 && diasEntre(ultR?.semana ?? plan1, ref) > 13) add('sin-revision', 35, 'No envía la revisión', ultR ? `La última es de la semana del ${ultR.semana.split('-').reverse().slice(0, 2).join('/')}.` : 'Todavía no ha enviado ninguna.', 'revisiones')
   if (pend?.molestias.trim()) add('molestia', 85, 'Cuenta una molestia', `«${pend.molestias.slice(0, 110)}»`, 'revisiones')
-  if (!x.rutina && x.ficha.servicio !== 'dieta') add('sin-plan', 60, 'Sin rutina activa', 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
-  const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = ult ? diasEntre(ult.fecha, ref) : diasEntre(x.ficha.alta, ref)
+  if (!x.rutina && x.ficha.servicio !== 'dieta') add('sin-plan', 60, 'Sin rutina activa', x.inicial?.enviada ? 'Ya ha respondido el cuestionario: tienes lo necesario para hacerla.' : 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
+  const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = diasEntre(ult?.fecha ?? plan1 ?? x.ficha.alta, ref)
   if (x.rutina && sin >= 6) add('sin-entrenos', 55 + Math.min(35, sin * 2), 'Sin entrenos', ult ? `Lleva ${sin} días sin registrar una sesión.` : `No ha registrado ninguna sesión en ${sin} días.`, 'historial')
   else {
     const ad = adherencia(x, ref, 21)
@@ -264,12 +275,17 @@ export function resumenPeriodo(x: Expediente, a: string, b: string, ej: Ejercici
 }
 
 // ——— Cambios entre versiones de un plan ———
-const desc = (i: ItemRutina) => `${i.series} × ${i.repMin === i.repMax ? i.repMin : `${i.repMin}–${i.repMax}`}, RIR ${i.rir}`
+const desc = (i: ItemRutina, k = 0) => { const q = itemEn(i, k); return q.series ? resumenItem(q).replace('  ', ', ') + (q.tecnica ? `, ${TECNICAS[q.tecnica.tipo].nombre.toLowerCase()}` : '') : 'nada' }
+/** «Semanas 3 a 5: » de una lista de semanas desde 0 */
+const deSemanas = (ks: number[]) => { const g: [number, number][] = []; for (const k of ks) { const u = g.at(-1); if (u && u[1] === k - 1) u[1] = k; else g.push([k, k]) } return `${ks.length > 1 ? 'Semanas' : 'Semana'} ${g.map(([a, b]) => a === b ? a + 1 : b === a + 1 ? `${a + 1} y ${b + 1}` : `${a + 1} a ${b + 1}`).join(', ')}` }
 export function diferencias(antes: Plan['contenido'] | null, desp: Plan['contenido'], tipo: Plan['tipo'], ej: Ejercicios, al: Alimentos): string[] {
   if (!antes) return ['Primera versión del plan.']
   const out: string[] = []
   if (tipo === 'rutina') {
-    const A = antes as Rutina, B = desp as Rutina, n = (i: ItemRutina) => ej.get(i.ejercicioId)?.nombre ?? i.ejercicioId
+    const A = antes as Rutina, B = desp as Rutina, n = (i: ItemRutina) => ej.get(i.ejercicioId)?.nombre ?? i.ejercicioId, N = semanasDe(B), mismo = N === semanasDe(A) && A.bloque?.inicio === B.bloque?.inicio
+    if (!mismo && B.bloque) out.push(`${A.bloque ? 'Bloque nuevo' : 'Pasa a ser un bloque'} de ${N} semanas desde el ${corta(B.bloque.inicio)}.`)
+    if (A.bloque && !B.bloque) out.push('Deja de ir por semanas: la misma pauta siempre.')
+    if (mismo && JSON.stringify(A.bloque) !== JSON.stringify(B.bloque)) out.push('Cambia el objetivo de alguna semana.')
     for (const d of B.dias) {
       const v = A.dias.find((x) => x.id === d.id)
       if (!v) { out.push(`${d.nombre}: día nuevo.`); continue }
@@ -280,7 +296,9 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
         if (!w) out.push(`${d.nombre}: entra ${n(i)} (${desc(i)}).`)
         else if (w.ejercicioId !== i.ejercicioId) out.push(`${d.nombre}: ${n(w)} se cambia por ${n(i)} (${desc(i)}).`)
         else {
-          if (desc(w) !== desc(i)) out.push(`${d.nombre}: ${n(i)} pasa de ${desc(w)} a ${desc(i)}.`)
+          const van = new Map<string, number[]>()
+          for (let k = 0; k < (mismo ? N : 1); k++) { const a = desc(w, k), b = desc(i, k); if (a !== b) van.set(`de ${a} a ${b}`, [...(van.get(`de ${a} a ${b}`) ?? []), k]) }
+          for (const [t, ks] of van) out.push(`${d.nombre}: ${n(i)} pasa ${t}${ks.length < (mismo ? N : 1) ? `. ${deSemanas(ks)}` : ''}.`)
           if (w.descanso !== i.descanso) out.push(`${d.nombre}: descanso de ${n(i)}, de ${w.descanso} a ${i.descanso} s.`)
           if (!!w.video !== !!i.video) out.push(`${d.nombre}: ${i.video ? 'se pide vídeo de' : 'ya no hace falta vídeo de'} ${n(i)}.`)
           if ((w.nota ?? '') !== (i.nota ?? '')) out.push(`${d.nombre}: nueva indicación en ${n(i)}.`)
@@ -321,7 +339,7 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
 }
 
 /** Borrador de descarga: 40 % menos de series y dos repeticiones más en reserva */
-export const descarga = (r: Rutina): Rutina => ({ ...r, dias: r.dias.map((d) => ({ ...d, items: d.items.map((i) => ({ ...i, series: Math.max(1, Math.round(i.series * 0.6)), rir: Math.min(5, i.rir + 2) })) })) })
+export const descarga = (r: Rutina, fecha = hoy()): Rutina => sinBloque({ ...r, dias: r.dias.map((d) => ({ ...d, items: d.items.map((i) => conSemanas(i, [pautaDescarga(pautaDe(i, semanaBloque(r, fecha)?.k ?? 0))])) })) }, 0)
 
 /** Progreso de un grupo muscular en una semana, solo con lo registrado: compara cada ejercicio con su último registro anterior */
 export function progresoMusculo(x: Expediente, m: Musculo, l: string, ej: Ejercicios) {
@@ -357,8 +375,10 @@ export function avance(x: Expediente, o: Objetivo): { actual: number | null; pct
   const d = o.desde ?? actual
   return { actual, pct: d === o.meta ? (actual === o.meta ? 100 : 0) : Math.max(0, Math.min(100, Math.round(((actual - d) / (o.meta - d)) * 100))) }
 }
+/** Día en que tuvo su primer plan. Antes no hay nada que revisar. */
+export const conPlanDesde = (x: Expediente) => x.planes.flatMap((p) => p.aprobado ? [iso(new Date(p.aprobado))] : []).sort()[0] ?? null
 /** Semana cuya revisión toca enviar, o null si está enviada o aún no toca */
 export function revisionPendiente(x: Expediente, ref: string): string | null {
-  const s = diaSemana(ref) >= (x.ficha.diaRevision ?? 7) ? lunes(ref) : sumar(lunes(ref), -7)
-  return s < lunes(x.ficha.alta) || x.revisiones.some((r) => r.semana === s) ? null : s
+  const s = diaSemana(ref) >= (x.ficha.diaRevision ?? 7) ? lunes(ref) : sumar(lunes(ref), -7), desde = conPlanDesde(x)
+  return !desde || s < lunes(desde) || x.revisiones.some((r) => r.semana === s) ? null : s
 }

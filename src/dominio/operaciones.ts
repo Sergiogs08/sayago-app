@@ -4,19 +4,19 @@ import { validar } from './validar.ts'
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
 export class Rechazo extends Error {}
 
-const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida']
+const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial']
 /** También los puede escribir el preparador: las medidas que toma él y los días que trae de sus hojas */
 const DE_AMBOS: Clase[] = ['dia', 'medida']
 /** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
 export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
-const COMUNES: Clase[] = ['ejercicio', 'alimento', 'video']
+const COMUNES: Clase[] = ['ejercicio', 'alimento', 'video', 'plantilla']
 
 /** Qué puede leer cada usuario. El servidor aplica la misma regla por su cuenta (privado.visible). */
 export function puedeVer(u: Usuario, r: Registro): boolean {
   if (u.rol === 'preparador') return true
   if (SOLO_PREPARADOR.includes(r.clase)) return false
-  if (r.atletaId === null) return COMUNES.includes(r.clase)
+  if (r.atletaId === null) return COMUNES.includes(r.clase) && r.clase !== 'plantilla'
   if (r.atletaId !== u.atletaId) return false
   if (r.clase === 'plan') { const e = (r.datos as Plan).estado; return e === 'activo' || e === 'anterior' }
   return true
@@ -50,14 +50,16 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
   if (op.tipo === 'borrar') {
     if (!previo) return []
     const suya = previo.clase === 'medida' && previo.atletaId === u.atletaId
-    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
+    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 
   const { clase, atletaId, id } = op
   if (previo && (previo.clase !== clase || previo.atletaId !== atletaId)) throw new Rechazo('El identificador pertenece a otro dato')
   if (COMUNES.includes(clase) !== (atletaId === null)) throw new Rechazo('Destino incorrecto')
-  if (DEL_ATLETA.includes(clase)) {
+  if (clase === 'sesion' && u.rol === 'preparador') { // entrenos que trae de sus hojas: nunca toca los que registró el atleta
+    if (!(op.datos as Sesion)?.traida || (previo && !(previo.datos as Sesion).traida)) throw new Rechazo('Solo el propio atleta puede registrar esto')
+  } else if (DEL_ATLETA.includes(clase)) {
     if (u.rol !== 'atleta' || u.atletaId !== atletaId) throw new Rechazo('Solo el propio atleta puede registrar esto')
   } else if (DE_AMBOS.includes(clase)) {
     if (u.rol !== 'preparador' && u.atletaId !== atletaId) throw new Rechazo('Sin permiso sobre este atleta')
@@ -70,6 +72,7 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
     if (nuevo.estado !== 'borrador') throw new Rechazo('Los planes se guardan como borrador y se aprueban aparte')
     if (previo && (previo.datos as Plan).estado !== 'borrador') throw new Rechazo('Un plan aprobado no se modifica: crea un borrador nuevo')
   }
+  if (clase === 'sesion' && u.rol === 'atleta' && !previo) delete (datos as Sesion).traida
   if (clase === 'dia' && u.rol === 'preparador') datos = traido(datos as Dia)
   if (previo && clase === 'sesion') datos = unirSesion(previo.datos as Sesion, datos as Sesion)
   else if (previo && clase === 'dia') datos = unirDia(previo.datos as Dia, datos as Dia)

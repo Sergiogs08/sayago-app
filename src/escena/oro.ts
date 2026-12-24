@@ -8,7 +8,7 @@ export function oroSemana(x: Expediente, ej: Map<string, Ejercicio>, f: string):
   const v = volumenHecho(enSemana(x.sesiones, semanaDe(f)), ej); return Object.fromEntries(IDS_MUSCULO.filter((m) => v[m] > 0).map((m) => [m, dos(v[m] / (x.ficha.volumen[m]?.[0] || 6))]))
 }
 /** Lo que trabaja un día de la rutina: entero lo principal, a medias lo que ayuda */
-export function oroDe(items: readonly ItemRutina[], ej: Map<string, Ejercicio>, hecho?: (i: ItemRutina) => number): Oro {
+export function oroDe<T extends ItemRutina>(items: readonly T[], ej: Map<string, Ejercicio>, hecho?: (i: T) => number): Oro {
   const o: Oro = {}, pon = (m: Musculo, n: number) => { o[m] = Math.max(o[m] ?? 0, dos(n)) }
   for (const i of items) { const e = ej.get(i.ejercicioId), k = hecho ? hecho(i) : 1; e?.primarios.forEach((m) => pon(m, k)) }
   return o

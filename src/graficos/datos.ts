@@ -11,7 +11,7 @@ const vacio: Celda = { trozos: [], texto: 'Nada registrado' }
 /** Kilos movidos cada día de las últimas semanas: se ve la constancia de un vistazo */
 export function constancia(x: Expediente, hoy: string, n = 12): Datos | null {
   const ss = semanas(hoy, n, x.ficha.alta), por = new Map<string, { kg: number; series: number; nombre: string }>()
-  for (const s of x.sesiones) { const q = series(s), a = por.get(s.fecha); if (q.length) por.set(s.fecha, { kg: (a?.kg ?? 0) + q.reduce((t, z) => t + z.kg * z.reps, 0), series: (a?.series ?? 0) + q.length, nombre: s.nombre }) }
+  for (const s of x.sesiones) { const q = series(s), a = por.get(s.fecha); if (q.length) por.set(s.fecha, { kg: (a?.kg ?? 0) + q.reduce((t, z) => t + z.kg * (z.reps + (z.extra ?? 0)), 0), series: (a?.series ?? 0) + q.length, nombre: s.nombre }) }
   const vs = ss.flatMap((l) => DIAS.map((_, d) => por.get(sumar(l, d)))).filter((q) => !!q)
   if (vs.length < 2) return null
   // Con peso corporal no hay kilos que sumar: cuentan las series
