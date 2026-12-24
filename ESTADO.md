@@ -34,4 +34,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] 126 ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real
 - [x] Figura nueva, desde cero: hombre atlético con piel, cara, pelo y pantalón, 45 porciones musculares; misma anatomía en el maniquí en 3D y en la estatua. Se regenera con `tools/render`
 - [x] Cuestionario inicial, bloques por semanas, plantillas, respuestas guardadas; importar rutinas y dietas de Excel
-- [x] Avisos en el móvil (`supabase/functions/avisar`), con prueba de punta a punta en `tests/e2e/avisos.mjs`
+- [x] Avisos en el móvil (`supabase/functions/avisar`), con prueba de punta a punta en `tests/e2e/avisos.mjs`. Activos en el servidor real; falta verlos llegar a un teléfono
+- [x] Dieta del cliente de un vistazo y biblioteca por zonas para el preparador
+- [x] Notas del 0 al 10 por apartado, con su evidencia, en `CALIDAD.md`
+- [ ] Cada cliente tiene que aceptar el permiso dentro de la app; hasta entonces la base de datos no admite sus datos

@@ -14,6 +14,26 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
 - Zonas táctiles de 40 px o más y contraste de 4,5 o más.
 
+## Notas por apartado (24 dic 2026)
+D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota sale de lo medido; sin GPU ni móvil real, R es una estimación prudente.
+
+| Apartado | D | F | U | R | S | B | Qué la baja |
+|---|---|---|---|---|---|---|---|
+| Acceso y permiso | 9 | 9 | 8 | 9 | 7 | 9 | Contraseñas iguales al usuario; protección de claves filtradas apagada |
+| Hoy | 9 | 9 | 9 | 8 | 9 | 9 | 124 ms de bloqueo al entrar |
+| Entreno y series | 9 | 9 | 9 | 8 | 9 | 9 | Falta uso real en gimnasio |
+| Demostraciones 3D | 9 | 9 | 9 | 7 | 9 | 8 | Fluidez sin medir en teléfonos; alguna mano y axila mejorables |
+| Dieta y diario | 9 | 9 | 9 | 8 | 9 | 9 | Alimentos propios: sin lector de código de barras |
+| Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
+| Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
+| Revisión y mensajes | 8 | 9 | 9 | 8 | 9 | 9 | Avisos sin ver en un teléfono |
+| Equipo (preparador) | 9 | 9 | 9 | 8 | 9 | 9 | |
+| Editor, bloques e importar Excel | 8 | 9 | 8 | 8 | 9 | 9 | Probado con sus hojas; faltan las de todos sus clientes |
+| Biblioteca | 9 | 9 | 9 | 8 | 9 | 9 | |
+| Ajustes, copia y baja | 8 | 8 | 8 | 9 | 9 | 8 | La copia no incluye fotos ni vídeos |
+
+Evidencia: 127 pruebas; asesoría completa con tres cuentas; 809 mandos pulsados sin error; 4 móviles emulados con notch; 4.970 textos con contraste de 4,5 o más; axe sin avisos en móvil del atleta y escritorio del preparador; 4G, primer dibujo en 0,7 s y contenido en 0,9 s; publicado comprobado con las dos cuentas de Sergio.
+
 ## Pendiente
 - [x] Estatua viva en los 126 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
@@ -24,7 +44,7 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 - [x] Importar también sus hojas de rutina y de dieta, probado con las suyas (17 de 17 alimentos reconocidos, calorías a menos del 1 %).
 - [x] Herramientas para el preparador: plantillas, copiar planes entre clientes, bloques por semanas, respuestas guardadas.
 - [x] Cada ejercicio se ve desde el ángulo en el que su músculo se ve: medido en los 126, corregido en 31.
-- [ ] Avisos en el móvil: hechos y probados de punta a punta en local. Falta verlos llegar a un teléfono.
+- [ ] Avisos en el móvil: activos en el servidor real y probados de punta a punta en local. Falta verlos llegar a un teléfono.
 - [x] Selector de día de la dieta por encima de 40 px.
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.
 
@@ -33,6 +53,7 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 - El oro acaba donde acaba el músculo: fronteras alisadas al empaquetar, brillo dorado (nunca blanco) y sin manchar el pantalón.
 - Escribir rápido en una guía por pasos perdía la cifra siguiente: primero se avanza y después se guarda.
 - Con la máquina de trabajo cargada las pruebas fallan por tiempo. Se repiten solas antes de creerlas, y una a una.
+- Una prueba que lee un contador tiene que descontar el tiempo que pasa de verdad entre lecturas: la del descanso fallaba con la máquina cargada.
 - El ángulo de cámara se mide, no se elige: en peso muerto se veía el 10 % del músculo que trabaja.
 - «El músculo que hay debajo» no sirve para la zona lumbar: la tapa el dorsal. Se le da su sitio a mano.
 - Lo que tarda se guarda por partes y se puede reanudar: la máquina de trabajo se reinicia.

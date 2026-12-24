@@ -16,7 +16,8 @@ await enCada('series', async ({ p, foto }) => {
   // Repetir: un toque (y un doble toque no guarda dos)
   await G.dblclick(); await p.getByText('Serie guardada').waitFor(); await p.waitForTimeout(300); assert.equal(await hechas(), 1); await foto('guardada')
   await reloj.waitFor(); await foto('descanso'); const seg = async () => { const [m, s] = (await reloj.innerText()).split(':'); return m * 60 + +s }
-  const antes = await seg(); await p.getByRole('button', { name: 'Añadir 15 segundos' }).click(); const mas = await seg(); assert.ok(mas - antes >= 13); await p.getByRole('button', { name: 'Quitar 15 segundos' }).click(); assert.ok(mas - await seg() >= 15)
+  const t0 = Date.now(), antes = await seg(); await p.getByRole('button', { name: 'Añadir 15 segundos' }).click(); const mas = await seg(), t1 = Date.now(), van = (t1 - t0) / 1000; assert.ok(mas <= antes + 15 && mas >= antes + 15 - van - 1.1, `sumar 15: de ${antes} a ${mas} en ${van} s`)
+  await p.getByRole('button', { name: 'Quitar 15 segundos' }).click(); const menos = await seg(), van2 = (Date.now() - t1) / 1000; assert.ok(menos <= mas - 15 + 1 && menos >= mas - 15 - van2 - 1.1, `quitar 15: de ${mas} a ${menos} en ${van2} s`)
   const r2 = await ref(1); assert.deepEqual(await val(), r2); await saltar(); assert.equal(await hechas(), 1)
   // Ajustar no guarda; al recargar sigue la serie 1 y se descarta el ajuste
   await p.getByRole('button', { name: 'Subir kilos' }).click(); assert.notEqual((await val())[0], r2[0]); assert.equal(await hechas(), 1)

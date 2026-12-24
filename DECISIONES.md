@@ -60,3 +60,9 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 - **Avisos sin terceros.** La base apunta a quién avisar y una función propia cifra y envía con el estándar de los navegadores. Las claves las crea la función y no salen de la base de datos. El aviso nunca lleva el texto del mensaje ni datos de salud, porque se ve con el móvil bloqueado.
 - **Los avisos se piden con un botón, nunca al abrir,** y se dan de baja al cerrar sesión o cambiar la contraseña.
 - **Un aviso que falla no impide guardar.** El dato es lo primero.
+- **Tumbado, la cámara sube y mira desde la cabecera.** En el press de banca se veía el banco y casi nada del pecho.
+
+## Preparador (24/12/2026)
+
+- **La dieta del cliente se lee por días,** con macros y gramos por kilo de su último peso. La página pasó de 12.644 a 1.973 px de alto. Editar sigue siendo un paso aparte.
+- **La biblioteca se filtra por zona** y busca por varias palabras a la vez («press mancuernas»).
