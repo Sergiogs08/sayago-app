@@ -92,7 +92,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   vec3 luz=vec3(1.,.93,.82)*.92*mix(nl*s,env*env*(.35+.65*s),.30)+vec3(.60,.74,1.)*.34*max(0.,dot(N,LF))+vec3(1.,.9,.75)*.05*max(0.,dot(N,V));
   vec3 cielo=mix(vec3(.105,.085,.07),vec3(.30,.325,.38),.5+.5*N.y); vec3 som=mix(vec3(1.,.86,.74)*a,vec3(a),a);
   vec3 c=m*(luz*som*mix(.6,1.,a)+cielo*.85*som*a)+estudio(R,.6)*(.026+.32*f)*hue*(1.-.55*tela)*(1.-.8*pel)+ggx(N,V,uLz,.42)*s*.22*a*(1.-.6*tela);
-  float ca=mix(.35,1.,a); vec3 q=oro(N,V,nl,s,ca)+vec3(1.,.60,.2)*uPulso*.13*ca; c=mix(c,q,max(or,fil)); if(ojo>.5) c+=vec3(.9)*(1.-smoothstep(.010,.016,length(vec2(abs(vR.x)-.302,vR.y-7.742))));
+  float ca=mix(.35,1.,a); vec3 q=oro(N,V,nl,s,ca)+vec3(1.,.60,.2)*uPulso*.13*ca; /* bajo la luz cenital el oro sigue siendo oro, no crema */ { float mx=max(q.r,max(q.g,q.b)), t2=smoothstep(.35,1.1,mx); q=mix(q,vec3(1.,.66,.25)*min(mx,.62+(mx-.62)*.3),t2*.72); } c=mix(c,q,max(or,fil)); if(ojo>.5) c+=vec3(.9)*(1.-smoothstep(.010,.016,length(vec2(abs(vR.x)-.302,vR.y-7.742))));
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.42*smoothstep(-6.,0.,vP.y); }`
 const FS_PIEZA = `#version 300 es
 ${LUZ} in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o; uniform float uForma; uniform sampler2D uRo; uniform vec4 uZona; ${COMUN}

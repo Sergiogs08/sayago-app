@@ -7,7 +7,7 @@ import { entre, espejo, euler, G, mas, menos, por, uni, type V } from './mates.t
 import { caja, tubo, type Pieza } from './motor.ts'
 
 const press = (fin: (k: number) => number): Demo => ({
-  baja: true, giro: 38, alza: 22,
+  baja: true, giro: 152, alza: 36,
   postura: (k0) => { const k = fin(k0); return { tronco: { cadera: [0, 5.28, 0], rot: [-83, 0, 0], esp: [-9, 0, 0] }, manos: () => ({ p: [4.05, m(11.15, 7.72, k), m(-4.75, -3.75, k)], eje: PRO, polo: [1, -0.9, 0.55] }), pies: pie(2.5, 3.5, 18, { polo: [0.5, 1, 0.35] }) } },
   cosas: (r) => [...barra([0, r.manos[0].p[1], r.manos[0].p[2]]), ...banco([0, 5.5, 0.9], 0, 8.1), ...jaula(-6.6, 11, 5.4)],
 })
