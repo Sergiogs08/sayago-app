@@ -4,6 +4,7 @@ import { execSync, spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import pg from 'pg'
+process.env.TZ = 'Europe/Madrid' // el mismo reloj que los navegadores: de noche, el día no coincide con el de UTC
 const { chromium } = createRequire('/')('playwright'), WC = +(process.argv[2] ?? 1440), WA = +(process.argv[3] ?? 390), PUERTO = 5200 + (WC % 100), FOTOS = process.env.FOTOS
 const env = Object.fromEntries(execSync('npx supabase status -o env 2>/dev/null').toString().split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replaceAll('"', '')]))
 assert.match(env.API_URL, /127\.0\.0\.1|localhost/, 'solo contra la base local')

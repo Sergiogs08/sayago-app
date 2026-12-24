@@ -33,7 +33,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Biblioteca | 9 | 9 | 9 | 8 | 9 | 9 | |
 | Ajustes, copia y baja | 8 | 8 | 8 | 9 | 9 | 8 | La copia no incluye fotos ni vídeos |
 
-Evidencia: 127 pruebas; asesoría completa con tres cuentas; 809 mandos pulsados sin error; 4 móviles emulados con notch; 4.970 textos con contraste de 4,5 o más; axe sin avisos en móvil del atleta y escritorio del preparador; 4G, primer dibujo en 0,7 s y contenido en 0,9 s; publicado comprobado con las dos cuentas de Sergio.
+Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría completa con tres cuentas; 1.616 pulsaciones de mandos a 390 y 1440 px sin error; 4 móviles emulados con notch; más de 5.000 textos con contraste de 4,8 o más en los dos temas; avisos, caída y uso sin conexión en verde. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
 - [x] Estatua viva en los 126 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.

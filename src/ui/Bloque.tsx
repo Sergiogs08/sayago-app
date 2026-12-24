@@ -14,7 +14,7 @@ export function Semanas({ r, k, pon, hoy }: { r: Rutina; k: number; pon: (k: num
     <section className="bloque" aria-label="Semanas del bloque">
       <div className="bloque-semanas" role="group" aria-label="Elegir semana">{b.semanas.map((q, i) => (
         <button key={i} type="button" aria-pressed={i === k} className={(i === aqui ? 'ahora' : '') + (q.descarga ? ' baja' : '') + (aqui >= 0 && i < aqui ? ' hecha' : '')} aria-label={`Semana ${i + 1}${q.nombre ? `, ${q.nombre}` : ''}: ${vs[i]} series${i === aqui ? '. Es la de ahora' : ''}`} onClick={() => pon(i)}>
-          <i style={{ height: `${Math.round((vs[i]! / max) * 100)}%` }} /><span>{i + 1}</span></button>))}</div>
+          <b>{vs[i]}</b><i style={{ height: `${Math.round((vs[i]! / max) * 100)}%` }} /><span>{i + 1}</span></button>))}</div>
       <div><h2>{tituloSemana(r, k)}</h2><p className="suave num">{corta(sumar(b.inicio, k * 7))} a {corta(sumar(b.inicio, k * 7 + 6))}, {vs[k]} series{k === aqui ? '. Es la de ahora' : ''}.</p>{s.nota && <p>{s.nota}</p>}</div>
     </section>
   )

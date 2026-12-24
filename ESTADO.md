@@ -6,6 +6,11 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Nueva dirección de arte en todas las pantallas: plató a oscuras, atleta de grafito, fuego solo donde hay trabajo; Archivo como única letra; icono, gráficos 3D, agua, navegación y diálogos rehechos
 - [x] Demostraciones: motor de luz nuevo, fibras musculares, máquinas negras y acero, encuadre automático, reproductor a sangre; los 126 repasados
 - [x] Figura principal renderizada de nuevo: 32 ángulos
+- [x] El glúteo se ilumina con sus fibras; en Hip thrust y abducción antes no se veía nada encendido
+- [x] Entreno: cabeza y músculo enteros bajo los mandos. Bloques: series reales de cada semana sobre cada barra
+- [x] Escritorio del preparador: rutina en dos columnas, biblioteca en tres, todo alineado con la cabecera
+- [x] Verificado en la dirección real con las cuentas de prueba, incluido cerrar sesión con dos pestañas abiertas
+- [ ] Fluidez del 3D en un teléfono de verdad: aquí no hay GPU para medirla
 
 ## Fase 1, terminada y probada en local
 - [x] Acceso por invitación de un uso, dos papeles, recuperación de contraseña, consentimiento
