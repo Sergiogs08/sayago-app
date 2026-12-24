@@ -189,6 +189,13 @@ describe('registro de entreno', () => {
     await sinc(ana, [d({ peso: 80, comidas: {}, m: { peso: 5 } }), d({ comidas: { c1: 1 }, m: { 'c:c1': 6 } }), d({ peso: 70, comidas: { c1: 0 }, m: { peso: 1, 'c:c1': 2 } })])
     expect(ver(await sinc(coach), 'dia1')!.datos).toMatchObject({ peso: 80, comidas: { c1: 1 } })
   })
+  test('lo apuntado fuera del plan se une uno a uno y gana la última edición', async () => {
+    const e = (id: string, kcal: number, at: number, borrada?: boolean) => ({ [id]: { id, nombre: 'Algo', kcal, p: 0, h: 0, g: 0, at, ...(borrada && { borrada }) } }), d = (extras: object) => ({ tipo: 'guardar', clase: 'dia', id: 'dia2', atletaId: ana.id, datos: { comidas: {}, m: {}, extras } })
+    await sinc(ana, [d(e('a', 300, 10))]); await sinc(ana, [d(e('b', 90, 11))]); await sinc(ana, [d({ ...e('a', 1, 5), ...e('b', 90, 12, true) })])
+    const x = (ver(await sinc(coach), 'dia2')!.datos as { extras: Record<string, { kcal: number; borrada?: boolean }> }).extras
+    expect(x['a']!.kcal).toBe(300); expect(x['b']!.borrada).toBe(true)
+    expect(ver(await sinc(beto), 'dia2')).toBeUndefined()
+  })
   test('solo se devuelve lo nuevo', async () => { const r = await sinc(ana); expect((await sinc(ana, [], r.seq)).cambios).toEqual([]) })
 })
 

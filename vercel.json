@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!videos/|assets/|estatua/).*)",
+      "source": "/((?!videos/|assets/|estatua/|comidas/).*)",
       "destination": "/index.html"
     }
   ],
@@ -64,6 +64,15 @@
     },
     {
       "source": "/estatua/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/comidas/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

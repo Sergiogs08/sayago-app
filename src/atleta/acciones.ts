@@ -2,7 +2,7 @@ import type { Almacen } from '../datos/almacen.ts'
 import { nuevoId } from '../datos/almacen.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { hoy } from '../dominio/fechas.ts'
-import type { Dia, DiaRutina, ItemRutina, Serie, Sesion } from '../dominio/tipos.ts'
+import type { Dia, DiaRutina, Extra, ItemRutina, Serie, Sesion } from '../dominio/tipos.ts'
 
 export const resumenItem = (i: ItemRutina) => `${i.series} × ${i.repMin === i.repMax ? i.repMin : `${i.repMin}–${i.repMax}`}  RIR ${i.rir}`
 export const enCurso = (x: Expediente) => x.sesiones.findLast((s) => !s.fin && Date.now() - s.inicio < 12 * 36e5) ?? null
@@ -18,11 +18,12 @@ export const editarSesion = (d: Almacen, x: Expediente, s: Sesion & { id: string
   const t = Date.now()
   return d.guardar('sesion', s.id, x.id, { ...quitarId(s), ...c, m: { ...s.m, ...Object.fromEntries(Object.keys(c).map((k) => [k, t])) } })
 }
-export function guardarDia(d: Almacen, x: Expediente, fecha: string, c: { peso?: number; pasos?: number; comida?: [string, boolean] }) {
+export function guardarDia(d: Almacen, x: Expediente, fecha: string, c: { peso?: number; pasos?: number; comida?: [string, boolean]; extra?: Omit<Extra, 'at'> }) {
   const t = Date.now(), a: Dia = x.dias.find((q) => q.fecha === fecha) ?? { fecha, comidas: {}, m: {} }
-  const n: Dia = { fecha, peso: c.peso ?? a.peso, pasos: c.pasos ?? a.pasos, comidas: { ...a.comidas }, m: { ...a.m } }
+  const n: Dia = { fecha, peso: c.peso ?? a.peso, pasos: c.pasos ?? a.pasos, comidas: { ...a.comidas }, ...(a.extras && { extras: a.extras }), m: { ...a.m } }
   if (c.peso !== undefined) n.m.peso = t
   if (c.pasos !== undefined) n.m.pasos = t
   if (c.comida) { n.comidas[c.comida[0]] = c.comida[1]; n.m['c:' + c.comida[0]] = t }
+  if (c.extra) n.extras = { ...a.extras, [c.extra.id]: { ...c.extra, at: t } }
   return d.guardar('dia', `${x.id}:${fecha}`, x.id, n)
 }

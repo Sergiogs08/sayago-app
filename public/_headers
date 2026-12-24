@@ -12,3 +12,5 @@
   Cache-Control: public, max-age=604800
 /estatua/*
   Cache-Control: public, max-age=604800
+/comidas/*
+  Cache-Control: public, max-age=604800

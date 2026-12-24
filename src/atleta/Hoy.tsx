@@ -11,6 +11,7 @@ import { AvisoInstalar } from '../ui/Instalar.tsx'
 import { Mini, MiniEj, poseDe } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
 import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
+import { Foto } from '../ui/Foto.tsx'
 import { Lamina, Numero } from '../ui/piezas.tsx'
 import { empezar, enCurso, guardarDia, resumenItem } from './acciones.ts'
 
@@ -53,6 +54,7 @@ export function Hoy() {
           </section>}
           {tareas.length > 0 && <section><h2>Tareas</h2><ul className="lista">{tareas.map((t) => <li key={t.id} className="fila" style={{ padding: '13px 0' }}><button type="button" className="casilla" role="checkbox" aria-checked={t.hecha} aria-label={t.titulo} onClick={() => void marcarTarea(d, x, t, !t.hecha)} /><div className="crece"><b>{t.titulo}</b>{(t.detalle || t.para || FREC[t.repetir]) && <p className="suave chica">{[t.detalle?.trim().replace(/\.$/, ''), FREC[t.repetir], t.para && `Para el ${corta(t.para)}`].filter(Boolean).join('. ')}</p>}</div></li>)}</ul></section>}
           {sig && <section className="fila entre"><div className="crece"><h2>{sig.nombre}, a las {sig.hora}</h2><p className="suave num chica">{num(macros(sig.items, d.alimentos).kcal, 0)} kcal, {num(macros(sig.items, d.alimentos).p, 0)} g de proteína</p></div><Link href="/dieta" className="boton chico">Ver comida</Link></section>}
+          {sig && <Link href="/dieta" aria-label={`Ver ${sig.nombre.toLowerCase()}`}><Foto c={sig} clase="redonda" /></Link>}
           <section className="fila entre">
             <label className="crece" htmlFor="peso-hoy"><h2>Peso de hoy</h2><span className="suave chica">{dd?.peso ? `Guardado: ${num(dd.peso)} kg` : 'En ayunas, si puedes'}</span></label>
             <Numero id="peso-hoy" className="entrada" style={{ width: 88, textAlign: 'center' }} v={peso ?? dd?.peso ?? null} alCambiar={ponPeso} dec={1} max={350} placeholder="kg" />

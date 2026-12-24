@@ -220,3 +220,29 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--hoja); box-sha
 }
 .quieto *, .quieto *::before, .quieto *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ——— Dieta en fotos y registro ——— */
+.foto { display: block; width: 100%; height: auto; aspect-ratio: 2.4; object-fit: cover; background: var(--hundido); }
+.foto.redonda { border-radius: 20px; }
+.platos { display: grid; gap: 18px; }
+.plato { border-radius: 28px; overflow: hidden; background: var(--alza); box-shadow: inset 0 0 0 1px var(--borde), 0 0 0 0.5px var(--linea), var(--sombra); position: relative; transition: box-shadow 0.4s; }
+.plato > div { padding: 16px 20px 18px; gap: 12px; } .plato > .foto { transition: filter 0.6s, transform 0.9s var(--fluye); }
+.plato::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 0 var(--o2); transition: box-shadow 0.45s var(--fluye); }
+.plato.hecho::after { box-shadow: inset 0 0 0 2.5px var(--o2); } .plato.hecho > .foto { filter: saturate(0.72) brightness(0.9); }
+.orden { flex: none; font-size: 34px; line-height: 1; font-weight: 700; font-stretch: 112%; letter-spacing: -0.04em; background: linear-gradient(160deg, var(--o2), var(--o3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { .orden { color: CanvasText; } }
+.ingredientes { border-top: 1px solid var(--linea); padding-top: 11px; display: grid; gap: 8px; } .ingredientes li { align-items: baseline; } .ingredientes .num { font-weight: 660; }
+.tira-semana { display: flex; align-items: center; gap: 2px; margin: 0 -8px; } .tira-semana > .boton { flex: none; width: 40px; height: 48px; min-height: 48px; padding: 0; background: none; box-shadow: none; } .tira-semana > div { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.tira-semana > div button { min-height: 62px; border-radius: 18px; display: grid; justify-items: center; align-content: center; gap: 1px; } .tira-semana span { font-size: 12.5px; color: var(--media); } .tira-semana b { font-size: 17px; font-weight: 640; } .tira-semana i { width: 6px; height: 6px; border-radius: 50%; background: transparent; margin-top: 2px; }
+.tira-semana .hoy b { color: var(--oro); } .tira-semana .algo i { background: color-mix(in srgb, var(--media) 70%, transparent); } .tira-semana .completo i { background: var(--o2); width: 14px; border-radius: 3px; }
+.tira-semana button[aria-pressed='true'] { background: var(--alza); box-shadow: inset 0 0 0 1.5px var(--oro), var(--sombra); }
+.menu-semana { display: grid; gap: 18px; } .menu-semana > li { border-bottom: 1px solid var(--linea); padding-bottom: 18px; } .menu-semana > li:last-child { border: 0; }
+.menu-semana ul { display: grid; grid-auto-flow: column; grid-auto-columns: 142px; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--lado)); padding: 0 var(--lado); scroll-snap-type: x proximity; scroll-padding: var(--lado); } .menu-semana ul li { scroll-snap-align: start; display: grid; align-content: start; gap: 3px; } .menu-semana .foto { border-radius: 16px; aspect-ratio: 1.7; margin-bottom: 4px; } .menu-semana svg { width: 20px; height: 20px; fill: none; stroke: var(--media); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.pastilla.libre { min-height: 24px; padding: 0 10px; margin-left: 8px; color: var(--oro); font-size: 12.5px; } .menu-semana .pastilla { min-height: 24px; margin-left: 8px; color: var(--oro); }
+.cantidad { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 8px; } .cantidad input { width: 100%; border: 0; background: none; text-align: center; font-size: 58px; line-height: 1.1; font-weight: 720; font-stretch: 112%; letter-spacing: -0.045em; padding: 0; min-width: 0; } .cantidad input:focus { outline: none; box-shadow: 0 2px 0 var(--oro); }
+.cuenta-kcal { text-align: center; font-size: 17px; } .cuenta-kcal b { font-size: 26px; font-weight: 700; } .cuenta-kcal > span { display: block; }
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.boton > svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.elige-foto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .elige-foto button { display: grid; gap: 6px; text-align: left; font-size: 13.5px; line-height: 1.25; align-content: start; } .elige-foto .foto { border-radius: 14px; aspect-ratio: 1.8; } .elige-foto [aria-pressed='true'] .foto { outline: 3px solid var(--o2); outline-offset: 2px; }
+.dias-suyos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .dias-suyos button { min-height: 46px; border-radius: 15px; text-align: center; font-weight: 640; background: var(--hundido); box-shadow: inset 0 0 0 1px var(--linea); } .dias-suyos [aria-pressed='true'] { color: #1a1004; background: linear-gradient(160deg, #ffe9b8, #e3a94b 70%, #bd7d2c); }
+@media (min-width: 760px) { .plato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .plato > .foto { height: 100%; aspect-ratio: auto; min-height: 210px; } .plato:nth-child(even) > .foto { order: 2; } .plato > div:only-child { grid-column: 1 / -1; } .elige-foto { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

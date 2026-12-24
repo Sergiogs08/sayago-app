@@ -24,9 +24,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/videos\//],
-        globIgnores: ['**/estatua/hd/**'],
+        globIgnores: ['**/estatua/hd/**', '**/comidas/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/estatua\/hd\//, handler: 'CacheFirst', options: { cacheName: 'estatua-hd', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/estatua\/hd\//, handler: 'CacheFirst', options: { cacheName: 'estatua-hd', expiration: { maxEntries: 80 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true,
       },
     }),

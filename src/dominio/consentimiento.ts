@@ -1,11 +1,11 @@
 /** Quién responde de los datos. Lo rellena el preparador en Ajustes: nunca va escrito en el código, que es público. */
 export interface Responsable { nombre: string; correo: string; domicilio: string | null }
 /** Textos que acepta cada cliente. Al aceptar se guarda su huella, la versión y el responsable de ese momento. */
-export const VERSION_CONSENTIMIENTO = '1'
+export const VERSION_CONSENTIMIENTO = '2'
 export const CONSENTIMIENTO = {
   resumen: 'SAYAGO guarda datos sobre tu cuerpo y tu salud para que tu preparador pueda llevar tu asesoría. Necesitamos tu permiso expreso.',
   puntos: [
-    ['Qué se guarda', 'Tu ficha, tus entrenos, peso, pasos, comidas marcadas, revisiones semanales (energía, sueño, molestias), tareas, objetivos y los mensajes con tu preparador.'],
+    ['Qué se guarda', 'Tu ficha, tus entrenos, peso, pasos, lo que comes, revisiones semanales (energía, sueño, molestias), tareas, objetivos y los mensajes con tu preparador.'],
     ['Para qué', 'Solo para planificar y seguir tu entrenamiento y tu alimentación. No se venden, no se usan para publicidad y la app no hace diagnósticos médicos.'],
     ['Quién lo ve', 'Tú y tu preparador. Ningún otro cliente. Se alojan en Supabase, que los trata por encargo.'],
     ['Durante cuánto', 'Mientras dure tu asesoría o hasta que los borres.'],
@@ -15,7 +15,7 @@ export const CONSENTIMIENTO = {
 } as const
 /** Borrador para que lo revise quien lleve la protección de datos del preparador */
 export const PRIVACIDAD = [
-  ['Qué datos se tratan', 'Tu nombre y tu correo; tu ficha, entrenos, peso, pasos, comidas marcadas, revisiones semanales, tareas y objetivos; y los mensajes con tu preparador. Algunos, como el peso o las molestias, son datos de salud.'],
+  ['Qué datos se tratan', 'Tu nombre y tu correo; tu ficha, entrenos, peso, pasos, lo que marcas o apuntas que comes, revisiones semanales, tareas y objetivos; y los mensajes con tu preparador. Algunos, como el peso o las molestias, son datos de salud.'],
   ['Para qué y con qué base', 'Para llevar tu asesoría de entrenamiento y nutrición. La base es tu consentimiento explícito (artículos 6.1.a y 9.2.a del Reglamento General de Protección de Datos). Sin él no se guarda ningún dato de salud y no se puede prestar la asesoría en la app.'],
   ['Quién los recibe', 'Tu preparador. Como encargados técnicos, Supabase aloja la base de datos y los vídeos, y Vercel sirve la página web. No se ceden ni se venden a nadie más, salvo obligación legal.'],
   ['Transferencias fuera de la Unión Europea', 'Supabase y Vercel son empresas internacionales. Si algún dato se tratara fuera de la Unión Europea, sería con las garantías recogidas en sus contratos de tratamiento de datos.'],

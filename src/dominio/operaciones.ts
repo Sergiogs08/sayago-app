@@ -90,5 +90,6 @@ export function unirDia(a: Dia, b: Dia): Dia {
   const r = unirCampos(a, b, ['peso', 'pasos'])
   r.comidas = { ...a.comidas }
   for (const [k, v] of Object.entries(b.comidas)) { const c = 'c:' + k; if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r.comidas[k] = v; r.m[c] = b.m[c] } }
+  if (a.extras || b.extras) { r.extras = { ...a.extras }; for (const e of Object.values(b.extras ?? {})) if (!r.extras[e.id] || e.at > r.extras[e.id]!.at) r.extras[e.id] = e }
   return r
 }

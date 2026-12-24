@@ -38,9 +38,9 @@ const rutina = obj({
 const dieta = obj({
   nombre: txt(80), notas: opc(txt(2000)),
   dias: lista(obj({
-    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'),
+    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'), dias: opc(lista(nro(1, 7), 7)),
     comidas: lista(obj({
-      id, nombre: txt(60), hora: txt(5), nota: opc(txt(400)),
+      id, nombre: txt(60), hora: txt(5), nota: opc(txt(400)), foto: opc(txt(40)), libre: opc(bool),
       items: lista(obj({ id, alimentoId: id, gramos: nro(0, 3000), cambios: opc(lista(obj({ alimentoId: id, gramos: nro(0, 3000) }), 6)) }), 20),
     }), 10),
   }), 7),
@@ -62,7 +62,8 @@ const ESQUEMAS: Record<Clase, V> = {
     planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200),
     series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool) }), 200), m: mapa(tiempo, 10),
   }),
-  dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), comidas: mapa(bool, 30), m: mapa(tiempo, 40) }),
+  dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), comidas: mapa(bool, 30), m: mapa(tiempo, 40),
+    extras: opc(mapa(obj({ id, nombre: txt(80), alimentoId: opc(id), gramos: opc(nro(0, 5000)), kcal: nro(0, 10000), p: nro(0, 1000), h: nro(0, 1500), g: nro(0, 1000), libre: opc(bool), comidaId: opc(id), at: tiempo, borrada: opc(bool) }), 80)) }),
   revision: obj({ semana: fecha, energia: nota5, sueno: nota5, hambre: nota5, estres: nota5, agujetas: nota5, dieta: nota5, molestias: txt(1000), comentario: txt(2000), enviada: instante }),
   respuesta: obj({ revisionId: id, texto: txt(3000), at: instante }),
   nota: obj({ texto: txt(3000), at: instante }),

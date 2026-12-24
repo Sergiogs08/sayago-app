@@ -62,8 +62,8 @@ export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = d
 export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string }
 
 export interface ItemDieta { id: string; alimentoId: string; gramos: number; cambios?: { alimentoId: string; gramos: number }[] }
-export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string }
-export interface TipoDia { id: string; nombre: string; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; comidas: Comida[] }
+export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string; /** foto elegida a mano; sin ella se busca la que más se parece */ foto?: string; /** el atleta come lo que quiera y lo apunta */ libre?: boolean }
+export interface TipoDia { id: string; nombre: string; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; /** días concretos (1 = lunes … 7 = domingo); mandan sobre `cuando` */ dias?: number[]; comidas: Comida[] }
 export interface Dieta { nombre: string; dias: TipoDia[]; notas?: string }
 
 export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
@@ -72,7 +72,9 @@ export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: Es
 export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean }
 export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number> }
 /** Registro diario: cada campo lleva su marca de tiempo en `m` para poder unir cambios de varios dispositivos */
-export interface Dia { fecha: string; peso?: number; pasos?: number; comidas: Record<string, boolean>; m: Record<string, number> }
+export interface Dia { fecha: string; peso?: number; pasos?: number; comidas: Record<string, boolean>; extras?: Record<string, Extra>; m: Record<string, number> }
+/** Algo comido que el atleta apunta por su cuenta. Guarda sus valores: no cambian aunque cambie el alimento. */
+export interface Extra { id: string; nombre: string; alimentoId?: string; gramos?: number; kcal: number; p: number; h: number; g: number; /** comida trampa o libre */ libre?: boolean; /** comida del plan a la que sustituye */ comidaId?: string; at: number; borrada?: boolean }
 export interface Revision { semana: string; energia: number; sueno: number; hambre: number; estres: number; agujetas: number; dieta: number; molestias: string; comentario: string; enviada: string }
 export interface Respuesta { revisionId: string; texto: string; at: string }
 export interface Nota { texto: string; at: string }

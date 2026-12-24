@@ -1,5 +1,5 @@
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
-import { diferencias } from '../dominio/analisis.ts'
+import { dietaDe, diferencias } from '../dominio/analisis.ts'
 import { diaSemana, hoy, lunes, sumar, num } from '../dominio/fechas.ts'
 import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea } from '../dominio/tipos.ts'
 
@@ -48,6 +48,24 @@ function dieta(kg: number, kcalKg: number): Dieta {
   ]
   return { nombre: 'Dieta por tipo de día', notas: 'Pesa los alimentos en crudo. Verdura libre.', dias: [{ id: 'ent', nombre: 'Día de entreno', cuando: 'entreno', comidas: base(70, 'e-') }, { id: 'des', nombre: 'Día de descanso', cuando: 'descanso', comidas: base(0, 'd-') }] }
 }
+/** Menú de lunes a domingo, con una cena libre el sábado */
+function menuSemanal(kg: number, kcalKg: number, entrenos: number[]): Dieta {
+  const f = (kg * kcalKg) / 2450, g = (n: number) => Math.round((n * f) / 5) * 5
+  type C = [string, number][]
+  const DES: C[] = [[['avena', 70], ['whey', 30], ['frutos-rojos', 120], ['leche', 250]], [['pan', 90], ['huevo', 120], ['pavo-loncheado', 80], ['naranja', 180]], [['avena', 70], ['huevo', 120], ['platano', 120], ['crema-cacahuete', 15]]]
+  const COM: C[] = [[['pollo', 180], ['arroz', 85], ['verdura', 200], ['aceite', 10]], [['ternera', 170], ['pasta', 90], ['verdura', 200], ['aceite', 10]], [['pollo', 180], ['pasta', 90], ['tomate-triturado', 150], ['aceite', 10]], [['lomo-cerdo', 170], ['arroz', 85], ['brocoli', 200], ['aceite', 10]]]
+  const MER: C[] = [[['yogur-griego', 250], ['avena', 40], ['manzana', 180]], [['pan-molde', 84], ['pavo-loncheado', 80], ['manzana', 180]], [['yogur-griego', 250], ['platano', 120], ['crema-cacahuete', 15]]]
+  const CEN: C[] = [[['salmon', 150], ['patata', 280], ['verdura', 200]], [['merluza', 220], ['patata', 300], ['tomate', 200], ['aceite', 15]], [['ternera-picada', 160], ['patata', 280], ['verdura', 200]], [['pollo', 170], ['patata', 280], ['ensalada', 200], ['aceite', 12]]]
+  const VERDE = new Set(['verdura', 'brocoli', 'tomate', 'ensalada', 'frutos-rojos', 'aceite'])
+  const items = (c: C, e: number) => c.map(([alimentoId, n], i) => ({ id: String(i + 1), alimentoId, gramos: VERDE.has(alimentoId) ? n : g(n * (e && ['avena', 'arroz', 'pasta', 'pan'].includes(alimentoId) ? 1.15 : 1)) }))
+  return { nombre: 'Menú de lunes a domingo', notas: 'Pasta, arroz y avena en seco. Carne, pescado, patata y verdura en crudo.', dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((nombre, i) => {
+    const e = entrenos.includes(i + 1) ? 1 : 0, q = 's' + (i + 1)
+    return { id: q, nombre, cuando: 'siempre' as const, dias: [i + 1], comidas: [
+      { id: q + '-des', nombre: 'Desayuno', hora: '08:00', items: items(DES[i % 3]!, e) }, { id: q + '-com', nombre: 'Comida', hora: '14:00', items: items(COM[i % 4]!, e) },
+      { id: q + '-mer', nombre: e ? 'Antes de entrenar' : 'Merienda', hora: '18:00', items: items(MER[i % 3]!, e), ...(e && { nota: 'Una hora u hora y media antes.' }) },
+      i === 5 ? { id: q + '-cen', nombre: 'Cena', hora: '21:30', items: [], libre: true, nota: 'Disfruta. Una comida, no un día entero.' } : { id: q + '-cen', nombre: 'Cena', hora: '21:30', items: items(CEN[i % 4]!, e) }] } }) }
+}
+const FUERA: [string, number, boolean?][] = [['pizza', 360, true], ['cerveza', 200], ['helado', 120], ['hamburguesa-completa', 250, true], ['cafe-leche', 180], ['platano', 120], ['sushi', 360, true], ['tarta-queso', 130], ['vino', 125]]
 const VOL = (k: number): Partial<Record<Musculo, [number, number]>> => Object.fromEntries((Object.entries({
   pecho_superior: [5, 12], pecho_medio: [8, 16], dorsal: [10, 18], trapecio_medio: [8, 16], trapecio_superior: [2, 10], lumbar: [2, 8], manguito: [2, 6], deltoides_anterior: [5, 12], deltoides_lateral: [8, 18], deltoides_posterior: [6, 14],
   biceps: [6, 14], braquial: [4, 10], triceps: [6, 14], abdomen: [3, 10], gluteo_mayor: [8, 16], gluteo_medio: [2, 8], cuadriceps: [9, 16], isquios: [8, 14], aductores: [3, 10], gemelos: [6, 14], soleo: [3, 10],
@@ -81,7 +99,7 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
   const poner = <K extends Clase>(clase: K, id: string, atletaId: string, datos: Contenidos[K], at: number, autor: string) => { out.push({ clase, id, atletaId, datos, at, autor }) }
 
   P.forEach((p, n) => {
-    const r = azar(101 + n * 77), alta = sumar(lunes(ref), -7 * p.sem), rut = p.rutina(p.dias), die = dieta(p.kg, p.kcal)
+    const r = azar(101 + n * 77), alta = sumar(lunes(ref), -7 * p.sem), rut = p.rutina(p.dias), die = p.id === 'a01' ? menuSemanal(p.kg, p.kcal, p.dias) : dieta(p.kg, p.kcal), rx = azar(900 + n)
     poner('atleta', p.id, p.id, { nombre: p.n, nivel: p.nivel, fase: p.fase, objetivo: p.obj, alta, ritmo: p.ritmo, volumen: VOL(p.nivel === 'principiante' ? 0.5 : p.nivel === 'intermedio' ? 0.85 : 1.05), pasos: 9000, activo: true, ...(p.comp && { competicion: p.comp }), ...(p.lim && { limitaciones: p.lim }) }, ts(alta, 10), PREPARADOR)
 
     // Rutina: versión inicial y ajuste a mitad de camino, con su motivo
@@ -107,8 +125,9 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
       kg += (p.peso / 100 / 7) * kg
       const entreno = rut.dias.find((x) => x.dia === diaSemana(f)), sem = Math.floor(d / 7)
       const comidas: Record<string, boolean> = {}, m: Record<string, number> = { peso: ts(f, 8), pasos: ts(f, 22) }
-      for (const c of die.dias[entreno ? 0 : 1].comidas) { comidas[c.id] = r() < p.dietaAdh; m['c:' + c.id] = ts(f, 21) }
+      for (const c of dietaDe(die, rut, f)!.comidas) { comidas[c.id] = r() < p.dietaAdh; m['c:' + c.id] = ts(f, 21) }
       const dia: Dia = { fecha: f, comidas, pasos: Math.round(7200 + r() * 4500), m }
+      if (rx() < 0.22) { const [al, gr, li] = FUERA[Math.floor(rx() * FUERA.length)]!, a = AL.get(al)!, k = gr / 100, id = `x${d}`; dia.extras = { [id]: { id, nombre: a.nombre, alimentoId: al, gramos: gr, kcal: Math.round(a.kcal * k), p: Math.round(a.p * k), h: Math.round(a.h * k), g: Math.round(a.g * k), ...(li && { libre: true }), at: ts(f, 21) } } }
       if (r() < 0.86) dia.peso = Math.round((kg + (r() - 0.5) * 0.9) * 10) / 10
       poner('dia', `${p.id}:${f}`, p.id, dia, ts(f, 22), p.id)
       if (!entreno || f > ult || r() > p.adh) continue

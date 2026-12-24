@@ -1,5 +1,5 @@
 import { diasEntre, diaSemana, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, ItemRutina, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, Sesion, Tarea, TipoDia } from './tipos.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, ItemRutina, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, Sesion, Tarea, TipoDia } from './tipos.ts'
 import { IDS_MUSCULO, MUSCULOS } from './tipos.ts'
 
 /** Todo lo que se sabe de un atleta, ordenado de antiguo a reciente. */
@@ -142,8 +142,17 @@ export function macros(items: { alimentoId: string; gramos: number }[], al: Alim
 }
 export const macrosDia = (d: TipoDia, al: Alimentos) => macros(d.comidas.flatMap((c) => c.items), al)
 export function dietaDe(d: Dieta, r: Rutina | null, fecha: string): TipoDia | null {
-  const entreno = !!(r && planDeHoy(r, fecha))
-  return d.dias.find((t) => t.cuando === (entreno ? 'entreno' : 'descanso')) ?? d.dias.find((t) => t.cuando === 'siempre') ?? d.dias[0] ?? null
+  const entreno = !!(r && planDeHoy(r, fecha)), n = diaSemana(fecha), resto = d.dias.filter((t) => !t.dias?.length)
+  return d.dias.find((t) => t.dias?.includes(n)) ?? resto.find((t) => t.cuando === (entreno ? 'entreno' : 'descanso')) ?? resto.find((t) => t.cuando === 'siempre') ?? resto[0] ?? d.dias[0] ?? null
+}
+/** Lo apuntado por el atleta, en el orden en que lo hizo */
+export const extrasDe = (d: Dia | undefined): Extra[] => Object.values(d?.extras ?? {}).filter((e) => !e.borrada).sort((a, b) => a.at - b.at)
+export const suma = (...ms: Macros[]): Macros => ms.reduce((t, m) => ({ kcal: t.kcal + m.kcal, p: t.p + m.p, h: t.h + m.h, g: t.g + m.g }), { kcal: 0, p: 0, h: 0, g: 0 })
+/** Lo comido un día: comidas del plan marcadas más lo apuntado */
+export function comido(x: Expediente, fecha: string, al: Alimentos) {
+  const dia = x.dias.find((q) => q.fecha === fecha), plan = x.dieta ? dietaDe(x.dieta.contenido, x.rutina?.contenido ?? null, fecha) : null, extras = extrasDe(dia)
+  const hechas = plan?.comidas.filter((c) => dia?.comidas[c.id]) ?? []
+  return { plan, extras, hechas, total: suma(macros(hechas.flatMap((c) => c.items), al), ...extras), hay: hechas.length > 0 || extras.length > 0 }
 }
 export function adherenciaDieta(x: Expediente, ref: string, n = 14) {
   if (!x.dieta) return null
@@ -287,6 +296,7 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
       for (const c of d.comidas) {
         const w = v.comidas.find((x) => x.id === c.id)
         if (!w) { out.push(`${d.nombre}: comida nueva, ${c.nombre}.`); continue }
+        if (!!w.libre !== !!c.libre) out.push(`${d.nombre}, ${c.nombre}: ${c.libre ? 'pasa a ser comida libre' : 'deja de ser comida libre'}.`)
         if (w.hora !== c.hora) out.push(`${d.nombre}, ${c.nombre}: pasa a las ${c.hora}.`)
         for (const i of c.items) {
           const j = w.items.find((x) => x.id === i.id)
