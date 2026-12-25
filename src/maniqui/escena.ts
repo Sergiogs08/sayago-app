@@ -28,11 +28,20 @@ export function contrae(c: Reposo, r: Resuelto, oro: Float32Array, fuerza = 1): 
   }); return o
 }
 /** La misma postura vista en un espejo: para los que alternan los lados */
-const otroLado = (p: Postura): Postura => { const t = p.tronco, mano = (m: Mano): Mano => ({ p: espejo(m.p), eje: espejo(m.eje), polo: espejo(m.polo) }), pie = (f: Pie): Pie => ({ ...f, p: espejo(f.p), giro: -(f.giro ?? 8), polo: f.polo && espejo(f.polo) }), v = (r?: V): V | undefined => r && [r[0], -r[1], -r[2]]
+const otroLado = (p: Postura): Postura => { const t = p.tronco, mano = (m: Mano): Mano => ({ ...m, p: espejo(m.p), eje: espejo(m.eje), polo: espejo(m.polo), cara: m.cara && espejo(m.cara) }), pie = (f: Pie): Pie => ({ ...f, p: espejo(f.p), giro: -(f.giro ?? 8), polo: f.polo && espejo(f.polo) }), v = (r?: V): V | undefined => r && [r[0], -r[1], -r[2]]
   return { ...p, tronco: { ...t, cadera: espejo(t.cadera), rot: v(t.rot), esp: v(t.esp) }, manos: (b) => { const m = p.manos(b); return Array.isArray(m) ? [mano(m[1]), mano(m[0])] : m }, pies: (b) => { const f = typeof p.pies === 'function' ? p.pies(b) : p.pies; return Array.isArray(f) ? [pie(f[1]), pie(f[0])] : f } } }
 /** El pecho se llena y se vacía: las costillas suben un grado y los hombros con ellas */
 const respira = (p: Postura, a: number): Postura => { if (!a) return p; const e = p.tronco.esp ?? [0, 0, 0], h = p.hombro ?? [0, 0]; return { ...p, tronco: { ...p.tronco, esp: [e[0] - 0.9 * a, e[1], e[2]] }, hombro: [h[0] + 1.3 * a, h[1]] } }
-export const plantea = (c: Reposo, d: Demo, k: number, cambia = false, kg = 40, entra = 1, aire = 0) => { const p = respira(d.postura(k), aire), r = resolver(c, cambia ? otroLado(p) : p); const alto = d.baja ? 1 - k : k; return { r, piezas: conCarga(kg, () => d.cosas?.(r, k) ?? [], entra).map((q) => q.sube ? { ...q, c: mas(q.c, [0, q.sube * alto, 0]) } : q) } }
+/** Lo que hace el cuerpo además del ejercicio; se calcula en vida.ts */
+export interface Vivo { /** cuánto aflojan los dedos */ suelta: number; /** cabeceo, giro y ladeo de la cabeza, en grados */ cabeza: V; /** la cadera, de lado y al fondo */ balanceo: [number, number]; /** cabeceo y ladeo del tronco */ tronco: [number, number]; hombro: number; /** cuánto se adelanta una mancuerna a la otra */ desfase: number; /** lo que tiembla cada mancuerna, en decímetros */ pulso: number; t: number }
+const dosManos = (m: Mano | [Mano, Mano]): [Mano, Mano] => Array.isArray(m) ? m : [m, { ...m, p: espejo(m.p), eje: espejo(m.eje), polo: espejo(m.polo), cara: m.cara && espejo(m.cara) }]
+const anima = (d: Demo, k: number, p: Postura, v: Vivo): Postura => {
+  const e = p.tronco.esp ?? [0, 0, 0], h = p.hombro ?? [0, 0], c = p.tronco.cadera, y: Postura = { ...p, tronco: { ...p.tronco, cadera: [c[0] + v.balanceo[0], c[1], c[2] + v.balanceo[1]], esp: [e[0] + v.tronco[0], e[1], e[2] + v.tronco[1]], cuello: (p.tronco.cuello ?? 0) + v.cabeza[0], mira: [v.cabeza[1], v.cabeza[2]] }, hombro: [h[0] + v.hombro, h[1]] }
+  if (!v.pulso) return y
+  const q = d.postura(Math.max(0, Math.min(1, k + v.desfase))), tr = (m: Mano, s: number): Mano => ({ ...m, p: mas(m.p, [v.pulso * Math.sin(v.t * 7.3 + s), v.pulso * 0.7 * Math.sin(v.t * 9.1 + s * 2), v.pulso * Math.sin(v.t * 6.1 + s * 3)]), eje: uni(mas(uni(m.eje), [0, v.pulso * 0.9 * Math.sin(v.t * 5.7 + s), v.pulso * 0.7 * Math.sin(v.t * 4.9 + s)])) })
+  return { ...y, manos: (b) => { const m = dosManos(p.manos(b)); if (Math.hypot(...menos(m[0].p, m[1].p)) < 1.7) return m; return [tr(m[0], 0), tr(dosManos(q.manos(b))[1], 2.1)] } }
+}
+export const plantea = (c: Reposo, d: Demo, k: number, cambia = false, kg = 40, entra = 1, aire = 0, vivo?: Vivo) => { let p = respira(d.postura(k), aire); if (vivo) p = anima(d, k, p, vivo); const r = resolver(c, cambia ? otroLado(p) : p, vivo?.suelta); const alto = d.baja ? 1 - k : k; return { r, piezas: conCarga(kg, () => d.cosas?.(r, k) ?? [], entra).map((q) => q.sube ? { ...q, c: mas(q.c, [0, q.sube * alto, 0]) } : q) } }
 /** Desde dónde se ve un hueso sin que lo tape la máquina: el giro más cercano al ideal con el camino libre en todo el recorrido */
 export function despeja(c: Reposo, d: Demo, hueso: string, ideal: number, kg = 40): number {
   const esc = [0, 0.5, 1].map((k) => { const { r, piezas } = plantea(c, d, k, false, kg); return { p: r.p[hueso]!, piezas } })
@@ -43,13 +52,14 @@ export function despeja(c: Reposo, d: Demo, hueso: string, ideal: number, kg = 4
     const n = tapa + Math.abs(x) * 0.9; if (n < nota) { nota = n; mejor = g } }
   return mejor
 }
+const DEDO = /^d\d/
 /** Encuadre fijo que contiene todo el recorrido */
 export function encuadre(c: Reposo, d: Demo, kg = 40): Encuadre {
   const a: V = [1e9, 1e9, 1e9], b: V = [-1e9, -1e9, -1e9], ab: V = [1e9, 1e9, 1e9], bb: V = [-1e9, -1e9, -1e9], mete = (p: V, r: number, cu: boolean) => { for (const [x, y] of cu ? [[a, b], [ab, bb]] as const : [[a, b]] as const) for (let i = 0; i < 3; i++) { x[i] = Math.min(x[i]!, p[i]! - r); y[i] = Math.max(y[i]!, p[i]! + r) } }
   const caja = (p: Pieza) => { const h = p.g?.hi ?? p.s, l = p.g?.lo ?? por(p.s, -1); for (const x of [l[0], h[0]]) for (const y of [l[1], h[1]]) for (const z of [l[2], h[2]]) { const g = gira(p.q, [x, y, z]); mete([p.c[0] + g[0], p.c[1] + g[1], p.c[2] + g[2]], 0, false) } }
-  for (const k of [0, 0.5, 1]) { const { r, piezas } = plantea(c, d, k, false, kg); for (const h in r.p) mete(r.p[h]!, 0.9, true); for (const m of r.manos) mete(m.p, 0.6, true); piezas.forEach(caja) }
+  for (const k of [0, 0.5, 1]) { const { r, piezas } = plantea(c, d, k, false, kg); for (const h in r.p) if (!DEDO.test(h)) mete(r.p[h]!, 0.9, true); for (const m of r.manos) mete(m.p, 0.6, true); piezas.forEach(caja) }
   // Las columnas altas y las puntas de la barra pueden salirse un poco: manda el cuerpo
-  const pts: V[] = []; for (const k of [0, 0.5, 1]) { const { r, piezas } = plantea(c, d, k, false, kg); for (const h in r.p) pts.push(r.p[h]!); for (const m of r.manos) pts.push(m.p); const cu = c.juntas.cuello; if (cu) pts.push(r.T('cuello', mas(cu, [0, 3.1, 0.4])), r.T('cuello', mas(cu, [0, 1.6, 1.3]))); for (const p of piezas) { const h = p.g?.hi ?? p.s, l = p.g?.lo ?? por(p.s, -1); for (const x of [l[0], h[0]]) for (const y of [l[1], h[1]]) for (const z of [l[2], h[2]]) { const g = gira(p.q, [x, y, z]); pts.push([0, 1, 2].map((i) => Math.max(ab[i]! - 2.4, Math.min(bb[i]! + 2.4, p.c[i]! + g[i]!))) as V) } } }
+  const pts: V[] = []; for (const k of [0, 0.5, 1]) { const { r, piezas } = plantea(c, d, k, false, kg); for (const h in r.p) if (!DEDO.test(h)) pts.push(r.p[h]!); for (const m of r.manos) pts.push(m.p); const cu = c.juntas.cuello; if (cu) pts.push(r.T('cuello', mas(cu, [0, 3.1, 0.4])), r.T('cuello', mas(cu, [0, 1.6, 1.3]))); for (const p of piezas) { const h = p.g?.hi ?? p.s, l = p.g?.lo ?? por(p.s, -1); for (const x of [l[0], h[0]]) for (const y of [l[1], h[1]]) for (const z of [l[2], h[2]]) { const g = gira(p.q, [x, y, z]); pts.push([0, 1, 2].map((i) => Math.max(ab[i]! - 2.4, Math.min(bb[i]! + 2.4, p.c[i]! + g[i]!))) as V) } } }
   const alto = Math.min(b[1], bb[1] + 4), cen: V = [(ab[0] + bb[0]) / 2 * 0.6 + (a[0] + b[0]) / 2 * 0.4, Math.max(0, alto) / 2, (ab[2] + bb[2]) / 2 * 0.65 + (a[2] + b[2]) / 2 * 0.35], ra = Math.max(alto / 2 + 0.8, Math.hypot(bb[0] - ab[0], bb[2] - ab[2]) / 2 + 0.6, Math.hypot(b[0] - a[0], b[2] - a[2]) / 2 * 0.84)
   return { giro: ((d.giro ?? 35) * Math.PI) / 180, alza: ((d.alza ?? 10) * Math.PI) / 180, centro: cen, radio: ra, peana: [Math.max(4.4, (b[0] - a[0]) / 2 * 1.16 + 0.9), Math.max(4.4, (b[2] - a[2]) / 2 * 1.16 + 0.9), (a[0] + b[0]) / 2, (a[2] + b[2]) / 2], pts }
 }

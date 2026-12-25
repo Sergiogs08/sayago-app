@@ -140,3 +140,10 @@ Sergio: «esto es de tercera, quiero primera».
 - **Cortes, no paseos de cámara.** Un corte entre repeticiones se lee como vídeo; una cámara que gira sin parar se lee como visor 3D. Al tocar, el montaje se calla y manda el dedo.
 - **Los vídeos van siempre en oscuro**, también con la app en claro.
 - Las fotos tienen su propio número de versión (`VER_FOTO`), para que rehacerlas no obligue a bajar otra vez el atleta.
+
+## El atleta es una persona (25/12/2026)
+- **En los vídeos deja de ser una escultura.** El bronce se leía como maniquí; la piel, las manos y la cara son lo que hace creíble un gesto. La portada mantiene la escultura aprobada.
+- **Los agarres se calculan por contacto**, no a mano (`tools/render/12-manos.py`): cada dedo se cierra hasta tocar la barra. Qué manos apoyan o van sueltas está en `src/maniqui/manos.ts`.
+- **La vida sale del reloj del vídeo** (`src/maniqui/vida.ts`): volver a un punto enseña lo mismo. Solo la carne y la barra tienen memoria, con un muelle.
+- **Lo que se añade no toca la técnica**: ninguna articulación se aparta más de 7,5 cm de su sitio, y una prueba lo comprueba en los 230 ejercicios.
+- **La flecha de la barra es orientativa**, no una medida: crece con los kilos puestos.

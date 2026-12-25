@@ -10,7 +10,7 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 5. Nada simulado, ni botones sin función, ni cifras que la app no pueda saber.
 
 ## Listón visual
-- Plató a oscuras, escultura de bronce negro, fuego solo donde hay trabajo (ver «La forja» en `DECISIONES.md`). El cuerpo es un hombre atlético normal, con cara, pelo y pantalón corto. Fibras solo en el músculo que trabaja; nada de carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
+- Plató a oscuras, escultura de bronce negro en la portada y persona de piel y hueso en los vídeos, fuego solo donde hay trabajo (ver «La forja» y «El atleta es una persona» en `DECISIONES.md`). El cuerpo es un hombre atlético normal, con cara, pelo y pantalón corto. Fibras solo en el músculo que trabaja; nada de carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
 - Una sola familia tipográfica, dos radios, un acento. Antes de añadir otro color, otra letra u otra sombra, quitar algo.
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
 - Zonas táctiles de 40 px o más y contraste de 4,5 o más.
@@ -23,7 +23,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Acceso y permiso | 9 | 9 | 8 | 9 | 7 | 9 | Contraseñas iguales al usuario; protección de claves filtradas apagada |
 | Hoy | 9 | 9 | 9 | 8 | 9 | 9 | 124 ms de bloqueo al entrar |
 | Entreno y series | 9 | 9 | 9 | 7 | 9 | 9 | Falta uso real en gimnasio; el 3D en vivo está sin medir en un teléfono |
-| Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Fluidez sin medir en teléfonos; en las flexiones las manos apoyan con el puño, no con la palma |
+| Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Atleta con piel, manos y gesto. Fluidez sin medir en teléfonos; el pelo es una masa modelada, no cabello suelto |
 | Dieta y diario | 9 | 9 | 9 | 8 | 9 | 9 | Sin lector de código de barras |
 | Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
 | Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
@@ -87,3 +87,5 @@ Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, t
 - Un 3D siempre en pantalla necesita salida para el móvil que no llega: si pasa de una décima por fotograma, se queda quieto y los botones siguen respondiendo.
 - Una barra que se desliza se prueba con la lista desplazada: con siete pestañas en 390 px, la pastilla de la activa medía cero y su nombre no se leía. Lo cazó la prueba, no la vista.
 - Lo que sale de la pantalla sigue en el documento un momento: cualquier «¿hay algo abierto?» tiene que descontarlo.
+- Una cara que se deforma enseña lo que había escondido: el interior de la boca asomaba por la mejilla. Lo que no se ve nunca se quita de la malla.
+- Cambiar el calzado cambia el apoyo: la suela nueva se hundía en siete ejercicios. Lo cazó la prueba del suelo.

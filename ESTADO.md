@@ -15,6 +15,16 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Preparador: al resolver un pendiente, el siguiente queda a un toque; Ctrl K lleva a cualquier atleta, sección o ejercicio
 - [ ] Pruebas con base de datos sin repetir: no cambia nada de la base
 
+## El atleta es una persona (25/12/2026)
+- **Piel de verdad** con bronceado de competición; el músculo que trabaja sigue ardiendo. La portada conserva la escultura de bronce.
+- **Manos con sus quince falanges**: agarran la barra con el pulgar cruzado, apoyan la palma en el suelo o el banco y quedan sueltas cuando no cogen nada.
+- **Zapatilla de entrenar modelada por SAYAGO**, con entresuela, cordones y calcetín. Pelo más corto, cejas, pestañas y patillas.
+- **La cara aprieta al hacer fuerza, parpadea y mueve los ojos.**
+- **La serie cansa**: siete repeticiones, cada una más lenta al subir y con menos descanso. Se recoloca el agarre, el cuerpo busca el equilibrio, las mancuernas no suben clavadas, la carne llega tarde al cambio de sentido y la barra cede desde 50 kg.
+- La cámara sigue al músculo con un poco de retraso, como quien graba a mano.
+- Con el movimiento reducido no se mueve nada de esto.
+- Grabar un ejercicio en vídeo: `node tools/maniqui/clip.cjs salida.mp4 curl-barra 0 9.4`. Fluidez en un móvil de verdad, **sin medir**.
+
 ## Vídeos rodados (25/12/2026)
 - **Hay un gimnasio detrás**: trazado con luz real (Cycles) con las máquinas de la propia app, ventanal de noche, mancuerneros y el nombre en luz, desenfocado como en un objetivo. Pesa 86 KB y funciona sin conexión. Al girar, el fondo se mueve con su perspectiva.
 - **El vídeo ocupa toda la pantalla del móvil**; mandos y consejo flotan encima y lo demás sube al deslizar.

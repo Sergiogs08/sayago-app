@@ -18,7 +18,7 @@ describe('demostraciones en 3D', () => {
 })
 
 describe('el cuerpo', () => {
-  const b = readFileSync('public/maniqui/atleta12.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
+  const b = readFileSync('public/maniqui/atleta13.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
   it('la malla es válida: índices dentro, pesos completos y las 45 porciones presentes', () => {
     let max = 0; for (const i of c.tri) if (i > max) max = i
     expect(max).toBeLessThan(c.v); expect(c.pos.some((q) => q !== 0)).toBe(true)
@@ -65,7 +65,7 @@ describe('el cuerpo', () => {
   it('en todos los ejercicios las manos llegan a su agarre y los pies no atraviesan el suelo', { timeout: 40000 }, () => {
     const mal: string[] = []
     for (const [id, d] of Object.entries(DEMOS)) for (const k of K) { const { r } = plantea(c, d, k, false, 60, 1)
-      ;(['L', 'R'] as const).forEach((l, i) => { const m = r.manos[i]; if (!m) return; const a = r.T('mano.' + l, c.juntas['agarre.' + l]!), e = Math.hypot(...a.map((v: number, j: number) => v - m.p[j]!) as V); if (e > 0.12) mal.push(`${id} ${k} mano ${l} a ${e.toFixed(2)}`) })
+      ;(['L', 'R'] as const).forEach((l, i) => { const m = r.manos[i]; if (!m) return; const a = r.T('mano.' + l, c.juntas[(m.cara ? 'palma.' : 'agarre.') + l]!), e = Math.hypot(...a.map((v: number, j: number) => v - m.p[j]!) as V); if (e > 0.12) mal.push(`${id} ${k} mano ${l} a ${e.toFixed(2)}`) })
       for (const l of ['L', 'R']) for (const h of ['pie.', 'dedos.']) { const y = r.T(h + l, c.juntas[h + l]!)[1]; if (y < 0) mal.push(`${id} ${k} ${h}${l} a ${y.toFixed(2)} del suelo`) } }
     expect(mal).toEqual([])
   })

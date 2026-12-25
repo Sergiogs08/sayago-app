@@ -1,3 +1,4 @@
+import { conManos } from './manos.ts'
 import { APOYOS } from './apoyos.ts'
 import { GIROS } from './giros.ts'
 import { estacion, guias, MAS } from './libres.ts'
@@ -118,7 +119,7 @@ const BASE: Record<string, Demo> = { ...LIBRES, ...MAS, ...MAQUINAS }
 export const TODOS: Record<string, Demo> = (() => { const v = { ...BASE, ...variantes(BASE) }; return { ...v, ...masMaquinas(v) } })()
 /** Cada cojín se corre por su normal lo medido, para que la piel apoye en él: ni en el aire ni atravesándolo */
 const apoya = (d: Demo, x: number[]): Demo => ({ ...d, cosas: (r, k) => { let i = 0; return d.cosas!(r, k).map((p) => { if (!p.g?.clave.startsWith('cojin')) return p; const e = x[i++] ?? 0; return e ? { ...p, c: mas(p.c, gira(p.q, [0, e, 0])) } : p }) } })
-export const DEMOS: Record<string, Demo> = Object.fromEntries(Object.entries(TODOS).map(([id, d]) => [id, APOYOS[id] ? apoya(d, APOYOS[id]) : d]))
+export const DEMOS: Record<string, Demo> = Object.fromEntries(Object.entries(TODOS).map(([id, d]) => [id, conManos(id, APOYOS[id] ? apoya(d, APOYOS[id]) : d)]))
 /** A una mano o a una pierna: solo se enciende el lado que trabaja */
 for (const id of ['remo-manc', 'lateral-polea', 'serrato-polea', 'rotacion-externa', 'patada-gluteo-polea', 'trx-remo-una-mano', 'trx-pistol', 'bulgara', 'zancadas', 'subida-cajon', 'extension-cuad-una', 'curl-femoral-pie', 'prensa-una', 'patada-gluteo-maquina', 'jalon-una', 'remo-polea-una', 'curl-bayesiano', 'triceps-una', 'abduccion-polea', 'curl-concentrado', 'rotacion-interna', 'press-landmine', 'curl-scott-manc', 'patada-triceps', 'zancada-inversa', 'zancada-multipower', 'bulgara-multipower', 'prensa-horizontal-una', 'curl-femoral-tumbado-una', 'curl-femoral-sentado-una', 'rumano-una', 'puente-una', 'patada-cuadrupedia', 'aduccion-polea', 'gemelo-una', 'inclinacion-lateral']) DEMOS[id]!.solo = true
 for (const [id, giro] of Object.entries(GIROS)) DEMOS[id]!.giro = giro

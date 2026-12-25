@@ -1,0 +1,18 @@
+import type { Demo } from './material.ts'
+import type { Base, Mano } from './esqueleto.ts'
+
+/** Qué hace cada mano cuando no coge nada. `L` o `R` si es solo una. La palma se apoya en una superficie a esa altura; el resto quedan sueltas */
+const PALMA: Record<string, [lados: string, alto: number]> = {
+  flexiones: ['LR', 0], 'flexiones-declinadas': ['LR', 0], 'flexiones-inclinadas': ['LR', 4.5], 'flexiones-diamante': ['LR', 0.2], 'flexiones-pica': ['LR', 0], 'trx-pica': ['LR', 0], 'trx-escalador': ['LR', 0], 'plancha-lateral': ['L', 0],
+  'puente-gluteo': ['LR', 0.2], 'puente-una': ['LR', 0.2], 'patada-cuadrupedia': ['LR', 0.2], 'perro-pajaro': ['R', 0.2], 'elevacion-piernas-tumbado': ['LR', 0.2], 'crunch-inverso': ['LR', 0.2], 'remo-manc': ['R', 4.5], 'patada-triceps': ['R', 4.5],
+}
+const SUELTA: Record<string, string> = {
+  'lateral-polea': 'R', 'plancha-lateral': 'R', 'serrato-polea': 'R', 'rotacion-externa': 'R', 'rotacion-interna': 'R', 'extension-lumbar': 'LR', 'trx-remo-una-mano': 'R', 'curl-bayesiano': 'R', 'remo-polea-una': 'R', 'triceps-una': 'R', 'abduccion-polea': 'L', 'aduccion-polea': 'L',
+  'curl-concentrado': 'R', 'crunch-suelo': 'LR', 'curl-nordico': 'LR', superman: 'LR', 'press-landmine': 'R', 'curl-scott-manc': 'R', ghr: 'LR', 'sentadilla-pared': 'LR', 'sentadilla-libre': 'LR', 'gemelo-una': 'R', 'tibial-pared': 'LR', 'perro-pajaro': 'L', 'bicho-muerto': 'LR', hueco: 'LR', bicicleta: 'LR',
+  'crunch-declinado': 'LR', 'inclinacion-lateral': 'L', 'paseo-maleta': 'R',
+}
+export const conManos = (id: string, d: Demo): Demo => {
+  const pa = PALMA[id], su = SUELTA[id]; if (!pa && !su) return d
+  const una = (m: Mano, l: string): Mano => pa?.[0].includes(l) ? { ...m, p: [m.p[0], pa[1], m.p[2]], dedos: 'abierta', cara: [0, -1, 0] } : su?.includes(l) ? { ...m, dedos: 'suelta' } : m
+  return { ...d, postura: (k) => { const p = d.postura(k); return { ...p, manos: (b: Base) => { const h = p.manos(b), [i, z] = Array.isArray(h) ? h : [h, null]; return z ? [una(i, 'L'), una(z, 'R')] : una(i, 'L') } } } }
+}

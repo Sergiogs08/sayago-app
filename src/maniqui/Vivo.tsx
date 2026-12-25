@@ -6,6 +6,7 @@ import { DEMOS } from './ejercicios.ts'
 import { abreTaller, aire, CICLO, momento } from './Demo.tsx'
 import { contrae, encuadre, enmarca, oroDe, oroLados, plantea } from './escena.ts'
 import type { Encuadre } from './motor.ts'
+import { Inercia, trance } from './vida.ts'
 
 /** Segundos en marcha después de cada gesto; luego se queda quieto en la salida y no gasta batería */
 const RATO = CICLO * 5
@@ -21,20 +22,21 @@ export default function Vivo({ ej, kg, hecho, golpe, listo, falla }: { ej: Ejerc
     let vivo = true, raf = 0, antes = 0, visto = true, calidad = 1, lentos = 0, tarde = 0, van = 0, avisado = false; const cj = caja.current!, quieto = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches, lim: (() => void)[] = []
     e.t = 0; e.hasta = quieto || justo ? 0 : RATO; e.giro = 0; e.entra = 1; e.golpe = 0
     abreTaller().then((ta) => {
-      if (!vivo) return; const oro = oroDe(ej), lados = [oroLados(oro, d), oroLados(oro, d, true)], base = encuadre(ta.c, d, e.kg)
+      if (!vivo) return; const carne = new Inercia(); let tAntes = 0; const oro = oroDe(ej), lados = [oroLados(oro, d), oroLados(oro, d, true)], base = encuadre(ta.c, d, e.kg)
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto || ta.lz.parentElement !== cj) return
         const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); if (antes && ++van > 2 /* los dos primeros incluyen la preparación de la gráfica */) tarde = ahora - antes > 110 ? tarde + ahora - antes : Math.max(0, tarde - 150); if (tarde > 900 && !e.dedo) { justo = true; e.hasta = e.t; e.entra = 1; e.vel = 0; e.golpe = 0; e.luz = e.hecho } antes = ahora; if (lentos > 14 && calidad > 0.55) { calidad *= 0.8; lentos = 0 }
         const anda = e.t < e.hasta; if (anda) e.t = Math.min(e.hasta, e.t + dt)
         if (!e.dedo) { e.giro += e.vel * dt; e.vel *= Math.exp(-3.2 * dt); if (Math.abs(e.vel) < 0.02) e.vel = 0 }
         e.entra = quieto ? 1 : Math.min(1, e.entra + dt * 1.9); e.luz += (e.hecho - e.luz) * (1 - Math.exp(-4 * dt)); e.golpe = Math.max(0, e.golpe - dt * 0.75)
-        const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : momento(e.t, d.baja), { r, piezas } = plantea(ta.c, d, q.k, otro, e.kg, e.entra, quieto ? 0 : aire(e.t, d.baja)), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
+        const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : momento(e.t, d.baja), tr = quieto ? null : trance(e.t, d, ej.equipo === 'barra' || ej.equipo === 'mancuernas', ej.equipo === 'mancuernas'), { r, piezas } = plantea(ta.c, d, q.k, otro, e.kg, e.entra, quieto ? 0 : aire(e.t, d.baja), tr?.vivo), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
         const sigue = e.t < e.hasta || e.entra < 1 || !!e.vel || e.golpe > 0 || Math.abs(e.hecho - e.luz) > 0.004 || !!e.dedo, K = Math.min(devicePixelRatio, 2) * (sigue ? calidad : 1) /* el último fotograma, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         // la chapa del objetivo tapa el suelo: la escena sube un poco
         const c: Encuadre = enmarca(base, base.giro + e.giro + (quieto ? 0 : Math.sin(e.t * 0.36) * 0.14), base.alza, W / H); c.radio *= 1.1 - 0.04 * e.golpe; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.07, c.centro[2]]
         const enciende = Math.min(1, 0.5 + 0.5 * e.luz + e.golpe), oL = lados[otro ? 1 : 0]!.map((v) => v * enciende)
-        try { ta.e.pintar(r, piezas, oL, Math.min(1, 0.2 + activo * 0.6 + e.golpe * 0.5), c, contrae(ta.c, r, oL, 0.75 + activo * 0.35 + e.golpe * 0.4)) } catch { falla(); return }
+        let ha = contrae(ta.c, r, oL, 0.75 + activo * 0.35 + e.golpe * 0.4); if (tr) { const y = carne.paso(ha, (r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, e.kg, tr.tiembla, e.t, oL); ha = y.hincha; c.comba = y.comba; c.gesto = { ...tr.gesto, aprieta: Math.max(tr.gesto.aprieta, e.golpe * 0.8) } } tAntes = e.t
+        try { ta.e.pintar(r, piezas, oL, Math.min(1, 0.2 + activo * 0.6 + e.golpe * 0.5), c, ha) } catch { falla(); return }
         if (!avisado) { avisado = true; cj.dataset.listo = ''; listo() }
         if (sigue) raf = requestAnimationFrame(pinta); else antes = 0
       }
