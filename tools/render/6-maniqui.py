@@ -88,7 +88,9 @@ esb = P2[:, [i for i, k in enumerate(HU) if k.split('.')[0] in ('bra1', 'bra2', 
 for _ in range(3): ao = .5 * ao + .5 * (AF @ ao)
 # atlas: la cabeza lleva el doble de definición
 import xatlas; from PIL import Image
-at = xatlas.Atlas(); at.add_mesh((v * np.where(zona == 1, 2.0, np.where(zona == 2, 1.2, 1.))[:, None]).astype('f4'), f.astype('u4'), n.astype('f4')); co_ = xatlas.ChartOptions(); co_.max_iterations = 2; co_.max_cost = 4.; pk = xatlas.PackOptions(); pk.resolution = LA; pk.padding = 6; pk.bilinear = True; at.generate(co_, pk); vm, f, uv = at[0]; f = f.astype(int); print('atlas', at.width, at.height, 'islas', at.chart_count, 'uso', round(float(at.utilization), 2), 'vértices', len(v), '→', len(vm))
+if os.environ.get('GUARDA'): np.savez(os.environ['GUARDA'] + '.malla.npz', v=v, f=f, n=n, zona=zona)
+if os.environ.get('SOLO'): sys.exit()
+at = xatlas.Atlas(); at.add_mesh((v * np.where(zona == 1, 2.0, np.where(zona == 2, 1.2, 1.))[:, None]).astype('f4'), f.astype('u4'), n.astype('f4')); co_ = xatlas.ChartOptions(); co_.max_iterations = 4; co_.max_cost = .5; pk = xatlas.PackOptions(); pk.resolution = LA; pk.padding = 6; pk.bilinear = True; at.generate(co_, pk); vm, f, uv = at[0]; f = f.astype(int); print('atlas', at.width, at.height, 'islas', at.chart_count, 'uso', round(float(at.utilization), 2), 'vértices', len(v), '→', len(vm))
 uv = uv if uv.max() <= 1.001 else uv / [at.width, at.height]; v, n, P2, tela, ide, pelo, id2, mez, q0, n0, zona, vie, ojo, ao, br, AL = (x[vm] for x in (v, n, P2, tela, ide, pelo, id2, mez, q0, n0, zona, vie, ojo, ao, br, AL))
 def raster(uv, f, L):
     """triángulo y coordenadas de cada punto del atlas"""
@@ -118,7 +120,33 @@ haz = s(.2, .8, ru2(uw[:, 0] * 210 + K_, uw[:, 1] * 5 + K_)); hilo = ru2(uw[:, 0
 # la fibra se apaga al acercarse a la frontera
 fi = .6 + (fi - .6) * s(0, .0035, np.where(ha, hp(np.where(hay, d_, .02)), .02)); ti = np.where(ha, hp(D['tinte'].astype(float)), 1.)
 # porción de músculo en cada punto, y 64 si encima hay tela
-ib = np.where(ha, I_[tv[np.arange(len(tv)), bh.argmax(1)]], -1); sin = np.flatnonzero(~ha); vb = f[t_[sin], b_[sin].argmax(1)]; ib[sin] = ide[vb]; ib[zo == 2] = 0; ib[ip(ojo) > .5] = 0; vt = ide[f[t_]]; vm_ = vt[np.arange(len(vt)), b_.argmax(1)]; ib = np.where((ib >= 0) & (AL[f[t_, b_.argmax(1)], np.maximum(ib, 0)] > 0), ib, vm_); ib = limpia(ib, p_, p_[:, 1], ip(br)); tl = ip(tela) > 0
+ib = np.where(ha, I_[tv[np.arange(len(tv)), bh.argmax(1)]], -1); sin = np.flatnonzero(~ha); vb = f[t_[sin], b_[sin].argmax(1)]; ib[sin] = ide[vb]; ib[zo == 2] = 0; ib[ip(ojo) > .5] = 0; vt = ide[f[t_]]; vm_ = vt[np.arange(len(vt)), b_.argmax(1)]; ib = np.where((ib >= 0) & (AL[f[t_, b_.argmax(1)], np.maximum(ib, 0)] > 0), ib, vm_); ib = limpia(ib, p_, p_[:, 1], ip(br)); bt = ip(br)
+# el dobladillo es una línea de verdad, calculada en cada punto y no de vértice a vértice
+tl = (np.minimum(p_[:, 1] - (.7345 + .02 * s(0, .16, np.abs(p_[:, 0]))), 1.0005 - p_[:, 1]) > 0) & (bt < .5)
+# frontera lisa: cada porción se difunde por la piel (sin saltar pliegues) y en cada punto manda la que más pesa; los jirones y las franjas sueltas desaparecen
+rn = np.random.default_rng(7); mu_ = rn.permutation(len(p_))[:520000]; Q, NQ = p_[mu_], m_n[mu_]; ar = cKDTree(Q); dq, iq = ar.query(Q, 22, workers=-1); wq = np.exp(-(dq / .0034) ** 2) * ((NQ[iq] * NQ[:, None]).sum(-1) > .35); WQ = sparse.csr_matrix((wq.ravel(), (np.repeat(np.arange(len(Q)), 22), iq.ravel())), (len(Q),) * 2); WQ = WQ + WQ.T; de_q = sparse.diags(1 / np.asarray(WQ.sum(1)).ravel()); WQ = de_q @ WQ @ de_q; WQ = sparse.diags(1 / np.asarray(WQ.sum(1)).ravel()) @ WQ  # sin que influya cuántas muestras caen en cada sitio
+def difunde(i, n):
+    X = np.zeros((len(i), 46), 'f4'); X[np.arange(len(i)), i] = 1
+    for _ in range(n): X = (WQ @ X).astype('f4')
+    return X
+iq0 = ib[mu_]; FI = difunde(iq0, 4); el = FI.argmax(1)
+C_ = WQ.tocoo(); C_ = np.stack([C_.row[C_.data > 0], C_.col[C_.data > 0]])
+for _ in range(3):
+    ig = el[C_[0]] == el[C_[1]]; nc, co = sparse.csgraph.connected_components(sparse.coo_matrix((np.ones(ig.sum()), C_[:, ig]), (len(Q),) * 2)); ta = np.bincount(co); pr = np.zeros(nc, int); pr[co] = el; cl = pr * 2 + (np.bincount(co, np.sign(Q[:, 0])) >= 0); gm = np.zeros(cl.max() + 1); np.maximum.at(gm, cl, ta); fuera = (ta < gm[cl] * .30)[co] & (el > 0)
+    print('trozos sueltos', int(fuera.sum())); FI[np.flatnonzero(fuera), el[fuera]] = -1; el = FI.argmax(1)
+FI = difunde(el, 7); FM = mismo[mu_].astype('f4')
+for _ in range(2): FM = WQ @ FM
+fm = np.zeros(len(p_)); mano_ = (zo == 2) | (ip(ojo) > .5)
+for g in np.array_split(np.arange(len(p_)), 24):
+    dq, iq = ar.query(p_[g], 16, workers=-1); wq = np.exp(-(dq / .0032) ** 2) * ((NQ[iq] * m_n[g][:, None]).sum(-1) > .2) + 1e-9; ib[g] = (FI[iq] * wq[..., None]).sum(1).argmax(1); fm[g] = (FM[iq] * wq).sum(1) / wq.sum(1)
+ib[mano_] = 0
+if os.environ.get('GUARDA'): np.savez(os.environ['GUARDA'], p=p_, ib=ib, yy=yy, xx=xx, fi=fi, fm=fm, ga=ga, gb=gb, nh=nh, mn=m_n)
+# donde cambia de golpe el dibujo de la fibra no hay costura: se apaga poco a poco
+fi = .6 + (fi - .6) * s(.60, .97, fm)
+# la cintura del pantalón tapa lo de arriba: solo glúteo, muslo y aductor se encienden sobre la tela
+ib[tl & (p_[:, 1] > .93) & ~np.isin(ib, [i for i, q in enumerate(PA_) if any(w in str(q) for w in ('gluteo', 'recto_femoral', 'vasto', 'tensor', 'aductor', 'biceps_fem', 'semi', 'sartorio'))])] = 0
+# donde la escultura no llega, el tono es el de alrededor y no un parche
+fa = np.flatnonzero(~ha & (zo < 2)); si_ = np.flatnonzero(ha)[::3]; dq, iq = cKDTree(p_[si_]).query(p_[fa], 24, workers=-1); wq = 1 / (dq + .002); ti[fa] = (ti[si_][iq] * wq).sum(1) / wq.sum(1); fi[fa] = .6
 im = np.zeros((LA, LA), 'u1'); im[yy, xx] = ib + 64 * tl
 from scipy.ndimage import distance_transform_edt; im = im[tuple(distance_transform_edt(T < 0, return_distances=False, return_indices=True))]; Image.fromarray(im, 'L').convert('RGB').save(f'{SAL}/piel-m.webp', lossless=True, quality=100, method=6); print('piel-m', os.path.getsize(f'{SAL}/piel-m.webp') // 1024, 'KB')
 def guarda(nom, x, q):

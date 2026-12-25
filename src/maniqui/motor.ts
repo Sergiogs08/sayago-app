@@ -14,7 +14,7 @@ export interface Encuadre { giro: number; alza: number; centro: V; radio: number
 let cuerpo: Promise<Cuerpo> | null = null
 const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw new Error('Sin modelo'); return x }
 // Va comprimida; si el servidor ya la abrió, o el móvil es antiguo y no sabe abrirla, se usa tal cual
-const VER = '6', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m']
+const VER = '7', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m']
 const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae(`/maniqui/atleta${VER}.bin`)).arrayBuffer(); const b = await (await trae(`/maniqui/atleta${VER}.sgz`)).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/${n}${VER}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
@@ -82,9 +82,11 @@ vec3 barniz(vec3 b, vec3 N, vec3 V, float ru, float k, float s, float ao){ float
 const FS_CUERPO = `#version 300 es
 ${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm; uniform vec4 uMus[46];
 void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN); if(uEsp>.5) N.y=-N.y; vec3 Ng=N;
-  /* qué músculo es y si hay tela: nueve muestras alrededor, para que el borde salga liso a cualquier distancia */
-  vec2 e1=max(abs(dFdx(vF)),vec2(.00045)), e2=max(abs(dFdy(vF)),vec2(.00045)); vec2 rr=max(e1,e2)*.85; float fu=0., te=0.; for(int i=0;i<9;i++){ float an=float(i)*2.39996; int k=int(texture(uPm,vF+vec2(cos(an),sin(an))*sqrt(float(i)/8.)*rr).r*255.+.5); vec4 mu=uMus[k&63]; fu+=vR.x>0.?mu.x:mu.y; te+=k>63?1.:0.; } fu/=9.; te/=9.;
-  float ing=(1.-smoothstep(.30,.75,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.12,-.86,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(smoothstep(.25,.75,te),smoothstep(.3,.5,ing)), or=smoothstep(.36,.94,fu)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.26,fu)*(1.-or)*(1.-tela); tela*=1.-or;
+  /* qué músculo es: nueve puntos con pesos de B-spline, para que la frontera sea una curva lisa a cualquier distancia; la tela, por su distancia al dobladillo */
+  vec2 e1=abs(dFdx(vF)), e2=abs(dFdy(vF)); float paso=clamp(max(max(e1.x,e1.y),max(e2.x,e2.y))*2048.*.6,1.,6.), fu=0.; vec2 st=vF*2048.-.5, ce=floor(st+.5), fr=st-ce; vec3 bx=vec3(.5*(.5-fr.x)*(.5-fr.x),.75-fr.x*fr.x,.5*(.5+fr.x)*(.5+fr.x)), by=vec3(.5*(.5-fr.y)*(.5-fr.y),.75-fr.y*fr.y,.5*(.5+fr.y)*(.5+fr.y));
+  for(int i=0;i<9;i++){ int cx=i%3, cy=i/3; int k=int(texture(uPm,(ce+.5+vec2(float(cx-1),float(cy-1))*paso)/2048.).r*255.+.5); vec4 mu=uMus[k&63]; fu+=(vR.x>0.?mu.x:mu.y)*bx[cx]*by[cy]; }
+  float te=clamp(.5+(vA.y-.502)/max(fwidth(vA.y)*1.2,.004),0.,1.);
+  float ing=(1.-smoothstep(.30,.75,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.12,-.86,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(te,smoothstep(.3,.5,ing)), or=smoothstep(.36,.94,fu)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.26,fu)*(1.-or)*(1.-tela); tela*=1.-or;
   float h=texture(uPf,vF).r, ti=texture(uPt,vF).r, ojo=smoothstep(.9,1.,vA.z), pel=smoothstep(.10,.55,vA.z)*(1.-ojo), carne=1.-max(tela,pel);
   /* relieve horneado: la misma base de cada triángulo que usó el horno, en la postura de ahora */
   vec2 g=(vec2(texture(uPu,vF).r,texture(uPv,vF).r)-.50196)*2.; vec3 d1=dFdx(vP), d2=dFdy(vP); if(uEsp>.5){ d1.y=-d1.y; d2.y=-d2.y; } vec2 t1=dFdx(vF), t2=dFdy(vF); vec3 c2=cross(d2,N), c1=cross(N,d1); float de=sign(dot(d1,c2)); vec3 T=c2*t1.x+c1*t2.x, B=c2*t1.y+c1*t2.y; T*=de/max(length(T),1e-12); B*=de/max(length(B),1e-12);
