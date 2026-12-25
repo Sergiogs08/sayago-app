@@ -10,3 +10,5 @@
 - Adaptación de SAYAGO: se dio volumen a los músculos, se envolvió la malla articulada sobre ellos y se hornearon el relieve, la fibra, el pelo corto, la cara y el pantalón.
 
 Se distribuye con la misma licencia CC BY-SA 4.0.
+
+`gimnasio1.webp`, el gimnasio de detrás, es obra propia: está modelado e iluminado con `tools/plato/` y las máquinas del motor de SAYAGO.

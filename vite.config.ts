@@ -36,7 +36,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/(maniqui|vision)\//],
         globIgnores: ['**/figura/5/hd/**', '**/comidas/**', '**/maniqui/**', '**/vision/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-12', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-12', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/5\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-5', expiration: { maxEntries: 100 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-13', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-12', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/5\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-5', expiration: { maxEntries: 100 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

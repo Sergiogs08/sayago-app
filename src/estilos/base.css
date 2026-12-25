@@ -10,8 +10,9 @@
   --r: 14px; --r2: 10px;
   font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; font-size: 16px; line-height: 1.45; font-variant-numeric: lining-nums; color: var(--tinta); background: var(--fondo); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
 }
-:root[data-tema='oscuro'] {
-  color-scheme: dark;
+/* los vídeos se ven siempre a oscuras, también con la app en claro */
+:root[data-tema='oscuro'], .cine {
+  color-scheme: dark; color: var(--tinta);
   --tinta: #f4f1ea; --media: #9ba1aa; --media-2: #b4b9c0; --fondo: #0b0d10; --fondo-2: #0b0d10; --hoja: #13161a; --alza: #1c2025; --linea: rgb(228 234 244 / 0.11); --hundido: #15181c; --elegido: #2b3037; --borde: transparent;
   --oro: #ffa24a; --o1: #ffc27a; --o2: #f5822a; --o3: #a8480f; --bien: #8ed8ac; --mal: #ff9e88; --velo: rgb(4 5 7 / 0.72);
   --accion: #f4f1ea; --sobre: #0f1215; --sobre-2: #54575c; --fuego: #ff8a2a; --panel: #15181c;
@@ -157,7 +158,7 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--hoja); box-sha
 /* La demostración, a sangre: el título va sobre la imagen */
 /* alto fijo desde el principio: la foto tocada crece hasta aquí y no puede moverse el destino */ .cine { background: var(--fondo-2); max-height: 100dvh; min-height: 100dvh; } .cine .dialogo { padding-top: 0; } .cine .dialogo > .fila.entre:first-child { position: absolute; z-index: 3; left: 22px; right: 16px; top: max(16px, var(--arriba)); align-items: flex-start; color: #f4f1ea; pointer-events: none; } .cine .dialogo > .fila.entre:first-child h2 { font-size: 34px; line-height: 0.94; padding-top: 6px; max-width: 74%; text-wrap: balance; } .cine .dialogo > .fila.entre:first-child .boton { pointer-events: auto; background: rgb(28 32 37 / 0.72); color: #f4f1ea; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .cine .demo { gap: 20px; } .cine .demo-escena { margin: 0 -22px; height: clamp(360px, 64dvh, 680px); border-radius: 22px 22px 0 0; } .cine .video { width: calc(100% + 44px); max-width: none; margin: 0 -22px; border-radius: 22px 22px 0 0; max-height: 72dvh; min-height: 300px; object-fit: contain; } .cine .dialogo > .suave:nth-child(2) { padding-top: 110px; }
-@media (min-width: 900px) { .cine { width: min(1120px, 94vw); min-height: min(78vh, 760px); } .cine .demo { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 32px; align-content: start; } .cine .demo > * { grid-column: 2; } .cine .demo > .demo-escena { grid-column: 1; grid-row: 1 / 12; margin: 0 0 -26px -22px; height: min(78vh, 760px); border-radius: 22px 0 0 22px; } .cine .demo > .demo-vistas { grid-column: 1; grid-row: 1 / 12; align-self: end; margin: 0 0 4px; } .cine .demo > .demo-mando { margin-top: 84px; } .cine .dialogo > .fila.entre:first-child h2 { max-width: 52%; } }
+@media (min-width: 900px) { .cine { width: min(1120px, 94vw); min-height: min(78vh, 760px); } .cine .demo { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 32px; align-content: start; } .cine .demo > * { grid-column: 2; } .cine .demo > .demo-escena { grid-column: 1; grid-row: 1 / 12; margin: 0 0 -26px -22px; height: min(78vh, 760px); border-radius: 22px 0 0 22px; } .cine .demo-hoja { padding: 84px 0 0; gap: 22px; } .cine .demo-hoja .demo-vistas { justify-content: flex-start; } .cine .demo-hoja .demo-dice { min-height: 62px; } .cine .dialogo > .fila.entre:first-child h2 { max-width: 52%; } }
 /* Con botones debajo, el plató acaba antes que ellos */
 @media (min-width: 900px) { .cine .demo:not(:last-child) > .demo-escena { margin-bottom: 0; border-radius: 22px 0 0; } }
 /* Demostración en 3D */
@@ -171,6 +172,19 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--hoja); box-sha
 .demo-juicio { margin-top: 4px; } .demo-juicio > .corre { transition-property: left, right, top, background-color; } .demo[data-mal] .demo-juicio > .corre { background: color-mix(in srgb, var(--mal) 20%, var(--elegido)); } .demo-juicio button:last-child[aria-pressed='true'] { color: var(--mal); } .demo-dice { min-height: 5.6em; animation: sube-clave 0.45s var(--fluye); } .demo[data-mal] .demo-clave { color: var(--mal); min-height: 0; } .demo-bien { margin-top: 8px; font-size: 16px; line-height: 1.35; }
 .demo-fase { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; } .demo-clave { font-size: 26px; line-height: 1.06; font-weight: 680; font-stretch: 74%; min-height: 2.2em; text-wrap: balance; animation: sube-clave 0.45s var(--fluye); } @keyframes sube-clave { from { opacity: 0; transform: translateY(8px) } }
 .demo-musculos { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--media); } .demo-musculos span { display: inline-flex; align-items: center; gap: 8px; } .demo-musculos i { width: 14px; height: 14px; border-radius: 50%; flex: none; } .oro-lleno { background: #e8501f; } .oro-suave { background: #d99a7c; }
+/* el vídeo ocupa toda la pantalla y los mandos flotan encima; lo demás sube por delante al deslizar */
+.demo-hoja { gap: 14px; position: relative; } .demo-hoja .demo-vistas { margin: 0; } .demo-hoja .demo-mando, .demo-hoja .demo-juicio { margin-top: 0; }
+@media (max-width: 899px) {
+  .cine .demo { gap: 0; } .cine .demo-escena { height: 100dvh; position: sticky; top: 0; border-radius: 0; } .cine .demo-escena::after { inset: 0; height: auto; background: linear-gradient(rgb(8 9 11 / 0.72), transparent 150px), linear-gradient(transparent calc(100% - 330px), rgb(8 9 11 / 0.72) calc(100% - 190px), rgb(8 9 11 / 0.94)); }
+  .cine .demo-hoja { margin: -272px -22px 0; padding: 0 22px 6px; z-index: 1; min-height: 272px; }
+  .cine .demo-hoja::before { content: ''; position: absolute; inset: 200px 0 -400px; background: linear-gradient(transparent, rgb(8 9 11 / 0.94) 110px); z-index: -1; } .cine .dialogo > .fila.envuelve { position: relative; z-index: 2; } .cine .demo-dice { min-height: 50px; display: flex; flex-direction: column; justify-content: flex-end; } .cine .demo-clave { font-size: 24px; min-height: 0; text-shadow: 0 1px 14px rgb(0 0 0 / 0.7); } .cine .demo-bien { margin-top: 4px; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 10px #000; }
+  .cine .demo-vistas button { flex: 1; padding: 0 4px; text-align: center; } .cine .demo-juicio { background: rgb(28 32 37 / 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+}
+/* con el teléfono tumbado los mandos van al lado: encima no dejarían sitio al atleta */
+@media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) {
+  .cine { width: 100%; border-radius: 0; } .cine .demo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 20px; } .cine .demo > * { grid-column: 2; } .cine .demo > .demo-escena { grid-column: 1; grid-row: 1 / 12; margin: 0 0 0 -22px; } .cine .demo-escena::after { background: linear-gradient(rgb(8 9 11 / 0.72), transparent 120px); }
+  .cine .demo-hoja { margin: 0; padding: 70px 0 16px; min-height: 0; } .cine .demo-hoja::before { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .demo-escena canvas, .demo-clave { animation: none; } }
 .bajo-video { display: flex; gap: 14px; align-items: center; min-height: 48px; } .bajo-video p { flex: 1; font-size: 16.5px; font-weight: 600; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
 .codigo { font-size: 23px; font-weight: 640; line-height: 1.3; letter-spacing: 0.02em; text-align: center; padding: 16px 10px; border-radius: var(--r); overflow-wrap: anywhere; user-select: all; }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { FALLOS, conFallo, sitio } from '../src/maniqui/fallos.ts'
-import { tieneFallo, VER } from '../src/maniqui/indice.ts'
+import { tieneFallo, VER_FOTO } from '../src/maniqui/indice.ts'
 import { DEMOS } from '../src/maniqui/ejercicios.ts'
 import { plantea, recorrido } from '../src/maniqui/escena.ts'
 import { resolver } from '../src/maniqui/esqueleto.ts'
@@ -13,7 +13,7 @@ import { gira, type V } from '../src/maniqui/mates.ts'
 
 describe('demostraciones en 3D', () => {
   it('cada ejercicio de la biblioteca tiene la suya, y no sobra ninguna', () => { expect(Object.keys(DEMOS).sort()).toEqual(EJERCICIOS.map((e) => e.id).sort()) })
-  it('cada ejercicio tiene su foto, ligera, y no sobra ninguna', () => { const c = `public/maniqui/foto${VER}/`, f = readdirSync(c); expect(f.sort()).toEqual(EJERCICIOS.map((e) => e.id + '.webp').sort()); for (const q of f) { const n = statSync(c + q).size; expect(n, q).toBeGreaterThan(1500); expect(n, q).toBeLessThan(25000) } })
+  it('cada ejercicio tiene su foto, ligera, y no sobra ninguna', () => { const c = `public/maniqui/foto${VER_FOTO}/`, f = readdirSync(c); expect(f.sort()).toEqual(EJERCICIOS.map((e) => e.id + '.webp').sort()); for (const q of f) { const n = statSync(c + q).size; expect(n, q).toBeGreaterThan(1500); expect(n, q).toBeLessThan(25000) } })
   it('no hay ejercicios repetidos', () => { expect(new Set(EJERCICIOS.map((e) => e.id)).size).toBe(EJERCICIOS.length); expect(new Set(EJERCICIOS.map((e) => e.nombre)).size).toBe(EJERCICIOS.length) })
 })
 

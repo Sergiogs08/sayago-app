@@ -15,6 +15,15 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Preparador: al resolver un pendiente, el siguiente queda a un toque; Ctrl K lleva a cualquier atleta, sección o ejercicio
 - [ ] Pruebas con base de datos sin repetir: no cambia nada de la base
 
+## Vídeos rodados (25/12/2026)
+- **Hay un gimnasio detrás**: trazado con luz real (Cycles) con las máquinas de la propia app, ventanal de noche, mancuerneros y el nombre en luz, desenfocado como en un objetivo. Pesa 86 KB y funciona sin conexión. Al girar, el fondo se mueve con su perspectiva.
+- **El vídeo ocupa toda la pantalla del móvil**; mandos y consejo flotan encima y lo demás sube al deslizar.
+- **Está montado**: general, músculo a cámara lenta, el otro ángulo, manos o pies y uno desde abajo, con cortes entre repeticiones. Cada plano elige un giro desde el que no tape nada, y el del músculo se decide midiendo cuánta superficie encendida queda a la vista (`src/maniqui/rodaje.ts`).
+- Con el teléfono tumbado, los mandos van al lado del atleta.
+- La subida arranca, se atasca a medio camino y remata, con un temblor mínimo. El brillo de la piel ya no chispea.
+- Las 230 fotos, rehechas en el mismo gimnasio.
+- Repaso de todos los planos: `node tools/maniqui/planos.cjs salida.jpg todos 120 176 3 0 24`. Fluidez en un móvil de verdad, **sin medir**.
+
 ## La cámara cuenta (25/12/2026)
 - **En la serie, «Cámara»**: apoyas el móvil, te detecta, cuenta atrás y cuenta las repeticiones con la cifra detrás de tu cuerpo, en voz alta si quieres. Se cierra sola al parar y rellena las repeticiones.
 - Mide el recorrido de cada una frente al de la técnica y los segundos de cada subida; queda guardado con la serie.

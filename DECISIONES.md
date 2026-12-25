@@ -133,3 +133,10 @@ Sergio: «esto es de tercera, quiero primera».
 - **La referencia sale de nuestras demostraciones** (`tools/maniqui/patrones.mts`): qué articulación se mueve, cuánto y hacia dónde. Un ejercicio nuevo con demostración se cuenta sin trabajo extra.
 - **MediaPipe Pose Landmarker (Apache 2.0), en el procesador.** Con la gráfica, la silueta llega vacía en algunos equipos. El ancho de la imagen se ajusta a múltiplos de 16: con 270 se cuelga.
 - **Política de contenido:** se añade `wasm-unsafe-eval`, que permite WebAssembly propio y no abre la puerta a código ajeno.
+
+## Vídeos rodados (25/12/2026)
+- **El fondo es una imagen esférica y el atleta sigue en tiempo real.** Así se conservan el giro con el dedo, el peso de la serie y el fallo típico, que un vídeo grabado perdería, y no se descargan cientos de megas.
+- **Se traza sin desenfoque y con toda su luz, y se desenfoca después** (`tools/plato/`): cada bombilla se vuelve un disco, como en una cámara, y se puede reajustar sin volver a trazar.
+- **Cortes, no paseos de cámara.** Un corte entre repeticiones se lee como vídeo; una cámara que gira sin parar se lee como visor 3D. Al tocar, el montaje se calla y manda el dedo.
+- **Los vídeos van siempre en oscuro**, también con la app en claro.
+- Las fotos tienen su propio número de versión (`VER_FOTO`), para que rehacerlas no obligue a bajar otra vez el atleta.

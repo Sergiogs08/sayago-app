@@ -3,7 +3,7 @@ import { IDS_PARTE, PARTES } from '../escena/partes.ts'
 import { conCarga, type Demo } from './material.ts'
 import { resolver, type Mano, type Pie, type Postura, type Reposo, type Resuelto } from './esqueleto.ts'
 import { espejo, G, gira, mas, menos, por, pun, uni, type V } from './mates.ts'
-import type { Encuadre, Pieza } from './motor.ts'
+import { LENTE, type Encuadre, type Pieza } from './motor.ts'
 
 /** Oro por músculo: entero en los principales y suave en los que ayudan */
 export function oroDe(ej: Pick<Ejercicio, 'primarios' | 'secundarios'>) { const o = new Float32Array(IDS_PARTE.length + 1); IDS_PARTE.forEach((q, i) => { const m = PARTES[q].de; o[i + 1] = ej.primarios.includes(m) ? 1 : ej.secundarios.includes(m) ? 0.3 : 0 }); return o }
@@ -55,7 +55,7 @@ export function encuadre(c: Reposo, d: Demo, kg = 40): Encuadre {
 }
 /** Dónde poner la cámara para que todo el recorrido llene el hueco, se mire desde donde se mire */
 export function enmarca(e: Encuadre, giro: number, alza: number, asp: number): Encuadre {
-  const cg = Math.cos(giro), sg = Math.sin(giro), ca = Math.cos(alza), sa = Math.sin(alza), Z: V = [ca * sg, sa, ca * cg], X: V = [cg, 0, -sg], Y: V = [-sa * sg, ca, -sa * cg], f = 1 / Math.tan(0.24), por_ = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], M = 0.75
+  const cg = Math.cos(giro), sg = Math.sin(giro), ca = Math.cos(alza), sa = Math.sin(alza), Z: V = [ca * sg, sa, ca * cg], X: V = [cg, 0, -sg], Y: V = [-sa * sg, ca, -sa * cg], f = 1 / (e.lente ?? LENTE), por_ = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], M = 0.75
   const q = (e.pts ?? []).map((p) => { const v = menos(p, e.centro); return [por_(v, X), por_(v, Y), por_(v, Z)] as V }); if (!q.length) return { ...e, giro, alza }
   let cx = 0, cy = 0, D = 60
   for (let i = 0; i < 6; i++) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, y, z] of q) { const w = D - z; x0 = Math.min(x0, (x - cx - M) / w); x1 = Math.max(x1, (x - cx + M) / w); y0 = Math.min(y0, (y - cy - M) / w); y1 = Math.max(y1, (y - cy + M) / w) } cx += (x0 + x1) / 2 * D; cy += (y0 + y1) / 2 * D; D *= Math.max((x1 - x0) / 2 * f / asp, (y1 - y0) / 2 * f) / 0.95 }
