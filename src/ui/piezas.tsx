@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
 import type { Parte } from '../escena/partes.ts'
 import type { Musculo } from '../dominio/tipos.ts'
+import { abre, cierra, tira, useRiel } from './movimiento.ts'
 import { Hueco } from '../escena/Escena.tsx'
 import { motor, type Pose } from '../escena/motor.ts'
 import { Trazo } from './iconos.tsx'
@@ -63,15 +64,17 @@ export function Ajuste({ nombre, v, alCambiar, paso = 1, min = 0, max, dec = 0, 
 export const Barra = ({ pct }: { pct: number }) => <span className={'barra'} aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})` }} /></span>
 
 export function Segmento<T extends string>({ nombre, v, op, alCambiar }: { nombre: string; v: T; op: readonly (readonly [T, string])[]; alCambiar: (v: T) => void }) {
-  return <div className="segmento" role="group" aria-label={nombre}>{op.map(([k, t]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => alCambiar(k)}>{t}</button>)}</div>
+  const r = useRiel<HTMLDivElement>(v, true)
+  return <div className="segmento" role="group" aria-label={nombre} ref={r}><i className="corre" aria-hidden="true" />{op.map(([k, t]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => alCambiar(k)}>{t}</button>)}</div>
 }
 
 export function Dialogo({ titulo, cerrar, cine, children }: { titulo: string; cerrar: () => void; /** la imagen manda: ocupa el borde superior y el título va encima */ cine?: boolean; children: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null)
-  useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); if (cine) motor.duerme(true); return () => { d.close(); if (cine) motor.duerme(false) } }, []) // eslint-disable-line
+  const salir = useRef(cerrar); salir.current = cerrar
+  useLayoutEffect(() => { const d = r.current!; if (!d.open) d.showModal(); if (cine) motor.duerme(true); const foto = abre(d), suelta = tira(d, () => salir.current()); return () => { const luego = cierra(d, foto); suelta(); d.close(); if (cine) motor.duerme(false); queueMicrotask(luego) } }, []) // eslint-disable-line
   return (
     <dialog ref={r} className={cine ? 'cine' : undefined} aria-label={titulo} onCancel={(e) => { e.preventDefault(); cerrar() }} onClick={(e) => { if (e.target === r.current) cerrar() }}>
-      <div className="dialogo pila"><div className="fila entre"><h2>{titulo}</h2><button type="button" className="boton chico" onClick={cerrar}>Cerrar</button></div>{children}</div>
+      <i className="asa" aria-hidden="true" /><div className="dialogo pila"><div className="fila entre"><h2>{titulo}</h2><button type="button" className="boton chico" onClick={cerrar}>Cerrar</button></div>{children}</div>
     </dialog>
   )
 }

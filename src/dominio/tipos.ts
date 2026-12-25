@@ -77,7 +77,7 @@ export interface Dieta { nombre: string; dias: TipoDia[]; notas?: string }
 export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
 export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[]; /** último día previsto; sin él no caduca */ hasta?: string }
 
-export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; borrada?: boolean; /** repeticiones de más con la técnica de la última serie */ extra?: number }
+export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; /** lo que midió la cámara en cada repetición: grados de recorrido y segundos de subida */ cam?: { g: number[]; s: number[] }; borrada?: boolean; /** repeticiones de más con la técnica de la última serie */ extra?: number }
 export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number>; /** la pasó el preparador desde sus hojas: se sabe la semana, no la hora */ traida?: true }
 /** Lo que el atleta anota de su día. Sin dato no es lo mismo que cero. */
 export interface Diario {

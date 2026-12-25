@@ -85,3 +85,5 @@ Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, t
 - Las palancas se calculan con su eje real: si la mano no sigue el arco de la máquina, la máquina está mal dibujada.
 - `waitForFunction` de Playwright da por buena una función asíncrona aunque acabe en falso: la prueba sin conexión cortaba la red antes de que se guardara nada. Se pregunta en bucle.
 - Un 3D siempre en pantalla necesita salida para el móvil que no llega: si pasa de una décima por fotograma, se queda quieto y los botones siguen respondiendo.
+- Una barra que se desliza se prueba con la lista desplazada: con siete pestañas en 390 px, la pastilla de la activa medía cero y su nombre no se leía. Lo cazó la prueba, no la vista.
+- Lo que sale de la pantalla sigue en el documento un momento: cualquier «¿hay algo abierto?» tiene que descontarlo.

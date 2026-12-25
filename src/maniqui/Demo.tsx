@@ -4,6 +4,8 @@ import { num } from '../dominio/fechas.ts'
 import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { rutaFoto } from '../ui/FotoEj.tsx'
+import { useRiel } from '../ui/movimiento.ts'
 import { DEMOS } from './ejercicios.ts'
 import { conFallo, FALLOS, sitio } from './fallos.ts'
 import { contrae, despeja, encuadre, enmarca, oroDe, oroLados, plantea, recorrido } from './escena.ts'
@@ -110,6 +112,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
   }
   const suelta = (p: Puntero) => { const a = dedos.current.get(p.pointerId); dedos.current.delete(p.pointerId); if (a && p.timeStamp - a[2] > 90) e.vel = 0; e.vel = Math.max(-9, Math.min(9, e.vel)); e.pide() }
   const tecla = (k: KeyboardEvent) => { const p = { ArrowLeft: [0.25, 0], ArrowRight: [-0.25, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[k.key]; if (k.key === ' ') { k.preventDefault(); ponAnda(!anda) } if (!p) return; k.preventDefault(); e.tocado = true; e.mGiro += p[0]!; e.mAlza = Math.max(0.02, Math.min(1.1, e.mAlza + p[1]!)); e.pide() }
+  const riel_ = useRiel<HTMLDivElement>(mal)
   const rotulo = d.quieto ? 'Aguanta la postura' : ['Vuelve frenando', 'Sin rebotar', 'Con fuerza', 'Un instante quieto'][fase], clave = mal ? ej.error : ej.claves.length ? ej.claves[rep % ej.claves.length] : ej.preparacion
 
   const salto = ej.salto || 2.5, pesa = (q: number) => ponPeso(Math.max(forma === 'lastre' ? 0 : salto, Math.min(500, Math.round((peso + q * salto) * 100) / 100)))
@@ -117,7 +120,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
   if (fallo) return <div className="demo-fallo pila junta" role="alert"><p>{fallo}</p><button type="button" className="boton chico" onClick={() => ponIntento(intento + 1)}>Volver a intentarlo</button></div>
   return (
     <div className="demo pila junta" data-mal={mal || undefined}>
-      <div ref={caja} className="demo-escena" data-listo={listo || undefined} role="application" tabIndex={0} aria-label={`${ej.nombre} en 3D. Flechas para girar, espacio para parar.`} onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onDoubleClick={() => { ponVista(null); const b = taller && encuadre(taller.c, d, peso); if (b) { e.mGiro = cerca(e.giro, b.giro); e.mAlza = b.alza }; e.mZoom = 1; e.mCerca = 0; e.tocado = false; e.pide() }} onKeyDown={tecla}>
+      <div ref={caja} className="demo-escena" style={{ ['--foto' as string]: `url(${rutaFoto(demo)})` }} data-listo={listo || undefined} role="application" tabIndex={0} aria-label={`${ej.nombre} en 3D. Flechas para girar, espacio para parar.`} onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onDoubleClick={() => { ponVista(null); const b = taller && encuadre(taller.c, d, peso); if (b) { e.mGiro = cerca(e.giro, b.giro); e.mAlza = b.alza }; e.mZoom = 1; e.mCerca = 0; e.tocado = false; e.pide() }} onKeyDown={tecla}>
         {!listo && <p className="demo-carga">Preparando la demostración</p>}
       </div>
       <div className="demo-vistas" role="group" aria-label="Desde dónde mirar">{VISTAS.map(([k, t]) => <button key={k} type="button" aria-pressed={vista === k} onClick={() => mira(k)}>{t}</button>)}</div>
@@ -126,7 +129,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
         <div className="crece"><b className="demo-fase" aria-live="off">{rotulo}</b><input ref={riel} type="range" className="linea-tiempo" min={0} max={1000} defaultValue={0} aria-label="Punto de la repetición" onInput={(x) => { e.t = Math.floor(e.t / CICLO) * CICLO + Number(x.currentTarget.value) / 1000.01 * CICLO; ponAnda(false); e.pide() }} onPointerUp={(x) => x.currentTarget.blur()} /></div>
         <button type="button" className="boton chico" aria-pressed={lenta} onClick={() => ponLenta(!lenta)}>{lenta ? 'Lenta' : 'Normal'}</button>
       </div>
-      {error && <div className="segmento demo-juicio" role="group" aria-label="Qué enseñar"><button type="button" aria-pressed={!mal} onClick={() => falla_(false)}>Bien hecho</button><button type="button" aria-pressed={mal} onClick={() => falla_(true)}>El fallo típico</button></div>}
+      {error && <div className="segmento demo-juicio" role="group" aria-label="Qué enseñar" ref={riel_}><i className="corre" aria-hidden="true" /><button type="button" aria-pressed={!mal} onClick={() => falla_(false)}>Bien hecho</button><button type="button" aria-pressed={mal} onClick={() => falla_(true)}>El fallo típico</button></div>}
       <div className="demo-dice" key={mal ? 'mal' : rep % Math.max(1, ej.claves.length)}><p className="demo-clave">{clave}</p>{mal && error && <p className="demo-bien">{error.bien}</p>}</div>
       {forma && <div className="demo-peso" role="group" aria-label="Peso de la demostración"><button type="button" className="mando" aria-label="Ver con menos peso" onClick={() => pesa(-1)}><Trazo n="menos" /></button><p aria-live="polite"><b className="num">{forma === 'lastre' && !peso ? 'Sin lastre' : `${num(peso, 2)} kg`}</b><span>{explica({ id: demo, equipo: ej.equipo }, peso)}</span></p><button type="button" className="mando" aria-label="Ver con más peso" onClick={() => pesa(1)}><Trazo n="mas" /></button></div>}
       {forma && usar && peso !== suyo && <button type="button" className="boton chico demo-usar" onClick={() => usar(peso)}>Poner {num(peso, 2)} kg en mi serie</button>}

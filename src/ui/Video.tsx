@@ -35,7 +35,7 @@ function Video({ ej, cerrar, kg, usar, falla }: { ej: Ejercicio; cerrar: () => v
   }
   return (
     <Dialogo titulo={ej.nombre} cerrar={cerrar} cine>
-      {en3d ? <Suspense fallback={<div className="demo-escena" style={{ backgroundImage: `url(${rutaFoto(ej.id)})` }}><p className="demo-carga">Preparando la demostración</p></div>}><Demo ej={ej} demo={ej.id} falla={falla} kg={kg} usar={usar} /></Suspense>
+      {en3d ? <Suspense fallback={<div className="demo pila junta"><div className="demo-escena" style={{ ['--foto' as string]: `url(${rutaFoto(ej.id)})` }}><p className="demo-carga">Preparando la demostración</p></div></div>}><Demo ej={ej} demo={ej.id} falla={falla} kg={kg} usar={usar} /></Suspense>
         : propio && url ? <><video ref={peli} onPlay={() => ponPausa(false)} onPause={() => ponPausa(true)} onClick={alternar} className="video" src={url} autoPlay loop muted playsInline onError={() => ponE('No se ha podido cargar el vídeo. Necesitas conexión para verlo.')} /><div className="bajo-video"><p /><button type="button" className="boton chico" onClick={alternar}>{pausa ? 'Seguir' : 'Pausar'}</button></div></>
         : <p className="suave">{propio ? 'Cargando el vídeo.' : 'Este ejercicio todavía no tiene demostración.'}</p>}
       {propio && base && <Segmento nombre="Qué ver" v={vista} op={[['suyo', prep ? 'Mi vídeo' : 'Vídeo de tu preparador'], ['3d', 'En 3D']]} alCambiar={ponV} />}

@@ -17,6 +17,7 @@ import { MenuActivo } from './Menu.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { useRiel } from '../ui/movimiento.ts'
 import { Ajuste, Confirmar, Dialogo, Fecha, Lamina, Numero, Selector } from '../ui/piezas.tsx'
 
 type Tipo = Plan['tipo']
@@ -121,12 +122,13 @@ function Dias<T extends { id: string; nombre: string }>({ dias, sel, elegir, ana
 /** Duración, objetivo de cada semana y a cuáles afecta lo que se cambie */
 function Bloque({ c, pon, k, ponK, sigue, ponSigue, ponHasta }: { c: Rutina; pon: (c: Rutina) => void; k: number; ponK: (k: number) => void; sigue: boolean; ponSigue: (s: boolean) => void; ponHasta: (f: string) => void }) {
   const [abierto, abrir] = useState(false), [fuera, ponF] = useState(false), b = c.bloque, n = b?.semanas.length ?? 6, baja = !!b?.semanas.at(-1)?.descarga
+  const riel = useRiel<HTMLDivElement>(`${sigue} ${k} ${n}`)
   const fija = (n2: number, ini: string, d2: boolean) => { pon(conBloque(c, n2, lunes(ini), d2)); ponHasta(sumar(lunes(ini), n2 * 7 - 1)); if (k >= n2) ponK(n2 - 1) }
   const ps = (q: Partial<SemanaBloque>) => pon({ ...c, bloque: { ...b!, semanas: b!.semanas.map((s, i) => i === k ? { ...s, ...q } : s) } })
   if (!b) return <button type="button" className="boton lleno" onClick={() => { fija(6, hoy(), true); ponK(0); abrir(true) }}>Planificar por semanas</button>
   return <div className="pila">
     <Semanas r={c} k={k} pon={ponK} hoy={semanaBloque(c, hoy())} />
-    <div className="pila junta"><span className="suave chica" id="alcance">Lo que cambies en series, repeticiones, RIR y técnicas vale para</span><div className="segmento" role="group" aria-labelledby="alcance"><button type="button" aria-pressed={!sigue || k === n - 1} onClick={() => ponSigue(false)}>Solo la semana {k + 1}</button><button type="button" aria-pressed={sigue && k < n - 1} disabled={k === n - 1} onClick={() => ponSigue(true)}>De aquí en adelante</button></div>{sigue && baja && k < n - 1 && <span className="suave chica">La descarga no se toca.</span>}</div>
+    <div className="pila junta"><span className="suave chica" id="alcance">Lo que cambies en series, repeticiones, RIR y técnicas vale para</span><div className="segmento" role="group" aria-labelledby="alcance" ref={riel}><i className="corre" aria-hidden="true" /><button type="button" aria-pressed={!sigue || k === n - 1} onClick={() => ponSigue(false)}>Solo la semana {k + 1}</button><button type="button" aria-pressed={sigue && k < n - 1} disabled={k === n - 1} onClick={() => ponSigue(true)}>De aquí en adelante</button></div>{sigue && baja && k < n - 1 && <span className="suave chica">La descarga no se toca.</span>}</div>
     <button type="button" className="enlace" style={{ justifySelf: 'start' }} aria-expanded={abierto} onClick={() => abrir(!abierto)}>{abierto ? 'Cerrar los ajustes del bloque' : 'Ajustar el bloque'}</button>
     {abierto && <div className="pila detalle">
       <div className="ajustes"><Ajuste nombre="Semanas" v={n} min={baja ? 2 : 1} max={16} alCambiar={(q) => fija(q, b.inicio, baja)} /></div>
@@ -142,6 +144,7 @@ function Bloque({ c, pon, k, ponK, sigue, ponSigue, ponHasta }: { c: Rutina; pon
 /** Series, repeticiones, RIR y técnica de un ejercicio en una semana. Todas iguales o una a una. */
 function Pauta({ p, pon, bloque }: { p: PautaSemana; pon: (p: PautaSemana) => void; bloque: boolean }) {
   const s = p.series, a = s[0] ?? { repMin: 8, repMax: 12, rir: 2 }, iguales = s.every((q) => JSON.stringify(q) === JSON.stringify(a)), [uno, ponUno] = useState(!iguales || !!a.rirMax || !!a.amrap)
+  const riel = useRiel<HTMLDivElement>(`${uno} ${s.length > 0}`)
   const todas = (q: Partial<SeriePauta>) => pon({ ...p, series: s.map((z) => ({ ...z, ...q })) }), una = (i: number, q: Partial<SeriePauta>) => pon({ ...p, series: s.map((z, w) => w === i ? { ...z, ...q } : z) })
   const cuantas = (n: number) => pon({ ...p, series: Array.from({ length: n }, (_, i) => s[i] ?? s.at(-1) ?? a), ...(!n && { tecnica: undefined }) })
   return <>
@@ -149,7 +152,7 @@ function Pauta({ p, pon, bloque }: { p: PautaSemana; pon: (p: PautaSemana) => vo
       {!uno && s.length > 0 && <><Ajuste nombre="RIR" v={a.rir} max={6} alCambiar={(rir) => todas({ rir })} />
         <Ajuste nombre="Reps mínimas" v={a.repMin} min={1} max={60} alCambiar={(repMin) => todas({ repMin, repMax: Math.max(repMin, a.repMax) })} /><Ajuste nombre="Reps máximas" v={a.repMax} min={1} max={60} alCambiar={(repMax) => todas({ repMax, repMin: Math.min(repMax, a.repMin) })} /></>}</div>
     {!s.length && <p className="suave">Esta semana no toca.</p>}
-    {s.length > 0 && <div className="segmento" role="group" aria-label="Cómo son las series"><button type="button" aria-pressed={!uno} onClick={() => { ponUno(false); todas({ repMin: a.repMin, repMax: a.repMax, rir: a.rir, rirMax: undefined, amrap: undefined }) }}>Todas iguales</button><button type="button" aria-pressed={uno} onClick={() => ponUno(true)}>Serie a serie</button></div>}
+    {s.length > 0 && <div className="segmento" role="group" aria-label="Cómo son las series" ref={riel}><i className="corre" aria-hidden="true" /><button type="button" aria-pressed={!uno} onClick={() => { ponUno(false); todas({ repMin: a.repMin, repMax: a.repMax, rir: a.rir, rirMax: undefined, amrap: undefined }) }}>Todas iguales</button><button type="button" aria-pressed={uno} onClick={() => ponUno(true)}>Serie a serie</button></div>}
     {uno && s.length > 0 && <table className="serie-a-serie"><thead><tr><th>Serie</th><th>Reps</th><th>RIR</th><th><abbr title="Todas las repeticiones posibles">Máx.</abbr></th></tr></thead><tbody>{s.map((q, i) => <tr key={i}><th scope="row">{i + 1}</th>
       <td>{q.amrap ? <span className="suave">Las que salgan</span> : <Rango a={q.repMin} b={q.repMax} min={1} max={60} nombre={`Repeticiones de la serie ${i + 1}`} pon={(repMin, repMax) => una(i, { repMin, repMax })} />}</td>
       <td>{q.amrap ? <span className="suave">–</span> : <Rango a={q.rir} b={q.rirMax ?? q.rir} min={0} max={6} nombre={`RIR de la serie ${i + 1}`} pon={(rir, m) => una(i, { rir, rirMax: m > rir ? m : undefined })} />}</td>

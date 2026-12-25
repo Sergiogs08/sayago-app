@@ -5,12 +5,12 @@ const { chromium } = createRequire('/')('playwright')
 export const URL_ = process.env.URL_APP ?? 'http://localhost:5173/', FOTOS = process.env.FOTOS
 export const TAMANOS = [[360, 740], [390, 844], [1440, 900]].filter(([w]) => !process.env.ANCHO || process.env.ANCHO === String(w))
 let nav
-/** Abre la app en cada tamaño, falla con cualquier error o aviso de consola */
+/** Sin transiciones: aquí se prueba qué hace cada cosa; cómo se mueve lo prueba movimiento.mjs. Abre la app en cada tamaño, falla con cualquier error o aviso de consola */
 export async function enCada(nombre, prueba, { tres = true, tamanos = TAMANOS } = {}) {
   nav ??= await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   let mal = 0
   await Promise.all(tamanos.map(async ([w, h]) => {
-    const ctx = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, locale: 'es-ES', timezoneId: 'Europe/Madrid', deviceScaleFactor: FOTOS ? 2 : 1 }), p = await ctx.newPage(), errores = []
+    const ctx = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, reducedMotion: 'reduce', locale: 'es-ES', timezoneId: 'Europe/Madrid', deviceScaleFactor: FOTOS ? 2 : 1 }), p = await ctx.newPage(), errores = []
     p.setDefaultTimeout(tres ? 45000 : 12000)
     if (!tres) await ctx.addInitScript(() => localStorage.setItem('sayago-preferencias', JSON.stringify({ tres: 'no', ...JSON.parse(localStorage.getItem('sayago-preferencias') ?? '{}') })))
     p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver|\[vite\]/.test(m.text())) errores.push(m.text().slice(0, 400)) })

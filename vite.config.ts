@@ -1,10 +1,20 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+import type { Plugin } from 'vite'
+
+/** El motor del detector de postura (14 MB) sale del paquete: no se guarda en el repositorio ni entra en el código de la app */
+const MOTOR = { '/vision/motor.js': 'vision_wasm_internal.js', '/vision/motor.wasm': 'vision_wasm_internal.wasm' } as Record<string, string>, deMotor = (f: string) => readFileSync(new URL(`./node_modules/@mediapipe/tasks-vision/wasm/${f}`, import.meta.url))
+const vision = (): Plugin => ({
+  name: 'vision', apply: () => true,
+  configureServer(s) { s.middlewares.use((q, r, sigue) => { const f = MOTOR[(q.url ?? '').split('?')[0]!]; if (!f) return sigue(); r.setHeader('Content-Type', f.endsWith('js') ? 'text/javascript' : 'application/wasm'); r.end(deMotor(f)) }) },
+  generateBundle() { for (const [u, f] of Object.entries(MOTOR)) this.emitFile({ type: 'asset', fileName: u.slice(1), source: deMotor(f) }) },
+})
 
 export default defineConfig({
   plugins: [
-    react(),
+    react(), vision(),
     VitePWA({
       registerType: 'prompt', injectRegister: false,
       includeAssets: ['iconos/*.png'],
@@ -23,10 +33,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/maniqui\//],
-        globIgnores: ['**/figura/5/hd/**', '**/comidas/**', '**/maniqui/**'],
+        navigateFallbackDenylist: [/^\/(maniqui|vision)\//],
+        globIgnores: ['**/figura/5/hd/**', '**/comidas/**', '**/maniqui/**', '**/vision/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-12', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-12', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/5\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-5', expiration: { maxEntries: 100 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-12', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-12', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/5\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-5', expiration: { maxEntries: 100 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

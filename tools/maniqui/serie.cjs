@@ -1,0 +1,14 @@
+/* Rueda una serie con la escultura para probar la cámara sin una persona delante. Uso, con la app en marcha: node tools/maniqui/serie.cjs ejercicio carpeta giro [reps] [seg quieto al final] → carpeta/ejercicio.mjpeg y .webm */
+const { chromium } = require('playwright'), { execFileSync } = require('node:child_process'), { writeFileSync, mkdirSync } = require('node:fs')
+const [, , id, dir, giro = '1.1', reps = '8', cola = '8'] = process.argv, FPS = 24, PASOS = 36, suave = (x) => x * x * (3 - 2 * x)
+;(async () => {
+  mkdirSync(dir + '/f', { recursive: true }); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 480, height: 640 } }); await p.goto(process.env.URL_DEV ?? 'http://127.0.0.1:5173/')
+  const baja = await p.evaluate(async ([id, giro, n]) => {
+    const [{ abreTaller }, { DEMOS }, E, B] = await Promise.all(['/src/maniqui/Demo.tsx', '/src/maniqui/ejercicios.ts', '/src/maniqui/escena.ts', '/src/dominio/biblioteca.ts'].map((u) => import(u))), ta = await abreTaller(), d = DEMOS[id], ej = { primarios: [], secundarios: [] }, base = E.encuadre(ta.c, d, 60), oro = E.oroLados(E.oroDe(ej), d), c = document.createElement('canvas'), g = c.getContext('2d'); ta.lz.width = c.width = 480; ta.lz.height = c.height = 640; window.F = []
+    for (let i = 0; i <= n; i++) { const { r, piezas } = E.plantea(ta.c, d, i / n, false, 60, 1, 0), q = E.enmarca(base, giro, 0.1, 0.75); q.radio *= 1.12; ta.e.pintar(r, piezas, oro, 0, q, E.contrae(ta.c, r, oro, 0)); const f = g.createLinearGradient(0, 0, 0, 640); f.addColorStop(0, '#8a8378'); f.addColorStop(0.7, '#6d675e'); f.addColorStop(0.72, '#3b3a3a'); f.addColorStop(1, '#4a4847'); g.fillStyle = f; g.fillRect(0, 0, 480, 640); g.fillStyle = '#5a6470'; for (let k = 0; k < 5; k++) g.fillRect(20 + k * 100, 90 + (k % 2) * 40, 60, 300); g.drawImage(ta.lz, 0, 0); F.push(c.toDataURL('image/jpeg', 0.9)) }
+    return d.baja }, [id, +giro, PASOS])
+  for (let i = 0; i <= PASOS; i++) writeFileSync(`${dir}/f/${i}.jpg`, Buffer.from((await p.evaluate((i) => F[i], i)).split(',')[1], 'base64')); await b.close()
+  const ks = [], va = (a, z, s) => { for (let i = 0; i < s * FPS; i++) ks.push(a + (z - a) * suave(i / (s * FPS))) }; va(0, 0, 6); for (let i = 0; i < +reps; i++) { const sube = 0.9 + 0.16 * i; va(0, 1, baja ? 1.4 : sube); va(1, 1, 0.12); va(1, 0, baja ? sube : 1.4); va(0, 0, 0.5) } va(0, 0, +cola)
+  writeFileSync(dir + '/l.txt', ks.map((k) => `file 'f/${Math.round(k * PASOS)}.jpg'\nduration ${1 / FPS}`).join('\n'))
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', dir + '/l.txt', '-r', String(FPS), '-c:v', 'mjpeg', '-q:v', '4', `${dir}/${id}.mjpeg`]); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${dir}/${id}.mjpeg`, '-c:v', 'libvpx', '-b:v', '300k', `${dir}/${id}.webm`]); console.log(id, ks.length / FPS + ' s')
+})()

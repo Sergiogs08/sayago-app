@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { adherencia, adherenciaDieta, avisos, ritmoPeso, signo } from '../dominio/analisis.ts'
@@ -9,7 +9,9 @@ import { Revision } from '../atleta/Revision.tsx'
 import { Chat } from '../ui/Chat.tsx'
 import { Sujeto, useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { motor } from '../escena/motor.ts'
 import { oroSemana } from '../escena/oro.ts'
+import { useRiel } from '../ui/movimiento.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 import { nuevoId } from '../datos/almacen.ts'
 import { EditorPlan } from './Editor.tsx'
@@ -22,14 +24,14 @@ import { Tareas } from './Tareas.tsx'
 const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['revision', 'Revisiones'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
 
 export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: string }) {
-  const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, tira = useRef<HTMLElement>(null), sin = d.noLeidos(id)
-  useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.clientWidth) / 2 }, [que])
+  const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, tira = useRiel<HTMLElement>(que), sin = d.noLeidos(id)
+  useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollTo({ left: a.offsetLeft - (t.clientWidth - a.clientWidth) / 2, behavior: motor.quieto || !t.scrollLeft ? 'auto' : 'smooth' }) }, [que])
   if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al equipo</Link></Lamina>
   const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length
   return (
     <Sujeto id={id}>
       <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1>{x.ficha.nombre}</h1></div>
-        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}>{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
+        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
       {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )

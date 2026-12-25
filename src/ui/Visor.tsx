@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import { explicar } from '../datos/servidor.ts'
 import { mismoEjercicio } from '../dominio/envios.ts'
+import { patronDe, type Repe } from '../dominio/repes.ts'
 import { corta, iso, num } from '../dominio/fechas.ts'
 import { recorridoEn, type Marcas } from '../dominio/ritmo.ts'
 import type { Mensaje } from '../dominio/tipos.ts'
@@ -11,7 +12,7 @@ import { Corregir } from './Corregir.tsx'
 import { Trazo } from './iconos.tsx'
 import { Confirmar, Dialogo, Segmento } from './piezas.tsx'
 
-const Modelo = lazy(() => import('../maniqui/Modelo.tsx'))
+const Modelo = lazy(() => import('../maniqui/Modelo.tsx')), Camara = lazy(() => import('../camara/Camara.tsx'))
 const PASOS = ['Marca donde empieza la repetición', 'Marca el cambio de sentido', 'Marca donde termina'] as const
 const dia = (m: Mensaje) => corta(iso(new Date(m.creado)))
 export function useAdjunto(m: Mensaje | null | undefined) {
@@ -47,6 +48,8 @@ export function Visor({ m, responder, cerrar }: { m: Mensaje; responder?: (texto
   const paso = (s: number) => vs().forEach((q) => { q.pause(); q.currentTime = Math.max(0, Math.min(q.duration || 1e3, q.currentTime + s / 30)) })
   const puede = !m.pendiente && (m.autorId === d.usuario.id || d.usuario.rol === 'preparador')
   const peli = (q: string, r: typeof v1, quien: string, propia: boolean) => <figure>{q ? <video ref={r} src={q} {...(!q.startsWith('blob:') && { crossOrigin: 'anonymous' as const })} playsInline loop muted={!!otro} preload="auto" onClick={alternar} {...(propia && { autoPlay: true, onPlay: () => ponMar(true), onPause: () => ponMar(false), onTimeUpdate: (e) => ponT(e.currentTarget.currentTime), onDurationChange: (e) => { if (Number.isFinite(e.currentTarget.duration)) ponDur(e.currentTarget.duration) } } as React.VideoHTMLAttributes<HTMLVideoElement>)} /> : <div className="hueco-video" />}{(otro || tec) && <figcaption>{quien}</figcaption>}</figure>
+  const medible = a.tipo === 'video' && a.ejercicioId && patronDe(a.ejercicioId) ? d.ejercicios.get(a.ejercicioId) : undefined, [mide, ponMide] = useState(false)
+  if (mide && medible && url) return <Suspense fallback={null}><Camara ej={medible} src={url} boton={() => 'Responder con la medida'} usar={responder && ((rs: Repe[]) => { void import('../camara/Camara.tsx').then((q) => { responder(q.enTexto(medible.id, rs)); cerrar() }) })} cerrar={() => ponMide(false)} /></Suspense>
   if (base) return <Dialogo titulo="Corregir" cerrar={() => ponBase(null)}><Corregir base={base} m={m} cerrar={() => ponBase(null)} enviado={cerrar} /></Dialogo>
   return (
     <Dialogo titulo={a.titulo ?? (a.tipo === 'foto' ? 'Foto' : 'Vídeo')} cerrar={cerrar}>
@@ -61,6 +64,7 @@ export function Visor({ m, responder, cerrar }: { m: Mensaje; responder?: (texto
         {tec && <div className="sincro"><button type="button" className={'boton lleno' + (listas ? '' : ' principal')} onClick={marcar}>{listas ? 'Volver a marcar' : PASOS[marcas.length]}</button><p className="suave chica">{listas ? <>Van a la vez. Primera mitad en <b className="num">{num(listas[1] - listas[0], 1)} s</b> y segunda en <b className="num">{num(listas[2] - listas[1], 1)} s</b>.</> : 'Para el vídeo en cada punto y márcalo: la técnica irá al ritmo del atleta. Arrástrala para ponerla en su ángulo.'}</p></div>}
         <Segmento nombre="Velocidad" v={vel} op={[['1', 'Normal'], ['0.5', 'Lenta'], ['0.25', 'Muy lenta']]} alCambiar={ponV} />
         </>}
+      {medible && url && !m.pendiente && <button type="button" className="boton lleno" onClick={() => ponMide(true)}><Trazo n="ojo" />Contar y medir las repeticiones</button>}
       {responder && a.tipo === 'video' && url && <button type="button" className="boton lleno" onClick={parar}>Dibujar una corrección</button>}
       {responder && <button type="button" className="boton principal lleno" onClick={() => { responder(a.titulo ? `${a.titulo} (${dia(m)}): ` : ''); cerrar() }}>Responder</button>}
       {puede && <button type="button" className="boton lleno peligro" onClick={() => ponB(true)}>Borrar {a.tipo === 'foto' ? 'la foto' : 'el vídeo'}</button>}

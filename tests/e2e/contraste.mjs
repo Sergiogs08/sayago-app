@@ -45,7 +45,7 @@ const mira = async (rol, tema, w) => {
 }
 // Con animaciones: el texto nunca baja de opacidad al entrar en una pantalla
 { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); await p.goto(U); await p.getByText('Entrar como atleta').click(); await p.locator('.nav').waitFor()
-  const min = await p.evaluate(async () => { let m = 1; for (const r of ['/revision/cambios', '/dieta', '/progreso']) { history.pushState(null, '', r); const t = performance.now(); while (performance.now() - t < 450) { await new Promise(requestAnimationFrame); let o = 1; for (let e = document.querySelector('.hoja h1'); e; e = e.parentElement) o *= +getComputedStyle(e).opacity; m = Math.min(m, o) } } return m })
+  const min = await p.evaluate(async () => { let m = 1; for (const r of ['/revision/cambios', '/dieta', '/progreso']) { history.pushState(null, '', r); const t = performance.now(); while (performance.now() - t < 450) { await new Promise(requestAnimationFrame); let o = 1; for (let e = document.querySelector('.hoja:not([data-sale]) h1:not(.oculto)'); e; e = e.parentElement) o *= +getComputedStyle(e).opacity; m = Math.min(m, o) } } return m })
   if (min < 1) process.exitCode = 1; console.log(`${min < 1 ? 'MAL ' : 'bien'} opacidad mínima del texto durante la entrada: ${min}`); await ctx.close() }
 await Promise.all(['atleta', 'preparador'].map(async (rol) => { for (const tema of ['claro', 'oscuro']) await mira(rol, tema, 390) }))
 await nav.close()

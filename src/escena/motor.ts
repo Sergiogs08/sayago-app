@@ -154,7 +154,7 @@ class Motor {
     const h = this.huecos.find((q) => q.el === el), nuevo = !h; if (h) h.pose = pose; else this.huecos.push({ el, pose })
     if (this.huecos.at(-1)!.el === el) this.apunta(pose, nuevo); this.despierta()
   }
-  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); else { this.letrero?.replaceChildren(); this.rotAlto = 0; this.rotTexto = '' } this.despierta() }
+  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); else { this.retira(); this.letrero?.replaceChildren(); this.rotAlto = 0; this.rotTexto = '' } this.despierta() }
   /** La estatua se funde antes de llegar a la cabecera, para que se lea */
   private techoY = 0; private mideTecho() { const s = document.querySelector('.sujeto'), c = innerWidth < 900 && !document.querySelector('.marcha') ? document.querySelector('.cabecera-app') : null; this.techoY = (s ?? c)?.getBoundingClientRect().bottom ?? 0 }
   private apunta(p: Pose, nuevo: boolean) {
@@ -167,21 +167,25 @@ class Motor {
   }
   /** Coloca la estatua en lo que de verdad se ve: entre la cabecera y el texto. Entera o de medio cuerpo, con la cabeza dentro; de cerca, el músculo en el centro. */
   private medido = 0; private encaja() {
-    const u = this.huecos.at(-1); if (!u) return; this.medido = performance.now(); const p = u.pose, r = u.el.getBoundingClientRect(), H = r.height; if (!H) { this.y.d = p.y; this.al.d = p.alto; return }
-    const baja = u.el.closest('.cuerpo-hoja')?.scrollTop ?? 0, t = u.el.parentElement?.querySelector('.portada-texto')?.getBoundingClientRect(), tapa = t && t.left < r.left + r.width / 2, a = Math.max(tapa ? 0 : H * 0.03, tapa ? this.techoY - r.top - baja : 0) + 8 + (this.rotAlto && !tapa ? Math.max(84, H * 0.09) - H * 0.03 : 0) + this.rotAlto * 0.6, b = tapa ? Math.max(a + H * 0.3, t.top - r.top) : H - 8, bb = r.width < 600 ? b - 40 : b
+    const u = this.huecos.at(-1); if (!u) return; this.medido = performance.now(); const p = u.pose, r = this.sitio(u.el), H = r.height; if (!H) { this.y.d = p.y; this.al.d = p.alto; return }
+    const baja = u.el.closest('.cuerpo-hoja')?.scrollTop ?? 0, pt = u.el.parentElement?.querySelector<HTMLElement>('.portada-texto'), t = pt && this.sitio(pt), tapa = t && t.left < r.left + r.width / 2, a = Math.max(tapa ? 0 : H * 0.03, tapa ? this.techoY - r.top - baja : 0) + 8 + (this.rotAlto && !tapa ? Math.max(84, H * 0.09) - H * 0.03 : 0) + this.rotAlto * 0.6, b = tapa ? Math.max(a + H * 0.3, t.top - r.top) : H - 8, bb = r.width < 600 ? b - 40 : b
     if (p.foco || (p.bajo && !p.rotulo)) { /* en escritorio, sin que los brazos pisen la columna del texto */ const busto = !tapa && p.y > 1.12; /* si la cabeza asoma, entra entera y el músculo queda debajo */ this.al.d = tapa ? p.alto : Math.max(busto ? (H * (1.79 - p.y + p.alto * 0.34)) / (bb - a) : p.alto, (0.68 * H) / r.width); this.y.d = busto ? 1.79 - ((H / 2 - a) * this.al.d) / H : p.y - ((H / 2 - (a + b) / 2) * this.al.d) / H }
     else { this.al.d = p.alto >= 2 ? (H * 1.84) / (b + (tapa ? 22 : 0) - a) : p.alto; this.y.d = 1.765 - ((H / 2 - a) * this.al.d) / H }
   }
   /** La palabra de detrás. Llena el ancho a base de cuerpo de letra; si es corta, además se ensancha con el eje variable de Archivo, nunca deformándola */
+  private retira() { const c = this.letrero, s = c?.firstElementChild; if (!c || !s || this.quieto || document.hidden) return; const v = c.cloneNode(true) as HTMLElement; v.dataset.sale = ''; c.before(v); (v.firstElementChild as HTMLElement).className = ''; v.firstElementChild!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'both' }).onfinish = () => v.remove() }
   letrero: HTMLElement | null = null; private rotAlto = 0; private rotTexto = ''; private rotW = 0
   private titula(texto: string, fuerza = false) {
-    const c = this.letrero, u = this.huecos.at(-1); if (!c || !u) return; if (!texto) { c.replaceChildren(); this.rotAlto = 0; this.rotTexto = ''; return }
-    const r = u.el.getBoundingClientRect(), H = r.height, ancho = r.width - (r.width < 600 ? 30 : 96); if (!H || (!fuerza && texto === this.rotTexto && Math.abs(ancho - this.rotW) < 2)) return
-    const nuevo = texto !== this.rotTexto, s = document.createElement('span'); s.textContent = texto; if (nuevo && !this.quieto) s.className = 'entra-rotulo'; c.replaceChildren(s); this.rotTexto = texto; this.rotW = ancho
+    const c = this.letrero, u = this.huecos.at(-1); if (!c || !u) return; if (!texto) { this.retira(); c.replaceChildren(); this.rotAlto = 0; this.rotTexto = ''; return }
+    const r = this.sitio(u.el), H = r.height, ancho = r.width - (r.width < 600 ? 30 : 96); if (!H || (!fuerza && texto === this.rotTexto && Math.abs(ancho - this.rotW) < 2)) return
+    const nuevo = texto !== this.rotTexto, s = document.createElement('span'); s.textContent = texto; if (nuevo && !this.quieto) { s.className = 'entra-rotulo'; this.retira() } c.replaceChildren(s); this.rotTexto = texto; this.rotW = ancho
     this.rotAlto = ajusta(s, ancho, Math.min(H * (u.pose.alto >= 2 ? 0.24 : 0.34), r.width * 0.62)) * 0.7
     c.style.width = r.width + 'px'; c.style.setProperty('--alto', this.rotAlto + 'px'); if (nuevo) document.fonts?.ready.then(() => { if (this.rotTexto === texto && Math.abs(s.offsetWidth - ancho) > 6) { this.titula(texto, true); this.encaja(); this.despierta() } })
   }
   private metaGiro = NaN
+  /** La hoja que está llegando: su hueco se mide donde va a quedar, no donde va por el camino */
+  hoja: HTMLElement | null = null
+  private sitio(e: HTMLElement) { const r = e.getBoundingClientRect(), h = this.hoja; if (!h?.contains(e)) return r; const q = h.getBoundingClientRect(); return new DOMRect(r.left - q.left + h.offsetLeft, r.top - q.top + h.offsetTop, r.width, r.height) }
   /** Destello que recorre el oro; con `polvo`, además, saltan motas */
   destello(polvo = false) { if (this.quieto) return; this.barre = -1.4; if (polvo) this.brote = 0.001; this.despierta() }
   /** Con una demostración abierta encima no se dibuja: serían dos escenas a la vez, batería y tirones para algo que no se ve */
@@ -209,7 +213,7 @@ class Motor {
     if (h < 0.034) this.media += (h - this.media) * 0.08; else this.media += (0.034 - this.media) * 0.08; if (this.media > 0.025 && this.techo > 1 && ahora - this.cambio > 700) { this.techo = Math.max(1, this.techo * 0.75); this.cambio = ahora; this.media = 0.016 }
     const gl = this.gl, dpr = Math.min(devicePixelRatio || 1, this.lento ? this.techo : 2.5), W = c.clientWidth, H = c.clientHeight, w = Math.round(W * dpr), a = Math.round(H * dpr); if (c.width !== w || c.height !== a) { c.width = w; c.height = a }
     const u = this.huecos.at(-1); let vivo = ahora < this.vela; if (ahora - this.medido > 350) { if (u?.pose.rotulo) this.titula(u.pose.rotulo); this.encaja() }
-    if (u) { const r = u.el.getBoundingClientRect(), o = c.getBoundingClientRect(), par = 0.45, top = r.top - o.top, base = r.height; this.cx.d = r.left - o.left + r.width / 2; this.cy.d = (top < 0 ? top * par : top) + base / 2; this.escala = base / this.al.v; if (this.rotTexto && this.letrero) { this.letrero.style.transform = `translate3d(${r.left}px, ${(r.width < 600 ? Math.max(this.techoY, u.el.offsetTop) + 10 : r.top + Math.max(84, base * 0.09)) + Math.min(0, top) * 0.72}px, 0)`; this.letrero.style.opacity = String(Math.max(0, Math.min(1, 1 + (top / base) * 1.7))) } if (u.pose.anclas) { const s = u.el.style, gi = Math.abs(mod(this.g.v - u.pose.giro + 180, 360) - 180); s.setProperty('--ex', (this.cx.v - r.left + o.left).toFixed(1) + 'px'); s.setProperty('--ey', (this.cy.v - r.top + o.top + this.y.v * this.escala).toFixed(1) + 'px'); s.setProperty('--e', this.escala.toFixed(2) + 'px'); u.el.dataset.anclado = ''; s.setProperty('--ver', String(Math.max(0, Math.min(1, 1.5 - gi / 14)))) } if (r.bottom < 0) this.op.d = 0; else this.op.d = Math.max(0.0, Math.min(1, 1 + (top / base) * 0.9)) } else this.op.d = 0
+    if (u) { const r = this.sitio(u.el), o = c.getBoundingClientRect(), par = 0.45, top = r.top - o.top, base = r.height; this.cx.d = r.left - o.left + r.width / 2; this.cy.d = (top < 0 ? top * par : top) + base / 2; this.escala = base / this.al.v; if (this.rotTexto && this.letrero) { this.letrero.style.transform = `translate3d(${r.left}px, ${(r.width < 600 ? Math.max(this.techoY, u.el.offsetTop) + 10 : r.top + Math.max(84, base * 0.09)) + Math.min(0, top) * 0.72}px, 0)`; this.letrero.style.opacity = String(Math.max(0, Math.min(1, 1 + (top / base) * 1.7))) } if (u.pose.anclas) { const s = u.el.style, gi = Math.abs(mod(this.g.v - u.pose.giro + 180, 360) - 180); s.setProperty('--ex', (this.cx.v - r.left + o.left).toFixed(1) + 'px'); s.setProperty('--ey', (this.cy.v - r.top + o.top + this.y.v * this.escala).toFixed(1) + 'px'); s.setProperty('--e', this.escala.toFixed(2) + 'px'); u.el.dataset.anclado = ''; s.setProperty('--ver', String(Math.max(0, Math.min(1, 1.5 - gi / 14)))) } if (r.bottom < 0) this.op.d = 0; else this.op.d = Math.max(0.0, Math.min(1, 1 + (top / base) * 0.9)) } else this.op.d = 0
     const todos = [this.g, this.y, this.al, this.x, this.op, this.fo, this.ll, this.hdF, this.incl, ...this.oro, ...this.luces]
     if (this.primera && u) { this.cx.fija(); this.cy.fija(); this.y.fija(); this.al.fija(); this.x.fija(); if (!this.quieto) this.g.v = this.g.d - 150; this.primera = false }
     // al desplazar la página la estatua acompaña sin retraso; entre pantallas, viaja

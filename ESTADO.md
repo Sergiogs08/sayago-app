@@ -15,6 +15,22 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Preparador: al resolver un pendiente, el siguiente queda a un toque; Ctrl K lleva a cualquier atleta, sección o ejercicio
 - [ ] Pruebas con base de datos sin repetir: no cambia nada de la base
 
+## La cámara cuenta (25/12/2026)
+- **En la serie, «Cámara»**: apoyas el móvil, te detecta, cuenta atrás y cuenta las repeticiones con la cifra detrás de tu cuerpo, en voz alta si quieres. Se cierra sola al parar y rellena las repeticiones.
+- Mide el recorrido de cada una frente al de la técnica y los segundos de cada subida; queda guardado con la serie.
+- En un vídeo del chat, «Contar y medir las repeticiones» deja la respuesta escrita.
+- Todo ocurre en el dispositivo: la imagen no se guarda ni se envía. Unos 20 MB la primera vez; después, sin conexión.
+- Comprobado con la escultura rodada (8 de 8, 98° medidos de 99°) y con la foto de una persona. **Sin comprobar con una persona entrenando ni en un móvil de verdad.**
+- 182 ejercicios. Quedan fuera los de recorrido muy corto (gemelos, encogimientos), los giros y los alternos.
+- Pruebas: `tests/repes.test.ts` y `tests/e2e/camara.mjs`.
+
+## Movimiento e importador (25/12/2026)
+- **Un solo sistema de movimiento** (`src/ui/movimiento.ts`). Las pantallas se empujan según hacia dónde vas y la estatua no se va nunca. «Empezar» se pone al rojo y crece hasta ser el entreno; al cambiar de ejercicio solo cambia la losa de los kilos; al salir, baja. El vídeo nace de la foto que tocas y vuelve a ella. En el móvil, las hojas se cierran bajándolas con el dedo.
+- Se puede cambiar de idea a medio paso. Con «menos movimiento» no se mueve nada.
+- Prueba propia: `tests/e2e/movimiento.mjs`. Las demás van sin transiciones.
+- **El importador de rutinas entiende la plantilla nueva**: «Objetivo», «Clave», técnicas por semana y la fecha real de cada entreno hecho.
+- Sin medir: la fluidez en un móvil de verdad.
+
 ## Segunda vuelta de la evolución (25/12/2026)
 - [x] Máquina ocupada: el atleta cambia el ejercicio por otro que trabaja lo mismo, con foto y lo que levantó la última vez. Solo vale para hoy; el preparador ve lo que se ha hecho
 - [x] El descanso ocupa el plató: cuenta atrás legible desde el banco, siguiente serie y qué discos cargar

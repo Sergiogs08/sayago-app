@@ -120,3 +120,16 @@ Sergio: «esto es de tercera, quiero primera».
 - **Metal al rojo y no pintura naranja.** El calor va de 0 en el borde del músculo a 1 en el centro del vientre (`tools/maniqui/calor.py`), las fibras hacen de grietas y el halo sale solo de lo que arde, con la profundidad de la escena.
 - **Cada pantalla abre con su protagonista.** La estatua se queda donde dice algo (hoy, entreno, cuerpo, revisión). En Dieta y Progreso estorbaba: ahí manda la cifra.
 - **La gráfica 3D de fuerza se quita.** No se leía a 390 px. La sustituye una lista con el trazo de cada ejercicio, que además sirve para elegirlo.
+
+## Movimiento (25/12/2026)
+- **La pantalla que se va es la de verdad.** Se vuelve a colocar el nodo que React acaba de soltar, inerte y oculto para lectores de pantalla, y se anima. Así conserva sus fotos y su desplazamiento, sin dependencias nuevas ni copias.
+- **El texto no se funde al entrar.** Llega entero y se lee desde el primer fotograma: moverse no puede costar tiempo.
+- **Lo que se abre sale de donde se ha tocado** y vuelve ahí. Si la foto ya no está a la vista, la hoja baja sin más.
+- **Lo ya entrenado entra con la fecha que apuntó el atleta** en la hoja; la prevista solo se usa si no puso ninguna.
+
+## La cámara cuenta (25/12/2026)
+- **La cámara propone y la persona confirma.** Rellena las repeticiones, no guarda la serie. Si se cambian a mano, lo medido se descarta.
+- **Se dice lo que se mide y nada más**: grados y segundos. No se deducen repeticiones en reserva, fatiga ni riesgo de lesión.
+- **La referencia sale de nuestras demostraciones** (`tools/maniqui/patrones.mts`): qué articulación se mueve, cuánto y hacia dónde. Un ejercicio nuevo con demostración se cuenta sin trabajo extra.
+- **MediaPipe Pose Landmarker (Apache 2.0), en el procesador.** Con la gráfica, la silueta llega vacía en algunos equipos. El ancho de la imagen se ajusta a múltiplos de 16: con 270 se cuelga.
+- **Política de contenido:** se añade `wasm-unsafe-eval`, que permite WebAssembly propio y no abre la puerta a código ajeno.

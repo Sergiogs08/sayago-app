@@ -23,7 +23,7 @@ type Hallado = { id: string; ir: string; t: string; s: string; foto?: string }
 /** Ir a cualquier sitio escribiendo: «lucia dieta», «prensa». Se abre con Ctrl K o ⌘ K */
 export function Buscador() {
   const d = useDatos(), [, ir] = useLocation(), [ab, abrir] = useState(false), [q, ponQ] = useState(''), [k, ponK] = useState(0)
-  useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!document.querySelector('dialog[open]')) { ponQ(''); ponK(0); abrir(true) } } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+  useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!document.querySelector('dialog[open]:not([data-sale])')) { ponQ(''); ponK(0); abrir(true) } } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const xs = useMemo<Hallado[]>(() => {
     if (!ab) return []; const w = llano(q).split(/\s+/).filter(Boolean)
     if (!w.length) return d.pendientesMios.slice(0, 6).map((p) => ({ id: p.id, ir: p.ir, t: p.quien, s: p.que }))
