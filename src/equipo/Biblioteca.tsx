@@ -11,7 +11,7 @@ import { mayus } from './Equipo.tsx'
 
 const ZONAS: string[] = [...new Set(IDS_MUSCULO.map((m) => MUSCULOS[m].region))]
 export function Biblioteca() {
-  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(''), [ab, abrir] = useState<string | null>(null), [zona, ponZ] = useState(''), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
+  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(() => new URLSearchParams(location.search).get('q') ?? ''), [ab, abrir] = useState<string | null>(null), [zona, ponZ] = useState(''), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
   const casa = (t: string) => { const u = llano(t); return llano(q).split(/\s+/).every((w) => u.includes(w)) }, por = <T extends { nombre: string }>(a: T, b: T) => a.nombre.localeCompare(b.nombre)
   const zonas = v === 'ejercicios' ? ZONAS : [...new Set([...d.alimentos.values()].map((a) => a.grupo))].sort(), de = (z: string) => !zona || z === zona
   const es = buscarEjercicios(q, [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region))).sort(por)), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)

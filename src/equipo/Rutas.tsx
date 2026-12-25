@@ -4,17 +4,18 @@ import { Atleta } from './Atleta.tsx'
 import { Biblioteca } from './Biblioteca.tsx'
 import { Equipo } from './Equipo.tsx'
 import { Mensajes } from './Mensajes.tsx'
+import { Buscador, Siguiente } from './Turno.tsx'
 
 /** Todo lo del preparador, en su propio trozo: el cliente no se lo descarga */
 export default function Rutas() {
   return (
-    <Switch>
+    <><Switch>
       <Route path="/equipo"><Equipo /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
       <Route path="/mensajes"><Mensajes /></Route>
       <Route path="/biblioteca"><Biblioteca /></Route>
       <Route path="/ajustes"><Ajustes /></Route>
       <Route><Redirect to="/equipo" replace /></Route>
-    </Switch>
+    </Switch><Siguiente /><Buscador /></>
   )
 }

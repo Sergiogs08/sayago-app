@@ -52,9 +52,9 @@ export function Progreso({ que }: { que?: string }) {
 }
 /** Todos los ejercicios de un vistazo, del que más ha subido al que se ha parado. Al tocar uno pasa a ser el protagonista */
 function Marcador({ x, ids, actual, elegir }: { x: Expediente; ids: string[]; actual?: string; elegir: (id: string) => void }) {
-  const { d } = useSujeto(), [todos, ponT] = useState(false)
+  const { d, soyPreparador } = useSujeto(), [todos, ponT] = useState(false)
   const xs = useMemo(() => ids.flatMap((id) => { const v = evolucion(x.sesiones, id).filter((e) => e.rm > 0).map((e) => e.rm); return v.length > 1 ? [{ id, v, pct: (v.at(-1)! / v[0]! - 1) * 100 }] : [] }).sort((a, b) => b.pct - a.pct), [x.sesiones, ids]); if (xs.length < 2) return null
-  return <section className="pila junta"><h2>Todos tus ejercicios</h2><ul className="marcador">{xs.slice(0, todos ? undefined : 8).map(({ id, v, pct }) => { const lo = Math.min(...v), a = Math.max(...v) - lo || 1, P = v.map((q, i) => [2 + (i / (v.length - 1)) * 82, 25 - ((q - lo) / a) * 21] as const), sube = pct >= 0.5; return (
+  return <section className="pila junta"><h2>Todos {soyPreparador ? 'sus' : 'tus'} ejercicios</h2><ul className="marcador">{xs.slice(0, todos ? undefined : 8).map(({ id, v, pct }) => { const lo = Math.min(...v), a = Math.max(...v) - lo || 1, P = v.map((q, i) => [2 + (i / (v.length - 1)) * 82, 25 - ((q - lo) / a) * 21] as const), sube = pct >= 0.5; return (
     <li key={id}><button type="button" className={sube ? 'sube' : undefined} aria-current={id === actual || undefined} onClick={() => elegir(id)}><span className="crece">{d.ejercicios.get(id)?.nombre ?? id}</span>
       <svg viewBox="0 0 90 30" width="90" height="30" aria-hidden><polyline points={P.map((q) => q.join()).join(' ')} /><circle cx={P.at(-1)![0]} cy={P.at(-1)![1]} r="3" /></svg><b className="num">{signo(pct, Math.abs(pct) < 10 ? 1 : 0)} %</b></button></li>) })}</ul>
     {xs.length > 8 && !todos && <button type="button" className="boton lleno" onClick={() => ponT(true)}>Ver los {xs.length}</button>}</section>

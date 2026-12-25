@@ -41,7 +41,7 @@ Evidencia de la evolución integral (25/12/2026): 101 pruebas de unidad; versió
 
 Evidencia de la segunda vuelta de la evolución (25/12/2026): 102 pruebas de unidad; `tests/e2e/gimnasio.mjs` recorre cambio de ejercicio, descanso, cierre, diario y corrección de un vídeo; series a 360, 390 y 1440; mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84. Sin repetir: las pruebas con base de datos, que no cambia.
 
-Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, caída, publicada sin conexión, series a 360, 390 y 1440; 842 mandos a 390 px (los de Progreso, repetidos tras un arreglo); 4 móviles emulados; más de 5.000 textos con contraste mínimo de 4,84 en los dos temas. Sin repetir: servidor, asesoría y avisos, que necesitan la base local.
+Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, turno del preparador, medidas, caída, publicada sin conexión, series a 360, 390 y 1440; 856 mandos a 390 px y los mismos recorridos a 1440 (Progreso y Medidas, repetidos tras un arreglo); 4 móviles emulados; más de 5.000 textos con contraste mínimo de 4,84 en los dos temas. Sin repetir: servidor, asesoría y avisos, que necesitan la base local.
 
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.

@@ -11,6 +11,8 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] El fallo típico lo comete la figura, con la zona que se equivoca marcada
 - [x] Series de aproximación calculadas, con los discos de cada una
 - [x] Lista de la compra que sale del menú, en medidas de cocina
+- [x] Medidas colgadas del cuerpo, como en el patrón de un sastre: se toca una y arde su zona
+- [x] Preparador: al resolver un pendiente, el siguiente queda a un toque; Ctrl K lleva a cualquier atleta, sección o ejercicio
 - [ ] Pruebas con base de datos sin repetir: no cambia nada de la base
 
 ## Segunda vuelta de la evolución (25/12/2026)

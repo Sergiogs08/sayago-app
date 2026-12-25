@@ -8,7 +8,8 @@ import { poseMusculo } from '../escena/Escena.tsx'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Comparador, TresFotos } from '../ui/Fotos.tsx'
-import { Confirmar, Fecha, Grafica, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
+import { Confirmar, Fecha, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
+import { Curva } from '../ui/Heroe.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { guardarMedida, idMedida } from './acciones.ts'
 
@@ -24,9 +25,18 @@ export const cuando = (c: NonNullable<ReturnType<typeof proximoControl>>) => c.f
 export function Medidas({ que }: { que?: string }) {
   const { x } = useSujeto(), [, ir] = useLocation(), c = proximoControl(x), [sel, ponSel] = useState<string>('cintura')
   if (que) return <Tomar key={que} que={que} />
-  return <Lamina titulo="Medidas" alto={46} pose={{ ...poseMusculo(musculoDe(sel)), oro: Object.fromEntries(zonaDe(sel).map((m) => [m, 1])), foco: zonaDe(sel), fuerza: 0.35 }} etiqueta="Figura con la zona elegida resaltada" portada={<><header><h1 className="medio">Tus medidas</h1>{c && <p className="suave">{cuando(c)}</p>}</header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
+  const q = cambioDe(x, sel), p = PUNTO.get(sel)!, oro = Object.fromEntries(zonaDe(sel).map((m) => [m, 1]))
+  return <Lamina titulo="Medidas" alto={84} pose={x.medidas.length ? { giro: 0, y: 0.6, alto: 2.08, oro, anclas: true } : { ...poseMusculo('abdomen'), oro, rotulo: 'Medidas' }} etiqueta="Tu cuerpo con lo que mide cada zona. Debajo está todo en una lista." sobre={<Cinta sel={sel} ponSel={ponSel} />}
+    portada={<><header><h1 className={q ? 'menor fila entre' : 'menor'}>{q ? <><span>{p.nombre}</span><span className="num fijo">{num(q.ultima.v)} <small className="suave">{p.u}</small></span></> : 'Tus medidas'}</h1><p className="suave">{q && <>{q.cambio === null ? '' : `${Math.abs(q.cambio) < 0.05 ? 'Igual que' : `${signo(q.cambio)} ${p.u} desde`} el ${corta(q.primera.fecha)}. `}</>}{c && (c.faltan > 1 ? `Siguiente control en ${c.faltan} días.` : cuando(c))}</p></header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
     <div className="pila ancha"><Segmento nombre="Qué ver" v="medidas" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'cuerpo') ir('/cuerpo') }} /><Evolucion sel={sel} ponSel={ponSel} /></div>
   </Lamina>
+}
+/** Dónde abraza la cinta cada zona, en metros sobre la estatua de frente, y a qué lado se cuelga su cifra */
+const CINTA: [ids: string[], nombre: string, lado: -1 | 1, x: number, z: number][] = [[['hombros'], 'Hombros', -1, 0.2, 1.41], [['brazo-d', 'brazo-i'], 'Brazo', -1, 0.25, 1.19], [['antebrazo-d', 'antebrazo-i'], 'Antebrazo', -1, 0.31, 0.97], [['muslo-d', 'muslo-i'], 'Muslo', -1, 0.13, 0.66], [['pecho'], 'Pecho', 1, 0.12, 1.31], [['cintura'], 'Cintura', 1, 0.12, 1.1], [['cadera'], 'Cadera', 1, 0.16, 0.89], [['gemelo-d', 'gemelo-i'], 'Gemelo', 1, 0.13, 0.38]]
+/** Las medidas colgadas del cuerpo, como en el patrón de un sastre. Al tocar una, arde su zona y pasa a ser la cifra grande */
+function Cinta({ sel, ponSel }: { sel: string; ponSel: (id: string) => void }) {
+  const { x } = useSujeto()
+  return <div className="cinta">{CINTA.map(([ids, nombre, lado, X, z]) => { const id = ids.find((i) => cambioDe(x, i)), q = id && cambioDe(x, id); return id && q && <button key={nombre} type="button" className={lado < 0 ? 'izda' : 'dcha'} aria-pressed={ids.includes(sel)} style={{ ['--x' as string]: X * lado, ['--z' as string]: z }} onPointerDown={(e) => e.stopPropagation()} onClick={() => { sonar('marca'); ponSel(id) }}><span>{nombre}</span><b className="num">{num(q.ultima.v)}</b></button> })}</div>
 }
 /** Todo lo medido: última cifra, cambio desde el inicio, evolución, fotos e historial */
 export function Evolucion({ sel, ponSel }: { sel: string; ponSel: (id: string) => void }) {
@@ -39,7 +49,7 @@ export function Evolucion({ sel, ponSel }: { sel: string; ponSel: (id: string) =
   const filas = (xs: Punto_[]) => <ul className="lista medidas">{xs.filter((q) => con.includes(q) && !q.id.endsWith('-i') || (q.id.endsWith('-i') && con.includes(q) && !con.some((o) => o.id === q.par))).map((q) => { const b = q.id.endsWith('-d') ? PUNTO.get(q.par!) : undefined; return <Fila key={q.id} a={q} b={b && con.includes(b) ? b : undefined} nombre={b && con.includes(b) ? q.nombre.replace(' derecho', '') : q.nombre} /> })}</ul>
   const u = ms.at(-1)!, cc = cinturaCadera(u.v), su = sumaPliegues(u.v), plie = PLIEGUES.filter((q) => con.includes(q))
   return <>
-    {p && ps.length > 0 && <section className="pila" ref={dir}><div className="fila entre"><h2>{p.nombre}</h2><b className="num grande">{ps[i]!.texto}</b></div>{ps.length > 1 ? <Grafica ps={ps} sel={i} elegir={ponK} unidad={p.u} nombre={p.nombre} /> : <p className="suave">Con el próximo control verás aquí la evolución.</p>}<p className="suave chica">{larga(ps[i]!.fecha)}</p></section>}
+    {p && ps.length > 0 && <section className="pila" ref={dir}><h2 className={soyPreparador ? undefined : 'oculto'}>{p.nombre}</h2>{ps.length > 1 ? <Curva ps={ps} sel={i} elegir={ponK} unidad={p.u} nombre={p.nombre} /> : <p className="suave">Con el próximo control verás aquí la evolución.</p>}<p className="fila entre heroe-dia"><span className="suave">{larga(ps[i]!.fecha)}</span><b className="num grande">{ps[i]!.texto}</b></p></section>}
     <section><h2>Perímetros <span className="suave chica">cm{ms.length > 1 && ', y cambio desde el inicio'}</span></h2>{filas(PERIMETROS)}</section>
     {plie.length > 0 && <section><h2>Pliegues <span className="suave chica">mm</span></h2>{filas(PLIEGUES)}</section>}
     {(cc || su) && <dl className="datos">{cc && <div className="dato"><dt>Cintura entre cadera</dt><dd>{num(cc, 2)}</dd></div>}{su && <div className="dato"><dt>Suma de pliegues</dt><dd>{num(su)}<small> mm</small></dd></div>}</dl>}

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { IDS_MUSCULO, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { sonar } from '../ui/sonido.ts'
 import { motor, VISTA, type Pose } from './motor.ts'
@@ -12,15 +12,15 @@ export function Escena() {
   return <><div className="sala" aria-hidden="true" /><div ref={q} className="rotulo" aria-hidden="true" /><canvas ref={r} className="lienzo" aria-hidden="true" /></>
 }
 /** Hueco de la pantalla por el que se ve la estatua. Se gira con el dedo; con `tocar`, además, se elige músculo. */
-export function Hueco({ pose, tocar, etiqueta }: { pose: Pose; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string }) {
+export function Hueco({ pose, tocar, etiqueta, children }: { /** rótulos colgados del cuerpo */ children?: ReactNode; pose: Pose; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string }) {
   const r = useRef<HTMLDivElement>(null), clave = JSON.stringify(pose), ini = useRef<[number, number, boolean] | null>(null)
   useLayoutEffect(() => { motor.poner(r.current!, pose) }, [clave]) // eslint-disable-line
   useLayoutEffect(() => { const e = r.current!; return () => motor.quitar(e) }, [])
   const suelta = () => { ini.current = null; motor.suelta() }
-  return <div ref={r} className="hueco" role={etiqueta ? 'img' : undefined} aria-label={etiqueta} aria-hidden={etiqueta ? undefined : true}
+  return <div ref={r} className="hueco" role={etiqueta ? children ? 'group' : 'img' : undefined} aria-label={etiqueta} aria-hidden={etiqueta ? undefined : true}
     onPointerDown={(e) => { if (e.button) return; ini.current = [e.clientX, e.clientY, false] }}
     onPointerMove={(e) => { const q = ini.current; if (!q) return; if (!q[2]) { if (Math.abs(e.clientX - q[0]) < 6) return; q[2] = true; r.current!.setPointerCapture(e.pointerId); motor.coge(e.clientX) } motor.arrastra(e.clientX, Math.min(520, r.current!.clientWidth)) }}
-    onPointerUp={(e) => { const q = ini.current; if (q && !q[2] && tocar && Math.hypot(e.clientX - q[0], e.clientY - q[1]) < 8) { const m = motor.toca(e.clientX, e.clientY); if (m) { sonar('marca'); tocar(PARTES[m].de, m) } } suelta() }} onPointerCancel={suelta} />
+    onPointerUp={(e) => { const q = ini.current; if (q && !q[2] && tocar && Math.hypot(e.clientX - q[0], e.clientY - q[1]) < 8) { const m = motor.toca(e.clientX, e.clientY); if (m) { sonar('marca'); tocar(PARTES[m].de, m) } } suelta() }} onPointerCancel={suelta}>{children}</div>
 }
 /** Encuadre de varios músculos a la vez: de frente o de espaldas según dónde esté la mayoría */
 export function poseDe(ms: readonly Musculo[], y = 0.86, alto = 1.42): Pose { const v = ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0); const bajos = ms.filter((m) => VISTA[m][1] < 0.95), giro = v > 0 ? 202 : 22; return bajos.length * 2 > ms.length ? { giro, y: bajos.reduce((a, m) => a + VISTA[m][1], 0) / bajos.length, alto: alto * 0.94, bajo: true } : { giro, y, alto } }
