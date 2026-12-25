@@ -31,7 +31,7 @@ export const MUSCULOS = {
 export type Musculo = keyof typeof MUSCULOS
 export const IDS_MUSCULO = Object.keys(MUSCULOS) as Musculo[]
 
-export type Equipo = 'barra' | 'mancuernas' | 'polea' | 'máquina' | 'peso corporal' | 'multipower' | 'suspensión'
+export type Equipo = 'barra' | 'mancuernas' | 'polea' | 'máquina' | 'peso corporal' | 'multipower' | 'suspensión' | 'pesa rusa'
 export interface Ejercicio {
   id: string; nombre: string; equipo: Equipo
   primarios: Musculo[]; secundarios: Musculo[]

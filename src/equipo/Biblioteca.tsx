@@ -32,7 +32,7 @@ export function Biblioteca() {
     </Lamina>
   )
 }
-const EQ: Equipo[] = ['barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower', 'suspensión']
+const EQ: Equipo[] = ['barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower', 'suspensión', 'pesa rusa']
 function FormEj({ e, cerrar }: { e: Ejercicio | null; cerrar: () => void }) {
   const d = useDatos(), { avisar } = useMarco(), [f, pon] = useState({ nombre: e?.nombre ?? '', equipo: e?.equipo ?? 'máquina' as Equipo, salto: e?.salto ?? 2.5, preparacion: e?.preparacion ?? '', claves: e?.claves.join('\n') ?? '', error: e?.error ?? '', pri: e?.primarios ?? [] as Musculo[], sec: e?.secundarios ?? [] as Musculo[] })
   const guardar = async () => { const id = e?.id ?? 'propio-' + nuevoId(); if (await d.guardar('ejercicio', id, null, { id, nombre: f.nombre.trim(), equipo: f.equipo, primarios: f.pri, secundarios: f.sec, salto: f.salto, preparacion: f.preparacion.trim(), claves: f.claves.split('\n').map((q) => q.trim()).filter(Boolean).slice(0, 8), error: f.error.trim(), propio: true })) { avisar('Ejercicio guardado.'); cerrar() } }

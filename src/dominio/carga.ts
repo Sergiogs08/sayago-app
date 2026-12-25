@@ -4,9 +4,9 @@ import type { Ejercicio } from './tipos.ts'
 export const DISCOS = [25, 20, 15, 10, 5, 2.5, 1.25] as const
 export type Forma = 'barra' | 'mancuernas' | 'placas' | 'discos' | 'lastre' | null
 /** Máquinas que se cargan con discos en vez de con pasador */
-export const DE_DISCOS = new Set(['hack', 'prensa', 'prensa-una', 'gemelo-prensa', 'pendulo', 'sentadilla-cinturon', 'hip-thrust-maquina', 'gemelo-sentado', 'tibial-maquina', 'press-inclinado-maquina', 'press-declinado-maquina', 'press-convergente', 'remo-discos', 'remo-t', 'jalon-maquina', 'hack-inversa', 'prensa-alta'])
+export const DE_DISCOS = new Set(['hack', 'prensa', 'prensa-una', 'gemelo-prensa', 'pendulo', 'sentadilla-cinturon', 'hip-thrust-maquina', 'gemelo-sentado', 'tibial-maquina', 'press-inclinado-maquina', 'press-declinado-maquina', 'press-convergente', 'remo-discos', 'remo-t', 'jalon-maquina', 'hack-inversa', 'prensa-alta', 'prensa-estrecha', 'press-hombro-discos', 'press-plano-maquina', 'remo-bajo-discos', 'jalon-frontal-discos', 'sentadilla-v', 'encogimientos-maquina', 'remo-discos-una', 'press-convergente-una', 'jalon-maquina-una', 'press-hombro-discos-una'])
 /** Los discos van todos en la misma punta */
-const EN_LA_PUNTA = new Set(['remo-t', 'press-landmine'])
+const EN_LA_PUNTA = new Set(['remo-t', 'press-landmine', 'remo-landmine', 'sentadilla-landmine'])
 /** Barra corta o barra Z, de 10 kg */
 export const BARRA_CORTA = new Set(['curl-barra', 'curl-ez', 'press-frances', 'curl-inverso', 'curl-scott-ez', 'remo-menton'])
 /** Se hace con una sola mancuerna */
@@ -32,6 +32,7 @@ export function explica(e: Pick<Ejercicio, 'id' | 'equipo'>, kg: number): string
   if (f === 'barra') { const b = barraDe(kg, e.id), m = montaje(kg, b); return (m.discos.length ? `Barra de ${b} kg y ${lista(m.discos)} por lado` : kg < b ? `Menos que la barra de ${b} kg` : `Solo la barra de ${b} kg`) + falta(m.falta * 2) }
   if (f === 'discos') { if (EN_LA_PUNTA.has(e.id)) { const m = porLado(kg); return (m.discos.length ? `Discos de ${lista(m.discos)}` : 'Sin discos') + falta(m.falta) } const m = porLado(kg / 2); return (m.discos.length ? `${lista(m.discos)} por lado, sin contar la máquina` : 'Sin discos') + falta(m.falta * 2) }
   if (f === 'mancuernas') return UNA_SOLA.has(e.id) ? `Una mancuerna de ${n(kg)} kg` : `Una mancuerna de ${n(kg)} kg en cada mano`
+  if (e.equipo === 'pesa rusa') return kg > 0 ? `Una pesa rusa de ${n(kg)} kg` : ''
   if (f === 'placas') return `Pasador en ${n(kg)} kg${DOS_POLEAS.has(e.id) ? ' en cada polea' : ''}`
   if (f === 'lastre') return kg > 0 ? `Tu peso y ${n(kg)} kg colgados del cinturón` : 'Tu propio peso, sin lastre'
   return ''

@@ -2,6 +2,7 @@ import { estacion, guias, MAS } from './libres.ts'
 import { fija, perfil, tuboM } from './taller.ts'
 import { MAQUINAS } from './maquinas.ts'
 import { variantes } from './variantes.ts'
+import { masMaquinas } from './mas-maquinas.ts'
 import { m, DE_PIE, barra, manc, mancs, asa, PRO, NEU, ARR, cable, polea, cil, torre, pad, pata, banco, asiento, jaula, cuelga, pie, SUP, quieta, jarra, giraX, pie_, curl, giraEjeX, sentado, agarre, carro, lastre, type Demo } from './material.ts'
 import type { Postura, Resuelto } from './esqueleto.ts'
 import { entre, espejo, euler, G, mas, menos, por, uni, type V } from './mates.ts'
@@ -107,6 +108,6 @@ const LIBRES: Record<string, Demo> = {
 }
 export { espejo, entre }
 const BASE: Record<string, Demo> = { ...LIBRES, ...MAS, ...MAQUINAS }
-export const DEMOS: Record<string, Demo> = { ...BASE, ...variantes(BASE) }
+export const DEMOS: Record<string, Demo> = (() => { const v = { ...BASE, ...variantes(BASE) }; return { ...v, ...masMaquinas(v) } })()
 /** A una mano o a una pierna: solo se enciende el lado que trabaja */
 for (const id of ['remo-manc', 'lateral-polea', 'serrato-polea', 'rotacion-externa', 'patada-gluteo-polea', 'trx-remo-una-mano', 'trx-pistol', 'bulgara', 'zancadas', 'subida-cajon', 'extension-cuad-una', 'curl-femoral-pie', 'prensa-una', 'patada-gluteo-maquina', 'jalon-una', 'remo-polea-una', 'curl-bayesiano', 'triceps-una', 'abduccion-polea', 'curl-concentrado', 'rotacion-interna', 'press-landmine', 'curl-scott-manc', 'patada-triceps', 'zancada-inversa', 'zancada-multipower', 'bulgara-multipower', 'prensa-horizontal-una', 'curl-femoral-tumbado-una', 'curl-femoral-sentado-una', 'rumano-una', 'puente-una', 'patada-cuadrupedia', 'aduccion-polea', 'gemelo-una', 'inclinacion-lateral']) DEMOS[id]!.solo = true

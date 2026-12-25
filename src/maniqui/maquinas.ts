@@ -12,18 +12,18 @@ const cinta = (o: Obra, via: V[]) => cordon(o, via, 0.09, 5)
 type Pared = [z: number, alto: number]
 /** Fuerza de brazos sentado: el asiento es uno y cambian el ángulo del respaldo, el recorrido de las manos y el eje de las palancas */
 interface Fuerza { id: string; giro: number; alza?: number; /** inclinación del tronco */ rot: number; y?: number; de: V; a: V; piv: V; /** el eje de la empuñadura */ eje?: V; polo: (k: number) => V; /** por dónde sale la palanca, en reposo */ codos: V[]; pila?: Pared; /** dónde llevan los discos */ discos?: [V, V]; marco: (o: Obra, M: Mec) => void; respaldo?: number; pies?: Pie; hombro?: [number, number]; esp?: (k: number) => V; cuello?: number; baja?: boolean }
-const fuerza = (f: Fuerza): Demo => {
+export const fuerza = (f: Fuerza): Demo => {
   const M = mec(f.de, f.a, f.piv), y = f.y ?? 5.9, e0 = f.eje ?? PRO
   return {
     baja: f.baja ?? false, giro: f.giro, alza: f.alza,
     postura: (k) => ({ tronco: { ...sentado(f.rot, y), esp: f.esp?.(k), cuello: f.cuello }, manos: () => mano(M, k, f.de, e0, f.polo(k)), pies: f.pies ?? pie(2, 3.9, 10), hombro: f.hombro }),
     cosas: (_r, k) => [...(f.respaldo === undefined ? silla(90 + f.rot, y - 0.05) : banco([0, y - 0.05, 0], f.respaldo, 6.4)),
-      ...brazos(f.id, M, k, (o, l, s) => { const g = l(f.de), u: V = [Math.sign(e0[0]) * e0[0] * s * (e0[0] < 0 ? 1 : 1), e0[1], e0[2]], dir: V = [e0[0] * s, e0[1], e0[2]]; void u; agarre(o, g, dir, 0.78); F(o, f.codos.map(l), 0.24, 0.2, 1.1); eje(o, [0, 0, 0], 0.42, 0.46, [M.d[0] * s, M.d[1], M.d[2]]); if (f.discos) { const c = l(f.discos[0]); tuboM(o, [c[0] - 0.3 * s, c[1], c[2]], c, 0.34, 4) } }),
+      ...brazos(f.id, M, k, (o, l, s) => { const g = l(f.de), u: V = [Math.sign(e0[0]) * e0[0] * s * (e0[0] < 0 ? 1 : 1), e0[1], e0[2]], dir: V = [e0[0] * s, e0[1], e0[2]]; void u; agarre(o, g, dir, 0.78); F(o, [M.P, ...f.codos.slice(1)].map(l), 0.24, 0.2, 1.1); eje(o, [0, 0, 0], 0.42, 0.46, [M.d[0] * s, M.d[1], M.d[2]]); if (f.discos) { const c = l(f.discos[0]); tuboM(o, [c[0] - 0.3 * s, c[1], c[2]], c, 0.34, 4) } }),
       ...(f.discos ? cuernosDe(M, k, f.discos[0], f.discos[1]) : []), ...(f.pila ? torre(0, f.pila[0], f.pila[1]) : []), fija(f.id + 'marco', (o) => f.marco(o, M))],
   }
 }
 /** Yugo que baja del techo de la máquina hasta los ejes */
-const yugo = (o: Obra, M: Mec, z: number, y = M.P[1] + 0.9) => { F(o, [[-M.P[0], M.P[1], M.P[2]], [-M.P[0], y, M.P[2]], [-M.P[0], y, z], [M.P[0], y, z], [M.P[0], y, M.P[2]], [M.P[0], M.P[1], M.P[2]]], 0.3, 0.26, 1.2) }
+export const yugo = (o: Obra, M: Mec, z: number, y = M.P[1] + 0.9) => { F(o, [[-M.P[0], M.P[1], M.P[2]], [-M.P[0], y, M.P[2]], [-M.P[0], y, z], [M.P[0], y, z], [M.P[0], y, M.P[2]], [M.P[0], M.P[1], M.P[2]]], 0.3, 0.26, 1.2) }
 
 const pecho: Record<string, Demo> = {
   'press-maquina': fuerza({ id: 'pm', giro: 42, rot: -8, de: [3.9, 9.3, 1.0], a: [2.75, 9.3, 5.25], piv: [3.2, 17, 2.2], eje: [-1, 0.2, 0], polo: () => [1, -0.35, -0.7], codos: [[3.2, 17, 2.2], [5.1, 16.4, 2.0], [5.1, 9.12, 1.0], [4.5, 9.2, 1.0]], pila: [-4.6, 17.6], marco: (o, M) => { yugo(o, M, -4.2, 17.6); F(o, [[0, 0.2, 0.8], [0, 0.2, -4.4]], 0.32, 0.18) } }),
@@ -42,9 +42,9 @@ const libro = (id: string, atras: boolean): Demo => {
 }
 /** Remo sentado con el pecho apoyado */
 interface Tiron { id: string; giro: number; de: V; a: V; piv: V; eje: V; polo: V; codos: V[]; pila?: Pared; discos?: [V, V]; marco: (o: Obra, M: Mec) => void; rot?: number; polo1?: V }
-const remo = (f: Tiron): Demo => { const M = mec(f.de, f.a, f.piv), i = f.rot ?? 10
+export const remo = (f: Tiron): Demo => { const M = mec(f.de, f.a, f.piv), i = f.rot ?? 10
   return { baja: false, giro: f.giro, postura: (k) => ({ tronco: { cadera: [0, 5.9, 0], rot: [i, 0, 0], esp: [m(3, -5, k), 0, 0] }, manos: () => mano(M, k, f.de, f.eje, f.polo1 ? entre(f.polo, f.polo1, k) : f.polo), pies: pie(2.4, 2.7, 12), hombro: [0, m(8, -14, k)] }),
-    cosas: (_r, k) => [...asiento([0, 5.9, 0]), ...pad([0, 9.35, 2.38], [1.15, 0.34, 1.75], 80), fija(f.id + 'marco', (o) => { F(o, [[0, 9.2, 2.7], [0, 9, 3.4], [0, 3.6, 3.6], [0, 0.3, 3.0]], 0.3, 0.26, 1.2); f.marco(o, M) }), ...brazos(f.id, M, k, (o, l, s) => { agarre(o, l(f.de), [f.eje[0] * s, f.eje[1], f.eje[2]], 0.78); F(o, f.codos.map(l), 0.24, 0.2, 1.1); eje(o, [0, 0, 0], 0.42, 0.46, [M.d[0] * s, M.d[1], M.d[2]]) }), ...(f.discos ? cuernosDe(M, k, f.discos[0], f.discos[1]) : []), ...(f.pila ? torre(0, f.pila[0], f.pila[1], -1) : [])] } }
+    cosas: (_r, k) => [...asiento([0, 5.9, 0]), ...pad([0, 9.35, 2.38], [1.15, 0.34, 1.75], 80), fija(f.id + 'marco', (o) => { F(o, [[0, 9.2, 2.7], [0, 9, 3.4], [0, 3.6, 3.6], [0, 0.3, 3.0]], 0.3, 0.26, 1.2); f.marco(o, M) }), ...brazos(f.id, M, k, (o, l, s) => { agarre(o, l(f.de), [f.eje[0] * s, f.eje[1], f.eje[2]], 0.78); F(o, [M.P, ...f.codos.slice(1)].map(l), 0.24, 0.2, 1.1); eje(o, [0, 0, 0], 0.42, 0.46, [M.d[0] * s, M.d[1], M.d[2]]) }), ...(f.discos ? cuernosDe(M, k, f.discos[0], f.discos[1]) : []), ...(f.pila ? torre(0, f.pila[0], f.pila[1], -1) : [])] } }
 const espalda: Record<string, Demo> = {
   'remo-maquina': remo({ id: 'rm', giro: 222, de: [2.35, 9.2, 6.6], a: [2.8, 8.55, 2.5], piv: [3.3, 1.9, 5.0], eje: [-0.35, 1, 0], polo: [0.45, -0.6, -1], codos: [[3.3, 1.9, 5.0], [3.75, 4.4, 5.8], [3.6, 7.4, 6.6], [2.7, 8.1, 6.6], [2.55, 8.5, 6.6]], pila: [8.2, 14], marco: (o, M) => { F(o, [[-M.P[0], M.P[1], M.P[2]], [M.P[0], M.P[1], M.P[2]]], 0.3, 0.32); F(o, [[0, 0.2, 2.6], [0, 0.2, 8]], 0.32, 0.18); F(o, [[0, M.P[1], M.P[2]], [0, 0.3, M.P[2]]], 0.4, 0.34) } }),
   'remo-discos': remo({ id: 'rd', giro: 226, de: [2.1, 8.9, 6.7], a: [2.7, 7.9, 2.4], piv: [2.5, 17.2, 5.6], eje: [-0.15, 1, 0], polo: [0.4, -0.8, -1], codos: [[2.5, 17.2, 5.6], [4.0, 16.4, 5.7], [3.7, 11, 6.6], [3.3, 8.9, 6.7], [2.2, 8.9, 7.5], [2.1, 8.9, 6.7]], discos: [[4.1, 13.0, 6.2], [1, 0, 0]], marco: (o, M) => { for (const x of [-1, 1]) { F(o, [[M.P[0] * x, M.P[1], M.P[2]], [M.P[0] * x, M.P[1] + 0.7, M.P[2] + 0.8], [2.3 * x, 15.6, 9.2], [2.3 * x, 0.3, 9.8]], 0.32, 0.28, 1.4); F(o, [[2.3 * x, 0.24, 1], [2.3 * x, 0.24, 10.2]], 0.32, 0.22) } F(o, [[-2.3, 12.6, 9.35], [2.3, 12.6, 9.35]], 0.28, 0.28); for (const z of [1.4, 9.6]) pie_suelo(o, z, 2.7) } }),
@@ -75,7 +75,7 @@ const asientoAlto = (o: Obra) => { F(o, [[0, 4.65, 3.4], [0, 4.65, -1.4], [0, 0.
 const extension = (una: boolean): Demo => ({ baja: false, giro: 58, postura: (k) => { const p = (g: number, x = 1.35): Pie => ({ p: mas(giraX([x, KN[1], KN[2]], 4.4, g), [0, -0.76, 0]), punta: -g * 0.55, giro: 3, polo: [0.05, 1, 0.55] }); return { tronco: sentado(-14, 6.6), manos: () => ({ p: [2.0, 5.75, 0.35], eje: NEU, polo: [0.8, 0, -1] }), pies: una ? [p(m(-12, 84, k)), p(-12, -1.35)] : p(m(-12, 84, k)) } },
   cosas: (_r, k) => [...banco([0, 6.55, 0], 76, 6.2, false), ...pad([0, 5.15, 1.75], [1.6, 0.34, 2.3], -3), ...torre(0, -4.6, 14.5), fija('ext', (o) => { asientoAlto(o); baseTibia(o, KN, 2.95, -4.4) }), ...tibia('exp' + una, KN, -12, 84, k, 1, una)] })
 /** Carro con respaldo y hombreras sobre dos guías */
-const placaPies = (c: V, cab: number, an = 2.9, fo = 1.9) => plataforma(c, an, fo, cab)
+export const placaPies = (c: V, cab: number, an = 2.9, fo = 1.9) => plataforma(c, an, fo, cab)
 const prensa45 = (una: boolean, gem = false): Demo => { const d: V = [0, Math.sin(45 * G), Math.cos(45 * G)], c: V = [0, 3.7, 0], n: V = [0, d[2], -d[1]]
   const l = (k: number) => gem ? 9.35 + 0.42 * Math.sin((m(-24, 30, k)) * G) : m(9.0, 5.2, k), en = (k: number) => mas(c, por(d, l(k)))
   return { baja: !gem, giro: 62, alza: 12, postura: (k) => { const f = en(k), pi = (x: number): Pie => gem ? { p: mas(f, [x, -0.35 - 0.95 * n[1] + 0.2, 0.35 - 0.95 * n[2] - 0.2]), punta: -47 + m(-24, 30, k), giro: 4, delante: true, polo: [0.2, 1, -0.4] } : { p: [x, f[1] + 0.35, f[2] - 0.35], punta: -47, giro: 10 * Math.sign(x), polo: [0.35 * Math.sign(x), 1, -0.4] }; return { tronco: { cadera: [0, 3.75, 0], rot: [-52, 0, 0], esp: [6, 0, 0] }, manos: (b) => ({ p: b.T('pelvis', [2.35, 1.2, 0.4]), eje: [0, 0.5, 1], polo: [0.8, -0.2, -1] }), pies: una ? [pi(1.2), { p: [-1.7, 0, 3.4], giro: -10 }] : pi(gem ? 1.25 : 1.7) } },
