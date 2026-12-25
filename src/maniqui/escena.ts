@@ -7,6 +7,9 @@ import type { Encuadre, Pieza } from './motor.ts'
 
 /** Oro por músculo: entero en los principales y suave en los que ayudan */
 export function oroDe(ej: Pick<Ejercicio, 'primarios' | 'secundarios'>) { const o = new Float32Array(IDS_PARTE.length + 1); IDS_PARTE.forEach((q, i) => { const m = PARTES[q].de; o[i + 1] = ej.primarios.includes(m) ? 1 : ej.secundarios.includes(m) ? 0.3 : 0 }); return o }
+/** Oro de cada lado (izquierdo y derecho). A una mano o a una pierna, el otro lado queda en grafito; el centro del cuerpo trabaja entero */
+const CENTRO = new Set(['abdomen', 'lumbar'])
+export function oroLados(oro: Float32Array, d: Pick<Demo, 'solo'>, cambia = false): Float32Array { const o = new Float32Array(92); for (let i = 0; i < 46; i++) { const q = IDS_PARTE[i - 1], solo = d.solo && q && !CENTRO.has(PARTES[q].de); o[i] = solo && cambia ? 0 : oro[i]!; o[i + 46] = solo && !cambia ? 0 : oro[i]! } return o }
 /** Cuánto se hincha cada músculo en esta postura, a izquierda y derecha, en decímetros: se acorta y engorda cuando su articulación se cierra */
 export function contrae(c: Reposo, r: Resuelto, oro: Float32Array, fuerza = 1): Float32Array {
   const o = new Float32Array(92), J = c.juntas, t01 = (x: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -21,7 +24,7 @@ export function contrae(c: Reposo, r: Resuelto, oro: Float32Array, fuerza = 1): 
       recto_femoral: 0.11 * t01(rod, 80, 5), vasto_externo: 0.12 * t01(rod, 80, 5), vasto_interno: 0.15 * t01(rod, 70, 4), vasto_intermedio: 0.05 * t01(rod, 80, 5), biceps_femoral: 0.15 * t01(rod, 10, 110), semitendinoso: 0.13 * t01(rod, 10, 110), semimembranoso: 0.11 * t01(rod, 10, 110),
       gluteo_mayor: 0.16 * t01(cad, 80, 0), gluteo_medio: 0.05 * t01(cad, 60, 0), gemelo_interno: 0.15 * t01(tob, 0.1, 0.8), gemelo_externo: 0.14 * t01(tob, 0.1, 0.8), soleo: 0.07 * t01(tob, 0.1, 0.8),
     }
-    IDS_PARTE.forEach((q, k) => { o[k + 1 + i * 46] = (v[q] ?? 0) * (0.35 + 0.65 * Math.min(1, oro[k + 1]! * 1.2)) * fuerza })
+    IDS_PARTE.forEach((q, k) => { o[k + 1 + i * 46] = (v[q] ?? 0) * (0.35 + 0.65 * Math.min(1, oro[k + 1 + (oro.length > 46 ? i * 46 : 0)]! * 1.2)) * fuerza })
   }); return o
 }
 /** La misma postura vista en un espejo: para los que alternan los lados */

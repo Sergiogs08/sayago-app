@@ -5,7 +5,7 @@ import { disco, piezaMalla, tubo, type Mat, type Pieza } from './motor.ts'
 import { barraOlimpica, chapa, cierre, cojin, columna, correa, discoHierro, eje, elegidas, fija, grueso, kilosPlaca, mancuerna, montante, malla, perfil, puno, rodillo, roldana, torno, type Obra } from './taller.ts'
 
 /** Un ejercicio: postura y material según el recorrido `k`, de 0 (inicio) a 1 (final) */
-export interface Demo { /** la primera mitad es la bajada */ baja: boolean; postura: (k: number) => Postura; cosas?: (r: Resuelto, k: number) => Pieza[]; /** desde dónde se ve mejor, en grados */ giro?: number; alza?: number; /** isométrico: solo respira */ quieto?: boolean; /** alterna los lados en cada repetición */ alterna?: boolean }
+export interface Demo { /** la primera mitad es la bajada */ baja: boolean; postura: (k: number) => Postura; cosas?: (r: Resuelto, k: number) => Pieza[]; /** desde dónde se ve mejor, en grados */ giro?: number; alza?: number; /** isométrico: solo respira */ quieto?: boolean; /** alterna los lados en cada repetición */ alterna?: boolean; /** solo trabaja el lado izquierdo */ solo?: boolean }
 
 export const m = (a: number, b: number, k: number) => a + (b - a) * k
 export const DE_PIE = 9.46, X: V = [1, 0, 0]
@@ -90,6 +90,8 @@ export const pie_suelo = (o: Obra, z: number, an = 1.7) => perfil(o, [[-an, 0.2,
 export const agarre = (o: Obra, c: V, d: V, l = 0.8) => { const u = uni(d), a = (t: number) => mas(c, por(u, t)); torno(o, c, u, [[-l, 0], [-l, 0.17], [-l + 0.04, 0.19], [l - 0.04, 0.19], [l, 0.17], [l, 0]], 5, 20); for (const s of [-1, 1]) torno(o, a(s * l), por(u, s), [[-0.02, 0.15], [-0.02, 0.24], [0.03, 0.25], [0.12, 0.23], [0.12, 0]], 1, 20) }
 /** Cuerno con los discos de un lado, en un punto y una dirección cualesquiera */
 export const cuerno = (p: V, u: V, l = 2, partes = 1): Pieza[] => { const q = hacia([1, 0, 0], uni(u)); return [piezaMalla(malla('cuerno' + l, (o) => { torno(o, [0, 0, 0], [1, 0, 0], [[-0.1, 0], [-0.1, 0.36], [-0.04, 0.42], [0.04, 0.42], [0.08, 0.36], [0.08, 0.24], [l - 0.05, 0.24], [l, 0.2], [l, 0]], 2, 28); torno(o, [0, 0, 0], [1, 0, 0], [[l - 0.01, 0.16], [l + 0.03, 0.14], [l + 0.03, 0]], 1, 20) }), p, q), ...enfila(mas(p, por(uni(u), 0.1)), uni(u), porLado(kg / 2 / partes).discos, false)] }
+/** Un cuerno a cada lado de un carro */
+export const placaDe = (c: V, x: number, l = 2.2): Pieza[] => [-1, 1].flatMap((s) => [tubo(mas(c, [0.9 * s, 0, 0]), mas(c, [x * s, 0, 0]), 0.24, 4), ...cuerno(mas(c, [x * s, 0, 0]), [s, 0, 0], l)])
 /** Los dos cuernos de unas palancas, que se mueven con ellas */
 export const cuernosDe = (M: Mec, k: number, v: V, u: V = [1, 0, 0], l = 2): Pieza[] => { const p = M.en(k, v), d = M.dir(k, u); return [...cuerno(p, d, l), ...cuerno(espejo(p), espejo(d), l)] }
 export const mano = (M: Mec, k: number, p0: V, eje0: V, polo: V): Mano => ({ p: M.en(k, p0), eje: M.dir(k, eje0), polo })

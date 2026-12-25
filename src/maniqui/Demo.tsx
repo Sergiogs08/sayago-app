@@ -5,7 +5,7 @@ import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { DEMOS } from './ejercicios.ts'
-import { contrae, despeja, encuadre, enmarca, oroDe, plantea } from './escena.ts'
+import { contrae, despeja, encuadre, enmarca, oroDe, oroLados, plantea } from './escena.ts'
 import { mas, por, type V } from './mates.ts'
 import { cargarCuerpo, Escultura, type Cuerpo, type Encuadre } from './motor.ts'
 
@@ -52,7 +52,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
     const lim: (() => void)[] = []
     abreTaller().then((ta) => {
       if (!vivo) return
-      const base = encuadre(ta.c, d, pesoRef.current), oro = oroDe(ej), foco = HUESO[ej.primarios[0]!], gm = foco ? despeja(ta.c, d, foco[0], foco[1], pesoRef.current) : base.giro, lado = Math.sin(gm - base.giro) < 0 ? 1 : -1; focoGiro.current = gm; Object.assign(e, { t: 0, giro: base.giro - (quieto0 ? 0 : 0.7), mGiro: base.giro, alza: base.alza, mAlza: base.alza, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false }); e.vista = null; ponVista(null)
+      const base = encuadre(ta.c, d, pesoRef.current), oro = [oroLados(oroDe(ej), d), oroLados(oroDe(ej), d, true)], foco = HUESO[ej.primarios[0]!], gm = foco ? despeja(ta.c, d, foco[0], foco[1], pesoRef.current) : base.giro, lado = Math.sin(gm - base.giro) < 0 ? 1 : -1; focoGiro.current = gm; Object.assign(e, { t: 0, giro: base.giro - (quieto0 ? 0 : 0.7), mGiro: base.giro, alza: base.alza, mAlza: base.alza, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false }); e.vista = null; ponVista(null)
       cj.prepend(ta.lz)
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto) return
@@ -62,12 +62,12 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         e.mGiro += e.vel * dt; e.vel *= Math.exp(-3 * dt); if (Math.abs(e.vel) < 0.01) e.vel = 0
         const solo = e.anda && !e.tocado && !e.vista && !quieto0; if (solo) { const pl = Math.floor(e.t / CICLO / REPS_PLANO) % 4; e.mGiro = cerca(e.giro, pl === 1 ? gm : pl === 3 ? base.giro + lado * 1.15 : base.giro); e.mCerca = pl === 1 && foco ? 0.72 : 0; e.mAlza = pl === 3 ? Math.max(0.1, base.alza * 0.7) : base.alza }
         const s = 1 - Math.exp((solo ? -1.7 : -9) * dt), va = (a: number, b: number) => Math.abs(b - a) < 0.0005 ? b : a + (b - a) * s; e.giro = va(e.giro, e.mGiro); e.alza = va(e.alza, e.mAlza); e.zoom = va(e.zoom, e.mZoom); e.cerca = va(e.cerca, e.mCerca)
-        e.entra = Math.min(1, e.entra + dt * 1.9); const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : momento(e.t, d.baja), { r, piezas } = plantea(ta.c, d, q.k, !!d.alterna && n % 2 === 1, pesoRef.current, e.entra, quieto0 ? 0 : d.quieto ? Math.sin(e.t * 1.6) : aire(e.t, d.baja)), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
+        e.entra = Math.min(1, e.entra + dt * 1.9); const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : momento(e.t, d.baja), otro = !!d.alterna && n % 2 === 1, oL = oro[otro ? 1 : 0]!, { r, piezas } = plantea(ta.c, d, q.k, otro, pesoRef.current, e.entra, quieto0 ? 0 : d.quieto ? Math.sin(e.t * 1.6) : aire(e.t, d.baja)), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
         const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); c.radio /= e.zoom
         if (e.cerca > 0 && foco) { const p = r.p[foco[0]]!, z = e.cerca, m = (a: number, b: number) => a + (b - a) * z; c = { ...c, centro: mas(por(c.centro, 1 - z), por(p, z)) as V, radio: m(c.radio, foco[2] * 1.15 / e.zoom) } }
-        try { ta.e.pintar(r, piezas, oro, 0.25 + activo * 0.75, c, contrae(ta.c, r, oro, 0.75 + activo * 0.35)) } catch { ponFallo('El dibujo se ha parado.'); return }
+        try { ta.e.pintar(r, piezas, oL, 0.25 + activo * 0.75, c, contrae(ta.c, r, oL, 0.75 + activo * 0.35)) } catch { ponFallo('El dibujo se ha parado.'); return }
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
         if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca) raf = requestAnimationFrame(pinta); else antes = 0

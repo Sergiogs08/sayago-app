@@ -4,18 +4,18 @@ import type { Ejercicio } from './tipos.ts'
 export const DISCOS = [25, 20, 15, 10, 5, 2.5, 1.25] as const
 export type Forma = 'barra' | 'mancuernas' | 'placas' | 'discos' | 'lastre' | null
 /** Máquinas que se cargan con discos en vez de con pasador */
-export const DE_DISCOS = new Set(['hack', 'prensa', 'prensa-una', 'gemelo-prensa', 'pendulo', 'sentadilla-cinturon', 'hip-thrust-maquina', 'gemelo-sentado', 'tibial-maquina', 'press-inclinado-maquina', 'press-declinado-maquina', 'press-convergente', 'remo-discos', 'remo-t', 'jalon-maquina'])
+export const DE_DISCOS = new Set(['hack', 'prensa', 'prensa-una', 'gemelo-prensa', 'pendulo', 'sentadilla-cinturon', 'hip-thrust-maquina', 'gemelo-sentado', 'tibial-maquina', 'press-inclinado-maquina', 'press-declinado-maquina', 'press-convergente', 'remo-discos', 'remo-t', 'jalon-maquina', 'hack-inversa', 'prensa-alta'])
 /** Los discos van todos en la misma punta */
-const EN_LA_PUNTA = new Set(['remo-t'])
+const EN_LA_PUNTA = new Set(['remo-t', 'press-landmine'])
 /** Barra corta o barra Z, de 10 kg */
-export const BARRA_CORTA = new Set(['curl-barra', 'curl-ez', 'press-frances'])
+export const BARRA_CORTA = new Set(['curl-barra', 'curl-ez', 'press-frances', 'curl-inverso', 'curl-scott-ez', 'remo-menton'])
 /** Se hace con una sola mancuerna */
-const UNA_SOLA = new Set(['remo-manc', 'sentadilla-goblet', 'curl-concentrado'])
+const UNA_SOLA = new Set(['remo-manc', 'sentadilla-goblet', 'curl-concentrado', 'pullover-manc', 'curl-scott-manc', 'extension-manc-cabeza', 'patada-triceps', 'gemelo-una', 'giro-ruso', 'inclinacion-lateral', 'paseo-maleta'])
 /** Con cinturón de lastre */
-const CON_CINTURON = new Set(['dominadas', 'dominadas-supinas', 'fondos'])
+const CON_CINTURON = new Set(['dominadas', 'dominadas-supinas', 'dominadas-neutras', 'fondos'])
 /** Dos columnas, una por mano */
-const DOS_POLEAS = new Set(['cruce-polea', 'cruce-polea-baja', 'pajaros-polea'])
-export const formaDe = (e: Pick<Ejercicio, 'id' | 'equipo'>): Forma => e.equipo === 'barra' ? 'barra' : e.equipo === 'mancuernas' ? 'mancuernas' : e.equipo === 'polea' ? 'placas' : e.equipo === 'multipower' ? 'discos' : e.equipo === 'máquina' ? DE_DISCOS.has(e.id) ? 'discos' : 'placas' : CON_CINTURON.has(e.id) ? 'lastre' : null
+const DOS_POLEAS = new Set(['cruce-polea', 'cruce-polea-baja', 'pajaros-polea', 'cruce-polea-alta', 'aperturas-polea', 'press-polea', 'curl-polea-alta', 'triceps-cruzado'])
+export const formaDe = (e: Pick<Ejercicio, 'id' | 'equipo'>): Forma => EN_LA_PUNTA.has(e.id) ? 'discos' : e.equipo === 'barra' ? 'barra' : e.equipo === 'mancuernas' ? 'mancuernas' : e.equipo === 'polea' ? 'placas' : e.equipo === 'multipower' ? 'discos' : e.equipo === 'máquina' ? DE_DISCOS.has(e.id) ? 'discos' : 'placas' : CON_CINTURON.has(e.id) ? 'lastre' : null
 /** Discos de un lado, del más grande al más pequeño, y lo que no se puede poner */
 export function porLado(kg: number): { discos: number[]; falta: number } { let r = Math.max(0, kg); const discos: number[] = []; for (const d of DISCOS) while (r >= d - 1e-6 && discos.length < 9) { discos.push(d); r -= d } return { discos, falta: Math.round(r * 100) / 100 } }
 /** La barra olímpica pesa 20 kg; por debajo se usa la de 10 */

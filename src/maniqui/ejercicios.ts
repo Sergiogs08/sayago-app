@@ -1,6 +1,7 @@
 import { estacion, guias, MAS } from './libres.ts'
 import { fija, perfil, tuboM } from './taller.ts'
 import { MAQUINAS } from './maquinas.ts'
+import { variantes } from './variantes.ts'
 import { m, DE_PIE, barra, manc, mancs, asa, PRO, NEU, ARR, cable, polea, cil, torre, pad, pata, banco, asiento, jaula, cuelga, pie, SUP, quieta, jarra, giraX, pie_, curl, giraEjeX, sentado, agarre, carro, lastre, type Demo } from './material.ts'
 import type { Postura, Resuelto } from './esqueleto.ts'
 import { entre, espejo, euler, G, mas, menos, por, uni, type V } from './mates.ts'
@@ -105,4 +106,7 @@ const LIBRES: Record<string, Demo> = {
   'trx-pistol': { baja: true, giro: 55, postura: (k) => ({ tronco: { cadera: [0.35, m(DE_PIE - 0.15, 4.3, k), m(0, -2.1, k)], rot: [m(0, 26, k), 0, 0], esp: [m(0, 6, k), 0, 0] }, manos: (b) => ({ p: [0.95, m(b.S[1] - 1.2, b.S[1] + 1.1, k), b.S[2] + m(3.6, 5.2, k)], eje: [-0.3, 1, 0], polo: [0.6, -1, -0.3] }), pies: [{ p: [0.95, 0, 0], giro: 4 }, { p: [-1.1, m(1.2, 1.5, k), m(3.2, 6.3, k)], punta: m(-10, -55, k), giro: -2, polo: [0, 1, 0.4] }] }), cosas: (r) => [...cintas(r, [0, 20.5, 8.4]), ...asas(r)] },
 }
 export { espejo, entre }
-export const DEMOS: Record<string, Demo> = { ...LIBRES, ...MAS, ...MAQUINAS }
+const BASE: Record<string, Demo> = { ...LIBRES, ...MAS, ...MAQUINAS }
+export const DEMOS: Record<string, Demo> = { ...BASE, ...variantes(BASE) }
+/** A una mano o a una pierna: solo se enciende el lado que trabaja */
+for (const id of ['remo-manc', 'lateral-polea', 'serrato-polea', 'rotacion-externa', 'patada-gluteo-polea', 'trx-remo-una-mano', 'trx-pistol', 'bulgara', 'zancadas', 'subida-cajon', 'extension-cuad-una', 'curl-femoral-pie', 'prensa-una', 'patada-gluteo-maquina', 'jalon-una', 'remo-polea-una', 'curl-bayesiano', 'triceps-una', 'abduccion-polea', 'curl-concentrado', 'rotacion-interna', 'press-landmine', 'curl-scott-manc', 'patada-triceps', 'zancada-inversa', 'zancada-multipower', 'bulgara-multipower', 'prensa-horizontal-una', 'curl-femoral-tumbado-una', 'curl-femoral-sentado-una', 'rumano-una', 'puente-una', 'patada-cuadrupedia', 'aduccion-polea', 'gemelo-una', 'inclinacion-lateral']) DEMOS[id]!.solo = true
