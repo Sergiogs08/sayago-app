@@ -72,5 +72,6 @@ Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad 
 - Vitest y la prueba de asesoría comparten base local: nunca a la vez.
 - Al ampliar una lista, lo que buscaba en ella puede cambiar de respuesta: «Fondos» del Excel pasó a ser «Fondos en banco». Cada nombre real de sus hojas tiene su prueba.
 - Un defecto de borde casi nunca se arregla en el borde: el dentado venía del reparto del atlas y los picos del muslo, de los pesos de la articulación.
+- Una máquina se da por buena cuando se ha visto de perfil, de frente y de espaldas: el ángulo de la app puede tapar el fallo.
 - Un fondo oscuro esconde defectos: el apoyo de cuerpo, manos y pies se mide con números, no a ojo.
 - Las palancas se calculan con su eje real: si la mano no sigue el arco de la máquina, la máquina está mal dibujada.

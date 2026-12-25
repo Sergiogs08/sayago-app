@@ -4,7 +4,7 @@ export const GIROS: Record<string, number> = {
   'curl-femoral-tumbado': 145, abduccion: 90, 'crunch-polea': 40, 'elevacion-piernas': 20, 'plancha-lateral': 315, 'serrato-polea': 55, 'curl-muneca': 75,
   'tibial-maquina': 25, 'trx-remo': 205, 'trx-remo-una-mano': 160, 'trx-curl': 190, 'trx-femoral': 40, 'remo-maquina': 210, 'press-hombro-maquina': 25,
   'press-militar-multipower': 20, 'remo-discos': 200, 'curl-femoral-pie': 130, 'gemelo-prensa': 100, 'hip-thrust-maquina': 25, 'patada-gluteo-maquina': 135,
-  'triceps-maquina': 225, 'crunch-maquina': 15, 'lumbar-maquina': 140, 'jalon-una': 150, 'remo-polea-una': 150, 'cruce-polea-baja': 10, 'abduccion-polea': 50,
+  'triceps-maquina': 225, 'crunch-maquina': 15, 'lumbar-maquina': 140, jalon: 150, 'jalon-neutro': 150, 'jalon-supino': 150, 'jalon-estrecho': 150, 'jalon-una': 150, 'remo-polea-una': 150, 'cruce-polea-baja': 10, 'abduccion-polea': 50,
   lenador: 340, 'curl-concentrado': 20, 'press-arnold': 20, 'pajaros-manc': 80, 'sentadilla-goblet': 75, 'buenos-dias': 140, 'paseo-granjero': 125, flexiones: 335,
   'crunch-suelo': 300, 'press-inclinado-barra': 150, 'press-declinado-barra': 140, 'aperturas-inclinadas': 110, 'aperturas-polea': 75, 'press-polea': 15,
   'press-multipower': 135, 'flexiones-inclinadas': 25, 'flexiones-declinadas': 25, 'flexiones-diamante': 150, 'remo-supino': 135, 'remo-polea-ancho': 195,

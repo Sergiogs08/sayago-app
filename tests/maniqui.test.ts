@@ -14,7 +14,7 @@ describe('demostraciones en 3D', () => {
 })
 
 describe('el cuerpo', () => {
-  const b = readFileSync('public/maniqui/atleta9.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
+  const b = readFileSync('public/maniqui/atleta10.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
   it('la malla es válida: índices dentro, pesos completos y las 45 porciones presentes', () => {
     let max = 0; for (const i of c.tri) if (i > max) max = i
     expect(max).toBeLessThan(c.v); expect(c.pos.some((q) => q !== 0)).toBe(true)
@@ -39,6 +39,14 @@ describe('el cuerpo', () => {
     const dobla = (a: V, b: V, d: V) => { const u = a.map((x, i) => x - b[i]!) as V, v = d.map((x, i) => x - b[i]!) as V; return 180 - (Math.acos((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.hypot(...u) / Math.hypot(...v)) * 180) / Math.PI }, mal: string[] = []
     for (const [id, d] of Object.entries(DEMOS)) for (const k of K) { const { r } = plantea(c, d, k, false, 60, 1); for (const l of ['L', 'R']) { const co = dobla(r.p['bra1.' + l]!, r.p['ant1.' + l]!, r.p['mano.' + l]!), ro = dobla(r.p['mus1.' + l]!, r.p['pie1.' + l]!, r.p['pie.' + l]!); if (co > 152) mal.push(`${id} ${k} codo ${co.toFixed(0)}`); if (ro > 155) mal.push(`${id} ${k} rodilla ${ro.toFixed(0)}`) } }
     expect(mal).toEqual([])
+  })
+  it('la espalda va a lo largo de su respaldo y lo toca', { timeout: 60000 }, () => {
+    const mal: string[] = [], libre = new Set(['crunch-maquina', 'lumbar-maquina', 'fondos-maquina']); let vistos = 0
+    for (const [id, d] of Object.entries(DEMOS)) { if (libre.has(id)) continue; for (const k of [0, 1]) { const { r, piezas } = plantea(c, d, k, false, 60, 1)
+      for (const p of piezas) { if (!/^cojin.*escudo$/.test(p.g?.clave ?? '')) continue; vistos++; const z = gira(p.q, [0, 0, 1]), a = r.T('pelvis', [0, 1, 0]), b = r.T('esp3', [0, 7, 0]), u = b.map((v, i) => v - a[i]!) as V, co = Math.abs(z[0] * u[0] + z[1] * u[1] + z[2] * u[2]) / Math.hypot(...u); if (co < 0.93) mal.push(`${id} ${k}: respaldo a ${Math.round((Math.acos(co) * 180) / Math.PI)} grados de la espalda`)
+        const q = [-p.q[0], -p.q[1], -p.q[2], p.q[3]] as typeof p.q; let cerca = 9; for (let i = 0; i < c.v; i += 4) { const s: V = [0, 0, 0]; for (let e = 0; e < 4; e++) { const w = c.peso[i * 8 + 4 + e]! / 255; if (!w) continue; const h = c.huesos[c.peso[i * 8 + e]!]!, j = c.juntas[h]!, g = gira(r.q[h]!, [0, 1, 2].map((x) => (c.pos[i * 4 + x]! * c.escala) / 32767 - j[x]!) as V); for (let x = 0; x < 3; x++) s[x]! += w * (r.p[h]![x]! + g[x]!) } const l = gira(q, s.map((v, x) => v - p.c[x]!) as V); if (Math.abs(l[0]) < 1.2 && Math.abs(l[2]) < p.g!.hi[2] - 0.2) cerca = Math.min(cerca, Math.abs(l[1])) }
+        if (cerca > p.g!.hi[1] + 0.15) mal.push(`${id} ${k}: espalda a ${(cerca - p.g!.hi[1]).toFixed(2)} del respaldo`) } } }
+    expect(vistos).toBeGreaterThan(20); expect(mal).toEqual([])
   })
   it('en todos los ejercicios las manos llegan a su agarre y los pies no atraviesan el suelo', { timeout: 40000 }, () => {
     const mal: string[] = []

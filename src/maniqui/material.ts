@@ -29,7 +29,7 @@ export const mancs = (r: Resuelto) => r.manos.flatMap((q) => manc(q))
 export const de = (v: number) => Math.round(v * 20) / 20
 export const aX = (d: V) => hacia([1, 0, 0], uni(d))
 export const asa = (q: Mano, l = 0.75): Pieza => piezaMalla(malla('puno' + l, (o) => puno(o, l)), q.p, aX(q.eje))
-export const cable = (a: V, b: V): Pieza => tubo(a, b, 0.085, 2)
+export const cable = (a: V, b: V): Pieza => tubo(a, b, 0.06, 2)
 export const polea = (p: V): Pieza[] => [piezaMalla(malla('roldana', (o) => roldana(o)), p)]
 /** Con tapizado (0) es un rodillo; si no, un cilindro */
 export const cil = (a: V, b: V, r: number, k: Mat = 0): Pieza => { if (k) return tubo(a, b, r, k); const l = de(largo(menos(b, a)) / 2), q = de(r); return l < 0.35 || r > 0.9 ? disco(a, b, r) : piezaMalla(malla(`rodillo${l},${q}`, (o) => rodillo(o, l, q)), entre(a, b, 0.5), aX(menos(b, a))) }

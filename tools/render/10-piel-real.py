@@ -81,6 +81,9 @@ for r in range(6):
 top = np.argsort(-P_, 1)[:, :4]; pq = np.take_along_axis(P_, top, 1); pq /= pq.sum(1, keepdims=True); pq = np.round(pq * 255).astype(int); pq[:, 0] += 255 - pq.sum(1)
 CAL = alto - .17; dentro = P2[:, 1] < CAL; qda = ~dentro[f].all(1); print('caras del pie que se quitan', int((~qda).sum()))
 f2 = np.r_[f[qda], tr + nv]; ESC = float(max(C['escala'], np.abs(zp).max())); np1 = np.c_[np.round(P2 / ESC * 32767), pos[:, 3]].astype('<i2'); np2 = np.c_[np.round(zp / ESC * 32767), np.zeros(len(zp))].astype('<i2')
+# malla de entrenar a medio muslo: el dobladillo baja y cae un poco hacia fuera; solo donde manda la pierna, nunca en el brazo
+trato = trato.copy(); HU = C['huesos']; pier = np.isin(np.array(HU)[peso[:, :4]], [h for h in HU if h[:3] == 'mus' or h == 'pelvis']); enp = (pier * peso[:, 4:]).sum(1) > 128; bajo = enp & (P[:, 1] < .1)
+trato[bajo, 1] = np.round(128 + np.clip((P[bajo, 1] + 1.95 + .10 * np.abs(P[bajo, 0])) * 310, -124, 124)).astype('u1')
 N2 = Nz[par[:, 0]]; NT = np.c_[np.full(len(zp), 255), np.zeros(len(zp)), np.full(len(zp), 228), np.zeros(len(zp))]; usa = np.unique(f2); re = np.full(nv + len(zp), -1); re[usa] = np.arange(len(usa)); f2 = re[f2]
 jun = lambda a, b_, t: np.r_[a, b_].astype(t)[usa]; C.update(v=len(usa), t=len(f2), escala=ESC, ancho=4 if len(usa) > 65535 else 2); bl = [jun(np1, np2, '<i2'), jun(peso, np.c_[top, pq], 'u1'), jun(trato, NT, 'u1'), jun(dato, np.c_[np.round(N2 * 127), np.zeros(len(zp))], 'i1'), jun(uvq, np.round(np.clip(np.c_[zu[:, 0], 1 - zu[:, 1]], 0, 1) * 65535), '<u2'), f2.astype('<u4' if C['ancho'] == 4 else '<u2')]
 h = json.dumps(C, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 4) % 8); bi = len(h).to_bytes(4, 'little') + h + b''.join(x.tobytes() for x in bl); open(SAL + '/atleta.bin', 'wb').write(bi); open(SAL + '/atleta.sgz', 'wb').write(gzip.compress(bi, 9, mtime=0)); print('malla', C['v'], C['t'], C['ancho'])
