@@ -3,8 +3,8 @@ import { createRequire } from 'node:module'; import assert from 'node:assert/str
 const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://127.0.0.1:4188/', b = await chromium.launch(), errores = []
 const nuevo = async (quien) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(25000); p.on('pageerror', (e) => errores.push(e.message)); await p.goto(U); await p.getByText(quien).click(); await p.locator('.nav').waitFor(); return p }
 const ir = (p, r) => p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r)
-/** Lee o cambia la base del navegador de la demostración */
-const base = (p, almacen, f, arg) => p.evaluate(async ([almacen, f, arg]) => { for (const { name } of await indexedDB.databases()) { const d = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result) }); if (!d.objectStoreNames.contains(almacen)) { d.close(); continue } const s = d.transaction(almacen, 'readwrite').objectStore(almacen), todo = await new Promise((r) => { const q = s.getAll(); q.onsuccess = () => r(q.result) }), v = new Function('todo', 's', 'arg', f)(todo, s, arg); d.close(); return v } }, [almacen, f, arg])
+/** Sin `atleta`, dice de quién hay sesiones en la demostración; con él, convierte lo enviado en un vídeo suyo de press banca */
+const base = (p, almacen, atleta) => p.evaluate(async ([almacen, atleta]) => { for (const { name } of await indexedDB.databases()) { const d = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result) }); if (!d.objectStoreNames.contains(almacen)) { d.close(); continue } const s = d.transaction(almacen, 'readwrite').objectStore(almacen), todo = await new Promise((r) => { const q = s.getAll(); q.onsuccess = () => r(q.result) }), v = todo.find((q) => q.clase === 'sesion')?.atletaId; if (atleta) for (const m of todo) if (m.adjunto) { m.autorId = atleta; Object.assign(m.adjunto, { ejercicioId: 'press-banca', titulo: 'Press banca', detalle: 'Serie 2: 72,5 × 8' }); s.put(m) } d.close(); return v } }, [almacen, atleta])
 
 const atleta = async () => {
   const p = await nuevo('Entrar como atleta'); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.marcha').waitFor(); const antes = await p.locator('.cab h1').innerText()
@@ -22,9 +22,9 @@ const atleta = async () => {
   await p.reload(); await p.getByText(/^4 de 11 anotado/).waitFor(); assert.equal(await p.getByRole('textbox', { name: 'Peso en kilos' }).inputValue(), peso); console.log('bien: Tu día en cinco toques, y queda tras recargar')
 }
 const preparador = async () => {
-  const p = await nuevo('Entrar como preparador'); await p.waitForTimeout(400); const id = await base(p, 'registros', "return todo.find((q) => q.clase === 'sesion').atletaId")
+  const p = await nuevo('Entrar como preparador'); await p.waitForTimeout(400); const id = await base(p, 'registros')
   await ir(p, `/equipo/${id}/mensajes`); await p.locator('.redactar [data-envio]').setInputFiles('tests/e2e/serie.webm'); await p.getByText('Deja solo la serie').waitFor(); await p.getByRole('button', { name: 'Enviar', exact: true }).click(); await p.locator('.archivo').waitFor()
-  await base(p, 'mensajes', "for (const m of todo) if (m.adjunto) { m.autorId = arg; Object.assign(m.adjunto, { ejercicioId: 'press-banca', titulo: 'Press banca', detalle: 'Serie 2: 72,5 × 8' }); s.put(m) }", id); await p.reload()
+  await base(p, 'mensajes', id); await p.reload()
   await p.locator('.archivo').click(); await p.getByRole('button', { name: 'Con la técnica' }).click(); await p.locator('.modelo[data-listo] canvas').waitFor()
   const v = p.locator('.pantalla video').first(); for (const f of [0.1, 0.5, 0.8]) { await v.evaluate(async (q, f) => { q.pause(); await new Promise((r) => { q.onseeked = r; q.currentTime = q.duration * f }) }, f); await p.waitForTimeout(150); await p.locator('.sincro button').click() }
   await p.getByText(/Van a la vez/).waitFor(); await p.getByRole('button', { name: 'Dibujar una corrección' }).click(); const z = await p.locator('.corregir canvas').boundingBox(), n = await p.locator('.corregir canvas').evaluate((c) => c.width / c.height); assert.ok(n > 1.5, 'la corrección lleva el vídeo y la técnica')
