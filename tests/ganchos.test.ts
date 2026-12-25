@@ -1,14 +1,13 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { Linter } from 'eslint'
-import ganchos from 'eslint-plugin-react-hooks'
-import { transform } from 'esbuild'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
 /* Un gancho de React detrás de un «return» solo revienta cuando la condición cambia: por ejemplo, al aceptar el permiso la primera vez. TypeScript no lo ve */
-test('ningún gancho de React depende de una condición', async () => {
-  const l = new Linter(), mira = async (codigo: string, loader: 'ts' | 'tsx') => l.verify((await transform(codigo, { loader, jsx: 'preserve', target: 'esnext' })).code, [{ languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }, linterOptions: { reportUnusedDisableDirectives: 'off' }, plugins: { 'react-hooks': ganchos as never }, rules: { 'react-hooks/rules-of-hooks': 'error' } }]).map((m) => m.message)
-  expect(await mira('function A({ a }: { a: number }) { if (a) return null; useState(0); return <p /> }', 'tsx')).toHaveLength(1)
-  const fs = readdirSync('src', { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)); expect(fs.length).toBeGreaterThan(40); const mal: string[] = []
-  for (const f of fs) for (const m of await mira(readFileSync('src/' + f, 'utf8'), f.endsWith('x') ? 'tsx' : 'ts')) mal.push(`${f}: ${m}`)
-  expect(mal).toEqual([])
+const mira = (ruta: string) => { const r = spawnSync('npx', ['oxlint', '-A', 'all', '--react-plugin', '-D', 'react/rules-of-hooks', ruta], { encoding: 'utf8' }); return { mal: r.status !== 0, sale: r.stdout + r.stderr } }
+test('ningún gancho de React depende de una condición', () => {
+  const d = mkdtempSync(join(tmpdir(), 'ganchos-'))
+  try { writeFileSync(join(d, 'a.tsx'), "import { useState } from 'react'\nexport function A({ a }: { a: number }) { if (a) return null; const [q] = useState(0); return <p>{q}</p> }\n"); const m = mira(d); expect(m.sale).toContain('rules-of-hooks'); expect(m.mal).toBe(true) } finally { rmSync(d, { recursive: true }) }
+  const s = mira('src'); expect(s.mal, s.sale).toBe(false)
 }, 60000)
