@@ -14,7 +14,7 @@ describe('demostraciones en 3D', () => {
 })
 
 describe('el cuerpo', () => {
-  const b = readFileSync('public/maniqui/atleta7.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
+  const b = readFileSync('public/maniqui/atleta8.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
   it('la malla es válida: índices dentro, pesos completos y las 45 porciones presentes', () => {
     let max = 0; for (const i of c.tri) if (i > max) max = i
     expect(max).toBeLessThan(c.v); expect(c.pos.some((q) => q !== 0)).toBe(true)

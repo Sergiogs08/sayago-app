@@ -89,3 +89,6 @@ Sergio: «esto es de tercera, quiero primera».
 - **En los ejercicios a una mano o a una pierna solo se enciende el lado que trabaja.** El abdomen y la zona lumbar cuentan como centro.
 - **Las variantes parten de su ejercicio de origen** (`variantes.ts`, `mas-maquinas.ts`): cambian agarre, ángulo, apoyo o carga y heredan el resto. Una corrección en el original llega a todas.
 - **La pesa rusa es material propio,** con su dibujo y su lectura («Una pesa rusa de n kg»), y la barra puede ir anclada al suelo.
+- **El camino de la carga se calcula con la misma postura que mueve al maniquí,** así que es el de verdad, no un adorno. De lado se lee en la punta de la barra; de frente, en las manos. Naranja al hacer fuerza, gris al volver.
+- **La cámara sale de una medida** (`giros.ts`): cuánto músculo encendido se ve cada 30 grados con la máquina delante. Donde el mejor ángulo aplastaba el gesto (flexiones, puentes, sentadillas) manda el tres cuartos.
+- **La portada gira en alta resolución.** Se guardan cuatro ángulos grandes en la gráfica y se piden los siguientes por delante; quien tiene activado el ahorro de datos solo descarga el grande al parar. La máscara lleva unos puntos de margen para que el contorno salga suavizado.

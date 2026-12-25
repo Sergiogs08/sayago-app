@@ -6,6 +6,10 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Maniquí nuevo: malla que se dobla bien envuelta sobre la escultura, cara, pelo corto, venas y fibra; fronteras de músculo lisas; sin picos al abrir las piernas
 - [x] 230 ejercicios con demostración (eran 126): variantes de agarre, ángulo, apoyo y carga, brazos independientes, landmine, pesa rusa y máquinas de discos nuevas
 - [x] A una mano o a una pierna solo se enciende el lado que trabaja, y los discos se cuentan de ese lado
+- [x] Cada repetición dibuja en el aire el camino real de la carga: la barra desde su punta, la mancuerna, el pie o la cadera
+- [x] La cámara de los 230 elegida midiendo cuánto músculo se ve; 108 corregidas. La figura nunca queda bajo el título
+- [x] Figura de portada nueva, la misma persona que hace los ejercicios, nítida también mientras gira y con el contorno limpio
+- [x] Con una demostración abierta, la estatua de detrás descansa: antes se dibujaban las dos
 - [x] Buscador que entiende la jerga del gimnasio (swing, landmine, RDL, Smith, skull crusher) y, al cambiar un ejercicio, delante los que trabajan lo mismo
 - [x] El importador de Excel sigue acertando con la biblioteca ampliada (prueba fija)
 

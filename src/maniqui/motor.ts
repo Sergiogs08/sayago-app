@@ -14,7 +14,7 @@ export interface Encuadre { giro: number; alza: number; centro: V; radio: number
 let cuerpo: Promise<Cuerpo> | null = null
 const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw new Error('Sin modelo'); return x }
 // Va comprimida; si el servidor ya la abrió, o el móvil es antiguo y no sabe abrirla, se usa tal cual
-const VER = '7', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m']
+const VER = '8', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m']
 const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae(`/maniqui/atleta${VER}.bin`)).arrayBuffer(); const b = await (await trae(`/maniqui/atleta${VER}.sgz`)).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/${n}${VER}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
@@ -86,11 +86,11 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   vec2 e1=abs(dFdx(vF)), e2=abs(dFdy(vF)); float paso=clamp(max(max(e1.x,e1.y),max(e2.x,e2.y))*2048.*.6,1.,6.), fu=0.; vec2 st=vF*2048.-.5, ce=floor(st+.5), fr=st-ce; vec3 bx=vec3(.5*(.5-fr.x)*(.5-fr.x),.75-fr.x*fr.x,.5*(.5+fr.x)*(.5+fr.x)), by=vec3(.5*(.5-fr.y)*(.5-fr.y),.75-fr.y*fr.y,.5*(.5+fr.y)*(.5+fr.y));
   for(int i=0;i<9;i++){ int cx=i%3, cy=i/3; int k=int(texture(uPm,(ce+.5+vec2(float(cx-1),float(cy-1))*paso)/2048.).r*255.+.5); vec4 mu=uMus[k&63]; fu+=(vR.x>0.?mu.x:mu.y)*bx[cx]*by[cy]; }
   float te=clamp(.5+(vA.y-.502)/max(fwidth(vA.y)*1.2,.004),0.,1.);
-  float an=mix(mix(.60,.05,clamp((vR.y+1.)/1.15,0.,1.)),.52,smoothstep(-.1,.3,vR.z)), ing=(1.-smoothstep(an-.07,an+.07,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.12,-.86,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(te,smoothstep(.3,.5,ing)), or=smoothstep(.36,.94,fu)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.26,fu)*(1.-or)*(1.-tela); tela*=1.-or;
+  float an=mix(mix(.60,.05,clamp((vR.y+1.)/1.15,0.,1.)),.52,smoothstep(-.1,.3,vR.z)), ing=(1.-smoothstep(an-.07,an+.07,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.06,-.76,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(te,smoothstep(.3,.5,ing)), or=smoothstep(.36,.94,fu)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.26,fu)*(1.-or)*(1.-tela); tela*=1.-or;
   float h=texture(uPf,vF).r, ti=texture(uPt,vF).r, ojo=smoothstep(.9,1.,vA.z), pel=smoothstep(.10,.55,vA.z)*(1.-ojo), carne=1.-max(tela,pel);
   /* relieve horneado: la misma base de cada triángulo que usó el horno, en la postura de ahora */
   vec2 g=(vec2(texture(uPu,vF).r,texture(uPv,vF).r)-.50196)*2.; vec3 d1=dFdx(vP), d2=dFdy(vP); if(uEsp>.5){ d1.y=-d1.y; d2.y=-d2.y; } vec2 t1=dFdx(vF), t2=dFdy(vF); vec3 c2=cross(d2,N), c1=cross(N,d1); float de=sign(dot(d1,c2)); vec3 T=c2*t1.x+c1*t2.x, B=c2*t1.y+c1*t2.y; T*=de/max(length(T),1e-12); B*=de/max(length(B),1e-12);
-  N=normalize(N+(T*g.x+B*g.y)*mix(1.,.8,or));
+  N=normalize(N+(T*g.x+B*g.y)*mix(1.,.8,or)*mix(1.,.35,tela));
   { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+carne*(1.-or)*.14)); }
   if(dot(N,V)<0.) N=normalize(N-V*dot(N,V)*1.02);
   float a=mix(.25,1.,vA.x)*hueco(), nl=max(0.,dot(N,uLz)), s=sombra(vL,max(0.,dot(Ng,uLz)));
@@ -100,7 +100,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   /* piel: la luz se cuela un poco más allá de la sombra */
   c+=m*carne*(1.-or)*.35*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6);
   /* tela: pelusilla a contraluz */
-  c+=tela*vec3(.020,.022,.027)*pow(1.-max(0.,dot(N,V)),3.)*a;
+  c+=tela*vec3(.020,.022,.027)*pow(1.-max(0.,dot(N,V)),3.)*a+tela*vec3(.0050,.0054,.0064)*(.55+.45*dot(Ng,V))*a; /* y un relleno, que en negro puro las perneras parecen agujeros */
   /* músculo encendido: brasa en los surcos, fuego en la cresta */
   float hf=smoothstep(.12,.92,h); vec3 au=mix(vec3(.34,.050,.008),vec3(.95,.335,.050),hf);
   vec3 q=metal(mix(au,vec3(1.,.62,.30),.35),N,V,.38,s,mix(.4,1.,a))*.50+au*difusa(N,s,a)*.74+au*vec3(1.,.50,.16)*(.06+uPulso*.24)+vec3(1.,.34,.05)*pow(1.-max(0.,dot(N,V)),4.)*.30*uPulso;
@@ -113,7 +113,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   else if(vS.w<1.5) c=barniz(vec3(.040,.042,.047),N,V,.65,.35,s,ao); /* costura y herraje oscuro */
   else if(vS.w<2.5){ float ce=.94+.12*ruido(vR*vec3(2.,60.,60.)); c=metal(vec3(.62,.64,.67)*ce,N,V,.20,s,ao); } /* acero pulido */
   else if(vS.w>7.5){ /* moleteado: dos familias de estrías en diamante, que se funden en un satinado cuando ya no caben en el píxel */ float an=atan(vR.z,vR.y)*9.,pa=length(vec2(dFdx(vR.x),dFdy(vR.x)))*52.; vec2 k=vec2(vR.x*52.+an,vR.x*52.-an); float ve=1.-smoothstep(.7,2.2,pa); N=normalize(N+.20*ve*vec3(sin(k.x)+sin(k.y),0.,0.)); c=metal(vec3(.40,.42,.45),N,V,mix(.52,.34,ve),s,ao)*(1.-.16*ve*(1.-max(cos(k.x),cos(k.y)))); }
-  else if(vS.w>6.5){ bool la=uZona.w<0.; vec2 q=la?vec2(vR.z*(vR.x>0.?-1.:1.),vR.y):vec2(vR.x*(vR.z<-.4?-1.:1.),vR.y); vec4 z=vec4(uZona.xyz,la?-uZona.w:uZona.w-50.); vec2 u=(q-z.xy)/(z.zw-z.xy); if(la) u=q/z.z*.5+.5; float h=texture(uRo,vec2(u.x,1.-u.y)).r; vec2 dh=vec2(dFdx(h),dFdy(h)); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dh.x+cross(N,gx)*dh.y; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.05/max(1e-6,abs(de))*smoothstep(90.,20.,le));
+  else if(vS.w>6.5){ bool la=uZona.w<0.; vec2 q=la?vec2(vR.z*(vR.x>0.?-1.:1.),vR.y):vec2(vR.x*(dFdx(vR.x)*dFdy(vR.y)<dFdx(vR.y)*dFdy(vR.x)?-1.:1.),vR.y) /* leído desde donde se mire, nunca del revés */; vec4 z=vec4(uZona.xyz,la?-uZona.w:uZona.w-50.); vec2 u=(q-z.xy)/(z.zw-z.xy); if(la) u=q/z.z*.5+.5; vec3 cR=normalize(cross(dFdx(vR),dFdy(vR))); float h=texture(uRo,vec2(u.x,1.-u.y)).r*(la?1.:smoothstep(.3,.55,abs(cR.z))); /* en una bola, el rótulo no se estira por los bordes */ vec2 dh=vec2(dFdx(h),dFdy(h)); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dh.x+cross(N,gx)*dh.y; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.05/max(1e-6,abs(de))*smoothstep(90.,20.,le));
     vec3 b=vec3(ruido(vR*34.),ruido(vR*34.+7.),ruido(vR*34.+13.))-.5; N=normalize(N+b*.05*(1.-h)); float l=smoothstep(.35,.65,h); c=barniz(mix(vec3(.021,.022,.025),vec3(.56,.56,.55),l),N,V,.46,mix(.95,.5,l),s,ao); }
   else if(vS.w>5.5) c=barniz(vec3(.030,.031,.035)*(.85+.3*ruido(vR*vec3(3.,40.,40.))),N,V,.42,1.,s,ao);
   else if(vS.w>4.5) c=barniz(vec3(.0085),N,V,.75,.5,s,ao);

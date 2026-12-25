@@ -3,7 +3,7 @@ import { num } from '../dominio/fechas.ts'
 import type { Parte } from '../escena/partes.ts'
 import type { Musculo } from '../dominio/tipos.ts'
 import { Hueco } from '../escena/Escena.tsx'
-import type { Pose } from '../escena/motor.ts'
+import { motor, type Pose } from '../escena/motor.ts'
 import { Trazo } from './iconos.tsx'
 import { llano } from '../dominio/buscar.ts'
 import { sonar } from './sonido.ts'
@@ -63,7 +63,7 @@ export function Segmento<T extends string>({ nombre, v, op, alCambiar }: { nombr
 
 export function Dialogo({ titulo, cerrar, cine, children }: { titulo: string; cerrar: () => void; /** la imagen manda: ocupa el borde superior y el título va encima */ cine?: boolean; children: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null)
-  useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); return () => d.close() }, [])
+  useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); if (cine) motor.duerme(true); return () => { d.close(); if (cine) motor.duerme(false) } }, []) // eslint-disable-line
   return (
     <dialog ref={r} className={cine ? 'cine' : undefined} aria-label={titulo} onCancel={(e) => { e.preventDefault(); cerrar() }} onClick={(e) => { if (e.target === r.current) cerrar() }}>
       <div className="dialogo pila"><div className="fila entre"><h2>{titulo}</h2><button type="button" className="boton chico" onClick={cerrar}>Cerrar</button></div>{children}</div>

@@ -55,7 +55,7 @@ export function TresFotos({ x, fecha }: { x: Expediente; fecha: string }) {
 const POSE: Record<Foto3, string> = { frontal: '00', perfil: '09', espalda: '18' }
 function Marco({ ruta, t, pose, ocupado }: { ruta?: string; t: string; pose: string; ocupado?: boolean }) {
   const { url, error } = useFoto(ruta)
-  return <figure>{url ? <img src={url} alt={`Foto ${t.toLowerCase()}`} /> : <span className="hueco-foto" style={ruta || ocupado ? undefined : { backgroundImage: `url(/figura/m${pose}.webp)` }}>{ocupado ? 'Preparando' : error ? 'Sin conexión' : ruta ? 'Cargando' : ''}</span>}<figcaption>{t}</figcaption></figure>
+  return <figure>{url ? <img src={url} alt={`Foto ${t.toLowerCase()}`} /> : <span className="hueco-foto" style={ruta || ocupado ? undefined : { backgroundImage: `url(/figura/3/m${pose}.webp)` }}>{ocupado ? 'Preparando' : error ? 'Sin conexión' : ruta ? 'Cargando' : ''}</span>}<figcaption>{t}</figcaption></figure>
 }
 /** Dos controles en la misma imagen: se desliza la línea para pasar de uno a otro */
 export function Comparador({ x }: { x: Expediente }) {

@@ -1,5 +1,6 @@
 """Pasa los renders a lo que descarga el móvil. uso: empaquetar.py carpeta_png public/figura
-La máscara va sin pérdida: R es el número de porción por 4, G si ahí hay músculo, B la profundidad."""
+La máscara va sin pérdida: R es el número de porción por 4, G si ahí hay músculo (255) o no (0), B la profundidad.
+Alrededor de la figura lleva un margen de unos puntos copiados del borde, marcado en G (191 y 64): al girar, el contorno se busca ahí y sale suavizado en vez de a dientes."""
 import sys, os, glob, numpy as np
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
@@ -18,9 +19,17 @@ def alisa(im, s=4.2):
     for e in (0, 1): d = np.abs(np.diff(z, axis=e)) > 5; salto[(slice(None, -1), slice(None)) if e == 0 else (slice(None), slice(None, -1))] += d
     cerca = borra((salto > 0).astype(np.float32), 1.6) > .02; usa = f & ~cerca & (nuevo >= 0); q = np.where(usa, nuevo, q)
     n[..., 0] = np.where(f, (q // 2) * 4, 0); n[..., 1] = np.where(f, (q % 2) * 255, 0); return Image.fromarray(n)
+def margen(o, f, n):
+    """Alarga la figura n puntos hacia fuera copiando el vecino más cercano"""
+    lleno = f.copy()
+    for _ in range(n):
+        antes, base = lleno.copy(), o.copy()
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            v, w = np.roll(antes, (dy, dx), (0, 1)), np.roll(base, (dy, dx), (0, 1)); q = v & ~lleno; o[q] = w[q]; lleno |= q
+    borde = lleno & ~f; o[..., 1] = np.where(borde, np.where(o[..., 1] > 127, 191, 64), o[..., 1]); return o
 def mascara(im, h, ruta):
     w = round(im.width * h / im.height); n = np.array(im.resize((w, h), Image.NEAREST)); f = n[..., 3] > 0
-    o = np.zeros((h, w, 3), np.uint8); o[..., 0] = np.round(n[..., 0] / 4) * 4; o[..., 1] = np.where(n[..., 1] > 127, 255, 0); o[..., 2] = np.maximum(n[..., 2], 1); o[~f] = 0
+    o = np.zeros((h, w, 3), np.uint8); o[..., 0] = np.round(n[..., 0] / 4) * 4; o[..., 1] = np.where(n[..., 1] > 127, 255, 0); o[..., 2] = np.maximum(n[..., 2], 1); o[~f] = 0; o = margen(o, f, 3 if h <= H else 5)
     Image.fromarray(o).save(ruta, lossless=True, quality=100, method=6)
 def uno(r):
     k = os.path.basename(r)[:3]; im = Image.open(r).convert('RGBA'); W = round(im.width * H / im.height)

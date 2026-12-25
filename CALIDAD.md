@@ -23,7 +23,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Acceso y permiso | 9 | 9 | 8 | 9 | 7 | 9 | Contraseñas iguales al usuario; protección de claves filtradas apagada |
 | Hoy | 9 | 9 | 9 | 8 | 9 | 9 | 124 ms de bloqueo al entrar |
 | Entreno y series | 9 | 9 | 9 | 8 | 9 | 9 | Falta uso real en gimnasio |
-| Demostraciones 3D | 9 | 9 | 9 | 7 | 9 | 8 | Fluidez sin medir en teléfonos; alguna mano y axila mejorables |
+| Demostraciones 3D | 9 | 9 | 9 | 7 | 9 | 9 | Fluidez sin medir en teléfonos; de muy cerca, alguna axila mejorable |
 | Dieta y diario | 9 | 9 | 9 | 8 | 9 | 9 | Alimentos propios: sin lector de código de barras |
 | Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
 | Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
@@ -35,6 +35,8 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 
 Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría completa con tres cuentas; 1.616 pulsaciones de mandos a 390 y 1440 px sin error; 4 móviles emulados con notch; más de 5.000 textos con contraste de 4,8 o más en los dos temas; avisos, caída y uso sin conexión en verde; axe sin avisos en 18 pantallas. Sin medir: fluidez del 3D en teléfonos reales.
 
+Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad y 45 de servidor; asesoría completa con tres cuentas, avisos, caída y uso sin conexión; 809 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84 en los dos temas; los 230 ejercicios comprobados por prueba (manos en su agarre, pies en el suelo, camino de la carga continuo).
+
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
@@ -44,12 +46,15 @@ Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría c
 - [ ] Pasar el historial de cada cliente: hace falta que tenga cuenta y acepte el permiso ampliado.
 - [x] Importar también sus hojas de rutina y de dieta, probado con las suyas (17 de 17 alimentos reconocidos, calorías a menos del 1 %).
 - [x] Herramientas para el preparador: plantillas, copiar planes entre clientes, bloques por semanas, respuestas guardadas.
-- [x] Cada ejercicio se ve desde el ángulo en el que su músculo se ve: medido en los 126, corregido en 31.
+- [x] Cada ejercicio se ve desde el ángulo en el que su músculo se ve: medido en los 230, corregido en 108.
 - [ ] Avisos en el móvil: activos en el servidor real y probados de punta a punta en local. Falta verlos llegar a un teléfono.
 - [x] Selector de día de la dieta por encima de 40 px.
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.
 
 ## Aprendido
+- Un render bueno se pierde si el motor enseña la versión pequeña: la portada giraba siempre y por eso nunca llegaba a cargar la grande.
+- El ángulo de cámara puesto a ojo falla la mitad de las veces. Se mide el músculo visible y después se mira si el gesto se entiende.
+- Un rótulo se orienta según se vería en pantalla, no según en qué cara esté: así ningún número sale del revés.
 - Las pruebas corren con el reloj de Madrid: pasada la medianoche, el día en UTC es otro y fallaban sin motivo.
 - Un recurso cacheado que cambia de contenido cambia también de dirección. La figura nueva habría convivido una semana con la antigua en los móviles.
 - Una prueba de tiempo que falla con la máquina ocupada se repite sola antes de tocar nada.
