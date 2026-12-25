@@ -103,6 +103,8 @@ export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; me
 export interface VideoPropio { ejercicioId: string; ruta: string; at: string }
 export interface Adjunto { tipo: 'video' | 'foto' | 'audio'; ruta: string; /** miniatura en data URI */ mini?: string; ancho?: number; alto?: number; dur?: number; /** ejercicio y lugar de la rutina que se ha grabado */ ejercicioId?: string; itemId?: string; /** cómo se llama el ejercicio y qué serie es */ titulo?: string; detalle?: string; borrado?: boolean }
 export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; editado?: string | null; adjunto?: Adjunto; /** por qué no se pudo enviar */ fallo?: string; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
+/** Tiempo sin entrenar que se avisa: lo apunta el atleta o su preparador. Las dos fechas entran. */
+export interface Pausa { desde: string; hasta: string; motivo: 'vacaciones' | 'enfermedad' | 'lesion' | 'otro'; nota?: string; creada: string }
 export interface Aplazada { clave: string; hasta: string }
 
 /** Lo que cuenta el cliente antes de tener plan. Uno por cliente; se guarda a medias y se envía al final. */
@@ -121,7 +123,7 @@ export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; 
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {

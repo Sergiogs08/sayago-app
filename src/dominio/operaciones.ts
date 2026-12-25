@@ -5,8 +5,8 @@ export interface Lector { get(id: string): Promise<Registro | null>; planes(atle
 export class Rechazo extends Error {}
 
 const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial']
-/** También los puede escribir el preparador: las medidas que toma él y los días que trae de sus hojas */
-const DE_AMBOS: Clase[] = ['dia', 'medida']
+/** También los puede escribir el preparador: las medidas que toma él, los días que trae de sus hojas y las pausas que le cuentan de palabra */
+const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa']
 /** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
 export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
@@ -49,8 +49,8 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    const suya = previo.clase === 'medida' && previo.atletaId === u.atletaId
-    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
+    const suya = (previo.clase === 'medida' || previo.clase === 'pausa') && previo.atletaId === u.atletaId
+    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 

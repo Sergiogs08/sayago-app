@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
 import type { Parte } from '../escena/partes.ts'
 import type { Musculo } from '../dominio/tipos.ts'
@@ -7,7 +7,6 @@ import { Hueco } from '../escena/Escena.tsx'
 import { motor, type Pose } from '../escena/motor.ts'
 import { Trazo } from './iconos.tsx'
 import { llano } from '../dominio/buscar.ts'
-import { sonar } from './sonido.ts'
 
 /** Pantalla. Con `pose`, la estatua ocupa la portada con el texto encima y el contenido sube sobre ella al desplazar. */
 export function Lamina({ titulo, ancho, pie, pose, portada, heroe, alto = 46, tocar, etiqueta, sobre, children }: { /** rótulos sobre la estatua */ sobre?: ReactNode; titulo: string; /** en vez de la estatua, un protagonista propio */ heroe?: ReactNode; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string; children?: ReactNode }) {
@@ -105,25 +104,6 @@ export function Fecha({ etiqueta, v, min, max, alCambiar }: { etiqueta: string; 
 }
 
 export interface Punto { id: string; fecha: string; v: number; texto: string }
-/** Línea de una sola medida. Se toca o se recorre con el dedo para elegir un registro. */
-export function Grafica({ ps, sel, elegir, unidad, suave, nombre }: { ps: Punto[]; sel: number | null; elegir: (i: number) => void; unidad: string; /** segunda línea: media */ suave?: number[]; nombre: string }) {
-  const W = 340, H = 168, x0 = 34, x1 = W - 8, y0 = 12, y1 = H - 24
-  if (ps.length < 2) return <p className="suave">Hacen falta al menos dos registros para dibujar la evolución.</p>
-  const vs = [...ps.map((p) => p.v), ...(suave ?? [])], a = Math.min(...vs), b = Math.max(...vs), m = (b - a || 1) * 0.12
-  const t = (f: string) => new Date(f).getTime(), t0 = t(ps[0]!.fecha), t1 = t(ps.at(-1)!.fecha)
-  const X = (i: number) => x0 + ((t(ps[i]!.fecha) - t0) / (t1 - t0 || 1)) * (x1 - x0), Y = (v: number) => y1 - ((v - a + m) / (b - a + m * 2 || 1)) * (y1 - y0)
-  const linea = (v: number[]) => v.map((q, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join('')
-  const cerca = (e: PE<SVGSVGElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W; let k = 0; ps.forEach((_, i) => { if (Math.abs(X(i) - x) < Math.abs(X(k) - x)) k = i }); if (k !== sel) sonar('rueda'); elegir(k) }
-  return (
-    <svg className="grafica" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${nombre}: de ${num(ps[0]!.v)} a ${num(ps.at(-1)!.v)} ${unidad}`} onPointerDown={cerca} onPointerMove={(e) => { if (e.buttons || e.pointerType === 'mouse') cerca(e) }}>
-      {[a, (a + b) / 2, b].map((v, i) => <g key={i}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} /><text x={x0 - 6} y={Y(v) + 3} textAnchor="end">{num(v, b - a < 4 ? 1 : 0)}</text></g>)}
-      <text x={x0} y={H - 6}>{ps[0]!.fecha.split('-').reverse().slice(0, 2).join('/')}</text><text x={x1} y={H - 6} textAnchor="end">{ps.at(-1)!.fecha.split('-').reverse().slice(0, 2).join('/')}</text>
-      <path className="area" d={`${linea(suave ?? ps.map((p) => p.v))}L${x1} ${y1}L${x0} ${y1}Z`} /><path d={linea(ps.map((p) => p.v))} pathLength={1} className={suave ? 'tenue' : 'linea'} />{suave && <path className="linea" pathLength={1} d={linea(suave)} />}
-      {ps.map((p, i) => <circle key={p.id} cx={X(i)} cy={Y(p.v)} r={i === sel ? 5.5 : suave ? 1.8 : 2.6} className={i === sel ? 'sel' : ''} />)}
-      {sel !== null && ps[sel] && <line className="guia" x1={X(sel)} x2={X(sel)} y1={y0} y2={y1} />}
-    </svg>
-  )
-}
 export function descargar(nombre: string, datos: unknown) {
   const u = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }))
   Object.assign(document.createElement('a'), { href: u, download: nombre }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000)

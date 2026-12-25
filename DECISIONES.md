@@ -154,3 +154,12 @@ Sergio: «esto es de tercera, quiero primera».
 - **Cuenta lo que se le pide a cada persona**: dieta si tiene una activa; agua, sueño y energía si dio el permiso ampliado; entreno a medias y tareas diarias. No avisa de días sin entrenar.
 - **El aviso dice cuántas cosas faltan, nunca cuáles**: se lee con el móvil bloqueado.
 - **El audio se comprueba al volver a la app.** Instalada en un iPhone, puede volver «interrumpido» o con el reloj parado; se despierta o se hace uno nuevo en el siguiente toque. Lo que no pudo sonar no se encola.
+
+## Cabeza, pausas y resguardo (25/12/2026)
+- **El maniquí no es nadie.** Se probaron una cara con rasgos reales y otra sin pelo, y se descartaron. Queda la figura de siempre con una cara neutra bien hecha.
+- **Pelo a máquina, pintado sobre el cráneo**: con volumen parecía un casco. Mapas y malla salen de un solo programa.
+- **La entrada es de bronce y se cruza de brazos.** Es un saludo, no enseña músculos: se distingue de la estatua que arde.
+- **Una pausa no es un fallo.** Los días parados salen de la adherencia y de los avisos. El motivo nunca va en la notificación.
+- **«Me molesta» no diagnostica**: aparta el ejercicio por hoy, ofrece otro movimiento y avisa al preparador.
+- **Copia cada noche dentro de la propia base**, porque el plan gratuito no la hace. Cubre errores humanos, no la pérdida del proyecto: por eso se sigue pidiendo descargar una por semana.
+- **Los fallos se apuntan sin saber de quién**: se quitan identificadores, correos y textos en el propio móvil, y se borran a los 30 días.

@@ -60,7 +60,7 @@ const deLoHecho = (s: Sesion): ItemSemana[] => [...new Set(series(s).map((q) => 
 export function EnCurso({ id }: { id: string }) {
   const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar } = useMarco()
   const s = x.sesiones.find((q) => q.id === id), plan = x.planes.find((p) => p.id === s?.planId)?.contenido as Rutina | undefined
-  const [cambios, ponCambios] = useState(() => leeCambios(id)), [cambia, ponCambia] = useState(false)
+  const [cambios, ponCambios] = useState(() => leeCambios(id)), [cambia, ponCambia] = useState(false), /** los que hoy no se hacen porque molestan */ [saltados, ponSaltados] = useState<string[]>([])
   const pauta = useMemo(() => s ? (plan && rutinaEn(plan, s.fecha).dias.find((q) => q.id === s.diaId)?.items) ?? deLoHecho(s) : [], [plan, s?.diaId, s?.fecha]) // eslint-disable-line
   // Si la máquina estaba ocupada, lo que se hace hoy en su lugar: lo elegido ahora o lo que ya dicen sus series
   const items = useMemo(() => pauta.map((i) => { const id = cambios[i.id] ?? (s && series(s).filter((q) => q.itemId === i.id).at(-1)?.ejercicioId); return id && id !== i.ejercicioId && d.ejercicios.has(id) ? { ...i, ejercicioId: id } : i }), [pauta, cambios, s, d.ejercicios])
@@ -85,9 +85,10 @@ export function EnCurso({ id }: { id: string }) {
     </Lamina>
   )
   const propio = d.ejercicios.get(pauta[n]!.ejercicioId) ?? ej
+  const siguiente = (sin = saltados) => { const falta = (i: ItemSemana) => !sin.includes(i.id) && hechas(i).length < i.series, p = items.findIndex((i, k) => k > n && falta(i)), q = p >= 0 ? p : items.findIndex((i, k) => k !== n && falta(i)); if (q >= 0) ponN(q); else ponFin(true) }
   return <><Registro key={item.id + ej.id} enVezDe={propio.id !== ej.id ? propio.nombre : undefined} cambiar={() => ponCambia(true)} semana={plan ? semanaBloque(plan, s.fecha) : null} inicio={plan?.bloque?.inicio} oro={oro} item={item} ej={ej} hechas={hechas(item)} sesion={s} n={n} de={items.length} ir={ponN} terminar={() => ponFin(true)}
-    siguiente={() => { const p = items.findIndex((i, k) => k > n && hechas(i).length < i.series), q = p >= 0 ? p : items.findIndex((i, k) => k !== n && hechas(i).length < i.series); if (q >= 0) ponN(q); else ponFin(true) }} />
-    {cambia && <Cambio ej={ej} propio={propio} hoy={new Set(items.map((i) => i.ejercicioId))} sesion={s} cerrar={() => ponCambia(false)} elegir={(id) => { ponCambios(guardaCambio(s.id, item.id, id)); ponCambia(false); avisar(id === propio.id ? 'Vuelves al de tu rutina.' : `Hoy, ${d.ejercicios.get(id)?.nombre.toLowerCase()}.`) }} />}</>
+    siguiente={() => siguiente()} />
+    {cambia && <Cambio ej={ej} propio={propio} hoy={new Set(items.map((i) => i.ejercicioId))} sesion={s} cerrar={() => ponCambia(false)} saltar={() => { const q = [...saltados, item.id]; ponSaltados(q); ponCambia(false); siguiente(q) }} elegir={(id) => { ponCambios(guardaCambio(s.id, item.id, id)); ponCambia(false); avisar(id === propio.id ? 'Vuelves al de tu rutina.' : `Hoy, ${d.ejercicios.get(id)?.nombre.toLowerCase()}.`) }} />}</>
 }
 
 /** La mejor serie de cada ejercicio que hoy ha superado lo anterior */

@@ -75,7 +75,7 @@ Está preparada: una sola base de código, manifiesto con `id` estable, iconos, 
 
 ## 6. Mantenimiento
 
-- **Copia de seguridad: una por semana**, desde Ajustes. El plan gratuito de Supabase no hace copias. La copia lleva datos de salud: guárdala cifrada y nunca en este repositorio, que es público. No incluye los vídeos que subas tú ni las contraseñas.
+- **Copia de seguridad: una por semana**, desde Ajustes. La base guarda además una copia de cada persona cada noche (siete últimas), que sirve para deshacer un error pero no si se pierde el proyecto. La copia lleva datos de salud: guárdala cifrada y nunca en este repositorio, que es público. No incluye los vídeos que subas tú ni las contraseñas.
 - **Pausa por inactividad:** Supabase pausa los proyectos gratuitos tras unos 7 días sin uso. Con clientes entrando a diario no ocurre; si pasa, se reactiva desde su panel.
 - **Límites gratuitos** (comprobados en diciembre de 2026): 500 MB de base de datos, 1 GB de archivos, 5 GB de tráfico al mes. Para 10-15 clientes sobran; lo primero que se llenaría son los vídeos propios.
 - **Un cliente olvida la contraseña:** su ficha → «Ha olvidado la contraseña» y le mandas el enlace.
@@ -98,3 +98,9 @@ Sin variables de entorno, la app arranca en modo demostración con datos fictici
 | Versión publicada, sin conexión | `node tests/e2e/publicada.mjs` | `npm run build` |
 
 Las pruebas de navegador usan un Playwright instalado de forma global.
+
+## Si algo sale mal
+Todo desde **Supabase → SQL Editor**, con la cuenta del dueño:
+- **Recuperar lo de una persona**: `select espacio, dia from privado.copias order by dia desc;` y después `select privado.recuperar('<id>', '<día>');`. Vuelve lo cambiado y lo borrado; lo creado después no se toca.
+- **Ver fallos de la app**: `select ultimo, veces, version, pantalla, texto from privado.fallos order by ultimo desc;`
+- **Volver a la versión anterior de la web**: en Vercel, *Deployments* → la anterior → *Instant Rollback*. Las migraciones solo añaden, así que la versión anterior sigue funcionando.

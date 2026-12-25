@@ -14,6 +14,8 @@ import type { Pose } from '../escena/motor.ts'
 import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { tituloSemana } from '../ui/Bloque.tsx'
+import { MiPausa } from '../ui/Pausa.tsx'
+import { enPausa, MOTIVOS } from '../dominio/pausas.ts'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { Foto } from '../ui/Foto.tsx'
 import { FotoEj } from '../ui/FotoEj.tsx'
@@ -34,16 +36,17 @@ export function Hoy() {
   const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
+  const parado = r ? enPausa(x, f) : null
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
   // La estatua enseña el día: en oro lo que toca. Si se descansa, lo que ya se ha trabajado esta semana. Sin rutina todavía, se dora con cada cosa que deja hecha.
   const ps = r ? null : pasosPrimeros(d, x), van = ps ? ps.filter((q) => q.hecho).length / ps.length : 0, sigue = ps?.[0]!.hecho === false ? ps[0]! : null
-  const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 0.3 + 0.7 * van }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); const q = poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.3); return { ...q, alto: q.bajo ? 2.1 : q.alto, oro, rotulo: dia?.nombre ?? 'Descanso' } }, [r, dia, x, ej, f, van])
+  const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 0.3 + 0.7 * van }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); const q = poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.3); return { ...q, alto: q.bajo ? 2.1 : q.alto, oro, rotulo: parado ? MOTIVOS[parado.motivo].estado : dia?.nombre ?? 'Descanso' } }, [r, dia, x, ej, f, van, parado])
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
   return (
     <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={82} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
-          <header><h1 className={r ? 'oculto' : undefined}>{dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino'}</h1>
-            <p className="suave">{dia ? `${dia.items.length} ${dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}, ${total} series. Unos ${Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5} minutos.${sem ? ` ${tituloSemana(r!, sem.k)}.` : ''}` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p></header>
-          {dia && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
+          <header><h1 className={r ? 'oculto' : undefined}>{parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino'}</h1>
+            <p className="suave">{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : dia ? `${dia.items.length} ${dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}, ${total} series. Unos ${Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5} minutos.${sem ? ` ${tituloSemana(r!, sem.k)}.` : ''}` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p></header>
+          {dia && <button type="button" className={'boton lleno' + (parado && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
@@ -66,7 +69,9 @@ export function Hoy() {
           {sig && <section className="fila entre"><div className="crece"><h2>{sig.nombre}, a las {sig.hora}</h2><p className="suave num chica">{num(macros(sig.items, d.alimentos).kcal, 0)} kcal, {num(macros(sig.items, d.alimentos).p, 0)} g de proteína</p></div><Link href="/dieta" className="boton chico">Ver comida</Link></section>}
           {sig && <Link href="/dieta" aria-label={`Ver ${sig.nombre.toLowerCase()}`}><Foto c={sig} clase="redonda" /></Link>}
           {d.ampliado(x.id) ? <TuDia fecha={f} /> : <><Link href="/permiso" className="tarjeta" style={{ textDecoration: 'none' }}><b>Activa tu seguimiento</b><br /><span className="suave chica">Agua, sueño, medidas y fotos de control. Necesitan que leas y aceptes el permiso ampliado.</span></Link><Peso fecha={f} />{x.ficha.pasos ? <Pasos fecha={f} /> : null}</>}
+          {parado && <MiPausa />}
           <Grafico que="constancia" />
+          {r && !parado && <MiPausa />}
         </div>
         <AvisoInstalar />{r && <ProponerAvisos />}
       </div>

@@ -1,21 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { claveSecreta, configurado, entrar, explicar, recuperar, registrar, verInvitacion } from '../datos/servidor.ts'
 import { EnlacePrivacidad, Quien } from './Privacidad.tsx'
-import { Hueco } from '../escena/Escena.tsx'
-import type { Musculo } from '../dominio/tipos.ts'
+import { Entrenador } from '../escena/Entrenador.tsx'
 import type { Usuario } from '../dominio/tipos.ts'
 
 type Vista = 'entrar' | 'invitacion' | 'recuperar'
 /** Los códigos viajan detrás de la almohadilla del enlace: el navegador no los envía a ningún servidor */
 const delEnlace = (): [Vista, string] => { const h = location.hash.slice(1); return h.startsWith('invitacion=') ? ['invitacion', h.slice(11)] : h.startsWith('acceso=') ? ['recuperar', h.slice(7)] : ['entrar', ''] }
-
-/** Mientras nadie entra, la estatua gira y el oro va cambiando de grupo */
-const VUELTA: [number, Musculo[]][] = [[22, ['pecho_medio', 'pecho_superior', 'deltoides_anterior']], [112, ['deltoides_lateral', 'triceps', 'gluteo_medio']], [191, ['dorsal', 'trapecio_medio', 'gluteo_mayor']], [270, ['deltoides_lateral', 'biceps', 'cuadriceps']], [349, ['cuadriceps', 'abdomen', 'biceps']]]
-function Vitrina() {
-  const [n, pon] = useState(0), [, oro] = VUELTA[n % VUELTA.length]!
-  useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const h = setInterval(() => { if (!document.hidden) pon((q) => q + 1) }, 7100); return () => clearInterval(h) }, [])
-  return <Hueco pose={{ giro: VUELTA[0]![0], ronda: 11, y: 0.93, alto: 1.3, rotulo: 'Sayago', oro: Object.fromEntries(oro.map((m) => [m, 1])) }} />
-}
 
 export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en las pruebas */ demo?: (rol: Usuario['rol']) => void; entrar: (u: Usuario) => void }) {
   const [[vista, inicial], ponV] = useState(delEnlace), [codigo, ponC] = useState(inicial), [correo, ponCorreo] = useState(''), [clave, ponClave] = useState('')
@@ -34,7 +25,7 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
   }
   return (
     <main className="acceso">
-      <section className="portada"><Vitrina /><header className="portada-texto"><p className="oculto">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header></section>
+      <section className="portada"><Entrenador><b className="entrenador-nombre" aria-hidden="true">SAYAGO</b></Entrenador><header className="portada-texto"><p className="oculto">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header></section>
       <div className="acceso-caja pila ancha">
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>

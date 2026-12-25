@@ -1,4 +1,6 @@
-import type { Clase } from './tipos.ts'
+import { diasEntre } from './fechas.ts'
+import { MAX_PAUSA } from './pausas.ts'
+import type { Clase, Pausa } from './tipos.ts'
 import { MUSCULOS } from './tipos.ts'
 import { Rechazo } from './operaciones.ts'
 
@@ -80,6 +82,7 @@ const ESQUEMAS: Record<Clase, V> = {
   medida: obj({ fecha, v: mapa(nro(1, 400), 40), nota: opc(txt(500)), m: mapa(tiempo, 60), fotos: obj({ frontal: opc(ruta), perfil: opc(ruta), espalda: opc(ruta) }) }),
   respuesta: obj({ revisionId: id, texto: txt(3000), at: instante }),
   nota: obj({ texto: txt(3000), at: instante }),
+  pausa: (x, r) => { const p = obj({ desde: fecha, hasta: fecha, motivo: uno('vacaciones', 'enfermedad', 'lesion', 'otro'), nota: opc(txt(300)), creada: instante })(x, r) as Pausa; return p.hasta < p.desde ? no(r, 'termina antes de empezar') : diasEntre(p.desde, p.hasta) >= MAX_PAUSA ? no(r, `una pausa dura ${MAX_PAUSA} días como mucho`) : p },
   aplazada: obj({ clave: txt(80), hasta: fecha }),
   video: obj({ ejercicioId: id, ruta: txt(300), at: instante }),
   tarea: obj({ titulo: txt(120), detalle: opc(txt(1000)), repetir: uno('una', 'diaria', 'semanal'), para: opc(fecha), creada: fecha, activa: bool }),

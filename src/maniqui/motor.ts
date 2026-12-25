@@ -106,7 +106,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   N=normalize(N+(T*g.x+B*g.y)*mix(1.,.8,or)*mix(1.,.35,tela)*mix(1.,.45,pel));
   { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+carne*(1.-or)*.05)); }
   if(dot(N,V)<0.) N=normalize(N-V*dot(N,V)*1.02);
-  /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=smoothstep(7.05,7.45,vR.y)*smoothstep(.2,.9,vR.z)*(1.-pel); float a=mix(mix(.35,1.,vA.x)*ao0,1.,.42*cara), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,.30*cara);
+  /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=smoothstep(7.05,7.45,vR.y)*smoothstep(.2,.9,vR.z)*(1.-pel); float a=mix(mix(.35,1.,vA.x)*ao0,1.,.60*cara), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,.42*cara);
   vec3 pi=texture(uPc,vF).rgb; float su=(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,length(uOjo-vP))), poro=carne*(1.-or)*(1.-smoothstep(16.,34.,length(uOjo-vP)));
   /* poros: la piel nunca es lisa, y eso rompe el brillo de plástico */ N=normalize(N+(vec3(ruido(vR*58.),ruido(vR*58.+9.),ruido(vR*58.+17.))-.5)*.05*poro);
   vec3 tej=vec3(.0125,.0135,.0160)*(1.+(.5*abs(sin(vR.y*70.)*sin(vR.x*70.+vR.z*70.))-.15)*(1.-smoothstep(18.,42.,length(uOjo-vP))));

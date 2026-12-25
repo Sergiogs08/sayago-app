@@ -31,6 +31,7 @@ export function Ajustes() {
   const [copia, ponCopia] = useState(() => localStorage.getItem(COPIA)), [porRestaurar, ponR] = useState<{ nombre: string; datos: unknown } | null>(null)
   const [resp, ponResp] = useResponsable(d.modo), [edita, ponEdita] = useState(false), [clave, ponClave] = useState(false)
   const hacer = async (que: string, f: () => Promise<unknown>) => { ponO(que); try { await f(); return true } catch (e) { avisar(explicar(e)); return false } finally { ponO('') } }
+  const vieja = !copia || Date.parse(hoy()) - Date.parse(copia) > 7 * 864e5
   const copiar = () => hacer('copia', async () => { descargar(`sayago-copia-${hoy()}.json`, await llamar('copia_completa')); localStorage.setItem(COPIA, hoy()); ponCopia(hoy()); avisar('Copia descargada. Guárdala en un sitio seguro: contiene datos de salud.') })
   const elegir = async (f: File) => { try { const x = JSON.parse(await f.text()) as { formato?: string }; if (x.formato !== 'sayago-1') throw 0; ponR({ nombre: f.name, datos: x }) } catch { avisar('Ese archivo no es una copia de SAYAGO.') } }
   return (
@@ -52,7 +53,7 @@ export function Ajustes() {
           {prep && !demo && (edita || resp === null) && <FormResponsable r={resp} listo={(x) => { ponResp(x); ponEdita(false); avisar('Responsable guardado.') }} />}
           {prep && !demo && resp && !edita && <button type="button" className="boton lleno" onClick={() => ponEdita(true)}>Cambiar responsable</button>}
           <p><EnlacePrivacidad r={resp} /></p></section>
-        {prep && !demo && <section className="pila"><header><h2>Copia de seguridad</h2><p className="suave">{copia ? `Última copia en este dispositivo: ${copia.split('-').reverse().join('/')}.` : 'Todavía no has hecho ninguna en este dispositivo.'} El plan gratuito de Supabase no las hace por ti: descarga una por semana.</p></header>
+        {prep && !demo && <section className="pila"><header><h2>Copia de seguridad</h2><p className="suave">{copia ? `Última copia en este dispositivo: ${copia.split('-').reverse().join('/')}.` : 'Todavía no has hecho ninguna en este dispositivo.'} Cada noche se guarda sola una copia de cada cliente y se conservan las siete últimas. {vieja ? 'Toca descargar una: ' : 'Aun así, descarga una por semana: '}es la que vale si se perdiera el servidor entero.</p></header>
           <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void copiar()}>{ocupado === 'copia' ? 'Preparando la copia' : 'Descargar copia completa'}</button>
           <input ref={fichero} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void elegir(f) }} />
           <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => fichero.current?.click()}>Restaurar desde una copia</button></section>}

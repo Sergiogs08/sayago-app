@@ -1,10 +1,10 @@
 /* Una pantalla que falla no se lleva la app: se rompe a propósito y se comprueba que se puede seguir, que lo guardado está y que se recupera.
-   Uso: npm run build && node tests/e2e/caida.mjs */
+   Uso: npm run build:pruebas && node tests/e2e/caida.mjs */
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 const { chromium } = createRequire('/')('playwright'), PUERTO = 5391, U = `http://localhost:${PUERTO}/`
-const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--bypass-lock'], { detached: true, stdio: 'ignore' })
+const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--outDir', 'dist-pruebas', '--bypass-lock'], { detached: true, stdio: 'ignore' })
 for (let i = 0; i < 60; i++) { if (await fetch(U).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)) }
 const nav = await chromium.launch(), abre = async () => { const c = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(15000); await p.goto(U); return p }
 const ir = (p, n) => p.locator('.nav').getByRole('link', { name: n }).click()

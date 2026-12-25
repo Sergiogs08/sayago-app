@@ -19,7 +19,11 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `13-zapatilla.py atleta.bin salida.bin zapato.webp` | Zapatilla propia, calcetín y volumen del pelo |
 | `14-cara.py atleta.bin piel-c.webp salida.webp` | Pestañas, patillas y nacimiento del pelo sobre la piel |
 | `15-gesto.py atleta.bin makehuman makehuman/data/poseunits salida.bin` | La cara al apretar y al cerrar los ojos. |
-| `16-talla.py atleta.bin calor.bin salida.bin salida-calor.bin 20,21,22` | Proporciones de persona: hombro, pecho y brazo. Va el último |
+| `16-talla.py atleta.bin calor.bin salida.bin salida-calor.bin 20,21,22` | Proporciones de persona: hombro, pecho y brazo. |
+| `17-cabeza.py atleta.bin cambio.npz base.obj makehuman/data piel-c.webp salida.bin salida-c.webp` | Cabeza definitiva: forma neutra con las formas CC0 de MakeHuman, cráneo sin volumen de pelo, corte a máquina, cejas, sombra de barba y ojos. Deja también los mapas `piel-*`. Va el último |
+| `20-postura.mjs atleta.bin postura.json -24,…,24` | Brazos cruzados para la portada de entrada, en cada giro |
+| `BARRO=1 21-retrato.py atleta.bin postura.json mapas versión nada carpeta 1200 40 -24,…,24` | Esa figura en bronce, con luz de estudio (Cycles) |
+| `22-empaqueta-retrato.py carpeta public/entrenador/1` | Las 25 vistas a webp y el camino de cada punto entre ellas |
 | `natural.py` | Proporciones de persona real (cuello, cintura, glúteo, muslo, pie) a partir de las formas CC0 de MakeHuman. La usa `10-piel-real.py`, que con `CAMBIO=cambio.npz` guarda la malla de antes y la de después |
 | `11-estatua-natural.py ac.npz mq/base.npz cambio.npz est.npz` | Lleva ese mismo cambio de proporciones a la escultura detallada, sin tocar el relieve |
 | `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |

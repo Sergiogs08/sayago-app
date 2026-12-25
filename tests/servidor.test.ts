@@ -22,7 +22,7 @@ async function alta(codigo: string, correo: string): Promise<Cuenta> {
 const rpc = async (c: SupabaseClient, f: string, a: Record<string, unknown> = {}) => { const { data, error } = await c.rpc(f, a); if (error) throw new Error(error.message); return data }
 const sinc = (x: Cuenta, ops: unknown[] = [], desde = 0) => rpc(x.c, 'sincronizar', { desde, operaciones: ops.map((o) => ({ opId: randomUUID(), at: Date.now(), ...(o as object) })) })
 const plan = (atletaId: string, id: string, extra = {}) => ({ tipo: 'guardar', clase: 'plan', id, atletaId, datos: { tipo: 'rutina', estado: 'borrador', version: 0, motivo: 'Subimos volumen de espalda', contenido: { nombre: 'R', dias: [{ id: 'd', items: [{ id: 'i' }] }] }, ...extra } })
-const ver = (r: { cambios: { id: string; datos: Record<string, unknown> }[] }, id: string) => r.cambios.find((x) => x.id === id)
+const ver = (r: { cambios: { id: string; borrado?: boolean; datos: Record<string, unknown> }[] }, id: string) => r.cambios.find((x) => x.id === id)
 const espera = async (f: () => boolean, ms = 8000) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise((r) => setTimeout(r, 50)); return f() }
 
 let coach: Cuenta, otro: Cuenta, ana: Cuenta, beto: Cuenta, codigoAna: string
@@ -349,7 +349,7 @@ describe('copias, exportación y borrado', () => {
 })
 
 test('con la contraseña provisional no se da el permiso; al cambiarla, sí', async () => {
-  const x = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Noa Ficticia' }), 'noa@prueba.test'), firma = () => rpc(x.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); expect(await rpc(x.c, 'clave_provisional')).toBe(false)
+  const x = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Noelia Ficticia' }), 'noelia@prueba.test'), firma = () => rpc(x.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); expect(await rpc(x.c, 'clave_provisional')).toBe(false)
   await bd.query('insert into privado.claves_provisionales values ($1)', [x.id]); expect(await rpc(x.c, 'clave_provisional')).toBe(true); await expect(firma()).rejects.toThrow(/CLAVE_PROVISIONAL/)
   const { error } = await x.c.auth.updateUser({ password: 'una clave de verdad' }); expect(error).toBeNull(); expect(await rpc(x.c, 'clave_provisional')).toBe(false); await firma(); await expect(rpc(nuevo(), 'clave_provisional')).rejects.toThrow(/permission/)
 })
@@ -395,5 +395,35 @@ describe('avisos en el móvil', () => {
     await rpc(lia.c, 'fijar_recordatorio', { activo: false, hora: '22:00', zona: 'Europe/Madrid' }); expect(await corre(a('23:00', '2026-07-12'))).toEqual([]); await rpc(lia.c, 'fijar_recordatorio', { activo: true, hora: '22:00', zona: 'Europe/Madrid' }); await rpc(lia.c, 'retirar_consentimiento'); expect(await corre(a('23:00', '2026-07-12'))).toEqual([])
     for (const m of [{ hora: '03:00' }, { hora: 'x' }, { zona: 'Marte/Base' }]) await expect(rpc(lia.c, 'fijar_recordatorio', { activo: true, hora: '22:00', zona: 'Europe/Madrid', ...m })).rejects.toThrow()
     await expect(rpc(nuevo(), 'recordatorio')).rejects.toThrow(/permission/); expect((await bd.query("select 1 from cron.job where jobname = 'recordatorio-del-dia'")).rowCount).toBe(1)
+  })
+  test('pausas: las apuntan los dos, nadie más las ve, callan el recordatorio y avisan sin decir el motivo', async () => {
+    const noa = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Paz Ficticia' }), 'pausa@prueba.test'), F = '2026-08-10', p = (id: string, o = {}) => ({ tipo: 'guardar', clase: 'pausa', id, atletaId: noa.id, datos: { desde: '2026-08-08', hasta: '2026-08-20', motivo: 'lesion', nota: 'Rodilla secreta', creada: new Date().toISOString(), ...o } })
+    expect((await sinc(noa, [p('np0')])).rechazadas).toHaveLength(1) // sin permiso
+    await rpc(noa.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); await rpc(noa.c, 'activar_avisos', movil('noa')); await rpc(coach.c, 'activar_avisos', movil('coach')); await cola()
+    const corre = async (d: string) => { await bd.query('select privado.recordar($1)', [`${d}T21:40:00+02:00`]); return (await cola()).filter((q) => q.perfil_id === noa.id).length }
+    expect((await sinc(noa, [p('np1')])).rechazadas).toEqual([]); const q = (await cola()).filter((y) => y.perfil_id === coach.id); expect(q).toHaveLength(1); expect(JSON.stringify(q)).not.toMatch(/secreta|lesi/i)
+    expect(await corre(F)).toBe(0); expect(await corre('2026-08-21')).toBe(1)
+    const vecina = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Vecina Ficticia' }), 'vecina@prueba.test'); await rpc(vecina.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); await cola()
+    for (const x of [vecina, otro]) { expect(ver(await sinc(x), 'np1')).toBeUndefined(); expect((await sinc(x, [p('np2')])).rechazadas).toHaveLength(1); expect((await sinc(x, [{ tipo: 'borrar', clase: 'pausa', id: 'np1', atletaId: noa.id }])).rechazadas).toHaveLength(1) }
+    for (const m of [{ hasta: '2026-08-01' }, { hasta: '2027-08-01' }, { desde: 'x' }, { hasta: null }]) expect((await sinc(noa, [p('np3', m)])).rechazadas).toHaveLength(1)
+    expect((await sinc(coach, [p('np4', { desde: '2026-09-01', hasta: '2026-09-07', motivo: 'vacaciones' })])).rechazadas).toEqual([]); expect(ver(await sinc(noa), 'np4')!.datos.motivo).toBe('vacaciones')
+    expect((await sinc(noa, [{ tipo: 'borrar', clase: 'pausa', id: 'np4', atletaId: noa.id }])).rechazadas).toEqual([]); expect(await corre('2026-09-02')).toBe(1); await rpc(coach.c, 'quitar_avisos', { endpoint: movil('coach').endpoint })
+  })
+  test('copia de la noche: guarda lo de cada uno, recupera lo cambiado y lo borrado, y nadie más la toca', async () => {
+    const eva = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Copia Ficticia' }), 'copia@prueba.test'), n = async () => (await bd.query('select dia::text, datos from privado.copias where espacio = $1 order by dia', [eva.id])).rows as { dia: string; datos: { registros: unknown[] } }[]
+    const copia = (d: string) => bd.query('select privado.copiar($1)', [d]), agua = (k: number, at = Date.now()) => ({ tipo: 'guardar', clase: 'dia', id: `${eva.id}:2026-07-11`, atletaId: eva.id, at, datos: { fecha: '2026-07-11', comidas: {}, agua: k, m: { agua: at } } })
+    await rpc(eva.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); expect((await sinc(eva, [agua(2), { tipo: 'guardar', clase: 'pausa', id: 'cp1', atletaId: eva.id, datos: { desde: '2026-08-08', hasta: '2026-08-20', motivo: 'vacaciones' } }])).rechazadas).toEqual([])
+    await copia('2026-01-01'); await copia('2026-01-02'); expect(await n()).toHaveLength(1) // si no cambia nada, no se repite
+    expect((await sinc(eva, [agua(7, Date.now() + 5), { tipo: 'borrar', clase: 'pausa', id: 'cp1', atletaId: eva.id }])).rechazadas).toEqual([]); { const z = await sinc(eva); expect(ver(z, 'cp1')).toMatchObject({ borrado: true }); expect(ver(z, `${eva.id}:2026-07-11`)!.datos.agua).toBe(7) }
+    const { rows: [r] } = await bd.query('select privado.recuperar($1, $2) n', [eva.id, '2026-01-01']) as unknown as { rows: { n: number }[] }; expect(r!.n).toBe(2)
+    const tras = await sinc(eva); expect(ver(tras, `${eva.id}:2026-07-11`)!.datos.agua).toBe(2); expect(ver(tras, 'cp1')!.datos.motivo).toBe('vacaciones'); await expect(bd.query('select privado.recuperar($1, $2)', [eva.id, '2020-01-01'])).rejects.toThrow(/No hay copia/)
+    for (let i = 3; i < 12; i++) { expect((await sinc(eva, [agua(i, Date.now() + i * 10)])).rechazadas).toEqual([]); await copia(`2026-01-${String(i).padStart(2, '0')}`) } const q = await n(); expect(q).toHaveLength(7); expect(q[0]!.dia).toBe('2026-01-05')
+    for (const c of [eva.c, coach.c, nuevo()]) { expect((await c.schema('privado' as never).from('copias' as never).select('*')).error).toBeTruthy(); expect((await c.schema('privado' as never).rpc('recuperar' as never, { _espacio: eva.id, _dia: '2026-01-05' } as never)).error).toBeTruthy() }
+    await bd.query('delete from auth.users where id = $1', [eva.id]); expect(await n()).toHaveLength(0); await bd.query("delete from privado.copias where dia < '2026-02-01'")
+  })
+  test('fallos de la app: se cuentan sin decir de quién y hacen falta cuenta y medida', async () => {
+    const f = (c: Cuenta['c'], texto: string) => rpc(c, 'anotar_fallo', { version: 'prueba', texto, pantalla: '/hoy' }), hay = async () => (await bd.query("select * from privado.fallos where version = 'prueba' order by texto")).rows as Record<string, unknown>[]
+    await f(coach.c, 'uno'); await f(coach.c, 'uno'); await f(coach.c, 'x'.repeat(5000)); const q = await hay(); expect(q.map((x) => x.veces)).toEqual([2, 1]); expect((q[1]!.texto as string).length).toBe(900); expect(JSON.stringify(q)).not.toContain(coach.id)
+    await expect(f(nuevo(), 'dos')).rejects.toThrow(); expect((await coach.c.schema('privado' as never).from('fallos' as never).select('*')).error).toBeTruthy(); await bd.query("delete from privado.fallos where version = 'prueba'")
   })
 })

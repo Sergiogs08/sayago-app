@@ -1,3 +1,4 @@
+import { anotarFallo } from '../datos/fallos.ts'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 type Props = { children: ReactNode; /** toda la app, no solo una pantalla */ total?: boolean; /** al cambiar, se vuelve a intentar */ ruta?: string }
@@ -6,7 +7,7 @@ export class Red extends Component<Props, { error: Error | null }> {
   state = { error: null as Error | null }
   static getDerivedStateFromError(error: Error) { return { error } }
   componentDidUpdate(p: Props) { if (p.ruta !== this.props.ruta && this.state.error) this.setState({ error: null }) }
-  componentDidCatch(e: Error, i: ErrorInfo) { console.error('Pantalla caída', e, i.componentStack) }
+  componentDidCatch(e: Error, i: ErrorInfo) { console.error('Pantalla caída', e, i.componentStack); anotarFallo(e) }
   render() {
     const e = this.state.error; if (!e) return this.props.children
     // Tras publicar una versión, una pestaña vieja puede pedir trozos que ya no existen: se arregla recargando

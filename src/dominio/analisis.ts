@@ -1,8 +1,9 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia } from './tipos.ts'
-import { IDS_MUSCULO, MUSCULOS } from './tipos.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia } from './tipos.ts'
+import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { proximoControl } from './seguimiento.ts'
+import { diasPausa, enPausa } from './pausas.ts'
 
 /** Todo lo que se sabe de un atleta, ordenado de antiguo a reciente. */
 export interface Expediente {
@@ -13,6 +14,7 @@ export interface Expediente {
   planes: (Plan & { id: string })[]; aplazadas: Aplazada[]
   tareas: (Tarea & { id: string })[]; cumplidas: Map<string, Cumplida>; objetivos: (Objetivo & { id: string })[]; notas: (Nota & { id: string })[]
   medidas: (Medida & { id: string })[]; /** cuestionario de entrada, también a medias */ inicial: Inicial | null
+  /** vacaciones, bajas y viajes, por fecha */ pausas: (Pausa & { id: string })[]
 }
 export type Ejercicios = Map<string, Ejercicio>
 export type Alimentos = Map<string, Alimento>
@@ -36,6 +38,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
     aplazadas: sacar<Aplazada>('aplazada'),
     tareas: sacar<Tarea>('tarea').sort((a, b) => a.creada.localeCompare(b.creada)), cumplidas: new Map(sacar<Cumplida>('cumplida').map((c) => [`${c.tareaId}:${c.periodo}`, c])),
     inicial: sacar<Inicial>('inicial')[0] ?? null,
+    pausas: sacar<Pausa>('pausa').sort((a, b) => a.desde.localeCompare(b.desde)),
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
     objetivos: sacar<Objetivo>('objetivo').sort((a, b) => a.creado.localeCompare(b.creado)), notas: sacar<Nota>('nota').sort((a, b) => b.at.localeCompare(a.at)),
   }
@@ -135,11 +138,11 @@ export function propuesta(item: ItemRutina, ej: Ejercicio, previa: ReturnType<ty
 export const planDeHoy = (r: Rutina, fecha: string): DiaSemana | null => rutinaEn(r, fecha).dias.find((d) => d.dia === diaSemana(fecha) && (d.items.length > 0 || !r.dias.find((q) => q.id === d.id)!.items.length)) ?? null
 export const diasFijos = (r: Rutina) => r.dias.filter((d) => d.dia).length || r.dias.length
 
-/** Sesiones terminadas frente a previstas en los últimos `n` días completos */
+/** Sesiones terminadas frente a previstas en los últimos `n` días completos. Los días de pausa no se le exigen; si en ellos entrena, suma. */
 export function adherencia(x: Expediente, ref: string, n = 28) {
   if (!x.rutina) return null
   const ini = [sumar(ref, -n), x.ficha.alta].sort().at(-1)!
-  const d = diasEntre(ini, ref)
+  const d = diasEntre(ini, ref) - diasPausa(x, ini, sumar(ref, -1))
   if (d < 7) return null
   const prev = Math.round((diasFijos(x.rutina.contenido) * d) / 7)
   const hechas = x.sesiones.filter((s) => s.fecha >= ini && s.fecha < ref && s.fin).length
@@ -227,22 +230,24 @@ export function senalesFatiga(x: Expediente, ej: Ejercicios, ref: string): strin
 }
 
 export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
-  const a: Aviso[] = [], add = (clave: Motivo, peso: number, titulo: string, detalle: string, ir: Aviso['ir']) => a.push({ clave, peso, titulo, detalle, ir })
+  const a: Aviso[] = [], parado = enPausa(x, ref), /** días de los últimos `n` en los que sí se le esperaba */ activos = (n: number) => n - diasPausa(x, sumar(ref, 1 - n), ref), add = (clave: Motivo, peso: number, titulo: string, detalle: string, ir: Aviso['ir']) => a.push({ clave, peso, titulo, detalle, ir })
   const pend = x.revisiones.filter((r) => !x.respuestas.has(r.id)).at(-1)
   if (pend) add('revision', 70 + Math.min(20, diasEntre(pend.enviada.slice(0, 10), ref) * 4), 'Revisión pendiente', `Enviada ${rel(diasEntre(pend.enviada.slice(0, 10), ref))}. Espera tu respuesta.`, 'revisiones')
   const ultR = x.revisiones.at(-1)
   const plan1 = conPlanDesde(x)
-  if (!pend && plan1 && diasEntre(ultR?.semana ?? plan1, ref) > 13) add('sin-revision', 35, 'No envía la revisión', ultR ? `La última es de la semana del ${ultR.semana.split('-').reverse().slice(0, 2).join('/')}.` : 'Todavía no ha enviado ninguna.', 'revisiones')
+  if (!pend && !parado && plan1 && activos(diasEntre(ultR?.semana ?? plan1, ref)) > 13) add('sin-revision', 35, 'No envía la revisión', ultR ? `La última es de la semana del ${ultR.semana.split('-').reverse().slice(0, 2).join('/')}.` : 'Todavía no ha enviado ninguna.', 'revisiones')
+  const duele = entre(x.dias, sumar(ref, -6), ref).filter((d) => d.molestia)
   if (pend?.molestias.trim()) add('molestia', 85, 'Cuenta una molestia', `«${pend.molestias.slice(0, 110)}»`, 'revisiones')
+  else if (duele.length > 1) add('molestia', 66, 'Molestias varios días', `Las ha marcado ${duele.length} de los últimos 7 días${duele.at(-1)!.nota ? `. «${duele.at(-1)!.nota!.slice(0, 90)}»` : '.'}`, 'seguimiento')
   if (!x.rutina && x.ficha.servicio !== 'dieta') add('sin-plan', 60, 'Sin rutina activa', x.inicial?.enviada ? 'Ya ha respondido el cuestionario: tienes lo necesario para hacerla.' : 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
-  const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = diasEntre(ult?.fecha ?? plan1 ?? x.ficha.alta, ref)
-  if (x.rutina && sin >= 6) add('sin-entrenos', 55 + Math.min(35, sin * 2), 'Sin entrenos', ult ? `Lleva ${sin} días sin registrar una sesión.` : `No ha registrado ninguna sesión en ${sin} días.`, 'historial')
+  const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = activos(diasEntre(ult?.fecha ?? plan1 ?? x.ficha.alta, ref))
+  if (x.rutina && !parado && sin >= 6) add('sin-entrenos', 55 + Math.min(35, sin * 2), 'Sin entrenos', ult ? `Lleva ${sin} días sin registrar una sesión.` : `No ha registrado ninguna sesión en ${sin} días.`, 'historial')
   else {
     const ad = adherencia(x, ref, 21)
     if (ad && ad.pct < 70) add('adherencia', 50 + (70 - ad.pct) / 2, 'Baja adherencia', `${ad.hechas} de ${ad.previstas} sesiones en tres semanas (${ad.pct} %).`, 'historial')
   }
   const dt = adherenciaDieta(x, ref)
-  if (dt && dt.pct < 70) add('adherencia', 45, 'La dieta se le escapa', `${dt.pct} % de las comidas marcadas en los últimos ${dt.dias} días con registro.`, 'dieta')
+  if (dt && !parado && dt.pct < 70) add('adherencia', 45, 'La dieta se le escapa', `${dt.pct} % de las comidas marcadas en los últimos ${dt.dias} días con registro.`, 'dieta')
   const atras = x.tareas.filter((t) => t.activa && t.repetir === 'una' && t.para && t.para < ref && !hechaEn(x, t, ref))
   if (atras.length) add('tarea', 38, atras.length === 1 ? 'Tarea sin hacer' : `${atras.length} tareas sin hacer`, `${atras[0]!.titulo}. Era para el ${atras[0]!.para!.split('-').reverse().slice(0, 2).join('/')}.`, 'tareas')
   const fat = senalesFatiga(x, ej, ref)
@@ -252,7 +257,7 @@ export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
   const rp = ritmoPeso(x, ref)
   if (rp && (rp.pct < x.ficha.ritmo[0] - 0.15 || rp.pct > x.ficha.ritmo[1] + 0.15)) add('peso', 42, 'Peso fuera del ritmo', `${signo(rp.pct)} % por semana; el objetivo es de ${signo(x.ficha.ritmo[0])} a ${signo(x.ficha.ritmo[1])} %.`, x.dieta ? 'dieta' /* allí está la cuenta hecha y el borrador a un toque */ : 'progreso')
   const pc = x.medidas.length ? proximoControl(x, ref) : null
-  if (pc && pc.faltan < -7) add('medidas', 32, 'Falta el control de medidas', `Era el ${pc.prevista.split('-').reverse().slice(0, 2).join('/')}, el de la semana ${pc.semana}.`, 'seguimiento')
+  if (pc && !parado && pc.faltan < -7) add('medidas', 32, 'Falta el control de medidas', `Era el ${pc.prevista.split('-').reverse().slice(0, 2).join('/')}, el de la semana ${pc.semana}.`, 'seguimiento')
   return a.filter((v) => !x.aplazadas.some((p) => p.clave === v.clave && p.hasta >= ref)).sort((p, q) => q.peso - p.peso)
 }
 const rel = (d: number) => d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`
@@ -351,7 +356,6 @@ export function progresoMusculo(x: Expediente, m: Musculo, l: string, ej: Ejerci
     return [{ id, nombre: ej.get(id)!.nombre, mejor: mejor.mejor, antes: ant?.mejor ?? null, pct: ant && ant.rm && mejor.rm ? (mejor.rm / ant.rm - 1) * 100 : null }]
   }).sort((a, b) => (b.pct ?? -99) - (a.pct ?? -99))
 }
-export const nombreMusculo = (m: Musculo) => MUSCULOS[m].nombre
 export const semanaDe = lunes
 
 // ——— Asignaciones ———
@@ -380,5 +384,5 @@ export const conPlanDesde = (x: Expediente) => x.planes.flatMap((p) => p.aprobad
 /** Semana cuya revisión toca enviar, o null si está enviada o aún no toca */
 export function revisionPendiente(x: Expediente, ref: string): string | null {
   const s = diaSemana(ref) >= (x.ficha.diaRevision ?? 7) ? lunes(ref) : sumar(lunes(ref), -7), desde = conPlanDesde(x)
-  return !desde || s < lunes(desde) || x.revisiones.some((r) => r.semana === s) ? null : s
+  return !desde || s < lunes(desde) || diasPausa(x, s, sumar(s, 6)) > 3 || x.revisiones.some((r) => r.semana === s) ? null : s
 }

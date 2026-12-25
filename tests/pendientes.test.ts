@@ -6,7 +6,7 @@ import type { Mensaje, Plan, Sesion } from '../src/dominio/tipos.ts'
 const AHORA = new Date('2026-12-23T12:00:00'), YO = 'prep'
 const plan = (o: Partial<Plan> = {}) => ({ id: 'p' + JSON.stringify(o).length, tipo: 'rutina', estado: 'activo', version: 1, motivo: '', contenido: { nombre: '', dias: [] }, basadoEn: null, creado: '2026-12-01T10:00:00Z', aprobado: '2026-12-01T10:00:00Z', ...o }) as Plan & { id: string }
 /** Atleta al día: con rutina y dieta, y registro de hoy */
-const atleta = (id: string, o: Record<string, unknown> = {}) => ({ id, ficha: { nombre: id, alta: '2026-11-01' }, planes: [], revisiones: [], respuestas: new Map(), sesiones: [], medidas: [], aplazadas: [], dias: [{ fecha: '2026-12-23', peso: 80, comidas: {}, m: {} }], rutina: plan(), dieta: plan({ tipo: 'dieta' }), ...o }) as unknown as Expediente
+const atleta = (id: string, o: Record<string, unknown> = {}) => ({ id, ficha: { nombre: id, alta: '2026-11-01' }, planes: [], revisiones: [], respuestas: new Map(), sesiones: [], medidas: [], pausas: [], aplazadas: [], dias: [{ fecha: '2026-12-23', peso: 80, comidas: {}, m: {} }], rutina: plan(), dieta: plan({ tipo: 'dieta' }), ...o }) as unknown as Expediente
 const ver = (xs: Expediente[], ms: Partial<Mensaje>[] = []) => pendientes(xs, (id) => ms.filter((m) => m.atletaId === id) as Mensaje[], YO, AHORA)
 const rev = (id: string, enviada: string, molestias = '') => ({ id, semana: '2026-12-14', enviada, molestias })
 const msg = (autorId: string, creado: string, leido: string | null = null) => ({ id: creado, atletaId: 'Ana', autorId, texto: 'Hola', creado, leido })
