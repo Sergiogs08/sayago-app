@@ -106,3 +106,11 @@ Sergio: «esto es de tercera, quiero primera».
 - **La respuesta propuesta solo dice lo que está en los datos** y no se envía sola. Ante una molestia manda vídeo y profesional sanitario, no un diagnóstico.
 - **La imagen para compartir se dibuja en el móvil** y no lleva nombre, peso ni medidas. Solo sale de él si la persona la comparte.
 - **Fotos hechas con el mismo motor que las demostraciones.** Así la miniatura y el vídeo son la misma máquina y no hay licencias de terceros.
+
+## Segunda vuelta de la evolución (25/12/2026)
+- **El cambio de ejercicio vive en la serie, no en la rutina.** La serie ya guardaba a qué hueco de la rutina pertenece y qué ejercicio es: basta con que no coincidan. El plan aprobado no se toca, no hace falta permiso del preparador y él lo ve en Progreso. Delante van los que ya ha hecho y los que no usan el mismo aparato, que también estará cogido.
+- **Sin kilos no hay serie.** Antes, guardar sin poner el peso apuntaba un cero y estropeaba el progreso. En peso corporal sigue siendo opcional.
+- **El descanso manda en la pantalla** porque es donde se pasa más tiempo, con el móvil en el banco y las manos en los discos.
+- **La comparación con la técnica se sincroniza a mano, con tres marcas.** Detectar la repetición solo sería una estimación que fallaría con mala luz o gente detrás. Tres toques son exactos y de paso dan el ritmo real, medido en el vídeo.
+- **La corrección es una foto normal del chat.** No hace falta tabla nueva ni permiso nuevo, sale sin conexión y caduca como las demás.
+- **El peso de hoy aparece con el último en gris.** No cuenta como dato hasta que se guarda.

@@ -2,6 +2,17 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## Segunda vuelta de la evolución (25/12/2026)
+- [x] Máquina ocupada: el atleta cambia el ejercicio por otro que trabaja lo mismo, con foto y lo que levantó la última vez. Solo vale para hoy; el preparador ve lo que se ha hecho
+- [x] El descanso ocupa el plató: cuenta atrás legible desde el banco, siguiente serie y qué discos cargar
+- [x] Cierre del entreno con cada ejercicio frente a la última vez
+- [x] No se guarda una serie a 0 kg por no haber puesto el peso
+- [x] Vídeos de los atletas: la técnica en 3D al lado, en su ángulo y a su ritmo, con lo que dura cada mitad de la repetición
+- [x] Correcciones dibujadas sobre el fotograma y enviadas al chat, con la técnica al lado
+- [x] Demostraciones: al girar, la torre que tapa al atleta se vuelve cristal
+- [x] «Tu día» con diales, guardado solo y botella de cristal que se llena al tocarla
+- [ ] Pruebas con base de datos sin repetir: no cambia nada de la base
+
 ## Evolución integral (25/12/2026)
 - [x] Pantalla de series: el atleta en su máquina, con los kilos que se van a hacer. Se mueve al llegar y al cambiar el peso, aprieta al guardar y se queda quieto para no gastar batería. Se gira con el dedo
 - [x] Foto real de los 230 ejercicios con su aparato, en Hoy, Entreno, Técnica, biblioteca, editor y pedidos (unas 5 KB cada una)

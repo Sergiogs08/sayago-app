@@ -39,6 +39,8 @@ Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad 
 
 Evidencia de la evolución integral (25/12/2026): 101 pruebas de unidad; versión publicada sin conexión entrenando con la máquina en 3D; series a 360, 390 y 1440; 810 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84; caída y ajuste de dieta de punta a punta (`tests/e2e/copiloto.mjs`); demostraciones y pantallas en la dirección real sin errores. Sin repetir: las pruebas con base de datos (no ha cambiado nada de ella).
 
+Evidencia de la segunda vuelta de la evolución (25/12/2026): 102 pruebas de unidad; `tests/e2e/gimnasio.mjs` recorre cambio de ejercicio, descanso, cierre, diario y corrección de un vídeo; series a 360, 390 y 1440; mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84. Sin repetir: las pruebas con base de datos, que no cambia.
+
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
