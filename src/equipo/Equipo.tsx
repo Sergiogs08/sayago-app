@@ -8,7 +8,6 @@ import { hoy, hace } from '../dominio/fechas.ts'
 import { Mini } from '../escena/Escena.tsx'
 import { IDS_MUSCULO } from '../dominio/tipos.ts'
 import { oroSemana } from '../escena/oro.ts'
-import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { useMarco } from '../ui/contexto.tsx'
 import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
 import { Trazo } from '../ui/iconos.tsx'
@@ -34,7 +33,6 @@ export function Equipo() {
   return (
     <Lamina titulo="Equipo" ancho={1180} alto={xs.length ? 44 : 66} pose={xs.length ? { giro: 22, y: 1.04, alto: 1.24, oro } : { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta={xs.length ? 'Lo que ha entrenado tu equipo esta semana, resaltado' : 'Figura'} portada={xs.length ? <header className="fila"><h1>Pendiente de mí</h1>{ps.length > 0 && <b className="cuenta grande" role="status" aria-label={`${ps.length} pendientes`}>{ps.length}</b>}</header> : cab}>
       <div className="pila ancha">
-        <AvisoClave />
         {xs.length > 0 && <section aria-label="Pendiente de mí">
           {ps.length ? <ol className="lista pendientes">{(todas ? ps : ps.slice(0, 8)).map((p) => <li key={p.id} data-clase={p.clase}><Link href={p.ir} className="fila-boton"><span className="crece"><b>{p.quien}.</b> {p.que}<br /><span className="suave chica recorta">{p.detalle}</span></span><Trazo n="delante" /></Link></li>)}</ol> : <p className="suave">Nada pendiente. Todo respondido, con plan y registrando.</p>}
           {ps.length > 8 && <button type="button" className="enlace" onClick={() => ponT(!todas)}>{todas ? 'Ver solo lo más urgente' : `Ver los ${ps.length}`}</button>}</section>}

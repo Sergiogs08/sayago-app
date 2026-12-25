@@ -19,6 +19,7 @@ const TRADUCE: [RegExp, string][] = [
   [/rate limit|too many/i, 'Demasiados intentos seguidos. Espera unos minutos.'],
   [/fetch|network|load failed/i, 'No hay conexión con el servidor. Comprueba internet e inténtalo de nuevo.'],
   [/password should|weak/i, 'La contraseña es demasiado débil. Usa al menos 10 caracteres.'],
+  [/CLAVE_PROVISIONAL/, 'Antes de dar tu permiso, pon tu propia contraseña: cierra la app y vuelve a entrar.'],
   [/validate email|invalid format|email address/i, 'Ese correo no parece válido.'],
 ]
 export const explicar = (e: unknown) => { const m = (e as { message?: string })?.message ?? String(e); return TRADUCE.find(([r]) => r.test(m))?.[1] ?? m }
@@ -36,15 +37,19 @@ async function quienSoy(): Promise<Usuario> {
   const p = data as { id: string; rol: Usuario['rol']; nombre: string }
   return { ...p, atletaId: p.rol === 'atleta' ? p.id : null }
 }
-/** Entró con una contraseña de menos de 10 caracteres: la app se lo recuerda hasta que la cambie */
+/** Entró con una contraseña provisional o de menos de 10 caracteres: no pasa de ahí hasta que ponga la suya */
 const CORTA = 'sayago-clave-corta'
 export const claveCorta = () => localStorage.getItem(CORTA) === '1'
+/** Quien ya tenía la sesión abierta también se entera: lo dice el servidor */
+export async function miraClave() { if (!claveCorta() && await llamar<boolean>('clave_provisional')) localStorage.setItem(CORTA, '1'); return claveCorta() }
+/** La que acaba de escribir al entrar, solo en memoria: para no pedírsela dos veces seguidas */
+let recien = ''; export const claveRecien = () => recien
 /** Quien entra con un usuario en vez de un correo tiene por dentro una dirección que no existe fuera de aquí */
 export const aCorreo = (x: string) => { const t = x.trim().toLowerCase(); return t.includes('@') ? t : `${t}@sayago.invalid` }
 export async function entrar(correo: string, clave: string) {
   const { error } = await (await servidor()).auth.signInWithPassword({ email: aCorreo(correo), password: clave })
   if (error) throw error
-  if (clave.length < 10) localStorage.setItem(CORTA, '1'); else localStorage.removeItem(CORTA)
+  if (clave.length < 10) { localStorage.setItem(CORTA, '1'); recien = clave } else localStorage.removeItem(CORTA)
   return quienSoy()
 }
 export const verInvitacion = (codigo: string) => llamar<{ nombre: string; preparador: string | null; responsable: Responsable | null } | null>('ver_invitacion', { codigo })
@@ -58,7 +63,7 @@ export async function cambiarClave(actual: string, nueva: string) {
   if (mal) throw /invalid login/i.test(mal.message) ? new Error('La contraseña actual no es esa.') : mal
   const { error } = await c.auth.updateUser({ password: nueva })
   if (error) throw error
-  localStorage.removeItem(CORTA)
+  localStorage.removeItem(CORTA); recien = ''
   await c.auth.signOut({ scope: 'others' })
 }
 export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }

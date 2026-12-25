@@ -12,7 +12,8 @@ const vision = (): Plugin => ({
   generateBundle() { for (const [u, f] of Object.entries(MOTOR)) this.emitFile({ type: 'asset', fileName: u.slice(1), source: deMotor(f) }) },
 })
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  define: { __DEMO__: JSON.stringify(mode !== 'production') },
   plugins: [
     react(), vision(),
     VitePWA({
@@ -43,4 +44,4 @@ export default defineConfig({
   ],
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
-})
+}))

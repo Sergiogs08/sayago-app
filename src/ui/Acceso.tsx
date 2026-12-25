@@ -17,7 +17,7 @@ function Vitrina() {
   return <Hueco pose={{ giro: VUELTA[0]![0], ronda: 11, y: 0.93, alto: 1.3, rotulo: 'Sayago', oro: Object.fromEntries(oro.map((m) => [m, 1])) }} />
 }
 
-export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) => void; entrar: (u: Usuario) => void }) {
+export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en las pruebas */ demo?: (rol: Usuario['rol']) => void; entrar: (u: Usuario) => void }) {
   const [[vista, inicial], ponV] = useState(delEnlace), [codigo, ponC] = useState(inicial), [correo, ponCorreo] = useState(''), [clave, ponClave] = useState('')
   const [error, ponE] = useState(''), [ocupado, ponO] = useState(false), [inv, ponInv] = useState<Awaited<ReturnType<typeof verInvitacion>>>(null)
   const limpio = codigo.replace(/[^A-Za-z0-9]/g, '')
@@ -49,12 +49,8 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
           <div className="fila envuelve">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
           {vista === 'recuperar' && <p className="suave">Pide a tu preparador un código de acceso. Sirve una vez y dura 24 horas.</p>}
         </form>}
-        <section className="pila junta">
-          <h2>{configurado ? 'Ver una demostración' : 'Demostración'}</h2>
-          <p className="suave">Doce atletas inventados. Lo que toques se queda en este dispositivo.</p>
-          <div className="fila"><button type="button" className={'boton crece'} onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>
-          <p><EnlacePrivacidad r={inv?.responsable} /></p>
-        </section>
+        {__DEMO__ && demo && <div className="fila"><button type="button" className="boton crece" onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>}
+        <p className="chica"><EnlacePrivacidad r={inv?.responsable} /></p>
       </div>
     </main>
   )

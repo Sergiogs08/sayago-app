@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
-import { cerrarSesion, olvidarSesion } from '../datos/servidor.ts'
+import { cerrarSesion, claveCorta, miraClave, olvidarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
 import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { llena } from './mochila.ts'
@@ -14,6 +14,7 @@ import { escuchar, sonar } from './sonido.ts'
 import { arrancar, mismaHoja, useRiel } from './movimiento.ts'
 import { Acceso } from './Acceso.tsx'
 import { Ajustes } from './Ajustes.tsx'
+import { ClavePropia } from './ClavePropia.tsx'
 import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
@@ -45,10 +46,10 @@ export function App() {
 function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
-    const s = await Almacen.abrir(a.modo, a.usuario, a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
+    const s = await Almacen.abrir(a.modo, a.usuario, __DEMO__ && a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
     localStorage.setItem(ACCESO, JSON.stringify(a)); fijarAlmacen(s); ponAlmacen(s)
   }, [])
-  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
+  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a?.modo === 'demo' && !__DEMO__) { localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2') } else if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
   /** Al salir se cierra la sesión y, salvo que caduque con datos sin enviar, no queda nada en el dispositivo */
   const saliendo = useRef(false), salir = useCallback(async (vaciar = true) => {
     if (saliendo.current) return; saliendo.current = true
@@ -67,7 +68,7 @@ function Raiz() {
   if (lugar === '/privacidad') return <PaginaPrivacidad />
   if (!listo) return null
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
-  if (!almacen) return <Acceso demo={(rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) })} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
+  if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
   return <Dentro key={almacen.usuario.id + almacen.modo} almacen={almacen} salir={salir} />
 }
 
@@ -89,7 +90,10 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; motor.despierta() }, [pref.movimiento])
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido), [prep, planes]) // eslint-disable-line
   const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
-  const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
+  // una contraseña provisional se cambia antes de ver nada
+  const [corta, ponCorta] = useState(() => almacen.modo === 'servidor' && claveCorta()); useEffect(() => { if (almacen.modo === 'servidor') void miraClave().then(ponCorta, () => {}) }, [almacen])
+  const riel = useRiel<HTMLElement>(`${ruta} ${(prep || d.consiente) && !corta}`)
+  if (corta) return <CtxMarco value={marco}><ClavePropia listo={() => { ponCorta(false); avisar('Contraseña guardada.') }} /></CtxMarco>
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
   return (

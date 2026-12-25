@@ -11,15 +11,16 @@ import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
 const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']] as const, SINO = [['auto', 'Sí'], ['no', 'No']] as const
 const COPIA = 'sayago-ultima-copia'
 
-function FormClave({ listo }: { listo: () => void }) {
-  const [actual, ponA] = useState(''), [nueva, ponN] = useState(''), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
+/** Con `sabida`, la actual se acaba de escribir al entrar y no se vuelve a pedir */
+export function FormClave({ listo, sabida = '' }: { listo: () => void; sabida?: string }) {
+  const [actual, ponA] = useState(sabida), [nueva, ponN] = useState(''), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
   return <form className="pila" onSubmit={(e) => {
     e.preventDefault(); if (ocupado) return
     if (nueva.length < 10) return ponE('La nueva necesita al menos 10 caracteres.')
     if (nueva === actual) return ponE('La nueva tiene que ser distinta de la actual.')
     ponO(true); ponE(''); cambiarClave(actual, nueva).then(listo).catch((x) => ponE(explicar(x))).finally(() => ponO(false))
   }}>
-    <label className="campo"><span>Contraseña actual</span><input type="password" value={actual} onChange={(e) => ponA(e.target.value)} autoComplete="current-password" required /></label>
+    {!sabida && <label className="campo"><span>Contraseña actual</span><input type="password" value={actual} onChange={(e) => ponA(e.target.value)} autoComplete="current-password" required /></label>}
     <label className="campo"><span>Contraseña nueva, 10 caracteres o más</span><input type="password" value={nueva} onChange={(e) => ponN(e.target.value)} autoComplete="new-password" required /></label>
     {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : 'Guardar contraseña'}</button></form>
 }

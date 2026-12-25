@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-pruebas
 .wrangler
 .dev.vars
 .env*
@@ -10,4 +11,5 @@ __pycache__
 
 # Solo datos públicos
 !.env.production
+!.env.pruebas
 *.tsbuildinfo

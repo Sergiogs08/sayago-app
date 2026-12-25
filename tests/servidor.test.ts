@@ -348,6 +348,11 @@ describe('copias, exportación y borrado', () => {
   })
 })
 
+test('con la contraseña provisional no se da el permiso; al cambiarla, sí', async () => {
+  const x = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Noa Ficticia' }), 'noa@prueba.test'), firma = () => rpc(x.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); expect(await rpc(x.c, 'clave_provisional')).toBe(false)
+  await bd.query('insert into privado.claves_provisionales values ($1)', [x.id]); expect(await rpc(x.c, 'clave_provisional')).toBe(true); await expect(firma()).rejects.toThrow(/CLAVE_PROVISIONAL/)
+  const { error } = await x.c.auth.updateUser({ password: 'una clave de verdad' }); expect(error).toBeNull(); expect(await rpc(x.c, 'clave_provisional')).toBe(false); await firma(); await expect(rpc(nuevo(), 'clave_provisional')).rejects.toThrow(/permission/)
+})
 describe('avisos en el móvil', () => {
   const movil = (n: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${n}`, p256dh: 'B'.repeat(87), auth: 'A'.repeat(22) }), cola = async () => (await bd.query('delete from privado.cola_avisos returning perfil_id, datos')).rows as { perfil_id: string; datos: { titulo: string; texto: string; ir: string } }[]
   let eva: Cuenta, fran: Cuenta
