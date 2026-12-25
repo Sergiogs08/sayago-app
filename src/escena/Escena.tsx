@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { IDS_MUSCULO, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { sonar } from '../ui/sonido.ts'
 import { motor, VISTA, type Pose } from './motor.ts'
-import { IDS_PARTE, PARTES, type Parte } from './partes.ts'
+import { FIGURA, IDS_PARTE, PARTES, type Parte } from './partes.ts'
 
 export type Oro = NonNullable<Pose['oro']>
 /** El lienzo es uno y no se desmonta nunca: por eso la estatua viaja de una pantalla a otra en vez de recargarse */
@@ -29,7 +29,7 @@ export const poseMusculo = (m: Musculo): Pose => { const [giro, y, alto, x] = VI
 /** Retrato pequeño para las listas: la misma estatua, compuesta una vez y quieta. Se encuadra sola donde está el oro, de frente o de espaldas. */
 type Capas = ImageBitmap[]
 const capas = new Map<string, Promise<Capas>>(), AN = 144, AL = 182
-const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => createImageBitmap(await (await fetch(`/figura/3/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))); return capas.get(v)! }
+const trae = (v: '02' | '18') => { if (!capas.has(v)) capas.set(v, Promise.all(['m', 'o', 'x'].map(async (k) => createImageBitmap(await (await fetch(`${FIGURA}/${k === 'x' ? '' : 'mini-'}${k}${v}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))); return capas.get(v)! }
 let lienzo: CanvasRenderingContext2D | null = null
 /** `marco`: músculos que mandan en el encuadre cuando aún no hay oro (un día por hacer) */
 export function Mini({ oro, marco, peq }: { oro: Oro; marco?: Oro; peq?: boolean }) {

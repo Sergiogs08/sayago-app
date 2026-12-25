@@ -24,9 +24,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/maniqui\//],
-        globIgnores: ['**/figura/3/hd/**', '**/comidas/**', '**/maniqui/**'],
+        globIgnores: ['**/figura/4/hd/**', '**/comidas/**', '**/maniqui/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-10', expiration: { maxEntries: 12 } } }, { urlPattern: /\/figura\/3\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-2', expiration: { maxEntries: 100 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-11', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-11', expiration: { maxEntries: 12 } } }, { urlPattern: /\/figura\/4\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-4', expiration: { maxEntries: 100 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

@@ -19,6 +19,14 @@ def lee(t, k):
     global o
     a = np.frombuffer(b, t, nv * k, o).reshape(nv, k).copy(); o += a.nbytes; return a
 pos, peso, trato, dato, uvq = lee('<i2', 4), lee('u1', 8), lee('u1', 4), lee('i1', 4), lee('<u2', 2); f = np.frombuffer(b, '<u4' if C['ancho'] == 4 else '<u2', C['t'] * 3, o).reshape(-1, 3).astype(int); P = pos[:, :3] * C['escala'] / 32767; uv = uvq / 65535
+# ——— proporciones de persona ———
+sys.path.insert(0, AQ); from natural import forma, natural
+mv = np.full(nv, -1); mv[f.ravel()] = T0.ravel(); PE = np.zeros((nv, len(C['huesos'])))
+for c_ in range(4): np.add.at(PE, (np.arange(nv), peso[:, c_]), peso[:, 4 + c_] / 255)
+PE /= PE.sum(1, keepdims=True); ANTES = P; P = natural(P, f, PE, (M @ forma(V, MH)[us])[mv], C['huesos'])
+if os.environ.get('CAMBIO'): np.savez(os.environ['CAMBIO'], antes=ANTES, luego=P, mv=mv); sys.exit()
+ig = np.unique(np.round(P * 4000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); fi = ig[f]; nf = np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]); nn = np.stack([sum(np.bincount(fi[:, i], nf[:, e], ig.max() + 1) for i in range(3)) for e in range(3)], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-12
+VIEJA = dato[:, :3].copy(); dato = dato.copy(); dato[:, :3] = np.round(nn[ig] * 127).astype('i1'); print('normal, cambio medio en grados', np.degrees(np.arccos(np.clip((VIEJA / 127. * nn[ig]).sum(1), -1, 1))).mean().round(1))
 src = open(AQ + '/6-maniqui.py').read(); exec(src[src.index('def raster'):src.index('T, Bc = raster')]); T, Bc = raster(uv, f, LA); yy, xx = np.nonzero(T >= 0); t_ = T[yy, xx]; b_ = Bc[yy, xx].astype(float); p_ = (P[f[t_]] * b_[..., None]).sum(1)
 gris = lambda k: np.asarray(Image.open(f'{PIEL}/{k}.webp').convert('L')).astype(float) / 255
 # ——— piel ———
@@ -32,14 +40,27 @@ u = np.random.default_rng(2); man = gaussian_filter(u.standard_normal((LA, LA)),
 def ancho(x, e=.35, sg=2.6):
     g = np.round((p_ - p_.min(0)) / e).astype(int); fo = g.max(0) + 1; k = np.ravel_multi_index(g.T, fo); n = gaussian_filter(np.bincount(k, minlength=fo.prod()).reshape(fo).astype(float), sg); q = ((p_ - p_.min(0)) / e).T
     return np.stack([map_coordinates(gaussian_filter(np.bincount(k, x[:, c], fo.prod()).reshape(fo), sg) / (n + 1e-6), q, order=1, mode='nearest') for c in range(3)], 1)
-cab = p_[:, 1] > 6.9; OBJ_ = np.array([.355, .188, .118]); ba = ancho(np.where((ojo | (pelo > .2))[:, None], me, col)); fu = np.where(cab, .55, .85)[:, None]; piel = col * (OBJ_ / ba) ** fu * (OBJ_ / me) ** (1 - fu) * (1 + .03 * man[:, None])
+cab = p_[:, 1] > 6.9; OBJ_ = np.array([.345, .172, .104]); ba = ancho(np.where((ojo | (pelo > .2))[:, None], me, col)); fu = np.where(cab, .55, .85)[:, None]; piel = col * (OBJ_ / ba) ** fu * (OBJ_ / me) ** (1 - fu) * (1 + .03 * man[:, None])
 # cejas y nacimiento del pelo: castaño muy oscuro
-osc = np.where(cab & ~ojo, 1 - s(.25, .85, ti), 0) * (1 - np.clip(pelo, 0, 1)); PEL = np.array([.020, .0125, .0085]); CEJ = np.array([.060, .034, .021]); piel = piel * (1 - .74 * osc[:, None]) + CEJ * (.74 * osc[:, None]); pl = s(.15, .6, pelo)[:, None]; piel = piel * (1 - pl) + PEL * (.75 + .5 * ti[:, None]) * pl
+osc = np.where(cab & ~ojo, 1 - s(.25, .85, ti), 0) * (1 - np.clip(pelo, 0, 1)); PEL = np.array([.020, .0125, .0085]); CEJ = np.array([.060, .034, .021]); piel = piel * (1 - .74 * osc[:, None]) + CEJ * (.74 * osc[:, None]); # pelo corto de verdad: mechones finos de delante atrás, frontera deshilachada y degradado en sienes y nuca
+hz = np.random.default_rng(9).standard_normal((512, 512)); hz = gaussian_filter(hz, (.8, 9)); hz /= hz.std(); an_ = np.arctan2(p_[:, 0], p_[:, 1] - 7.6); me_h = map_coordinates(hz, [(an_ * 130) % 511, (p_[:, 2] * 46) % 511], order=1, mode='wrap')
+deg = .50 + .50 * s(7.75, 8.75, p_[:, 1] + .12 * me_h); pl = (s(.22, .62, pelo + .10 * me_h * (pelo > .02) * (pelo < .9)) * deg)[:, None]; PEL = np.array([.034, .0215, .0145]); piel = piel * (1 - pl) + PEL * np.exp(.42 * me_h)[:, None] * (.75 + .5 * ti[:, None]) * pl
 # ojos: esclerótica, iris con anillo y pupila, medidos desde el centro de cada globo
 for l in (1, -1):
     k = ojo & (p_[:, 0] * l > 0); vo = np.unique(f[esojo]); vo = vo[P[vo, 0] * l > 0]; ce = (P[vo].max(0) + P[vo].min(0)) / 2; d = p_[k] - ce; d /= np.linalg.norm(d, axis=1, keepdims=True); mira = np.array([.03 * l, -.03, 1]); mira /= np.linalg.norm(mira); an = np.degrees(np.arccos(np.clip(d @ mira, -1, 1))); az = np.arctan2(d[:, 1], d[:, 0]); ra = .5 + .5 * np.sin(az * 23 + 3 * np.sin(az * 7))
     es = np.array([.40, .345, .315]) * (1 - .45 * s(28, 70, an))[:, None] * (1 - .55 * s(.10, .42, d[:, 1]))[:, None]; ir = np.array([.085, .040, .016]) * (.55 + .9 * ra * s(10, 20, an))[:, None]; ir = ir * (1 - .75 * s(23, 27, an))[:, None]; x = es + (ir - es) * (1 - s(26, 28.5, an))[:, None]; x = x * s(9.5, 12, an)[:, None] + .002; x *= (1 - .45 * s(.12, .40, d[:, 1]))[:, None]; piel[k] = x; print('ojo', l, ce.round(2), k.sum())
-im = np.zeros((LA, LA, 3)); im[yy, xx] = sr(np.clip(piel, 0, 1)); i = distance_transform_edt(T < 0, return_distances=False, return_indices=True); im = im[tuple(i)]; Image.fromarray(np.round(np.clip(im, 0, 1) * 255).astype('u1')).save(SAL + '/piel-c.webp', quality=86, method=6); print('piel-c', os.path.getsize(SAL + '/piel-c.webp') // 1024, 'KB')
+# lo que hace que una piel sea piel: moteado de sangre a varias escalas, codos y rodillas algo más oscuros, sombra de barba, venas y areolas con su borde
+rng = np.random.default_rng(5); mota = lambda sg: (lambda z: (z / z.std())[yy, xx])(gaussian_filter(rng.standard_normal((LA, LA)), sg)); JU = {k: np.array(v) for k, v in C['juntas'].items()}; cuerpo_ = ~ojo & (pelo < .3)
+roj = .028 * mota(26) + .030 * mota(9) + .022 * mota(3.2); 
+for l in 'LR':
+    for h, r_, k_ in (('ant1.', .75, .16), ('pie1.', .95, .13), ('mano.', .9, .12)): roj += k_ * np.exp(-.5 * (np.linalg.norm(p_ - JU[h + l], axis=1) / r_) ** 2)
+piel = np.where(cuerpo_[:, None], piel * np.exp(np.c_[roj * .35, -roj * .85, -roj * 1.0]), piel)
+pec = mota(1.1) * .5 + mota(.7) * .5; piel = np.where(cuerpo_[:, None], piel * (1 + .030 * pec)[:, None], piel); lun = s(3.75, 4.3, mota(1.7)) * (cuerpo_ & ~cab); piel *= (1 - .45 * lun)[:, None]
+bar = s(7.62, 7.30, p_[:, 1] + .20 * np.abs(p_[:, 0])) * s(6.92, 7.08, p_[:, 1]) * s(.25, .60, p_[:, 2]) * (cab & ~ojo); lab = s(.012, .05, piel[:, 0] - 1.0 * piel[:, 1] - .19); bar *= 1 - .9 * np.clip(lab, 0, 1); piel = piel * (1 - bar[:, None] * np.array([.17, .185, .15]) * (1 + .35 * np.clip(mota(.8), -1.5, 1.5))[:, None])
+for l in (1, -1):
+    z = np.flatnonzero((p_[:, 0] * l > .6) & (p_[:, 0] * l < 2.2) & (p_[:, 1] > 3.6) & (p_[:, 1] < 5.4) & (p_[:, 2] > .4)); r0 = col[z, 0] / col[z, 1] / np.median(col[z, 0] / col[z, 1]); w = np.clip(r0 - np.percentile(r0, 99.3), 0, None); ce = (p_[z] * w[:, None]).sum(0) / w.sum(); d = np.linalg.norm(p_ - ce, axis=1); print('areola', l, ce.round(2))
+    ar = 1 - s(.105, .150, d + .008 * mota(4)); bt = np.exp(-.5 * (d / .034) ** 2); fo = 1 - s(.16, .34, d); base = piel[(d > .30) & (d < .5)].mean(0); piel = piel + (base - piel) * fo[:, None]; piel = piel * (1 - ar[:, None] * (1 - np.array([.60, .43, .42]))) * (1 - .22 * bt)[:, None]
+im = np.zeros((LA, LA, 3)); im[yy, xx] = sr(np.clip(piel, 0, 1)); i = distance_transform_edt(T < 0, return_distances=False, return_indices=True); im = im[tuple(i)]; Image.fromarray(np.round(np.clip(im, 0, 1) * 255).astype('u1')).save(SAL + '/piel-c.webp', quality=88, method=6); print('piel-c', os.path.getsize(SAL + '/piel-c.webp') // 1024, 'KB')
 # ——— zapatillas: la horma de MakeHuman, calzada por correspondencia con nuestro pie ———
 ob = [l.split() for l in open(MH + '/clothes/shoes05/shoes05.obj')]; zt = np.array([[float(x) for x in l[1:3]] for l in ob if l and l[0] == 'vt']); zf = [[[int(y) - 1 for y in x.split('/')[:2]] for x in l[1:]] for l in ob if l and l[0] == 'f']; ref, esc, le = [], {}, False
 for l in open(MH + '/clothes/shoes05/shoes05.mhclo'):

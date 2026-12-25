@@ -97,3 +97,12 @@ Sergio: «esto es de tercera, quiero primera».
 - **Ninguna articulación más allá de lo humano y ningún cuerpo flotando.** El fondo oscuro tapaba codos doblados a 160° y espaldas a 5 cm de la esterilla. Dos pruebas nuevas lo miden sobre la piel deformada en todos los ejercicios.
 - **El apoyo en los cojines se mide, no se dibuja a ojo.** `tools/maniqui/apoyos.mts` calcula cuánto le falta o le sobra a cada cojín para tocar la piel y `tabla.py` escribe `src/maniqui/apoyos.ts`. Se repite al tocar una postura o una máquina. Solo se aplica donde la medida es igual en todo el gesto.
 - **Las máquinas se revisan de perfil.** Desde la cámara de la app, cinco respaldos al revés pasaron inadvertidos. Una prueba exige que el respaldo siga la espalda y la toque.
+
+## Evolución integral (25/12/2026)
+- **El 3D sale del diálogo y pasa a la pantalla donde se está una hora.** La serie enseñaba la estatua; ahora enseña el ejercicio con los kilos puestos. Hay un solo motor gráfico para toda la app: al abrir la demostración se lo lleva y al cerrarla vuelve. Si el móvil no puede, se queda la estatua.
+- **Cinco repeticiones y se para.** Animar una hora seguida se comería la batería. Vuelve a moverse al cambiar el peso o al girarlo. Quieto, el último fotograma sale a máxima resolución.
+- **El ajuste de dieta es una cuenta, no una caja negra.** Gasto = lo que come menos lo que cambia su peso, a 7.700 kcal por kilo, con una recta sobre tres semanas. Se enseña de dónde sale y cuánto puede bailar. No da cifra con menos de 8 pesos o 10 días apuntados, ni si cumple menos del 70 %.
+- **Límites del ajuste:** como mucho 250 kcal, solo en hidratos, y nunca propone bajar de 24 kcal por kilo. Deja un borrador: aprobarlo es del preparador.
+- **La respuesta propuesta solo dice lo que está en los datos** y no se envía sola. Ante una molestia manda vídeo y profesional sanitario, no un diagnóstico.
+- **La imagen para compartir se dibuja en el móvil** y no lleva nombre, peso ni medidas. Solo sale de él si la persona la comparte.
+- **Fotos hechas con el mismo motor que las demostraciones.** Así la miniatura y el vídeo son la misma máquina y no hay licencias de terceros.

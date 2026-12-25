@@ -4,6 +4,7 @@ import { diferencias, revisionPendiente, signo, type Expediente } from '../domin
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
+import { respuestaPropuesta } from '../dominio/copiloto.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { oroSemana } from '../escena/oro.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
@@ -66,7 +67,7 @@ function Una({ rev: r }: { rev: Rev & { id: string } }) {
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
       {r.comentario && <section className="pila junta"><h2>Comentario</h2><p>{r.comentario}</p></section>}
-      {soyPreparador ? <section className="pila"><label className="campo"><span>Tu respuesta</span><textarea value={t} maxLength={3000} onChange={(e) => pon(e.target.value)} /></label><button type="button" className="boton principal lleno" disabled={!t.trim() || t.trim() === res?.texto} onClick={() => void d.guardar('respuesta', r.id + '-resp', x.id, { revisionId: r.id, texto: t.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) avisar('Respuesta enviada.') })}>{res ? 'Guardar respuesta' : 'Responder revisión'}</button></section>
+      {soyPreparador ? <section className="pila"><label className="campo"><span>Tu respuesta</span><textarea value={t} maxLength={3000} onChange={(e) => pon(e.target.value)} rows={6} /></label>{!res && <button type="button" className="boton lleno" onClick={() => pon(respuestaPropuesta(x, r, d.ejercicios))}>{t.trim() ? 'Volver a escribirla con sus datos' : 'Escribirla con sus datos'}</button>}{!res && t.trim() && <p className="suave chica">Sale de lo que ha registrado. Repásala y ponle tu voz antes de enviarla.</p>}<button type="button" className="boton principal lleno" disabled={!t.trim() || t.trim() === res?.texto} onClick={() => void d.guardar('respuesta', r.id + '-resp', x.id, { revisionId: r.id, texto: t.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) avisar('Respuesta enviada.') })}>{res ? 'Guardar respuesta' : 'Responder revisión'}</button></section>
         : <section className="tarjeta pila junta"><h2>{res ? 'Respuesta de tu preparador' : 'Esperando respuesta'}</h2><p>{res?.texto ?? 'Te avisaremos aquí cuando la lea.'}</p></section>}
     </div></Lamina>
   )

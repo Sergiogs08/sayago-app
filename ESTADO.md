@@ -2,6 +2,16 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## Evolución integral (25/12/2026)
+- [x] Pantalla de series: el atleta en su máquina, con los kilos que se van a hacer. Se mueve al llegar y al cambiar el peso, aprieta al guardar y se queda quieto para no gastar batería. Se gira con el dedo
+- [x] Foto real de los 230 ejercicios con su aparato, en Hoy, Entreno, Técnica, biblioteca, editor y pedidos (unas 5 KB cada una)
+- [x] Estatua y maniquí con proporciones de persona real, sin perder relieve
+- [x] Preparador: la app calcula lo que gasta el atleta de verdad con lo que come y lo que pesa, dice si toca cambiar la dieta y deja el borrador hecho
+- [x] Preparador: respuesta a la revisión escrita con los datos de la semana, para repasar y enviar
+- [x] Atleta: su entreno en una imagen vertical para compartir, sin nombre ni datos del cuerpo
+- [x] La pantalla no se apaga durante el entreno (móviles que lo permiten)
+- [x] Placa, topes y palancas de seguro en las máquinas de discos
+
 ## Demostraciones realistas (25/12/2026)
 - [x] Atleta con piel fotográfica, ojos, zapatillas y calcetines; músculo que trabaja en rojo; bordes de músculo y pantalón limpios
 - [x] Máquinas con tubo de sala, soldaduras, tornillos, torre de placas carenada y partes móviles en grafito; silla romana y tobillera nuevas

@@ -10,13 +10,14 @@ import { useSujeto } from '../ui/contexto.tsx'
 import { AvisoClave } from '../ui/AvisoClave.tsx'
 import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
-import { Mini, MiniEj, poseDe } from '../escena/Escena.tsx'
+import { Mini, poseDe } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
 import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { tituloSemana } from '../ui/Bloque.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { Foto } from '../ui/Foto.tsx'
+import { FotoEj } from '../ui/FotoEj.tsx'
 import { Lamina } from '../ui/piezas.tsx'
 import { empezar, enCurso } from './acciones.ts'
 import { Primeros, pasosPrimeros } from './Primeros.tsx'
@@ -51,7 +52,7 @@ export function Hoy() {
       <div className="dos par">
         {r && <section className="pila">
           {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
-          {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><MiniEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
+          {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><FotoEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
         </section>}
         <div className="pila ancha">
           <AvisoClave />

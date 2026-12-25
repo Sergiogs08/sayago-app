@@ -1,5 +1,7 @@
 import type { Musculo } from '../dominio/tipos.ts'
 
+/** Carpeta de la estatua. Cambia de número cada vez que se vuelve a renderizar */
+export const FIGURA = '/figura/4'
 /* Las 45 porciones que distingue la estatua. El orden es el número con el que cada una va pintada en la máscara (tools/render): no se cambia sin volver a renderizar. */
 interface Porcion { nombre: string; de: Musculo; hace: string }
 const p = (nombre: string, de: Musculo, hace: string): Porcion => ({ nombre, de, hace })

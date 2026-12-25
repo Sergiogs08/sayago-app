@@ -1,5 +1,5 @@
 import type { Musculo } from '../dominio/tipos.ts'
-import { IDS_PARTE, PARTES, type Parte } from './partes.ts'
+import { FIGURA, IDS_PARTE, PARTES, type Parte } from './partes.ts'
 
 /* La estatua es una sola y vive detrás de toda la app. Cada pantalla dice cómo quiere verla (giro, encuadre y qué va en oro) y ella se mueve hasta ahí.
    Los fotogramas salen de Cycles (tools/render): 32 ángulos en grafito, los mismos con el músculo encendido y una máscara con porción (45), carne o tendón, y profundidad.
@@ -107,7 +107,7 @@ class Motor {
 
   private trae(k: number) {
     if (this.tex.has(k) || this.pide.has(k) || this.pide.size > 3 || (this.falla.get(k) ?? 0) > performance.now()) return; this.pide.add(k)
-    Promise.all(['m', 'o', 'x'].map((q) => mapa(`/figura/3/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => {
+    Promise.all(['m', 'o', 'x'].map((q) => mapa(`${FIGURA}/${q}${nn(k)}.webp`, q === 'x'))).then(([m, o, x]) => {
       if (!this.lienzo || !this.pide.has(k)) return; this.tex.set(k, { m: this.textura(m!), o: this.textura(o!), x: this.textura(x!), bits: x!, uso: performance.now() }); m!.close(); o!.close()
       if (this.tex.size > 9) { const v = [...this.tex].filter(([q]) => q !== k).sort((a, b) => a[1].uso - b[1].uso)[0]!; [v[1].m, v[1].o, v[1].x].forEach((q) => this.gl.deleteTexture(q)); v[1].bits.close(); this.tex.delete(v[0]) }
       this.falla.delete(k); this.despierta()
@@ -118,7 +118,7 @@ class Motor {
   private afina(k: number) {
     if (this.fino.has(k) || this.finoPide.has(k) || this.finoPide.size > 1 || (this.falla.get(k + N) ?? 0) > performance.now()) return; const c = this.lienzo!; if (c.height / this.al.v * AL < 1050) return; this.finoPide.add(k)
     void (async () => {
-      const bs = await Promise.all(['m', 'o', 'x'].map((q) => mapa(`/figura/3/hd/${q}${nn(k)}.webp`, q === 'x'))), ts: WebGLTexture[] = []
+      const bs = await Promise.all(['m', 'o', 'x'].map((q) => mapa(`${FIGURA}/hd/${q}${nn(k)}.webp`, q === 'x'))), ts: WebGLTexture[] = []
       for (const b of bs) { if (!this.lienzo || !this.finoPide.has(k)) { ts.forEach((q) => this.gl.deleteTexture(q)); return } ts.push(this.textura(b)); b.close(); await new Promise((r) => setTimeout(r, 18)) }
       if (!this.lienzo || !this.finoPide.has(k)) return; this.fino.set(k, { m: ts[0]!, o: ts[1]!, x: ts[2]!, uso: performance.now() })
       if (this.fino.size > 4) { const v = [...this.fino].filter(([q]) => q !== k).sort((a, b) => a[1].uso - b[1].uso)[0]!; [v[1].m, v[1].o, v[1].x].forEach((q) => this.gl.deleteTexture(q)); this.fino.delete(v[0]) }
@@ -211,7 +211,7 @@ class Motor {
   }
   private viaja = false; private media = 0.016; private techo = 2.5; private cambio = 0; private lento = false; polvo = 0
   /** Deja el resto de ángulos en la caché, sin prisa, para que el primer giro ya vaya fino */
-  private templa() { const sig = [...Array(N).keys()].flatMap((k) => ['x', 'm', 'o'].map((q) => `/figura/3/${q}${nn(k)}.webp`)), va = () => { const u = sig.shift(); if (u && this.lienzo) fetch(u).then((r) => r.blob()).catch(() => {}).finally(va) }; if (!ahorra()) setTimeout(() => { va(); va() }, 1200) }
+  private templa() { const sig = [...Array(N).keys()].flatMap((k) => ['x', 'm', 'o'].map((q) => `${FIGURA}/${q}${nn(k)}.webp`)), va = () => { const u = sig.shift(); if (u && this.lienzo) fetch(u).then((r) => r.blob()).catch(() => {}).finally(va) }; if (!ahorra()) setTimeout(() => { va(); va() }, 1200) }
 }
 export const motor = new Motor()
 if (import.meta.env.DEV) Object.assign(globalThis, { motor })

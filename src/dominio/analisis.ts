@@ -250,7 +250,7 @@ export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
   const est = estancados(x, ej, ref)
   if (est.length) add('estancamiento', 40 + est.length * 2, 'Estancamiento', `Tres semanas sin mejorar en ${est.slice(0, 3).map((e) => e.nombre.toLowerCase()).join(', ')}.`, 'progreso')
   const rp = ritmoPeso(x, ref)
-  if (rp && (rp.pct < x.ficha.ritmo[0] - 0.15 || rp.pct > x.ficha.ritmo[1] + 0.15)) add('peso', 42, 'Peso fuera del ritmo', `${signo(rp.pct)} % por semana; el objetivo es de ${signo(x.ficha.ritmo[0])} a ${signo(x.ficha.ritmo[1])} %.`, 'progreso')
+  if (rp && (rp.pct < x.ficha.ritmo[0] - 0.15 || rp.pct > x.ficha.ritmo[1] + 0.15)) add('peso', 42, 'Peso fuera del ritmo', `${signo(rp.pct)} % por semana; el objetivo es de ${signo(x.ficha.ritmo[0])} a ${signo(x.ficha.ritmo[1])} %.`, x.dieta ? 'dieta' /* allí está la cuenta hecha y el borrador a un toque */ : 'progreso')
   const pc = x.medidas.length ? proximoControl(x, ref) : null
   if (pc && pc.faltan < -7) add('medidas', 32, 'Falta el control de medidas', `Era el ${pc.prevista.split('-').reverse().slice(0, 2).join('/')}, el de la semana ${pc.semana}.`, 'seguimiento')
   return a.filter((v) => !x.aplazadas.some((p) => p.clave === v.clave && p.hasta >= ref)).sort((p, q) => q.peso - p.peso)

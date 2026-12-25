@@ -17,14 +17,15 @@ export async function abreTaller() {
   return taller = { c, e: new Escultura(lz, c), lz }
 }
 /** Repetición: fase excéntrica lenta, breve pausa, fase concéntrica y otra pausa. Devuelve recorrido, fase y tiempo de cada una */
-const TRAMOS = [2.4, 0.45, 1.25, 0.6] as const, CICLO: number = TRAMOS.reduce((a: number, b) => a + b, 0)
+const TRAMOS = [2.4, 0.45, 1.25, 0.6] as const
+export const CICLO: number = TRAMOS.reduce((a: number, b) => a + b, 0)
 /** Arranca y frena suave, y por el medio va casi a velocidad constante, como una carga de verdad */
 const suave = (x0: number) => { const x = x0 + 0.05 * Math.sin(2 * Math.PI * x0); return x * x * x * (x * (6 * x - 15) + 10) }
 /** Mientras nadie toca, la cámara trabaja sola: general, músculo de cerca y otro ángulo. [giro, cuánto se acerca] */
 const REPS_PLANO = 2
 /** Coge aire al bajar y lo suelta al hacer fuerza: de -1 a 1 */
-const aire = (t: number, baja: boolean) => { const b = TRAMOS[0] + TRAMOS[1], c = TRAMOS[2] + TRAMOS[3], r = t % CICLO, x = baja ? r : (r + b) % CICLO; return x < b ? -Math.cos((x / b) * Math.PI) : Math.cos(((x - b) / c) * Math.PI) }
-function momento(t: number, baja: boolean): { k: number; fase: 0 | 1 | 2 | 3 } {
+export const aire = (t: number, baja: boolean) => { const b = TRAMOS[0] + TRAMOS[1], c = TRAMOS[2] + TRAMOS[3], r = t % CICLO, x = baja ? r : (r + b) % CICLO; return x < b ? -Math.cos((x / b) * Math.PI) : Math.cos(((x - b) / c) * Math.PI) }
+export function momento(t: number, baja: boolean): { k: number; fase: 0 | 1 | 2 | 3 } {
   // Si el ejercicio empieza arriba, primero baja; si empieza estirado, primero sube
   const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = t % CICLO
   for (const f of orden) { if (r < TRAMOS[f]) { const x = suave(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
@@ -81,7 +82,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
       const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => { mide(); e.pide() }); ro.observe(cj)
       const perdido = () => { if (vivo) ponIntento((x) => x + 1) }; ta.lz.addEventListener('webglcontextlost', perdido); const rueda = (w: WheelEvent) => { if (!w.ctrlKey) return; w.preventDefault(); e.mZoom = Math.max(0.8, Math.min(3, e.mZoom * Math.exp(-w.deltaY * 0.01))); e.pide() }; cj.addEventListener('wheel', rueda, { passive: false })
-      lim.push(() => { io.disconnect(); ro.disconnect(); ta.lz.removeEventListener('webglcontextlost', perdido); cj.removeEventListener('wheel', rueda); if (ta.lz.parentElement === cj) ta.lz.remove() })
+      lim.push(() => { io.disconnect(); ro.disconnect(); ta.lz.removeEventListener('webglcontextlost', perdido); cj.removeEventListener('wheel', rueda); if (ta.lz.parentElement === cj) { ta.lz.remove(); dispatchEvent(new Event('taller-libre')) } })
       ponListo(true); e.pide()
     }).catch((x: unknown) => { if (vivo) ponFallo(x instanceof Error && x.message === 'Sin modelo' || x instanceof TypeError ? 'La figura se descarga una vez y luego funciona sin conexión. Conéctate y vuelve a intentarlo.' : 'Este navegador no puede dibujar en 3D. Sigue los pasos escritos.') })
     return () => { vivo = false; cancelAnimationFrame(raf); e.pide = () => {}; lim.forEach((f) => f()) }

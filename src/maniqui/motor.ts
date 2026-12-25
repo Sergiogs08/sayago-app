@@ -1,3 +1,4 @@
+import { CAPAS, VER } from './indice.ts'
 import type { Reposo, Resuelto } from './esqueleto.ts'
 import { gira, hacia, largo, mas, menos, por, uni, type Q, type V } from './mates.ts'
 
@@ -14,7 +15,6 @@ export interface Encuadre { giro: number; alza: number; centro: V; radio: number
 let cuerpo: Promise<Cuerpo> | null = null
 const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw new Error('Sin modelo'); return x }
 // Va comprimida; si el servidor ya la abrió, o el móvil es antiguo y no sabe abrirla, se usa tal cual
-const VER = '10', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m', 'piel-c', 'zapato']
 const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae(`/maniqui/atleta${VER}.bin`)).arrayBuffer(); const b = await (await trae(`/maniqui/atleta${VER}.sgz`)).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/${n}${VER}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
@@ -96,12 +96,13 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+carne*(1.-or)*.05)); }
   if(dot(N,V)<0.) N=normalize(N-V*dot(N,V)*1.02);
   /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=smoothstep(7.05,7.45,vR.y)*smoothstep(.2,.9,vR.z)*(1.-pel); float a=mix(mix(.35,1.,vA.x)*ao0,1.,.42*cara), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,.30*cara);
-  vec3 pi=texture(uPc,vF).rgb; float su=(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,length(uOjo-vP)));
-  vec3 m=mix(pi*mix(.72,1.,ti)*vec3(.92,.90,.88),vec3(.0125,.0135,.0160)*(1.+(.5*abs(sin(vR.y*70.)*sin(vR.x*70.+vR.z*70.))-.15)*(1.-smoothstep(18.,42.,length(uOjo-vP)))),tela); m=mix(m,pi,ojo);
-  float ru=mix(mix(mix(.47+su*.10,.55,pel),.85,tela),.08,ojo), kk=mix(mix(mix(.62,.42,pel),.25,tela),1.4,ojo);
+  vec3 pi=texture(uPc,vF).rgb; float su=(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,length(uOjo-vP))), poro=carne*(1.-or)*(1.-smoothstep(16.,34.,length(uOjo-vP)));
+  /* poros: la piel nunca es lisa, y eso rompe el brillo de plástico */ N=normalize(N+(vec3(ruido(vR*58.),ruido(vR*58.+9.),ruido(vR*58.+17.))-.5)*.16*poro);
+  vec3 m=mix(pi*mix(.72,1.,ti)*vec3(.95,.885,.875),vec3(.0125,.0135,.0160)*(1.+(.5*abs(sin(vR.y*70.)*sin(vR.x*70.+vR.z*70.))-.15)*(1.-smoothstep(18.,42.,length(uOjo-vP)))),tela); m=mix(m,pi,ojo);
+  float ru=mix(mix(mix(.56+su*.14,.62,pel),.85,tela),.08,ojo), kk=mix(mix(mix(.60,.26,pel),.25,tela),1.4,ojo);
   /* piel: el rojo atraviesa el relieve y se cuela en la sombra; el azul se queda en la superficie */
   vec3 Nr=normalize(mix(N,Ng,.55*carne)), f1=difusa(Nr,sqrt(s),mix(a,1.,.18)), f2=difusa(N,s,a); vec3 lu=mix(f2,vec3(mix(f2.r,f1.r,.75),mix(f2.g,f1.g,.30),f2.b),carne);
-  float fz=fres(N,V); vec3 br=estudio(reflect(-V,N),ru)*(.040+.60*fz)*kk*ocl(max(0.,dot(N,V)),a,ru)*(.55+.45*s)+carne*estudio(reflect(-V,N),.24)*(.006+.20*fz)*a*(.4+.6*s);
+  float fz=fres(N,V); vec3 br=estudio(reflect(-V,N),ru)*(.042+mix(.60,.26,carne)*fz)*kk*ocl(max(0.,dot(N,V)),a,ru)*(.55+.45*s)+carne*estudio(reflect(-V,N),.24)*(.007+.05*fz)*a*(.4+.6*s);
   vec3 c=m*lu+br+carne*vec3(.050,.016,.008)*pow(1.-max(0.,dot(Ng,V)),2.5)*a;
   /* costura doble del dobladillo y cinturilla más clara */ { float w=max(fwidth(vA.y),.004), co=max(1.-smoothstep(.0,.018+w,abs(vA.y-.66)),1.-smoothstep(.0,.018+w,abs(vA.y-.74)))*step(vR.y,0.)*(1.-smoothstep(.05,.12,w)), ci=smoothstep(1.13,1.16,vR.y); c+=tela*(co*vec3(.020,.021,.023)+ci*vec3(.016,.017,.019))*a; }
   c+=tela*vec3(.030,.032,.038)*pow(1.-max(0.,dot(N,V)),3.)*a;
@@ -119,7 +120,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   else if(vS.w>7.5){ /* moleteado: dos familias de estrías en diamante, que se funden en un satinado cuando ya no caben en el píxel */ float an=atan(vR.z,vR.y)*9.,pa=length(vec2(dFdx(vR.x),dFdy(vR.x)))*52.; vec2 k=vec2(vR.x*52.+an,vR.x*52.-an); float ve=1.-smoothstep(.7,2.2,pa); N=normalize(N+.20*ve*vec3(sin(k.x)+sin(k.y),0.,0.)); c=metal(vec3(.40,.42,.45),N,V,mix(.52,.34,ve),s,ao)*(1.-.16*ve*(1.-max(cos(k.x),cos(k.y)))); }
   else if(vS.w>6.5){ bool la=uZona.w<0.; vec2 q=la?vec2(vR.z*(vR.x>0.?-1.:1.),vR.y):vec2(vR.x*(dFdx(vR.x)*dFdy(vR.y)<dFdx(vR.y)*dFdy(vR.x)?-1.:1.),vR.y) /* leído desde donde se mire, nunca del revés */; vec4 z=vec4(uZona.xyz,la?-uZona.w:uZona.w-50.); vec2 u=(q-z.xy)/(z.zw-z.xy); if(la) u=q/z.z*.5+.5; vec3 cR=normalize(cross(dFdx(vR),dFdy(vR))); float pl=la?1.:smoothstep(.3,.55,abs(cR.z)); vec2 ur=vec2(u.x,1.-u.y), ux=dFdx(ur), uy=dFdy(ur); float h=texture(uRo,ur).r*pl; /* en una bola, el rótulo no se estira por los bordes */ vec2 dh=.5*pl*vec2(texture(uRo,ur+ux).r-texture(uRo,ur-ux).r,texture(uRo,ur+uy).r-texture(uRo,ur-uy).r); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dh.x+cross(N,gx)*dh.y; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.05/max(1e-6,abs(de))*smoothstep(90.,20.,le));
     vec3 b=vec3(ruido(vR*34.),ruido(vR*34.+7.),ruido(vR*34.+13.))-.5; N=normalize(N+b*.05*(1.-h)*smoothstep(.25,.7,dot(N,V))*(1.-smoothstep(35.,70.,le))); float l=smoothstep(.35,.65,h); c=barniz(mix(vec3(.021,.022,.025),vec3(.56,.56,.55),l),N,V,.55,mix(.95,.5,l)*smoothstep(-.05,.65,dot(N,V)),s,ao); }
-  else if(vS.w>5.5) c=barniz(vec3(.030,.031,.035)*(.85+.3*ruido(vR*vec3(3.,40.,40.))),N,V,.42,1.,s,ao);
+  else if(vS.w>5.5){ /* carcasa de plástico texturado */ vec3 b=vec3(ruido(vR*24.),ruido(vR*24.+7.),ruido(vR*24.+13.))-.5; N=normalize(N+b*.07*(1.-smoothstep(25.,60.,le))); c=barniz(vec3(.024,.025,.028),N,V,.66,.72,s,ao); }
   else if(vS.w>4.5) c=barniz(vec3(.0085),N,V,.75,.5,s,ao);
   else if(vS.w>3.5){ /* pintura al horno, con su piel de naranja: clara en el bastidor, grafito en lo que se mueve */ vec3 b=vec3(ruido(vR*15.),ruido(vR*15.+7.),ruido(vR*15.+13.))-.5; N=normalize(N+b*.035*(1.-smoothstep(50.,100.,le))); c=barniz(mix(vec3(.200,.207,.218),vec3(.022,.024,.028),uMovil),N,V,mix(.33,.24,uMovil),mix(1.5,1.6,uMovil),s,ao); }
   else c=barniz(vec3(.78,.27,.030),N,V,.42,.9,s,ao)+vec3(.05,.015,.001); /* cinta */

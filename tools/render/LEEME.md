@@ -15,11 +15,15 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `5e-cabeza.py at.npz mq/base.npz ac.npz` | Cabeza de MakeHuman con el cuello fundido, pelo corto degradado, cejas e iris |
 | `6-maniqui.py ac.npz mq/base.npz mq` | Envuelve la malla articulada de MakeHuman sobre la escultura y hornea venas, fibra, pelo y cara en un atlas: `public/maniqui/atleta*` y `piel-*` |
 | `10-piel-real.py atleta.bin piel base.obj makehuman/data salida` | Lleva la piel fotográfica de MakeHuman 1.3.0 (CC0) al maniquí, iguala el tono, pone ojos y calza las zapatillas. Los ficheros terminados llevan el número de versión |
+| `natural.py` | Proporciones de persona real (cuello, cintura, glúteo, muslo, pie) a partir de las formas CC0 de MakeHuman. La usa `10-piel-real.py`, que con `CAMBIO=cambio.npz` guarda la malla de antes y la de después |
+| `11-estatua-natural.py ac.npz mq/base.npz cambio.npz est.npz` | Lleva ese mismo cambio de proporciones a la escultura detallada, sin tocar el relieve |
 | `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |
-| `8-estatua.py ac.npz fin 1800 12 mox 0,1,…,31` | Grafito, músculo encendido y máscara desde 32 ángulos |
-| `9-empaquetar.py fin public/figura/3` | Lo que descarga el móvil |
+| `8-estatua.py est.npz fin 1800 12 mox 0,1,…,31` | Grafito, músculo encendido y máscara desde 32 ángulos |
+| `9-empaquetar.py fin public/figura/4` | Lo que descarga el móvil |
 | `encuadra.py ac.npz src/escena/partes.ts` | Mide desde dónde se ve mejor cada músculo, para `VISTA` |
 
-Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/motor.ts`, la carpeta de `public/figura`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
+Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/indice.ts`, la carpeta de `public/figura` y `FIGURA` en `src/escena/partes.ts`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
+
+Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto11 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
 
 El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

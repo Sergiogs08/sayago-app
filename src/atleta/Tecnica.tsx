@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { IDS_MUSCULO, MUSCULOS, type Ejercicio } from '../dominio/tipos.ts'
-import { MiniEj } from '../escena/Escena.tsx'
 import { useSujeto } from '../ui/contexto.tsx'
 import { buscarEjercicios } from '../dominio/buscar.ts'
 import { BotonVideo } from '../ui/Video.tsx'
@@ -14,6 +13,6 @@ export function Tecnica() {
   return <section className="pila"><header><h2>Aprende la técnica</h2><p className="suave chica">{todos.length} ejercicios en 3D. Gíralos, páralos y míralos despacio.</p></header>
     <input className="entrada" type="search" aria-label="Buscar ejercicio" placeholder="Ejercicio, músculo o material" value={q} onChange={(e) => pon(e.target.value)} />
     {!t && <div className="zonas" role="group" aria-label="Zona del cuerpo">{REGIONES.map((r) => <button key={r} type="button" aria-pressed={zona === r} onClick={() => ponZ(r)}>{r[0]!.toUpperCase() + r.slice(1)}</button>)}</div>}
-    <ul className="lista">{es.map((e) => <li key={e.id} className="fila" style={{ padding: '8px 0' }}><MiniEj ej={e} /><span className="crece"><b>{e.nombre}</b><br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}</span></span><BotonVideo ej={e} /></li>)}</ul>
+    <ul className="lista">{es.map((e) => <li key={e.id} className="fila" style={{ padding: '8px 0' }}><BotonVideo ej={e} foto /><span className="crece"><b>{e.nombre}</b><br /><span className="suave chica">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}</span></span></li>)}</ul>
     {t && !es.length && <p className="suave">Nada coincide con «{q}».</p>}</section>
 }

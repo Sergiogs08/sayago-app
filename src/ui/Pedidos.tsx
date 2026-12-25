@@ -4,6 +4,7 @@ import { DIAS, hoy } from '../dominio/fechas.ts'
 import type { ItemRutina, Mensaje } from '../dominio/tipos.ts'
 import { useSujeto } from './contexto.tsx'
 import { MandarVideo } from './Enviar.tsx'
+import { FotoEj } from './FotoEj.tsx'
 import { Trazo } from './iconos.tsx'
 import { Visor } from './Visor.tsx'
 
@@ -20,7 +21,7 @@ export function Pedidos() {
   if (!ps.length || (!soyPreparador && van === ps.length)) return null
   return (
     <section className="pila junta"><div className="fila entre"><h2>{soyPreparador ? 'Vídeos de esta semana' : 'Vídeos que te pide'}</h2><span className="suave num">{van} de {ps.length}</span></div>
-      <ul className="lista">{ps.map(({ dia, item, enviado }) => <li key={item.id} className="fila entre pedido">{enviado?.adjunto?.mini ? <img src={enviado.adjunto.mini} alt="" /> : <i className="sin-mini"><Trazo n="camara" /></i>}<span className="crece"><b>{d.ejercicios.get(item.ejercicioId)?.nombre}</b><br /><span className="suave chica">{dia.dia ? DIAS[dia.dia - 1] : dia.nombre}{soyPreparador && !enviado ? ', pendiente' : ''}</span></span>
+      <ul className="lista">{ps.map(({ dia, item, enviado }) => <li key={item.id} className="fila entre pedido">{enviado?.adjunto?.mini ? <img src={enviado.adjunto.mini} alt="" /> : <FotoEj ej={d.ejercicios.get(item.ejercicioId)} />}<span className="crece"><b>{d.ejercicios.get(item.ejercicioId)?.nombre}</b><br /><span className="suave chica">{dia.dia ? DIAS[dia.dia - 1] : dia.nombre}{soyPreparador && !enviado ? ', pendiente' : ''}</span></span>
         {soyPreparador ? enviado && <button type="button" className="boton chico" disabled={enviado.adjunto!.borrado} onClick={() => pon(enviado)}>Ver</button> : <BotonPedido item={item} />}</li>)}</ul>
       {ve && <Visor m={ve} cerrar={() => pon(null)} />}
     </section>

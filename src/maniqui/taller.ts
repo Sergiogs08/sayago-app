@@ -25,7 +25,7 @@ const GORDO = 1.2, esTubo = (w: number, h: number, m: Mat) => m === 4 && w >= 0.
 /** Perfil soldado que sigue un camino, con los codos curvados. `w` es medio ancho (hacia X si puede) y `h` medio canto */
 export function perfil(o: Obra, pts: V[], w: number, h: number, m: Mat = 4, op: { codo?: number; canto?: number; lado?: V; topes?: boolean } = {}) {
   const tubo = esTubo(w, h, m); if (tubo) { w *= GORDO; h *= GORDO }
-  const co = op.codo ?? 0.9, c = Math.min(op.canto ?? 0.14, w, h), via: V[] = [pts[0]!]
+  const co = op.codo ?? 0.9, c = Math.min(op.canto ?? (tubo ? 0.2 : 0.14), w, h), via: V[] = [pts[0]!]
   for (let i = 1; i < pts.length - 1; i++) { const A = pts[i - 1]!, B = pts[i]!, C = pts[i + 1]!, a = menos(A, B), b = menos(C, B), la = largo(a), lb = largo(b), d = Math.min(co, la * 0.48, lb * 0.48), p = mas(B, por(a, d / la)), q = mas(B, por(b, d / lb)); for (let k = 0; k <= 8; k++) { const t = k / 8; via.push(mas(mas(por(p, (1 - t) ** 2), por(B, 2 * t * (1 - t))), por(q, t * t))) } }
   via.push(pts[pts.length - 1]!)
   const ta = via.map((_, i) => uni(menos(via[Math.min(via.length - 1, i + 1)]!, via[Math.max(0, i - 1)]!))); let lado: V = op.lado ?? (Math.abs(ta[0]![0]) < 0.9 ? [1, 0, 0] : [0, 0, 1])
@@ -74,7 +74,9 @@ export function cojin(o: Obra, w: number, g: number, l: number, forma: 'recto' |
   const r = Math.min(g * 0.95, 0.42), cie = g - r, blando: V[][] = [aro(0.1, -g * 0.62), aro(0.015, -g * 0.5), aro(0, -g * 0.3), aro(0, cie * 0.5)]
   for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; blando.push(aro(r * (1 - Math.cos(a)), cie + Math.sin(a) * r)) }
   for (const s of [0.86, 0.7, 0.5, 0.28, 0.02]) blando.push(aro(r, g + 0.1 * (1 - s * s) * Math.min(1, w), s))
-  piel(o, blando, 0); const cz = aro(0.22, -g), cy = aro(0.18, -g * 0.55); tela(o, cz.map((p, i) => ({ p, n: [no[i]![0], 0, no[i]![1]] })), cy.map((p, i) => ({ p, n: [no[i]![0], 0, no[i]![1]] })), 4); tapa(o, cz, [0, -1, 0], 4)
+  piel(o, blando, 0); const con_ = (e: number, y: number, ny: number): P[] => { const q = Math.sqrt(1 - ny * ny); return aro(e, y).map((p, i) => ({ p, n: [no[i]![0] * q, ny, no[i]![1] * q] })) }, cs = [con_(0.06, -g * 0.5, 0), con_(0.07, -g * 0.8, -0.1), con_(0.12, -g - 0.02, -0.5), con_(0.24, -g - 0.07, -0.95)]; for (let i = 0; i < 3; i++) tela(o, cs[i]!, cs[i + 1]!, 6); tapa(o, cs[3]!.map((q) => q.p), [0, -1, 0], 6)
+  // paños cosidos: un cojín largo nunca es de una pieza
+  if (l > 1.6 && w > 0.9) for (const z of l > 2.6 ? [-l * 0.36, l * 0.36] : [l * 0.4]) { const a = w * (forma === 'escudo' ? 0.76 + 0.24 * ((z / l + 1) / 2) ** 2 * (3 - (z / l + 1)) : 1) - r; perfil(o, Array.from({ length: 9 }, (_, i): V => { const u = -1 + i / 4; return [u * a, g + 0.1 * (1 - Math.max(Math.abs(u), Math.abs(z) / (l - r)) ** 2) * Math.min(1, w) + 0.004, z] }), 0.02, 0.012, 1, { codo: 0.01, canto: 0.01, lado: [0, 0, 1] }) }
   cordon(o, aro(-0.012, -g * 0.36), 0.035, 1); cordon(o, aro(r * 0.62, cie + Math.sin(Math.acos(0.38)) * r + 0.004), 0.014, 1, 5)
 }
 /** Superficie cerrada en anillos, con la normal sacada de la propia forma */
@@ -85,33 +87,40 @@ export function cordon(o: Obra, via: V[], r: number, m: Mat, K = 7) { const n = 
 /** Rodillo acolchado a lo largo de X, con sus tapas */
 export const rodillo = (o: Obra, l: number, r: number) => { const e = Math.min(0.16, r * 0.5), pf: [number, number][] = [[-l, r * 0.42]]; for (let i = 0; i <= 5; i++) { const a = (i / 5) * Math.PI / 2; pf.push([-l + e * (1 - Math.sin(a)), r - e + e * Math.sin(a) * 1]) } torno(o, [0, 0, 0], [1, 0, 0], [...pf, ...pf.map(([x, y]) => [-x, y] as [number, number]).reverse()], 0, 36); for (const s of [-1, 1]) torno(o, [0, 0, 0], [s, 0, 0], [[l - 0.03, r * 0.52], [l + 0.05, r * 0.48], [l + 0.07, r * 0.3], [l + 0.07, 0]], 1); for (const s of [-1, 1]) torno(o, [0, 0, 0], [s, 0, 0], [[l * 0.62, r + 0.002], [l * 0.62 + 0.012, r + 0.012], [l * 0.62 + 0.024, r + 0.002]], 1, 36) }
 /** Empuñadura de goma estriada con collarines dorados, a lo largo de X */
-export const puno = (o: Obra, l: number) => { const pf: [number, number][] = [[-l, 0.15]]; const N = Math.round(l * 9); for (let i = 0; i < N; i++) { const a = -l + (i / N) * 2 * l, d = 2 * l / N; pf.push([a + d * 0.12, 0.178], [a + d * 0.78, 0.178], [a + d * 0.88, 0.166]) } pf.push([l, 0.15]); torno(o, [0, 0, 0], [1, 0, 0], pf, 5, 20); for (const s of [-1, 1]) torno(o, [0, 0, 0], [s, 0, 0], [[l - 0.02, 0.15], [l - 0.02, 0.235], [l + 0.03, 0.25], [l + 0.12, 0.24], [l + 0.15, 0.2], [l + 0.15, 0]], 1, 24) }
+export const puno = (o: Obra, l: number) => { const pf: [number, number][] = [[-l, 0.15]]; const N = Math.round(l * 9); for (let i = 0; i < N; i++) { const a = -l + (i / N) * 2 * l, d = 2 * l / N; pf.push([a + d * 0.12, 0.178], [a + d * 0.78, 0.178], [a + d * 0.88, 0.166]) } pf.push([l, 0.15]); torno(o, [0, 0, 0], [1, 0, 0], pf, 5, 20); for (const s of [-1, 1]) torno(o, [0, 0, 0], [s, 0, 0], [[l - 0.02, 0.15], [l - 0.02, 0.235], [l + 0.03, 0.25], [l + 0.12, 0.24], [l + 0.15, 0.2], [l + 0.15, 0]], 2, 24) }
 /** Polea con canal y soporte */
 export const roldana = (o: Obra, r = 0.52) => { torno(o, [0, 0, 0], [1, 0, 0], [[-0.13, r * 0.4], [-0.13, r * 0.92], [-0.1, r], [-0.04, r * 0.86], [0.04, r * 0.86], [0.1, r], [0.13, r * 0.92], [0.13, r * 0.4]], 5, 36); eje(o, [0, 0, 0], 0.17, r * 0.42) }
 const LETRA = (p: number, q: string) => `${p} ${q} "Archivo Variable", "Arial Black", sans-serif`
 const num = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
 const PASO = 0.27, Y0 = 0.9, ZP = -0.98
-/** Columna de polea con su pila. Mira hacia +Z y las placas van detrás; `n` son las que se lleva el pasador */
-export function columna(o: Obra, alto: number, n: number) {
-  perfil(o, [[0, 0.22, 0.1], [0, alto, 0.1], [0, alto, -2.05], [0, 0.22, -2.05]], 0.36, 0.3, 4, { codo: 1.1, canto: 0.16 }); perfil(o, [[-1.95, 0.2, 0.1], [1.95, 0.2, 0.1]], 0.3, 0.19, 4, { topes: true }); perfil(o, [[-1.95, 0.2, -2.05], [1.95, 0.2, -2.05]], 0.3, 0.19, 4, { topes: true }); perfil(o, [[0, 0.2, 0.1], [0, 0.2, -2.05]], 0.34, 0.17, 4)
-  for (const s of [-1, 1]) tuboM(o, [0.62 * s, 0.35, ZP], [0.62 * s, alto - 0.5, ZP], 0.075, 2, 14); perfil(o, [[-0.9, alto - 0.42, ZP], [0.9, alto - 0.42, ZP]], 0.22, 0.1, 4)
-  for (const s of [-1, 1]) torno(o, [0.62 * s, 0.4, ZP], [0, 1, 0], [[0, 0.2], [0.34, 0.2], [0.36, 0.12]], 5, 16)
-  // Carenado: dos costados de chapa hasta arriba, con la cara hundida en oscuro, y una visera que los une
-  for (const s of [-1, 1]) { const con = (e: number) => costado(alto, e); chapa(o, FL * s, con(0), 0.07, 4); cordon(o, con(0.2).map(([z, y]) => [(FL + 0.088) * s, y, z] as V), 0.022, 1, 6)
-    for (const [z, y] of [[ZP - 0.86, 0.75], [ZP + 0.86, 0.75], [ZP - 0.86, alto - 1.5], [ZP + 0.86, alto - 1.5]] as const) torno(o, [(FL + 0.07) * s, y, z], [s, 0, 0], [[0, 0.075], [0.03, 0.07], [0.03, 0]], 2, 12) }
-  perfil(o, [[-FL, alto - 0.3, ZP], [FL, alto - 0.3, ZP]], 0.8, 0.1, 4, { canto: 0.05 }); for (const y of [0.52]) perfil(o, [[-FL, y, ZP], [FL, y, ZP]], 0.8, 0.08, 4, { canto: 0.05 })
-  for (const y of [alto * 0.4, alto * 0.72]) perfil(o, [[-FL, y, ZP - 0.93], [FL, y, ZP - 0.93]], 0.16, 0.05, 4)
+/** Torre de placas de sala: dos aros de tubo, costados y trasera cerrados, ventana delante de la pila y frontal macizo encima. Mira hacia +Z; `n` son las placas que se lleva el pasador. `riel`: la de cable, con su guía perforada delante */
+export function columna(o: Obra, alto: number, n: number, riel = false) {
+  const zf = 0.04, zt = -2.0, yp = Math.min(8.4, alto * 0.56)
+  for (const s of [-1, 1]) { perfil(o, [[FL * s, 0.2, zf], [FL * s, alto, zf], [FL * s, alto, zt], [FL * s, 0.2, zt]], 0.22, 0.2, 4, { codo: 1.25, canto: 0.13 }); chapa(o, FL * s, costado(alto, 0.1), 0.1, 6) }
+  for (const z of [zf, zt]) { perfil(o, [[-2.05, 0.2, z], [2.05, 0.2, z]], 0.29, 0.19, 4, { topes: true }); perfil(o, [[-FL, alto - 1.3, z * 0.98 - 0.02], [FL, alto - 1.3, z * 0.98 - 0.02]], 0.16, 0.1, 4) }
+  // guías pulidas con su tope de goma, y la cabeza con las dos poleas
+  for (const s of [-1, 1]) { tuboM(o, [0.62 * s, 0.35, ZP], [0.62 * s, alto - 0.5, ZP], 0.085, 2, 16); torno(o, [0.62 * s, 0.4, ZP], [0, 1, 0], [[0, 0.21], [0.34, 0.21], [0.36, 0.12]], 5, 16) }
+  perfil(o, [[-FL, alto - 0.42, ZP], [FL, alto - 0.42, ZP]], 0.3, 0.12, 4); perfil(o, [[-FL, 0.5, ZP], [FL, 0.5, ZP]], 0.8, 0.08, 6, { canto: 0.05 })
+  // tapa curva, trasera entera y frontal por encima de la pila
+  perfil(o, [[-FL, alto + 0.05, ZP], [FL, alto + 0.05, ZP]], 0.62, 0.15, 6, { canto: 0.12 })
+  const cara = (z: number, y0: number, y1: number) => { perfil(o, [[0, y0, z], [0, y1, z]], FL - 0.08, 0.045, 6, { canto: 0.03 }); for (const s of [-1, 1]) for (const y of [y0 + 0.35, y1 - 0.35]) torno(o, [(FL - 0.42) * s, y, z + (z > -1 ? 0.045 : -0.045)], [0, 0, z > -1 ? 1 : -1], [[0, 0.085], [0.03, 0.08], [0.03, 0.03], [0.015, 0.03], [0.015, 0]], 2, 12) }
+  cara(zt + 0.02, 0.62, alto - 0.5); cara(zf - 0.03, yp, alto - 0.5); perfil(o, [[-FL, yp, zf - 0.02], [FL, yp, zf - 0.02]], 0.1, 0.09, 4)
+  if (riel) { perfil(o, [[0, 0.2, 0.42], [0, alto - 0.2, 0.42]], 0.21, 0.19, 2, { canto: 0.07 }); for (const y of [0.35, alto - 0.55]) perfil(o, [[0, y, 0.1], [0, y, 0.62]], 0.32, 0.26, 4); for (let y = 1.3; y < alto - 1.1; y += 0.62) torno(o, [0, y, 0.606], [0, 0, 1], [[0, 0.095], [0.012, 0.085], [0.012, 0]], 5, 14) }
   for (let i = 0; i < PLACAS - n; i++) placa(o, Y0 + i * PASO)
 }
+/** Placa de instrucciones, como la que lleva atornillada cualquier máquina de sala */
+export const instrucciones = () => malla('instrucciones', (o) => { perfil(o, [[0, -1.5, 0], [0, 1.5, 0]], 1.06, 0.03, 7, { canto: 0.02 }) }, { cara: 'z', zona: [-1.06, -1.5, 1.06, 1.5], ancho: 512, alto: 724, pinta: (x) => {
+  x.font = LETRA(860, '66px'); x.fillText('SAYAGO', 256, 62); x.fillRect(40, 108, 432, 5); x.textAlign = 'left'
+  ;[['Ajusta el asiento', 'eje a la altura de la', 'articulación'], ['Elige el peso', 'pasador hasta el', 'fondo'], ['Controla la vuelta', 'sin que choquen', 'las placas']].forEach(([a, b, c], i) => { const y = 190 + i * 184; x.beginPath(); x.arc(78, y + 26, 38, 0, 7); x.fill(); x.fillStyle = '#000'; x.font = LETRA(860, '50px'); x.textAlign = 'center'; x.fillText(String(i + 1), 78, y + 28); x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = LETRA(800, '38px'); x.fillText(a!, 140, y); x.font = LETRA(560, '32px'); x.fillText(b!, 140, y + 44); x.fillText(c!, 140, y + 82) }) } })
 /** Medio ancho de la torre */
-export const FL = 1.34
+export const FL = 1.5
 /** Contorno del costado, con las esquinas de arriba redondas: [z, y] */
-const costado = (alto: number, e: number): [number, number][] => { const a = 1.02 - e, y1 = alto - 0.12 - e, y0 = 0.42 + e, q = 0.62, r: [number, number][] = [[ZP - a, y0], [ZP + a, y0]]; for (let i = 0; i <= 7; i++) { const g = (i / 7) * Math.PI / 2; r.push([ZP + a - q + Math.cos(g) * q, y1 - q + Math.sin(g) * q]) } for (let i = 0; i <= 7; i++) { const g = Math.PI / 2 + (i / 7) * Math.PI / 2; r.push([ZP - a + q + Math.cos(g) * q, y1 - q + Math.sin(g) * q]) } return r }
+const costado = (alto: number, e: number): [number, number][] => { const a = 1.0 - e, y1 = alto - e, y0 = 0.42 + e, q = Math.max(0.3, 1.0 - e), r: [number, number][] = [[ZP - a, y0], [ZP + a, y0]]; for (let i = 0; i <= 7; i++) { const g = (i / 7) * Math.PI / 2; r.push([ZP + a - q + Math.cos(g) * q, y1 - q + Math.sin(g) * q]) } for (let i = 0; i <= 7; i++) { const g = Math.PI / 2 + (i / 7) * Math.PI / 2; r.push([ZP - a + q + Math.cos(g) * q, y1 - q + Math.sin(g) * q]) } return r }
 /** El nombre de la casa a lo largo del costado de la torre */
 export const letrero = (alto: number) => malla('letrero' + alto, (o) => chapa(o, 0, costado(alto, 0.2).map(([z, y]) => [z - ZP, y - alto / 2] as [number, number]), 0.03, 7), { cara: 'x', zona: [0, 0, 3.3, 3.3], ancho: 1024, alto: 1024, pinta: (x) => { x.translate(512, 512); x.rotate(-Math.PI / 2); x.font = LETRA(860, '148px'); let a = -((6 - 1) * 148) / 2; for (const c of 'SAYAGO') { x.fillText(c, a, 0); a += 148 } } })
 const placa = (o: Obra, y: number) => perfil(o, [[-1.04, y, ZP], [1.04, y, ZP]], 0.42, 0.125, 7, { canto: 0.03 })
 /** Las placas elegidas, que suben con el cable, y su pasador */
-export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14); for (const s of [-1, 1]) torno(o, [0.35, Y0 + (PLACAS - n) * PASO, ZP], [0, 0, s], [[0.3, 0.05], [0.56, 0.05], [0.56, 0.14], [0.86, 0.14], [0.92, 0.09], [0.92, 0]], 1, 16) }
+export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14); for (const s of [-1, 1]) torno(o, [0.35, Y0 + (PLACAS - n) * PASO, ZP], [0, 0, s], [[0.3, 0.05], [0.46, 0.05], [0.46, 0.15], [0.82, 0.15], [0.88, 0.1], [0.88, 0]], 3, 18) }
 /** Los kilos de cada placa, de arriba abajo */
 export const kilosPlaca = (salto: number): Rotulo => ({ cara: 'z', zona: [-1.04, Y0 - PASO / 2, 1.04, Y0 + (PLACAS - 0.5) * PASO], ancho: 256, alto: 512, pinta: (x) => { x.font = LETRA(800, '21px'); for (let i = 0; i < PLACAS; i++) x.fillText(num((i + 1) * salto), 62, (i + 0.5) * 32 + 1) } })
 
