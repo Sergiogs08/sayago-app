@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import { borrarVideo, explicar, subirVideo, urlVideo } from '../datos/servidor.ts'
 import type { Ejercicio } from '../dominio/tipos.ts'
-import { tieneDemo } from '../maniqui/indice.ts'
+import { tieneDemo, tieneFallo } from '../maniqui/indice.ts'
 import { useMarco } from './contexto.tsx'
 import { FotoEj, rutaFoto } from './FotoEj.tsx'
 import { Trazo } from './iconos.tsx'
@@ -14,15 +14,16 @@ const tieneVideo = (d: ReturnType<typeof useDatos>, id: string) => tieneDemo(id)
 /** Kilos de la serie en marcha: la demostración carga exactamente ese peso */
 interface Peso { kg?: number | null; usar?: (kg: number) => void }
 /** Botón que abre la ejecución. Hasta entonces no se descarga nada. */
-export function BotonVideo({ ej, icono, foto, kg, usar }: { ej: Ejercicio; /** solo el símbolo, sobre la escena */ icono?: boolean; /** la propia foto del ejercicio abre su vídeo */ foto?: boolean } & Peso) {
+export function BotonVideo({ ej, icono, foto, falla, kg, usar }: { ej: Ejercicio; /** abre directamente el error habitual */ falla?: boolean; /** solo el símbolo, sobre la escena */ icono?: boolean; /** la propia foto del ejercicio abre su vídeo */ foto?: boolean } & Peso) {
   const d = useDatos(), [abierto, pon] = useState(false), hay = tieneVideo(d, ej.id), prep = d.usuario.rol === 'preparador'
   if (foto && !hay) return <FotoEj ej={ej} />
+  if (falla) return tieneFallo(ej.id) ? <><button type="button" className="boton chico" onClick={() => pon(true)}>Ver el fallo</button>{abierto && <Video ej={ej} falla kg={kg} usar={usar && ((q) => { usar(q); pon(false) })} cerrar={() => pon(false)} />}</> : null
   if (!hay && !prep) return <span className={icono ? 'pastilla' : 'suave chica fijo'}>Sin vídeo</span>
   return <><button type="button" className={foto ? 'ver-foto' : 'boton ' + (icono ? 'redondo' : 'chico')} aria-label={hay ? `Ver ejecución de ${ej.nombre}` : `Añadir vídeo a ${ej.nombre}`} onClick={() => pon(true)}>{foto ? <><FotoEj ej={ej} /><i aria-hidden="true" /></> : icono ? <Trazo n="ver" /> : hay ? 'Ver' : 'Añadir vídeo'}</button>{abierto && <Video ej={ej} kg={kg} usar={usar && ((q) => { usar(q); pon(false) })} cerrar={() => pon(false)} />}</>
 }
-function Video({ ej, cerrar, kg, usar }: { ej: Ejercicio; cerrar: () => void } & Peso) {
+function Video({ ej, cerrar, kg, usar, falla }: { ej: Ejercicio; cerrar: () => void; falla?: boolean } & Peso) {
   const d = useDatos(), { avisar } = useMarco(), propio = d.videoPropio(ej.id), base = tieneDemo(ej.id), prep = d.usuario.rol === 'preparador'
-  const [vista, ponV] = useState<'suyo' | '3d'>(propio ? 'suyo' : '3d'), [url, ponU] = useState<string | null>(null), [error, ponE] = useState(''), [sube, ponS] = useState(false), [quitar, ponQ] = useState(false), en3d = base && (!propio || vista === '3d')
+  const [vista, ponV] = useState<'suyo' | '3d'>(propio && !falla ? 'suyo' : '3d'), [url, ponU] = useState<string | null>(null), [error, ponE] = useState(''), [sube, ponS] = useState(false), [quitar, ponQ] = useState(false), en3d = base && (!propio || vista === '3d')
   const peli = useRef<HTMLVideoElement>(null), [pausa, ponPausa] = useState(false), alternar = () => { const q = peli.current; if (q) void (q.paused ? q.play() : q.pause()) }
   const fichero = useRef<HTMLInputElement>(null)
   useEffect(() => { let v = true; ponU(null); ponE(''); if (propio) urlVideo(propio.ruta).then((u) => { if (v) ponU(u) }).catch((e) => { if (v) ponE(explicar(e)) }); return () => { v = false } }, [propio?.ruta]) // eslint-disable-line
@@ -34,7 +35,7 @@ function Video({ ej, cerrar, kg, usar }: { ej: Ejercicio; cerrar: () => void } &
   }
   return (
     <Dialogo titulo={ej.nombre} cerrar={cerrar} cine>
-      {en3d ? <Suspense fallback={<div className="demo-escena" style={{ backgroundImage: `url(${rutaFoto(ej.id)})` }}><p className="demo-carga">Preparando la demostración</p></div>}><Demo ej={ej} demo={ej.id} kg={kg} usar={usar} /></Suspense>
+      {en3d ? <Suspense fallback={<div className="demo-escena" style={{ backgroundImage: `url(${rutaFoto(ej.id)})` }}><p className="demo-carga">Preparando la demostración</p></div>}><Demo ej={ej} demo={ej.id} falla={falla} kg={kg} usar={usar} /></Suspense>
         : propio && url ? <><video ref={peli} onPlay={() => ponPausa(false)} onPause={() => ponPausa(true)} onClick={alternar} className="video" src={url} autoPlay loop muted playsInline onError={() => ponE('No se ha podido cargar el vídeo. Necesitas conexión para verlo.')} /><div className="bajo-video"><p /><button type="button" className="boton chico" onClick={alternar}>{pausa ? 'Seguir' : 'Pausar'}</button></div></>
         : <p className="suave">{propio ? 'Cargando el vídeo.' : 'Este ejercicio todavía no tiene demostración.'}</p>}
       {propio && base && <Segmento nombre="Qué ver" v={vista} op={[['suyo', prep ? 'Mi vídeo' : 'Vídeo de tu preparador'], ['3d', 'En 3D']]} alCambiar={ponV} />}

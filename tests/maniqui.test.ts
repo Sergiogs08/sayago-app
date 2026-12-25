@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { VER } from '../src/maniqui/indice.ts'
+import { FALLOS, conFallo, sitio } from '../src/maniqui/fallos.ts'
+import { tieneFallo, VER } from '../src/maniqui/indice.ts'
 import { DEMOS } from '../src/maniqui/ejercicios.ts'
 import { plantea, recorrido } from '../src/maniqui/escena.ts'
+import { resolver } from '../src/maniqui/esqueleto.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
 import { CUBIERTA, IDS_PARTE, PARTES } from '../src/escena/partes.ts'
 import { MUSCULOS } from '../src/dominio/tipos.ts'
@@ -22,6 +24,16 @@ describe('el cuerpo', () => {
     expect(max).toBeLessThan(c.v); expect(c.pos.some((q) => q !== 0)).toBe(true)
     const hay = new Set<number>(); for (let i = 0; i < c.v; i++) hay.add(c.trato[i * 4 + 3]!)
     expect(IDS_PARTE).toHaveLength(45); IDS_PARTE.forEach((q, i) => expect(hay.has(i + 1) || !!CUBIERTA[q], q).toBe(true))
+  })
+  it('el fallo típico se ve, no rompe la postura y la lista ligera coincide', () => {
+    expect(EJERCICIOS.map((e) => e.id).filter(tieneFallo).sort()).toEqual(Object.keys(FALLOS).sort()); expect(Object.keys(FALLOS).length).toBeGreaterThan(150)
+    const mal: string[] = []
+    for (const [id, f] of Object.entries(FALLOS)) { const d = DEMOS[id]!, x = conFallo(d, f, 1, c); let mueve = 0
+      for (const k of K) { const a = resolver(c, d.postura(k)), b = resolver(c, x.postura(k)); for (const h in a.p) { const v = b.p[h]!; if (!v.every(Number.isFinite)) mal.push(`${id} ${h} roto`); mueve = Math.max(mueve, Math.hypot(...v.map((q, i) => q - a.p[h]![i]!) as V)) } if (!sitio(b, f).every(Number.isFinite)) mal.push(`${id} sin sitio`) }
+      // medio decímetro como poco: si no, nadie lo vería. Los que fallan en la velocidad se notan en marcha
+      if (!f.prisa && f.hueso !== 'cuello' /* la cabeza gira sin mudarse de sitio */ && mueve < 0.5) mal.push(`${id} solo mueve ${mueve.toFixed(2)}`)
+      expect(conFallo(d, f, 0, c)).toBe(d); expect(f.bien.length).toBeLessThan(90) }
+    expect(mal).toEqual([])
   })
   it('cada músculo de la app tiene al menos una porción', () => { const de = new Set(IDS_PARTE.map((q) => PARTES[q].de)); for (const m of Object.keys(MUSCULOS)) expect(de.has(m as never), m).toBe(true) })
   it('la carga dibuja un camino continuo en todos los ejercicios con movimiento', { timeout: 40000 }, () => {

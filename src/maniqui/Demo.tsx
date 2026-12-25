@@ -5,6 +5,7 @@ import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { DEMOS } from './ejercicios.ts'
+import { conFallo, FALLOS, sitio } from './fallos.ts'
 import { contrae, despeja, encuadre, enmarca, oroDe, oroLados, plantea, recorrido } from './escena.ts'
 import { mas, por, type V } from './mates.ts'
 import { cargarCuerpo, Escultura, type Cuerpo, type Encuadre } from './motor.ts'
@@ -41,44 +42,48 @@ const cerca = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos
 const nombres = (m: Musculo[]) => m.map((x) => MUSCULOS[x].nombre).join(', ')
 
 /** El ejercicio, esculpido y en movimiento: se gira con el dedo, se para en cualquier punto y señala en oro lo que trabaja */
-export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** los kilos que ha puesto el atleta en la serie */ kg?: number | null; usar?: (kg: number) => void }) {
+export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; demo: string; /** se abre enseñando el error habitual */ falla?: boolean; /** los kilos que ha puesto el atleta en la serie */ kg?: number | null; usar?: (kg: number) => void }) {
   const caja = useRef<HTMLDivElement>(null), riel = useRef<HTMLInputElement>(null), quieto0 = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [listo, ponListo] = useState(false), [fallo, ponFallo] = useState(''), [anda, ponAnda] = useState(!quieto0), [lenta, ponLenta] = useState(false), [vista, ponVista] = useState<Vista | null>(null), [fase, ponFase] = useState(0), [rep, ponRep] = useState(0), [intento, ponIntento] = useState(0)
+  const [listo, ponListo] = useState(false), [fallo, ponFallo] = useState(''), [anda, ponAnda] = useState(!quieto0), [lenta, ponLenta] = useState(false), [vista, ponVista] = useState<Vista | null>(null), [fase, ponFase] = useState(0), [rep, ponRep] = useState(0), [intento, ponIntento] = useState(0), error = FALLOS[demo], [mal, ponMal] = useState(falla && !!error)
   const forma = formaDe({ id: demo, equipo: ej.equipo }), suyo = kg ?? null, [peso, ponPeso] = useState(suyo ?? deMuestra({ id: demo, equipo: ej.equipo })), pesoRef = useRef(peso)
-  const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, cala: 0, tocado: false, entra: 1, cola: 0, dir: 1, fuerza: 0, pide: () => {} }), e = est.current
+  const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, cala: 0, mal: falla && error ? 1 : 0, w: 0, tocado: false, entra: 1, cola: 0, dir: 1, fuerza: 0, pide: () => {} }), e = est.current
   useEffect(() => { e.anda = anda; e.lenta = lenta; e.pide() }, [anda, lenta]) // eslint-disable-line
+  /** Al fallo se va por el lado en que se ve, sin dar la vuelta entera; al volver, la cámara regresa a su sitio */
+  const alFallo = (si: boolean) => { if (!error || !taller) return; const b = encuadre(taller.c, d, pesoRef.current), g = error.giro * Math.PI / 180, al = (x: number) => Math.cos(b.giro - x); e.mal = si ? 1 : 0; e.tocado = false; e.vel = 0; e.mZoom = 1; e.mCerca = 0; e.vista = null; ponVista(null); e.mGiro = cerca(e.giro, si ? (al(g) >= al(-g) ? g : -g) : b.giro); e.mAlza = si ? Math.max(0.1, Math.min(0.3, b.alza)) : b.alza; if (quieto0) e.w = e.mal; e.pide() }
+  const falla_ = (si: boolean) => { ponMal(si); alFallo(si) }
   useEffect(() => { if (pesoRef.current === peso) return; pesoRef.current = peso; e.entra = quieto0 ? 1 : 0; e.pide() }, [peso]) // eslint-disable-line
   useEffect(() => {
     let vivo = true, raf = 0, antes = 0, visto = true, calidad = 1, lentos = 0, faseAntes = -1, repAntes = -1; const cj = caja.current!; ponFallo('')
     const lim: (() => void)[] = []
     abreTaller().then((ta) => {
       if (!vivo) return
-      const base = encuadre(ta.c, d, pesoRef.current), oro = [oroLados(oroDe(ej), d), oroLados(oroDe(ej), d, true)], guia = ej.equipo === 'barra' && !EN_LA_PUNTA.has(demo) || ej.equipo === 'multipower' ? BARRA_CORTA.has(demo) ? 8.4 : 10 : 0, caminos = [recorrido(ta.c, d, false, guia), d.alterna ? recorrido(ta.c, d, true, guia) : []], foco = HUESO[ej.primarios[0]!], gm = foco ? despeja(ta.c, d, foco[0], foco[1], pesoRef.current) : base.giro, lado = Math.sin(gm - base.giro) < 0 ? 1 : -1; focoGiro.current = gm; Object.assign(e, { t: 0, giro: base.giro - (quieto0 ? 0 : 0.7), mGiro: base.giro, alza: base.alza, mAlza: base.alza, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false }); e.vista = null; ponVista(null)
+      const base = encuadre(ta.c, d, pesoRef.current), oro = [oroLados(oroDe(ej), d), oroLados(oroDe(ej), d, true)], guia = ej.equipo === 'barra' && !EN_LA_PUNTA.has(demo) || ej.equipo === 'multipower' ? BARRA_CORTA.has(demo) ? 8.4 : 10 : 0, caminos = [recorrido(ta.c, d, false, guia), d.alterna ? recorrido(ta.c, d, true, guia) : []], dm = error && conFallo(d, error, 1, ta.c), base2 = dm && { ...base, pts: [...base.pts ?? [], ...encuadre(ta.c, dm, pesoRef.current).pts ?? []] }, foco = HUESO[ej.primarios[0]!], gm = foco ? despeja(ta.c, d, foco[0], foco[1], pesoRef.current) : base.giro, lado = Math.sin(gm - base.giro) < 0 ? 1 : -1; focoGiro.current = gm; Object.assign(e, { t: 0, giro: base.giro - (quieto0 ? 0 : 0.7), mGiro: base.giro, alza: base.alza, mAlza: base.alza, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false, w: 0 }); e.vista = null; ponVista(null); if (e.mal) { alFallo(true); if (!quieto0) e.giro = e.mGiro - 0.5 }
       cj.prepend(ta.lz)
       let techo = 0; const mide = () => { const h = cj.closest('.cine')?.querySelector('h2')?.getBoundingClientRect(), s = cj.getBoundingClientRect(); techo = h && h.left < s.right && h.bottom > s.top + 30 && h.bottom < s.top + s.height / 2 ? Math.min(s.height * 0.22, h.bottom - s.top - 34) : 0 }; mide()
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto) return
         const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); antes = ahora
         if (lentos > 14 && calidad > 0.55) { calidad *= 0.8; lentos = 0 } // en un móvil justo baja la definición antes que la fluidez
-        if (e.anda) e.t += dt * (e.lenta ? 0.35 : 1)
+        e.w += Math.sign(e.mal - e.w) * Math.min(Math.abs(e.mal - e.w), dt * 1.35); const w = e.w * e.w * (3 - 2 * e.w)
+        if (e.anda) e.t += dt * (e.lenta ? 0.35 : 1) * (error?.prisa && w && momento(e.t, d.baja).fase === 0 ? 1 + (error.prisa - 1) * w : 1)
         e.mGiro += e.vel * dt; e.vel *= Math.exp(-3 * dt); if (Math.abs(e.vel) < 0.01) e.vel = 0
-        const solo = e.anda && !e.tocado && !e.vista && !quieto0; if (solo) { const pl = Math.floor(e.t / CICLO / REPS_PLANO) % 4; e.mGiro = cerca(e.giro, pl === 1 ? gm : pl === 3 ? base.giro + lado * 1.15 : base.giro); e.mCerca = pl === 1 && foco ? 0.72 : 0; e.mAlza = pl === 3 ? Math.max(0.1, base.alza * 0.7) : base.alza }
+        const solo = e.anda && !e.mal && !e.tocado && !e.vista && !quieto0; if (solo) { const pl = Math.floor(e.t / CICLO / REPS_PLANO) % 4; e.mGiro = cerca(e.giro, pl === 1 ? gm : pl === 3 ? base.giro + lado * 1.15 : base.giro); e.mCerca = pl === 1 && foco ? 0.72 : 0; e.mAlza = pl === 3 ? Math.max(0.1, base.alza * 0.7) : base.alza }
         const s = 1 - Math.exp((solo ? -1.7 : -9) * dt), va = (a: number, b: number) => Math.abs(b - a) < 0.0005 ? b : a + (b - a) * s; e.giro = va(e.giro, e.mGiro); e.alza = va(e.alza, e.mAlza); e.zoom = va(e.zoom, e.mZoom); e.cerca = va(e.cerca, e.mCerca)
-        e.entra = Math.min(1, e.entra + dt * 1.9); const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : momento(e.t, d.baja), otro = !!d.alterna && n % 2 === 1, oL = oro[otro ? 1 : 0]!, { r, piezas } = plantea(ta.c, d, q.k, otro, pesoRef.current, e.entra, quieto0 ? 0 : d.quieto ? Math.sin(e.t * 1.6) : aire(e.t, d.baja)), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
+        e.entra = Math.min(1, e.entra + dt * 1.9); const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : momento(e.t, d.baja), otro = !!d.alterna && n % 2 === 1, oL = w ? oro[otro ? 1 : 0]!.map((v) => v * (1 - w)) : oro[otro ? 1 : 0]!, { r, piezas } = plantea(ta.c, w && error ? conFallo(d, error, w, ta.c) : d, q.k, otro, pesoRef.current, e.entra, quieto0 ? 0 : d.quieto ? Math.sin(e.t * 1.6) : aire(e.t, d.baja)), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
         const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
-        let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); if (W > H * 0.85) { c.radio *= 1.09; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.035, c.centro[2]] } c.radio /= e.zoom
-        e.cala = va(e.cala, e.tocado || e.cerca > 0.3 ? 1 : 0); c.cala = e.cala
+        const gira = e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 * (1 - w * 0.6) : 0); let c: Encuadre = enmarca(base, gira, e.alza, W / H); if (w && base2) { const x = enmarca(base2, gira, e.alza, W / H); c = { ...c, radio: c.radio + (x.radio - c.radio) * w, centro: mas(por(c.centro, 1 - w), por(x.centro, w)) } } if (W > H * 0.85) { c.radio *= 1.09; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.035, c.centro[2]] } c.radio /= e.zoom
+        e.cala = va(e.cala, e.mal || e.tocado || e.cerca > 0.3 ? 1 : 0); c.cala = e.cala; if (w && error) c.mal = { p: sitio(r, error, otro), r: error.r ?? 1.7, w }
         // el título va encima del plató: la figura se encoge y baja lo justo para que no le tape la cara
         if (techo) { const h = cj.clientHeight, z = 1 - e.cerca, q = 1 + z * (h / (h - techo - 14) - 1); c = { ...c, radio: c.radio * q, centro: mas(c.centro, [0, z * (techo - 14) * c.radio * q / Math.min(1, W / H) / h, 0]) } }
         if (e.cerca > 0 && foco) { const p = r.p[foco[0]]!, z = e.cerca, m = (a: number, b: number) => a + (b - a) * z; c = { ...c, centro: mas(por(c.centro, 1 - z), por(p, z)) as V, radio: m(c.radio, foco[2] * 1.15 / e.zoom) } }
         try { ta.e.pintar(r, piezas, oL, 0.25 + activo * 0.75, c, contrae(ta.c, r, oL, 0.75 + activo * 0.35)) } catch { ponFallo('El dibujo se ha parado.'); return }
         // el camino de la carga: lo recién andado brilla, en fuego cuando se hace fuerza. De cerca estorba
         const va2 = q.fase === 0 || q.fase === 2, ha = 1 - Math.exp(-7 * dt); if (va2) e.dir = (q.fase === 0) === d.baja ? 1 : -1; e.cola += ((va2 ? 1 : 0) - e.cola) * ha; if (va2) e.fuerza += ((q.fase === 2 ? 1 : 0) - e.fuerza) * ha
-        const ve = Math.max(0, 1 - e.cerca * 1.6), sq = Math.max(0, Math.min(1, (Math.sin(c.giro) ** 2 - 0.4) / 0.3)), sl = sq * sq * (3 - 2 * sq); ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
+        const ve = Math.max(0, 1 - e.cerca * 1.6) * (1 - w), sq = Math.max(0, Math.min(1, (Math.sin(c.giro) ** 2 - 0.4) / 0.3)), sl = sq * sq * (3 - 2 * sq); ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
-        if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca || e.cala !== (e.tocado || e.cerca > 0.3 ? 1 : 0)) raf = requestAnimationFrame(pinta); else antes = 0
+        if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca || e.w !== e.mal || e.cala !== (e.mal || e.tocado || e.cerca > 0.3 ? 1 : 0)) raf = requestAnimationFrame(pinta); else antes = 0
       }
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
       const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => { mide(); e.pide() }); ro.observe(cj)
@@ -105,13 +110,13 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
   }
   const suelta = (p: Puntero) => { const a = dedos.current.get(p.pointerId); dedos.current.delete(p.pointerId); if (a && p.timeStamp - a[2] > 90) e.vel = 0; e.vel = Math.max(-9, Math.min(9, e.vel)); e.pide() }
   const tecla = (k: KeyboardEvent) => { const p = { ArrowLeft: [0.25, 0], ArrowRight: [-0.25, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[k.key]; if (k.key === ' ') { k.preventDefault(); ponAnda(!anda) } if (!p) return; k.preventDefault(); e.tocado = true; e.mGiro += p[0]!; e.mAlza = Math.max(0.02, Math.min(1.1, e.mAlza + p[1]!)); e.pide() }
-  const rotulo = d.quieto ? 'Aguanta la postura' : ['Vuelve frenando', 'Sin rebotar', 'Con fuerza', 'Un instante quieto'][fase], clave = ej.claves.length ? ej.claves[rep % ej.claves.length] : ej.preparacion
+  const rotulo = d.quieto ? 'Aguanta la postura' : ['Vuelve frenando', 'Sin rebotar', 'Con fuerza', 'Un instante quieto'][fase], clave = mal ? ej.error : ej.claves.length ? ej.claves[rep % ej.claves.length] : ej.preparacion
 
   const salto = ej.salto || 2.5, pesa = (q: number) => ponPeso(Math.max(forma === 'lastre' ? 0 : salto, Math.min(500, Math.round((peso + q * salto) * 100) / 100)))
 
   if (fallo) return <div className="demo-fallo pila junta" role="alert"><p>{fallo}</p><button type="button" className="boton chico" onClick={() => ponIntento(intento + 1)}>Volver a intentarlo</button></div>
   return (
-    <div className="demo pila junta">
+    <div className="demo pila junta" data-mal={mal || undefined}>
       <div ref={caja} className="demo-escena" data-listo={listo || undefined} role="application" tabIndex={0} aria-label={`${ej.nombre} en 3D. Flechas para girar, espacio para parar.`} onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onDoubleClick={() => { ponVista(null); const b = taller && encuadre(taller.c, d, peso); if (b) { e.mGiro = cerca(e.giro, b.giro); e.mAlza = b.alza }; e.mZoom = 1; e.mCerca = 0; e.tocado = false; e.pide() }} onKeyDown={tecla}>
         {!listo && <p className="demo-carga">Preparando la demostración</p>}
       </div>
@@ -121,7 +126,8 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         <div className="crece"><b className="demo-fase" aria-live="off">{rotulo}</b><input ref={riel} type="range" className="linea-tiempo" min={0} max={1000} defaultValue={0} aria-label="Punto de la repetición" onInput={(x) => { e.t = Math.floor(e.t / CICLO) * CICLO + Number(x.currentTarget.value) / 1000.01 * CICLO; ponAnda(false); e.pide() }} onPointerUp={(x) => x.currentTarget.blur()} /></div>
         <button type="button" className="boton chico" aria-pressed={lenta} onClick={() => ponLenta(!lenta)}>{lenta ? 'Lenta' : 'Normal'}</button>
       </div>
-      <p className="demo-clave" key={rep % Math.max(1, ej.claves.length)}>{clave}</p>
+      {error && <div className="segmento demo-juicio" role="group" aria-label="Qué enseñar"><button type="button" aria-pressed={!mal} onClick={() => falla_(false)}>Bien hecho</button><button type="button" aria-pressed={mal} onClick={() => falla_(true)}>El fallo típico</button></div>}
+      <div className="demo-dice" key={mal ? 'mal' : rep % Math.max(1, ej.claves.length)}><p className="demo-clave">{clave}</p>{mal && error && <p className="demo-bien">{error.bien}</p>}</div>
       {forma && <div className="demo-peso" role="group" aria-label="Peso de la demostración"><button type="button" className="mando" aria-label="Ver con menos peso" onClick={() => pesa(-1)}><Trazo n="menos" /></button><p aria-live="polite"><b className="num">{forma === 'lastre' && !peso ? 'Sin lastre' : `${num(peso, 2)} kg`}</b><span>{explica({ id: demo, equipo: ej.equipo }, peso)}</span></p><button type="button" className="mando" aria-label="Ver con más peso" onClick={() => pesa(1)}><Trazo n="mas" /></button></div>}
       {forma && usar && peso !== suyo && <button type="button" className="boton chico demo-usar" onClick={() => usar(peso)}>Poner {num(peso, 2)} kg en mi serie</button>}
       <p className="demo-musculos"><span><i className="oro-lleno" />{nombres(ej.primarios)}</span>{ej.secundarios.length > 0 && <span><i className="oro-suave" />Ayudan: {nombres(ej.secundarios)}</span>}</p>
