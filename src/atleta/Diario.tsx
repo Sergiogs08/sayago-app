@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
 import { comido, extrasDe } from '../dominio/analisis.ts'
+import { aOjo, plural } from '../dominio/compra.ts'
 import { num, sumar } from '../dominio/fechas.ts'
 import type { Alimento, Extra } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
@@ -11,8 +12,7 @@ import { motor } from '../escena/motor.ts'
 import { guardarDia } from './acciones.ts'
 
 type Nuevo = Omit<Extra, 'at' | 'id'>
-const plural = (n: string, c: number) => c === 1 ? n : /[aeiouáéó]$/.test(n) ? n + 's' : n.endsWith('ón') ? n.slice(0, -2) + 'ones' : n + 'es'
-export const medida = (a: Alimento | undefined, g: number) => a?.unidad ? `${num(g / a.unidad.gramos, 1)} ${plural(a.unidad.nombre, Math.round((g / a.unidad.gramos) * 10) / 10)}, ${num(g, 0)} g` : `${num(g, 0)} g`
+export const medida = (a: Alimento | undefined, g: number) => { const u = aOjo(a, g); return `${u ? u + ', ' : ''}${num(g, 0)} g` }
 const nuevoDe = (a: Alimento, g: number): Nuevo => { const k = g / 100, r = (v: number) => Math.round(v * k * 10) / 10; return { nombre: a.nombre, alimentoId: a.id, gramos: g, kcal: Math.round(a.kcal * k), p: r(a.p), h: r(a.h), g: r(a.g) } }
 
 /** Lista de lo apuntado ese día, con su botón */
