@@ -69,7 +69,7 @@ export const FOTOS: Foto[] = [
 
 /** Alimentos que en el plato se ven igual */
 const SE_VE: Record<string, string> = {
-  pollo: 'ave', pavo: 'ave', conejo: 'ave', ternera: 'res', 'ternera-picada': 'picada', 'hamburguesa-ternera': 'picada', 'lomo-cerdo': 'cerdo', merluza: 'blanco', bacalao: 'blanco', dorada: 'blanco', salmon: 'salmon',
+  pollo: 'ave', pavo: 'ave', conejo: 'ave', ternera: 'res', 'ternera-picada': 'picada', 'hamburguesa-ternera': 'picada', 'lomo-cerdo': 'cerdo', merluza: 'blanco', bacalao: 'blanco', 'pescado-blanco': 'blanco', dorada: 'blanco', salmon: 'salmon',
   huevo: 'huevo', claras: 'huevo', jamon: 'jamon', 'pavo-loncheado': 'fiambre', 'jamon-cocido': 'fiambre', arroz: 'arroz', 'arroz-integral': 'arroz', pasta: 'pasta', avena: 'avena', muesli: 'avena', patata: 'patata', boniato: 'patata',
   pan: 'pan', 'pan-blanco': 'pan', 'pan-molde': 'pan', 'tortilla-trigo': 'wrap', 'crema-arroz': 'crema', tortitas: 'tortitas', 'cereales-maiz': 'cereales', aguacate: 'aguacate', nueces: 'nueces', almendras: 'almendras', 'crema-cacahuete': 'cacahuete',
   brocoli: 'verde', judias: 'verde', calabacin: 'verde', espinacas: 'verde', tomate: 'verde', ensalada: 'verde', pimiento: 'verde', verdura: 'verde', zanahoria: 'verde', champinones: 'verde', 'tomate-triturado': 'tomate',

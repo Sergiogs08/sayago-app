@@ -70,3 +70,17 @@ describe('traer un bloque de Excel', async () => {
 })
 
 test('un plan copiado empieza un lunes, nunca en las fechas de otro', () => { expect(desdeLunes(B, '2026-12-24').bloque!.inicio).toBe('2026-12-28'); expect(desdeLunes(B, '2026-12-28').bloque!.inicio).toBe('2026-12-28'); expect(finBloque(B)).toBe('2027-01-03'); expect(desdeLunes(R, '2026-12-24')).toBe(R) })
+
+describe('traer la plantilla nueva: «Objetivo», «Clave» y fecha de cada entreno', () => {
+  // hoja inventada con la forma de la plantilla v4
+  const V = undefined, ej = (nombre: string, s: [number, string, string][], clave: string, kg: [number, number][]) => [[V, nombre, V, V, ...s.flatMap(([n, r]) => [n, r])], [V, '★ MARCADOR 1', V, V, ...s.flatMap(([, , r]) => [V, r])], [V, 'Clave', clave, V, V, 'Vídeo'], [V, V, V, V, ...s.flatMap(() => ['Kg', 'Rep.'])], ...kg.map(([k, r], i) => [V, `${i + 1}ª Serie`, V, V, V, V, k, r]), [V, 'Descanso', V, V, ...s.flatMap(() => ['90 s', V])], []]
+  const paginas = [
+    { nombre: 'TU BLOQUE · GUÍA', filas: [['SAYAGO / NORA INVENTADA · MESOCICLO 9 · BRAZOS'], ['15 DIC 2026 — 04 ENE 2027 · PREPARADOR'], ['SESIÓN', 'PERFIL', 'SERIES', 'DÍA ORIENTATIVO'], ['A', 'Torso', 6, 'Lunes'], [], ['SEMANA', 'SERIES EFECTIVAS', 'ESFUERZO', 'OBJETIVO'], ['S1 · 15–21 dic', 6, 'RIR 3', 'Adaptación'], ['S2 · 22–28 dic', 6, 'RIR 2', 'Volumen base'], ['S3 · 29 dic–4 ene', 3, 'RIR 4', 'Descarga']] },
+    { nombre: 'Entreno A', filas: [[], [V, 'A · Torso y brazos'], [V, 'Fecha', V, V, V, V, 46378], [], [V, 'Objetivo', V, V, 'Series', 'Rep.', 'Series', 'Rep.', 'Series', 'Rep.'],
+      ...ej('Aperturas en máquina', [[2, '12–16', 'RIR 3'], [3, '12–16', 'RIR 1–2\\nRP'], [1, '12–16', 'RIR 3–4']], 'Codos altos. S2 · Última serie. 20 s y 3–5 más.', [[50, 12], [50, 11]]),
+      ...ej('Tríceps en polea con cuerda', [[2, '10–15', 'RIR 3'], [2, '10–15', 'RIR 2'], [1, '10–15', 'RIR 3–4']], 'Separa la cuerda al extender.', [])] }] as Parameters<typeof interpretarRutina>[0]['paginas']
+  let n = 0; const t = interpretarRutina({ paginas }, EJERCICIOS, () => `v${n++}`, '2026-12-24'), [a, b] = t.rutina.dias[0]!.items as [ItemRutina, ItemRutina]
+  test('día, fechas y ejercicios', () => { expect([t.cliente, t.rutina.bloque!.inicio, t.rutina.dias[0]!.nombre, t.rutina.dias[0]!.dia]).toEqual(['Nora Inventada', '2026-12-14', 'A. Torso y brazos', 1]); expect([a.ejercicioId, b.ejercicioId]).toEqual(['contractora', 'triceps-cuerda']); expect(t.casa.every((q) => q.seguro)).toBe(true); expect([0, 1, 2].map((k) => resumenItem(itemEn(a, k)))).toEqual(['2 × 12–16  RIR 3', '3 × 12–16  RIR 1–2', '1 × 12–16  RIR 3–4']) })
+  test('la técnica sale solo en su semana, con lo que dice la clave', () => { expect([0, 1, 2].map((k) => itemEn(a, k).tecnica)).toEqual([undefined, { tipo: 'rp', detalle: '20 s y 3–5 más' }, undefined]); expect([a.nota, b.nota]).toEqual(['Codos altos.', 'Separa la cuerda al extender.']) })
+  test('lo hecho entra con la fecha que apuntó, no con la prevista', () => { const ss = sesionesTraidas(t.hechas, t.rutina, 'P', '2026-12-24'); expect(ss.map((s) => [s.fecha, Object.values(s.series).map((q) => [q.kg, q.reps])])).toEqual([['2026-12-22', [[50, 12], [50, 11]]]]) })
+})

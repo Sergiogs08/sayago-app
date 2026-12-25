@@ -269,7 +269,7 @@ export const ALIMENTOS: Alimento[] = [
   a('ternera-picada', 'Carne picada de ternera', 'proteína', 190, 19, 0, 12.5),
   a('hamburguesa-ternera', 'Hamburguesa de ternera sin pan', 'proteína', 205, 18, 2, 14, ['unidad', 120]),
   a('conejo', 'Conejo', 'proteína', 133, 21, 0, 5.3),
-  a('bacalao', 'Bacalao fresco', 'proteína', 77, 17.5, 0, 0.7),
+  a('pescado-blanco', 'Pescado blanco', 'proteína', 80, 17.5, 0, 1), a('bacalao', 'Bacalao fresco', 'proteína', 77, 17.5, 0, 0.7),
   a('dorada', 'Dorada', 'proteína', 118, 19, 0, 4.6),
   a('sepia', 'Sepia o calamar', 'proteína', 82, 16.5, 1.5, 1),
   a('mejillones', 'Mejillones', 'proteína', 75, 11.5, 3, 1.9),
