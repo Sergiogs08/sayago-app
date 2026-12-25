@@ -61,3 +61,18 @@ export function enmarca(e: Encuadre, giro: number, alza: number, asp: number): E
   for (let i = 0; i < 6; i++) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, y, z] of q) { const w = D - z; x0 = Math.min(x0, (x - cx - M) / w); x1 = Math.max(x1, (x - cx + M) / w); y0 = Math.min(y0, (y - cy - M) / w); y1 = Math.max(y1, (y - cy + M) / w) } cx += (x0 + x1) / 2 * D; cy += (y0 + y1) / 2 * D; D *= Math.max((x1 - x0) / 2 * f / asp, (y1 - y0) / 2 * f) / 0.95 }
   return { ...e, giro, alza, centro: mas(e.centro, mas(por(X, cx), por(Y, cy))), radio: D * Math.min(1, asp) / f }
 }
+const TRAMOS_CAMINO = 40
+/** Un camino y desde dónde se lee: el de la punta de la barra se ve de lado; el de las manos, de frente */
+export interface Camino { x: V[]; punta: boolean }
+/** Por dónde pasa la carga en una repetición: la mano, el pie o el cuerpo, lo que más camino haga. Las manos mandan si se mueven de verdad, porque son las que llevan el peso. `barra` es la media longitud de la barra, si la hay */
+export function recorrido(c: Reposo, d: Demo, cambia = false, barra = 0): Camino[] {
+  if (d.quieto) return []
+  const pasos = Array.from({ length: TRAMOS_CAMINO + 1 }, (_, i) => { const p = d.postura(i / TRAMOS_CAMINO); return resolver(c, cambia ? otroLado(p) : p) }), largo = (x: V[]) => { let s = 0; for (let i = 1; i < x.length; i++) s += Math.hypot(...menos(x[i]!, x[i - 1]!)); return s }
+  const de = (f: (r: Resuelto) => V) => { const x = pasos.map(f); return { x, l: largo(x) } }, manos = [0, 1].map((i) => de((r) => r.manos[i as 0 | 1].p)), pies = ['L', 'R'].map((s) => [de((r) => r.p['pie.' + s]!), de((r) => r.p['dedos.' + s]!)].sort((a, b) => b.l - a.l)[0]!), cadera = de((r) => r.p.pelvis!), cabeza = de((r) => r.p.cuello!)
+  const mano = Math.max(...manos.map((q) => q.l)), pie = Math.max(...pies.map((q) => q.l)), cuerpo = cadera.l >= cabeza.l ? cadera : cabeza, tope = Math.max(mano, pie, cuerpo.l); if (tope < 0.5) return []
+  const es = mano > tope * 0.45 && pie < mano * 0.8 ? manos : pie >= cuerpo.l ? pies : [cuerpo], corte = Math.max(...es.map((q) => q.l)) * 0.35, o: Camino[] = es.filter((q) => q.l > corte).map((q) => ({ x: q.x, punta: false }))
+  // las dos manos en el mismo asa: un solo camino
+  if (es === manos && o.length === 2 && o[0]!.x.every((q, i) => Math.hypot(...menos(q, o[1]!.x[i]!)) < 1.6)) o.splice(0, 2, { punta: false, x: o[0]!.x.map((q, i) => por(mas(q, o[1]!.x[i]!), 0.5)) })
+  if (barra && es === manos) for (const s of [1, -1]) o.push({ punta: true, x: pasos.map((r) => { const a = r.manos[0].p, b = r.manos[1].p, u = uni(menos(a, b)); return mas(por(mas(a, b), 0.5), por(u, s * barra)) }) })
+  return o
+}

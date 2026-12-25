@@ -36,7 +36,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría completa con tres cuentas; 1.616 pulsaciones de mandos a 390 y 1440 px sin error; 4 móviles emulados con notch; más de 5.000 textos con contraste de 4,8 o más en los dos temas; avisos, caída y uso sin conexión en verde; axe sin avisos en 18 pantallas. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
-- [x] Estatua viva en los 126 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
+- [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
 - [x] La demostración carga el peso que pone el atleta: discos por lado, placa del pasador, mancuerna o lastre.
 - [x] Seguimiento diario completo con objetivos (peso, agua, sueño, pasos, cardio, energía, hambre, estrés, digestión, dieta, molestias), medidas y pliegues cada 6 semanas, fotos de control y check-in semanal calculado.
@@ -65,4 +65,6 @@ Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría c
 - Lo que tarda se guarda por partes y se puede reanudar: la máquina de trabajo se reinicia.
 - Las imágenes pequeñas engañan: lo que parecía bueno en miniatura estaba hinchado a tamaño real.
 - Vitest y la prueba de asesoría comparten base local: nunca a la vez.
+- Al ampliar una lista, lo que buscaba en ella puede cambiar de respuesta: «Fondos» del Excel pasó a ser «Fondos en banco». Cada nombre real de sus hojas tiene su prueba.
+- Un defecto de borde casi nunca se arregla en el borde: el dentado venía del reparto del atlas y los picos del muslo, de los pesos de la articulación.
 - Las palancas se calculan con su eje real: si la mano no sigue el arco de la máquina, la máquina está mal dibujada.

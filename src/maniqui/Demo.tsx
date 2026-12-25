@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from 'react'
-import { deMuestra, explica, formaDe } from '../dominio/carga.ts'
+import { BARRA_CORTA, deMuestra, EN_LA_PUNTA, explica, formaDe } from '../dominio/carga.ts'
 import { num } from '../dominio/fechas.ts'
 import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { DEMOS } from './ejercicios.ts'
-import { contrae, despeja, encuadre, enmarca, oroDe, oroLados, plantea } from './escena.ts'
+import { contrae, despeja, encuadre, enmarca, oroDe, oroLados, plantea, recorrido } from './escena.ts'
 import { mas, por, type V } from './mates.ts'
 import { cargarCuerpo, Escultura, type Cuerpo, type Encuadre } from './motor.ts'
 
@@ -44,7 +44,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
   const caja = useRef<HTMLDivElement>(null), riel = useRef<HTMLInputElement>(null), quieto0 = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches
   const [listo, ponListo] = useState(false), [fallo, ponFallo] = useState(''), [anda, ponAnda] = useState(!quieto0), [lenta, ponLenta] = useState(false), [vista, ponVista] = useState<Vista | null>(null), [fase, ponFase] = useState(0), [rep, ponRep] = useState(0), [intento, ponIntento] = useState(0)
   const forma = formaDe({ id: demo, equipo: ej.equipo }), suyo = kg ?? null, [peso, ponPeso] = useState(suyo ?? deMuestra({ id: demo, equipo: ej.equipo })), pesoRef = useRef(peso)
-  const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false, entra: 1, pide: () => {} }), e = est.current
+  const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false, entra: 1, cola: 0, dir: 1, fuerza: 0, pide: () => {} }), e = est.current
   useEffect(() => { e.anda = anda; e.lenta = lenta; e.pide() }, [anda, lenta]) // eslint-disable-line
   useEffect(() => { if (pesoRef.current === peso) return; pesoRef.current = peso; e.entra = quieto0 ? 1 : 0; e.pide() }, [peso]) // eslint-disable-line
   useEffect(() => {
@@ -52,8 +52,9 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
     const lim: (() => void)[] = []
     abreTaller().then((ta) => {
       if (!vivo) return
-      const base = encuadre(ta.c, d, pesoRef.current), oro = [oroLados(oroDe(ej), d), oroLados(oroDe(ej), d, true)], foco = HUESO[ej.primarios[0]!], gm = foco ? despeja(ta.c, d, foco[0], foco[1], pesoRef.current) : base.giro, lado = Math.sin(gm - base.giro) < 0 ? 1 : -1; focoGiro.current = gm; Object.assign(e, { t: 0, giro: base.giro - (quieto0 ? 0 : 0.7), mGiro: base.giro, alza: base.alza, mAlza: base.alza, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false }); e.vista = null; ponVista(null)
+      const base = encuadre(ta.c, d, pesoRef.current), oro = [oroLados(oroDe(ej), d), oroLados(oroDe(ej), d, true)], guia = ej.equipo === 'barra' && !EN_LA_PUNTA.has(demo) || ej.equipo === 'multipower' ? BARRA_CORTA.has(demo) ? 8.4 : 10 : 0, caminos = [recorrido(ta.c, d, false, guia), d.alterna ? recorrido(ta.c, d, true, guia) : []], foco = HUESO[ej.primarios[0]!], gm = foco ? despeja(ta.c, d, foco[0], foco[1], pesoRef.current) : base.giro, lado = Math.sin(gm - base.giro) < 0 ? 1 : -1; focoGiro.current = gm; Object.assign(e, { t: 0, giro: base.giro - (quieto0 ? 0 : 0.7), mGiro: base.giro, alza: base.alza, mAlza: base.alza, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false }); e.vista = null; ponVista(null)
       cj.prepend(ta.lz)
+      let techo = 0; const mide = () => { const h = cj.closest('.cine')?.querySelector('h2')?.getBoundingClientRect(), s = cj.getBoundingClientRect(); techo = h && h.left < s.right && h.bottom > s.top + 30 && h.bottom < s.top + s.height / 2 ? Math.min(s.height * 0.22, h.bottom - s.top - 34) : 0 }; mide()
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto) return
         const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); antes = ahora
@@ -66,14 +67,19 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); c.radio /= e.zoom
+        // el título va encima del plató: la figura se encoge y baja lo justo para que no le tape la cara
+        if (techo) { const h = cj.clientHeight, z = 1 - e.cerca, q = 1 + z * (h / (h - techo - 14) - 1); c = { ...c, radio: c.radio * q, centro: mas(c.centro, [0, z * (techo - 14) * c.radio * q / Math.min(1, W / H) / h, 0]) } }
         if (e.cerca > 0 && foco) { const p = r.p[foco[0]]!, z = e.cerca, m = (a: number, b: number) => a + (b - a) * z; c = { ...c, centro: mas(por(c.centro, 1 - z), por(p, z)) as V, radio: m(c.radio, foco[2] * 1.15 / e.zoom) } }
         try { ta.e.pintar(r, piezas, oL, 0.25 + activo * 0.75, c, contrae(ta.c, r, oL, 0.75 + activo * 0.35)) } catch { ponFallo('El dibujo se ha parado.'); return }
+        // el camino de la carga: lo recién andado brilla, en fuego cuando se hace fuerza. De cerca estorba
+        const va2 = q.fase === 0 || q.fase === 2, ha = 1 - Math.exp(-7 * dt); if (va2) e.dir = (q.fase === 0) === d.baja ? 1 : -1; e.cola += ((va2 ? 1 : 0) - e.cola) * ha; if (va2) e.fuerza += ((q.fase === 2 ? 1 : 0) - e.fuerza) * ha
+        const ve = Math.max(0, 1 - e.cerca * 1.6), sl = Math.sin(c.giro) ** 2; ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl * 0.8 : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
         if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca) raf = requestAnimationFrame(pinta); else antes = 0
       }
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
-      const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => e.pide()); ro.observe(cj)
+      const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => { mide(); e.pide() }); ro.observe(cj)
       const perdido = () => { if (vivo) ponIntento((x) => x + 1) }; ta.lz.addEventListener('webglcontextlost', perdido); const rueda = (w: WheelEvent) => { if (!w.ctrlKey) return; w.preventDefault(); e.mZoom = Math.max(0.8, Math.min(3, e.mZoom * Math.exp(-w.deltaY * 0.01))); e.pide() }; cj.addEventListener('wheel', rueda, { passive: false })
       lim.push(() => { io.disconnect(); ro.disconnect(); ta.lz.removeEventListener('webglcontextlost', perdido); cj.removeEventListener('wheel', rueda); if (ta.lz.parentElement === cj) ta.lz.remove() })
       ponListo(true); e.pide()

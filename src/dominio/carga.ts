@@ -6,7 +6,7 @@ export type Forma = 'barra' | 'mancuernas' | 'placas' | 'discos' | 'lastre' | 'r
 /** Máquinas que se cargan con discos en vez de con pasador */
 export const DE_DISCOS = new Set(['hack', 'prensa', 'prensa-una', 'gemelo-prensa', 'pendulo', 'sentadilla-cinturon', 'hip-thrust-maquina', 'gemelo-sentado', 'tibial-maquina', 'press-inclinado-maquina', 'press-declinado-maquina', 'press-convergente', 'remo-discos', 'remo-t', 'jalon-maquina', 'hack-inversa', 'prensa-alta', 'prensa-estrecha', 'press-hombro-discos', 'press-plano-maquina', 'remo-bajo-discos', 'jalon-frontal-discos', 'sentadilla-v', 'encogimientos-maquina', 'remo-discos-una', 'press-convergente-una', 'jalon-maquina-una', 'press-hombro-discos-una'])
 /** Los discos van todos en la misma punta */
-const EN_LA_PUNTA = new Set(['remo-t', 'press-landmine', 'remo-landmine', 'sentadilla-landmine'])
+export const EN_LA_PUNTA = new Set(['remo-t', 'press-landmine', 'remo-landmine', 'sentadilla-landmine'])
 /** Una palanca por brazo y trabaja una: se anota lo que lleva la que se mueve */
 const UN_LADO = new Set(['remo-discos-una', 'press-convergente-una', 'jalon-maquina-una', 'press-hombro-discos-una'])
 /** Barra corta o barra Z, de 10 kg */

@@ -125,6 +125,14 @@ ${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o;
 /* Suelo de goma oscura: solo existe donde llega la luz */
 void main(){ if(vN.y<.5) discard; vec3 V=normalize(uOjo-vP); vec2 q=vR.yz/vS.yz; float d=length(q), s=sombra(vL,1.), ao=hueco(); float gr=ruido2(vP.xz*38.)*.5+ruido2(vP.xz*11.)*.5; vec3 N=normalize(vec3((ruido2(vP.xz*46.)-.5)*.10,1.,(ruido2(vP.xz*46.+9.)-.5)*.10));
   float mota=smoothstep(.86,.9,r2(floor(vP.xz*16.)))*.35; vec3 c=barniz(vec3(.0135,.0145,.0170)*(.8+.4*gr)+vec3(.014)*mota,N,V,.58,.50,s,ao); float al=1.-smoothstep(.10,1.,d); al*=al; o=vec4(tono(c),1.)*al*.90; }`
+// Estela: el camino de la carga. Hueso donde vuelve y fuego donde se hace fuerza; por detrás del cuerpo solo se intuye
+const VS_ESTELA = `#version 300 es
+layout(location=0) in vec3 aA; layout(location=1) in vec3 aB; layout(location=2) in vec3 aQ; uniform mat4 uV; uniform vec2 uTam; uniform float uAncho; out vec2 vQ;
+void main(){ vec4 a=uV*vec4(aA,1.), b=uV*vec4(aB,1.); vec2 d=(b.xy/b.w-a.xy/a.w)*uTam; float l=length(d); d=l>1e-4?d/l:vec2(1.,0.); vQ=vec2(aQ.x,aQ.y); a.xy+=(vec2(-d.y,d.x)*aQ.y+d*aQ.z)*uAncho/uTam*2.*a.w; gl_Position=a; }`
+const FS_ESTELA = `#version 300 es
+precision highp float; in vec2 vQ; out vec4 o; uniform float uK, uDir, uCola, uFuerza, uVer, uPunto;
+void main(){ vec3 c=mix(vec3(.93,.91,.86),vec3(1.,.66,.24),uFuerza); if(uPunto>.5){ float r=length(vQ); float a=smoothstep(1.,.72,r)*uVer; o=vec4(mix(c,vec3(1.),smoothstep(.55,.2,r)*.75),1.)*a; return; }
+  float e=1.-smoothstep(.45,1.,abs(vQ.y)), q=(uK-vQ.x)*uDir, h=q>0.?exp(-q*1.5)*uCola:0.; o=vec4(mix(vec3(.93,.91,.86),c,step(0.,q)),1.)*e*uVer*smoothstep(0.,.06,vQ.x)*smoothstep(1.,.94,vQ.x)*(.24+.76*h); }`
 // Hueco: cuánta luz del plató llega a cada rincón, medida sobre la profundidad de la propia escena
 const VS_PLENO = `#version 300 es
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`
@@ -166,13 +174,13 @@ const medio: [number, number][] = [[0.62, 0], [0.62, 0.2], [1, 0.22], [1, 0.3], 
 const DIS = (() => { const p = [...medio.map(([x, r]) => [-x, r] as [number, number]), ...medio.slice(0, -1).reverse()], o: [number, number, number, number][] = []; for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i]!, p[i + 1]!], dx = b[0] - a[0], dr = b[1] - a[1], n: [number, number] = [-dr, dx]; o.push([a[0], a[1], ...n], [b[0], b[1], ...n]) } return o })()
 
 export class Escultura {
-  private g: WebGL2RenderingContext; private pr: Record<string, { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }> = {}
+  private g: WebGL2RenderingContext; private uV: M4 = new Float32Array(16); private vEst?: WebGLVertexArrayObject; private bEst?: WebGLBuffer; private pr: Record<string, { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }> = {}
   private vCuerpo; private formas; private inst; private tex; private fb; private piel: WebGLTexture[]; private ao: { w: number; h: number; z: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fz: WebGLFramebuffer; fa: WebGLFramebuffer; fb: WebGLFramebuffer } | null = null; private vacio;  private mallas = new Map<string, readonly [WebGLVertexArrayObject, number, WebGLTexture | null]>(); readonly HU: number
   constructor(public lienzo: HTMLCanvasElement, private c: Cuerpo) {
     const g = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!g) throw new Error('Sin WebGL')
     this.g = g; this.HU = c.huesos.length
     const hace = (n: string, v: string, f: string) => { const p = g.createProgram()!; for (const [k, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]] as const) { const q = g.createShader(k)!; g.shaderSource(q, s.replace('HH', String(this.HU * 2))); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(n + ': ' + g.getShaderInfoLog(q)); g.attachShader(p, q) } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(n + ': ' + g.getProgramInfoLog(p)); const m = new Map<string, WebGLUniformLocation | null>(); this.pr[n] = { p, u: (k) => { if (!m.has(k)) m.set(k, g.getUniformLocation(p, k)); return m.get(k)! } } }
-    hace('cuerpo', VS_CUERPO, FS_CUERPO); hace('pieza', VS_PIEZA, FS_PIEZA); hace('suelo', VS_PIEZA, FS_SUELO); hace('malla', VS_MALLA, FS_PIEZA); hace('sm', VS_MALLA, FS_NADA); hace('sc', VS_CUERPO, FS_NADA); hace('sp', VS_PIEZA, FS_NADA); hace('hueco', VS_PLENO, FS_HUECO); hace('limpia', VS_PLENO, FS_LIMPIA)
+    hace('cuerpo', VS_CUERPO, FS_CUERPO); hace('pieza', VS_PIEZA, FS_PIEZA); hace('suelo', VS_PIEZA, FS_SUELO); hace('malla', VS_MALLA, FS_PIEZA); hace('sm', VS_MALLA, FS_NADA); hace('sc', VS_CUERPO, FS_NADA); hace('sp', VS_PIEZA, FS_NADA); hace('hueco', VS_PLENO, FS_HUECO); hace('limpia', VS_PLENO, FS_LIMPIA); hace('estela', VS_ESTELA, FS_ESTELA)
     const bu = (d: AllowSharedBufferSource, k: number = g.ARRAY_BUFFER) => { const b = g.createBuffer()!; g.bindBuffer(k, b); g.bufferData(k, d, g.STATIC_DRAW); return b }
     this.vCuerpo = g.createVertexArray()!; g.bindVertexArray(this.vCuerpo); const at = (i: number, n: number, t: number, nz: boolean, st = 0, o = 0) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, t, nz, st, o) }
     bu(c.pos); at(0, 4, g.SHORT, true); bu(c.dato); at(1, 4, g.BYTE, false); bu(c.peso); at(2, 4, g.UNSIGNED_BYTE, false, 8, 0); at(3, 4, g.UNSIGNED_BYTE, true, 8, 4); bu(c.trato); at(4, 4, g.UNSIGNED_BYTE, true); bu(c.uv); at(5, 2, g.UNSIGNED_SHORT, true); bu(c.tri, g.ELEMENT_ARRAY_BUFFER)
@@ -201,7 +209,7 @@ export class Escultura {
     const g = this.g, W = this.lienzo.width, H = this.lienzo.height, J = this.c.juntas, D = new Float32Array(this.HU * 8)
     this.c.huesos.forEach((h, i) => { const k = h.startsWith('pie2') ? h.replace('pie2', 'pie1') : h, q = r.q[k]!, p = r.p[k]!, t = menos(p, gira(q, J[k]!)); D.set(q, i * 8); D.set([0.5 * (t[0] * q[3] + t[1] * q[2] - t[2] * q[1]), 0.5 * (-t[0] * q[2] + t[1] * q[3] + t[2] * q[0]), 0.5 * (t[0] * q[1] - t[1] * q[0] + t[2] * q[3]), -0.5 * (t[0] * q[0] + t[1] * q[1] + t[2] * q[2])], i * 8 + 4) })
     const mus = new Float32Array(46 * 4), dos = oro.length > 46; for (let i = 0; i < 46; i++) mus.set([oro[i]!, dos ? oro[46 + i]! : oro[i]!, hincha?.[i] ?? 0, hincha?.[46 + i] ?? 0], i * 4)
-    const cg = Math.cos(e.giro), sg = Math.sin(e.giro), ca = Math.cos(e.alza), sa = Math.sin(e.alza), z: V = [ca * sg, sa, ca * cg], f = 1 / Math.tan(0.24), asp = W / H, dist = (e.radio * f) / Math.min(1, asp), ojo = mas(e.centro, por(z, dist)), n = Math.max(0.5, dist - 40), l = dist + 60, P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, (2 * l * n) / (n - l), 0]), uV = mult(P, mira(ojo, z, [0, 1, 0]))
+    const cg = Math.cos(e.giro), sg = Math.sin(e.giro), ca = Math.cos(e.alza), sa = Math.sin(e.alza), z: V = [ca * sg, sa, ca * cg], f = 1 / Math.tan(0.24), asp = W / H, dist = (e.radio * f) / Math.min(1, asp), ojo = mas(e.centro, por(z, dist)), n = Math.max(0.5, dist - 40), l = dist + 60, P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, (2 * l * n) / (n - l), 0]), uV = mult(P, mira(ojo, z, [0, 1, 0])); this.uV = uV
     const gc = Math.cos(e.giro), gs = Math.sin(e.giro), LZ: V = [gc * LZ0[0] + gs * LZ0[2], LZ0[1], -gs * LZ0[0] + gc * LZ0[2]]
     const q = 17, uL = mult(new Float32Array([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / 40, 0, 0, 0, 0, 1]), mira(e.centro, LZ, [0, 1, 0]))
     const [a, b, px, pz] = e.peana, grupos = (['caja', 'cil', 'disco'] as const).map((f) => piezas.filter((p) => p.f === f)), hechas = piezas.filter((p) => p.f === 'malla'), todas: Pieza[] = [...grupos.flat(), { f: 'cil', c: [px, -0.24, pz] as V, q: hacia([1, 0, 0], [0, 1, 0]), s: [0.24, Math.max(a, b) * 1.75, Math.max(a, b) * 1.75] as V, m: 0 }], dat = new Float32Array(todas.length * 11); todas.forEach((p, i) => dat.set([...p.c, ...p.q, ...p.s, p.m], i * 11)); g.bindBuffer(g.ARRAY_BUFFER, this.inst); g.bufferData(g.ARRAY_BUFFER, dat, g.DYNAMIC_DRAW)
@@ -220,6 +228,18 @@ export class Escultura {
     // Reflejo, suelo encima y después lo de verdad
     if (sa > 0) { cuerpo('cuerpo', uV, 1); cosas('pieza', uV, 1); g.clear(g.DEPTH_BUFFER_BIT) }
     g.enable(g.CULL_FACE); g.uniform1f(usa('suelo', uV, 0).u('uForma'), 3); tanda(3, todas.length - 1, 1); g.disable(g.CULL_FACE); cuerpo('cuerpo', uV, 0); cosas('pieza', uV, 0)
+  }
+  /** `k` es el punto de la repetición, `dir` hacia dónde va, `cola` cuánto brilla lo recién andado y `fuerza` si ahí se empuja */
+  estela(todos: { x: V[]; ver: number }[], q: { k: number; dir: number; cola: number; fuerza: number }, grosor: number) {
+    for (const uno of todos) { if (uno.ver < 0.02) continue
+    const caminos = [uno.x], g = this.g, W = this.lienzo.width, H = this.lienzo.height, p = this.pr.estela!, dat: number[] = [], pon = (a: V, b: V, x: number, y: number, z: number) => dat.push(...a, ...b, x, y, z); let n = 0
+    for (const c of caminos) { const u = c.length - 1; for (let i = 0; i < u; i++) { const a = c[i]!, b = c[i + 1]!, t0 = i / u, t1 = t0 + 1 / u, b2 = mas(b, menos(b, a)); for (const [r, s, t, y] of [[a, b, t0, -1], [a, b, t0, 1], [b, b2, t1, 1], [a, b, t0, -1], [b, b2, t1, 1], [b, b2, t1, -1]] as const) pon(r, s, t, y, 0); n += 6 } }
+    let m = 0; for (const c of caminos) { const x = q.k * (c.length - 1), i = Math.min(c.length - 2, Math.floor(x)), a = mas(por(c[i]!, 1 - x + i), por(c[i + 1]!, x - i)); for (const [y, z] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const) pon(a, a, z, y, z); m += 6 }
+    this.vEst ??= g.createVertexArray()!; this.bEst ??= g.createBuffer()!; g.bindVertexArray(this.vEst); g.bindBuffer(g.ARRAY_BUFFER, this.bEst); g.bufferData(g.ARRAY_BUFFER, new Float32Array(dat), g.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 3, g.FLOAT, false, 36, i * 12) }
+    g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, this.uV); g.uniform2f(p.u('uTam'), W, H); g.uniform1f(p.u('uK'), q.k); g.uniform1f(p.u('uDir'), q.dir); g.uniform1f(p.u('uCola'), q.cola); g.uniform1f(p.u('uFuerza'), q.fuerza); g.depthMask(false); g.disable(g.CULL_FACE)
+    // detrás del cuerpo, un hilo; por delante, entera
+    for (const [f, ve] of [[g.GREATER, 0.3], [g.LEQUAL, 1]] as const) { g.depthFunc(f); g.uniform1f(p.u('uVer'), uno.ver * ve); g.uniform1f(p.u('uPunto'), 0); g.uniform1f(p.u('uAncho'), grosor); g.drawArrays(g.TRIANGLES, 0, n); g.uniform1f(p.u('uPunto'), 1); g.uniform1f(p.u('uAncho'), grosor * 2.6); g.drawArrays(g.TRIANGLES, n, m) }
+    g.depthFunc(g.LESS); g.depthMask(true) }
   }
   soltar() { this.g.getExtension('WEBGL_lose_context')?.loseContext() }
 }

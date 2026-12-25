@@ -2,6 +2,13 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## Demostraciones, máquinas y maniquí (madrugada del 25/12/2026)
+- [x] Maniquí nuevo: malla que se dobla bien envuelta sobre la escultura, cara, pelo corto, venas y fibra; fronteras de músculo lisas; sin picos al abrir las piernas
+- [x] 230 ejercicios con demostración (eran 126): variantes de agarre, ángulo, apoyo y carga, brazos independientes, landmine, pesa rusa y máquinas de discos nuevas
+- [x] A una mano o a una pierna solo se enciende el lado que trabaja, y los discos se cuentan de ese lado
+- [x] Buscador que entiende la jerga del gimnasio (swing, landmine, RDL, Smith, skull crusher) y, al cambiar un ejercicio, delante los que trabajan lo mismo
+- [x] El importador de Excel sigue acertando con la biblioteca ampliada (prueba fija)
+
 ## Transformación visual (noche del 24/12/2026)
 - [x] Nueva dirección de arte en todas las pantallas: plató a oscuras, atleta de grafito, fuego solo donde hay trabajo; Archivo como única letra; icono, gráficos 3D, agua, navegación y diálogos rehechos
 - [x] Demostraciones: motor de luz nuevo, fibras musculares, máquinas negras y acero, encuadre automático, reproductor a sangre; los 126 repasados
@@ -41,7 +48,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Rediseño completo alrededor de la estatua: cada ejercicio enfoca y dora su músculo; sonidos nuevos
 - [x] La estatua cumple una función propia en Hoy, Entreno, Dieta, Cuerpo, Progreso, Revisión y Equipo; «Tu semana» en Hoy
 - [x] Seguimiento: agua, peso, diario de 11 apartados, medidas y pliegues con cinta en 3D, fotos comparables, resumen semanal automático e importador de la hoja de seguimiento
-- [x] 126 ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real
+- [x] Ejercicios con demostración en 3D interactiva y con el peso de la serie; máquinas nuevas con mecánica real
 - [x] Figura nueva, desde cero: hombre atlético con piel, cara, pelo y pantalón, 45 porciones musculares; misma anatomía en el maniquí en 3D y en la estatua. Se regenera con `tools/render`
 - [x] Cuestionario inicial, bloques por semanas, plantillas, respuestas guardadas; importar rutinas y dietas de Excel
 - [x] Avisos en el móvil (`supabase/functions/avisar`), con prueba de punta a punta en `tests/e2e/avisos.mjs`. Activos en el servidor real; falta verlos llegar a un teléfono

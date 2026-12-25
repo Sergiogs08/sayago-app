@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { readFileSync } from 'node:fs'
 import { DEMOS } from '../src/maniqui/ejercicios.ts'
-import { plantea } from '../src/maniqui/escena.ts'
+import { plantea, recorrido } from '../src/maniqui/escena.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
 import { CUBIERTA, IDS_PARTE, PARTES } from '../src/escena/partes.ts'
 import { MUSCULOS } from '../src/dominio/tipos.ts'
@@ -22,6 +22,12 @@ describe('el cuerpo', () => {
     expect(IDS_PARTE).toHaveLength(45); IDS_PARTE.forEach((q, i) => expect(hay.has(i + 1) || !!CUBIERTA[q], q).toBe(true))
   })
   it('cada músculo de la app tiene al menos una porción', () => { const de = new Set(IDS_PARTE.map((q) => PARTES[q].de)); for (const m of Object.keys(MUSCULOS)) expect(de.has(m as never), m).toBe(true) })
+  it('la carga dibuja un camino continuo en todos los ejercicios con movimiento', { timeout: 40000 }, () => {
+    const mal: string[] = []
+    for (const [id, d] of Object.entries(DEMOS)) { const cs = recorrido(c, d, false, EJERCICIOS.find((e) => e.id === id)!.equipo === 'barra' ? 10 : 0); if (!!d.quieto !== !cs.length) mal.push(`${id}: ${cs.length} caminos`)
+      for (const { x } of cs) { const l = x.slice(1).map((q, i) => Math.hypot(...q.map((v, j) => v - x[i]![j]!) as V)), to = l.reduce((a, b) => a + b, 0); if (!l.every(Number.isFinite) || Math.max(...l) > to * 0.16 + 0.02) mal.push(`${id}: salto de ${Math.max(...l).toFixed(2)} en ${to.toFixed(2)}`) } }
+    expect(mal).toEqual([])
+  })
   it('en todos los ejercicios las manos llegan a su agarre y los pies no atraviesan el suelo', { timeout: 40000 }, () => {
     const mal: string[] = []
     for (const [id, d] of Object.entries(DEMOS)) for (const k of K) { const { r } = plantea(c, d, k, false, 60, 1)
