@@ -377,4 +377,18 @@ describe('avisos en el móvil', () => {
     const hay = async (x: Cuenta) => (await bd.query('select 1 from privado.moviles where perfil_id=$1', [x.id])).rowCount
     await rpc(fran.c, 'quitar_avisos', { endpoint: movil('eva').endpoint }); expect(await hay(eva)).toBe(1); await eva.c.auth.updateUser({ password: 'clave nueva y larga' }); expect(await hay(eva)).toBe(0); await rpc(fran.c, 'quitar_avisos', { endpoint: movil('fran').endpoint }); expect(await hay(fran)).toBe(0)
   })
+  test('recordatorio del día: uno, a su hora, solo si falta algo, y sin decir qué', async () => {
+    const lia = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Lía Ficticia' }), 'lia@prueba.test'), F = '2026-07-10', a = (h: string, d = F) => `${d}T${h}:00+02:00`, corre = async (t: string) => { await bd.query('select privado.recordar($1)', [t]); return (await cola()).filter((q) => q.perfil_id === lia.id) }
+    await cola(); expect(await corre(a('21:40'))).toEqual([]) // sin permiso ni móvil
+    await rpc(lia.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); expect(await corre(a('21:40'))).toEqual([]); await rpc(lia.c, 'activar_avisos', movil('lia')); expect(await rpc(lia.c, 'recordatorio')).toEqual({ activo: true, hora: '21:30' })
+    expect(await corre(a('21:20'))).toEqual([]); const [q] = await corre(a('21:30')); expect(q!.datos).toMatchObject({ titulo: 'Cierra tu día', texto: 'Te queda una cosa por apuntar. Es un minuto.', ir: '/hoy' }); expect(await corre(a('21:40'))).toEqual([]) // uno al día
+    const D = '2026-07-11', id = `${lia.id}:${D}`, dia = (datos: object) => ({ tipo: 'guardar', clase: 'dia', id, atletaId: lia.id, datos: { fecha: D, comidas: {}, ...datos, m: Object.fromEntries(Object.keys(datos).map((k) => [k, 1])) } })
+    expect((await sinc(coach, [{ tipo: 'guardar', clase: 'tarea', id: 'lia-t', atletaId: lia.id, datos: { titulo: 'Caminar', repetir: 'diaria', creada: F, activa: true } }])).rechazadas).toEqual([]); await cola()
+    expect((await sinc(lia, [dia({ agua: 2 })])).rechazadas).toEqual([]); await rpc(lia.c, 'fijar_recordatorio', { activo: true, hora: '22:00', zona: 'Atlantic/Canary' }); expect(await corre(a('22:30', D))).toEqual([]) // en Canarias son las 21:30
+    expect((await corre(a('23:00', D)))[0]!.datos.texto).toBe('Te quedan 2 cosas por apuntar. Es un minuto.')
+    await bd.query('update privado.recordatorios set ultimo = null where perfil_id = $1', [lia.id]); expect((await sinc(lia, [{ ...dia({ agua: 2, sueno: 8, energia: 7 }), at: Date.now() + 1 }, { tipo: 'guardar', clase: 'cumplida', id: `lia-t:${D}`, atletaId: lia.id, datos: { tareaId: 'lia-t', periodo: D, hecha: true, at: new Date().toISOString() } }])).rechazadas).toEqual([]); expect(await corre(a('23:10', D))).toEqual([]) // todo hecho
+    await rpc(lia.c, 'fijar_recordatorio', { activo: false, hora: '22:00', zona: 'Europe/Madrid' }); expect(await corre(a('23:00', '2026-07-12'))).toEqual([]); await rpc(lia.c, 'fijar_recordatorio', { activo: true, hora: '22:00', zona: 'Europe/Madrid' }); await rpc(lia.c, 'retirar_consentimiento'); expect(await corre(a('23:00', '2026-07-12'))).toEqual([])
+    for (const m of [{ hora: '03:00' }, { hora: 'x' }, { zona: 'Marte/Base' }]) await expect(rpc(lia.c, 'fijar_recordatorio', { activo: true, hora: '22:00', zona: 'Europe/Madrid', ...m })).rejects.toThrow()
+    await expect(rpc(nuevo(), 'recordatorio')).rejects.toThrow(/permission/); expect((await bd.query("select 1 from cron.job where jobname = 'recordatorio-del-dia'")).rowCount).toBe(1)
+  })
 })

@@ -2,6 +2,12 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## Cierre del día, sonido y primera entrada (25/12/2026)
+- [x] Recordatorio por la noche si queda algo por apuntar: uno al día, 21:30 o la hora que elija cada uno en Ajustes. Activo en el servidor real. Solo llega a quien pulsa «Activar avisos»; en iPhone, con la app instalada
+- [x] Sonido en la app instalada: se recupera al volver de otra app o de una llamada. **Sin comprobar en un iPhone de verdad**
+- [x] Arreglado: al aceptar el permiso, o al entrar por primera vez en un móvil, la pantalla se caía. `tests/ganchos.test.ts` lo vigila
+- [x] Pruebas con base de datos repetidas: servidor, asesoría y avisos
+
 ## La forja (25/12/2026)
 - [x] Una sola escultura en toda la app: bronce negro pulido con el músculo que trabaja al rojo, en portada, demostraciones, fotos y sesión de entreno
 - [x] Portadas con una palabra gigante detrás de la cabeza; en Dieta manda lo que queda por comer y en Progreso, la cifra del ejercicio, que cambia al recorrer la curva
@@ -19,18 +25,17 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Piel de verdad** con bronceado de competición; el músculo que trabaja sigue ardiendo. La portada conserva la escultura de bronce.
 - **Manos con sus quince falanges**: agarran la barra con el pulgar cruzado, apoyan la palma en el suelo o el banco y quedan sueltas cuando no cogen nada.
 - **Zapatilla de entrenar modelada por SAYAGO**, con entresuela, cordones y calcetín. Pelo más corto, cejas, pestañas y patillas.
-- **La cara aprieta al hacer fuerza, parpadea y mueve los ojos.**
-- **La serie cansa**: siete repeticiones, cada una más lenta al subir y con menos descanso. Se recoloca el agarre, el cuerpo busca el equilibrio, las mancuernas no suben clavadas, la carne llega tarde al cambio de sentido y la barra cede desde 50 kg.
-- La cámara sigue al músculo con un poco de retraso, como quien graba a mano.
-- Con el movimiento reducido no se mueve nada de esto.
+- **Proporciones de persona**, no de escaparate: 110 cm de pecho y 36 de brazo (`tools/render/16-talla.py`).
+- **Movimiento limpio**: tres planos fijos, repetición con pausa arriba y abajo, parpadeo y la barra que cede desde 50 kg. Fuera cámara en mano, muecas, temblor y carne que se mueve: a Sergio no le gustaron.
+- Las 230 fotos, rehechas con esta figura.
 - Grabar un ejercicio en vídeo: `node tools/maniqui/clip.cjs salida.mp4 curl-barra 0 9.4`. Fluidez en un móvil de verdad, **sin medir**.
 
 ## Vídeos rodados (25/12/2026)
 - **Hay un gimnasio detrás**: trazado con luz real (Cycles) con las máquinas de la propia app, ventanal de noche, mancuerneros y el nombre en luz, desenfocado como en un objetivo. Pesa 86 KB y funciona sin conexión. Al girar, el fondo se mueve con su perspectiva.
 - **El vídeo ocupa toda la pantalla del móvil**; mandos y consejo flotan encima y lo demás sube al deslizar.
-- **Está montado**: general, músculo a cámara lenta, el otro ángulo, manos o pies y uno desde abajo, con cortes entre repeticiones. Cada plano elige un giro desde el que no tape nada, y el del músculo se decide midiendo cuánta superficie encendida queda a la vista (`src/maniqui/rodaje.ts`).
+- **Está montado**: general, músculo más despacio y el otro ángulo, con la cámara quieta y cortes entre repeticiones. Cada plano elige un giro desde el que no tape nada, y el del músculo se decide midiendo cuánta superficie encendida queda a la vista (`src/maniqui/rodaje.ts`).
 - Con el teléfono tumbado, los mandos van al lado del atleta.
-- La subida arranca, se atasca a medio camino y remata, con un temblor mínimo. El brillo de la piel ya no chispea.
+- El brillo de la piel ya no chispea.
 - Las 230 fotos, rehechas en el mismo gimnasio.
 - Repaso de todos los planos: `node tools/maniqui/planos.cjs salida.jpg todos 120 176 3 0 24`. Fluidez en un móvil de verdad, **sin medir**.
 

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type PointerEvent as Puntero } from 'react
 import { deMuestra } from '../dominio/carga.ts'
 import type { Ejercicio } from '../dominio/tipos.ts'
 import { DEMOS } from './ejercicios.ts'
-import { abreTaller, momento } from './Demo.tsx'
+import { abreTaller } from './Demo.tsx'
+import { momento } from './vida.ts'
 import { contrae, encuadre, enmarca, oroDe, oroLados, plantea } from './escena.ts'
 
 /** La técnica al lado del vídeo del atleta. No tiene reloj propio: enseña el punto de la repetición que le dicen, y se gira hasta ponerla en el ángulo de la cámara */

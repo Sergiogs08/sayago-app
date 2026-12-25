@@ -43,6 +43,8 @@ Evidencia de la segunda vuelta de la evolución (25/12/2026): 102 pruebas de uni
 
 Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, turno del preparador, medidas, caída, publicada sin conexión, series a 360, 390 y 1440; 856 mandos a 390 px y los mismos recorridos a 1440 (Progreso y Medidas, repetidos tras un arreglo); 4 móviles emulados; más de 5.000 textos con contraste mínimo de 4,84 en los dos temas. Sin repetir: servidor, asesoría y avisos, que necesitan la base local.
 
+Evidencia del cierre del día (25/12/2026): 128 pruebas de unidad y 46 de servidor; asesoría completa con tres cuentas; avisos de punta a punta, con el recordatorio; series a 390, vídeos, publicada sin conexión y 4 móviles emulados. Las 230 fotos, miradas una a una en una hoja
+
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
@@ -58,6 +60,7 @@ Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, t
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.
 
 ## Aprendido
+- Sin repetir las pruebas con base de datos se publicó una pantalla que se caía al aceptar el permiso. Asesoría y avisos se pasan siempre, aunque «no cambie nada de la base».
 - Un cuerpo casi real se ve peor que una escultura asumida. Antes de pulir la piel por cuarta vez, preguntarse si tiene que haber piel.
 - Lo que se funde contando fotogramas deja fantasmas en un equipo lento: los fundidos van con el reloj.
 - Un render bueno se pierde si el motor enseña la versión pequeña: la portada giraba siempre y por eso nunca llegaba a cargar la grande.

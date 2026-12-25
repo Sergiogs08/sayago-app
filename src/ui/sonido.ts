@@ -2,13 +2,22 @@ import { leerPref } from './contexto.tsx'
 
 /* Sonidos hechos en el momento, sin archivos: piedra, metal y campana, con la reverberación de una sala grande.
    Todo sale de la misma escala para que cualquier combinación suene bien. */
-let ctx: AudioContext | null = null, sala: GainNode, seco: GainNode
+let ctx: AudioContext | null = null, sala: GainNode, seco: GainNode, muerto = false
+const vivo = () => ctx?.state === 'running' && !muerto
 function abre() {
+  if (ctx && (muerto || ctx.state === 'closed')) { void ctx.close().catch(() => {}); ctx = null }
   if (!ctx) {
-    ctx = new AudioContext(); const c = ctx, n = c.sampleRate * 1.9, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.4 }
+    muerto = false; ctx = new AudioContext(); const c = ctx, n = c.sampleRate * 1.9, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.4 }
     const r = c.createConvolver(), lim = c.createDynamicsCompressor(); r.buffer = b; sala = c.createGain(); sala.gain.value = 0.55; seco = c.createGain(); seco.gain.value = 1.6; sala.connect(r).connect(lim); seco.connect(lim); lim.connect(c.destination)
   }
-  if (ctx.state === 'suspended') void ctx.resume(); return ctx
+  // al volver de otra app, o tras una llamada, el iPhone lo deja en «interrupted», que no es «suspended»: cualquier cosa que no sea «running» hay que despertarla
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {}); return ctx
+}
+/** En una app instalada el audio sobrevive a los ratos en segundo plano, y a veces vuelve diciendo que suena con el reloj parado. Se comprueba, y si está así el siguiente toque hace uno nuevo */
+function vuelve() {
+  const c = ctx; if (!c || document.hidden || !leerPref().sonido) return
+  if (c.state !== 'running') void c.resume().catch(() => {})
+  setTimeout(() => { if (c !== ctx || document.hidden) return; const t = c.currentTime; setTimeout(() => { if (c === ctx && !document.hidden && c.currentTime === t) muerto = true }, 250) }, 350)
 }
 const sale = (g: GainNode, eco: number) => { g.connect(seco); const e = ctx!.createGain(); e.gain.value = eco; g.connect(e).connect(sala) }
 /** Campana: parciales inarmónicos que se apagan antes cuanto más agudos */
@@ -46,11 +55,17 @@ export function sonar(q: Son, k?: number) {
   const t = performance.now(); if ((q === 'rueda' || q === 'muesca') && t - ultimo < 28) return; if (q === 'rueda' || q === 'muesca') ultimo = t
   if (q === 'aviso' && t - grande < 900) return; if (q === 'record' || q === 'final' || q === 'ejercicio' || q === 'serie') grande = t // un aviso no pisa una celebración
   const v = VIBRA[q]; if (v) navigator.vibrate?.(v); if (!leerPref().sonido) return
-  try { abre(); (SONES[q] as (k?: number) => void)(k) } catch { /* sin audio */ }
+  try {
+    const c = abre(), toca = () => (SONES[q] as (k?: number) => void)(k)
+    if (vivo()) toca(); else void c.resume().then(() => { if (c === ctx && performance.now() - t < 700) toca() }).catch(() => {}) // dormido no se encola: al despertar sonaría todo de golpe
+  } catch { /* sin audio */ }
 }
 /** El navegador solo deja sonar tras un toque: el primero abre el audio, y de paso cada control tiene su sonido */
 export function escuchar() {
   const pulsa = () => { if (leerPref().sonido) try { abre() } catch { /* sin audio */ } }
   const f = (e: MouseEvent) => { const b = (e.target as Element).closest?.<HTMLElement>('button, a[href], select, summary'); if (!b || (b as HTMLButtonElement).disabled) return; const s = b.dataset.son; if (s === 'no') return; sonar((s as Son) ?? (b.getAttribute('role') === 'checkbox' ? (b.getAttribute('aria-checked') === 'true' ? 'desmarca' : 'marca') : b.closest('.nav, .pestanas') ? 'ir' : 'toque')) }
-  addEventListener('pointerdown', pulsa, { passive: true }); addEventListener('click', f, true); return () => { removeEventListener('pointerdown', pulsa); removeEventListener('click', f, true) }
+  // con el dedo, el permiso para sonar lo da levantarlo, no apoyarlo
+  const T = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const, V = ['pageshow', 'focus'] as const
+  T.forEach((e) => addEventListener(e, pulsa, { passive: true, capture: true })); V.forEach((e) => addEventListener(e, vuelve)); document.addEventListener('visibilitychange', vuelve); addEventListener('click', f, true)
+  return () => { T.forEach((e) => removeEventListener(e, pulsa, true)); V.forEach((e) => removeEventListener(e, vuelve)); document.removeEventListener('visibilitychange', vuelve); removeEventListener('click', f, true) }
 }

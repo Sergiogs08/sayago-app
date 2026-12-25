@@ -144,6 +144,13 @@ Sergio: «esto es de tercera, quiero primera».
 ## El atleta es una persona (25/12/2026)
 - **En los vídeos deja de ser una escultura.** El bronce se leía como maniquí; la piel, las manos y la cara son lo que hace creíble un gesto. La portada mantiene la escultura aprobada.
 - **Los agarres se calculan por contacto**, no a mano (`tools/render/12-manos.py`): cada dedo se cierra hasta tocar la barra. Qué manos apoyan o van sueltas está en `src/maniqui/manos.ts`.
-- **La vida sale del reloj del vídeo** (`src/maniqui/vida.ts`): volver a un punto enseña lo mismo. Solo la carne y la barra tienen memoria, con un muelle.
-- **Lo que se añade no toca la técnica**: ninguna articulación se aparta más de 7,5 cm de su sitio, y una prueba lo comprueba en los 230 ejercicios.
+- **Sin teatro.** Cámara en mano, muecas, temblor y carne que se mueve se probaron y se quitaron: distraían del gesto. Quedan la repetición limpia, tres planos fijos, el parpadeo y la barra que cede con mucho peso.
+- **Proporciones de una persona** (`tools/render/16-talla.py`): 110 cm de pecho y 36 de brazo, no de escaparate.
+- **Nada pega saltos**: una prueba recorre los 230 ejercicios fotograma a fotograma y falla si una articulación da un tirón.
 - **La flecha de la barra es orientativa**, no una medida: crece con los kilos puestos.
+
+## Cierre del día y sonido (25/12/2026)
+- **Un solo aviso por la noche, y solo si falta algo.** Lo decide la base de datos cada diez minutos (`pg_cron`), a la hora local de cada uno: 21:30 de fábrica, entre las 18:00 y las 23:30.
+- **Cuenta lo que se le pide a cada persona**: dieta si tiene una activa; agua, sueño y energía si dio el permiso ampliado; entreno a medias y tareas diarias. No avisa de días sin entrenar.
+- **El aviso dice cuántas cosas faltan, nunca cuáles**: se lee con el móvil bloqueado.
+- **El audio se comprueba al volver a la app.** Instalada en un iPhone, puede volver «interrumpido» o con el reloj parado; se despierta o se hace uno nuevo en el siguiente toque. Lo que no pudo sonar no se encola.

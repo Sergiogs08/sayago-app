@@ -3,35 +3,32 @@ import { describe, expect, it } from 'vitest'
 import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { deMuestra } from '../src/dominio/carga.ts'
 import { DEMOS } from '../src/maniqui/ejercicios.ts'
-import { contrae, oroDe, oroLados, plantea } from '../src/maniqui/escena.ts'
+import { plantea } from '../src/maniqui/escena.ts'
 import { menos } from '../src/maniqui/mates.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
-import { CICLO, Inercia, SERIE, trance, tramos } from '../src/maniqui/vida.ts'
+import { aire, Barra, cara, CICLO, momento, TRAMOS } from '../src/maniqui/vida.ts'
 
-const b = readFileSync('public/maniqui/atleta13.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
+const b = readFileSync('public/maniqui/atleta14.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
 describe('la vida del atleta', () => {
-  it('cada repetición dura lo mismo, pero la última cuesta más', () => {
-    for (let n = 0; n < SERIE; n++) expect(tramos(n * CICLO + 0.1).reduce((x, y) => x + y, 0)).toBeCloseTo(CICLO, 6)
-    expect(tramos((SERIE - 1) * CICLO + 0.1)[2]).toBeGreaterThan(tramos(0)[2] * 1.3)
+  it('todas las repeticiones son iguales y ninguna va a tirones', () => {
+    expect(TRAMOS.reduce((x: number, y) => x + y, 0)).toBeCloseTo(CICLO, 6)
+    for (const baja of [true, false]) { let v0 = 0; for (let i = 1; i < 2 * CICLO * 60; i++) { const k = (t: number) => momento(t, baja).k, v = (k(i / 60) - k((i - 1) / 60)) * 60; expect(Math.abs(v - v0)).toBeLessThan(0.16); v0 = v; expect(k(i / 60)).toBeCloseTo(k(i / 60 + CICLO), 6) } }
   })
-  it('la cara trae dos gestos: apretar y cerrar los ojos', () => { expect(c.mueca?.length).toBe(c.v * 12); expect(c.gesto!.n).toBeGreaterThan(5000) })
-  it('nada pega saltos y las manos no sueltan la carga', () => {
+  it('la cara trae párpados y está tranquila: mira al frente y parpadea de vez en cuando', () => {
+    expect(c.mueca?.length).toBe(c.v * 12); let n = 0, dentro = false
+    for (let t = 0; t < 36; t += 1 / 60) { const q = cara(t); expect(q.aprieta).toBe(0); expect(q.mira).toEqual([0, 0]); const s = q.cierra > 0.8; if (s && !dentro) n++; dentro = s } expect(n).toBeGreaterThan(5); expect(n).toBeLessThan(14)
+  })
+  it('nada pega saltos de un fotograma a otro en ningún ejercicio', () => {
     const mal: string[] = []
-    for (const ej of EJERCICIOS) {
-      const d = DEMOS[ej.id]!, libre = ej.equipo === 'barra' || ej.equipo === 'mancuernas', man = ej.equipo === 'mancuernas', pasa: Record<string, number> = {}
-      for (const k of [0, 0.5, 1]) { let antes: Record<string, [number, number, number]> | null = null; const q = plantea(c, d, k, false, deMuestra(ej)).r
-        for (let i = 0; i < 24; i++) { const { r } = plantea(c, d, k, false, deMuestra(ej), 1, 0, trance((SERIE - 1) * CICLO + 1.2 + i / 30, d, libre, man).vivo)
-          for (const h in r.p) { const a = Math.hypot(...menos(r.p[h]!, q.p[h]!)) / 0.75, s = antes ? Math.hypot(...menos(r.p[h]!, antes[h]!)) / 0.14 : 0; pasa[h] = Math.max(pasa[h] ?? 0, a, s) }
-          antes = r.p } }
-      const w = Object.entries(pasa).filter(([, x]) => x > 1).sort((x, y) => y[1] - x[1])[0]; if (w) mal.push(`${ej.id} ${w[0]} ${w[1].toFixed(2)}`)
-    }
+    for (const ej of EJERCICIOS) { const d = DEMOS[ej.id]!, kg = deMuestra(ej); let a: Record<string, [number, number, number]> | null = null, v: Record<string, number> = {}, peor = ['', 0] as [string, number]
+      for (let i = 0; i < CICLO * 30; i++) { const t = i / 30, { r } = plantea(c, d, d.quieto ? 0.5 - 0.5 * Math.cos(t * 1.6) : momento(t, d.baja).k, false, kg, 1, aire(t, d.baja)), w: Record<string, number> = {}
+        for (const h in r.p) if (a) { w[h] = Math.hypot(...menos(r.p[h]!, a[h]!)); if (v[h] !== undefined && Math.abs(w[h]! - v[h]!) > peor[1]) peor = [h, Math.abs(w[h]! - v[h]!)] } a = r.p; v = w }
+      if (peor[1] > 0.14) mal.push(`${ej.id} ${peor[0]} ${peor[1].toFixed(2)}`) }
     expect(mal).toEqual([])
-  })
-  it('la carne y la barra se calman solas', () => {
-    const ej = EJERCICIOS.find((x) => x.id === 'peso-muerto')!, d = DEMOS['peso-muerto']!, o = oroLados(oroDe(ej), d), h = contrae(c, plantea(c, d, 0).r, o), y = new Inercia(); y.paso(h, 5, 0, 220, 0, 0, o)
-    let mueve = 0; for (let i = 0; i < 30; i++) mueve = Math.max(mueve, Math.abs(y.paso(h, 5 + (i / 30) ** 2 * 4, 1 / 30, 220, 0, 0, o).comba + 0.0062)); expect(mueve).toBeGreaterThan(0.0005)
-    let u = y.paso(h, 9, 1 / 30, 220, 0, 0, o); for (let i = 0; i < 90; i++) u = y.paso(h, 9, 1 / 30, 220, 0, 0, o)
-    expect(u.comba).toBeCloseTo(-0.0062, 4); u.hincha.forEach((x, i) => expect(x).toBeCloseTo(h[i]!, 3))
-    const l = new Inercia(); l.paso(h, 5, 0, 20, 0, 0, o); expect(Math.abs(l.paso(h, 5.4, 1 / 30, 20, 0, 0, o).comba)).toBe(0)
+  }, 60000)
+  it('la barra cargada cede al cambiar de sentido y se calma; vacía, no', () => {
+    const y = new Barra(); y.paso(5, 0, 220); let mueve = 0; for (let i = 0; i < 30; i++) mueve = Math.max(mueve, Math.abs(y.paso(5 + (i / 30) ** 2 * 4, 1 / 30, 220) + 0.0062)); expect(mueve).toBeGreaterThan(0.0003)
+    let u = 0; for (let i = 0; i < 60; i++) u = y.paso(9, 1 / 30, 220); expect(u).toBeCloseTo(-0.0062, 4)
+    const l = new Barra(); l.paso(5, 0, 20); expect(Math.abs(l.paso(5.4, 1 / 30, 20))).toBe(0)
   })
 })

@@ -4,7 +4,7 @@ import { TODOS } from '../../src/maniqui/ejercicios.ts'
 import { leerCuerpo } from '../../src/maniqui/motor.ts'
 import { resolver } from '../../src/maniqui/esqueleto.ts'
 import { gira } from '../../src/maniqui/mates.ts'
-const b = readFileSync(new URL('../../public/maniqui/atleta13.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any, BLANDO = 0.13
+const b = readFileSync(new URL('../../public/maniqui/atleta14.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any, BLANDO = 0.13
 const m = +process.argv[2]! || 0, n = +process.argv[3]! || 1, no = new Set(c.huesos.map((h: string, i: number) => /^(ant|mano|dedos)/.test(h) ? i : -1))
 for (const id of Object.keys(TODOS).filter((_, i) => i % n === m)) {
   const d: any = TODOS[id], ks = [0, 0.25, 0.5, 0.75, 1], sal: number[][] = []

@@ -18,7 +18,8 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `12-manos.py atleta.bin makehuman salida.bin` | Quince falanges por mano y los tres agarres, calculados por contacto |
 | `13-zapatilla.py atleta.bin salida.bin zapato.webp` | Zapatilla propia, calcetín y volumen del pelo |
 | `14-cara.py atleta.bin piel-c.webp salida.webp` | Pestañas, patillas y nacimiento del pelo sobre la piel |
-| `15-gesto.py atleta.bin makehuman makehuman/data/poseunits salida.bin` | La cara al apretar y al cerrar los ojos. Va el último |
+| `15-gesto.py atleta.bin makehuman makehuman/data/poseunits salida.bin` | La cara al apretar y al cerrar los ojos. |
+| `16-talla.py atleta.bin calor.bin salida.bin salida-calor.bin 20,21,22` | Proporciones de persona: hombro, pecho y brazo. Va el último |
 | `natural.py` | Proporciones de persona real (cuello, cintura, glúteo, muslo, pie) a partir de las formas CC0 de MakeHuman. La usa `10-piel-real.py`, que con `CAMBIO=cambio.npz` guarda la malla de antes y la de después |
 | `11-estatua-natural.py ac.npz mq/base.npz cambio.npz est.npz` | Lleva ese mismo cambio de proporciones a la escultura detallada, sin tocar el relieve |
 | `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |

@@ -10,6 +10,8 @@ export function oroDe(ej: Pick<Ejercicio, 'primarios' | 'secundarios'>) { const 
 /** Oro de cada lado (izquierdo y derecho). A una mano o a una pierna, el otro lado queda en grafito; el centro del cuerpo trabaja entero */
 const CENTRO = new Set(['abdomen', 'lumbar'])
 export function oroLados(oro: Float32Array, d: Pick<Demo, 'solo'>, cambia = false): Float32Array { const o = new Float32Array(92); for (let i = 0; i < 46; i++) { const q = IDS_PARTE[i - 1], solo = d.solo && q && !CENTRO.has(PARTES[q].de); o[i] = solo && cambia ? 0 : oro[i]!; o[i + 46] = solo && !cambia ? 0 : oro[i]! } return o }
+/** Un músculo de verdad crece uno o dos centímetros de contorno al apretar, no cinco */
+const HINCHA = 0.55
 /** Cuánto se hincha cada músculo en esta postura, a izquierda y derecha, en decímetros: se acorta y engorda cuando su articulación se cierra */
 export function contrae(c: Reposo, r: Resuelto, oro: Float32Array, fuerza = 1): Float32Array {
   const o = new Float32Array(92), J = c.juntas, t01 = (x: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -24,7 +26,7 @@ export function contrae(c: Reposo, r: Resuelto, oro: Float32Array, fuerza = 1): 
       recto_femoral: 0.11 * t01(rod, 80, 5), vasto_externo: 0.12 * t01(rod, 80, 5), vasto_interno: 0.15 * t01(rod, 70, 4), vasto_intermedio: 0.05 * t01(rod, 80, 5), biceps_femoral: 0.15 * t01(rod, 10, 110), semitendinoso: 0.13 * t01(rod, 10, 110), semimembranoso: 0.11 * t01(rod, 10, 110),
       gluteo_mayor: 0.16 * t01(cad, 80, 0), gluteo_medio: 0.05 * t01(cad, 60, 0), gemelo_interno: 0.15 * t01(tob, 0.1, 0.8), gemelo_externo: 0.14 * t01(tob, 0.1, 0.8), soleo: 0.07 * t01(tob, 0.1, 0.8),
     }
-    IDS_PARTE.forEach((q, k) => { o[k + 1 + i * 46] = (v[q] ?? 0) * (0.35 + 0.65 * Math.min(1, oro[k + 1 + (oro.length > 46 ? i * 46 : 0)]! * 1.2)) * fuerza })
+    IDS_PARTE.forEach((q, k) => { o[k + 1 + i * 46] = (v[q] ?? 0) * (0.35 + 0.65 * Math.min(1, oro[k + 1 + (oro.length > 46 ? i * 46 : 0)]! * 1.2)) * fuerza * HINCHA })
   }); return o
 }
 /** La misma postura vista en un espejo: para los que alternan los lados */
@@ -32,16 +34,7 @@ const otroLado = (p: Postura): Postura => { const t = p.tronco, mano = (m: Mano)
   return { ...p, tronco: { ...t, cadera: espejo(t.cadera), rot: v(t.rot), esp: v(t.esp) }, manos: (b) => { const m = p.manos(b); return Array.isArray(m) ? [mano(m[1]), mano(m[0])] : m }, pies: (b) => { const f = typeof p.pies === 'function' ? p.pies(b) : p.pies; return Array.isArray(f) ? [pie(f[1]), pie(f[0])] : f } } }
 /** El pecho se llena y se vacía: las costillas suben un grado y los hombros con ellas */
 const respira = (p: Postura, a: number): Postura => { if (!a) return p; const e = p.tronco.esp ?? [0, 0, 0], h = p.hombro ?? [0, 0]; return { ...p, tronco: { ...p.tronco, esp: [e[0] - 0.9 * a, e[1], e[2]] }, hombro: [h[0] + 1.3 * a, h[1]] } }
-/** Lo que hace el cuerpo además del ejercicio; se calcula en vida.ts */
-export interface Vivo { /** cuánto aflojan los dedos */ suelta: number; /** cabeceo, giro y ladeo de la cabeza, en grados */ cabeza: V; /** la cadera, de lado y al fondo */ balanceo: [number, number]; /** cabeceo y ladeo del tronco */ tronco: [number, number]; hombro: number; /** cuánto se adelanta una mancuerna a la otra */ desfase: number; /** lo que tiembla cada mancuerna, en decímetros */ pulso: number; t: number }
-const dosManos = (m: Mano | [Mano, Mano]): [Mano, Mano] => Array.isArray(m) ? m : [m, { ...m, p: espejo(m.p), eje: espejo(m.eje), polo: espejo(m.polo), cara: m.cara && espejo(m.cara) }]
-const anima = (d: Demo, k: number, p: Postura, v: Vivo): Postura => {
-  const e = p.tronco.esp ?? [0, 0, 0], h = p.hombro ?? [0, 0], c = p.tronco.cadera, y: Postura = { ...p, tronco: { ...p.tronco, cadera: [c[0] + v.balanceo[0], c[1], c[2] + v.balanceo[1]], esp: [e[0] + v.tronco[0], e[1], e[2] + v.tronco[1]], cuello: (p.tronco.cuello ?? 0) + v.cabeza[0], mira: [v.cabeza[1], v.cabeza[2]] }, hombro: [h[0] + v.hombro, h[1]] }
-  if (!v.pulso) return y
-  const q = d.postura(Math.max(0, Math.min(1, k + v.desfase))), tr = (m: Mano, s: number): Mano => ({ ...m, p: mas(m.p, [v.pulso * Math.sin(v.t * 7.3 + s), v.pulso * 0.7 * Math.sin(v.t * 9.1 + s * 2), v.pulso * Math.sin(v.t * 6.1 + s * 3)]), eje: uni(mas(uni(m.eje), [0, v.pulso * 0.9 * Math.sin(v.t * 5.7 + s), v.pulso * 0.7 * Math.sin(v.t * 4.9 + s)])) })
-  return { ...y, manos: (b) => { const m = dosManos(p.manos(b)); if (Math.hypot(...menos(m[0].p, m[1].p)) < 1.7) return m; return [tr(m[0], 0), tr(dosManos(q.manos(b))[1], 2.1)] } }
-}
-export const plantea = (c: Reposo, d: Demo, k: number, cambia = false, kg = 40, entra = 1, aire = 0, vivo?: Vivo) => { let p = respira(d.postura(k), aire); if (vivo) p = anima(d, k, p, vivo); const r = resolver(c, cambia ? otroLado(p) : p, vivo?.suelta); const alto = d.baja ? 1 - k : k; return { r, piezas: conCarga(kg, () => d.cosas?.(r, k) ?? [], entra).map((q) => q.sube ? { ...q, c: mas(q.c, [0, q.sube * alto, 0]) } : q) } }
+export const plantea = (c: Reposo, d: Demo, k: number, cambia = false, kg = 40, entra = 1, aire = 0) => { const p = respira(d.postura(k), aire), r = resolver(c, cambia ? otroLado(p) : p); const alto = d.baja ? 1 - k : k; return { r, piezas: conCarga(kg, () => d.cosas?.(r, k) ?? [], entra).map((q) => q.sube ? { ...q, c: mas(q.c, [0, q.sube * alto, 0]) } : q) } }
 /** Desde dónde se ve un hueso sin que lo tape la máquina: el giro más cercano al ideal con el camino libre en todo el recorrido */
 export function despeja(c: Reposo, d: Demo, hueso: string, ideal: number, kg = 40): number {
   const esc = [0, 0.5, 1].map((k) => { const { r, piezas } = plantea(c, d, k, false, kg); return { p: r.p[hueso]!, piezas } })

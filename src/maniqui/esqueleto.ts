@@ -27,7 +27,7 @@ export function resolver(c: Reposo, s: Postura, suelta = 0): Resuelto {
     const d = gira(qi(q.esp3!), uni(menos(m.p, i ? b.D : b.S))), sube = Math.max(0, Math.min(1, (d[1] + 0.35) / 1.35)) * 24 + (s.hombro?.[0] ?? 0), ade = Math.max(-0.7, d[2] - 0.15) * 14 + (s.hombro?.[1] ?? 0)
     pon(n('clav'), 'esp3', qm(q.esp3!, euler(0, -ade * g, sube * g)))
     const qc = q[n('clav')]!, A = mas(p[n('clav')]!, gira(qc, menos(j('bra1'), j('clav')))), plana = m.cara && !!J[n('palma')], off = menos(plana ? j('palma') : j('agarre'), j('mano')), h0 = uni(perp(J[n('larga')] ? mas(uni(off), j('larga')) : off, uni(j('eje')))), ex = uni(m.eje)
-    let f = uni(menos(m.p, A)), qh: Q = [0, 0, 0, 1], mu = m.p, br = miembro(A, m.p, j('bra1'), j('ant1'), j('mano'), m.polo)
+    let qh: Q = [0, 0, 0, 1], mu = m.p, br = miembro(A, m.p, j('bra1'), j('ant1'), j('mano'), m.polo), f = uni(menos(br.fin, br.codo))
     if (plana) { const ca = uni(m.cara!); qh = marco(j('larga'), j('cara'), por(cruz(ex, ca), g), ca); mu = menos(m.p, gira(qh, off)); br = miembro(A, mu, j('bra1'), j('ant1'), j('mano'), m.polo) }
     else for (let k = 0; k < 6; k++) { const h = perp(f, ex); qh = marco(uni(j('eje')), h0, ex, largo(h) < 0.15 ? gira(qc, [0, 0, 1]) : h); mu = menos(m.p, gira(qh, off)); br = miembro(A, mu, j('bra1'), j('ant1'), j('mano'), m.polo); f = uni(mas(f, por(uni(menos(br.fin, br.codo)), 2))) }
     const d0 = uni(menos(j('ant1'), j('bra1'))), balan = qm(hacia(uni(gira(qc, d0)), uni(menos(br.codo, A))), qc)
@@ -46,9 +46,11 @@ export function resolver(c: Reposo, s: Postura, suelta = 0): Resuelto {
   })
   return { ...b, q, p, manos: par }
 }
+/** Al estirar del todo un codo o una rodilla, el último centímetro frena: sin esto la articulación da un latigazo al llegar */
+const estira = (l: number, tope: number, bl: number) => l < tope - bl ? l : tope - bl * Math.exp((tope - bl - l) / bl)
 /** Dos huesos hasta un punto: codo o rodilla hacia `polo` */
 function miembro(A: V, B: V, a0: V, c0: V, b0: V, polo: V, pierna = false) {
-  const la = largo(menos(c0, a0)), lb = largo(menos(b0, c0)), v = menos(B, A), L = Math.max(Math.abs(la - lb) + 0.05, Math.min(largo(v), (la + lb) * 0.9995)), t = uni(v), x = (la * la - lb * lb + L * L) / (2 * L), h = Math.sqrt(Math.max(0, la * la - x * x)), pe = uni(perp(polo, t)), codo = mas(A, mas(por(t, x), por(pe, h))), fin = mas(A, por(t, L)), n = cruz(pe, t)
+  const la = largo(menos(c0, a0)), lb = largo(menos(b0, c0)), v = menos(B, A), L = Math.max(Math.abs(la - lb) + 0.05, estira(largo(v), (la + lb) * 0.9995, pierna ? 0.16 : 0.07)), t = uni(v), x = (la * la - lb * lb + L * L) / (2 * L), h = Math.sqrt(Math.max(0, la * la - x * x)), pe = uni(perp(polo, t)), codo = mas(A, mas(por(t, x), por(pe, h))), fin = mas(A, por(t, L)), n = cruz(pe, t)
   const d0 = menos(c0, a0), f0 = menos(b0, c0), n0: V = pierna ? [1, 0, 0] : cruz(d0, f0)
   return { codo, fin, qa: marco(uni(d0), uni(perp(n0, uni(d0))), menos(codo, A), n), qb: marco(uni(f0), uni(perp(n0, uni(f0))), menos(fin, codo), n) }
 }

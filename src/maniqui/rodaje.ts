@@ -4,8 +4,8 @@ import type { Demo } from './material.ts'
 import { cruz, gira, mas, menos, por, pun, uni, type Q, type V } from './mates.ts'
 import type { Cuerpo, Pieza } from './motor.ts'
 
-/** Mientras nadie toca, el ejercicio se ve montado como un vídeo: planos con cortes, cada uno con su duración, su ritmo y un movimiento de cámara muy lento */
-export interface Plano { reps: number; giro: number; alza: number; /** hueso al que se acerca y a qué radio */ foco?: [string, number, number?]; ritmo: number; /** cuánto gira y cuánto empuja a lo largo del plano */ deriva: number; empuja: [number, number]; bruma: number; /** la máquina que tapa el músculo se vuelve cristal */ cala?: boolean }
+/** Mientras nadie toca, el ejercicio se ve montado como un vídeo: planos con cortes, cada uno con su duración y su ritmo. La cámara está quieta: lo que se mueve es el atleta */
+export interface Plano { reps: number; giro: number; alza: number; /** hueso al que se acerca y a qué radio */ foco?: [string, number, number?]; ritmo: number; bruma: number; /** la máquina que tapa el músculo se vuelve cristal */ cala?: boolean }
 const PIERNA = new Set<Musculo>(['gluteo_mayor', 'gluteo_medio', 'cuadriceps', 'isquios', 'aductores', 'gemelos', 'soleo', 'tibial'])
 /** Objetivo de vídeo: más abierto que el de las fotos, para que el gimnasio envuelva */
 export const OBJETIVO = 0.33
@@ -20,6 +20,11 @@ function tapado(piezas: Pieza[], p: V, u: V, desde = 1.3) {
     if (b <= a) continue; const g = q.g?.v; if (!g) return true
     for (let i = 0; i < g.length; i += 21) { const A: V = [g[i]!, g[i + 1]!, g[i + 2]!], e1 = menos([g[i + 7]!, g[i + 8]!, g[i + 9]!], A), e2 = menos([g[i + 14]!, g[i + 15]!, g[i + 16]!], A), w = cruz(v, e2), de = pun(e1, w); if (Math.abs(de) < 1e-9) continue; const s = menos(o, A), x = pun(s, w) / de; if (x < 0 || x > 1) continue; const y = cruz(s, e1), z = pun(v, y) / de; if (z < 0 || x + z > 1) continue; if (pun(e2, y) / de > desde) return true } }
   return false
+}
+/** De cerca, la cámara tampoco se mueve: encuadra todo el recorrido del músculo y es el cuerpo el que se mueve dentro */
+export function quietaEn(c: Cuerpo, d: Demo, f: NonNullable<Plano['foco']>, otro: boolean, kg: number): { p: V; abre: number } {
+  const ps = [0, 0.25, 0.5, 0.75, 1].map((k) => mas(plantea(c, d, k, otro, kg).r.p[f[0]]!, [0, f[2] ?? 0, 0])), en = (i: 0 | 1 | 2) => { const v = ps.map((q) => q[i]); return (Math.min(...v) + Math.max(...v)) / 2 }, p: V = [en(0), en(1), en(2)]
+  return { p, abre: 0.55 * Math.max(...ps.map((q) => Math.hypot(...menos(q, p)))) }
 }
 const TRONCO = ['pelvis', 'esp1', 'esp2', 'esp3', 'cuello']
 type Escena = ReturnType<typeof plantea>
@@ -49,9 +54,9 @@ function lucido(c: Cuerpo, d: Demo, ej: Pick<Ejercicio, 'primarios'>, esc: Escen
   for (const k of cands.sort((x, y) => y.tope - x.tope)) { if (k.tope <= nota) break; let n = 0, s = 0; k.caras.forEach((r, i) => { const cada = Math.max(1, Math.floor(r.q.length / 9)); let v = 0, l = 0; for (let j = cada >> 1; j < r.q.length; j += cada) { v++; if (!tapado(tomas[i]!.piezas, r.q[j]!, k.u, 0.5)) l++ } n += r.s * (v ? min + (1 - min) * l / v : 0); s += r.s }); n = s ? k.tope * n / s : 0; if (n > nota) { nota = n; mejor = k } }
   return { giro: mejor.giro, alza: mejor.alza }
 }
-/** El montaje de un ejercicio: general, músculo a cámara lenta, el otro ángulo, las manos (o los pies) y una desde abajo */
+/** El montaje de un ejercicio: general, músculo más despacio y el otro ángulo */
 export function planosDe(c: Cuerpo, d: Demo, ej: Pick<Ejercicio, 'primarios' | 'equipo'>, kg: number): Plano[] {
-  const base = encuadre(c, d, kg), foco = HUESO[ej.primarios[0]!], pi = PIERNA.has(ej.primarios[0]!), mano = pi ? 'pie.L' : 'mano.L', esc = [0.1, 0.5, 0.9].map((k) => plantea(c, d, k, false, kg)), q = esc[1]!.r, P = (h: string) => q.p[h]!, u = uni(menos(P('esp3'), P('pelvis'))), pecho = uni(menos(q.T('esp3', mas(c.juntas['esp3']!, [0, 0, 1])), P('esp3')))
+  const base = encuadre(c, d, kg), foco = HUESO[ej.primarios[0]!], pi = PIERNA.has(ej.primarios[0]!), esc = [0.1, 0.5, 0.9].map((k) => plantea(c, d, k, false, kg)), q = esc[1]!.r, P = (h: string) => q.p[h]!, u = uni(menos(P('esp3'), P('pelvis'))), pecho = uni(menos(q.T('esp3', mas(c.juntas['esp3']!, [0, 0, 1])), P('esp3')))
   // Tumbado o inclinado, la cámara no se pone detrás de la cadera ni entre las piernas; y el pecho, tumbado, se mira desde arriba
   const llano = Math.hypot(u[0], u[2]), arriba = llano > 0.78 && pecho[1] > 0.5 && !pi, az = Math.atan2(-u[0], -u[2]), LIBRE = 0.95
   const aparta = (g: number) => { if (llano < 0.5 && u[1] > 0) return g; const k = Math.atan2(Math.sin(g - az), Math.cos(g - az)); return Math.abs(k) < LIBRE ? az + (k < 0 ? -LIBRE : LIBRE) : g }
@@ -59,11 +64,8 @@ export function planosDe(c: Cuerpo, d: Demo, ej: Pick<Ejercicio, 'primarios' | '
   const delLado = (g: number) => { if (llano < 0.5 && u[1] > 0) return g; const k = Math.atan2(Math.sin(g - az), Math.cos(g - az)), n = Math.min(Math.PI - 0.75, Math.max(u[1] < 0.1 && !arriba ? 1.45 : pi ? LIBRE : 1.2, Math.abs(k))); return az + (k < 0 ? -n : n) }
   const bajo = Math.max(0.05, base.alza * 0.62), ver = ['cuello', 'esp2', ...(foco ? [foco[0]] : [])], ve = (g: number, al: number, ...ya: number[]) => aLaVista(esc, ver, g, aparta, false, al, ya).giro, g1 = ve(base.giro, bajo)
   const libre = ej.equipo === 'barra' || ej.equipo === 'mancuernas', m = foco ? lucido(c, d, ej, [esc[0]!, esc[2]!], despeja(c, d, foco[0], foco[1], kg), arriba ? [0.42, 0.14] : [Math.max(0.1, bajo), 0.05, 0.42], delLado, libre) : { giro: base.giro, alza: bajo }, lado = Math.sin(m.giro - base.giro) < 0 ? 1 : -1
-  const r: Plano[] = [{ reps: 2, giro: g1, alza: bajo, ritmo: 1, deriva: 0.22, empuja: [1, 1.07], bruma: 0 }]
-  if (foco) r.push({ reps: 1, giro: m.giro, alza: m.alza, foco: [foco[0], foco[2] * 1.15], ritmo: 0.55, deriva: 0.3, empuja: [1, 1.12], bruma: 1.4, cala: !libre })
-  const g2 = ve(base.giro + lado * 1.15, bajo, g1); r.push({ reps: 2, giro: g2, alza: bajo, ritmo: 1, deriva: -0.2, empuja: [1.04, 1], bruma: 0 })
-  const ma = d.quieto ? null : aLaVista([esc[0]!, esc[2]!], [mano, pi ? 'pie1.L' : 'ant1.L'], base.giro + (pi ? 0.5 : 0), aparta, true)
-  if (ma?.limpio) r.push({ reps: 1, giro: ma.giro, alza: 0.12, foco: [mano, 3.7, pi ? 2.3 : 0], ritmo: 0.8, deriva: 0.24, empuja: [1.1, 1], bruma: 1.2 })
-  r.push({ reps: 1, giro: ve(base.giro - lado * 0.5, 0.035, g2), alza: 0.035, ritmo: 1, deriva: 0.18, empuja: [1.1, 1.16], bruma: 0 })
+  const r: Plano[] = [{ reps: 3, giro: g1, alza: bajo, ritmo: 1, bruma: 0 }]
+  if (foco) r.push({ reps: 2, giro: m.giro, alza: m.alza, foco: [foco[0], foco[2] * 1.15], ritmo: 0.75, bruma: 1.4, cala: !libre })
+  r.push({ reps: 2, giro: ve(base.giro + lado * 1.15, bajo, g1), alza: bajo, ritmo: 1, bruma: 0 })
   return r
 }
