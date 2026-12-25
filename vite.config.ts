@@ -26,7 +26,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/maniqui\//],
         globIgnores: ['**/figura/hd/**', '**/comidas/**', '**/maniqui/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-4', expiration: { maxEntries: 8 } } }, { urlPattern: /\/figura\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-1', expiration: { maxEntries: 80 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-6', expiration: { maxEntries: 12 } } }, { urlPattern: /\/figura\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-1', expiration: { maxEntries: 80 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

@@ -8,18 +8,20 @@ export interface Malla { clave: string; v: Float32Array; lo: V; hi: V; rotulo?: 
 /** Letras en relieve: se pintan en un lienzo y se proyectan de lado (`x`, los discos) o de frente (`z`, las placas) sobre la zona [x0, y0, x1, y1] */
 export interface Rotulo { cara: 'x' | 'z'; zona: [number, number, number, number]; ancho: number; alto: number; pinta: (x: CanvasRenderingContext2D) => void }
 export interface Pieza { f: 'caja' | 'cil' | 'disco' | 'malla'; g?: Malla; /** cuánto la levanta el cable con la carga arriba */ sube?: number; c: V; q: Q; /** medios lados; cilindro y disco van a lo largo de X */ s: V; m: Mat }
-export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** por dónde va la fibra: a lo ancho y a lo largo */ fibra: Int16Array; tri: Uint16Array | Uint32Array }
+export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** sitio de cada punto en el atlas de la piel */ uv: Uint16Array; /** relieve en u y en v, fibra, tinte y porción de músculo, horneados de la escultura grande */ piel?: ImageBitmap[]; tri: Uint16Array | Uint32Array }
 export interface Encuadre { giro: number; alza: number; centro: V; radio: number; /** medio ancho y medio fondo de la peana, y su centro */ peana: [number, number, number, number]; /** puntos que hay que ver: el cuerpo en todo el recorrido y lo que tiene cerca */ pts?: V[] }
 
 let cuerpo: Promise<Cuerpo> | null = null
 const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw new Error('Sin modelo'); return x }
 // Va comprimida; si el servidor ya la abrió, o el móvil es antiguo y no sabe abrirla, se usa tal cual
-const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae('/maniqui/atleta.bin')).arrayBuffer(); const b = await (await trae('/maniqui/atleta.sgz')).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
-export const cargarCuerpo = () => cuerpo ??= malla().then(leerCuerpo).catch((e) => { cuerpo = null; throw e })
+const VER = '6', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m']
+const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae(`/maniqui/atleta${VER}.bin`)).arrayBuffer(); const b = await (await trae(`/maniqui/atleta${VER}.sgz`)).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
+const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/${n}${VER}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
 export function leerCuerpo(b: ArrayBuffer): Cuerpo {
   const n = new DataView(b).getUint32(0, true), c = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) as Cuerpo; let o = 4 + n
-  const pos = new Int16Array(b, o, c.v * 4); o += c.v * 8; const peso = new Uint8Array(b, o, c.v * 8); o += c.v * 8; const trato = new Uint8Array(b, o, c.v * 4); o += c.v * 4; const dato = new Int8Array(b, o, c.v * 4); o += c.v * 4; const fibra = new Int16Array(b, o, c.v * 2); o += c.v * 4
-  return { ...c, pos, peso, trato, dato, fibra, tri: c.ancho === 4 ? new Uint32Array(b, o, c.t * 3) : new Uint16Array(b, o, c.t * 3) }
+  const pos = new Int16Array(b, o, c.v * 4); o += c.v * 8; const peso = new Uint8Array(b, o, c.v * 8); o += c.v * 8; const trato = new Uint8Array(b, o, c.v * 4); o += c.v * 4; const dato = new Int8Array(b, o, c.v * 4); o += c.v * 4; const uv = new Uint16Array(b, o, c.v * 2); o += c.v * 4
+  return { ...c, pos, peso, trato, dato, uv, tri: c.ancho === 4 ? new Uint32Array(b, o, c.t * 3) : new Uint16Array(b, o, c.t * 3) }
 }
 // ——— piezas ———
 export const tubo = (a: V, b: V, r: number, m: Mat): Pieza => { const d = menos(b, a), l = largo(d); return { f: 'cil', c: mas(a, por(d, 0.5)), q: hacia([1, 0, 0], uni(d)), s: [l / 2, r, r], m } }
@@ -32,10 +34,11 @@ const COMUN = `
 vec3 gira(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }`
 const VS_CUERPO = `#version 300 es
 precision highp float; layout(location=0) in vec4 p; layout(location=1) in vec4 n; layout(location=2) in vec4 h; layout(location=3) in vec4 w; layout(location=4) in vec4 t; layout(location=5) in vec2 u;
-uniform mat4 uV, uL; uniform vec4 uD[HH]; uniform float uE, uOro[46], uPulso, uEsp; out vec3 vP, vN, vR; out vec4 vL, vA; out vec2 vF; out float vG; flat out float vK; ${COMUN}
-void main(){ vec3 r=p.xyz*uE, m=normalize(n.xyz); float o=mix(uOro[int(t.w*255.+.5)],uOro[int(p.w*32767.+.5)],n.w/127.); vec3 q0=r+m*o*uPulso*.06;
+uniform mat4 uV, uL; uniform vec4 uD[HH], uMus[46]; uniform float uE, uEsp; out vec3 vP, vN, vR; out vec4 vL, vA; out vec2 vF; ${COMUN}
+/* uMus: fuego a izquierda y derecha, y cuánto se hincha a izquierda y derecha */
+void main(){ vec3 r=p.xyz*uE, m=normalize(n.xyz); int k0=int(p.w*32767.+.5), a0=int(t.w*255.+.5), b0=k0&63; vec4 mu=mix(uMus[a0],uMus[b0],n.w/127.); bool iz=p.x>0.; vec3 q0=r+m*float(k0>>6)/511.*(iz?mu.z:mu.w);
   vec4 a=vec4(0.),b=vec4(0.); vec4 e=uD[int(h.x)*2]; for(int i=0;i<4;i++){ int k=int(h[i])*2; float s=w[i]*(dot(uD[k],e)<0.?-1.:1.); a+=uD[k]*s; b+=uD[k+1]*s; }
-  float l=length(a); a/=l; b/=l; vec3 d=2.*(a.w*b.xyz-b.w*a.xyz+cross(a.xyz,b.xyz)); vP=gira(a,q0)+d; vN=gira(a,m); vA=vec4(t.xyz,0.); vG=o; vF=u; vK=floor(t.w*255.+.5)*7.31;
+  float l=length(a); a/=l; b/=l; vec3 d=2.*(a.w*b.xyz-b.w*a.xyz+cross(a.xyz,b.xyz)); vP=gira(a,q0)+d; vN=gira(a,m); vA=vec4(t.xyz,0.); vF=u;
   vL=uL*vec4(vP+vN*.06,1.); if(uEsp>.5) vP.y=-vP.y; vR=r; gl_Position=uV*vec4(vP,1.); }`
 // Las piezas son sólidos biselados: cada vértice es una esquina más una normal, y el bisel mide lo mismo en todas
 const VS_PIEZA = `#version 300 es
@@ -77,21 +80,29 @@ vec3 metal(vec3 f0, vec3 N, vec3 V, float ru, float s, float ao){ float f=fres(N
 vec3 barniz(vec3 b, vec3 N, vec3 V, float ru, float k, float s, float ao){ float f=fres(N,V); return b*difusa(N,s,ao)+estudio(reflect(-V,N),ru)*(.04+.96*f)*k*ocl(max(0.,dot(N,V)),ao,ru)*(.6+.4*s); }
 `
 const FS_CUERPO = `#version 300 es
-${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; in float vG; flat in float vK; out vec4 o; uniform float uPulso;
-/* Haces y fibrillas a lo largo del músculo: 0 en el surco, 1 en la cresta */
-float fibra(vec2 q, float haz, float hilo){ float g=smoothstep(.22,.72,ruido2(q*vec2(118.,5.)+vK)*.72+ruido2(q*vec2(205.,9.)+vK*2.)*.28), h=ruido2(q*vec2(520.,14.)+vK*3.); return mix(.66,g,haz)+(h-.5)*.34*hilo; }
-void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN); if(uEsp>.5) N.y=-N.y;
-  float a=mix(.22,1.,vA.x)*hueco(), mm=(vA.y*255.-128.)/3.1, w=max(fwidth(mm),.02), ing=(1.-smoothstep(.30,.75,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.12,-.86,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(smoothstep(-w,w,mm),smoothstep(.3,.5,ing)), or=smoothstep(.45,.6,vG)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.24,vG)*(1.-step(.45,vG))*(1.-tela); tela*=1.-or;
-  float pel=smoothstep(.35,.65,vA.z)*(1.-or), carne=1.-max(tela,pel);
-  /* donde la fibra salta de un músculo a otro, o ya no cabe en un punto, se calla */
-  vec2 dx=dFdx(vF), dy=dFdy(vF); float paso=max(length(dx),length(dy)), real=max(length(dFdx(vR)),length(dFdy(vR))), cabe=(1.-smoothstep(.22,.45,paso/max(1e-5,real)))*(1.-smoothstep(.0035,.0075,paso))*step(1e-7,paso), h=fibra(vF,cabe,cabe*(1.-smoothstep(.0006,.0016,paso)));
-  { float t=or*.030+tenue*.018+(1.-or)*carne*.006; vec3 gx=dFdx(vP), gy=dFdy(vP); vec2 d=vec2(dFdx(h),dFdy(h)); vec3 q=cross(gy,N)*d.x+cross(N,gx)*d.y; float de=dot(gx,cross(gy,N)); N=normalize(N-q*sign(de)*t/max(1e-7,abs(de))); }
-  float nl=max(0.,dot(N,uLz)), s=sombra(vL,nl);
-  vec3 m=mix(mix(vec3(.046,.049,.056),vec3(.014,.015,.018),pel),vec3(.0095,.0105,.013),tela);
-  vec3 c=barniz(m,N,V,mix(mix(.36,.52,pel),.85,tela),mix(mix(1.15,.55,pel),.20,tela),s,a);
-  vec3 au=mix(vec3(.10,.020,.004),mix(vec3(.62,.19,.026),vec3(.98,.47,.10),smoothstep(.45,.95,h)),smoothstep(.0,.55,h));
-  vec3 q=metal(au,N,V,.42,s,mix(.4,1.,a))*.80+au*difusa(N,s,a)*.42+au*vec3(1.,.55,.2)*(.05+uPulso*.16);
-  c=mix(c,q,max(or,tenue*.42));
+${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm; uniform vec4 uMus[46];
+void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN); if(uEsp>.5) N.y=-N.y; vec3 Ng=N;
+  /* qué músculo es y si hay tela: nueve muestras alrededor, para que el borde salga liso a cualquier distancia */
+  vec2 e1=max(abs(dFdx(vF)),vec2(.00045)), e2=max(abs(dFdy(vF)),vec2(.00045)); vec2 rr=max(e1,e2)*.85; float fu=0., te=0.; for(int i=0;i<9;i++){ float an=float(i)*2.39996; int k=int(texture(uPm,vF+vec2(cos(an),sin(an))*sqrt(float(i)/8.)*rr).r*255.+.5); vec4 mu=uMus[k&63]; fu+=vR.x>0.?mu.x:mu.y; te+=k>63?1.:0.; } fu/=9.; te/=9.;
+  float ing=(1.-smoothstep(.30,.75,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.12,-.86,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(smoothstep(.25,.75,te),smoothstep(.3,.5,ing)), or=smoothstep(.36,.94,fu)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.26,fu)*(1.-or)*(1.-tela); tela*=1.-or;
+  float h=texture(uPf,vF).r, ti=texture(uPt,vF).r, ojo=smoothstep(.9,1.,vA.z), pel=smoothstep(.10,.55,vA.z)*(1.-ojo), carne=1.-max(tela,pel);
+  /* relieve horneado: la misma base de cada triángulo que usó el horno, en la postura de ahora */
+  vec2 g=(vec2(texture(uPu,vF).r,texture(uPv,vF).r)-.50196)*2.; vec3 d1=dFdx(vP), d2=dFdy(vP); if(uEsp>.5){ d1.y=-d1.y; d2.y=-d2.y; } vec2 t1=dFdx(vF), t2=dFdy(vF); vec3 c2=cross(d2,N), c1=cross(N,d1); float de=sign(dot(d1,c2)); vec3 T=c2*t1.x+c1*t2.x, B=c2*t1.y+c1*t2.y; T*=de/max(length(T),1e-12); B*=de/max(length(B),1e-12);
+  N=normalize(N+(T*g.x+B*g.y)*mix(1.,.8,or));
+  { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+carne*(1.-or)*.14)); }
+  if(dot(N,V)<0.) N=normalize(N-V*dot(N,V)*1.02);
+  float a=mix(.25,1.,vA.x)*hueco(), nl=max(0.,dot(N,uLz)), s=sombra(vL,max(0.,dot(Ng,uLz)));
+  vec3 m=mix(vec3(.007,.0075,.009),vec3(.050,.053,.060),ti); m=mix(m,vec3(.0085,.0092,.0115),tela);
+  float ru=mix(mix(mix(.39,.50,pel),.80,tela),.10,ojo), kk=mix(mix(mix(1.10,.55,pel),.22,tela),1.7,ojo);
+  vec3 c=barniz(m,N,V,ru,kk,s,a);
+  /* piel: la luz se cuela un poco más allá de la sombra */
+  c+=m*carne*(1.-or)*.35*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6);
+  /* tela: pelusilla a contraluz */
+  c+=tela*vec3(.020,.022,.027)*pow(1.-max(0.,dot(N,V)),3.)*a;
+  /* músculo encendido: brasa en los surcos, fuego en la cresta */
+  float hf=smoothstep(.12,.92,h); vec3 au=mix(vec3(.34,.050,.008),vec3(.95,.335,.050),hf);
+  vec3 q=metal(mix(au,vec3(1.,.62,.30),.35),N,V,.38,s,mix(.4,1.,a))*.50+au*difusa(N,s,a)*.74+au*vec3(1.,.50,.16)*(.06+uPulso*.24)+vec3(1.,.34,.05)*pow(1.-max(0.,dot(N,V)),4.)*.30*uPulso;
+  c=mix(c,q,max(or,tenue*.38));
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.20*smoothstep(-5.,0.,vP.y); }`
 const FS_PIEZA = `#version 300 es
 ${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o; uniform float uForma; uniform sampler2D uRo; uniform vec4 uZona;
@@ -99,7 +110,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   if(vS.w<.5){ /* tapizado: piel negra de grano fino */ vec3 b=vec3(ruido(vR*21.),ruido(vR*21.+7.),ruido(vR*21.+13.))-.5; N=normalize(N+b*.13*(1.-smoothstep(60.,110.,le))); c=barniz(vec3(.0125,.0130,.0150),N,V,.55,.85,s,ao); }
   else if(vS.w<1.5) c=barniz(vec3(.040,.042,.047),N,V,.65,.35,s,ao); /* costura y herraje oscuro */
   else if(vS.w<2.5){ float ce=.94+.12*ruido(vR*vec3(2.,60.,60.)); c=metal(vec3(.62,.64,.67)*ce,N,V,.20,s,ao); } /* acero pulido */
-  else if(vS.w>7.5){ float an=atan(vR.z,vR.y)*5.; vec2 k=vec2(vR.x*26.+an*2.,vR.x*26.-an*2.); N=normalize(N+.16*vec3(cos(k.x)+cos(k.y),0.,0.)*(1.-smoothstep(40.,75.,le))); c=metal(vec3(.50,.52,.55),N,V,.42,s,ao); }
+  else if(vS.w>7.5){ /* moleteado: dos familias de estrías en diamante, que se funden en un satinado cuando ya no caben en el píxel */ float an=atan(vR.z,vR.y)*9.,pa=length(vec2(dFdx(vR.x),dFdy(vR.x)))*52.; vec2 k=vec2(vR.x*52.+an,vR.x*52.-an); float ve=1.-smoothstep(.7,2.2,pa); N=normalize(N+.20*ve*vec3(sin(k.x)+sin(k.y),0.,0.)); c=metal(vec3(.40,.42,.45),N,V,mix(.52,.34,ve),s,ao)*(1.-.16*ve*(1.-max(cos(k.x),cos(k.y)))); }
   else if(vS.w>6.5){ bool la=uZona.w<0.; vec2 q=la?vec2(vR.z*(vR.x>0.?-1.:1.),vR.y):vR.xy; vec4 z=vec4(uZona.xyz,abs(uZona.w)); vec2 u=(q-z.xy)/(z.zw-z.xy); if(la) u=q/z.z*.5+.5; float h=texture(uRo,vec2(u.x,1.-u.y)).r; vec2 dh=vec2(dFdx(h),dFdy(h)); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dh.x+cross(N,gx)*dh.y; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.05/max(1e-6,abs(de))*smoothstep(90.,20.,le));
     vec3 b=vec3(ruido(vR*34.),ruido(vR*34.+7.),ruido(vR*34.+13.))-.5; N=normalize(N+b*.05*(1.-h)); float l=smoothstep(.35,.65,h); c=barniz(mix(vec3(.021,.022,.025),vec3(.56,.56,.55),l),N,V,.46,mix(.95,.5,l),s,ao); }
   else if(vS.w>5.5) c=barniz(vec3(.030,.031,.035)*(.85+.3*ruido(vR*vec3(3.,40.,40.))),N,V,.42,1.,s,ao);
@@ -154,7 +165,7 @@ const DIS = (() => { const p = [...medio.map(([x, r]) => [-x, r] as [number, num
 
 export class Escultura {
   private g: WebGL2RenderingContext; private pr: Record<string, { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }> = {}
-  private vCuerpo; private formas; private inst; private tex; private fb; private ao: { w: number; h: number; z: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fz: WebGLFramebuffer; fa: WebGLFramebuffer; fb: WebGLFramebuffer } | null = null; private vacio;  private mallas = new Map<string, readonly [WebGLVertexArrayObject, number, WebGLTexture | null]>(); readonly HU: number
+  private vCuerpo; private formas; private inst; private tex; private fb; private piel: WebGLTexture[]; private ao: { w: number; h: number; z: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fz: WebGLFramebuffer; fa: WebGLFramebuffer; fb: WebGLFramebuffer } | null = null; private vacio;  private mallas = new Map<string, readonly [WebGLVertexArrayObject, number, WebGLTexture | null]>(); readonly HU: number
   constructor(public lienzo: HTMLCanvasElement, private c: Cuerpo) {
     const g = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!g) throw new Error('Sin WebGL')
     this.g = g; this.HU = c.huesos.length
@@ -162,12 +173,14 @@ export class Escultura {
     hace('cuerpo', VS_CUERPO, FS_CUERPO); hace('pieza', VS_PIEZA, FS_PIEZA); hace('suelo', VS_PIEZA, FS_SUELO); hace('malla', VS_MALLA, FS_PIEZA); hace('sm', VS_MALLA, FS_NADA); hace('sc', VS_CUERPO, FS_NADA); hace('sp', VS_PIEZA, FS_NADA); hace('hueco', VS_PLENO, FS_HUECO); hace('limpia', VS_PLENO, FS_LIMPIA)
     const bu = (d: AllowSharedBufferSource, k: number = g.ARRAY_BUFFER) => { const b = g.createBuffer()!; g.bindBuffer(k, b); g.bufferData(k, d, g.STATIC_DRAW); return b }
     this.vCuerpo = g.createVertexArray()!; g.bindVertexArray(this.vCuerpo); const at = (i: number, n: number, t: number, nz: boolean, st = 0, o = 0) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, t, nz, st, o) }
-    bu(c.pos); at(0, 4, g.SHORT, true); bu(c.dato); at(1, 4, g.BYTE, false); bu(c.peso); at(2, 4, g.UNSIGNED_BYTE, false, 8, 0); at(3, 4, g.UNSIGNED_BYTE, true, 8, 4); bu(c.trato); at(4, 4, g.UNSIGNED_BYTE, true); bu(c.fibra); at(5, 2, g.SHORT, true); bu(c.tri, g.ELEMENT_ARRAY_BUFFER)
+    bu(c.pos); at(0, 4, g.SHORT, true); bu(c.dato); at(1, 4, g.BYTE, false); bu(c.peso); at(2, 4, g.UNSIGNED_BYTE, false, 8, 0); at(3, 4, g.UNSIGNED_BYTE, true, 8, 4); bu(c.trato); at(4, 4, g.UNSIGNED_BYTE, true); bu(c.uv); at(5, 2, g.UNSIGNED_SHORT, true); bu(c.tri, g.ELEMENT_ARRAY_BUFFER)
     this.inst = g.createBuffer()!; this.vacio = g.createVertexArray()!
     const vao = (v: number[]) => { const a = g.createVertexArray()!; g.bindVertexArray(a); bu(new Float32Array(v)); at(0, 3, g.FLOAT, false, 24, 0); at(1, 3, g.FLOAT, false, 24, 12); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) { at(i, n, g.FLOAT, false, 44, o); g.vertexAttribDivisor(i, 1) } return [a, v.length / 6] as const }
     this.formas = [vao(cajaBiselada()), vao(torno(CIL, 40)), vao(torno(DIS, 64)), vao(torno(CIL, 120))]
     g.activeTexture(g.TEXTURE0); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE)
     this.tex = g.createTexture()!; g.bindTexture(g.TEXTURE_2D, this.tex); g.texStorage2D(g.TEXTURE_2D, 1, g.DEPTH_COMPONENT24, LS, LS); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL]] as const) g.texParameteri(g.TEXTURE_2D, k, v)
+    const an = g.getExtension('EXT_texture_filter_anisotropic'); g.pixelStorei(g.UNPACK_ALIGNMENT, 1)
+    this.piel = (c.piel ?? []).map((b, i) => { const t = g.createTexture()!; g.activeTexture(g.TEXTURE8 + i); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, b); if (i === 4) { g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST); return t } g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); if (an) g.texParameterf(g.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t }); g.activeTexture(g.TEXTURE0)
     this.fb = g.createFramebuffer()!; g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, this.tex, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null)
     g.enable(g.DEPTH_TEST); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(0, 0, 0, 0)
   }
@@ -182,15 +195,16 @@ export class Escultura {
   }
   private vaoDe(q: Malla) { let v = this.mallas.get(q.clave); if (!v) { const g = this.g, a = g.createVertexArray()!; g.bindVertexArray(a); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, q.v, g.STATIC_DRAW); for (const [i, n, o] of [[0, 3, 0], [1, 3, 12], [6, 1, 24]] as const) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 28, o) } this.mallas.set(q.clave, v = [a, q.v.length / 7, q.rotulo ? this.letras(q.rotulo) : null]) } return v }
   private letras(q: Rotulo) { const g = this.g, l = document.createElement('canvas'); l.width = q.ancho; l.height = q.alto; const x = l.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, l.width, l.height); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; q.pinta(x); const t = g.createTexture()!; g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, l); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); g.activeTexture(g.TEXTURE0); return t }
-  pintar(r: Resuelto, piezas: Pieza[], oro: Float32Array, pulso: number, e: Encuadre) {
+  pintar(r: Resuelto, piezas: Pieza[], oro: Float32Array, pulso: number, e: Encuadre, hincha?: Float32Array) {
     const g = this.g, W = this.lienzo.width, H = this.lienzo.height, J = this.c.juntas, D = new Float32Array(this.HU * 8)
     this.c.huesos.forEach((h, i) => { const k = h.startsWith('pie2') ? h.replace('pie2', 'pie1') : h, q = r.q[k]!, p = r.p[k]!, t = menos(p, gira(q, J[k]!)); D.set(q, i * 8); D.set([0.5 * (t[0] * q[3] + t[1] * q[2] - t[2] * q[1]), 0.5 * (-t[0] * q[2] + t[1] * q[3] + t[2] * q[0]), 0.5 * (t[0] * q[1] - t[1] * q[0] + t[2] * q[3]), -0.5 * (t[0] * q[0] + t[1] * q[1] + t[2] * q[2])], i * 8 + 4) })
+    const mus = new Float32Array(46 * 4), dos = oro.length > 46; for (let i = 0; i < 46; i++) mus.set([oro[i]!, dos ? oro[46 + i]! : oro[i]!, hincha?.[i] ?? 0, hincha?.[46 + i] ?? 0], i * 4)
     const cg = Math.cos(e.giro), sg = Math.sin(e.giro), ca = Math.cos(e.alza), sa = Math.sin(e.alza), z: V = [ca * sg, sa, ca * cg], f = 1 / Math.tan(0.24), asp = W / H, dist = (e.radio * f) / Math.min(1, asp), ojo = mas(e.centro, por(z, dist)), n = Math.max(0.5, dist - 40), l = dist + 60, P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, (2 * l * n) / (n - l), 0]), uV = mult(P, mira(ojo, z, [0, 1, 0]))
     const gc = Math.cos(e.giro), gs = Math.sin(e.giro), LZ: V = [gc * LZ0[0] + gs * LZ0[2], LZ0[1], -gs * LZ0[0] + gc * LZ0[2]]
     const q = 17, uL = mult(new Float32Array([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / 40, 0, 0, 0, 0, 1]), mira(e.centro, LZ, [0, 1, 0]))
     const [a, b, px, pz] = e.peana, grupos = (['caja', 'cil', 'disco'] as const).map((f) => piezas.filter((p) => p.f === f)), hechas = piezas.filter((p) => p.f === 'malla'), todas: Pieza[] = [...grupos.flat(), { f: 'cil', c: [px, -0.24, pz] as V, q: hacia([1, 0, 0], [0, 1, 0]), s: [0.24, Math.max(a, b) * 1.75, Math.max(a, b) * 1.75] as V, m: 0 }], dat = new Float32Array(todas.length * 11); todas.forEach((p, i) => dat.set([...p.c, ...p.q, ...p.s, p.m], i * 11)); g.bindBuffer(g.ARRAY_BUFFER, this.inst); g.bufferData(g.ARRAY_BUFFER, dat, g.DYNAMIC_DRAW)
     const usa = (k: string, m: M4, esp: number) => { const p = this.pr[k]!; g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, m); g.uniformMatrix4fv(p.u('uL'), false, uL); g.uniform1f(p.u('uEsp'), esp); g.uniform3fv(p.u('uOjo'), ojo); g.uniform3fv(p.u('uLz'), LZ); g.uniform1i(p.u('uS'), 0); g.uniform1i(p.u('uAo'), 5); g.uniform2f(p.u('uPx'), 1 / W, 1 / H); g.uniform1i(p.u('uRo'), 4); g.uniform2f(p.u('uGi'), gc, gs); return p }
-    const cuerpo = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform1fv(p.u('uOro'), oro); g.uniform1f(p.u('uPulso'), pulso); g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
+    const cuerpo = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
     const tanda = (fo: number, de: number, k: number) => { if (!k) return; const [v, vs] = this.formas[fo]!; g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) g.vertexAttribPointer(i, n, g.FLOAT, false, 44, o + de * 44); g.drawArraysInstanced(g.TRIANGLES, 0, vs, k) }
     const cosas = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); let de = 0; grupos.forEach((q, f) => { g.uniform1f(p.u('uForma'), f); tanda(f, de, q.length); de += q.length })
       if (!hechas.length) return; const w = usa(k === 'pieza' ? 'malla' : 'sm', m, esp); g.uniform1f(w.u('uForma'), 4); for (const q of hechas) { const [v, n, t] = this.vaoDe(q.g!), ro = q.g!.rotulo; if (t && k === 'pieza') { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.activeTexture(g.TEXTURE0); g.uniform1i(w.u('uRo'), 4); const z = ro!.zona; g.uniform4f(w.u('uZona'), z[0], z[1], z[2], ro!.cara === 'x' ? -z[3] : z[3]) } g.uniform3fv(w.u('uC'), q.c); g.uniform4fv(w.u('uQ'), q.q); g.bindVertexArray(v); g.drawArrays(g.TRIANGLES, 0, n) } }
