@@ -14,6 +14,8 @@ export const DE_PIE = 9.46, X: V = [1, 0, 0]
 let kg = 40, entra = 1
 export const laCarga = () => kg
 export const conCarga = <T>(k: number, haz: () => T, e = 1): T => { kg = k; entra = e; return haz() }
+/** Lo anotado va entero en un lado: el que trabaja */
+export const enUnLado = <T>(haz: () => T): T => { const q = kg; kg = q * 2; try { return haz() } finally { kg = q } }
 /** Al cambiar el peso los discos entran por la punta de la barra, uno detrás de otro */
 const mete = (i: number) => { const t = Math.max(0, Math.min(1, entra * (1 + i * 0.22) - i * 0.22)); return 3.4 * (1 - t) ** 3 }
 /** Discos en fila a partir de un punto, hacia fuera */

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link } from 'wouter'
 import { nuevoId } from '../datos/almacen.ts'
 import { descarga, dietaDe, diferencias, macros, macrosDia, nivelVolumen, volumenPrevisto } from '../dominio/analisis.ts'
+import { buscarEjercicios, equivalencia } from '../dominio/buscar.ts'
 import { corta, DIAS, diasEntre, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Comida, type DiaRutina, type Dieta, type ItemRutina, type PautaSemana, type Plan, type Rutina, type SemanaBloque, type SeriePauta, type Tecnica, type TipoDia } from '../dominio/tipos.ts'
 import { conBloque, conSemanas, desdeLunes, finBloque, itemEn, pautaDe, pautaDescarga, ponerPauta, resumenItem, rutinaSemana, semanaBloque, semanasDe, sinBloque, TECNICAS, textoRir } from '../dominio/bloque.ts'
@@ -167,6 +168,8 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
   const pp = (i: ItemRutina, p: PautaSemana) => pd({ items: dia!.items.map((q) => q.id === i.id ? ponerPauta(c, i, k, sigue, p) : q) })
   const nuevoDia = () => { const id = nuevoId(), usados = c.dias.map((q) => q.dia); pon({ ...c, dias: [...c.dias, { id, nombre: `Día ${c.dias.length + 1}`, dia: [1, 2, 3, 4, 5, 6, 7].find((q) => !usados.includes(q)) ?? null, items: [] }] }); ponS(id) }
   const op = [...d.ejercicios.values()].map((e) => ({ id: e.id, nombre: e.nombre, detalle: `${e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. ${e.equipo}` })).sort((a, b) => a.nombre.localeCompare(b.nombre))
+  // al cambiar uno, delante los que trabajan lo mismo
+  const sale = d.ejercicios.get(dia?.items.find((i) => i.id === busca)?.ejercicioId ?? ''), orden = sale ? op.filter((o) => o.id !== sale.id).map((o) => ({ o, k: equivalencia(sale, d.ejercicios.get(o.id)!) })).sort((a, b) => b.k - a.k).map((q) => q.o) : op
   const elegir = (id: string) => { if (busca === 'nuevo') { const q: ItemRutina = { id: nuevoId(), ejercicioId: id, series: 3, repMin: 8, repMax: 12, rir: 2, descanso: 120 }; pd({ items: [...dia!.items, c.bloque ? conSemanas(q, c.bloque.semanas.map((s) => s.descarga ? pautaDescarga(pautaDe(q)) : pautaDe(q))) : q] }); abrir(q.id) } else pi(busca!, { ejercicioId: id }) }
   // El vídeo se pide toda la rutina o, en un bloque, solo las semanas que se elijan
   const video = (i: ItemRutina) => { const v = itemEn(i, k).video; if (!c.bloque) return pi(i.id, { video: v ? undefined : true }); const base = { ...i, video: undefined }, todas = Array.from({ length: n }, (_, w) => { const p = pautaDe(i, w), va = p.video ?? !!i.video; return { ...p, video: w === k || (sigue && w > k) ? !v : va } }); pd({ items: cambiar(dia!.items, i.id, conSemanas(base, todas.some((p) => p.video) ? todas : todas.map((p) => ({ ...p, video: undefined })))) }) }
@@ -185,7 +188,7 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
               <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => ponB(i.id)}>Cambiar ejercicio</button><button type="button" className="boton chico" aria-label="Subir en el orden" disabled={!z} onClick={() => pd({ items: mover(dia.items, z, z - 1) })}><Trazo n="arriba" /></button><button type="button" className="boton chico" aria-label="Bajar en el orden" disabled={z + 1 === dia.items.length} onClick={() => pd({ items: mover(dia.items, z, z + 1) })}><Trazo n="abajo" /></button><button type="button" className="boton chico peligro" onClick={() => pd({ items: dia.items.filter((q) => q.id !== i.id) })}>Quitar</button></div></div>}</li>) })}</ol>
         <div className="fila envuelve"><button type="button" className="boton" disabled={dia.items.length >= 20} onClick={() => ponB('nuevo')}>Añadir ejercicio</button>{c.dias.length > 1 && <button type="button" className="enlace" onClick={() => { pon({ ...c, dias: c.dias.filter((q) => q.id !== dia.id) }); ponS('') }}>Quitar este día</button>}</div>
       </>}</div>
-      {busca && <Selector titulo={busca === 'nuevo' ? 'Añadir ejercicio' : 'Cambiar ejercicio'} op={op} elegir={elegir} cerrar={() => ponB(null)} />}
+      {busca && <Selector titulo={busca === 'nuevo' ? 'Añadir ejercicio' : 'Cambiar ejercicio'} op={orden} filtra={(q) => buscarEjercicios(q, d.ejercicios.values()).map((e) => e.id)} elegir={elegir} cerrar={() => ponB(null)} />}
     </section>
   )
 }

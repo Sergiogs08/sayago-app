@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from 'react'
-import { DE_MUESTRA, explica, formaDe } from '../dominio/carga.ts'
+import { deMuestra, explica, formaDe } from '../dominio/carga.ts'
 import { num } from '../dominio/fechas.ts'
 import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
@@ -43,7 +43,7 @@ const nombres = (m: Musculo[]) => m.map((x) => MUSCULOS[x].nombre).join(', ')
 export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** los kilos que ha puesto el atleta en la serie */ kg?: number | null; usar?: (kg: number) => void }) {
   const caja = useRef<HTMLDivElement>(null), riel = useRef<HTMLInputElement>(null), quieto0 = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches
   const [listo, ponListo] = useState(false), [fallo, ponFallo] = useState(''), [anda, ponAnda] = useState(!quieto0), [lenta, ponLenta] = useState(false), [vista, ponVista] = useState<Vista | null>(null), [fase, ponFase] = useState(0), [rep, ponRep] = useState(0), [intento, ponIntento] = useState(0)
-  const forma = formaDe({ id: demo, equipo: ej.equipo }), suyo = kg ?? null, [peso, ponPeso] = useState(suyo ?? (forma ? DE_MUESTRA[forma] : 0)), pesoRef = useRef(peso)
+  const forma = formaDe({ id: demo, equipo: ej.equipo }), suyo = kg ?? null, [peso, ponPeso] = useState(suyo ?? deMuestra({ id: demo, equipo: ej.equipo })), pesoRef = useRef(peso)
   const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false, entra: 1, pide: () => {} }), e = est.current
   useEffect(() => { e.anda = anda; e.lenta = lenta; e.pide() }, [anda, lenta]) // eslint-disable-line
   useEffect(() => { if (pesoRef.current === peso) return; pesoRef.current = peso; e.entra = quieto0 ? 1 : 0; e.pide() }, [peso]) // eslint-disable-line

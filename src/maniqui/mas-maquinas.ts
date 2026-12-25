@@ -1,21 +1,21 @@
 import type { Mano, Pie, Postura, Resuelto } from './esqueleto.ts'
 import { espejo, G, mas, menos, por, uni, type V } from './mates.ts'
-import { agarre, asiento, brazos, cuerno, cuernosDe, DE_PIE, enfila, F, giraEjeX, giraX, gozne, jarra, laCarga, m, mancs, manc, mano, mec, NEU, pad, palanca, pie, pie_suelo, plataforma, PRO, torre, barra, ATRAS, cuelga, type Demo } from './material.ts'
+import { agarre, asiento, brazos, cuerno, cuernosDe, DE_PIE, enfila, enUnLado, F, giraEjeX, giraX, gozne, jarra, laCarga, m, mancs, manc, mano, mec, NEU, pad, palanca, pie, pie_suelo, plataforma, PRO, torre, barra, ATRAS, cuelga, type Demo } from './material.ts'
 import { piezaMalla, tubo, type Pieza } from './motor.ts'
 import { bancoPlano, guias, pisaBanco, tumbado } from './libres.ts'
 import { fuerza, placaPies, remo } from './maquinas.ts'
 import { bancoBajo } from './variantes.ts'
-import { eje, fija, leva, malla, perfil, torno, tuboM } from './taller.ts'
+import { eje, fija, leva, malla, perfil, pesaRusa, torno, tuboM } from './taller.ts'
 import { porLado } from '../dominio/carga.ts'
 
 const lado = (v: V, s: number): V => [v[0] * s, v[1], v[2]]
 /** Pesa rusa colgada de la mano: `p` es el asa y `u` hacia dónde cae la bola */
-const rusa = (p: V, u: V): Pieza => { const d = uni(u), q = ((): [number, number, number, number] => { const a = Math.atan2(d[2], -d[1]) / 2; return [-Math.sin(a), 0, 0, Math.cos(a)] })(); return piezaMalla(malla('rusa', (o) => { const via: V[] = [[-0.62, -1.15, 0], [-0.86, -0.55, 0], [-0.66, -0.06, 0], [0, 0.02, 0], [0.66, -0.06, 0], [0.86, -0.55, 0], [0.62, -1.15, 0]]; for (let i = 0; i < via.length - 1; i++) { tuboM(o, via[i]!, via[i + 1]!, 0.17, 1, 18); torno(o, via[i]!, [0, 0, 1], [[-0.165, 0], [-0.12, 0.12], [0, 0.17], [0.12, 0.12], [0.165, 0]], 1, 16) } torno(o, [0, -1.95, 0], [0, 1, 0], [[-0.86, 0], [-0.86, 0.6], [-0.7, 0.84], [-0.4, 1.02], [0, 1.12], [0.4, 1.03], [0.7, 0.82], [0.95, 0.45], [1.0, 0]], 1, 40); torno(o, [0, -1.95, 0], [0, 1, 0], [[-0.1, 1.115], [-0.1, 1.145], [0.1, 1.145], [0.1, 1.115]], 2, 40) }), p, q) }
+const rusa = (p: V, u: V): Pieza => { const d = uni(u), q = ((): [number, number, number, number] => { const a = Math.atan2(d[2], -d[1]) / 2; return [-Math.sin(a), 0, 0, Math.cos(a)] })(); return piezaMalla(pesaRusa(Math.max(1, Math.round(laCarga() * 4) / 4)), p, q) }
 
 /** Máquina de brazos independientes: trabaja el izquierdo y el derecho espera en la salida */
 const deUno = (d: Demo): Demo => ({ ...d, solo: true, alterna: true,
   postura: (k) => { const p = d.postura(k), q = d.postura(0), par = (x: Mano | [Mano, Mano]): [Mano, Mano] => (Array.isArray(x) ? x : [x, { p: espejo(x.p), eje: espejo(x.eje), polo: espejo(x.polo) }]); return { ...p, manos: (b) => [par(p.manos(b))[0], par(q.manos(b))[1]], hombro: undefined } },
-  cosas: (r, k) => { const a = d.cosas!(r, k), b = d.cosas!(r, 0); return a.map((x, i) => (x.c[0] < -0.4 ? b[i]! : x)) } })
+  cosas: (r, k) => enUnLado(() => { const a = d.cosas!(r, k), b = d.cosas!(r, 0); return a.map((x, i) => (x.c[0] < -0.4 ? b[i]! : x)) }) })
 
 export const masMaquinas = (B: Record<string, Demo>): Record<string, Demo> => {
   const pressHombro = (() => { const de: V = [3.75, 11.2, 0.9], a: V = [2.5, 15.7, 0.3], P: V = [3.1, 14.6, -6.2]; return fuerza({ id: 'phd', giro: 38, rot: -10, de, a, piv: P, polo: () => [1, -1, 0.35], codos: [P, [4.9, 14.6, -5.0], [5.15, 12.0, -0.8], [5.1, 11.2, 0.9], [4.45, 11.2, 0.9]], discos: [[5.2, 13.4, -2.8], [1, 0, 0]], hombro: [4, 0], marco: (o, M) => { for (const x of [-1, 1]) { F(o, [[M.P[0] * x, M.P[1], M.P[2]], [2.5 * x, 13.8, -6.4], [2.5 * x, 0.3, -5.4]], 0.32, 0.3, 1.2); F(o, [[2.5 * x, 0.24, 1.2], [2.5 * x, 0.24, -6.6]], 0.32, 0.22) } F(o, [[-2.5, 12, -6.25], [2.5, 12, -6.25]], 0.28, 0.28); F(o, [[0, 0.24, 0.6], [0, 0.24, -5.6]], 0.3, 0.2); for (const z of [0.9, -6.2]) pie_suelo(o, z, 3) } }) })()

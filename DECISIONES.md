@@ -15,7 +15,7 @@ Sustituye al mármol, el oro y el azul noche. Sergio pidió no reconocer el aspe
 - **Las fibras siguen la anatomía.** `tools/render/fibras.py` da a cada punto su dirección de fibra según origen e inserción (abanico o fusiforme con su penación). La usan los renders y también el sombreador de las demostraciones.
 - **Las demostraciones comparten plató con la figura:** cuatro cajas de luz, sombra de la principal, oclusión calculada sobre la propia escena, suelo de goma que solo existe donde llega la luz. Maquinaria negra lacada, acero solo donde se agarra o se carga.
 - **La cámara encuadra el recorrido entero** desde cualquier ángulo: el atleta llena la pantalla y la cabeza no se corta. Las puntas de una barra larga pueden salirse.
-- **3D en vivo y no vídeo grabado.** Un vídeo no se gira, no se para en el punto que interesa ni carga los kilos de la serie, y 126 vídeos pesarían cientos de megas. El vídeo propio del preparador sigue teniendo prioridad si lo sube.
+- **3D en vivo y no vídeo grabado.** Un vídeo no se gira, no se para en el punto que interesa ni carga los kilos de la serie, y 230 vídeos pesarían cientos de megas. El vídeo propio del preparador sigue teniendo prioridad si lo sube.
 - **Icono:** la misma idea que eligió Sergio (S cruzada por una mancuerna), con la letra y los colores nuevos.
 - Radios: 14 y 10 px, 22 en hojas. Sin sombras de adorno ni degradados dorados.
 
@@ -58,7 +58,7 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 
 ## Demostraciones en 3D (24/12/2026)
 
-- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 126 ejercicios.
+- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 230 ejercicios.
 - **Máquinas propias, no copias.** Se han tomado como referencia los tipos de construcción de Hammer Strength, Prime, Technogym y Nautilus: palancas independientes, levas en espiral, bastidor de tubo y pila con pasador. Sin sus logotipos: en los discos pone SAYAGO.
 - **El peso es el de la serie.** `src/dominio/carga.ts` traduce los kilos a discos por lado, placa o mancuerna, y es lo mismo que se lee y lo que se dibuja. Desde la demostración se puede probar otro peso y llevarlo a la serie. En la biblioteca, sin atleta, se usa un peso de ejemplo.
 - **En las máquinas de discos se anota la suma de los dos lados,** sin contar la máquina, porque cada marca pesa distinto y la app no puede saberlo.
@@ -78,3 +78,14 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 
 - **La dieta del cliente se lee por días,** con macros y gramos por kilo de su último peso. La página pasó de 12.644 a 1.973 px de alto. Editar sigue siendo un paso aparte.
 - **La biblioteca se filtra por zona** y busca por varias palabras a la vez («press mancuernas»).
+
+## Maniquí y biblioteca, segunda vuelta (madrugada del 25/12/2026)
+
+Sergio: «esto es de tercera, quiero primera».
+
+- **Una malla hecha para moverse, envuelta sobre la escultura.** Articular directamente la escultura rompía axilas, ingles y puños. La malla de MakeHuman (CC0) se dobla bien; el músculo lo pone la escultura y el detalle fino (venas, fibra, pelo, cara) va horneado en imágenes.
+- **Las fronteras entre músculos se calculan sobre la piel, no sobre la imagen.** Cada punto pertenece al músculo que más pesa a su alrededor, y el atlas reparte la misma definición por todo el cuerpo (el peor punto pasó de 5 mm a 1,4 mm).
+- **El borde del pantalón es una línea calculada,** no un dibujo: sale nítido a cualquier distancia.
+- **En los ejercicios a una mano o a una pierna solo se enciende el lado que trabaja.** El abdomen y la zona lumbar cuentan como centro.
+- **Las variantes parten de su ejercicio de origen** (`variantes.ts`, `mas-maquinas.ts`): cambian agarre, ángulo, apoyo o carga y heredan el resto. Una corrección en el original llega a todas.
+- **La pesa rusa es material propio,** con su dibujo y su lectura («Una pesa rusa de n kg»), y la barra puede ir anclada al suelo.

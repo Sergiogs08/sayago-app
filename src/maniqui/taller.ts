@@ -125,6 +125,15 @@ export function mancuerna(kg: number): Malla {
     for (const s of [-1, 1]) { torno(o, [0, 0, 0], [s, 0, 0], [[0.62, 0.1], [0.62, 0.3], [0.68, 0.33], [0.74, 0.3]], 1, 28); torno(o, [0, 0, 0], [s, 0, 0], [[0.72, 0.1], [0.72, R * 0.86], [0.78, R], [0.72 + L - 0.08, R], [0.72 + L - 0.02, R * 0.92]], 5, 44); torno(o, [0, 0, 0], [s, 0, 0], [[0.72 + L - 0.02, R * 0.92], [0.72 + L, R * 0.84], [0.72 + L - 0.03, R * 0.8], [0.72 + L - 0.03, 0]], 7, 44); torno(o, [0, 0, 0], [s, 0, 0], [[0.72 + L * 0.5 - 0.03, R], [0.72 + L * 0.5 - 0.02, R + 0.012], [0.72 + L * 0.5 + 0.02, R + 0.012], [0.72 + L * 0.5 + 0.03, R]], 1, 44) }
   }, { cara: 'x', zona: [0, 0, R, R], ancho: 256, alto: 256, pinta: (x) => { const t = num(kg); x.font = LETRA(860, (t.length > 3 ? 62 : t.length > 2 ? 74 : 96) + 'px'); x.fillText(t, 128, 118); x.font = LETRA(800, '30px'); x.fillText('KG', 128, 180) } })
 }
+/** Pesa rusa: el asa no cambia y la bola crece con los kilos, que lleva escritos delante. El origen es el asa y cuelga hacia −Y */
+export function pesaRusa(kg: number): Malla {
+  const R = Math.max(0.68, Math.min(1.4, 0.97 * Math.cbrt(kg / 16))), Y = -0.98 - 0.9 * R, h = Math.min(0.66, R * 0.72), a = Y + Math.sqrt(R * R - h * h) - 0.06
+  return malla('rusa' + kg, (o) => {
+    const via: V[] = [[-h, a, 0], [-0.84, -0.6, 0], [-0.8, -0.3, 0], [-0.6, -0.05, 0], [0, 0.02, 0], [0.6, -0.05, 0], [0.8, -0.3, 0], [0.84, -0.6, 0], [h, a, 0]]
+    for (let i = 0; i < via.length - 1; i++) { tuboM(o, via[i]!, via[i + 1]!, 0.17, 1, 18); if (i) torno(o, via[i]!, [0, 0, 1], [[-0.168, 0], [-0.12, 0.12], [0, 0.17], [0.12, 0.12], [0.168, 0]], 1, 16) }
+    const N = 18, pf: [number, number][] = [[-R * 0.88, 0], [-R * 0.88, R * 0.44]]; for (let i = 0; i <= N; i++) { const t = -1.06 + (i / N) * 2.63; pf.push([R * Math.sin(t), R * Math.max(0, Math.cos(t))]) } torno(o, [0, Y, 0], [0, 1, 0], pf, 7, 44)
+  }, { cara: 'z', zona: [-R * 0.62, Y - R * 0.62, R * 0.62, Y + R * 0.62], ancho: 256, alto: 256, pinta: (x) => { const t = num(kg); x.font = LETRA(860, (t.length > 3 ? 84 : t.length > 2 ? 100 : 132) + 'px'); x.fillText(t, 128, 112); x.font = LETRA(800, '44px'); x.fillText('KG', 128, 200) } })
+}
 /** Barra olímpica: caña moleteada, manguitos con rodamiento. `l` es la media longitud y `c` la media caña */
 export const barraOlimpica = (l: number, c: number) => malla(`barra${l},${c}`, (o) => {
   tuboM(o, [-c, 0, 0], [c, 0, 0], 0.142, 2, 24); const f = c - 0.35; for (const [a, b] of [[-f, -1.9], [1.9, f], [-0.6, 0.6]] as const) { torno(o, [0, 0, 0], [1, 0, 0], [[a, 0.142], [a + 0.02, 0.15], [b - 0.02, 0.15], [b, 0.142]], 8, 28) } if (f > 4.4) for (const s of [-1, 1]) torno(o, [0, 0, 0], [s, 0, 0], [[4.05, 0.151], [4.05, 0.153], [4.12, 0.153], [4.12, 0.151]], 5, 24)

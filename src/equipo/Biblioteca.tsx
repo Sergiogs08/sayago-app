@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { nuevoId, useDatos } from '../datos/almacen.ts'
+import { buscarEjercicios, llano } from '../dominio/buscar.ts'
 import { num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Alimento, type Ejercicio, type Equipo, type Musculo } from '../dominio/tipos.ts'
 import { useMarco } from '../ui/contexto.tsx'
@@ -8,13 +9,12 @@ import { MiniEj } from '../escena/Escena.tsx'
 import { BotonVideo } from '../ui/Video.tsx'
 import { mayus } from './Equipo.tsx'
 
-const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const ZONAS: string[] = [...new Set(IDS_MUSCULO.map((m) => MUSCULOS[m].region))]
 export function Biblioteca() {
   const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(''), [ab, abrir] = useState<string | null>(null), [zona, ponZ] = useState(''), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
   const casa = (t: string) => { const u = llano(t); return llano(q).split(/\s+/).every((w) => u.includes(w)) }, por = <T extends { nombre: string }>(a: T, b: T) => a.nombre.localeCompare(b.nombre)
   const zonas = v === 'ejercicios' ? ZONAS : [...new Set([...d.alimentos.values()].map((a) => a.grupo))].sort(), de = (z: string) => !zona || z === zona
-  const es = [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region)) && casa(e.nombre + ' ' + e.primarios.map((m) => MUSCULOS[m].nombre + ' ' + MUSCULOS[m].region).join(' ') + ' ' + e.equipo)).sort(por), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)
+  const es = buscarEjercicios(q, [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region))).sort(por)), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)
   return (
     <Lamina titulo="Biblioteca" ancho={1120}>
       <div className="pila ancha">

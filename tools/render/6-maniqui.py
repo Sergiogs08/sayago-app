@@ -77,6 +77,8 @@ PP = P.copy(); cab_ = s(1.455, 1.505, y0)[:, None]
 for l_ in 'LR':
     for b1, b2, z1, z0 in (('bra1.', 'bra2.', 1.385, 1.17), ('ant1.', 'ant2.', 1.09, .90)): i1, i2 = HU.index(b1 + l_), HU.index(b2 + l_); su_ = PP[:, i1] + PP[:, i2]; fr = np.clip((z1 - p[:, 1]) / (z1 - z0), 0, 1); PP[:, i1], PP[:, i2] = su_ * (1 - fr), su_ * fr
 u_ = np.zeros((1, len(HU))); u_[0, HU.index('cuello')] = 1; PP = PP * (1 - cab_) + u_ * cab_; q = suave(PP, 6); PP = q + (PP - q) * np.maximum(cab_, quieto[:, None])
+# cara interna del muslo: la malla de origen pasa de pelvis a muslo en dos filas y al abrir las piernas hacía picos
+entre = ((1 - s(.045, .10, np.abs(p[:, 0]))) * s(.64, .72, p[:, 1]) * (1 - s(.90, .97, p[:, 1])))[:, None]; q = suave(PP, 45); PP = PP + (q - PP) * entre; vie = vie * (1 - entre[:, 0])
 br = H('bra1', 'bra2', 'ant1', 'ant2', 'mano'); v, n, P2, f = re, nr, PP, T_; q0 = p; zona = np.where(mano > .6, 2, np.where(p[:, 1] > 1.49, 1, 0)); ojo = OJ * 1.; pelo = np.where(ok, de_(D['pelo'].astype(float)), 0); ax_ = np.abs(p[:, 0])
 tela = np.where(br > .5, -40, np.clip(np.minimum(p[:, 1] - (.7345 + .02 * s(0, .16, ax_)), 1.0005 - p[:, 1]) * 1000, -40, 40)); id2 = idb
 def oclusion(v, f, n, alc, N=48):
@@ -109,6 +111,8 @@ for al in (.0015, .005, .012):
     h = esc_.run((p_[w] + m_n[w] * al).astype('f4'), (-m_n[w]).astype('f4'), dists=np.full(len(w), al * 2.2, 'f4'), output=1); ok = h['primID'] >= 0; ok &= (N0[F0[np.maximum(h['primID'], 0), 0]] * m_n[w]).sum(1) > .3; j = w[ok]; tri[j] = h['primID'][ok]; bh[j] = np.stack([1 - h['u'][ok] - h['v'][ok], h['u'][ok], h['v'][ok]], 1)
 print('sin tocar', round(float(((tri < 0) & (zo < 2)).mean()), 4)); ha = tri >= 0; tv = F0[tri]; hp = lambda x: (x[tv] * (bh[..., None] if x.ndim > 1 else bh)).sum(1)
 nh = np.where(ha[:, None], hp(N0), m_n); nh /= np.linalg.norm(nh, axis=1, keepdims=True)
+# donde la escultura deja de llegar (muslos que se tocan, axila) el relieve se apaga en un centímetro: si no, quedaba el borde recortado
+sd_ = np.flatnonzero(~ha & (zo < 2)); fi_ = s(.0005, .011, cKDTree(p_[sd_]).query(p_, workers=-1)[0]) if len(sd_) else np.ones(len(p_)); fi_ = np.where(zo < 2, fi_, 1); nh = m_n + (nh - m_n) * fi_[:, None]; nh /= np.linalg.norm(nh, axis=1, keepdims=True)
 # base de cada triángulo: hacia dónde crece u y hacia dónde crece v; el sombreador la rehace igual en cualquier postura
 e1, e2 = q0[f[t_, 1]] - q0[f[t_, 0]], q0[f[t_, 2]] - q0[f[t_, 0]]; u1, u2 = uv[f[t_, 1]] - uv[f[t_, 0]], uv[f[t_, 2]] - uv[f[t_, 0]]; c2, c1 = np.cross(e2, m_n), np.cross(m_n, e1); si = np.sign((e1 * c2).sum(1))[:, None]; un = lambda x: x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-20)
 TT, BB = un((c2 * u1[:, :1] + c1 * u2[:, :1]) * si), un((c2 * u1[:, 1:] + c1 * u2[:, 1:]) * si); k = np.maximum((nh * m_n).sum(1), .25)[:, None]; r_ = nh / k; r_ -= m_n * (r_ * m_n).sum(1)[:, None]; tb = (TT * BB).sum(1); x1, x2 = (r_ * TT).sum(1), (r_ * BB).sum(1); de = np.maximum(1 - tb * tb, .05); ga, gb = (x1 - tb * x2) / de, (x2 - tb * x1) / de

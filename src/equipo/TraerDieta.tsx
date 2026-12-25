@@ -5,7 +5,8 @@ import { interpretarDieta, montarDieta, type DietaTraida } from '../dominio/impo
 import type { Dieta } from '../dominio/tipos.ts'
 import { nuevoId } from '../datos/almacen.ts'
 import { useSujeto } from '../ui/contexto.tsx'
-import { Dialogo, llano, Selector } from '../ui/piezas.tsx'
+import { llano } from '../dominio/buscar.ts'
+import { Dialogo, Selector } from '../ui/piezas.tsx'
 
 /** Convierte el plan nutricional de Excel en un borrador. Antes enseña qué alimento ha entendido y si las calorías cuadran con las de la hoja. */
 export function TraerDieta({ cerrar, crear }: { cerrar: () => void; crear: (c: Dieta, motivo: string) => Promise<string | null> }) {

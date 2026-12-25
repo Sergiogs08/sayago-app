@@ -19,7 +19,7 @@ uw = coordenadas(v, ide, PA); me.attributes.new('uw', 'FLOAT_VECTOR', 'POINT').d
 # el glúteo se enciende a través del pantalón: en el pase encendido, ahí no hay tela. Se pasa un poco del borde, que lo recorta la máscara
 glu = np.isin(ide, [k + 1 for k, p in enumerate(PA) if p in ('gluteo_mayor', 'gluteo_medio', 'tensor')]) * 1.
 for _ in range(5): glu = np.maximum(glu, np.minimum(1, A_ @ glu * 3))
-for k, a in (('glu', glu), ('pelo', D['pelo']), ('tela', D['tela']), ('carne', (ide > 0) * 1.), ('dentro', dentro)): me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', a.astype('f4'))
+for k, a in (('glu', glu), ('pelo', D['pelo']), ('tela', D['tela']), ('tinte', D['tinte'] if 'tinte' in D.files else np.ones(len(v))), ('ojo', D['ojo'] if 'ojo' in D.files else np.zeros(len(v))), ('carne', (ide > 0) * 1.), ('dentro', dentro)): me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', a.astype('f4'))
 o = bpy.data.objects.new('t', me); s.collection.objects.link(o)
 class Mat:
     def __init__(q, n): q.m = bpy.data.materials.new(n); q.m.use_nodes = True; q.t = q.m.node_tree; q.t.nodes.clear(); q.sal = q.t.nodes.new('ShaderNodeOutputMaterial'); q.co = q.n('ShaderNodeTexCoord').outputs['Object']
@@ -57,15 +57,15 @@ def mezcla(q, t, a, b): x = q.n('ShaderNodeMixShader'); q.L(t, x.inputs[0]); q.L
 def ropa(q, piel, luce=False):
     # pantalón técnico negro; el pelo, más mate que el cuerpo
     t = q.n('ShaderNodeBsdfPrincipled', _Base_Color=(.011, .012, .015, 1), _Roughness=.72, _Sheen_Weight=.25, _Sheen_Roughness=.4); q.L(relieve(q, q.ruido(900, 1), .25, .0008), t.inputs['Normal'])
-    c = q.n('ShaderNodeBsdfPrincipled', _Base_Color=(.030, .031, .035, 1), _Roughness=.46); return mezcla(q, q.at('pelo'), mezcla(q, q.op('MULTIPLY', q.rango(q.at('tela'), -.12, .12), q.op('SUBTRACT', 1, q.at('glu')) if luce else 1), piel, t.outputs[0]), c.outputs[0])
+    c = q.n('ShaderNodeBsdfPrincipled', _Base_Color=(.008, .0085, .010, 1), _Roughness=.58, _Specular_IOR_Level=.3); return mezcla(q, q.at('pelo'), mezcla(q, q.op('MULTIPLY', q.rango(q.at('tela'), -.12, .12), q.op('SUBTRACT', 1, q.at('glu')) if luce else 1), piel, t.outputs[0]), c.outputs[0])
 def grafito():
     q = Mat('grafito'); p = q.n('ShaderNodeBsdfPrincipled', _Roughness=.37, _Coat_Weight=.45, _Coat_Roughness=.24); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.2), .2, 1, .45, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .85))
-    q.L(q.mez(ao, (.020, .021, .024), (.076, .080, .090)), p.inputs['Base Color']); carne = q.rango(q.at('dentro'), .5, 1); h = q.op('ADD', q.op('MULTIPLY', q.op('MULTIPLY', fibras(q), carne), .5), q.op('MULTIPLY', q.ruido(420, 3), .12)); q.L(relieve(q, h, .42, .0018), p.inputs['Normal'])
+    q.L(q.mez(q.at('tinte'), (.008, .0085, .010), q.mez(ao, (.020, .021, .024), (.076, .080, .090))), p.inputs['Base Color']); q.L(q.rango(q.at('ojo'), .4, .9, .37, .08), p.inputs['Roughness']); carne = q.rango(q.at('dentro'), .5, 1); h = q.op('ADD', q.op('MULTIPLY', q.op('MULTIPLY', fibras(q), carne), .5), q.op('MULTIPLY', q.ruido(420, 3), .12)); q.L(relieve(q, h, .42, .0018), p.inputs['Normal'])
     q.L(ropa(q, p.outputs[0]), q.sal.inputs[0]); return q.m
 def oro():
     q = Mat('oro'); p = q.n('ShaderNodeBsdfPrincipled', _Metallic=.9, _Roughness=.34); h = fibras(q); r = q.n('ShaderNodeValToRGB'); q.L(h, r.inputs[0]); e = r.color_ramp.elements
     e[0].position, e[0].color = .05, (.10, .022, .004, 1); e[1].position, e[1].color = .85, (1, .52, .13, 1); e.new(.45).color = (.72, .27, .045, 1)
-    q.L(r.outputs[0], p.inputs['Base Color']); q.L(relieve(q, h, .55, .0022), p.inputs['Normal']); q.L(ropa(q, p.outputs[0], True), q.sal.inputs[0]); return q.m
+    q.L(q.mez(q.at('tinte'), (.05, .014, .004), r.outputs[0]), p.inputs['Base Color']); q.L(relieve(q, h, .55, .0022), p.inputs['Normal']); q.L(ropa(q, p.outputs[0], True), q.sal.inputs[0]); return q.m
 def mascara():
     # R: parte · G: hay músculo · B: profundidad, para girar sin saltos
     q = Mat('mascara'); g = q.at('carne')

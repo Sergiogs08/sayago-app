@@ -5,6 +5,7 @@ import type { Musculo } from '../dominio/tipos.ts'
 import { Hueco } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
 import { Trazo } from './iconos.tsx'
+import { llano } from '../dominio/buscar.ts'
 import { sonar } from './sonido.ts'
 
 /** Pantalla. Con `pose`, la estatua ocupa la portada con el texto encima y el contenido sube sobre ella al desplazar. */
@@ -74,9 +75,9 @@ export function Confirmar({ titulo, texto, boton, palabra, hacer, cerrar }: { ti
   const [t, pon] = useState(''), [ocupado, ponO] = useState(false)
   return <Dialogo titulo={titulo} cerrar={cerrar}><p>{texto}</p>{palabra && <label className="campo"><span>Escribe {palabra} para confirmar</span><input value={t} onChange={(e) => pon(e.target.value)} autoComplete="off" /></label>}<button type="button" className="boton lleno peligro" disabled={ocupado || (!!palabra && t.trim() !== palabra)} onClick={() => { ponO(true); void Promise.resolve(hacer()).finally(cerrar) }}>{boton}</button></Dialogo>
 }
-export const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-export function Selector({ titulo, op, elegir, cerrar }: { titulo: string; op: { id: string; nombre: string; detalle: string }[]; elegir: (id: string) => void; cerrar: () => void }) {
-  const [q, pon] = useState(''), k = llano(q), nota = (o: { nombre: string }) => { const n = llano(o.nombre); return n.startsWith(k) ? n.length : n.includes(k) ? 100 + n.length : 300 }, f = op.filter((o) => llano(o.nombre + ' ' + o.detalle).includes(k)); if (k) f.sort((a, b) => nota(a) - nota(b))
+/** `filtra` devuelve los identificadores en el orden en que se enseñan; sin él se busca por el texto que se ve */
+export function Selector({ titulo, op, filtra, elegir, cerrar }: { titulo: string; filtra?: (q: string) => string[]; op: { id: string; nombre: string; detalle: string }[]; elegir: (id: string) => void; cerrar: () => void }) {
+  const [q, pon] = useState(''), k = llano(q), nota = (o: { nombre: string }) => { const n = llano(o.nombre); return n.startsWith(k) ? n.length : n.includes(k) ? 100 + n.length : 300 }, de = new Map(op.map((o) => [o.id, o])), f = k.trim() && filtra ? filtra(q).flatMap((id) => de.get(id) ?? []) : op.filter((o) => llano(o.nombre + ' ' + o.detalle).includes(k)); if (k && !filtra) f.sort((a, b) => nota(a) - nota(b))
   return <Dialogo titulo={titulo} cerrar={cerrar}><input className="entrada" type="search" placeholder="Buscar" aria-label="Buscar" value={q} onChange={(e) => pon(e.target.value)} /><ul className="lista selector">{f.map((o) => <li key={o.id}><button type="button" className="fila-boton" onClick={() => { elegir(o.id); cerrar() }}><span className="crece">{o.nombre}<br /><span className="suave chica">{o.detalle}</span></span></button></li>)}{!f.length && <li className="suave" style={{ padding: 16 }}>Nada coincide con «{q}».</li>}</ul></Dialogo>
 }
 

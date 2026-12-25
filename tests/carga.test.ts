@@ -22,5 +22,5 @@ describe('la carga que se enseña es la que pone el atleta', () => {
     expect(explica(ej('dominadas'), 0)).toBe('Tu propio peso, sin lastre')
     expect(explica(ej('plancha'), 0)).toBe('')
   })
-  it('las máquinas de discos existen y todo lo demás sabe cómo se carga', () => { for (const id of DE_DISCOS) expect(ej(id)?.equipo, id).toBe('máquina'); for (const e of EJERCICIOS) if (!['peso corporal', 'suspensión', 'pesa rusa'].includes(e.equipo)) expect(formaDe(e), e.id).not.toBeNull() })
+  it('las máquinas de discos existen y todo lo demás sabe cómo se carga', () => { for (const id of DE_DISCOS) expect(ej(id)?.equipo, id).toBe('máquina'); for (const e of EJERCICIOS) if (!['peso corporal', 'suspensión'].includes(e.equipo)) expect(formaDe(e), e.id).not.toBeNull() })
 })

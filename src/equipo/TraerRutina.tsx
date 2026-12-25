@@ -6,7 +6,8 @@ import { MUSCULOS, type Rutina } from '../dominio/tipos.ts'
 import { nuevoId } from '../datos/almacen.ts'
 import { seriesSemana } from '../ui/Bloque.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
-import { Dato, Dialogo, llano, Selector } from '../ui/piezas.tsx'
+import { buscarEjercicios, llano } from '../dominio/buscar.ts'
+import { Dato, Dialogo, Selector } from '../ui/piezas.tsx'
 
 /** Convierte un bloque de Excel en un borrador. Antes de crearlo enseña qué ejercicio ha entendido en cada fila. */
 export function TraerRutina({ cerrar, crear }: { cerrar: () => void; crear: (c: Rutina, motivo: string, hasta?: string) => Promise<string | null> }) {
@@ -29,7 +30,7 @@ export function TraerRutina({ cerrar, crear }: { cerrar: () => void; crear: (c: 
     cerrar()
   }
   const op = [...d.ejercicios.values()].map((e) => ({ id: e.id, nombre: e.nombre, detalle: `${e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. ${e.equipo}` })).sort((a, b) => a.nombre.localeCompare(b.nombre)), que = t?.casa.find((q) => q.nombre === elige)
-  if (que) return <Selector titulo={que.nombre} op={[...que.parecidos.flatMap((id) => op.find((o) => o.id === id) ?? []), ...op.filter((o) => !que.parecidos.includes(o.id))]} elegir={(id) => cambia(que.nombre, id)} cerrar={() => ponElige(null)} />
+  if (que) return <Selector titulo={que.nombre} filtra={(q) => buscarEjercicios(q, d.ejercicios.values()).map((e) => e.id)} op={[...que.parecidos.flatMap((id) => op.find((o) => o.id === id) ?? []), ...op.filter((o) => !que.parecidos.includes(o.id))]} elegir={(id) => cambia(que.nombre, id)} cerrar={() => ponElige(null)} />
   return <Dialogo titulo="Traer un bloque de Excel" cerrar={cerrar}>
     {!t ? <><p>Tu hoja de entrenamiento de Google Sheets, con una pestaña por día. Descárgala como Excel y elígela aquí. Se crea un borrador: {n1} no ve nada hasta que lo apruebes.</p>
       <label className="boton principal lleno">Elegir archivo<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="oculto" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void lee(f) }} /></label></> : <>
