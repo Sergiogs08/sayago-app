@@ -37,6 +37,8 @@ Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría c
 
 Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad y 45 de servidor; asesoría completa con tres cuentas, avisos, caída y uso sin conexión; 809 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84 en los dos temas; los 230 ejercicios comprobados por prueba (manos en su agarre, pies en el suelo, camino de la carga continuo).
 
+Evidencia de la evolución integral (25/12/2026): 101 pruebas de unidad; versión publicada sin conexión entrenando con la máquina en 3D; series a 360, 390 y 1440; 810 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84; caída y ajuste de dieta de punta a punta (`tests/e2e/copiloto.mjs`); demostraciones y pantallas en la dirección real sin errores. Sin repetir: las pruebas con base de datos (no ha cambiado nada de ella).
+
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
@@ -75,3 +77,5 @@ Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad 
 - Una máquina se da por buena cuando se ha visto de perfil, de frente y de espaldas: el ángulo de la app puede tapar el fallo.
 - Un fondo oscuro esconde defectos: el apoyo de cuerpo, manos y pies se mide con números, no a ojo.
 - Las palancas se calculan con su eje real: si la mano no sigue el arco de la máquina, la máquina está mal dibujada.
+- `waitForFunction` de Playwright da por buena una función asíncrona aunque acabe en falso: la prueba sin conexión cortaba la red antes de que se guardara nada. Se pregunta en bucle.
+- Un 3D siempre en pantalla necesita salida para el móvil que no llega: si pasa de una décima por fotograma, se queda quieto y los botones siguen respondiendo.
