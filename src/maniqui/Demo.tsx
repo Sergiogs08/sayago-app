@@ -73,7 +73,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         try { ta.e.pintar(r, piezas, oL, 0.25 + activo * 0.75, c, contrae(ta.c, r, oL, 0.75 + activo * 0.35)) } catch { ponFallo('El dibujo se ha parado.'); return }
         // el camino de la carga: lo recién andado brilla, en fuego cuando se hace fuerza. De cerca estorba
         const va2 = q.fase === 0 || q.fase === 2, ha = 1 - Math.exp(-7 * dt); if (va2) e.dir = (q.fase === 0) === d.baja ? 1 : -1; e.cola += ((va2 ? 1 : 0) - e.cola) * ha; if (va2) e.fuerza += ((q.fase === 2 ? 1 : 0) - e.fuerza) * ha
-        const ve = Math.max(0, 1 - e.cerca * 1.6), sl = Math.sin(c.giro) ** 2; ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl * 0.8 : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
+        const ve = Math.max(0, 1 - e.cerca * 1.6), sq = Math.max(0, Math.min(1, (Math.sin(c.giro) ** 2 - 0.4) / 0.3)), sl = sq * sq * (3 - 2 * sq); ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
         if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca) raf = requestAnimationFrame(pinta); else antes = 0

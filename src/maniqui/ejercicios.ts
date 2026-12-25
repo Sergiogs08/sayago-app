@@ -1,3 +1,4 @@
+import { GIROS } from './giros.ts'
 import { estacion, guias, MAS } from './libres.ts'
 import { fija, perfil, tuboM } from './taller.ts'
 import { MAQUINAS } from './maquinas.ts'
@@ -111,3 +112,4 @@ const BASE: Record<string, Demo> = { ...LIBRES, ...MAS, ...MAQUINAS }
 export const DEMOS: Record<string, Demo> = (() => { const v = { ...BASE, ...variantes(BASE) }; return { ...v, ...masMaquinas(v) } })()
 /** A una mano o a una pierna: solo se enciende el lado que trabaja */
 for (const id of ['remo-manc', 'lateral-polea', 'serrato-polea', 'rotacion-externa', 'patada-gluteo-polea', 'trx-remo-una-mano', 'trx-pistol', 'bulgara', 'zancadas', 'subida-cajon', 'extension-cuad-una', 'curl-femoral-pie', 'prensa-una', 'patada-gluteo-maquina', 'jalon-una', 'remo-polea-una', 'curl-bayesiano', 'triceps-una', 'abduccion-polea', 'curl-concentrado', 'rotacion-interna', 'press-landmine', 'curl-scott-manc', 'patada-triceps', 'zancada-inversa', 'zancada-multipower', 'bulgara-multipower', 'prensa-horizontal-una', 'curl-femoral-tumbado-una', 'curl-femoral-sentado-una', 'rumano-una', 'puente-una', 'patada-cuadrupedia', 'aduccion-polea', 'gemelo-una', 'inclinacion-lateral']) DEMOS[id]!.solo = true
+for (const [id, giro] of Object.entries(GIROS)) DEMOS[id]!.giro = giro
