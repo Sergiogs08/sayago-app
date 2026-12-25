@@ -9,6 +9,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Cada repetición dibuja en el aire el camino real de la carga: la barra desde su punta, la mancuerna, el pie o la cadera
 - [x] La cámara de los 230 elegida midiendo cuánto músculo se ve; 108 corregidas. La figura nunca queda bajo el título
 - [x] Figura de portada nueva, la misma persona que hace los ejercicios, nítida también mientras gira y con el contorno limpio
+- [x] Axila sin muesca al subir los brazos (jalón, dominadas, press por encima de la cabeza)
 - [x] Con una demostración abierta, la estatua de detrás descansa: antes se dibujaban las dos
 - [x] Buscador que entiende la jerga del gimnasio (swing, landmine, RDL, Smith, skull crusher) y, al cambiar un ejercicio, delante los que trabajan lo mismo
 - [x] El importador de Excel sigue acertando con la biblioteca ampliada (prueba fija)
