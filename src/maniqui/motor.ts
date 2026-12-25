@@ -10,7 +10,7 @@ export interface Malla { clave: string; v: Float32Array; lo: V; hi: V; rotulo?: 
 export interface Rotulo { cara: 'x' | 'z'; zona: [number, number, number, number]; ancho: number; alto: number; pinta: (x: CanvasRenderingContext2D) => void }
 export interface Pieza { f: 'caja' | 'cil' | 'disco' | 'malla'; g?: Malla; /** cuánto la levanta el cable con la carga arriba */ sube?: number; /** lo que se mueve con el atleta va pintado de otro color que el bastidor */ movil?: boolean; c: V; q: Q; /** medios lados; cilindro y disco van a lo largo de X */ s: V; m: Mat }
 export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** sitio de cada punto en el atlas de la piel */ uv: Uint16Array; /** relieve en u y en v, fibra, tinte y porción de músculo, horneados de la escultura grande; piel a color y zapatilla */ piel?: ImageBitmap[]; tri: Uint16Array | Uint32Array }
-export interface Encuadre { giro: number; alza: number; centro: V; radio: number; /** medio ancho y medio fondo de la peana, y su centro */ peana: [number, number, number, number]; /** puntos que hay que ver: el cuerpo en todo el recorrido y lo que tiene cerca */ pts?: V[] }
+export interface Encuadre { giro: number; alza: number; centro: V; radio: number; /** medio ancho y medio fondo de la peana, y su centro */ peana: [number, number, number, number]; /** de 0 a 1: cuánto se vuelve cristal la máquina que tapa al atleta */ cala?: number; /** puntos que hay que ver: el cuerpo en todo el recorrido y lo que tiene cerca */ pts?: V[] }
 
 let cuerpo: Promise<Cuerpo> | null = null
 const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw new Error('Sin modelo'); return x }
@@ -112,7 +112,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   c=mix(c,q,max(or,tenue*.38));
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.20*smoothstep(-5.,0.,vP.y); }`
 const FS_PIEZA = `#version 300 es
-${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o; uniform float uForma, uMovil; uniform sampler2D uRo; uniform vec4 uZona;
+${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o; uniform float uForma, uMovil; uniform sampler2D uRo; uniform vec4 uZona, uCala;
 void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN), c; float ao=hueco(), nl=max(0.,dot(N,uLz)), s=sombra(vL,nl), le=length(uOjo-vP), r=length(vR.yz)/vS.y;
   if(vS.w<.5){ /* tapizado: vinilo negro de grano fino */ vec3 b=vec3(ruido(vR*21.),ruido(vR*21.+7.),ruido(vR*21.+13.))-.5; N=normalize(N+b*.045*(1.-smoothstep(25.,60.,le))); c=barniz(vec3(.0165,.0170,.0190),N,V,.42,.95,s,ao); }
   else if(vS.w<1.5) c=barniz(vec3(.040,.042,.047),N,V,.65,.35,s,ao); /* costura y herraje oscuro */
@@ -124,7 +124,9 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   else if(vS.w>4.5) c=barniz(vec3(.0085),N,V,.75,.5,s,ao);
   else if(vS.w>3.5){ /* pintura al horno, con su piel de naranja: clara en el bastidor, grafito en lo que se mueve */ vec3 b=vec3(ruido(vR*15.),ruido(vR*15.+7.),ruido(vR*15.+13.))-.5; N=normalize(N+b*.035*(1.-smoothstep(50.,100.,le))); c=barniz(mix(vec3(.200,.207,.218),vec3(.022,.024,.028),uMovil),N,V,mix(.33,.24,uMovil),mix(1.5,1.6,uMovil),s,ao); }
   else c=barniz(vec3(.78,.27,.030),N,V,.42,.9,s,ao)+vec3(.05,.015,.001); /* cinta */
-  o=vec4(tono(c),1.); if(uEsp>.5) o*=.16*smoothstep(-5.,0.,vP.y); }`
+  o=vec4(tono(c),1.); if(uEsp>.5) o*=.16*smoothstep(-5.,0.,vP.y);
+  /* una torre entre la cámara y el atleta se vuelve cristal al girar: se ve la máquina y, a través, el músculo */
+  else if(uCala.w>0.&&uForma>3.5){ vec3 q=vP-uCala.xyz, ax=normalize(uOjo-uCala.xyz); float fr=dot(q,ax); vec3 la=q-ax*fr; o*=1.-uCala.w*smoothstep(1.9,2.7,fr)*(1.-smoothstep(2.6,3.8,length(la*vec3(1.,.55,1.))))*mix(.88,.62,pow(1.-abs(dot(N,V)),2.)); if(o.a<.02) discard; } }`
 const FS_SUELO = `#version 300 es
 ${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o;
 /* Suelo de goma oscura: solo existe donde llega la luz */
@@ -218,7 +220,7 @@ export class Escultura {
     const gc = Math.cos(e.giro), gs = Math.sin(e.giro), LZ: V = [gc * LZ0[0] + gs * LZ0[2], LZ0[1], -gs * LZ0[0] + gc * LZ0[2]]
     const q = 17, uL = mult(new Float32Array([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / 40, 0, 0, 0, 0, 1]), mira(e.centro, LZ, [0, 1, 0]))
     const [a, b, px, pz] = e.peana, grupos = (['caja', 'cil', 'disco'] as const).map((f) => piezas.filter((p) => p.f === f)), hechas = piezas.filter((p) => p.f === 'malla'), todas: Pieza[] = [...grupos.flat(), { f: 'cil', c: [px, -0.24, pz] as V, q: hacia([1, 0, 0], [0, 1, 0]), s: [0.24, Math.max(a, b) * 1.75, Math.max(a, b) * 1.75] as V, m: 0 }], dat = new Float32Array(todas.length * 11); todas.forEach((p, i) => dat.set([...p.c, ...p.q, ...p.s, p.m], i * 11)); g.bindBuffer(g.ARRAY_BUFFER, this.inst); g.bufferData(g.ARRAY_BUFFER, dat, g.DYNAMIC_DRAW)
-    const usa = (k: string, m: M4, esp: number) => { const p = this.pr[k]!; g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, m); g.uniformMatrix4fv(p.u('uL'), false, uL); g.uniform1f(p.u('uEsp'), esp); g.uniform3fv(p.u('uOjo'), ojo); g.uniform3fv(p.u('uLz'), LZ); g.uniform1i(p.u('uS'), 0); g.uniform1i(p.u('uAo'), 5); g.uniform2f(p.u('uPx'), 1 / W, 1 / H); g.uniform1i(p.u('uRo'), 4); g.uniform2f(p.u('uGi'), gc, gs); return p }
+    const tr = r.p['esp1'] ?? e.centro, usa = (k: string, m: M4, esp: number) => { const p = this.pr[k]!; g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, m); g.uniformMatrix4fv(p.u('uL'), false, uL); g.uniform1f(p.u('uEsp'), esp); g.uniform3fv(p.u('uOjo'), ojo); g.uniform3fv(p.u('uLz'), LZ); g.uniform1i(p.u('uS'), 0); g.uniform1i(p.u('uAo'), 5); g.uniform2f(p.u('uPx'), 1 / W, 1 / H); g.uniform1i(p.u('uRo'), 4); g.uniform4f(p.u('uCala'), tr[0], tr[1], tr[2], e.cala ?? 0); g.uniform2f(p.u('uGi'), gc, gs); return p }
     const cuerpo = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm', 'uPc', 'uPz'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
     const tanda = (fo: number, de: number, k: number) => { if (!k) return; const [v, vs] = this.formas[fo]!; g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) g.vertexAttribPointer(i, n, g.FLOAT, false, 44, o + de * 44); g.drawArraysInstanced(g.TRIANGLES, 0, vs, k) }
     const cosas = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); let de = 0; grupos.forEach((q, f) => { g.uniform1f(p.u('uForma'), f); tanda(f, de, q.length); de += q.length })

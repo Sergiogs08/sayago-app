@@ -45,7 +45,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
   const caja = useRef<HTMLDivElement>(null), riel = useRef<HTMLInputElement>(null), quieto0 = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches
   const [listo, ponListo] = useState(false), [fallo, ponFallo] = useState(''), [anda, ponAnda] = useState(!quieto0), [lenta, ponLenta] = useState(false), [vista, ponVista] = useState<Vista | null>(null), [fase, ponFase] = useState(0), [rep, ponRep] = useState(0), [intento, ponIntento] = useState(0)
   const forma = formaDe({ id: demo, equipo: ej.equipo }), suyo = kg ?? null, [peso, ponPeso] = useState(suyo ?? deMuestra({ id: demo, equipo: ej.equipo })), pesoRef = useRef(peso)
-  const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, tocado: false, entra: 1, cola: 0, dir: 1, fuerza: 0, pide: () => {} }), e = est.current
+  const focoGiro = useRef(0), d = DEMOS[demo]!, est = useRef({ t: 0, anda: !quieto0, lenta: false, vista: null as Vista | null, giro: 0, mGiro: 0, alza: 0, mAlza: 0, vel: 0, zoom: 1, mZoom: 1, cerca: 0, mCerca: 0, cala: 0, tocado: false, entra: 1, cola: 0, dir: 1, fuerza: 0, pide: () => {} }), e = est.current
   useEffect(() => { e.anda = anda; e.lenta = lenta; e.pide() }, [anda, lenta]) // eslint-disable-line
   useEffect(() => { if (pesoRef.current === peso) return; pesoRef.current = peso; e.entra = quieto0 ? 1 : 0; e.pide() }, [peso]) // eslint-disable-line
   useEffect(() => {
@@ -68,6 +68,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); if (W > H * 0.85) { c.radio *= 1.09; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.035, c.centro[2]] } c.radio /= e.zoom
+        e.cala = va(e.cala, e.tocado || e.cerca > 0.3 ? 1 : 0); c.cala = e.cala
         // el título va encima del plató: la figura se encoge y baja lo justo para que no le tape la cara
         if (techo) { const h = cj.clientHeight, z = 1 - e.cerca, q = 1 + z * (h / (h - techo - 14) - 1); c = { ...c, radio: c.radio * q, centro: mas(c.centro, [0, z * (techo - 14) * c.radio * q / Math.min(1, W / H) / h, 0]) } }
         if (e.cerca > 0 && foco) { const p = r.p[foco[0]]!, z = e.cerca, m = (a: number, b: number) => a + (b - a) * z; c = { ...c, centro: mas(por(c.centro, 1 - z), por(p, z)) as V, radio: m(c.radio, foco[2] * 1.15 / e.zoom) } }
@@ -77,7 +78,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         const ve = Math.max(0, 1 - e.cerca * 1.6), sq = Math.max(0, Math.min(1, (Math.sin(c.giro) ** 2 - 0.4) / 0.3)), sl = sq * sq * (3 - 2 * sq); ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
-        if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca) raf = requestAnimationFrame(pinta); else antes = 0
+        if (e.anda || e.entra < 1 || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca || e.cala !== (e.tocado || e.cerca > 0.3 ? 1 : 0)) raf = requestAnimationFrame(pinta); else antes = 0
       }
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
       const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => { mide(); e.pide() }); ro.observe(cj)
