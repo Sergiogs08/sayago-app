@@ -16,7 +16,7 @@ float sombra(vec3 p){ float s=1.; for(int i=1;i<34;i++){ float t=float(i)*.085; 
 float hueco(vec3 p, vec3 n){ float a=0.; for(int i=0;i<8;i++){ float w=float(i)*.7854+.3; vec2 d=vec2(cos(w),sin(w)); for(int j=1;j<3;j++){ float r=.24*float(j); vec3 q=p+n*.05+vec3(d.x,0.,d.y)*r; a+=clamp((alto(q.xz)-q.y)/(r*1.6),0.,1.)*max(0.,.55+.45*dot(n.xz,d)); } } return 1.-a/16.*.95; }
 vec3 estudio(vec3 d){ vec3 c=mix(vec3(.03,.032,.036),vec3(.16,.17,.185),smoothstep(-.3,1.,d.y)); c+=vec3(1.,.96,.90)*2.6*smoothstep(.70,.90,dot(d,normalize(vec3(-.6,.7,.45)))); c+=vec3(.82,.90,1.)*1.9*smoothstep(.84,.95,dot(d,normalize(vec3(.95,.25,-.1)))); c+=vec3(1.,.95,.88)*.45*smoothstep(.88,.98,dot(d,normalize(vec3(.1,.25,1.)))); return c; }
 /* 0 acero mate, 1 fuego, 2 hueso (carbón con el tema claro) */
-vec3 tinte(float m){ return m>1.5?(uOsc>.5?vec3(.78,.75,.69):vec3(.022,.024,.028)):m>.5?vec3(.80,.235,.022):(uOsc>.5?vec3(.115,.123,.137):vec3(.30,.315,.335)); }
+vec3 tinte(float m){ return m>1.5?(uOsc>.5?vec3(.78,.75,.69):vec3(.022,.024,.028)):m>.5?vec3(.86,.150,.016):(uOsc>.5?vec3(.115,.123,.137):vec3(.30,.315,.335)); }
 // Lo que se ve reflejado en la peana: se avanza por el rayo hasta dar con una columna
 vec4 espejo(vec3 p, vec3 d){ for(int i=1;i<40;i++){ vec3 q=p+d*float(i)*.13; if(q.y>uTop) break; vec2 k=q.xz+uG*.5; if(alto(q.xz)>q.y){ float m=texelFetch(uH,ivec2(floor(k)),0).g; return vec4(tinte(m),1.-float(i)/52.); } } return vec4(0.); }
 void main(){

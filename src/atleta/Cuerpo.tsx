@@ -9,7 +9,7 @@ import { enSemana, NIVELES, nivelVolumen, progresoMusculo, semanaDe, signo, volu
 import { hoy, num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Musculo } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
-import { Cuenta, Lamina, Segmento } from '../ui/piezas.tsx'
+import { Lamina, Segmento } from '../ui/piezas.tsx'
 import { sonar } from '../ui/sonido.ts'
 
 export function Cuerpo({ m }: { m?: string }) {
@@ -33,7 +33,7 @@ export function Cuerpo({ m }: { m?: string }) {
   }
   const reg = [...new Set(IDS_MUSCULO.map((q) => MUSCULOS[q].region))]
   return (
-    <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro }} alto={72} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<div className="fila entre" style={{ alignItems: 'end' }}><header><h1 className="medio">Volumen de la semana</h1><p className="suave">Gírala con el dedo y toca un músculo.</p></header><p className="cifra-grande"><b className="cifron"><Cuenta v={dorados(oro)} /></b><span className="fijo">de {IDS_MUSCULO.length} completos</span></p></div>}>
+    <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro, rotulo: `${dorados(oro)}/${IDS_MUSCULO.length}` }} alto={84} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<header><h1 className="menor">Volumen de la semana</h1><p className="suave">{dorados(oro)} de {IDS_MUSCULO.length} músculos ya tienen su trabajo hecho. Toca uno para verlo.</p></header>}>
       <div className="pila ancha">
         {!soyPreparador && d.ampliado(x.id) && <Segmento nombre="Qué ver" v="cuerpo" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'medidas') ir('/medidas') }} />}
         <Grafico que="volumen" />

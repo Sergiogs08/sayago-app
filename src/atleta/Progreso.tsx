@@ -5,9 +5,11 @@ import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { Grafico } from '../graficos/Graficos.tsx'
-import { Mini, poseMusculo } from '../escena/Escena.tsx'
-import { oroSemana, oroSesion } from '../escena/oro.ts'
-import { Barra, Fecha, Grafica, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
+import { Mini } from '../escena/Escena.tsx'
+import { oroSesion } from '../escena/oro.ts'
+import { Curva, Titular } from '../ui/Heroe.tsx'
+import { Trazo } from '../ui/iconos.tsx'
+import { Barra, Fecha, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
 type Vista = 'fuerza' | 'peso' | 'comparar' | 'historial'
 const VISTAS = [['fuerza', 'Fuerza'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
@@ -25,22 +27,19 @@ export function Progreso({ que }: { que?: string }) {
   const porReps = vista === 'fuerza' && !!ejId && (() => { const ev = evolucion(x.sesiones, ejId); return ev.filter((e) => e.rm === 0).length > ev.length / 2 })()
   const k = sel !== null && ps[sel] ? sel : ps.length ? ps.length - 1 : null, p = k !== null ? ps[k] : undefined, medias = vista === 'peso' ? mediaMovil(ps).map((q) => q.v) : undefined
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
-  const m0 = vista === 'fuerza' ? ej?.primarios[0] : undefined
+  const conCurva = (vista === 'fuerza' || vista === 'peso') && ps.length > 1 && k !== null, valor = p ? (medias?.[k!] ?? p.v) : 0, dif = conCurva ? valor - (medias?.[0] ?? ps[0]!.v) : 0, dec = vista === 'peso' || (!porReps && valor < 60) ? 1 : 0, u = porReps ? 'repeticiones' : 'kg'
+  const cabeza = vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span>{ej && <Trazo n="abajo" />}</button>
+    : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
   return (
-    <Lamina titulo="Progreso" alto={40} etiqueta="Estatua" pose={m0 ? { ...poseMusculo(m0), alto: poseMusculo(m0).alto * 1.18, y: poseMusculo(m0).y - 0.05, oro: Object.fromEntries(ej!.primarios.map((q) => [q, 1])), foco: m0, fuerza: 0.35 } : { giro: vista === 'peso' ? 270 : vista === 'comparar' ? 191 : 22, y: 0.97, alto: 1.08, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={
-        vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1 className="medio">{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span></button>
-        : vista === 'peso' ? <header><h1 className="medio">Peso corporal</h1>{rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
-        : <h1 className="medio">{vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>}>
+    <Lamina titulo="Progreso" heroe={<>{cabeza}
+      {conCurva && p && <><Titular t={num(valor, dec)} como={(medias ?? ps.map((q) => q.v)).map((q) => num(q, dec)).reduce((a, q) => q.length > a.length ? q : a)} unidad={porReps ? 'reps' : 'kg'} alto={230} />
+        <p className="heroe-pie num"><b className={dif > 0.05 && vista === 'fuerza' ? 'oro' : undefined}>{Math.abs(dif) < 0.05 ? 'Igual' : `${signo(dif, porReps ? 0 : 1)} ${u}`}</b> {k === 0 ? 'Tu primer registro' : `desde el ${corta(ps[0]!.fecha)}`}{vista === 'fuerza' && !porReps ? '. Máximo estimado' : vista === 'peso' ? '. Media de siete días' : ''}</p>
+        <Curva ps={ps} sel={k!} elegir={ponSel} nombre={vista === 'peso' ? 'peso' : ej?.nombre ?? ''} unidad={u} suave={medias} marcas={vista === 'fuerza'} /></>}
+      {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
+      <Segmento nombre="Qué ver" v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} /></>}>
       <div className="pila ancha">
-        <Segmento nombre="Qué ver" v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
-        {(vista === 'fuerza' || vista === 'peso') && <section className="pila">
-          {ps.length > 0 && <Grafica ps={ps} sel={k} elegir={ponSel} unidad={porReps ? 'repeticiones' : 'kg'} suave={medias} nombre={vista === 'peso' ? 'Peso' : ej?.nombre ?? ''} />}
-          {p && <p className="fila entre"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
-          {vista === 'fuerza' && p && ps.length > 1 && <p className="suave chica">{porReps ? 'La línea son las repeticiones de tu mejor serie: con tantas, el máximo no se puede estimar bien.' : 'La línea es tu máximo estimado: combina kg, repeticiones y RIR. Es una estimación, no una prueba.'}</p>}
-          {vista === 'peso' && ps.length > 1 && <p className="suave chica">La línea gruesa es la media de siete días. Un día suelto no dice nada.</p>}
-        </section>}
         {!base && !ids.length && vista !== 'peso' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
-        {vista === 'fuerza' && <Grafico que="fuerza" />}
+        {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
         {vista === 'historial' && <Grafico que="constancia" />}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}
@@ -50,6 +49,15 @@ export function Progreso({ que }: { que?: string }) {
       </div>
     </Lamina>
   )
+}
+/** Todos los ejercicios de un vistazo, del que más ha subido al que se ha parado. Al tocar uno pasa a ser el protagonista */
+function Marcador({ x, ids, actual, elegir }: { x: Expediente; ids: string[]; actual?: string; elegir: (id: string) => void }) {
+  const { d } = useSujeto(), [todos, ponT] = useState(false)
+  const xs = useMemo(() => ids.flatMap((id) => { const v = evolucion(x.sesiones, id).filter((e) => e.rm > 0).map((e) => e.rm); return v.length > 1 ? [{ id, v, pct: (v.at(-1)! / v[0]! - 1) * 100 }] : [] }).sort((a, b) => b.pct - a.pct), [x.sesiones, ids]); if (xs.length < 2) return null
+  return <section className="pila junta"><h2>Todos tus ejercicios</h2><ul className="marcador">{xs.slice(0, todos ? undefined : 8).map(({ id, v, pct }) => { const lo = Math.min(...v), a = Math.max(...v) - lo || 1, P = v.map((q, i) => [2 + (i / (v.length - 1)) * 82, 25 - ((q - lo) / a) * 21] as const), sube = pct >= 0.5; return (
+    <li key={id}><button type="button" className={sube ? 'sube' : undefined} aria-current={id === actual || undefined} onClick={() => elegir(id)}><span className="crece">{d.ejercicios.get(id)?.nombre ?? id}</span>
+      <svg viewBox="0 0 90 30" width="90" height="30" aria-hidden><polyline points={P.map((q) => q.join()).join(' ')} /><circle cx={P.at(-1)![0]} cy={P.at(-1)![1]} r="3" /></svg><b className="num">{signo(pct, Math.abs(pct) < 10 ? 1 : 0)} %</b></button></li>) })}</ul>
+    {xs.length > 8 && !todos && <button type="button" className="boton lleno" onClick={() => ponT(true)}>Ver los {xs.length}</button>}</section>
 }
 export function Objetivos({ x, objs }: { x: Expediente; objs: Expediente['objetivos'] }) {
   return <section className="pila"><h2>Objetivos</h2><ul className="pila">{objs.map((o) => { const a = avance(x, o); return <li key={o.id} className="pila junta"><div className="fila entre"><span>{o.titulo}</span><span className="num suave fijo">{o.estado === 'logrado' ? 'Logrado' : a.actual !== null && o.meta !== undefined ? `${num(a.actual)} de ${num(o.meta)} kg` : o.para ? `para el ${corta(o.para)}` : ''}</span></div>{a.pct !== null && <Barra pct={a.pct} />}</li> })}</ul></section>

@@ -8,6 +8,7 @@ import { useSujeto } from '../ui/contexto.tsx'
 import { motor } from '../escena/motor.ts'
 import { Foto } from '../ui/Foto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { Plato, Titular } from '../ui/Heroe.tsx'
 import { Barra, Cuenta, Lamina, Segmento } from '../ui/piezas.tsx'
 import { guardarDia } from './acciones.ts'
 import { Compra } from './Compra.tsx'
@@ -18,9 +19,9 @@ const orden = (n: number) => String(n + 1).padStart(2, '0')
 
 export function Dieta() {
   const { d, x, soyPreparador } = useSujeto(), h = hoy(), [f, ponF] = useState(h), [vista, ponV] = useState<'dia' | 'semana' | 'compra'>('dia')
-  const [apunta, ponAp] = useState<{ comidaId?: string; libre?: boolean; edita?: Extra } | null>(null)
+  const [elegida, ponE] = useState<{ f: string; i: number } | null>(null), [apunta, ponAp] = useState<{ comidaId?: string; libre?: boolean; edita?: Extra } | null>(null)
   const r = x.rutina?.contenido ?? null, dia = x.dieta && dietaDe(x.dieta.contenido, r, f), reg = x.dias.find((q) => q.fecha === f), hechas = reg?.comidas ?? {}, { total: lleva } = comido(x, f, d.alimentos)
-  const total = dia && macrosDia(dia, d.alimentos), entreno = r && planDeHoy(r, f), puede = !soyPreparador && f <= h, pct = total?.kcal ? lleva.kcal / total.kcal : 0, l = lunes(f)
+  const total = dia && macrosDia(dia, d.alimentos), entreno = r && planDeHoy(r, f), puede = !soyPreparador && f <= h, l = lunes(f)
   const marcar = (id: string) => { if (!puede) return; void guardarDia(d, x, f, { comida: [id, !hechas[id]] }); if (!hechas[id]) motor.destello(true) }
   const cuando = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : corta(f)
   const linea = (i: ItemDieta) => { const a = d.alimentos.get(i.alimentoId), u = aOjo(a, i.gramos); return <li key={i.id} className="fila entre"><span>{a?.nombre}{u && <span className="suave chica num">, {u}</span>}{i.cambios?.length ? <span className="suave chica"><br />o {i.cambios.map((c) => `${d.alimentos.get(c.alimentoId)?.nombre.toLowerCase()} ${c.gramos} g`).join(', o ')}</span> : null}</span><span className="num fijo">{num(i.gramos, 0)} g</span></li> }
@@ -30,8 +31,17 @@ export function Dieta() {
       return <button key={q} type="button" aria-pressed={q === f} aria-label={`${t[0] === 'M' && i === 2 ? 'X' : t[0]} ${Number(q.slice(8))}, ${t} ${corta(q)}`} className={(q === h ? 'hoy' : '') + (pd?.comidas.length && n === pd.comidas.length ? ' completo' : n || extrasDe(z).length ? ' algo' : '')} onClick={() => { ponF(q); ponV('dia') }}><span>{t[0] === 'M' && i === 2 ? 'X' : t[0]}</span>{' '}<b className="num">{Number(q.slice(8))}</b><i /></button> })}</div>
     <button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={l > h} onClick={() => ponF(sumar(f, 7))}><Trazo n="delante" /></button></div>
   if (!dia || !total) return <Lamina titulo="Dieta" pose={{ giro: 338, y: 0.84, alto: 1.66 }} alto={52} portada={<><header><h1>Sin dieta todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Mientras, puedes apuntar lo que comes.</p></header>{lleva.kcal > 0 && <p className="cifra-grande"><b className="cifron"><Cuenta v={Math.round(lleva.kcal)} /></b><span>kcal {cuando.toLowerCase()}</span></p>}</>}><div className="pila ancha">{tira}{(puede || soyPreparador) && <Diario f={f} abrir={() => ponAp({})} editar={(edita) => ponAp({ edita })} />}</div>{dialogo}</Lamina>
+  const cs = dia.comidas, kc = cs.map((c) => macros(c.items, d.alimentos).kcal), sig = cs.findIndex((c) => !hechas[c.id]), n = Math.min(cs.length - 1, elegida?.f === f ? elegida.i : Math.max(0, sig)), c0 = cs[n], hecha0 = !!c0 && !!hechas[c0.id]
+  // lo que falta por comer; en un día que aún no ha llegado, o visto por el preparador, el total
+  const cuenta = !soyPreparador && f <= h, falta = Math.round(total.kcal - lleva.kcal), cifra = cuenta ? Math.abs(falta) : Math.round(total.kcal)
+  const heroe = <>
+    <header className="heroe-cab"><h1>{cuando}{cuando === dia.nombre || DIAS.includes(cuando) ? '' : <span className="suave">, {dia.nombre.toLowerCase()}</span>}</h1><p className="suave">{entreno ? `${f < h ? 'Entrenabas' : 'Entrenas'} ${entreno.nombre}` : 'Día sin entreno'}</p></header>
+    <Titular t={num(cifra, 0)} como={num(Math.round(total.kcal), 0)} alto={210} /><p className="heroe-pie"><span className="oculto">{num(cifra, 0)} </span>{!cuenta ? 'kcal en todo el día' : falta < 0 ? `kcal por encima de las ${num(total.kcal, 0)} del plan` : falta === 0 ? 'kcal por comer. Todo hecho' : `kcal por comer, de ${num(total.kcal, 0)}`}</p>
+    {c0 && <><Plato comidas={cs} kcal={kc} hechas={hechas} sel={n} elegir={(i) => ponE({ f, i })} />
+      <div className="fila entre heroe-comida"><div className="crece"><h2>{c0.nombre}</h2><p className="suave num">{c0.hora}{kc[n]! > 0 && `, ${num(kc[n]!, 0)} kcal`}</p></div>{puede && <button type="button" className={'boton' + (hecha0 ? '' : ' principal chico')} aria-pressed={hecha0} onClick={() => { marcar(c0.id); if (hecha0) ponE({ f, i: n }); else ponE(null) }}>{hecha0 ? 'Hecha' : 'Ya la he comido'}</button>}</div></>}
+  </>
   return (
-    <Lamina titulo="Dieta" ancho={980} pose={{ giro: 338, y: 0.68, alto: 2.12, lleno: Math.min(1, Math.round(pct * 100) / 100) }} alto={53} etiqueta={`Figura encendida hasta el ${Math.round(pct * 100)} %: lo comido`} portada={<div className="fila entre" style={{ alignItems: 'end' }}><header><p className="pista">{cuando}</p><h1 className="medio">{dia.nombre}</h1><p className="suave">{entreno ? `${f < h ? 'Entrenabas' : 'Entrenas'} ${entreno.nombre}` : 'Día sin entreno'}</p></header><p className="cifra-grande"><b className="cifron"><Cuenta v={Math.round(lleva.kcal)} /></b><span>de {num(total.kcal, 0)} kcal</span></p></div>}>
+    <Lamina titulo="Dieta" ancho={980} heroe={heroe}>
       <div className="pila ancha">
         <header className="pila">
           <dl className="macros">{MAC.map(([k, t]) => <div key={k}><dt>{t}</dt><dd className="num">{num(lleva[k], 0)} <small>/ {num(total[k], 0)} g</small></dd><Barra pct={total[k] ? (lleva[k] / total[k]) * 100 : 0} /></div>)}</dl>

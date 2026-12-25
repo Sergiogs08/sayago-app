@@ -14,7 +14,7 @@ const VUELTA: [number, Musculo[]][] = [[22, ['pecho_medio', 'pecho_superior', 'd
 function Vitrina() {
   const [n, pon] = useState(0), [, oro] = VUELTA[n % VUELTA.length]!
   useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const h = setInterval(() => { if (!document.hidden) pon((q) => q + 1) }, 7100); return () => clearInterval(h) }, [])
-  return <Hueco pose={{ giro: VUELTA[0]![0], ronda: 11, y: 0.93, alto: 1.32, oro: Object.fromEntries(oro.map((m) => [m, 1])) }} />
+  return <Hueco pose={{ giro: VUELTA[0]![0], ronda: 11, y: 0.93, alto: 1.3, rotulo: 'Sayago', oro: Object.fromEntries(oro.map((m) => [m, 1])) }} />
 }
 
 export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) => void; entrar: (u: Usuario) => void }) {
@@ -34,7 +34,7 @@ export function Acceso({ demo, entrar: dentro }: { demo: (rol: Usuario['rol']) =
   }
   return (
     <main className="acceso">
-      <section className="portada"><Vitrina /><header className="portada-texto"><p className="acceso-marca">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header></section>
+      <section className="portada"><Vitrina /><header className="portada-texto"><p className="oculto">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header></section>
       <div className="acceso-caja pila ancha">
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>

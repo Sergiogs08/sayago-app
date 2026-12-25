@@ -2,6 +2,17 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## La forja (25/12/2026)
+- [x] Una sola escultura en toda la app: bronce negro pulido con el músculo que trabaja al rojo, en portada, demostraciones, fotos y sesión de entreno
+- [x] Portadas con una palabra gigante detrás de la cabeza; en Dieta manda lo que queda por comer y en Progreso, la cifra del ejercicio, que cambia al recorrer la curva
+- [x] El músculo arde por dentro: calor horneado del borde al centro y halo calculado, tapado por lo que tenga delante
+- [x] Las 230 fotos rehechas al doble de tamaño (unas 11 KB); la biblioteca es una galería por zonas
+- [x] Progreso: todos los ejercicios con su trazo y lo que han subido; al tocar uno pasa a ser el protagonista
+- [x] El fallo típico lo comete la figura, con la zona que se equivoca marcada
+- [x] Series de aproximación calculadas, con los discos de cada una
+- [x] Lista de la compra que sale del menú, en medidas de cocina
+- [ ] Pruebas con base de datos sin repetir: no cambia nada de la base
+
 ## Segunda vuelta de la evolución (25/12/2026)
 - [x] Máquina ocupada: el atleta cambia el ejercicio por otro que trabaja lo mismo, con foto y lo que levantó la última vez. Solo vale para hoy; el preparador ve lo que se ha hecho
 - [x] El descanso ocupa el plató: cuenta atrás legible desde el banco, siguiente serie y qué discos cargar

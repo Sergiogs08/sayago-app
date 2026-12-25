@@ -7,9 +7,9 @@ import { FIGURA, IDS_PARTE, PARTES, type Parte } from './partes.ts'
 export type Oro = NonNullable<Pose['oro']>
 /** El lienzo es uno y no se desmonta nunca: por eso la estatua viaja de una pantalla a otra en vez de recargarse */
 export function Escena() {
-  const r = useRef<HTMLCanvasElement>(null)
-  useEffect(() => { motor.alMuescar = () => sonar('muesca'); return motor.montar(r.current!) }, [])
-  return <><div className="sala" aria-hidden="true" /><canvas ref={r} className="lienzo" aria-hidden="true" /></>
+  const r = useRef<HTMLCanvasElement>(null), q = useRef<HTMLDivElement>(null)
+  useEffect(() => { motor.letrero = q.current; motor.alMuescar = () => sonar('muesca'); return motor.montar(r.current!) }, [])
+  return <><div className="sala" aria-hidden="true" /><div ref={q} className="rotulo" aria-hidden="true" /><canvas ref={r} className="lienzo" aria-hidden="true" /></>
 }
 /** Hueco de la pantalla por el que se ve la estatua. Se gira con el dedo; con `tocar`, además, se elige músculo. */
 export function Hueco({ pose, tocar, etiqueta }: { pose: Pose; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string }) {
@@ -42,7 +42,7 @@ export function Mini({ oro, marco, peq }: { oro: Oro; marco?: Oro; peq?: boolean
       const c = r.current; if (!vivo || !c) return; lienzo ??= Object.assign(document.createElement('canvas'), { width: AN, height: AL }).getContext('2d', { willReadFrequently: true })!; const g = lienzo
       const [m, o, x] = bs.map((b, i) => { const h = (alto / 1.92) * b.height, w = (h * AN) / AL; g.clearRect(0, 0, AN, AL); g.imageSmoothingEnabled = i < 2; g.imageSmoothingQuality = 'high'; g.drawImage(b, b.width / 2 - w / 2, (0.5 - (medio + alto / 2 - 0.865) / 1.92) * b.height, w, h, 0, 0, AN, AL); return g.getImageData(0, 0, AN, AL).data }) as [Uint8ClampedArray, Uint8ClampedArray, Uint8ClampedArray]
       const s = c.getContext('2d')!, d = s.createImageData(AN, AL), t = [0, ...IDS_PARTE.map((q) => oro[PARTES[q].de] ?? 0)]
-      for (let i = 0; i < d.data.length; i += 4) { const e = Math.min(1, t[Math.round(x[i]! / 4)] ?? 0) * (x[i + 1]! / 255), pie = Math.min(1, (AL - i / 4 / AN) / 36); for (let k = 0; k < 3; k++) d.data[i + k] = m[i + k]! * (1 - e) + o[i + k]! * 1.06 * e; d.data[i + 3] = m[i + 3]! * pie }
+      for (let i = 0; i < d.data.length; i += 4) { const e = Math.min(1, t[Math.round(x[i]! / 4)] ?? 0) * (x[i + 1]! / 255), pie = Math.min(1, (AL - i / 4 / AN) / 36); const hl = (e * Math.max(o[i]!, o[i + 1]!)) / 255; for (let k = 0; k < 3; k++) d.data[i + k] = m[i + k]! * (1 - 0.55 * hl) + o[i + k]! * 1.06 * e; d.data[i + 3] = m[i + 3]! * pie }
       s.putImageData(d, 0, 0)
     }, () => { capas.delete(v) }); return () => { vivo = false }
   }, [clave]) // eslint-disable-line

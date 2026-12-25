@@ -9,7 +9,7 @@ export interface Malla { clave: string; v: Float32Array; lo: V; hi: V; rotulo?: 
 /** Letras en relieve: se pintan en un lienzo y se proyectan de lado (`x`, los discos) o de frente (`z`, las placas) sobre la zona [x0, y0, x1, y1] */
 export interface Rotulo { cara: 'x' | 'z'; zona: [number, number, number, number]; ancho: number; alto: number; pinta: (x: CanvasRenderingContext2D) => void }
 export interface Pieza { f: 'caja' | 'cil' | 'disco' | 'malla'; g?: Malla; /** cuánto la levanta el cable con la carga arriba */ sube?: number; /** lo que se mueve con el atleta va pintado de otro color que el bastidor */ movil?: boolean; c: V; q: Q; /** medios lados; cilindro y disco van a lo largo de X */ s: V; m: Mat }
-export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** sitio de cada punto en el atlas de la piel */ uv: Uint16Array; /** relieve en u y en v, fibra, tinte y porción de músculo, horneados de la escultura grande; piel a color y zapatilla */ piel?: ImageBitmap[]; tri: Uint16Array | Uint32Array }
+export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** sitio de cada punto en el atlas de la piel */ uv: Uint16Array; /** relieve en u y en v, fibra, tinte y porción de músculo, horneados de la escultura grande; piel a color y zapatilla */ piel?: ImageBitmap[]; /** 0 en el borde de cada músculo, 255 en el centro del vientre: por ahí arde */ calor?: Uint8Array; tri: Uint16Array | Uint32Array }
 export interface Encuadre { giro: number; alza: number; centro: V; radio: number; /** medio ancho y medio fondo de la peana, y su centro */ peana: [number, number, number, number]; /** de 0 a 1: cuánto se vuelve cristal la máquina que tapa al atleta */ cala?: number; /** puntos que hay que ver: el cuerpo en todo el recorrido y lo que tiene cerca */ pts?: V[]; /** dónde está el fallo, cuánto ocupa y cuánto se ve */ mal?: { p: V; r: number; w: number } }
 
 let cuerpo: Promise<Cuerpo> | null = null
@@ -17,7 +17,7 @@ const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw n
 // Va comprimida; si el servidor ya la abrió, o el móvil es antiguo y no sabe abrirla, se usa tal cual
 const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae(`/maniqui/atleta${VER}.bin`)).arrayBuffer(); const b = await (await trae(`/maniqui/atleta${VER}.sgz`)).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/${n}${VER}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
-export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
+export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), trae(`/maniqui/calor${VER}.bin`).then((x) => x.arrayBuffer()), ...CAPAS.map(capa)]).then(([b, ca, ...piel]) => ({ ...leerCuerpo(b), piel, calor: new Uint8Array(ca) })).catch((e) => { cuerpo = null; throw e })
 export function leerCuerpo(b: ArrayBuffer): Cuerpo {
   const n = new DataView(b).getUint32(0, true), c = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) as Cuerpo; let o = 4 + n
   const pos = new Int16Array(b, o, c.v * 4); o += c.v * 8; const peso = new Uint8Array(b, o, c.v * 8); o += c.v * 8; const trato = new Uint8Array(b, o, c.v * 4); o += c.v * 4; const dato = new Int8Array(b, o, c.v * 4); o += c.v * 4; const uv = new Uint16Array(b, o, c.v * 2); o += c.v * 4
@@ -33,12 +33,12 @@ export const piezaMalla = (g: Malla, c: V = [0, 0, 0], q: Q = [0, 0, 0, 1], sube
 const COMUN = `
 vec3 gira(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }`
 const VS_CUERPO = `#version 300 es
-precision highp float; layout(location=0) in vec4 p; layout(location=1) in vec4 n; layout(location=2) in vec4 h; layout(location=3) in vec4 w; layout(location=4) in vec4 t; layout(location=5) in vec2 u;
+precision highp float; layout(location=0) in vec4 p; layout(location=1) in vec4 n; layout(location=2) in vec4 h; layout(location=3) in vec4 w; layout(location=4) in vec4 t; layout(location=5) in vec2 u; layout(location=7) in float ca;
 uniform mat4 uV, uL; uniform vec4 uD[HH], uMus[46]; uniform float uE, uEsp; out vec3 vP, vN, vR; out vec4 vL, vA; out vec2 vF; ${COMUN}
 /* uMus: fuego a izquierda y derecha, y cuánto se hincha a izquierda y derecha */
 void main(){ vec3 r=p.xyz*uE, m=normalize(n.xyz); int k0=int(p.w*32767.+.5), a0=int(t.w*255.+.5), b0=k0&63; vec4 mu=mix(uMus[a0],uMus[b0],n.w/127.); bool iz=p.x>0.; vec3 q0=r+m*float(k0>>6)/511.*(iz?mu.z:mu.w);
   vec4 a=vec4(0.),b=vec4(0.); vec4 e=uD[int(h.x)*2]; for(int i=0;i<4;i++){ int k=int(h[i])*2; float s=w[i]*(dot(uD[k],e)<0.?-1.:1.); a+=uD[k]*s; b+=uD[k+1]*s; }
-  float l=length(a); a/=l; b/=l; vec3 d=2.*(a.w*b.xyz-b.w*a.xyz+cross(a.xyz,b.xyz)); vP=gira(a,q0)+d; vN=gira(a,m); vA=vec4(t.xyz,0.); vF=u;
+  float l=length(a); a/=l; b/=l; vec3 d=2.*(a.w*b.xyz-b.w*a.xyz+cross(a.xyz,b.xyz)); vP=gira(a,q0)+d; vN=gira(a,m); vA=vec4(t.xyz,ca); vF=u;
   vL=uL*vec4(vP+vN*.06,1.); if(uEsp>.5) vP.y=-vP.y; vR=r; gl_Position=uV*vec4(vP,1.); }`
 // Las piezas son sólidos biselados: cada vértice es una esquina más una normal, y el bisel mide lo mismo en todas
 const VS_PIEZA = `#version 300 es
@@ -80,11 +80,11 @@ vec3 metal(vec3 f0, vec3 N, vec3 V, float ru, float s, float ao){ float f=fres(N
 vec3 barniz(vec3 b, vec3 N, vec3 V, float ru, float k, float s, float ao){ float f=fres(N,V); return b*difusa(N,s,ao)+estudio(reflect(-V,N),ru)*(.04+.96*f)*k*ocl(max(0.,dot(N,V)),ao,ru)*(.6+.4*s); }
 `
 const FS_CUERPO = `#version 300 es
-${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm, uPc, uPz; uniform vec4 uMus[46], uMal; uniform float uMalo;
+${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm, uPc, uPz; uniform vec4 uMus[46], uMal; uniform float uMalo, uBrasa;
 vec3 marca(vec3 c, vec3 N, vec3 V){ if(uMalo>.001){ float dm=distance(vec3(vP.x,uEsp>.5?-vP.y:vP.y,vP.z),uMal.xyz)/uMal.w, zo=smoothstep(1.,.25,dm), an2=smoothstep(.055,.0,abs(dm-.93)), gr=dot(c,vec3(.30,.55,.15)); c=mix(c,vec3(gr)*vec3(.94,.97,1.05)*.86,.86*uMalo); vec3 ro=vec3(1.,.035,.045)*(gr*1.9+.05+.22*uPulso)+vec3(.55,.0,.02)*pow(1.-max(0.,dot(N,V)),2.5); c=mix(c,ro,zo*.92*uMalo); c+=vec3(1.,.10,.08)*an2*.55*uMalo; } return c; }
 void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN); if(uEsp>.5) N.y=-N.y; vec3 Ng=N;
   float ao0=hueco(), s0=sombra(vL,max(0.,dot(Ng,uLz)));
-  if(vA.z>.86&&vA.z<.93){ /* zapatilla: tejido, suela y cordones */ vec4 z=texture(uPz,vF); const float q=1./1024.; float dhx=dFdx(z.a), dhy=dFdy(z.a); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dhx+cross(N,gx)*dhy; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.03/max(1e-6,abs(de))); float cl=smoothstep(.2,.5,z.g); vec3 c=marca(barniz(z.rgb,N,V,mix(.72,.5,cl),mix(.35,.8,cl),s0,ao0),N,V); o=vec4(tono(c),1.); if(uEsp>.5) o*=.22*smoothstep(-5.,0.,vP.y); return; }
+  if(vA.z>.86&&vA.z<.93){ /* zapatilla y calcetín negros: aquí solo brilla el músculo */ if(uBrasa>.5){ o=vec4(0.); return; } vec4 z=texture(uPz,vF); const float q=1./1024.; float dhx=dFdx(z.a), dhy=dFdy(z.a); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dhx+cross(N,gx)*dhy; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.03/max(1e-6,abs(de))); float cl=smoothstep(.2,.5,z.g); vec3 c=marca(barniz(z.rgb*mix(.55,.055,cl),N,V,mix(.72,.5,cl),mix(.35,.8,cl),s0,ao0),N,V); o=vec4(tono(c),1.); if(uEsp>.5) o*=.22*smoothstep(-5.,0.,vP.y); return; }
   /* qué músculo es: nueve puntos con pesos de B-spline, para que la frontera sea una curva lisa a cualquier distancia; la tela, por su distancia al dobladillo */
   vec2 e1=abs(dFdx(vF)), e2=abs(dFdy(vF)); float paso=clamp(max(max(e1.x,e1.y),max(e2.x,e2.y))*2048.*.6,1.2,6.), fu=0.; vec2 st=vF*2048.-.5, ce=floor(st+.5), fr=st-ce; vec3 bx=vec3(.5*(.5-fr.x)*(.5-fr.x),.75-fr.x*fr.x,.5*(.5+fr.x)*(.5+fr.x)), by=vec3(.5*(.5-fr.y)*(.5-fr.y),.75-fr.y*fr.y,.5*(.5+fr.y)*(.5+fr.y));
   for(int i=0;i<9;i++){ int cx=i%3, cy=i/3; int k=int(texture(uPm,(ce+.5+vec2(float(cx-1),float(cy-1))*paso)/2048.).r*255.+.5); vec4 mu=uMus[k&63]; fu+=(vR.x>0.?mu.x:mu.y)*bx[cx]*by[cy]; }
@@ -99,17 +99,18 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=smoothstep(7.05,7.45,vR.y)*smoothstep(.2,.9,vR.z)*(1.-pel); float a=mix(mix(.35,1.,vA.x)*ao0,1.,.42*cara), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,.30*cara);
   vec3 pi=texture(uPc,vF).rgb; float su=(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,length(uOjo-vP))), poro=carne*(1.-or)*(1.-smoothstep(16.,34.,length(uOjo-vP)));
   /* poros: la piel nunca es lisa, y eso rompe el brillo de plástico */ N=normalize(N+(vec3(ruido(vR*58.),ruido(vR*58.+9.),ruido(vR*58.+17.))-.5)*.16*poro);
-  vec3 m=mix(pi*mix(.72,1.,ti)*vec3(.95,.885,.875),vec3(.0125,.0135,.0160)*(1.+(.5*abs(sin(vR.y*70.)*sin(vR.x*70.+vR.z*70.))-.15)*(1.-smoothstep(18.,42.,length(uOjo-vP)))),tela); m=mix(m,pi,ojo);
-  float ru=mix(mix(mix(.56+su*.14,.62,pel),.85,tela),.08,ojo), kk=mix(mix(mix(.60,.26,pel),.25,tela),1.4,ojo);
-  /* piel: el rojo atraviesa el relieve y se cuela en la sombra; el azul se queda en la superficie */
-  vec3 Nr=normalize(mix(N,Ng,.55*carne)), f1=difusa(Nr,sqrt(s),mix(a,1.,.18)), f2=difusa(N,s,a); vec3 lu=mix(f2,vec3(mix(f2.r,f1.r,.75),mix(f2.g,f1.g,.30),f2.b),carne);
-  float fz=fres(N,V); vec3 br=estudio(reflect(-V,N),ru)*(.042+mix(.60,.26,carne)*fz)*kk*ocl(max(0.,dot(N,V)),a,ru)*(.55+.45*s)+carne*estudio(reflect(-V,N),.24)*(.007+.05*fz)*a*(.4+.6*s);
-  vec3 c=m*lu+br+carne*vec3(.050,.016,.008)*pow(1.-max(0.,dot(Ng,V)),2.5)*a;
+  /* bronce negro pulido: la misma escultura de la portada, viva. Los huecos guardan pátina mate y las crestas, el pulido de las manos */
+  vec3 tej=vec3(.0125,.0135,.0160)*(1.+(.5*abs(sin(vR.y*70.)*sin(vR.x*70.+vR.z*70.))-.15)*(1.-smoothstep(18.,42.,length(uOjo-vP))));
+  float cres=smoothstep(.25,.85,ti)*smoothstep(.35,.95,vA.x), ru=mix(.50,.31,cres)+su*.10+pel*.14; vec3 f0=mix(vec3(.075,.062,.054),vec3(.185,.148,.120),cres)*(1.-.35*pel);
+  vec3 c=metal(f0,N,V,ru,s,a)*1.12+vec3(.020,.0165,.0145)*difusa(N,s,a)+estudio(reflect(-V,N),.12)*(.012+.10*fres(N,V))*a*(.4+.6*s);
+  c=mix(c,barniz(tej,N,V,.85,.25,s,a),tela);
   /* costura doble del dobladillo y cinturilla más clara */ { float w=max(fwidth(vA.y),.004), co=max(1.-smoothstep(.0,.018+w,abs(vA.y-.66)),1.-smoothstep(.0,.018+w,abs(vA.y-.74)))*step(vR.y,0.)*(1.-smoothstep(.05,.12,w)), ci=smoothstep(1.13,1.16,vR.y); c+=tela*(co*vec3(.020,.021,.023)+ci*vec3(.016,.017,.019))*a; }
   c+=tela*vec3(.030,.032,.038)*pow(1.-max(0.,dot(N,V)),3.)*a;
-  /* músculo encendido: brasa en los surcos, fuego en la cresta */
-  float hf=smoothstep(.12,.92,h); vec3 au=mix(vec3(.26,.010,.006),vec3(.95,.115,.030),hf);
-  vec3 q=metal(mix(au,vec3(1.,.50,.34),.35),N,V,.36,s,mix(.4,1.,a))*.42+au*difusa(N,s,a)*.80+au*vec3(1.,.42,.20)*(.05+uPulso*.26)+vec3(1.,.20,.05)*pow(1.-max(0.,dot(N,V)),4.)*.30*uPulso;
+  /* músculo encendido: hierro en la forja. El borde se queda en brasa oscura y el centro del vientre, al rojo; las fibras se leen como grietas de luz */
+  float hf=smoothstep(.10,.92,h), cal=smoothstep(.0,.95,vA.w), q0=clamp(cal*(.62+.38*uPulso)*(.50+.62*hf),0.,1.); vec3 fria=vec3(.060,.010,.006);
+  vec3 q=metal(vec3(.30,.13,.085),N,V,.34,s,mix(.4,1.,a))*mix(.55,.28,cal)+fria*difusa(N,s,a);
+  q+=vec3(1.15,.085,.012)*smoothstep(.02,.55,q0)*.62+vec3(1.,.36,.055)*smoothstep(.38,1.,q0)*.72+vec3(1.,.14,.03)*pow(1.-max(0.,dot(N,V)),3.)*.22*(.4+.6*uPulso);
+  if(uBrasa>.5){ float dm=distance(vP,uMal.xyz)/max(uMal.w,.01); o=vec4((vec3(1.,.22,.035)*smoothstep(.25,.9,q0)*or*(1.-.9*uMalo)+vec3(1.,.06,.04)*smoothstep(1.,.2,dm)*uMalo*(.45+.55*uPulso))*.9,0.); return; }
   c=mix(c,q,max(or,tenue*.38));
   /* el fallo: el cuerpo se queda en gris y arde solo la zona que se equivoca, con un filo que la recorta */ c=marca(c,N,V);
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.20*smoothstep(-5.,0.,vP.y); }`
@@ -133,7 +134,7 @@ const FS_SUELO = `#version 300 es
 ${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o;
 /* Suelo de goma oscura: solo existe donde llega la luz */
 void main(){ if(vN.y<.5) discard; vec3 V=normalize(uOjo-vP); vec2 q=vR.yz/vS.yz; float d=length(q), s=sombra(vL,1.), ao=hueco(); float gr=ruido2(vP.xz*38.)*.5+ruido2(vP.xz*11.)*.5; vec3 N=normalize(vec3((ruido2(vP.xz*46.)-.5)*.10,1.,(ruido2(vP.xz*46.+9.)-.5)*.10));
-  float mota=smoothstep(.86,.9,r2(floor(vP.xz*16.)))*.35; vec3 c=barniz(vec3(.052,.054,.058)*(.82+.36*gr)+vec3(.05)*mota,N,V,.55,.55,s,ao); float al=1.-smoothstep(.22,1.,d); al*=al; o=vec4(tono(c),1.)*al; }`
+  float mota=smoothstep(.86,.9,r2(floor(vP.xz*16.)))*.35; vec3 c=barniz(vec3(.026,.026,.028)*(.82+.36*gr)+vec3(.05)*mota,N,V,.55,.55,s,ao); float al=1.-smoothstep(.22,1.,d); al*=al; o=vec4(tono(c),1.)*al; }`
 // Estela: el camino de la carga. Hueso donde vuelve y fuego donde se hace fuerza; por detrás del cuerpo solo se intuye
 const VS_ESTELA = `#version 300 es
 layout(location=0) in vec3 aA; layout(location=1) in vec3 aB; layout(location=2) in vec3 aQ; uniform mat4 uV; uniform vec2 uTam; uniform float uAncho; out vec2 vQ;
@@ -145,6 +146,10 @@ void main(){ vec3 c=mix(vec3(.93,.91,.86),vec3(1.,.66,.24),uFuerza); if(uPunto>.
 // Hueco: cuánta luz del plató llega a cada rincón, medida sobre la profundidad de la propia escena
 const VS_PLENO = `#version 300 es
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`
+/** Halo del músculo que arde: desenfoque en dos pasadas, que luego se suma a la imagen */
+const FS_HALO = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uPa, uTa; uniform float uK, uGra; out vec4 o; float az(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); }
+void main(){ vec2 u=gl_FragCoord.xy*uTa; vec3 s=texture(uT,u).rgb*.1964; for(int i=1;i<5;i++){ float w=i==1?.1748:i==2?.1210:i==3?.0652:.0408; s+=(texture(uT,u+uPa*float(i)).rgb+texture(uT,u-uPa*float(i)).rgb)*w; } o=vec4(s*uK+uGra*(az(gl_FragCoord.xy)-.5)/255.,0.); }`
 const FS_HUECO = `#version 300 es
 precision highp float; uniform sampler2D uZ; uniform vec4 uPro; uniform float uRa; out vec4 o;
 float z(ivec2 p){ return -uPro.w/(texelFetch(uZ,clamp(p,ivec2(0),textureSize(uZ,0)-1),0).r*2.-1.+uPro.z); }
@@ -184,15 +189,15 @@ const DIS = (() => { const p = [...medio.map(([x, r]) => [-x, r] as [number, num
 
 export class Escultura {
   private g: WebGL2RenderingContext; private uV: M4 = new Float32Array(16); private vEst?: WebGLVertexArrayObject; private bEst?: WebGLBuffer; private pr: Record<string, { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }> = {}
-  private vCuerpo; private formas; private inst; private tex; private fb; private piel: WebGLTexture[]; private ao: { w: number; h: number; z: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fz: WebGLFramebuffer; fa: WebGLFramebuffer; fb: WebGLFramebuffer } | null = null; private vacio;  private mallas = new Map<string, readonly [WebGLVertexArrayObject, number, WebGLTexture | null]>(); readonly HU: number
+  private vCuerpo; private formas; private inst; private tex; private fb; private piel: WebGLTexture[]; private ao: { w: number; h: number; z: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fz: WebGLFramebuffer; fa: WebGLFramebuffer; fb: WebGLFramebuffer; c: WebGLTexture; fc: WebGLFramebuffer; w2: number; h2: number; p: WebGLTexture; q: WebGLTexture; fp: WebGLFramebuffer; fq: WebGLFramebuffer } | null = null; private vacio;  private mallas = new Map<string, readonly [WebGLVertexArrayObject, number, WebGLTexture | null]>(); readonly HU: number
   constructor(public lienzo: HTMLCanvasElement, private c: Cuerpo) {
     const g = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!g) throw new Error('Sin WebGL')
     this.g = g; this.HU = c.huesos.length
     const hace = (n: string, v: string, f: string) => { const p = g.createProgram()!; for (const [k, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]] as const) { const q = g.createShader(k)!; g.shaderSource(q, s.replace('HH', String(this.HU * 2))); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(n + ': ' + g.getShaderInfoLog(q)); g.attachShader(p, q) } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(n + ': ' + g.getProgramInfoLog(p)); const m = new Map<string, WebGLUniformLocation | null>(); this.pr[n] = { p, u: (k) => { if (!m.has(k)) m.set(k, g.getUniformLocation(p, k)); return m.get(k)! } } }
-    hace('cuerpo', VS_CUERPO, FS_CUERPO); hace('pieza', VS_PIEZA, FS_PIEZA); hace('suelo', VS_PIEZA, FS_SUELO); hace('malla', VS_MALLA, FS_PIEZA); hace('sm', VS_MALLA, FS_NADA); hace('sc', VS_CUERPO, FS_NADA); hace('sp', VS_PIEZA, FS_NADA); hace('hueco', VS_PLENO, FS_HUECO); hace('limpia', VS_PLENO, FS_LIMPIA); hace('estela', VS_ESTELA, FS_ESTELA)
+    hace('cuerpo', VS_CUERPO, FS_CUERPO); hace('pieza', VS_PIEZA, FS_PIEZA); hace('suelo', VS_PIEZA, FS_SUELO); hace('malla', VS_MALLA, FS_PIEZA); hace('sm', VS_MALLA, FS_NADA); hace('sc', VS_CUERPO, FS_NADA); hace('sp', VS_PIEZA, FS_NADA); hace('hueco', VS_PLENO, FS_HUECO); hace('limpia', VS_PLENO, FS_LIMPIA); hace('estela', VS_ESTELA, FS_ESTELA); hace('halo', VS_PLENO, FS_HALO)
     const bu = (d: AllowSharedBufferSource, k: number = g.ARRAY_BUFFER) => { const b = g.createBuffer()!; g.bindBuffer(k, b); g.bufferData(k, d, g.STATIC_DRAW); return b }
     this.vCuerpo = g.createVertexArray()!; g.bindVertexArray(this.vCuerpo); const at = (i: number, n: number, t: number, nz: boolean, st = 0, o = 0) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, t, nz, st, o) }
-    bu(c.pos); at(0, 4, g.SHORT, true); bu(c.dato); at(1, 4, g.BYTE, false); bu(c.peso); at(2, 4, g.UNSIGNED_BYTE, false, 8, 0); at(3, 4, g.UNSIGNED_BYTE, true, 8, 4); bu(c.trato); at(4, 4, g.UNSIGNED_BYTE, true); bu(c.uv); at(5, 2, g.UNSIGNED_SHORT, true); bu(c.tri, g.ELEMENT_ARRAY_BUFFER)
+    bu(c.pos); at(0, 4, g.SHORT, true); bu(c.dato); at(1, 4, g.BYTE, false); bu(c.peso); at(2, 4, g.UNSIGNED_BYTE, false, 8, 0); at(3, 4, g.UNSIGNED_BYTE, true, 8, 4); bu(c.trato); at(4, 4, g.UNSIGNED_BYTE, true); bu(c.uv); at(5, 2, g.UNSIGNED_SHORT, true); if (c.calor?.length === c.v) { bu(c.calor); at(7, 1, g.UNSIGNED_BYTE, true) } bu(c.tri, g.ELEMENT_ARRAY_BUFFER)
     this.inst = g.createBuffer()!; this.vacio = g.createVertexArray()!
     const vao = (v: number[]) => { const a = g.createVertexArray()!; g.bindVertexArray(a); bu(new Float32Array(v)); at(0, 3, g.FLOAT, false, 24, 0); at(1, 3, g.FLOAT, false, 24, 12); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) { at(i, n, g.FLOAT, false, 44, o); g.vertexAttribDivisor(i, 1) } return [a, v.length / 6] as const }
     this.formas = [vao(cajaBiselada()), vao(torno(CIL, 40)), vao(torno(DIS, 64)), vao(torno(CIL, 120))]
@@ -206,11 +211,11 @@ export class Escultura {
   /** Lienzos del hueco, a media definición; se rehacen si cambia el tamaño */
   private huecos(w: number, h: number) {
     const g = this.g, v = this.ao; if (v && v.w === w && v.h === h) return v
-    if (v) { for (const t of [v.z, v.a, v.b]) g.deleteTexture(t); for (const f of [v.fz, v.fa, v.fb]) g.deleteFramebuffer(f) }
-    const te = (f: number, m: number) => { const t = g.createTexture()!; g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, f, w, h); for (const [k, q] of [[g.TEXTURE_MIN_FILTER, m], [g.TEXTURE_MAG_FILTER, m], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]] as const) g.texParameteri(g.TEXTURE_2D, k, q); return t }
+    if (v) { for (const t of [v.z, v.a, v.b, v.c, v.p, v.q]) g.deleteTexture(t); for (const f of [v.fz, v.fa, v.fb, v.fc, v.fp, v.fq]) g.deleteFramebuffer(f) }
+    const te = (f: number, m: number, w_ = w, h_ = h) => { const t = g.createTexture()!; g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, f, w_, h_); for (const [k, q] of [[g.TEXTURE_MIN_FILTER, m], [g.TEXTURE_MAG_FILTER, m], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]] as const) g.texParameteri(g.TEXTURE_2D, k, q); return t }
     const fr = (t: WebGLTexture, k: number) => { const f = g.createFramebuffer()!; g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, k, g.TEXTURE_2D, t, 0); if (k === g.DEPTH_ATTACHMENT) g.drawBuffers([g.NONE]); return f }
-    g.activeTexture(g.TEXTURE5); const z = te(g.DEPTH_COMPONENT24, g.NEAREST), a = te(g.RGBA8, g.NEAREST), b = te(g.RGBA8, g.LINEAR)
-    return this.ao = { w, h, z, a, b, fz: fr(z, g.DEPTH_ATTACHMENT), fa: fr(a, g.COLOR_ATTACHMENT0), fb: fr(b, g.COLOR_ATTACHMENT0) }
+    g.activeTexture(g.TEXTURE5); const z = te(g.DEPTH_COMPONENT24, g.NEAREST), a = te(g.RGBA8, g.NEAREST), b = te(g.RGBA8, g.LINEAR), kk = 260 / Math.max(w, h, 260), w2 = Math.max(8, Math.round(w * kk)), h2 = Math.max(8, Math.round(h * kk)), c = te(g.RGBA8, g.LINEAR), p = te(g.RGBA8, g.LINEAR, w2, h2), q = te(g.RGBA8, g.LINEAR, w2, h2), fc = fr(c, g.COLOR_ATTACHMENT0); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, z, 0)
+    return this.ao = { w, h, z, a, b, fz: fr(z, g.DEPTH_ATTACHMENT), fa: fr(a, g.COLOR_ATTACHMENT0), fb: fr(b, g.COLOR_ATTACHMENT0), c, fc, w2, h2, p, q, fp: fr(p, g.COLOR_ATTACHMENT0), fq: fr(q, g.COLOR_ATTACHMENT0) }
   }
   private vaoDe(q: Malla) { let v = this.mallas.get(q.clave); if (!v) { const g = this.g, a = g.createVertexArray()!; g.bindVertexArray(a); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, q.v, g.STATIC_DRAW); for (const [i, n, o] of [[0, 3, 0], [1, 3, 12], [6, 1, 24]] as const) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 28, o) } this.mallas.set(q.clave, v = [a, q.v.length / 7, q.rotulo ? this.letras(q.rotulo) : null]) } return v }
   private letras(q: Rotulo) { const g = this.g, l = document.createElement('canvas'); l.width = q.ancho; l.height = q.alto; const x = l.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, l.width, l.height); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; q.pinta(x); const t = g.createTexture()!; g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, l); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); g.activeTexture(g.TEXTURE0); return t }
@@ -223,7 +228,7 @@ export class Escultura {
     const q = 17, uL = mult(new Float32Array([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / 40, 0, 0, 0, 0, 1]), mira(e.centro, LZ, [0, 1, 0]))
     const [a, b, px, pz] = e.peana, grupos = (['caja', 'cil', 'disco'] as const).map((f) => piezas.filter((p) => p.f === f)), hechas = piezas.filter((p) => p.f === 'malla'), todas: Pieza[] = [...grupos.flat(), { f: 'cil', c: [px, -0.24, pz] as V, q: hacia([1, 0, 0], [0, 1, 0]), s: [0.24, Math.max(a, b) * 1.75, Math.max(a, b) * 1.75] as V, m: 0 }], dat = new Float32Array(todas.length * 11); todas.forEach((p, i) => dat.set([...p.c, ...p.q, ...p.s, p.m], i * 11)); g.bindBuffer(g.ARRAY_BUFFER, this.inst); g.bufferData(g.ARRAY_BUFFER, dat, g.DYNAMIC_DRAW)
     const tr = r.p['esp1'] ?? e.centro, usa = (k: string, m: M4, esp: number) => { const p = this.pr[k]!; g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, m); g.uniformMatrix4fv(p.u('uL'), false, uL); g.uniform1f(p.u('uEsp'), esp); g.uniform3fv(p.u('uOjo'), ojo); g.uniform3fv(p.u('uLz'), LZ); g.uniform1i(p.u('uS'), 0); g.uniform1i(p.u('uAo'), 5); g.uniform2f(p.u('uPx'), 1 / W, 1 / H); g.uniform1i(p.u('uRo'), 4); g.uniform4f(p.u('uCala'), tr[0], tr[1], tr[2], e.cala ?? 0); g.uniform2f(p.u('uGi'), gc, gs); return p }
-    const cuerpo = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm', 'uPc', 'uPz'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); if (k === 'cuerpo') { const q = e.mal; g.uniform1f(p.u('uMalo'), q?.w ?? 0); if (q) g.uniform4f(p.u('uMal'), q.p[0], q.p[1], q.p[2], q.r) } g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
+    const cuerpo = (k: string, m: M4, esp: number, brasa = 0) => { const p = usa(k, m, esp); g.uniform1f(p.u('uBrasa'), brasa); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm', 'uPc', 'uPz'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); if (k === 'cuerpo') { const q = e.mal; g.uniform1f(p.u('uMalo'), q?.w ?? 0); if (q) g.uniform4f(p.u('uMal'), q.p[0], q.p[1], q.p[2], q.r) } g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
     const tanda = (fo: number, de: number, k: number) => { if (!k) return; const [v, vs] = this.formas[fo]!; g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) g.vertexAttribPointer(i, n, g.FLOAT, false, 44, o + de * 44); g.drawArraysInstanced(g.TRIANGLES, 0, vs, k) }
     const cosas = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); let de = 0; grupos.forEach((q, f) => { g.uniform1f(p.u('uForma'), f); tanda(f, de, q.length); de += q.length })
       if (!hechas.length) return; const w = usa(k === 'pieza' ? 'malla' : 'sm', m, esp); g.uniform1f(w.u('uForma'), 4); for (const q of hechas) { const [v, n, t] = this.vaoDe(q.g!), ro = q.g!.rotulo; if (t && k === 'pieza') { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.activeTexture(g.TEXTURE0); g.uniform1i(w.u('uRo'), 4); const z = ro!.zona; g.uniform4f(w.u('uZona'), z[0], z[1], z[2], ro!.cara === 'x' ? -z[3] : z[3] + 50) } g.uniform1f(w.u('uMovil'), q.movil ? 1 : 0); g.uniform3fv(w.u('uC'), q.c); g.uniform4fv(w.u('uQ'), q.q); g.bindVertexArray(v); g.drawArrays(g.TRIANGLES, 0, n) } }
@@ -237,6 +242,13 @@ export class Escultura {
     // Reflejo, suelo encima y después lo de verdad
     if (sa > 0) { cuerpo('cuerpo', uV, 1); cosas('pieza', uV, 1); g.clear(g.DEPTH_BUFFER_BIT) }
     g.enable(g.CULL_FACE); g.uniform1f(usa('suelo', uV, 0).u('uForma'), 3); tanda(3, todas.length - 1, 1); g.disable(g.CULL_FACE); cuerpo('cuerpo', uV, 0); cosas('pieza', uV, 0)
+    // Halo: solo lo que arde, tapado por lo que tenga delante, desenfocado a dos tamaños y sumado
+    if ((e.mal?.w ?? 0) < 0.02 && !oro.some((v) => v > 0.3)) return
+    g.bindFramebuffer(g.FRAMEBUFFER, h.fc); g.viewport(0, 0, h.w, h.h); g.activeTexture(g.TEXTURE7); g.bindTexture(g.TEXTURE_2D, null); g.clear(g.COLOR_BUFFER_BIT); g.depthMask(false); g.depthFunc(g.LEQUAL); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(-1.5, -3); g.disable(g.BLEND); cuerpo('cuerpo', uV, 0, 1); g.disable(g.POLYGON_OFFSET_FILL); g.depthFunc(g.LESS); g.disable(g.DEPTH_TEST)
+    const ha = this.pr.halo!; g.useProgram(ha.p); g.bindVertexArray(this.vacio); g.uniform1i(ha.u('uT'), 7); g.activeTexture(g.TEXTURE7)
+    const pasa = (de: WebGLTexture, a_: WebGLFramebuffer | null, dx: number, dy: number, k = 1) => { g.bindFramebuffer(g.FRAMEBUFFER, a_); const [w_, h_] = a_ ? [h.w2, h.h2] : [W, H]; g.viewport(0, 0, w_, h_); g.bindTexture(g.TEXTURE_2D, de); g.uniform2f(ha.u('uTa'), 1 / w_, 1 / h_); g.uniform2f(ha.u('uPa'), dx / h.w2, dy / h.h2); g.uniform1f(ha.u('uK'), k); g.uniform1f(ha.u('uGra'), a_ ? 0 : 1); g.drawArrays(g.TRIANGLES, 0, 3) }, suma = (k: number) => { g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); pasa(h.p, null, 0, 0, k); g.disable(g.BLEND) }
+    pasa(h.c, h.fq, 1, 0); pasa(h.q, h.fp, 0, 1); suma(0.55); pasa(h.p, h.fq, 3, 0); pasa(h.q, h.fp, 0, 3); pasa(h.p, h.fq, 5, 0); pasa(h.q, h.fp, 0, 5); suma(0.75)
+    g.bindTexture(g.TEXTURE_2D, null); g.activeTexture(g.TEXTURE0); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.enable(g.DEPTH_TEST); g.depthMask(true)
   }
   /** `k` es el punto de la repetición, `dir` hacia dónde va, `cola` cuánto brilla lo recién andado y `fuerza` si ahí se empuja */
   estela(todos: { x: V[]; ver: number }[], q: { k: number; dir: number; cola: number; fuerza: number }, grosor: number) {

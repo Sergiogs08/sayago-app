@@ -10,7 +10,7 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 5. Nada simulado, ni botones sin función, ni cifras que la app no pueda saber.
 
 ## Listón visual
-- Plató a oscuras, atleta de grafito, fuego solo donde hay trabajo (ver «Dirección de arte» en `DECISIONES.md`). El cuerpo es un hombre atlético normal, con cara, pelo y pantalón corto. Fibras solo en el músculo que trabaja; nada de carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
+- Plató a oscuras, escultura de bronce negro, fuego solo donde hay trabajo (ver «La forja» en `DECISIONES.md`). El cuerpo es un hombre atlético normal, con cara, pelo y pantalón corto. Fibras solo en el músculo que trabaja; nada de carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
 - Una sola familia tipográfica, dos radios, un acento. Antes de añadir otro color, otra letra u otra sombra, quitar algo.
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
 - Zonas táctiles de 40 px o más y contraste de 4,5 o más.
@@ -41,6 +41,8 @@ Evidencia de la evolución integral (25/12/2026): 101 pruebas de unidad; versió
 
 Evidencia de la segunda vuelta de la evolución (25/12/2026): 102 pruebas de unidad; `tests/e2e/gimnasio.mjs` recorre cambio de ejercicio, descanso, cierre, diario y corrección de un vídeo; series a 360, 390 y 1440; mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84. Sin repetir: las pruebas con base de datos, que no cambia.
 
+Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, caída, publicada sin conexión, series a 360, 390 y 1440; 842 mandos a 390 px (los de Progreso, repetidos tras un arreglo); 4 móviles emulados; más de 5.000 textos con contraste mínimo de 4,84 en los dos temas. Sin repetir: servidor, asesoría y avisos, que necesitan la base local.
+
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
@@ -56,6 +58,8 @@ Evidencia de la segunda vuelta de la evolución (25/12/2026): 102 pruebas de uni
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.
 
 ## Aprendido
+- Un cuerpo casi real se ve peor que una escultura asumida. Antes de pulir la piel por cuarta vez, preguntarse si tiene que haber piel.
+- Lo que se funde contando fotogramas deja fantasmas en un equipo lento: los fundidos van con el reloj.
 - Un render bueno se pierde si el motor enseña la versión pequeña: la portada giraba siempre y por eso nunca llegaba a cargar la grande.
 - El ángulo de cámara puesto a ojo falla la mitad de las veces. Se mide el músculo visible y después se mira si el gesto se entiende.
 - Un rótulo se orienta según se vería en pantalla, no según en qué cara esté: así ningún número sale del revés.

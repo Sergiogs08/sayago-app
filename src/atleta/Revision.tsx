@@ -19,8 +19,8 @@ export function Revision({ que }: { que?: string }) {
   if (enviando && pend) return <Enviar key={pend} semana={pend} previa={undefined} />
   if (rev) return <Una key={rev.id} rev={rev} />
   return (
-    <Lamina titulo="Revisión" alto={46} etiqueta="Figura con lo entrenado esta semana resaltado" pose={{ giro: 202, y: 1.06, alto: 1.24, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={<>
-        <header><h1>Revisión semanal</h1><p className="suave">{soyPreparador ? 'Una por semana, con tu respuesta.' : 'Cuéntale a tu preparador cómo ha ido. Tardas un minuto.'}</p></header>
+    <Lamina titulo="Revisión" alto={66} etiqueta="Figura con lo entrenado esta semana resaltado" pose={{ giro: 202, y: 1.06, alto: 1.2, oro: oroSemana(x, d.ejercicios, hoy()), rotulo: 'Revisión' }} portada={<>
+        <header><h1 className="oculto">Revisión semanal</h1><p className="suave">{soyPreparador ? 'Una por semana, con tu respuesta.' : 'Cuéntale a tu preparador cómo ha ido. Tardas un minuto.'}</p></header>
         {pend && !soyPreparador && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}
       </>}>
       <div className="pila ancha">

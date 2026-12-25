@@ -13,12 +13,12 @@ import { gira, type V } from '../src/maniqui/mates.ts'
 
 describe('demostraciones en 3D', () => {
   it('cada ejercicio de la biblioteca tiene la suya, y no sobra ninguna', () => { expect(Object.keys(DEMOS).sort()).toEqual(EJERCICIOS.map((e) => e.id).sort()) })
-  it('cada ejercicio tiene su foto, ligera, y no sobra ninguna', () => { const c = `public/maniqui/foto${VER}/`, f = readdirSync(c); expect(f.sort()).toEqual(EJERCICIOS.map((e) => e.id + '.webp').sort()); for (const q of f) { const n = statSync(c + q).size; expect(n, q).toBeGreaterThan(1500); expect(n, q).toBeLessThan(20000) } })
+  it('cada ejercicio tiene su foto, ligera, y no sobra ninguna', () => { const c = `public/maniqui/foto${VER}/`, f = readdirSync(c); expect(f.sort()).toEqual(EJERCICIOS.map((e) => e.id + '.webp').sort()); for (const q of f) { const n = statSync(c + q).size; expect(n, q).toBeGreaterThan(1500); expect(n, q).toBeLessThan(25000) } })
   it('no hay ejercicios repetidos', () => { expect(new Set(EJERCICIOS.map((e) => e.id)).size).toBe(EJERCICIOS.length); expect(new Set(EJERCICIOS.map((e) => e.nombre)).size).toBe(EJERCICIOS.length) })
 })
 
 describe('el cuerpo', () => {
-  const b = readFileSync('public/maniqui/atleta11.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
+  const b = readFileSync('public/maniqui/atleta12.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
   it('la malla es válida: índices dentro, pesos completos y las 45 porciones presentes', () => {
     let max = 0; for (const i of c.tri) if (i > max) max = i
     expect(max).toBeLessThan(c.v); expect(c.pos.some((q) => q !== 0)).toBe(true)

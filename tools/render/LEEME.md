@@ -19,11 +19,11 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `11-estatua-natural.py ac.npz mq/base.npz cambio.npz est.npz` | Lleva ese mismo cambio de proporciones a la escultura detallada, sin tocar el relieve |
 | `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |
 | `8-estatua.py est.npz fin 1800 12 mox 0,1,…,31` | Grafito, músculo encendido y máscara desde 32 ángulos |
-| `9-empaquetar.py fin public/figura/4` | Lo que descarga el móvil |
+| `9-empaquetar.py fin public/figura/5` | Lo que descarga el móvil |
 | `encuadra.py ac.npz src/escena/partes.ts` | Mide desde dónde se ve mejor cada músculo, para `VISTA` |
 
 Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/indice.ts`, la carpeta de `public/figura` y `FIGURA` en `src/escena/partes.ts`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
 
-Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto11 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
+Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto12 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
 
 El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

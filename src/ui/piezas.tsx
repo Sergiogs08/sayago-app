@@ -9,7 +9,12 @@ import { llano } from '../dominio/buscar.ts'
 import { sonar } from './sonido.ts'
 
 /** Pantalla. Con `pose`, la estatua ocupa la portada con el texto encima y el contenido sube sobre ella al desplazar. */
-export function Lamina({ titulo, ancho, pie, pose, portada, alto = 46, tocar, etiqueta, children }: { titulo: string; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string; children?: ReactNode }) {
+export function Lamina({ titulo, ancho, pie, pose, portada, heroe, alto = 46, tocar, etiqueta, children }: { titulo: string; /** en vez de la estatua, un protagonista propio */ heroe?: ReactNode; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string; children?: ReactNode }) {
+  if (heroe) return (
+    <main className="hoja con" aria-label={titulo} style={ancho ? { ['--ancho' as string]: ancho + 'px' } : undefined}>
+      <div className="cuerpo-hoja"><section className="heroe"><div>{heroe}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
+    </main>
+  )
   if (pose) return (
     <main className="hoja con" aria-label={titulo} style={{ ['--portada' as string]: alto + 'svh', ...(ancho && { ['--ancho' as string]: ancho + 'px' }) }}>
       <div className="cuerpo-hoja"><section className="portada"><Hueco pose={pose} tocar={tocar} etiqueta={etiqueta} /><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>

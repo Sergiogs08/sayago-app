@@ -29,12 +29,12 @@ import { descanso, useDescanso } from './descanso.ts'
 export function Entreno() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), de = entera && planDeHoy(entera, hoy()), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
   const [ab, ponAb] = useState<string | null>(de?.id ?? r?.dias[0]?.id ?? null)
-  if (!r || !entera) return <Lamina titulo="Entreno" alto={52} pose={{ giro: 202, y: 0.93, alto: 1.36 }} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
+  if (!r || !entera) return <Lamina titulo="Entreno" alto={70} pose={{ giro: 202, y: 0.93, alto: 1.3, rotulo: 'Entreno' }} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
   const iniciar = async (id: string) => { const n = abierta?.id ?? await empezar(d, x, r.dias.find((q) => q.id === id)!); if (n) ir('/entreno/' + n) }
   const ver = r.dias.find((q) => q.id === ab), oro = ver ? oroDe(ver.items, d.ejercicios) : {}
   return (
-    <Lamina titulo="Entreno" alto={52} etiqueta={ver ? `Músculos de ${ver.nombre} resaltados` : 'Figura'} pose={{ ...poseDe(IDS_MUSCULO.filter((m) => oro[m]), 0.93, 1.36), oro }} portada={<>
-        <header><h1 className="medio">{r.nombre}</h1>{r.notas && <p className="suave">{r.notas}</p>}</header>
+    <Lamina titulo="Entreno" alto={74} etiqueta={ver ? `Músculos de ${ver.nombre} resaltados` : 'Figura'} pose={{ ...poseDe(IDS_MUSCULO.filter((m) => oro[m]), 0.93, 1.36), ...(ver && poseDe(IDS_MUSCULO.filter((m) => oro[m])).bajo && { alto: 2.1 }), oro, rotulo: aqui ? `Semana ${k + 1}` : 'Entreno' }} portada={<>
+        <header><h1 className="menor">{r.nombre}</h1>{r.notas && <p className="suave">{r.notas}</p>}</header>
         {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>}</>}>
       <div className="pila ancha">
         <Semanas r={entera} k={k} pon={ponK} hoy={aqui} />
@@ -71,7 +71,7 @@ export function EnCurso({ id }: { id: string }) {
   const terminar = async (esfuerzo?: number) => { descanso.parar(); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { olvidaCambios(s.id); avisar('Entreno guardado.'); ir('/hoy') } }
   const oro = oroDe(items, d.ejercicios, (i) => Math.min(1, hechas(i).length / i.series))
   if (fin || !item || !ej) return (
-    <Lamina titulo="Terminar entreno" ancho={520} alto={54} etiqueta="Figura con los músculos de hoy resaltados" pose={{ ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.84, 1.46), oro }} portada={<><h1>{total >= s.previstas ? 'Entreno completo' : `${total} de ${s.previstas} series`}</h1><Balance s={s} /></>}>
+    <Lamina titulo="Terminar entreno" ancho={520} alto={70} etiqueta="Figura con los músculos de hoy resaltados" pose={{ ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.84, 1.3), bajo: false, oro, rotulo: total >= s.previstas ? 'Hecho' : `${total}/${s.previstas}` }} portada={<><h1>{total >= s.previstas ? 'Entreno completo' : `${total} de ${s.previstas} series`}</h1><Balance s={s} /></>}>
       <div className="pila ancha">
         <Comparado s={s} />
         <header className="pila junta"><h2>¿Cuánto te ha costado?</h2><p className="suave">De 1, muy fácil, a 10, el máximo. Al elegir se cierra el entreno.</p></header>

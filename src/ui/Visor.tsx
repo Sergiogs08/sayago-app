@@ -39,7 +39,7 @@ export function Visor({ m, responder, cerrar }: { m: Mensaje; responder?: (texto
     const q = v1.current; if (!q?.videoWidth) return; vs().forEach((o) => o.pause())
     const k = Math.min(1, 1280 / Math.max(q.videoWidth, q.videoHeight)), w = Math.round(q.videoWidth * k), h = Math.round(q.videoHeight * k), l = tec ? pant.current?.querySelector<HTMLCanvasElement>('.modelo canvas') : null, w2 = l ? Math.round(h * Math.max(0.55, Math.min(1.1, l.width / l.height))) : 0, c = document.createElement('canvas'), x = c.getContext('2d')!
     c.width = w + (w2 && w2 + 4); c.height = h; x.fillStyle = '#0e1114'; x.fillRect(0, 0, c.width, h); x.drawImage(q, 0, 0, w, h)
-    if (l) { const g = x.createRadialGradient(w + 4 + w2 / 2, h * 0.34, 0, w + 4 + w2 / 2, h * 0.34, h * 0.75); g.addColorStop(0, '#5a5e63'); g.addColorStop(0.55, '#3a3e43'); g.addColorStop(1, '#1c1f23'); x.fillStyle = g; x.fillRect(w + 4, 0, w2, h); const e = Math.max(w2 / l.width, h / l.height), sw = w2 / e, sh = h / e; x.drawImage(l, (l.width - sw) / 2, (l.height - sh) / 2, sw, sh, w + 4, 0, w2, h) }
+    if (l) { const g = x.createRadialGradient(w + 4 + w2 / 2, h * 0.34, 0, w + 4 + w2 / 2, h * 0.34, h * 0.75); g.addColorStop(0, '#363a3f'); g.addColorStop(0.55, '#1d2024'); g.addColorStop(1, '#1c1f23'); x.fillStyle = g; x.fillRect(w + 4, 0, w2, h); const e = Math.max(w2 / l.width, h / l.height), sw = w2 / e, sh = h / e; x.drawImage(l, (l.width - sw) / 2, (l.height - sh) / 2, sw, sh, w + 4, 0, w2, h) }
     ponBase(c)
   }
   useEffect(() => { vs().forEach((q) => { q.playbackRate = +vel }) }, [vel, url, par.url])

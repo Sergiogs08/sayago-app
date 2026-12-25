@@ -114,3 +114,9 @@ Sergio: «esto es de tercera, quiero primera».
 - **La comparación con la técnica se sincroniza a mano, con tres marcas.** Detectar la repetición solo sería una estimación que fallaría con mala luz o gente detrás. Tres toques son exactos y de paso dan el ritmo real, medido en el vídeo.
 - **La corrección es una foto normal del chat.** No hace falta tabla nueva ni permiso nuevo, sale sin conexión y caduca como las demás.
 - **El peso de hoy aparece con el último en gris.** No cuenta como dato hasta que se guarda.
+
+## La forja (25/12/2026)
+- **La persona de las demostraciones pasa a ser la escultura.** Una piel casi real se juzga como una persona y siempre pierde: cara de maniquí, piel de cera. El bronce no pretende serlo, deja leer mejor el músculo y es la misma pieza de la portada. Se pierde el realismo de la piel y se gana una imagen que no tiene nadie más.
+- **Metal al rojo y no pintura naranja.** El calor va de 0 en el borde del músculo a 1 en el centro del vientre (`tools/maniqui/calor.py`), las fibras hacen de grietas y el halo sale solo de lo que arde, con la profundidad de la escena.
+- **Cada pantalla abre con su protagonista.** La estatua se queda donde dice algo (hoy, entreno, cuerpo, revisión). En Dieta y Progreso estorbaba: ahí manda la cifra.
+- **La gráfica 3D de fuerza se quita.** No se leía a 390 px. La sustituye una lista con el trazo de cada ejercicio, que además sirve para elegirlo.
