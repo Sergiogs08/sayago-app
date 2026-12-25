@@ -7,14 +7,14 @@ export type Mat = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 export interface Malla { clave: string; v: Float32Array; lo: V; hi: V; rotulo?: Rotulo }
 /** Letras en relieve: se pintan en un lienzo y se proyectan de lado (`x`, los discos) o de frente (`z`, las placas) sobre la zona [x0, y0, x1, y1] */
 export interface Rotulo { cara: 'x' | 'z'; zona: [number, number, number, number]; ancho: number; alto: number; pinta: (x: CanvasRenderingContext2D) => void }
-export interface Pieza { f: 'caja' | 'cil' | 'disco' | 'malla'; g?: Malla; /** cuánto la levanta el cable con la carga arriba */ sube?: number; c: V; q: Q; /** medios lados; cilindro y disco van a lo largo de X */ s: V; m: Mat }
-export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** sitio de cada punto en el atlas de la piel */ uv: Uint16Array; /** relieve en u y en v, fibra, tinte y porción de músculo, horneados de la escultura grande */ piel?: ImageBitmap[]; tri: Uint16Array | Uint32Array }
+export interface Pieza { f: 'caja' | 'cil' | 'disco' | 'malla'; g?: Malla; /** cuánto la levanta el cable con la carga arriba */ sube?: number; /** lo que se mueve con el atleta va pintado de otro color que el bastidor */ movil?: boolean; c: V; q: Q; /** medios lados; cilindro y disco van a lo largo de X */ s: V; m: Mat }
+export interface Cuerpo extends Reposo { v: number; t: number; escala: number; ancho: 2 | 4; pos: Int16Array; peso: Uint8Array; /** sombra propia, tela (128 es el dobladillo), pelo y porción de músculo */ trato: Uint8Array; /** normal y mezcla con la porción vecina */ dato: Int8Array; /** sitio de cada punto en el atlas de la piel */ uv: Uint16Array; /** relieve en u y en v, fibra, tinte y porción de músculo, horneados de la escultura grande; piel a color y zapatilla */ piel?: ImageBitmap[]; tri: Uint16Array | Uint32Array }
 export interface Encuadre { giro: number; alza: number; centro: V; radio: number; /** medio ancho y medio fondo de la peana, y su centro */ peana: [number, number, number, number]; /** puntos que hay que ver: el cuerpo en todo el recorrido y lo que tiene cerca */ pts?: V[] }
 
 let cuerpo: Promise<Cuerpo> | null = null
 const trae = async (r: string) => { const x = await fetch(r); if (!x.ok) throw new Error('Sin modelo'); return x }
 // Va comprimida; si el servidor ya la abrió, o el móvil es antiguo y no sabe abrirla, se usa tal cual
-const VER = '8', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m']
+const VER = '9', CAPAS = ['piel-u', 'piel-v', 'piel-f', 'piel-t', 'piel-m', 'piel-c', 'zapato']
 const malla = async () => { if (typeof DecompressionStream === 'undefined') return (await trae(`/maniqui/atleta${VER}.bin`)).arrayBuffer(); const b = await (await trae(`/maniqui/atleta${VER}.sgz`)).arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b }
 const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/${n}${VER}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
@@ -28,7 +28,7 @@ export const tubo = (a: V, b: V, r: number, m: Mat): Pieza => { const d = menos(
 export const disco = (a: V, b: V, r: number, m: Mat = 0): Pieza => ({ ...tubo(a, b, r, m), f: 'disco' })
 export const caja = (c: V, s: V, m: Mat, q: Q = [0, 0, 0, 1]): Pieza => ({ f: 'caja', c, q, s, m })
 
-export const piezaMalla = (g: Malla, c: V = [0, 0, 0], q: Q = [0, 0, 0, 1], sube?: number): Pieza => ({ f: 'malla', g, c, q, s: [1, 1, 1], m: 4, sube })
+export const piezaMalla = (g: Malla, c: V = [0, 0, 0], q: Q = [0, 0, 0, 1], sube?: number, movil?: boolean): Pieza => ({ f: 'malla', g, c, q, s: [1, 1, 1], m: 4, sube, movil })
 
 const COMUN = `
 vec3 gira(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }`
@@ -80,10 +80,12 @@ vec3 metal(vec3 f0, vec3 N, vec3 V, float ru, float s, float ao){ float f=fres(N
 vec3 barniz(vec3 b, vec3 N, vec3 V, float ru, float k, float s, float ao){ float f=fres(N,V); return b*difusa(N,s,ao)+estudio(reflect(-V,N),ru)*(.04+.96*f)*k*ocl(max(0.,dot(N,V)),ao,ru)*(.6+.4*s); }
 `
 const FS_CUERPO = `#version 300 es
-${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm; uniform vec4 uMus[46];
+${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm, uPc, uPz; uniform vec4 uMus[46];
 void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN); if(uEsp>.5) N.y=-N.y; vec3 Ng=N;
+  float ao0=hueco(), s0=sombra(vL,max(0.,dot(Ng,uLz)));
+  if(vA.z>.86&&vA.z<.93){ /* zapatilla: tejido, suela y cordones */ vec4 z=texture(uPz,vF); const float q=1./1024.; float dhx=dFdx(z.a), dhy=dFdy(z.a); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dhx+cross(N,gx)*dhy; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.03/max(1e-6,abs(de))); float cl=smoothstep(.2,.5,z.g); vec3 c=barniz(z.rgb,N,V,mix(.72,.5,cl),mix(.35,.8,cl),s0,ao0); o=vec4(tono(c),1.); if(uEsp>.5) o*=.22*smoothstep(-5.,0.,vP.y); return; }
   /* qué músculo es: nueve puntos con pesos de B-spline, para que la frontera sea una curva lisa a cualquier distancia; la tela, por su distancia al dobladillo */
-  vec2 e1=abs(dFdx(vF)), e2=abs(dFdy(vF)); float paso=clamp(max(max(e1.x,e1.y),max(e2.x,e2.y))*2048.*.6,1.,6.), fu=0.; vec2 st=vF*2048.-.5, ce=floor(st+.5), fr=st-ce; vec3 bx=vec3(.5*(.5-fr.x)*(.5-fr.x),.75-fr.x*fr.x,.5*(.5+fr.x)*(.5+fr.x)), by=vec3(.5*(.5-fr.y)*(.5-fr.y),.75-fr.y*fr.y,.5*(.5+fr.y)*(.5+fr.y));
+  vec2 e1=abs(dFdx(vF)), e2=abs(dFdy(vF)); float paso=clamp(max(max(e1.x,e1.y),max(e2.x,e2.y))*2048.*.6,1.2,6.), fu=0.; vec2 st=vF*2048.-.5, ce=floor(st+.5), fr=st-ce; vec3 bx=vec3(.5*(.5-fr.x)*(.5-fr.x),.75-fr.x*fr.x,.5*(.5+fr.x)*(.5+fr.x)), by=vec3(.5*(.5-fr.y)*(.5-fr.y),.75-fr.y*fr.y,.5*(.5+fr.y)*(.5+fr.y));
   for(int i=0;i<9;i++){ int cx=i%3, cy=i/3; int k=int(texture(uPm,(ce+.5+vec2(float(cx-1),float(cy-1))*paso)/2048.).r*255.+.5); vec4 mu=uMus[k&63]; fu+=(vR.x>0.?mu.x:mu.y)*bx[cx]*by[cy]; }
   float te=clamp(.5+(vA.y-.502)/max(fwidth(vA.y)*1.2,.004),0.,1.);
   float an=mix(mix(.60,.05,clamp((vR.y+1.)/1.15,0.,1.)),.52,smoothstep(-.1,.3,vR.z)), ing=(1.-smoothstep(an-.07,an+.07,abs(vR.x)))*smoothstep(-.03,.03,vR.y-mix(-1.06,-.76,smoothstep(0.,.45,abs(vR.x))))*(1.-smoothstep(-.12,.12,vR.y-mix(.25,.80,smoothstep(-.1,.3,vR.z)))), tela=max(te,smoothstep(.3,.5,ing)), or=smoothstep(.36,.94,fu)*(1.-smoothstep(.3,.5,ing)), tenue=smoothstep(.04,.26,fu)*(1.-or)*(1.-tela); tela*=1.-or;
@@ -91,40 +93,41 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   /* relieve horneado: la misma base de cada triángulo que usó el horno, en la postura de ahora */
   vec2 g=(vec2(texture(uPu,vF).r,texture(uPv,vF).r)-.50196)*2.; /* axila: el pliegue se horneó con el brazo bajado; al subirlo quedaría como una muesca */ { float lg=length(g), ax=smoothstep(.8,1.2,abs(vR.x))*smoothstep(1.2,2.,vR.y)*(1.-smoothstep(5.2,5.9,vR.y)); g*=mix(1.,min(1.,mix(.13,.32,smoothstep(.2,.6,vR.z))/max(lg,.001)),ax); } vec3 d1=dFdx(vP), d2=dFdy(vP); if(uEsp>.5){ d1.y=-d1.y; d2.y=-d2.y; } vec2 t1=dFdx(vF), t2=dFdy(vF); vec3 c2=cross(d2,N), c1=cross(N,d1); float de=sign(dot(d1,c2)); vec3 T=c2*t1.x+c1*t2.x, B=c2*t1.y+c1*t2.y; T*=de/max(length(T),1e-12); B*=de/max(length(B),1e-12);
   N=normalize(N+(T*g.x+B*g.y)*mix(1.,.8,or)*mix(1.,.35,tela));
-  { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+carne*(1.-or)*.14)); }
+  { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+carne*(1.-or)*.05)); }
   if(dot(N,V)<0.) N=normalize(N-V*dot(N,V)*1.02);
-  float a=mix(.25,1.,vA.x)*hueco(), nl=max(0.,dot(N,uLz)), s=sombra(vL,max(0.,dot(Ng,uLz)));
-  vec3 m=mix(vec3(.007,.0075,.009),vec3(.050,.053,.060),ti); m=mix(m,vec3(.0085,.0092,.0115),tela);
-  float ru=mix(mix(mix(.39,.50,pel),.80,tela),.10,ojo), kk=mix(mix(mix(1.10,.55,pel),.22,tela),1.7,ojo);
-  vec3 c=barniz(m,N,V,ru,kk,s,a);
-  /* piel: la luz se cuela un poco más allá de la sombra */
-  c+=m*carne*(1.-or)*.35*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6);
-  /* tela: pelusilla a contraluz */
-  c+=tela*vec3(.020,.022,.027)*pow(1.-max(0.,dot(N,V)),3.)*a+tela*vec3(.0050,.0054,.0064)*(.55+.45*dot(Ng,V))*a; /* y un relleno, que en negro puro las perneras parecen agujeros */
+  /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=smoothstep(7.05,7.45,vR.y)*smoothstep(.2,.9,vR.z)*(1.-pel); float a=mix(mix(.35,1.,vA.x)*ao0,1.,.42*cara), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,.30*cara);
+  vec3 pi=texture(uPc,vF).rgb; float su=(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,length(uOjo-vP)));
+  vec3 m=mix(pi*mix(.72,1.,ti)*vec3(.92,.90,.88),vec3(.0125,.0135,.0160)*(.85+.5*abs(sin(vR.y*70.)*sin(vR.x*70.+vR.z*70.))),tela); m=mix(m,pi,ojo);
+  float ru=mix(mix(mix(.47+su*.10,.55,pel),.85,tela),.08,ojo), kk=mix(mix(mix(.62,.42,pel),.25,tela),1.4,ojo);
+  /* piel: el rojo atraviesa el relieve y se cuela en la sombra; el azul se queda en la superficie */
+  vec3 Nr=normalize(mix(N,Ng,.55*carne)), f1=difusa(Nr,sqrt(s),mix(a,1.,.18)), f2=difusa(N,s,a); vec3 lu=mix(f2,vec3(mix(f2.r,f1.r,.75),mix(f2.g,f1.g,.30),f2.b),carne);
+  float fz=fres(N,V); vec3 br=estudio(reflect(-V,N),ru)*(.040+.60*fz)*kk*ocl(max(0.,dot(N,V)),a,ru)*(.55+.45*s)+carne*estudio(reflect(-V,N),.24)*(.006+.20*fz)*a*(.4+.6*s);
+  vec3 c=m*lu+br+carne*vec3(.050,.016,.008)*pow(1.-max(0.,dot(Ng,V)),2.5)*a;
+  c+=tela*vec3(.030,.032,.038)*pow(1.-max(0.,dot(N,V)),3.)*a;
   /* músculo encendido: brasa en los surcos, fuego en la cresta */
-  float hf=smoothstep(.12,.92,h); vec3 au=mix(vec3(.34,.050,.008),vec3(.95,.335,.050),hf);
-  vec3 q=metal(mix(au,vec3(1.,.62,.30),.35),N,V,.38,s,mix(.4,1.,a))*.50+au*difusa(N,s,a)*.74+au*vec3(1.,.50,.16)*(.06+uPulso*.24)+vec3(1.,.34,.05)*pow(1.-max(0.,dot(N,V)),4.)*.30*uPulso;
+  float hf=smoothstep(.12,.92,h); vec3 au=mix(vec3(.26,.010,.006),vec3(.95,.115,.030),hf);
+  vec3 q=metal(mix(au,vec3(1.,.50,.34),.35),N,V,.36,s,mix(.4,1.,a))*.42+au*difusa(N,s,a)*.80+au*vec3(1.,.42,.20)*(.05+uPulso*.26)+vec3(1.,.20,.05)*pow(1.-max(0.,dot(N,V)),4.)*.30*uPulso;
   c=mix(c,q,max(or,tenue*.38));
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.20*smoothstep(-5.,0.,vP.y); }`
 const FS_PIEZA = `#version 300 es
-${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o; uniform float uForma; uniform sampler2D uRo; uniform vec4 uZona;
+${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o; uniform float uForma, uMovil; uniform sampler2D uRo; uniform vec4 uZona;
 void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN), c; float ao=hueco(), nl=max(0.,dot(N,uLz)), s=sombra(vL,nl), le=length(uOjo-vP), r=length(vR.yz)/vS.y;
-  if(vS.w<.5){ /* tapizado: piel negra de grano fino */ vec3 b=vec3(ruido(vR*21.),ruido(vR*21.+7.),ruido(vR*21.+13.))-.5; N=normalize(N+b*.13*(1.-smoothstep(60.,110.,le))); c=barniz(vec3(.0125,.0130,.0150),N,V,.55,.85,s,ao); }
+  if(vS.w<.5){ /* tapizado: vinilo negro de grano fino */ vec3 b=vec3(ruido(vR*21.),ruido(vR*21.+7.),ruido(vR*21.+13.))-.5; N=normalize(N+b*.11*(1.-smoothstep(60.,110.,le))); c=barniz(vec3(.0150,.0155,.0175),N,V,.46,1.05,s,ao); }
   else if(vS.w<1.5) c=barniz(vec3(.040,.042,.047),N,V,.65,.35,s,ao); /* costura y herraje oscuro */
   else if(vS.w<2.5){ float ce=.94+.12*ruido(vR*vec3(2.,60.,60.)); c=metal(vec3(.62,.64,.67)*ce,N,V,.20,s,ao); } /* acero pulido */
   else if(vS.w>7.5){ /* moleteado: dos familias de estrías en diamante, que se funden en un satinado cuando ya no caben en el píxel */ float an=atan(vR.z,vR.y)*9.,pa=length(vec2(dFdx(vR.x),dFdy(vR.x)))*52.; vec2 k=vec2(vR.x*52.+an,vR.x*52.-an); float ve=1.-smoothstep(.7,2.2,pa); N=normalize(N+.20*ve*vec3(sin(k.x)+sin(k.y),0.,0.)); c=metal(vec3(.40,.42,.45),N,V,mix(.52,.34,ve),s,ao)*(1.-.16*ve*(1.-max(cos(k.x),cos(k.y)))); }
-  else if(vS.w>6.5){ bool la=uZona.w<0.; vec2 q=la?vec2(vR.z*(vR.x>0.?-1.:1.),vR.y):vec2(vR.x*(dFdx(vR.x)*dFdy(vR.y)<dFdx(vR.y)*dFdy(vR.x)?-1.:1.),vR.y) /* leído desde donde se mire, nunca del revés */; vec4 z=vec4(uZona.xyz,la?-uZona.w:uZona.w-50.); vec2 u=(q-z.xy)/(z.zw-z.xy); if(la) u=q/z.z*.5+.5; vec3 cR=normalize(cross(dFdx(vR),dFdy(vR))); float h=texture(uRo,vec2(u.x,1.-u.y)).r*(la?1.:smoothstep(.3,.55,abs(cR.z))); /* en una bola, el rótulo no se estira por los bordes */ vec2 dh=vec2(dFdx(h),dFdy(h)); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dh.x+cross(N,gx)*dh.y; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.05/max(1e-6,abs(de))*smoothstep(90.,20.,le));
+  else if(vS.w>6.5){ bool la=uZona.w<0.; vec2 q=la?vec2(vR.z*(vR.x>0.?-1.:1.),vR.y):vec2(vR.x*(dFdx(vR.x)*dFdy(vR.y)<dFdx(vR.y)*dFdy(vR.x)?-1.:1.),vR.y) /* leído desde donde se mire, nunca del revés */; vec4 z=vec4(uZona.xyz,la?-uZona.w:uZona.w-50.); vec2 u=(q-z.xy)/(z.zw-z.xy); if(la) u=q/z.z*.5+.5; vec3 cR=normalize(cross(dFdx(vR),dFdy(vR))); float pl=la?1.:smoothstep(.3,.55,abs(cR.z)); vec2 ur=vec2(u.x,1.-u.y), ux=dFdx(ur), uy=dFdy(ur); float h=texture(uRo,ur).r*pl; /* en una bola, el rótulo no se estira por los bordes */ vec2 dh=.5*pl*vec2(texture(uRo,ur+ux).r-texture(uRo,ur-ux).r,texture(uRo,ur+uy).r-texture(uRo,ur-uy).r); vec3 gx=dFdx(vP), gy=dFdy(vP); vec3 g=cross(gy,N)*dh.x+cross(N,gx)*dh.y; float de=dot(gx,cross(gy,N)); N=normalize(N-g*sign(de)*.05/max(1e-6,abs(de))*smoothstep(90.,20.,le));
     vec3 b=vec3(ruido(vR*34.),ruido(vR*34.+7.),ruido(vR*34.+13.))-.5; N=normalize(N+b*.05*(1.-h)); float l=smoothstep(.35,.65,h); c=barniz(mix(vec3(.021,.022,.025),vec3(.56,.56,.55),l),N,V,.46,mix(.95,.5,l),s,ao); }
   else if(vS.w>5.5) c=barniz(vec3(.030,.031,.035)*(.85+.3*ruido(vR*vec3(3.,40.,40.))),N,V,.42,1.,s,ao);
   else if(vS.w>4.5) c=barniz(vec3(.0085),N,V,.75,.5,s,ao);
-  else if(vS.w>3.5) c=barniz(vec3(.026,.028,.032),N,V,.36,.95,s,ao); /* bastidor lacado */
+  else if(vS.w>3.5){ /* pintura al horno, con su piel de naranja: clara en el bastidor, grafito en lo que se mueve */ vec3 b=vec3(ruido(vR*15.),ruido(vR*15.+7.),ruido(vR*15.+13.))-.5; N=normalize(N+b*.035*(1.-smoothstep(50.,100.,le))); c=barniz(mix(vec3(.200,.207,.218),vec3(.022,.024,.028),uMovil),N,V,mix(.33,.24,uMovil),mix(1.5,1.6,uMovil),s,ao); }
   else c=barniz(vec3(.78,.27,.030),N,V,.42,.9,s,ao)+vec3(.05,.015,.001); /* cinta */
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.16*smoothstep(-5.,0.,vP.y); }`
 const FS_SUELO = `#version 300 es
 ${LUZ}in vec3 vP, vN, vR; in vec4 vL; flat in vec4 vS; out vec4 o;
 /* Suelo de goma oscura: solo existe donde llega la luz */
 void main(){ if(vN.y<.5) discard; vec3 V=normalize(uOjo-vP); vec2 q=vR.yz/vS.yz; float d=length(q), s=sombra(vL,1.), ao=hueco(); float gr=ruido2(vP.xz*38.)*.5+ruido2(vP.xz*11.)*.5; vec3 N=normalize(vec3((ruido2(vP.xz*46.)-.5)*.10,1.,(ruido2(vP.xz*46.+9.)-.5)*.10));
-  float mota=smoothstep(.86,.9,r2(floor(vP.xz*16.)))*.35; vec3 c=barniz(vec3(.0135,.0145,.0170)*(.8+.4*gr)+vec3(.014)*mota,N,V,.58,.50,s,ao); float al=1.-smoothstep(.10,1.,d); al*=al; o=vec4(tono(c),1.)*al*.90; }`
+  float mota=smoothstep(.86,.9,r2(floor(vP.xz*16.)))*.35; vec3 c=barniz(vec3(.052,.054,.058)*(.82+.36*gr)+vec3(.05)*mota,N,V,.55,.55,s,ao); float al=1.-smoothstep(.22,1.,d); al*=al; o=vec4(tono(c),1.)*al; }`
 // Estela: el camino de la carga. Hueso donde vuelve y fuego donde se hace fuerza; por detrás del cuerpo solo se intuye
 const VS_ESTELA = `#version 300 es
 layout(location=0) in vec3 aA; layout(location=1) in vec3 aB; layout(location=2) in vec3 aQ; uniform mat4 uV; uniform vec2 uTam; uniform float uAncho; out vec2 vQ;
@@ -190,7 +193,7 @@ export class Escultura {
     g.activeTexture(g.TEXTURE0); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE)
     this.tex = g.createTexture()!; g.bindTexture(g.TEXTURE_2D, this.tex); g.texStorage2D(g.TEXTURE_2D, 1, g.DEPTH_COMPONENT24, LS, LS); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL]] as const) g.texParameteri(g.TEXTURE_2D, k, v)
     const an = g.getExtension('EXT_texture_filter_anisotropic'); g.pixelStorei(g.UNPACK_ALIGNMENT, 1)
-    this.piel = (c.piel ?? []).map((b, i) => { const t = g.createTexture()!; g.activeTexture(g.TEXTURE8 + i); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, b); if (i === 4) { g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST); return t } g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); if (an) g.texParameterf(g.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t }); g.activeTexture(g.TEXTURE0)
+    this.piel = (c.piel ?? []).map((b, i) => { const t = g.createTexture()!; g.activeTexture(g.TEXTURE8 + i); g.bindTexture(g.TEXTURE_2D, t); if (i > 4) g.texImage2D(g.TEXTURE_2D, 0, g.SRGB8_ALPHA8, g.RGBA, g.UNSIGNED_BYTE, b); else g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, b); if (i === 4) { g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST); return t } g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); if (an) g.texParameterf(g.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t }); g.activeTexture(g.TEXTURE0)
     this.fb = g.createFramebuffer()!; g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, this.tex, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null)
     g.enable(g.DEPTH_TEST); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(0, 0, 0, 0)
   }
@@ -214,10 +217,10 @@ export class Escultura {
     const q = 17, uL = mult(new Float32Array([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / 40, 0, 0, 0, 0, 1]), mira(e.centro, LZ, [0, 1, 0]))
     const [a, b, px, pz] = e.peana, grupos = (['caja', 'cil', 'disco'] as const).map((f) => piezas.filter((p) => p.f === f)), hechas = piezas.filter((p) => p.f === 'malla'), todas: Pieza[] = [...grupos.flat(), { f: 'cil', c: [px, -0.24, pz] as V, q: hacia([1, 0, 0], [0, 1, 0]), s: [0.24, Math.max(a, b) * 1.75, Math.max(a, b) * 1.75] as V, m: 0 }], dat = new Float32Array(todas.length * 11); todas.forEach((p, i) => dat.set([...p.c, ...p.q, ...p.s, p.m], i * 11)); g.bindBuffer(g.ARRAY_BUFFER, this.inst); g.bufferData(g.ARRAY_BUFFER, dat, g.DYNAMIC_DRAW)
     const usa = (k: string, m: M4, esp: number) => { const p = this.pr[k]!; g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, m); g.uniformMatrix4fv(p.u('uL'), false, uL); g.uniform1f(p.u('uEsp'), esp); g.uniform3fv(p.u('uOjo'), ojo); g.uniform3fv(p.u('uLz'), LZ); g.uniform1i(p.u('uS'), 0); g.uniform1i(p.u('uAo'), 5); g.uniform2f(p.u('uPx'), 1 / W, 1 / H); g.uniform1i(p.u('uRo'), 4); g.uniform2f(p.u('uGi'), gc, gs); return p }
-    const cuerpo = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
+    const cuerpo = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); g.uniform4fv(p.u('uD'), D); g.uniform1f(p.u('uE'), this.c.escala); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm', 'uPc', 'uPz'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
     const tanda = (fo: number, de: number, k: number) => { if (!k) return; const [v, vs] = this.formas[fo]!; g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) g.vertexAttribPointer(i, n, g.FLOAT, false, 44, o + de * 44); g.drawArraysInstanced(g.TRIANGLES, 0, vs, k) }
     const cosas = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); let de = 0; grupos.forEach((q, f) => { g.uniform1f(p.u('uForma'), f); tanda(f, de, q.length); de += q.length })
-      if (!hechas.length) return; const w = usa(k === 'pieza' ? 'malla' : 'sm', m, esp); g.uniform1f(w.u('uForma'), 4); for (const q of hechas) { const [v, n, t] = this.vaoDe(q.g!), ro = q.g!.rotulo; if (t && k === 'pieza') { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.activeTexture(g.TEXTURE0); g.uniform1i(w.u('uRo'), 4); const z = ro!.zona; g.uniform4f(w.u('uZona'), z[0], z[1], z[2], ro!.cara === 'x' ? -z[3] : z[3] + 50) } g.uniform3fv(w.u('uC'), q.c); g.uniform4fv(w.u('uQ'), q.q); g.bindVertexArray(v); g.drawArrays(g.TRIANGLES, 0, n) } }
+      if (!hechas.length) return; const w = usa(k === 'pieza' ? 'malla' : 'sm', m, esp); g.uniform1f(w.u('uForma'), 4); for (const q of hechas) { const [v, n, t] = this.vaoDe(q.g!), ro = q.g!.rotulo; if (t && k === 'pieza') { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.activeTexture(g.TEXTURE0); g.uniform1i(w.u('uRo'), 4); const z = ro!.zona; g.uniform4f(w.u('uZona'), z[0], z[1], z[2], ro!.cara === 'x' ? -z[3] : z[3] + 50) } g.uniform1f(w.u('uMovil'), q.movil ? 1 : 0); g.uniform3fv(w.u('uC'), q.c); g.uniform4fv(w.u('uQ'), q.q); g.bindVertexArray(v); g.drawArrays(g.TRIANGLES, 0, n) } }
     g.enable(g.BLEND)
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, LS, LS); g.clear(g.DEPTH_BUFFER_BIT); g.disable(g.CULL_FACE); cuerpo('sc', uL, 0); cosas('sp', uL, 0)
     // Hueco: profundidad a media definición, oclusión y limpieza

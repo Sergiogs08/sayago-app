@@ -23,7 +23,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Acceso y permiso | 9 | 9 | 8 | 9 | 7 | 9 | Contraseñas iguales al usuario; protección de claves filtradas apagada |
 | Hoy | 9 | 9 | 9 | 8 | 9 | 9 | 124 ms de bloqueo al entrar |
 | Entreno y series | 9 | 9 | 9 | 8 | 9 | 9 | Falta uso real en gimnasio |
-| Demostraciones 3D | 9 | 9 | 9 | 7 | 9 | 9 | Fluidez sin medir en teléfonos; de muy cerca, alguna axila mejorable |
+| Demostraciones 3D | 9 | 9 | 9 | 7 | 9 | 9 | Fluidez sin medir en teléfonos; en las flexiones las manos apoyan con el puño, no con la palma |
 | Dieta y diario | 9 | 9 | 9 | 8 | 9 | 9 | Alimentos propios: sin lector de código de barras |
 | Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
 | Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
@@ -72,4 +72,5 @@ Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad 
 - Vitest y la prueba de asesoría comparten base local: nunca a la vez.
 - Al ampliar una lista, lo que buscaba en ella puede cambiar de respuesta: «Fondos» del Excel pasó a ser «Fondos en banco». Cada nombre real de sus hojas tiene su prueba.
 - Un defecto de borde casi nunca se arregla en el borde: el dentado venía del reparto del atlas y los picos del muslo, de los pesos de la articulación.
+- Un fondo oscuro esconde defectos: el apoyo de cuerpo, manos y pies se mide con números, no a ojo.
 - Las palancas se calculan con su eje real: si la mano no sigue el arco de la máquina, la máquina está mal dibujada.

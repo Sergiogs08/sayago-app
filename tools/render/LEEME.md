@@ -14,6 +14,7 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `5d-atleta.py pg.npz at.npz` | De modelo a culturista natural: vientre a cada músculo y surcos entre vecinos |
 | `5e-cabeza.py at.npz mq/base.npz ac.npz` | Cabeza de MakeHuman con el cuello fundido, pelo corto degradado, cejas e iris |
 | `6-maniqui.py ac.npz mq/base.npz mq` | Envuelve la malla articulada de MakeHuman sobre la escultura y hornea venas, fibra, pelo y cara en un atlas: `public/maniqui/atleta*` y `piel-*` |
+| `10-piel-real.py atleta.bin piel base.obj makehuman/data salida` | Lleva la piel fotográfica de MakeHuman 1.3.0 (CC0) al maniquí, iguala el tono, pone ojos y calza las zapatillas. Los ficheros terminados llevan el número de versión |
 | `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |
 | `8-estatua.py ac.npz fin 1800 12 mox 0,1,…,31` | Grafito, músculo encendido y máscara desde 32 ángulos |
 | `9-empaquetar.py fin public/figura/3` | Lo que descarga el móvil |

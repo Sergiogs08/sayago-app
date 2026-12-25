@@ -6,7 +6,7 @@ import { plantea, recorrido } from '../src/maniqui/escena.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
 import { CUBIERTA, IDS_PARTE, PARTES } from '../src/escena/partes.ts'
 import { MUSCULOS } from '../src/dominio/tipos.ts'
-import type { V } from '../src/maniqui/mates.ts'
+import { gira, type V } from '../src/maniqui/mates.ts'
 
 describe('demostraciones en 3D', () => {
   it('cada ejercicio de la biblioteca tiene la suya, y no sobra ninguna', () => { expect(Object.keys(DEMOS).sort()).toEqual(EJERCICIOS.map((e) => e.id).sort()) })
@@ -14,7 +14,7 @@ describe('demostraciones en 3D', () => {
 })
 
 describe('el cuerpo', () => {
-  const b = readFileSync('public/maniqui/atleta8.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
+  const b = readFileSync('public/maniqui/atleta9.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), K = [0, 0.25, 0.5, 0.75, 1]
   it('la malla es válida: índices dentro, pesos completos y las 45 porciones presentes', () => {
     let max = 0; for (const i of c.tri) if (i > max) max = i
     expect(max).toBeLessThan(c.v); expect(c.pos.some((q) => q !== 0)).toBe(true)
@@ -26,6 +26,18 @@ describe('el cuerpo', () => {
     const mal: string[] = []
     for (const [id, d] of Object.entries(DEMOS)) { const cs = recorrido(c, d, false, EJERCICIOS.find((e) => e.id === id)!.equipo === 'barra' ? 10 : 0); if (!!d.quieto !== !cs.length) mal.push(`${id}: ${cs.length} caminos`)
       for (const { x } of cs) { const l = x.slice(1).map((q, i) => Math.hypot(...q.map((v, j) => v - x[i]![j]!) as V)), to = l.reduce((a, b) => a + b, 0); if (!l.every(Number.isFinite) || Math.max(...l) > to * 0.16 + 0.02) mal.push(`${id}: salto de ${Math.max(...l).toFixed(2)} en ${to.toFixed(2)}`) } }
+    expect(mal).toEqual([])
+  })
+  it('ni la piel ni las zapatillas atraviesan el suelo', { timeout: 60000 }, () => {
+    const mal: string[] = []
+    for (const [id, d] of Object.entries(DEMOS)) for (const k of [0, 0.5, 1]) { const { r } = plantea(c, d, k, false, 60, 1); let bajo = 9
+      for (let i = 0; i < c.v; i += 5) { let y = 0; for (let e = 0; e < 4; e++) { const w = c.peso[i * 8 + 4 + e]! / 255; if (!w) continue; const h = c.huesos[c.peso[i * 8 + e]!]!, q = h.startsWith('pie2') ? h.replace('pie2', 'pie1') : h, j = c.juntas[q]!, g = gira(r.q[q]!, [0, 1, 2].map((x) => (c.pos[i * 4 + x]! * c.escala) / 32767 - j[x]!) as V); y += w * (r.p[q]![1] + g[1]) } bajo = Math.min(bajo, y) }
+      if (bajo < -0.1) mal.push(`${id} ${k} baja a ${bajo.toFixed(2)}`) }
+    expect(mal).toEqual([])
+  })
+  it('ningún codo ni rodilla se dobla más de lo que da una persona', { timeout: 40000 }, () => {
+    const dobla = (a: V, b: V, d: V) => { const u = a.map((x, i) => x - b[i]!) as V, v = d.map((x, i) => x - b[i]!) as V; return 180 - (Math.acos((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.hypot(...u) / Math.hypot(...v)) * 180) / Math.PI }, mal: string[] = []
+    for (const [id, d] of Object.entries(DEMOS)) for (const k of K) { const { r } = plantea(c, d, k, false, 60, 1); for (const l of ['L', 'R']) { const co = dobla(r.p['bra1.' + l]!, r.p['ant1.' + l]!, r.p['mano.' + l]!), ro = dobla(r.p['mus1.' + l]!, r.p['pie1.' + l]!, r.p['pie.' + l]!); if (co > 152) mal.push(`${id} ${k} codo ${co.toFixed(0)}`); if (ro > 155) mal.push(`${id} ${k} rodilla ${ro.toFixed(0)}`) } }
     expect(mal).toEqual([])
   })
   it('en todos los ejercicios las manos llegan a su agarre y los pies no atraviesan el suelo', { timeout: 40000 }, () => {

@@ -66,7 +66,7 @@ export function Demo({ ej, demo, kg, usar }: { ej: Ejercicio; demo: string; /** 
         e.entra = Math.min(1, e.entra + dt * 1.9); const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : momento(e.t, d.baja), otro = !!d.alterna && n % 2 === 1, oL = oro[otro ? 1 : 0]!, { r, piezas } = plantea(ta.c, d, q.k, otro, pesoRef.current, e.entra, quieto0 ? 0 : d.quieto ? Math.sin(e.t * 1.6) : aire(e.t, d.baja)), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
         const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
-        let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); c.radio /= e.zoom
+        let c: Encuadre = enmarca(base, e.giro + (e.anda && !e.tocado && !quieto0 ? Math.sin(e.t * 0.42) * 0.16 : 0), e.alza, W / H); if (W > H * 0.85) { c.radio *= 1.09; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.035, c.centro[2]] } c.radio /= e.zoom
         // el título va encima del plató: la figura se encoge y baja lo justo para que no le tape la cara
         if (techo) { const h = cj.clientHeight, z = 1 - e.cerca, q = 1 + z * (h / (h - techo - 14) - 1); c = { ...c, radio: c.radio * q, centro: mas(c.centro, [0, z * (techo - 14) * c.radio * q / Math.min(1, W / H) / h, 0]) } }
         if (e.cerca > 0 && foco) { const p = r.p[foco[0]]!, z = e.cerca, m = (a: number, b: number) => a + (b - a) * z; c = { ...c, centro: mas(por(c.centro, 1 - z), por(p, z)) as V, radio: m(c.radio, foco[2] * 1.15 / e.zoom) } }

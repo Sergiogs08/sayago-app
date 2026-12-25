@@ -33,7 +33,7 @@ export function resolver(c: Reposo, s: Postura): Resuelto {
     const f0 = uni(menos(j('mano'), j('ant1'))), tw = torsion(qm(qi(br.qb), qh), f0)
     q[n('ant1')] = qm(br.qb, eje(f0, tw * 0.2)); p[n('ant1')] = br.codo; q[n('ant2')] = qm(br.qb, eje(f0, tw * 0.62)); p[n('ant2')] = mas(br.codo, gira(br.qb, menos(j('ant2'), j('ant1')))); q[n('mano')] = qh; p[n('mano')] = br.fin
     // Pierna
-    const z = ps[i]!, qf = euler(z.punta ?? 0, z.giro ?? 8), C = mas(p.pelvis!, gira(qp, menos(j('mus1'), J.pelvis!))), bola: V = [j('dedos')[0], c.suelo, j('dedos')[2]], base: V = z.delante ? bola : [j('pie')[0], c.suelo, j('pie')[2]], to = mas(z.p, gira(qf, menos(j('pie'), base)))
+    const z = ps[i]!, qf = euler(z.punta ?? 0, z.giro ?? 8), C = mas(p.pelvis!, gira(qp, menos(j('mus1'), J.pelvis!))), bola: V = [j('dedos')[0], c.suelo - 0.36 * Math.sin(Math.max(0, z.punta ?? 0) * Math.PI / 180) ** 2, j('dedos')[2]], base: V = z.delante ? bola : [j('pie')[0], c.suelo, j('pie')[2]], to = mas(z.p, gira(qf, menos(j('pie'), base)))
     const pr = miembro(C, to, j('mus1'), j('pie1'), j('pie'), z.polo ?? gira(euler(0, z.giro ?? 8), [0, 0.15, 1]), true), m0 = uni(menos(j('pie1'), j('mus1'))), qb = qm(hacia(uni(gira(qp, m0)), uni(menos(pr.codo, C))), qp)
     q[n('mus1')] = slerp(slerp(qp, qb, 0.8), pr.qa, 0.5); p[n('mus1')] = C; q[n('mus2')] = pr.qa; p[n('mus2')] = mas(C, gira(pr.qa, menos(j('mus2'), j('mus1')))); q[n('pie1')] = pr.qb; p[n('pie1')] = pr.codo; q[n('pie')] = qf; p[n('pie')] = pr.fin
     q[n('dedos')] = z.delante ? euler(Math.min(0, z.punta ?? 0) + Math.max(0, (z.punta ?? 0) * 0.15), z.giro ?? 8) : qf; p[n('dedos')] = mas(pr.fin, gira(qf, menos(j('dedos'), j('pie'))))

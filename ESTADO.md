@@ -2,6 +2,13 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`.
 
+## Demostraciones realistas (25/12/2026)
+- [x] Atleta con piel fotográfica, ojos, zapatillas y calcetines; músculo que trabaja en rojo; bordes de músculo y pantalón limpios
+- [x] Máquinas con tubo de sala, soldaduras, tornillos, torre de placas carenada y partes móviles en grafito; silla romana y tobillera nuevas
+- [x] Codos y rodillas dentro de lo humano y piel sin atravesar el suelo, medido en todos los ejercicios
+- [x] Título y botones de la demostración ya no tapan al atleta en escritorio
+- [ ] Pruebas con base de datos (servidor, asesoría, avisos) sin repetir en esta versión: no cambia nada de la base
+
 ## Demostraciones, máquinas y maniquí (madrugada del 25/12/2026)
 - [x] Maniquí nuevo: malla que se dobla bien envuelta sobre la escultura, cara, pelo corto, venas y fibra; fronteras de músculo lisas; sin picos al abrir las piernas
 - [x] 230 ejercicios con demostración (eran 126): variantes de agarre, ángulo, apoyo y carga, brazos independientes, landmine, pesa rusa y máquinas de discos nuevas

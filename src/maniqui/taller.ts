@@ -20,8 +20,11 @@ const tapa = (o: Obra, A: V[], n: V, m: Mat) => { const c = por(A.reduce((s, q) 
 /** Sección rectangular de cantos redondos: [x, y, nx, ny] */
 const seccion = (w: number, h: number, c: number, K = 5) => { const r: [number, number, number, number][] = []; for (const [sx, sy, g] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]] as const) for (let i = 0; i <= K; i++) { const a = (g + i / K) * Math.PI / 2, x = Math.cos(a), y = Math.sin(a); r.push([sx * (w - c) + x * c, sy * (h - c) + y * c, x, y]) } return r }
 
+/** Los bastidores de sala son de tubo gordo: lo que se mide a ojo de catálogo se engorda aquí una sola vez */
+const GORDO = 1.2, esTubo = (w: number, h: number, m: Mat) => m === 4 && w >= 0.2 && w <= 0.46 && h >= 0.14 && h <= 0.42
 /** Perfil soldado que sigue un camino, con los codos curvados. `w` es medio ancho (hacia X si puede) y `h` medio canto */
 export function perfil(o: Obra, pts: V[], w: number, h: number, m: Mat = 4, op: { codo?: number; canto?: number; lado?: V; topes?: boolean } = {}) {
+  const tubo = esTubo(w, h, m); if (tubo) { w *= GORDO; h *= GORDO }
   const co = op.codo ?? 0.9, c = Math.min(op.canto ?? 0.14, w, h), via: V[] = [pts[0]!]
   for (let i = 1; i < pts.length - 1; i++) { const A = pts[i - 1]!, B = pts[i]!, C = pts[i + 1]!, a = menos(A, B), b = menos(C, B), la = largo(a), lb = largo(b), d = Math.min(co, la * 0.48, lb * 0.48), p = mas(B, por(a, d / la)), q = mas(B, por(b, d / lb)); for (let k = 0; k <= 8; k++) { const t = k / 8; via.push(mas(mas(por(p, (1 - t) ** 2), por(B, 2 * t * (1 - t))), por(q, t * t))) } }
   via.push(pts[pts.length - 1]!)
@@ -31,6 +34,9 @@ export function perfil(o: Obra, pts: V[], w: number, h: number, m: Mat = 4, op: 
   const F = aro(via[0]!, ta[0]!, b); tela(o, F, A, m); tapa(o, F.map((q) => q.p), por(ta[0]!, -1), m)
   for (let i = 1; i < n; i++) { const u = i === n - 1, B = aro(u ? menos(via[i]!, por(ta[i]!, b)) : via[i]!, ta[i]!, 0); tela(o, A, B, m); A = B }
   const G = aro(via[n - 1]!, ta[n - 1]!, b); tela(o, A, G, m); tapa(o, G.map((q) => q.p), ta[n - 1]!, m)
+  // soldadura en cada extremo que muere contra otro tubo
+  if (tubo && !op.topes) for (const [q, t] of [[via[0]!, ta[0]!], [via[n - 1]!, por(ta[n - 1]!, -1)]] as const) { lado = L0; const z = [[0.0, 0.0], [0.03, -0.035], [0.075, -0.035], [0.11, 0.0]].map(([x, e]) => aro(mas(q, por(t, x!)), t, e!)); for (let i = 0; i < 3; i++) tela(o, z[i]!, z[i + 1]!, m) }
+  if (tubo && op.topes) for (const [q, t] of [[via[0]!, ta[0]!], [via[n - 1]!, por(ta[n - 1]!, -1)]] as const) torno(o, mas(mas(q, por(t, 0.48)), [0, h, 0]), [0, 1, 0], [[-0.01, 0.17], [0.02, 0.165], [0.025, 0.1], [0.09, 0.1], [0.1, 0.07], [0.1, 0]], 2, 6)
   if (op.topes) for (const [q, t] of [[via[0]!, por(ta[0]!, -1)], [via[n - 1]!, ta[n - 1]!]] as const) perfil(o, [menos(q, por(t, 0.12)), mas(q, por(t, 0.12))], w + 0.035, h + 0.035, 5, { canto: c + 0.03, lado: L0 })
 }
 /** Pieza de torno alrededor de un eje: perfil [avance, radio] */
@@ -87,14 +93,22 @@ const num = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
 const PASO = 0.27, Y0 = 0.9, ZP = -0.98
 /** Columna de polea con su pila. Mira hacia +Z y las placas van detrás; `n` son las que se lleva el pasador */
 export function columna(o: Obra, alto: number, n: number) {
-  perfil(o, [[0, 0.22, 0.1], [0, alto, 0.1], [0, alto, -2.05], [0, 0.22, -2.05]], 0.36, 0.3, 4, { codo: 1.1, canto: 0.16 }); perfil(o, [[-1.55, 0.2, 0.1], [1.55, 0.2, 0.1]], 0.3, 0.19, 4, { topes: true }); perfil(o, [[-1.55, 0.2, -2.05], [1.55, 0.2, -2.05]], 0.3, 0.19, 4, { topes: true }); perfil(o, [[0, 0.2, 0.1], [0, 0.2, -2.05]], 0.34, 0.17, 4)
-  for (let y = 2.2; y < alto - 1.8; y += 0.62) torno(o, [0, y, 0.395], [0, 0, 1], [[0, 0.105], [0.014, 0.095], [0.014, 0]], 5, 14)
+  perfil(o, [[0, 0.22, 0.1], [0, alto, 0.1], [0, alto, -2.05], [0, 0.22, -2.05]], 0.36, 0.3, 4, { codo: 1.1, canto: 0.16 }); perfil(o, [[-1.95, 0.2, 0.1], [1.95, 0.2, 0.1]], 0.3, 0.19, 4, { topes: true }); perfil(o, [[-1.95, 0.2, -2.05], [1.95, 0.2, -2.05]], 0.3, 0.19, 4, { topes: true }); perfil(o, [[0, 0.2, 0.1], [0, 0.2, -2.05]], 0.34, 0.17, 4)
   for (const s of [-1, 1]) tuboM(o, [0.62 * s, 0.35, ZP], [0.62 * s, alto - 0.5, ZP], 0.075, 2, 14); perfil(o, [[-0.9, alto - 0.42, ZP], [0.9, alto - 0.42, ZP]], 0.22, 0.1, 4)
   for (const s of [-1, 1]) torno(o, [0.62 * s, 0.4, ZP], [0, 1, 0], [[0, 0.2], [0.34, 0.2], [0.36, 0.12]], 5, 16)
-  // Laterales de chapa con filo dorado, como las torres de sala
-  for (const s of [-1, 1]) { const H = Y0 + PLACAS * PASO + 1.5, con = (e: number): [number, number][] => [[ZP - 0.62 + e, 0.42 + e], [ZP + 0.62 - e, 0.42 + e], [ZP + 0.62 - e, H - 0.5 - e], [ZP + 0.34 - e, H - e], [ZP - 0.34 + e, H - e], [ZP - 0.62 + e, H - 0.5 - e]]; chapa(o, 1.2 * s, con(0), 0.05, 4); cordon(o, con(0.06).map(([z, y]) => [1.255 * s, y, z] as V), 0.022, 1, 6) }
+  // Carenado: dos costados de chapa hasta arriba, con la cara hundida en oscuro, y una visera que los une
+  for (const s of [-1, 1]) { const con = (e: number) => costado(alto, e); chapa(o, FL * s, con(0), 0.07, 4); cordon(o, con(0.2).map(([z, y]) => [(FL + 0.088) * s, y, z] as V), 0.022, 1, 6)
+    for (const [z, y] of [[ZP - 0.86, 0.75], [ZP + 0.86, 0.75], [ZP - 0.86, alto - 1.5], [ZP + 0.86, alto - 1.5]] as const) torno(o, [(FL + 0.07) * s, y, z], [s, 0, 0], [[0, 0.075], [0.03, 0.07], [0.03, 0]], 2, 12) }
+  perfil(o, [[-FL, alto - 0.3, ZP], [FL, alto - 0.3, ZP]], 0.8, 0.1, 4, { canto: 0.05 }); for (const y of [0.52]) perfil(o, [[-FL, y, ZP], [FL, y, ZP]], 0.8, 0.08, 4, { canto: 0.05 })
+  for (const y of [alto * 0.4, alto * 0.72]) perfil(o, [[-FL, y, ZP - 0.93], [FL, y, ZP - 0.93]], 0.16, 0.05, 4)
   for (let i = 0; i < PLACAS - n; i++) placa(o, Y0 + i * PASO)
 }
+/** Medio ancho de la torre */
+export const FL = 1.34
+/** Contorno del costado, con las esquinas de arriba redondas: [z, y] */
+const costado = (alto: number, e: number): [number, number][] => { const a = 1.02 - e, y1 = alto - 0.12 - e, y0 = 0.42 + e, q = 0.62, r: [number, number][] = [[ZP - a, y0], [ZP + a, y0]]; for (let i = 0; i <= 7; i++) { const g = (i / 7) * Math.PI / 2; r.push([ZP + a - q + Math.cos(g) * q, y1 - q + Math.sin(g) * q]) } for (let i = 0; i <= 7; i++) { const g = Math.PI / 2 + (i / 7) * Math.PI / 2; r.push([ZP - a + q + Math.cos(g) * q, y1 - q + Math.sin(g) * q]) } return r }
+/** El nombre de la casa a lo largo del costado de la torre */
+export const letrero = (alto: number) => malla('letrero' + alto, (o) => chapa(o, 0, costado(alto, 0.2).map(([z, y]) => [z - ZP, y - alto / 2] as [number, number]), 0.03, 7), { cara: 'x', zona: [0, 0, 3.3, 3.3], ancho: 1024, alto: 1024, pinta: (x) => { x.translate(512, 512); x.rotate(-Math.PI / 2); x.font = LETRA(860, '148px'); let a = -((6 - 1) * 148) / 2; for (const c of 'SAYAGO') { x.fillText(c, a, 0); a += 148 } } })
 const placa = (o: Obra, y: number) => perfil(o, [[-1.04, y, ZP], [1.04, y, ZP]], 0.42, 0.125, 7, { canto: 0.03 })
 /** Las placas elegidas, que suben con el cable, y su pasador */
 export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14); for (const s of [-1, 1]) torno(o, [0.35, Y0 + (PLACAS - n) * PASO, ZP], [0, 0, s], [[0.3, 0.05], [0.56, 0.05], [0.56, 0.14], [0.86, 0.14], [0.92, 0.09], [0.92, 0]], 1, 16) }
@@ -142,8 +156,8 @@ export const barraOlimpica = (l: number, c: number) => malla(`barra${l},${c}`, (
 /** Cierre de palanca */
 export const cierre = malla.bind(null, 'cierre', (o: Obra) => { torno(o, [0, 0, 0], [1, 0, 0], [[-0.13, 0.26], [-0.13, 0.42], [-0.09, 0.46], [0.09, 0.46], [0.13, 0.42], [0.13, 0.26]], 5, 32); torno(o, [0, 0, 0], [1, 0, 0], [[-0.05, 0.462], [-0.04, 0.475], [0.04, 0.475], [0.05, 0.462]], 1, 32); perfil(o, [[0, 0.44, 0.05], [0, 0.62, 0.05], [0, 0.6, -0.34]], 0.06, 0.05, 1, { codo: 0.12 }) })
 /** Montante perforado */
-export const montante = (o: Obra, x: number, z: number, y0: number, y1: number, m: Mat = 4) => { perfil(o, [[x, y0, z], [x, y1, z]], 0.34, 0.34, m, { canto: 0.1 }); for (let y = y0 + 1; y < y1 - 0.6; y += 0.7) for (const [d, p] of [[[0, 0, 1], [x, y, z + 0.335]], [[Math.sign(x) || 1, 0, 0], [x + 0.335 * (Math.sign(x) || 1), y, z]]] as [V, V][]) torno(o, p, d, [[0, 0.12], [0.012, 0.11], [0.012, 0]], 5, 14) }
+export const montante = (o: Obra, x: number, z: number, y0: number, y1: number, m: Mat = 4) => { perfil(o, [[x, y0, z], [x, y1, z]], 0.34, 0.34, m, { canto: 0.1 }); const c = 0.34 * GORDO - 0.005; for (let y = y0 + 1; y < y1 - 0.6; y += 0.7) for (const [d, p] of [[[0, 0, 1], [x, y, z + c]], [[Math.sign(x) || 1, 0, 0], [x + c * (Math.sign(x) || 1), y, z]]] as [V, V][]) torno(o, p, d, [[0, 0.12], [0.012, 0.11], [0.012, 0]], 5, 14) }
 /** Tarima baja */
-export const plataformaCajon = (o: Obra, c: V, w: number, l: number, h: number) => { perfil(o, [[c[0], h / 2, c[2] - l], [c[0], h / 2, c[2] + l]], w, h / 2, 4, { canto: 0.08 }); for (let z = -l + 0.3; z < l - 0.2; z += 0.36) perfil(o, [[c[0] - w + 0.2, h + 0.01, c[2] + z], [c[0] + w - 0.2, h + 0.01, c[2] + z]], 0.05, 0.02, 5, { canto: 0.01 }) }
+export const plataformaCajon = (o: Obra, c: V, w: number, l: number, h: number) => { perfil(o, [[c[0], h / 2, c[2] - l], [c[0], h / 2, c[2] + l]], w, h / 2, 4, { canto: 0.08 }); perfil(o, [[c[0], h, c[2] - l + 0.1], [c[0], h, c[2] + l - 0.1]], w - 0.1, 0.03, 1, { canto: 0.02 }); for (let z = -l + 0.3; z < l - 0.2; z += 0.36) perfil(o, [[c[0] - w + 0.2, h + 0.03, c[2] + z], [c[0] + w - 0.2, h + 0.03, c[2] + z]], 0.06, 0.025, 2, { canto: 0.01 }) }
 /** Correa plana y cerrada: como el cordón, pero de sección ancha y fina, con los cantos matados */
 export function correa(o: Obra, via: V[], alto: number, grueso: number, m: Mat) { const n = via.length, S = [[0, 1], [0.7, 0.93], [1, 0.8], [1, -0.8], [0.7, -0.93], [0, -1], [-0.7, -0.93], [-1, -0.8], [-1, 0.8], [-0.7, 0.93]] as const, A = via.map((p, i) => { const b = uni(cruz(uni(menos(via[(i + 1) % n]!, via[(i + n - 1) % n]!)), [0, 1, 0])); return S.map(([x, y]): P => ({ p: mas(p, mas(por(b, x * grueso), [0, y * alto, 0])), n: uni(mas(por(b, Math.sign(x) * Math.max(0, 1 - Math.max(0, Math.abs(y) - 0.8) * 5)), [0, Math.abs(y) > 0.8 ? y : 0, 0])) })) }); for (let i = 0; i < n; i++) tela(o, A[i]!, A[(i + 1) % n]!, m) }
