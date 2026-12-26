@@ -195,3 +195,6 @@ Una prueba descubrió que, al cerrar la app justo después de guardar, el últim
 
 ## Ayudas de nutrición dentro del móvil (26/12/2026)
 Código de barras (zxing-wasm, MIT), texto de etiquetas (Tesseract.js, Apache 2.0, con el idioma de `@tesseract.js-data/spa`, MIT), dictado y «Completar lo que falta» funcionan en el dispositivo: sin coste, sin enviar fotos y sin clave de nadie. El dictado usa el micrófono del teclado, así que no hace falta permiso ni mandar voz a otro servicio. Nada se apunta sin confirmarlo. Una medida que no se sabe cuánto pesa se pregunta, no se inventa. «Completar» no propone lo que choca con las alergias o los gustos del cuestionario y avisa de las que no entiende.
+
+## Cómo llega una versión nueva a quien ya la tiene instalada (26/12/2026)
+La app busca versión nueva al abrirse, al volver a ella (como mucho cada 5 minutos), al recuperar la conexión y cada media hora si se queda abierta. Si la hay, avisa y espera a que se pulse «Actualizar»; durante un entreno el aviso espera a que acabe. `src/ui/version.ts`, probado en `tests/e2e/version.mjs`.

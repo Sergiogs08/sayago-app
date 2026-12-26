@@ -76,13 +76,14 @@ const ATLETA: Destino[] = [['/hoy', 'Hoy', 'hoy'], ['/entreno', 'Entreno', 'entr
 const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
-  const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void }; fijo?: boolean } | null>(null)
+  const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
   const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja() }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
-  useEffect(() => { if (!aviso || aviso.fijo) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
+  useEffect(() => { if (!aviso) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => void salir(false) }) }, [almacen, avisar, salir])
-  useEffect(() => { const f = (e: Event) => ponAviso({ t: 'Hay una versión nueva de SAYAGO.', a: { texto: 'Actualizar', hacer: () => (e as CustomEvent<() => void>).detail() }, fijo: true }); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
+  // aparte de los demás avisos: ninguno lo tapa para siempre, y no sale a mitad de un entreno
+  const [nueva, ponNueva] = useState<(() => void) | null>(null); useEffect(() => { const f = (e: Event) => ponNueva(() => (e as CustomEvent<() => void>).detail); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
   useEffect(() => { if (almacen.modo === 'servidor') void refrescarAvisos().catch(() => {}) }, [almacen])
   // tocar un aviso con la app abierta lleva a su pantalla
   useEffect(() => { const s = navigator.serviceWorker, f = (e: MessageEvent<{ sayago?: string; ir?: string }>) => { if (e.data?.sayago === 'ir' && e.data.ir?.startsWith('/')) irA(e.data.ir) }; s?.addEventListener('message', f); return () => s?.removeEventListener('message', f) }, [irA])
@@ -119,7 +120,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
           </Sujeto>
         )}</Red>
         {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
-        {aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}
+        {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>
     </CtxMarco>
   )
