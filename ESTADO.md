@@ -12,9 +12,15 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **230 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
+## En curso: personaje, animaciones y máquinas (26/12/2026)
+- Lo estético del 3D (entrenador, animaciones y máquinas) se rehace con otra herramienta en la rama `chatgpt/entrenador-3d`. No se fusiona hasta que el dueño lo diga.
+- El entrenador que hay publicado está descartado por su aspecto; sigue en los ejercicios hasta que llegue el nuevo.
+- Mientras tanto, en esta rama no se toca `src/maniqui/`, `public/maniqui/`, `public/figura/` ni `tools/render/`.
+- Al volver: revisar esa rama (ejercicios uno a uno, id intactos, pruebas, peso, licencias) antes de fusionar.
+
 ## Última entrega (26/12/2026)
-- [x] Entrenador virtual nuevo, hecho desde cero: cuerpo anatómico, cara de Sergio esculpida (sin usar píxeles de sus fotos), manos con agarre real, gesto y parpadeo. El mismo en portada, 230 ejercicios y mapas musculares
-- [x] Portada de entrada: el entrenador en color con los brazos cruzados, que gira con el dedo
+- [x] Entrenador virtual nuevo, hecho desde cero: cuerpo anatómico, cara de Sergio esculpida (sin usar píxeles de sus fotos), manos con agarre real, gesto y parpadeo. El mismo en 230 ejercicios y mapas musculares
+- [x] Portada de entrada: sala de gimnasio en 3D con SAYAGO iluminado, sin personas ni fotografías. Imagen fija; el movimiento de cámara está programado, pero faltan por trazar sus vistas
 - [x] Los 230 ejercicios recolocados para el cuerpo nuevo y mirados uno a uno en cuatro momentos; choques con barra, mancuerna y máquina medidos (`tools/maniqui/choques.mts`)
 - [x] Mapa muscular corregido: porción clavicular del pecho, infraespinoso y redondos; el fuego sigue el borde real de cada músculo
 - [x] Cómo se rehace todo: `tools/render/LEEME.md`
