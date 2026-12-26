@@ -11,5 +11,7 @@ await enCada('turno', async ({ p }) => {
   await abre('lucia die'); await p.keyboard.press('Enter'); await p.waitForURL('**/dieta')
   await abre('zzzz'); await p.getByText('Nada coincide').waitFor(); await p.keyboard.press('Escape')
   await abre('prensa'); await p.locator('.hallados li').first().waitFor(); await p.keyboard.press('Enter'); await p.locator('.galeria li').first().waitFor()
+  // en el móvil no hay Ctrl K: la lupa de la cabecera abre lo mismo
+  const lupa = p.locator('.busca-movil'); if (await lupa.isVisible()) { await lupa.click(); await p.getByPlaceholder('Atleta, sección o ejercicio').fill('carmen'); await p.keyboard.press('Enter'); await p.waitForURL('**/equipo/**') } else assert.ok(p.viewportSize().width >= 900, 'sin lupa en el móvil')
 })
 await fin()

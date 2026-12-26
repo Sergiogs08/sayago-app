@@ -1,4 +1,4 @@
-/** Busca dónde el cuerpo atraviesa la barra, los discos o la máquina en cada ejercicio. Los cojines ceden, así que se les perdona algo; las manos agarran y no cuentan. Uso: node --experimental-transform-types tools/maniqui/choques.mts parte partes */
+/** Busca dónde el cuerpo atraviesa la barra, los discos o la máquina en cada ejercicio. Los cojines ceden, así que se les perdona algo; las manos agarran y no cuentan. Uso: node --experimental-transform-types tools/maniqui/choques.mts parte partes (o SOLO=id,id delante) */
 import { VER } from '../../src/maniqui/indice.ts'
 import { readFileSync } from 'node:fs'
 import { DEMOS } from '../../src/maniqui/ejercicios.ts'
@@ -13,7 +13,7 @@ function dt(p: number[], v: Float32Array, i: number) { const a = [v[i]!, v[i + 1
 function dentro(p: number[], v: Float32Array) { let si = 0
   for (const e of [0, 1, 2]) { const u = (e + 1) % 3, w = (e + 2) % 3, y = p[u]! + 1.3e-4, z = p[w]! + 0.7e-4; let k = 0; for (let i = 0; i < v.length; i += 21) { const ay = v[i + u]!, az = v[i + w]!, by = v[i + 7 + u]!, bz = v[i + 7 + w]!, cy = v[i + 14 + u]!, cz = v[i + 14 + w]!, d = (by - ay) * (cz - az) - (cy - ay) * (bz - az); if (Math.abs(d) < 1e-12) continue; const s = ((y - ay) * (cz - az) - (cy - ay) * (z - az)) / d, t = ((by - ay) * (z - az) - (y - ay) * (bz - az)) / d; if (s < 0 || t < 0 || s + t > 1) continue; if (v[i + e]! + s * (v[i + 7 + e]! - v[i + e]!) + t * (v[i + 14 + e]! - v[i + e]!) > p[e]!) k++ } si += k & 1 }
   return si >= 2 }
-for (const [id, d] of Object.entries(DEMOS).filter((_, i) => i % n === m)) { const peor = new Map<string, [number, number, number]>()
+for (const [id, d] of Object.entries(DEMOS).filter(([id], i) => process.env.SOLO ? process.env.SOLO.split(',').includes(id) : i % n === m)) { const peor = new Map<string, [number, number, number]>()
   for (const k of [0, 0.5, 1]) { const { r, piezas } = plantea(c, d, k, false, 60, 1), S = punto(r)
     for (const p of piezas) { const q = [-p.q[0], -p.q[1], -p.q[2], p.q[3]] as typeof p.q, lo = p.g ? p.g.lo : p.s.map((x) => -x), hi = p.g ? p.g.hi : p.s, cl = p.g?.clave ?? p.f
       for (const i of mide) { const l = gira(q, [S[i * 3]! - p.c[0], S[i * 3 + 1]! - p.c[1], S[i * 3 + 2]! - p.c[2]]); if (l.some((x, j) => x < lo[j]! || x > hi[j]!)) continue; let h: number

@@ -9,7 +9,15 @@ export const claveSecreta = !!CLAVE && (CLAVE.startsWith('sb_secret_') || rolDe(
 export const configurado = !!DIR && !!CLAVE && !claveSecreta
 
 let cliente: Promise<SupabaseClient> | null = null
-export const servidor = () => cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(DIR!, CLAVE!, { auth: { storageKey: 'sayago-sesion', detectSessionInUrl: false } }))
+/** Una petición que no contesta dejaría parada la sincronización: a los 20 s se da por perdida y se repite. Las fotos y los vídeos pueden tardar más y no llevan límite. */
+const conLimite: typeof fetch = (q, o) => {
+  if ((typeof q === 'string' ? q : q instanceof URL ? q.href : q.url).includes('/storage/')) return fetch(q, o)
+  const c = new AbortController(), h = setTimeout(() => c.abort(new Error('timeout')), 20_000); o?.signal?.addEventListener('abort', () => c.abort(o.signal!.reason))
+  return fetch(q, { ...o, signal: c.signal }).finally(() => clearTimeout(h))
+}
+/** El corte está en el camino, no en lo que se pide */
+export const esCorte = (e: unknown) => { const q = e as { name?: string; message?: string; code?: string }; return !q?.code && /fetch|network|load failed|timed? ?out|abort/i.test(`${q?.name ?? ''} ${q?.message ?? e}`) }
+export const servidor = () => cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(DIR!, CLAVE!, { auth: { storageKey: 'sayago-sesion', detectSessionInUrl: false }, global: { fetch: conLimite } }))
 
 const TRADUCE: [RegExp, string][] = [
   [/invalid login/i, 'El usuario o la contraseña no coinciden.'],
@@ -17,7 +25,7 @@ const TRADUCE: [RegExp, string][] = [
   [/database error|INVITACION_NO_VALIDA/i, 'La invitación no es válida o ya se ha usado. Pide otra a tu preparador.'],
   [/not confirmed/i, 'Falta desactivar «Confirm email» en Supabase. Avisa a tu preparador.'],
   [/rate limit|too many/i, 'Demasiados intentos seguidos. Espera unos minutos.'],
-  [/fetch|network|load failed/i, 'No hay conexión con el servidor. Comprueba internet e inténtalo de nuevo.'],
+  [/fetch|network|load failed|timed? ?out|abort/i, 'No hay conexión con el servidor. Comprueba internet e inténtalo de nuevo.'],
   [/password should|weak/i, 'La contraseña es demasiado débil. Usa al menos 10 caracteres.'],
   [/validate email|invalid format|email address/i, 'Ese correo no parece válido.'],
 ]

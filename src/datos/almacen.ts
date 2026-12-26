@@ -4,7 +4,7 @@ import { expediente, type Alimentos, type Ejercicios, type Expediente } from '..
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
 import { VERSION_CONSENTIMIENTO } from '../dominio/consentimiento.ts'
-import { llamar, quitarEnvios, servidor, subirEnvio, urlEnvio } from './servidor.ts'
+import { esCorte, llamar, quitarEnvios, servidor, subirEnvio, urlEnvio } from './servidor.ts'
 import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
 import { hoy } from '../dominio/fechas.ts'
 import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Plantilla, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
@@ -204,7 +204,7 @@ export class Almacen {
           const { pendiente: _p, ...q } = this.mensajes.get(m.id)!; await this.ponerMensajes([q]); await this.soltar(m.id)
         } catch (e) {
           const t = (e as { message?: string }).message ?? ''
-          if (!navigator.onLine || /fetch|network|load failed|jwt/i.test(t)) return // se reintenta en la próxima sincronización
+          if (!navigator.onLine || esCorte(e) || /jwt/i.test(t)) return // se reintenta en la próxima sincronización
           await this.ponerMensajes([{ ...m, fallo: t || 'No se ha podido enviar.' }])
         } finally { this.subidas.delete(m.id); this.emitir() }
       }
@@ -290,7 +290,8 @@ export class Almacen {
     if (!navigator.onLine) return this.dormir()
     this.enviando = true
     try {
-      const { data: { session } } = await (await servidor()).auth.getSession()
+      const { data: { session }, error } = await (await servidor()).auth.getSession()
+      if (error && esCorte(error)) throw error // no se ha podido renovar ahora: el acceso sigue siendo bueno
       if (!session) { this.conexion = 'error'; this.emitir(); this.alCaducar(); return }
       for (let mas = true; mas && !this.cerrado;) {
         const cola = (await pedir(this.db.transaction('cola').objectStore('cola').getAll(null, 100))) as EnCola[]
@@ -305,7 +306,7 @@ export class Almacen {
     } catch (e) {
       if (this.cerrado) return
       const q = e as { code?: string; message?: string }
-      this.conexion = !navigator.onLine || /fetch|network|load failed/i.test(q.message ?? '') ? 'sin-conexion' : 'error'; this.emitir()
+      this.conexion = !navigator.onLine || esCorte(e) ? 'sin-conexion' : 'error'; this.emitir()
       if (q.code === '42501' || q.code === 'PGRST301' || q.code === 'PGRST303') this.alCaducar()
     } finally { this.enviando = false; if (this.repetir) { this.repetir = false; void this.sincronizar() } }
   }

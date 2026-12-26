@@ -5,11 +5,12 @@ import type { Usuario } from '../src/dominio/tipos.ts'
 
 type Fila = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; editado?: string | null }
 const s = vi.hoisted(() => ({ mensajes: [] as Fila[], sincronizar: (_: { desde: number; operaciones: { id: string; opId: string }[] }): unknown => null, pedidos: [] as { desde: number }[], paginas: 0, enviar: (_: { texto: string }): void => {} }))
-vi.mock('../src/datos/servidor.ts', () => {
+vi.mock('../src/datos/servidor.ts', async (real) => {
+  const { esCorte } = await real<typeof import('../src/datos/servidor.ts')>()
   const tabla = () => { let d = '', a = 0, b = 0; const q = { select: () => q, order: () => q, or: (f: string) => { d = f.match(/creado\.gt\.([^,]+)/)![1]!; return q }, range: (x: number, y: number) => { a = x; b = y; return q }, limit: () => q,
     then: (ok: (r: unknown) => void) => { s.paginas++; const t = Date.parse(d), v = (f?: string | null) => !!f && Date.parse(f) > t; ok({ data: s.mensajes.filter((m) => v(m.creado) || v(m.leido) || v(m.editado)).sort((p, r) => p.creado.localeCompare(r.creado) || p.id.localeCompare(r.id)).slice(a, b + 1), error: null }) } }; return q }
   const canal = { on: () => canal, subscribe: () => canal }
-  return { servidor: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) }, realtime: { setAuth: async () => {} }, channel: () => canal, removeChannel: () => {}, from: tabla }),
+  return { esCorte, servidor: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) }, realtime: { setAuth: async () => {} }, channel: () => canal, removeChannel: () => {}, from: tabla }),
     llamar: async (f: string, p: { desde: number; operaciones: { id: string; opId: string }[] }) => { if (f === 'enviar_mensaje') s.enviar(p as unknown as { texto: string }); if (f !== 'sincronizar') return null; s.pedidos.push({ desde: p.desde }); return s.sincronizar(p) }, quitarEnvios: async () => {}, subirEnvio: async () => {}, urlEnvio: async () => '' }
 })
 const { Almacen } = await import('../src/datos/almacen.ts')
