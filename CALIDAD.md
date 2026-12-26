@@ -113,3 +113,4 @@ Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servido
 - Una mano se juzga por el pulgar: con cuatro dedos perfectos y el pulgar en el aire, no agarra.
 - Lo que se celebra vive fuera de la pantalla que lo gana. Al cerrar la app a media celebración, el atleta volvía a un entreno ya terminado y sin menú.
 - Una tanda que tarda mucho menos de lo normal no ha ido rápido: medio lote de fotos se quedó con la figura vieja. Se comprueba la fecha de lo que ha salido, no que haya terminado.
+- El gesto se juzga en sus dos extremos y con un número. A media repetición todo parecía correcto; el recorrido corto solo se vio al medir el ángulo del codo al empezar y al acabar.

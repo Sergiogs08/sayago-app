@@ -224,3 +224,9 @@ Se compararon los diez sistemas de `chatgpt/sayago-integrado` con lo que había.
 - **Coach DNA** describe cómo programa cada preparador a partir de sus planes aprobados (desde tres) y señala en qué se sale un plan de su costumbre. No aconseja. El criterio de aviso se guarda como una plantilla más: no hizo falta tocar la base.
 - **Ritmo por familias**: empujar, tirar, rodilla, cadera, aislar y lanzar no suben igual. El gesto de esfuerzo es contenido.
 - **No se tomó** la figura de esa rama ni sus baremos para máquinas.
+
+## Hasta dónde llega cada movimiento (26/12/2026)
+- **Los brazos se estiran de verdad.** El codo no pasaba de unos 100° en la mayoría de ejercicios: las dominadas salían a medias, el press no bloqueaba y el peso muerto iba con los brazos doblados. Ahora cada ejercicio llega a su ángulo: 163° donde se bloquea o la carga cuelga, 158-160° al salir de un tirón o un curl, 148-155° donde el codo queda suelto (aperturas, elevaciones).
+- **Se mide, no se ajusta a ojo.** `tools/maniqui/alcance.mts` busca cuánto hay que alargar y escribe `src/maniqui/alcance.ts`. Si la barra está en el suelo, sube el cuerpo; si lo fijo es la barra alta, baja el cuerpo; en las máquinas de palanca se recorre más arco.
+- **En flexiones y plancha las piernas van rectas** y el cuerpo gira sobre la puntera. La extensión de cuádriceps y la prensa horizontal terminan con la rodilla casi estirada.
+- Una prueba lo vigila (`tests/maniqui.test.ts`).

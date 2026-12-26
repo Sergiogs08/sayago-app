@@ -26,6 +26,19 @@ describe('el cuerpo', () => {
     const hay = new Set<number>(); for (let i = 0; i < c.v; i++) hay.add(c.trato[i * 4 + 3]!)
     expect(IDS_PARTE).toHaveLength(45); IDS_PARTE.forEach((q, i) => expect(hay.has(i + 1) || !!CUBIERTA[q], q).toBe(true))
   })
+  it('el codo se estira donde de verdad se estira: arriba en el empuje, al principio del tirón y siempre que la carga cuelga', () => {
+    const codo = (id: string, k: number) => { const p = resolver(c, DEMOS[id]!.postura(k)).p, o = p['ant1.L']!, u = p['bra1.L']!.map((v, i) => v - o[i]!), w = p['mano.L']!.map((v, i) => v - o[i]!); return Math.acos(u.reduce((s, v, i) => s + v * w[i]!, 0) / Math.hypot(...u) / Math.hypot(...w)) * 180 / Math.PI }
+    const fin = { 0: 'press-banca press-inclinado-manc press-cerrado press-frances jalon jalon-maquina remo-barra remo-polea remo-maquina remo-pendlay dominadas dominadas-supinas colgado trx-remo curl-barra curl-scott-ez peso-muerto peso-muerto-sumo rumano encogimientos zancadas', 1: 'press-militar press-hombro-manc press-maquina press-hombro-discos fondos-maquina extension-polea extension-cabeza patada-triceps peso-muerto rumano paseo-granjero bulgara swing' }
+    const cortos = Object.entries(fin).flatMap(([k, ids]) => ids.split(' ').filter((id) => codo(id, +k) < 156).map((id) => `${id} ${k} ${Math.round(codo(id, +k))}`)); expect(cortos).toEqual([])
+    // y en el otro extremo se dobla: nadie hace una serie con los brazos tiesos
+    for (const id of ['press-banca', 'curl-barra']) expect(codo(id, 1), id).toBeLessThan(110)
+    for (const id of ['press-militar', 'extension-polea']) expect(codo(id, 0), id).toBeLessThan(110)
+  })
+  it('en flexiones y plancha las piernas van rectas, y las máquinas de pierna acaban con la rodilla estirada', () => {
+    const pierna = (id: string, k: number) => { const p = resolver(c, DEMOS[id]!.postura(k)).p, o = p['pie1.L']!, u = p['mus1.L']!.map((v, i) => v - o[i]!), w = p['pie.L']!.map((v, i) => v - o[i]!); return Math.acos(u.reduce((s, v, i) => s + v * w[i]!, 0) / Math.hypot(...u) / Math.hypot(...w)) * 180 / Math.PI }
+    for (const id of ['flexiones', 'flexiones-declinadas', 'flexiones-inclinadas', 'flexiones-diamante', 'flexiones-pica', 'plancha', 'trx-pica']) for (const k of K) expect(pierna(id, k), `${id} ${k}`).toBeGreaterThan(160)
+    expect(pierna('extension-cuad', 1)).toBeGreaterThan(148); expect(pierna('extension-cuad', 0)).toBeLessThan(90); expect(pierna('prensa-horizontal', 1)).toBeGreaterThan(148)
+  })
   it('el fallo típico se ve, no rompe la postura y la lista ligera coincide', () => {
     expect(EJERCICIOS.map((e) => e.id).filter(tieneFallo).sort()).toEqual(Object.keys(FALLOS).sort()); expect(Object.keys(FALLOS).length).toBeGreaterThan(150)
     const mal: string[] = []

@@ -27,6 +27,7 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 - [x] Rangos por ejercicio, con baremo de hombre y mujer, y celebración al ascender
 - [x] Fantasma en directo, trofeos, nivel, y resumen de semana, mes y año para compartir
 - [x] Coach DNA y criterio de aviso del preparador; comparación cada seis semanas
+- [x] Recorrido completo en 143 ejercicios: codos y rodillas llegan a su ángulo real, medido y vigilado por una prueba
 - [x] Pulgar cerrado sobre la barra en todos los agarres; ritmo propio de cada tipo de movimiento
 
 ## Auditoría integral (26/12/2026)

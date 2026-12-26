@@ -17,7 +17,10 @@ const atleta = async () => {
   await p.reload(); await p.locator('.cab h1').filter({ hasText: otro }).waitFor(); assert.equal(await p.locator('.series .hecha').count(), 1)
   // vuelve al suyo y lo hecho no se pierde
   await p.locator('.cambia').click(); await p.locator('dialog .fila-boton').filter({ hasText: 'El de tu rutina' }).click(); await p.locator('.cab h1').filter({ hasText: antes }).waitFor(); assert.equal(await p.locator('.series .hecha').count(), 1)
-  await p.getByRole('button', { name: 'Terminar entreno' }).click(); assert.match(await p.locator('.comparado').innerText(), new RegExp(otro)); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor(); console.log('bien: ejercicio cambiado, sin ceros, descanso y cierre')
+  await p.getByRole('button', { name: 'Terminar entreno' }).click(); assert.match(await p.locator('.comparado').innerText(), new RegExp(otro)); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
+  // el primer entreno trae trofeo: se cierra como lo cerraría una persona
+  { const g = p.locator('dialog.gloria'); await g.waitFor(); while (await g.count()) { await g.getByRole('button', { name: /^(Siguiente|Seguir)$/ }).click(); await p.waitForTimeout(500) } }
+  console.log('bien: ejercicio cambiado, sin ceros, descanso y cierre')
   await ir(p, '/dia'); await p.locator('.botella').click(); await p.getByRole('button', { name: '+ 500 ml' }).click(); assert.equal(await p.locator('.agua-cifra').innerText(), '0,75')
   await p.getByRole('button', { name: 'Subir peso' }).click(); const peso = (await p.getByRole('button', { name: /^Guardar \d/ }).innerText()).match(/[\d,]+/)[0]; await p.getByRole('button', { name: /^Guardar \d/ }).click(); await p.getByText('Anotado', { exact: true }).waitFor(); await p.getByRole('button', { name: 'Subir pasos' }).click(); await p.getByRole('button', { name: 'Subir sueño' }).click(); await p.getByText(/^4 de 11 anotado/).waitFor(); await p.waitForTimeout(500)
   await p.reload(); await p.getByText(/^4 de 11 anotado/).waitFor(); assert.equal(await p.getByRole('textbox', { name: 'Peso en kilos' }).inputValue(), peso); console.log('bien: Tu día en cinco toques, y queda tras recargar')

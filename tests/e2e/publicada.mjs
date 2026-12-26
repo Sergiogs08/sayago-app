@@ -7,7 +7,7 @@ const { chromium } = createRequire('/')('playwright'), T = { '.html': 'text/html
 const comunes = Object.fromEntries(readFileSync('dist-pruebas/_headers', 'utf8').split(/^\/assets/m)[0].split('\n').slice(1).filter((l) => l.trim()).map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()] }))
 const s = createServer((q, r) => { let f = 'dist-pruebas' + decodeURI(new URL(q.url, 'http://x').pathname); if (!existsSync(f) || statSync(f).isDirectory()) f = 'dist-pruebas/index.html'; r.writeHead(200, { ...comunes, 'Content-Type': T[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)) }).listen(4199)
 const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), err = []; p.setDefaultTimeout(10000)
-p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/INTERNET_DISCONNECTED|GL Driver/.test(m.text()) && !/\/hd\//.test(m.location().url) /* sin red, la estatua se queda con la versión pequeña */) err.push(m.text() + ' ' + m.location().url) }); p.on('pageerror', (e) => err.push(e.message))
+p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/INTERNET_DISCONNECTED|GL Driver/.test(m.text()) && !/\/hd\/|\/rango\/\w+g\.webp/.test(m.location().url) /* sin red, la estatua y los emblemas se quedan con la versión pequeña */) err.push(m.text() + ' ' + m.location().url) }); p.on('pageerror', (e) => err.push(e.message))
 await p.goto('http://localhost:4199/'); await p.evaluate(() => navigator.serviceWorker.ready); await p.getByText('Entrar como atleta').click(); await p.locator('.nav').waitFor()
 const m = JSON.parse(readFileSync('dist-pruebas/manifest.webmanifest', 'utf8')); for (const i of m.icons) assert.ok(existsSync('dist-pruebas' + i.src), i.src)
 // Se pregunta cada poco: `waitForFunction` da por buena cualquier promesa, aunque acabe en falso
@@ -16,6 +16,8 @@ await espera('workbox-precache', 100)
 // Las fotos de su rutina y el atleta en 3D quedan guardados sin haberlos abierto
 await espera('maniqui-', 8); await espera('fotos-', 238)
 await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller); await c.setOffline(true); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor(); await p.getByRole('heading').first().waitFor()
+// el resumen se dibuja aunque nunca se haya visto con conexión
+await p.goto('http://localhost:4199/progreso'); await p.getByRole('button', { name: 'Logros' }).or(p.getByRole('tab', { name: 'Logros' })).first().click(); await p.getByRole('button', { name: /^Tu resumen/ }).click(); await p.getByText(/^1 de \d/).waitFor(); assert.equal(await p.getByRole('alert').count(), 0); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor()
 // Y sin cobertura se entrena viendo la máquina
 await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.con-vivo .vivo[data-listo]').waitFor({ timeout: 40000 })
 assert.deepEqual(err, []); console.log('bien  compilación publicada: cabeceras, instalable y sin conexión'); await b.close(); s.close(); process.exit()
