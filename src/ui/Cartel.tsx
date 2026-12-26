@@ -7,7 +7,7 @@ import { IDS_MUSCULO } from '../dominio/tipos.ts'
 import { useMarco } from './contexto.tsx'
 import { Dialogo } from './piezas.tsx'
 
-export interface Entrenado { nombre: string; fecha: string; series: number; kilos: number; marcas: { nombre: string; kg: number; reps: number }[]; oro: Oro }
+export interface Entrenado { nombre: string; fecha: string; series: number; kilos: number; marcas: { nombre: string; serie: string }[]; oro: Oro }
 const W = 1080, H = 1920, letra = (peso: number, px: number, ancho = 'extra-condensed') => `${peso} ${ancho} ${px}px "Archivo Variable", sans-serif`
 const trae = async (u: string, datos = false) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return createImageBitmap(await r.blob(), datos ? { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } : undefined) }
 const pixeles = (b: ImageBitmap) => { const c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(b, 0, 0); return g.getImageData(0, 0, b.width, b.height) }
@@ -30,7 +30,7 @@ export async function dibuja(e: Entrenado): Promise<Blob> {
   g.fillStyle = '#a9afb6'; g.font = letra(500, 38, 'normal'); g.fillText(larga(e.fecha), M, 1376 + cae)
   const cif: [string, string, boolean][] = [[num(e.series, 0), e.series === 1 ? 'serie' : 'series', false], [num(e.kilos, 0), 'kilos movidos', false], ...(e.marcas.length ? [[String(e.marcas.length), e.marcas.length === 1 ? 'marca nueva' : 'marcas nuevas', true] as [string, string, boolean]] : [])]
   let x = M; for (const [n, t, fuego] of cif) { g.fillStyle = fuego ? '#f5a234' : '#f4f1ea'; g.font = letra(700, 150); g.fillText(n, x, 1570 + cae); const a = g.measureText(n).width; g.fillStyle = '#a9afb6'; g.font = letra(500, 34, 'normal'); g.fillText(t, x + 2, 1618 + cae); x += Math.max(a, g.measureText(t).width) + 64 }
-  g.font = letra(600, 38, 'normal'); e.marcas.slice(0, 3).forEach((m, i) => { const y = 1706 + cae + i * 58, v = `${num(m.kg, 2)} × ${m.reps}`, av = g.measureText(v).width; g.fillStyle = '#f4f1ea'; let n = m.nombre; while (g.measureText(n).width > W - 2 * M - av - 40) n = n.slice(0, -2).trimEnd() + '…'; g.fillText(n, M, y); g.fillStyle = '#f5a234'; g.fillText(v, W - M - av, y) })
+  g.font = letra(600, 38, 'normal'); e.marcas.slice(0, 3).forEach((m, i) => { const y = 1706 + cae + i * 58, v = m.serie, av = g.measureText(v).width; g.fillStyle = '#f4f1ea'; let n = m.nombre; while (g.measureText(n).width > W - 2 * M - av - 40) n = n.slice(0, -2).trimEnd() + '…'; g.fillText(n, M, y); g.fillStyle = '#f5a234'; g.fillText(v, W - M - av, y) })
   return new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no(new Error('Sin imagen')), 'image/jpeg', 0.92))
 }
 export function Cartel({ e, cerrar }: { e: Entrenado; cerrar: () => void }) {

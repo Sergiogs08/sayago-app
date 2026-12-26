@@ -51,7 +51,7 @@ describe('conclusiones que los datos permiten', () => {
   test('subiendo de peso, no mejorar es estancarse', () => { const y = con(100, [0, 0.3]); expect(estancados(y, EJ, REF)).toHaveLength(3); expect(avisos(y, EJ, REF).find((a) => a.clave === 'estancamiento')!.titulo).toBe('Estancamiento') })
   test('bajando de peso, mantener la fuerza es el objetivo; perderla, no', () => { expect(estancados(con(100, [-0.8, -0.3]), EJ, REF)).toEqual([]); expect(avisos(con(94, [-0.8, -0.3]), EJ, REF).find((a) => a.clave === 'estancamiento')!.titulo).toBe('Pierde fuerza') })
   test('una sola serie buena de tres no basta para subir el peso', () => {
-    const s = (orden: number, reps = 12): Serie => ({ id: String(orden), ejercicioId: 'press-banca', itemId: 'i', orden, kg: 80, reps, rir: 2, at: orden }), p = (...q: Serie[]) => propuesta(it('i'), EJ.get('press-banca')!, { fecha: '', rm: 0, mejor: q[0]!, series: q }).kg
+    const s = (orden: number, reps = 12): Serie => ({ id: String(orden), ejercicioId: 'press-banca', itemId: 'i', orden, kg: 80, reps, rir: 2, at: orden }), p = (...q: Serie[]) => propuesta(it('i'), EJ.get('press-banca')!, { fecha: '', series: q }).kg
     expect(p(s(0))).toBe(80); expect(p(s(0), s(1))).toBe(82.5); expect(p(s(0), s(1), s(2))).toBe(82.5); expect(p(s(0), s(1), s(2, 9))).toBe(80)
   })
   test('la media de siete días sale igual que contándola a mano, con huecos', () => {

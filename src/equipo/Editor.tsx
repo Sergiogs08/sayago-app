@@ -58,7 +58,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
           {act && <Link href={`${base}/revision/cambios`} className="enlace">Ver todas las versiones</Link>}
         </div>
         {rut && <Semanas r={rut} k={k} pon={ponK} hoy={aqui} />}
-        {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}{i.tecnica && <span className="oro chica"><br />{TECNICAS[i.tecnica.tipo].nombre}</span>}</span><span className="suave num chica fijo">{resumenItem(i)}</span></li>)}</ul></section>)}</div>}
+        {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}<br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span></li>)}</ul></section>)}</div>}
         {act && tipo === 'dieta' && <AjusteDatos dieta={act.contenido as Dieta} crear={(c, m) => void crear(c, m, act.hasta)} />}
         {act && tipo === 'dieta' && <MenuActivo dieta={act.contenido as Dieta} />}
         {act && tipo === 'dieta' && modoDe(act.contenido as Dieta) !== 'cerrada' && <Excepciones />}

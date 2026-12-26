@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
-import { avance, cumplimiento, hechaEn, pesos } from '../dominio/analisis.ts'
+import { avance, cumplimiento, hechaEn, pesos, textoSerie } from '../dominio/analisis.ts'
 import { corta, hoy, num } from '../dominio/fechas.ts'
 import type { Objetivo, Tarea } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
@@ -40,7 +40,7 @@ function NuevoObjetivo({ cerrar }: { cerrar: () => void }) {
   const vale = tipo === 'libre' ? !!titulo.trim() : !!meta && (tipo === 'peso' || !!reps)
   const crear = async () => {
     const desde = tipo === 'peso' ? pesos(x.dias).at(-1)?.v : tipo === 'marca' ? avance(x, { tipo, titulo: '', ejercicioId: ej, reps: reps!, estado: 'abierto', creado: hoy() }).actual ?? undefined : undefined
-    const o: Objetivo = { tipo, titulo: tipo === 'libre' ? titulo.trim() : tipo === 'peso' ? `Pesar ${num(meta!)} kg` : `${d.ejercicios.get(ej)!.nombre}, ${num(meta!, 2)} × ${reps}`, estado: 'abierto', creado: hoy(), ...(para && { para }), ...(tipo !== 'libre' && { meta: meta!, ...(desde !== undefined && { desde }) }), ...(tipo === 'marca' && { ejercicioId: ej, reps: reps! }) }
+    const o: Objetivo = { tipo, titulo: tipo === 'libre' ? titulo.trim() : tipo === 'peso' ? `Pesar ${num(meta!)} kg` : `${d.ejercicios.get(ej)!.nombre}, ${textoSerie({ kg: meta!, reps: reps! }, d.ejercicios.get(ej))}`, estado: 'abierto', creado: hoy(), ...(para && { para }), ...(tipo !== 'libre' && { meta: meta!, ...(desde !== undefined && { desde }) }), ...(tipo === 'marca' && { ejercicioId: ej, reps: reps! }) }
     if (await d.guardar('objetivo', nuevoId(), x.id, o)) { avisar('Objetivo guardado.'); cerrar() }
   }
   return <Dialogo titulo="Añadir objetivo" cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); void crear() }}>

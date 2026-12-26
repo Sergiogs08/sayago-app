@@ -10,7 +10,7 @@ const GIRO = { constancia: -0.55, fuerza: 0.62, calorias: -0.42, peso: -0.42, vo
 /** Gráfico 3D del atleta abierto. Sin datos suficientes no aparece. */
 export function Grafico({ que }: { que: keyof typeof HACER }) {
   const { d, x, soyPreparador } = useSujeto(), f = hoy(), q = useMemo(() => {
-    const r = que === 'constancia' ? constancia(x, f) : que === 'peso' ? pesoSemanal(x, f) : que === 'agua' ? agua(x, f) : que === 'medidas' ? medidas(x) : que === 'calorias' ? calorias(x, d.alimentos, f) : HACER[que](x, d.ejercicios, f)
+    const r = que === 'constancia' ? constancia(x, d.ejercicios, f) : que === 'peso' ? pesoSemanal(x, f) : que === 'agua' ? agua(x, f) : que === 'medidas' ? medidas(x) : que === 'calorias' ? calorias(x, d.alimentos, f) : HACER[que](x, d.ejercicios, f)
     return r && soyPreparador ? { ...r, titulo: { constancia: 'Constancia', fuerza: 'Evolución de la fuerza', calorias: 'Calorías de cada día', peso: 'Peso, semana a semana', volumen: 'Volumen por grupo', agua: 'Agua de cada día', medidas: 'Cambio de cada medida' }[que], leyenda: r.leyenda?.map(([m, t]): [0 | 1 | 2, string] => [m, t.replace(/^Tus? (.)/, (_, c: string) => c.toUpperCase())]) } : r
   }, [que, x, d.ejercicios, d.alimentos, f, soyPreparador])
   return q && <Relieve datos={q} giro={GIRO[que]} alto={ALTO[que]} />

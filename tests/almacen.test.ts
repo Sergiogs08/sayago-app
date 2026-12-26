@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Usuario } from '../src/dominio/tipos.ts'
 
 type Fila = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; editado?: string | null }
-const s = vi.hoisted(() => ({ mensajes: [] as Fila[], sincronizar: (_: { desde: number; operaciones: { id: string; opId: string }[] }): unknown => null, pedidos: [] as { desde: number }[], paginas: 0 }))
+const s = vi.hoisted(() => ({ mensajes: [] as Fila[], sincronizar: (_: { desde: number; operaciones: { id: string; opId: string }[] }): unknown => null, pedidos: [] as { desde: number }[], paginas: 0, enviar: (_: { texto: string }): void => {} }))
 vi.mock('../src/datos/servidor.ts', () => {
   const tabla = () => { let d = '', a = 0, b = 0; const q = { select: () => q, order: () => q, or: (f: string) => { d = f.match(/creado\.gt\.([^,]+)/)![1]!; return q }, range: (x: number, y: number) => { a = x; b = y; return q }, limit: () => q,
     then: (ok: (r: unknown) => void) => { s.paginas++; const t = Date.parse(d), v = (f?: string | null) => !!f && Date.parse(f) > t; ok({ data: s.mensajes.filter((m) => v(m.creado) || v(m.leido) || v(m.editado)).sort((p, r) => p.creado.localeCompare(r.creado) || p.id.localeCompare(r.id)).slice(a, b + 1), error: null }) } }; return q }
   const canal = { on: () => canal, subscribe: () => canal }
   return { servidor: async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) }, realtime: { setAuth: async () => {} }, channel: () => canal, removeChannel: () => {}, from: tabla }),
-    llamar: async (f: string, p: { desde: number; operaciones: { id: string; opId: string }[] }) => { if (f !== 'sincronizar') return null; s.pedidos.push({ desde: p.desde }); return s.sincronizar(p) }, quitarEnvios: async () => {}, subirEnvio: async () => {}, urlEnvio: async () => '' }
+    llamar: async (f: string, p: { desde: number; operaciones: { id: string; opId: string }[] }) => { if (f === 'enviar_mensaje') s.enviar(p as unknown as { texto: string }); if (f !== 'sincronizar') return null; s.pedidos.push({ desde: p.desde }); return s.sincronizar(p) }, quitarEnvios: async () => {}, subirEnvio: async () => {}, urlEnvio: async () => '' }
 })
 const { Almacen } = await import('../src/datos/almacen.ts')
 type Al = Awaited<ReturnType<typeof Almacen.abrir>>
@@ -23,7 +23,7 @@ const abrir = async (u = { ...yo, id: 'p' + ++n }) => { const a = await Almacen.
 
 beforeEach(() => {
   const nada = () => {}; vi.stubGlobal('window', globalThis); vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: nada, removeEventListener: nada }); vi.stubGlobal('addEventListener', nada); vi.stubGlobal('removeEventListener', nada); vi.stubGlobal('navigator', { onLine: true })
-  Object.assign(s, { mensajes: [], pedidos: [], paginas: 0 })
+  Object.assign(s, { mensajes: [], pedidos: [], paginas: 0, enviar: () => {} })
   s.sincronizar = ({ desde }) => ({ cambios: desde ? [] : [ficha(A, 1), ficha(B, 2)], seq: 2, mas: false, rechazadas: [], atletas: [cliente(A), cliente(B)] })
 })
 afterEach(() => { abiertos.forEach((a) => a.cerrar()); abiertos = []; vi.unstubAllGlobals() })
@@ -65,4 +65,20 @@ test('un cambio en un atleta no rehace la ficha de los demás', async () => {
 test('lo guardado sigue al volver a abrir', async () => {
   const u = { ...yo, id: 'px' }, a = await abrir(u); await listo(a); await a.guardar('nota', 'n1', A, { texto: 'sigue', at: '2026-12-01T10:00:00.000Z' } as never); a.cerrar()
   s.sincronizar = () => { throw new Error('network') }; const b = await abrir(u); expect(b.expediente(A)!.notas).toHaveLength(1); expect(b.pendientes).toBeGreaterThanOrEqual(0)
+})
+describe('mensajes que no salen', () => {
+  const sale = (a: Al, t: string) => a.charla(A).find((m) => m.texto === t)!
+  test('uno que el servidor no admite se marca y no frena a los siguientes', async () => {
+    const a = await abrir(); await listo(a); const dicho = vi.fn(); a.alCaducar = dicho
+    s.enviar = ({ texto }) => { if (texto === 'malo') throw Object.assign(new Error('Sin permiso en esta conversación'), { code: '42501' }) }
+    await a.enviarMensaje(A, 'malo'); await a.enviarMensaje(A, 'bueno'); await vi.waitFor(() => expect(sale(a, 'bueno').pendiente).toBeFalsy()); await listo(a)
+    expect(sale(a, 'malo')).toMatchObject({ pendiente: true, fallo: 'No se ha podido enviar.' }); expect(dicho).not.toHaveBeenCalled()
+    s.enviar = () => {}; await a.reintentar(sale(a, 'malo').id); await vi.waitFor(() => expect(sale(a, 'malo').pendiente).toBeFalsy()); expect(sale(a, 'malo').fallo).toBeUndefined()
+  })
+  test('con el servidor saturado o la sesión caducada se queda esperando, sin perderse', async () => {
+    const a = await abrir(); await listo(a); const dicho = vi.fn(); a.alCaducar = dicho; let code = '57014'
+    s.enviar = () => { throw Object.assign(new Error('x'), { code }) }
+    await a.enviarMensaje(A, 'hola'); await vi.waitFor(() => expect(a.conexion).toBe('error')); expect(sale(a, 'hola')).toMatchObject({ pendiente: true }); expect(sale(a, 'hola').fallo).toBeUndefined(); expect(dicho).not.toHaveBeenCalled()
+    code = 'PGRST301'; await a.sincronizar(); expect(dicho).toHaveBeenCalled(); expect(sale(a, 'hola').fallo).toBeUndefined()
+  })
 })

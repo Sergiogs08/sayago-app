@@ -11,6 +11,8 @@ export const lunes = (s: string) => sumar(s, 1 - diaSemana(s))
 const f = (o: Intl.DateTimeFormatOptions) => { const x = new Intl.DateTimeFormat('es-ES', o); return (s: string) => x.format(aFecha(s)) }
 export const corta = f({ day: 'numeric', month: 'short' })
 export const larga = f({ weekday: 'long', day: 'numeric', month: 'long' })
+/** «mié, 23 dic»: cabe en una línea de lista */
+export const dia = f({ weekday: 'short', day: 'numeric', month: 'short' })
 export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 export const hace = (s: string, ref = hoy()) => { const d = diasEntre(s, ref); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : d < 14 ? `hace ${d} días` : `hace ${Math.round(d / 7)} semanas` }
 export const num = (n: number, dec = 1) => n.toLocaleString('es-ES', { maximumFractionDigits: dec, useGrouping: 'always' as never })

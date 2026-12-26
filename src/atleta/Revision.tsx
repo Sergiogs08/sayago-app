@@ -26,7 +26,7 @@ export function Revision({ que }: { que?: string }) {
       <div className="pila ancha">
         {pend && soyPreparador && <p>Falta la de la semana del {corta(pend)}.</p>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
-        <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span><span className={'pastilla ' + (x.respuestas.has(r.id) ? 'bien' : 'oro')}>{x.respuestas.has(r.id) ? 'Respondida' : soyPreparador ? 'Por responder' : 'Enviada'}</span></Link></li>)}</ul>
+        <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>
         {!x.revisiones.length && <p className="suave">Todavía no hay ninguna revisión enviada.</p>}
       </div>
     </Lamina>

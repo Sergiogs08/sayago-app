@@ -7,7 +7,7 @@ import type { Usuario } from '../dominio/tipos.ts'
 import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { llena } from './mochila.ts'
 import { CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
-import { Degradado, Icono, type Icono_ } from './iconos.tsx'
+import { Degradado, Icono, Trazo, type Icono_ } from './iconos.tsx'
 import { Escena } from '../escena/Escena.tsx'
 import { motor } from '../escena/motor.ts'
 import { escuchar, sonar } from './sonido.ts'
@@ -134,6 +134,7 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
     <header className="cabecera-app">
       <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
       <span className="estado" role="status"><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
+      {prep && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
       {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Ajustes" aria-current={aqui('/ajustes')}><Icono n="ajustes" /></Link></>}
     </header>
   )

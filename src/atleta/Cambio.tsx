@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { series, ultimaVez } from '../dominio/analisis.ts'
+import { cargaDe, fuerzaDe, series, textoSerie, ultimaVez } from '../dominio/analisis.ts'
 import { equivalencia } from '../dominio/buscar.ts'
 import { hoy as deHoy, num } from '../dominio/fechas.ts'
 import { MUSCULOS, type Ejercicio, type Sesion } from '../dominio/tipos.ts'
@@ -35,7 +35,7 @@ export function Cambio({ ej, propio, hoy, sesion, elegir, saltar, cerrar }: { /*
     avisar('Tu preparador ya lo sabe.')
   }
   const coger = async (e: Ejercicio) => { if (duele) await contar(`Hoy lo cambio por ${e.nombre.toLowerCase()}.`); elegir(e.id) }
-  const fila = (e: Ejercicio, nota?: string) => { const u = ultimaVez(x.sesiones, e.id, sesion.id)?.series[0]; return <li key={e.id}><button type="button" className="fila-boton" onClick={() => void coger(e)}><FotoEj ej={e} /><span className="crece"><b>{e.nombre}</b><br /><span className="suave chica num">{nota ?? (u ? `La última vez, ${num(u.kg, 2)} kg × ${u.reps}` : `${e.equipo[0]!.toUpperCase()}${e.equipo.slice(1)}. Aún no lo has hecho`)}</span></span></button></li> }
+  const fila = (e: Ejercicio, nota?: string) => { const u = ultimaVez(x.sesiones, e.id, sesion.id)?.series[0]; return <li key={e.id}><button type="button" className="fila-boton" onClick={() => void coger(e)}><FotoEj ej={e} /><span className="crece"><b>{e.nombre}</b><br /><span className="suave chica num">{nota ?? (u ? `La última vez, ${textoSerie(u, e)}` : `${e.equipo[0]!.toUpperCase()}${e.equipo.slice(1)}. Aún no lo has hecho`)}</span></span></button></li> }
   return <Dialogo titulo="Cambiar por hoy" cerrar={cerrar}>
     <Segmento nombre="Por qué lo cambias" v={por} op={[['ocupado', 'Está ocupado'], ['dolor', 'Me molesta']]} alCambiar={ponPor} />
     {duele ? <><label className="campo"><span>Dónde y en qué momento</span><input value={donde} maxLength={200} placeholder="Hombro derecho, al bajar" onChange={(e) => ponDonde(e.target.value)} /></label>
@@ -48,12 +48,13 @@ export function Cambio({ ej, propio, hoy, sesion, elegir, saltar, cerrar }: { /*
 
 /** Ejercicio por ejercicio, la mejor serie de hoy frente a la de la última vez */
 export function Comparado({ s }: { s: Sesion & { id: string } }) {
-  const { d, x } = useSujeto(), qs = series(s), ids = [...new Set(qs.map((q) => q.ejercicioId))], valor = (q: { kg: number; reps: number }) => q.kg > 0 ? q.kg * (1 + q.reps / 30) : q.reps, tope = <T extends { kg: number; reps: number }>(xs: T[]) => xs.reduce((a, q) => valor(q) > valor(a) ? q : a)
+  const { d, x } = useSujeto(), qs = series(s), ids = [...new Set(qs.map((q) => q.ejercicioId))]
   if (!ids.length) return null
   const filas = ids.map((id) => {
+    const c = cargaDe(x, d.ejercicios.get(id)), valor = (q: { kg: number; reps: number }) => fuerzaDe(q, c), tope = <T extends { kg: number; reps: number }>(xs: T[]) => xs.reduce((a, q) => valor(q) > valor(a) ? q : a)
     const h = tope(qs.filter((q) => q.ejercicioId === id)), p = ultimaVez(x.sesiones, id, s.id), a = p?.series.length ? tope(p.series) : null, kg = a ? Math.round((h.kg - a.kg) * 100) / 100 : 0, reps = a ? h.reps - a.reps : 0, dif = a ? valor(h) - valor(a) : 0
-    const t = !a ? 'Primera vez' : !kg && !reps ? 'Igual que la última vez' : [kg && `${kg > 0 ? '+' : '−'}${num(Math.abs(kg), 2)} kg`, reps && `${reps > 0 ? '+' : '−'}${Math.abs(reps)} ${Math.abs(reps) === 1 ? 'repetición' : 'repeticiones'}`].filter(Boolean).join(' y ')
-    return { id, h, t, sube: dif > 0.01, baja: !!a && dif < -0.01 }
+    const t = !a ? 'Primera vez' : !kg && !reps ? 'Igual que la última vez' : [kg && `${kg > 0 ? '+' : '−'}${num(Math.abs(kg), 2)} kg${c.ayuda ? ' de ayuda' : ''}`, reps && `${reps > 0 ? '+' : '−'}${Math.abs(reps)} ${Math.abs(reps) === 1 ? 'repetición' : 'repeticiones'}`].filter(Boolean).join(' y ')
+    return { id, h, t, sube: dif > 1e-4, baja: !!a && dif < -1e-4 }
   }), n = filas.filter((f) => f.sube).length
-  return <section className="pila junta"><h2>{n ? `Mejor en ${n} de ${filas.length}` : 'Frente a la última vez'}</h2><ul className="lista comparado">{filas.map((f) => <li key={f.id} className="fila"><FotoEj ej={d.ejercicios.get(f.id)} /><span className="crece"><b>{d.ejercicios.get(f.id)?.nombre ?? 'Ejercicio'}</b><br /><span className={'chica num ' + (f.sube ? 'subida' : 'suave')}>{f.t}</span></span><span className="grande num fijo">{num(f.h.kg, 2)} × {f.h.reps}</span></li>)}</ul></section>
+  return <section className="pila junta"><h2>{n ? `Mejor en ${n} de ${filas.length}` : 'Frente a la última vez'}</h2><ul className="lista comparado">{filas.map((f) => <li key={f.id} className="fila"><FotoEj ej={d.ejercicios.get(f.id)} /><span className="crece"><b>{d.ejercicios.get(f.id)?.nombre ?? 'Ejercicio'}</b><br /><span className={'chica num ' + (f.sube ? 'subida' : 'suave')}>{f.t}</span></span><span className="grande num fijo">{textoSerie(f.h, d.ejercicios.get(f.id))}</span></li>)}</ul></section>
 }

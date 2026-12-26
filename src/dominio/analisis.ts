@@ -53,8 +53,24 @@ function porFicha<T>(f: (x: Expediente, ej: Ejercicios, ref: string) => T) {
 
 // ——— Entrenamiento ———
 export const series = (s: Sesion): Serie[] => Object.values(s.series).filter((x) => !x.borrada && x.reps > 0).sort((a, b) => a.orden - b.orden || a.at - b.at)
-/** Estimación de 1RM (Epley con repeticiones en reserva). Es una referencia para comparar series, no una medida. */
-export const rmEstimado = (s: Pick<Serie, 'kg' | 'reps' | 'rir'>) => s.kg <= 0 || s.reps + (s.rir ?? 0) > 15 ? 0 : s.kg * (1 + (s.reps + Math.min(s.rir ?? 0, 5)) / 30)
+/** Lo que de verdad se levanta en un ejercicio. En dominadas y fondos se mueve el cuerpo entero más el lastre, y en las máquinas asistidas, el cuerpo menos la ayuda. */
+export interface Carga { /** kilos reales de una serie; 0 si no se sabe el peso de la persona */ de: (kg: number) => number; /** aquí más placa es más fácil */ ayuda: boolean }
+const TAL: Carga = { de: (kg) => kg, ayuda: false }
+const conAyuda = (e?: Ejercicio) => !!e && /asistid[ao]s/i.test(e.nombre)
+const cuerpoEntero = (e: Ejercicio) => conAyuda(e) || /dominada(?!.*austral)|fondos(?!.*banco)|muscle.?up/i.test(e.nombre)
+/** El peso es el de ahora también para lo antiguo: así la comparación habla de repeticiones y lastre, y adelgazar no parece perder fuerza. */
+export function cargaDe(x: Pick<Expediente, 'dias'>, e?: Ejercicio): Carga {
+  if (!e || (e.equipo !== 'peso corporal' && !conAyuda(e))) return TAL
+  if (!cuerpoEntero(e)) return { de: () => 0, ayuda: false } // se mueve solo parte del cuerpo, y no sabemos cuánta: aquí mandan las repeticiones
+  const yo = mediaMovil(pesos(x.dias)).at(-1)?.v, ayuda = conAyuda(e)
+  return { de: (kg) => yo ? Math.max(0, ayuda ? yo - kg : yo + kg) : 0, ayuda }
+}
+/** Kilos movidos. La ayuda de una máquina no se levanta: no suma. */
+export const kilosDe = (xs: Serie[], ej: Ejercicios) => xs.reduce((a, z) => conAyuda(ej.get(z.ejercicioId)) ? a : a + z.kg * (z.reps + (z.extra ?? 0)), 0)
+/** Una serie, dicha sin que se confunda con «series × repeticiones» */
+export const textoSerie = (s: Pick<Serie, 'kg' | 'reps'>, e?: Ejercicio) => { const kg = `${num(s.kg, 2)}\u00a0kg`, por = `\u00a0×\u00a0${s.reps}`; return conAyuda(e) ? `${kg} de ayuda${por}` : e?.equipo !== 'peso corporal' ? kg + por : s.kg ? `+${kg}${por}` : `${s.reps}\u00a0reps` }
+/** Estimación de 1RM (Epley con repeticiones en reserva; una sola al fallo es ella misma). Es una referencia para comparar series, no una medida. */
+export const rmEstimado = (s: Pick<Serie, 'kg' | 'reps' | 'rir'>, c = TAL) => { const kg = c.de(s.kg), n = s.reps + Math.min(s.rir ?? 0, 5); return kg <= 0 ? 0 : n <= 1 ? kg : kg * (1 + n / 30) }
 
 export type Volumen = Record<Musculo, number>
 const vacio = () => Object.fromEntries(IDS_MUSCULO.map((m) => [m, 0])) as Volumen
@@ -86,26 +102,27 @@ export const enSemana = <T extends { fecha: string }>(xs: T[], l: string) => xs.
 export const entre = <T extends { fecha: string }>(xs: T[], a: string, b: string) => xs.filter((x) => x.fecha >= a && x.fecha <= b)
 
 /** Mejor serie de un ejercicio en cada sesión, para ver su evolución */
-export function evolucion(ss: Sesion[], ejercicioId: string) {
+export function evolucion(ss: Sesion[], ejercicioId: string, c = TAL) {
   return ss.flatMap((s) => {
     const xs = series(s).filter((x) => x.ejercicioId === ejercicioId)
     if (!xs.length) return []
-    const mejor = xs.reduce((a, b) => rmEstimado(b) > rmEstimado(a) || (rmEstimado(b) === rmEstimado(a) && b.reps > a.reps) ? b : a)
-    return [{ fecha: s.fecha, rm: rmEstimado(mejor), mejor, series: xs }]
+    const gana = (b: Serie, a: Serie) => rmEstimado(b, c) - rmEstimado(a, c) || b.reps - a.reps
+    const mejor = xs.reduce((a, b) => gana(b, a) > 0 ? b : a)
+    return [{ fecha: s.fecha, rm: rmEstimado(mejor, c), /** con más de 15 repeticiones la fórmula se aleja de la realidad: sirve para comparar, no para decir un máximo */ fiable: mejor.reps + (mejor.rir ?? 0) <= 15, mejor, series: xs }]
   })
 }
-export const ultimaVez = (ss: (Sesion & { id: string })[], ejercicioId: string, salvo?: string) => evolucion(ss.filter((s) => s.id !== salvo), ejercicioId).at(-1) ?? null
+export type Previa = { fecha: string; series: Serie[] }
+export const ultimaVez = (ss: (Sesion & { id: string })[], ejercicioId: string, salvo?: string): Previa | null => evolucion(ss.filter((s) => s.id !== salvo), ejercicioId).at(-1) ?? null
 
 /** Con qué se rellena la serie n: lo que se hizo en esa misma serie la última vez. Sin historial, lo de hoy o lo que pide el plan. */
-export function valoresSerie(item: ItemRutina, previa: ReturnType<typeof ultimaVez>, n: number, deHoy: Serie[]): Pick<Serie, 'reps' | 'rir'> & { kg: number | null } {
+export function valoresSerie(item: ItemRutina, previa: Previa | null, n: number, deHoy: Serie[]): Pick<Serie, 'reps' | 'rir'> & { kg: number | null } {
   const ps = seriesDe(item), p: SeriePauta = ps[Math.min(n, ps.length - 1)] ?? item, s = previa?.series[Math.min(n, previa.series.length - 1)], a = deHoy.at(-1), pa = ps[Math.min(n - 1, ps.length - 1)]
   if (s) return { kg: s.kg, reps: s.reps, rir: s.rir }
   return a && (!pa || mismoRango(pa, p)) ? { kg: a.kg, reps: a.reps, rir: a.rir } : { kg: a?.kg ?? null, reps: p.repMin, rir: p.rir }
 }
 
 /** Fuerza de una serie solo con lo levantado (kg y repeticiones), sin contar el RIR, que es una apreciación */
-const fuerza = (s: Pick<Serie, 'kg' | 'reps'>) => s.kg > 0 ? s.kg * (1 + s.reps / 30) : s.reps / 1000
-/** Mejor serie registrada de un ejercicio, sin contar `salvo` */
+export const fuerzaDe = (s: Pick<Serie, 'kg' | 'reps'>, c = TAL) => { const kg = c.de(s.kg); return kg > 0 ? kg * (1 + s.reps / 30) : s.reps / 1000 }
 /** Rango de kg de las cinco últimas sesiones si `kg` se sale mucho de él; null si es normal. Un error al teclear no debe convertirse en marca. */
 export function pesoRaro(ss: Sesion[], ejercicioId: string, kg: number, salto = 2.5): [number, number] | [] | null {
   const ks = ss.filter((s) => series(s).some((q) => q.ejercicioId === ejercicioId)).slice(-5).flatMap((s) => series(s).filter((q) => q.ejercicioId === ejercicioId && q.kg > 0).map((q) => q.kg))
@@ -113,32 +130,36 @@ export function pesoRaro(ss: Sesion[], ejercicioId: string, kg: number, salto = 
   const a = Math.min(...ks), b = Math.max(...ks)
   return kg > Math.max(b * 1.25, b + salto * 4) || (kg > 0 && kg < a * 0.4) ? [a, b] : null
 }
-export function mejorMarca(ss: Sesion[], ejercicioId: string, salvo?: string): Serie | null {
-  return ss.flatMap(series).filter((s) => s.ejercicioId === ejercicioId && s.id !== salvo).reduce<Serie | null>((a, b) => !a || fuerza(b) > fuerza(a) ? b : a, null)
+/** Mejor serie registrada de un ejercicio, sin contar `salvo` */
+export function mejorMarca(ss: Sesion[], ejercicioId: string, c = TAL, salvo?: string): Serie | null {
+  return ss.flatMap(series).filter((s) => s.ejercicioId === ejercicioId && s.id !== salvo).reduce<Serie | null>((a, b) => !a || fuerzaDe(b, c) > fuerzaDe(a, c) ? b : a, null)
 }
 /** Hay marca nueva con más peso que nunca o con una serie mejor que la mejor. La primera vez no cuenta. */
-export function superaMarca(ss: Sesion[], s: Serie): { antes: Serie; tipo: 'peso' | 'serie' } | null {
+export function superaMarca(ss: Sesion[], s: Serie, c = TAL): { antes: Serie; tipo: 'peso' | 'serie' } | null {
   const otras = ss.flatMap(series).filter((q) => q.ejercicioId === s.ejercicioId && q.id !== s.id && q.at < s.at)
   if (!otras.length) return null
-  const antes = otras.reduce((a, b) => fuerza(b) > fuerza(a) ? b : a)
-  if (fuerza(s) > fuerza(antes) + 1e-6) return { antes, tipo: 'serie' }
+  const antes = otras.reduce((a, b) => fuerzaDe(b, c) > fuerzaDe(a, c) ? b : a)
+  if (fuerzaDe(s, c) > fuerzaDe(antes, c) + 1e-6) return { antes, tipo: 'serie' }
+  if (c.ayuda) return null
   const pesada = otras.reduce((a, b) => b.kg > a.kg ? b : a)
   return s.kg > pesada.kg ? { antes: pesada, tipo: 'peso' } : null
 }
 
 /** Doble progresión: primero repeticiones, después carga. Compara cada serie con las que tienen su mismo rango, para no mezclar top set y back-off. */
-export function propuesta(item: ItemRutina, ej: Ejercicio, previa: ReturnType<typeof ultimaVez>, n = 0, ctx: { descarga?: boolean; /** kg de la primera serie al empezar el bloque */ kgInicio?: number } = {}): { kg: number | null; texto: string } {
+export function propuesta(item: ItemRutina, ej: Ejercicio, previa: Previa | null, n = 0, ctx: { descarga?: boolean; /** kg de la primera serie al empezar el bloque */ kgInicio?: number } = {}): { kg: number | null; texto: string } {
   const ps = seriesDe(item), en = (i: number): SeriePauta => ps[Math.min(i, ps.length - 1)] ?? item, p = en(n)
   if (p.amrap) return { kg: ctx.kgInicio ?? null, texto: `Haz todas las repeticiones que puedas con buena técnica${ctx.kgInicio ? `, con los ${num(ctx.kgInicio, 2)} kg con los que empezaste el bloque` : ''}.` }
   if (!previa) return { kg: null, texto: `Primera vez: elige una carga con la que llegues a ${p.repMin}–${p.repMax} dejando ${textoRir(p)} en reserva.` }
   const mias = previa.series.map((s, i) => ({ s, p: en(i) })).filter((q) => mismoRango(q.p, p))
   if (!mias.length) return { kg: null, texto: `Aún no la has hecho en ${p.repMin}–${p.repMax}. Baja un poco el peso de la serie pesada.` }
-  const kg = Math.max(...mias.map((q) => q.s.kg)), top = mias.filter((q) => q.s.kg === kg), piden = ps.filter((q) => mismoRango(q, p)).length
+  const ayuda = conAyuda(ej), kg = (ayuda ? Math.min : Math.max)(...mias.map((q) => q.s.kg)), top = mias.filter((q) => q.s.kg === kg), piden = ps.filter((q) => mismoRango(q, p)).length
   if (ctx.descarga) return { kg, texto: `Semana de descarga: ${num(kg, 2)} kg o algo menos, dejando ${textoRir(p)} en reserva. Hoy no toca subir.` }
   const cumple = top.length >= Math.min(piden, Math.max(mias.length, piden - 1)) && top.every((q) => q.s.reps >= p.repMax && (q.s.rir ?? q.p.rir) >= q.p.rir)
-  if (cumple && ej.salto > 0) return { kg: kg + ej.salto, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. Sube a ${num(kg + ej.salto, 2)} kg.` }
-  if (top.every((q) => q.s.reps < p.repMin)) return { kg, texto: `Te quedaste por debajo de ${p.repMin}. Repite ${num(kg, 2)} kg o baja un poco.` }
-  return { kg, texto: `Repite ${num(kg, 2)} kg y busca una repetición más. Con ${p.repMax} en todas, subes.` }
+  if (cumple && ayuda && !kg) return { kg, texto: 'Ya lo haces sin ayuda: coméntale a tu preparador pasar a la versión libre.' }
+  if (cumple && ayuda && ej.salto > 0) { const m = Math.max(0, kg - ej.salto); return { kg: m, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${m ? `Quita ayuda: ${num(m, 2)} kg.` : 'Prueba sin ayuda.'}` } }
+  if (cumple && !ayuda && ej.salto > 0) return { kg: kg + ej.salto, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${ej.equipo === 'peso corporal' && !kg ? `Añade ${num(ej.salto, 2)} kg de lastre` : `Sube a ${num(kg + ej.salto, 2)} kg`}.` }
+  if (top.every((q) => q.s.reps < p.repMin)) return { kg, texto: `Te quedaste por debajo de ${p.repMin}. ${kg ? `Repite ${num(kg, 2)} kg o ${ayuda ? 'pon algo más de ayuda' : 'baja un poco'}` : 'Haz las que salgan con buena técnica'}.` }
+  return { kg, texto: `${kg ? `Repite ${num(kg, 2)} kg y busca` : 'Busca'} una repetición más.${ej.salto > 0 ? ` Con ${p.repMax} en todas, ${ayuda ? 'quitas ayuda' : 'subes'}.` : ''}` }
 }
 
 /** El entreno de una fecha, con las series que tocan esa semana del bloque */
@@ -228,10 +249,17 @@ export function mediaMovil(xs: { fecha: string; v: number }[]) {
   return xs.map((x, i) => { s += x.v; const ini = sumar(x.fecha, -6); while (xs[a]!.fecha < ini) s -= xs[a++]!.v; return { fecha: x.fecha, v: s / (i - a + 1) } })
 }
 /** Ritmo semanal en % del peso, comparando la media de los últimos 7 días con la de dos semanas antes */
+/** Recta que mejor sigue los pesos: pendiente por día y su error */
+export function recta(ps: { fecha: string; v: number }[]) {
+  const n = ps.length, x = ps.map((p) => diasEntre(ps[0]!.fecha, p.fecha)), mx = x.reduce((a, b) => a + b, 0) / n, my = ps.reduce((a, p) => a + p.v, 0) / n, sx = x.reduce((a, q) => a + (q - mx) ** 2, 0), b = x.reduce((a, q, i) => a + (q - mx) * (ps[i]!.v - my), 0) / sx
+  return { b, media: my, error: Math.sqrt(ps.reduce((a, p, i) => a + (p.v - my - b * (x[i]! - mx)) ** 2, 0) / Math.max(1, n - 2) / sx) }
+}
+/** Cambio de peso por semana, en %. Con pesadas suficientes en tres semanas manda la recta, que un día suelto no mueve: es la misma cuenta que usa el ajuste de la dieta. */
 export function ritmoPeso(x: Expediente, ref: string) {
   const media = (a: string, b: string) => { const v = pesos(entre(x.dias, a, b)); return v.length >= 3 ? v.reduce((q, y) => q + y.v, 0) / v.length : null }
   const ahora = media(sumar(ref, -6), ref), antes = media(sumar(ref, -20), sumar(ref, -14))
-  return ahora && antes ? { ahora, antes, pct: ((ahora / antes - 1) * 100) / 2 } : null
+  const ps = pesos(entre(x.dias, sumar(ref, -21), ref)), r = ps.length >= 8 && diasEntre(ps[0]!.fecha, ps.at(-1)!.fecha) >= 13 ? recta(ps) : null
+  return ahora && antes ? { ahora, antes, pct: r ? ((r.b * 7) / r.media) * 100 : ((ahora / antes - 1) * 100) / 2 } : null
 }
 
 // ——— Atención ———
@@ -244,7 +272,7 @@ export const tendencias = porFicha((x: Expediente, ej: Ejercicios, ref: string) 
   const ss = x.sesiones.filter((s) => s.fecha > sumar(ref, -42) && s.fecha <= ref)
   const ids = new Set(x.rutina.contenido.dias.flatMap((d) => d.items.map((i) => i.ejercicioId)))
   return [...ids].flatMap((id) => {
-    const ev = evolucion(ss, id).filter((e) => e.rm > 0)
+    const ev = evolucion(ss, id, cargaDe(x, ej.get(id))).filter((e) => e.rm > 0)
     const rec = ev.filter((e) => e.fecha > sumar(ref, -21)), ant = ev.filter((e) => e.fecha <= sumar(ref, -21))
     if (rec.length < 2 || ant.length < 2) return []
     const a = Math.max(...ant.map((e) => e.rm)), r = Math.max(...rec.map((e) => e.rm)), pct = (r / a - 1) * 100
@@ -322,7 +350,7 @@ export function resumenPeriodo(x: Expediente, a: string, b: string, ej: Ejercici
     peso: w.length ? w.reduce((q, y) => q + y.v, 0) / w.length : null,
     energia: media('energia'), sueno: media('sueno'),
     volumen: Object.fromEntries(IDS_MUSCULO.map((m) => [m, v[m] / semanas])) as Volumen,
-    mejores: new Map([...new Set(ss.flatMap((s) => series(s).map((q) => q.ejercicioId)))].map((id) => [id, evolucion(ss, id).reduce((m, e) => e.rm > m.rm ? e : m)])),
+    mejores: new Map([...new Set(ss.flatMap((s) => series(s).map((q) => q.ejercicioId)))].map((id) => [id, evolucion(ss, id, cargaDe(x, ej.get(id))).reduce((m, e) => e.rm > m.rm ? e : m)])),
   }
 }
 
@@ -401,7 +429,7 @@ export function progresoMusculo(x: Expediente, m: Musculo, l: string, ej: Ejerci
   const fin = sumar(l, 6)
   const ids = [...new Set(enSemana(x.sesiones, l).flatMap((s) => series(s).map((q) => q.ejercicioId)))].filter((id) => ej.get(id)?.primarios.includes(m))
   return ids.flatMap((id) => {
-    const ev = evolucion(x.sesiones, id), sem = ev.filter((e) => e.fecha >= l && e.fecha <= fin), ant = ev.filter((e) => e.fecha < l).at(-1)
+    const ev = evolucion(x.sesiones, id, cargaDe(x, ej.get(id))), sem = ev.filter((e) => e.fecha >= l && e.fecha <= fin), ant = ev.filter((e) => e.fecha < l).at(-1)
     const mejor = sem.reduce((a, b) => b.rm > a.rm ? b : a)
     return [{ id, nombre: ej.get(id)!.nombre, mejor: mejor.mejor, antes: ant?.mejor ?? null, pct: ant && ant.rm && mejor.rm ? (mejor.rm / ant.rm - 1) * 100 : null }]
   }).sort((a, b) => (b.pct ?? -99) - (a.pct ?? -99))

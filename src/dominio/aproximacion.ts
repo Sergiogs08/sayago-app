@@ -5,7 +5,7 @@ export interface Paso { kg: number; reps: number }
 /** Cuánto y cuántas antes de la primera serie de verdad: se acerca al peso sin cansar. Cuanto más pesado se trabaja, más escalones y menos repeticiones. */
 const PESADO: [number, number][] = [[0.4, 8], [0.6, 5], [0.8, 3]], MUY: [number, number][] = [[0, 10], [0.45, 5], [0.65, 3], [0.85, 2]], MEDIO: [number, number][] = [[0.5, 8], [0.75, 4]]
 export function aproxima(ej: Pick<Ejercicio, 'id' | 'equipo' | 'salto'>, kg: number | null, repMin: number): Paso[] {
-  const f = formaDe(ej); if (!kg || !f || f === 'lastre' || f === 'rusa') return []
+  const f = formaDe(ej); if (!kg || !f || /asistid/.test(ej.id) /* menos ayuda no es calentar */ || f === 'lastre' || f === 'rusa') return []
   // Solo pesos que se pueden montar: la barra vacía como poco, y saltos de discos cómodos
   const barra = f === 'barra', suelo = barra ? barraDe(kg, ej.id) : ej.salto || 2.5, paso = (barra || f === 'discos') && kg >= 60 ? 5 : barra ? 2.5 : ej.salto || 2.5
   const o: Paso[] = []

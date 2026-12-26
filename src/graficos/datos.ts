@@ -1,4 +1,4 @@
-import { adherencia, comido, diasFijos, evolucion, mediaMovil, pesos, series, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
+import { adherencia, cargaDe, comido, diasFijos, evolucion, kilosDe, mediaMovil, pesos, series, textoSerie, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { modoDe, objetivo } from '../dominio/nutricion.ts'
 import { corta, DIAS, diaSemana, lunes, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS } from '../dominio/tipos.ts'
@@ -10,9 +10,9 @@ const claros = (xs: string[], k: number) => xs.map((x, i) => ((xs.length - 1 - i
 const vacio: Celda = { trozos: [], texto: 'Nada registrado' }
 
 /** Kilos movidos cada día de las últimas semanas: se ve la constancia de un vistazo */
-export function constancia(x: Expediente, hoy: string, n = 12): Datos | null {
+export function constancia(x: Expediente, ej: Ejercicios, hoy: string, n = 12): Datos | null {
   const ss = semanas(hoy, n, x.ficha.alta), por = new Map<string, { kg: number; series: number; nombre: string }>()
-  for (const s of x.sesiones) { const q = series(s), a = por.get(s.fecha); if (q.length) por.set(s.fecha, { kg: (a?.kg ?? 0) + q.reduce((t, z) => t + z.kg * (z.reps + (z.extra ?? 0)), 0), series: (a?.series ?? 0) + q.length, nombre: s.nombre }) }
+  for (const s of x.sesiones) { const q = series(s), a = por.get(s.fecha); if (q.length) por.set(s.fecha, { kg: (a?.kg ?? 0) + kilosDe(q, ej), series: (a?.series ?? 0) + q.length, nombre: s.nombre }) }
   const vs = ss.flatMap((l) => DIAS.map((_, d) => por.get(sumar(l, d)))).filter((q) => !!q)
   if (vs.length < 2) return null
   // Con peso corporal no hay kilos que sumar: cuentan las series
@@ -25,14 +25,14 @@ export function constancia(x: Expediente, hoy: string, n = 12): Datos | null {
 export function fuerza(x: Expediente, ej: Ejercicios, hoy: string, n = 12): Datos | null {
   const ss = semanas(hoy, n, x.ficha.alta), veces = new Map<string, number>()
   for (const s of x.sesiones) for (const id of new Set(series(s).map((q) => q.ejercicioId))) veces.set(id, (veces.get(id) ?? 0) + 1)
-  const filas = [...veces].filter(([, k]) => k >= 3).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, ev: evolucion(x.sesiones, id).filter((e) => e.rm > 0 && e.fecha >= ss[0]!) })).filter((q) => q.ev.length >= 3).slice(0, 6)
+  const filas = [...veces].filter(([, k]) => k >= 3).sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, ev: evolucion(x.sesiones, id, cargaDe(x, ej.get(id))).filter((e) => e.rm > 0 && e.fecha >= ss[0]!) })).filter((q) => q.ev.length >= 3).slice(0, 6)
   if (!filas.length || ss.length < 3) return null
   const datos = filas.map(({ id, ev }) => { const base = ev[0]!.rm; let ult: number | null = null; return { id, xs: ss.map((l) => { const w = ev.filter((e) => e.fecha >= l && e.fecha < sumar(l, 7)), b = w.length ? w.reduce((a, e) => e.rm > a.rm ? e : a) : null; if (b) ult = b.rm; return ult === null ? null : { pct: (ult / base - 1) * 100, b } }) } })
   datos.sort((a, b) => (b.xs.at(-1)?.pct ?? 0) - (a.xs.at(-1)?.pct ?? 0))
   // La altura es la fuerza respecto a la primera semana; se recorta la base para que el cambio se vea
   const ps = datos.flatMap((q) => q.xs).flatMap((q) => q ? [q.pct] : []), min = Math.min(0, ...ps), top = Math.max(4, ...ps), suelo = min - (top - min) * 0.18
   return { titulo: 'Tu fuerza crece', que: 'Cambio de tu máximo estimado desde la primera semana', filas: datos.map((q) => ej.get(q.id)?.nombre ?? q.id), cols: ss.map((l) => `semana del ${corta(l)}`), bajo: claros(ss.map((l) => corta(l)), Math.ceil(ss.length / 4)), max: top - suelo, grosor: 0.8, leyenda: [[0, 'Hasta ahora'], [1, 'Tu punto más alto']],
-    celdas: datos.map((q) => { const alto = Math.max(...q.xs.map((z) => z?.pct ?? -1e9)); return q.xs.map((z): Celda => z ? { trozos: [{ v: z.pct - suelo, mat: z.pct === alto && alto > 0.5 ? 1 : 0 }], texto: `${z.pct >= 0 ? '+' : '−'}${num(Math.abs(z.pct), 1)} %${z.b ? `, con ${num(z.b.mejor.kg, 2)} × ${z.b.mejor.reps}` : ', sin entrenarlo esa semana'}` } : vacio) }) }
+    celdas: datos.map((q) => { const alto = Math.max(...q.xs.map((z) => z?.pct ?? -1e9)); return q.xs.map((z): Celda => z ? { trozos: [{ v: z.pct - suelo, mat: z.pct === alto && alto > 0.5 ? 1 : 0 }], texto: `${z.pct >= 0 ? '+' : '−'}${num(Math.abs(z.pct), 1)} %${z.b ? `, con ${textoSerie(z.b.mejor, ej.get(q.id))}` : ', sin entrenarlo esa semana'}` } : vacio) }) }
 }
 
 /** Calorías de cada día: lo del plan, lo de fuera y la media prevista */

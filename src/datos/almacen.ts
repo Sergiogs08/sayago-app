@@ -31,6 +31,9 @@ type EnCola = Operacion & { n: number }
 type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; adjunto?: Adjunto | null; editado?: string | null }
 type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string; /** lo que hay de verdad en el servidor; sin definir si aún no sabe decirlo */ hay?: Registro | null }[]; atletas: Cliente[] }
 
+/** El servidor ha entendido la petición y no la acepta: repetirla daría lo mismo. Un corte, una sesión caducada o una base saturada no son esto. */
+const noAdmitido = (e: unknown) => /^(22|23|42501|P0001)/.test((e as { code?: string }).code ?? '')
+
 /**
  * Datos del dispositivo. Cada escritura entra en memoria y en IndexedDB (junto con su operación pendiente)
  * en una sola transacción, y después se envía. Sin conexión todo sigue igual: la cola espera.
@@ -207,7 +210,7 @@ export class Almacen {
       }
     } finally { this.subiendo = false }
   }
-  async reintentar(id: string) { const { fallo: _f, ...m } = this.mensajes.get(id)!; await this.ponerMensajes([m]); void this.subirAdjuntos() }
+  async reintentar(id: string) { const { fallo: _f, ...m } = this.mensajes.get(id)!; await this.ponerMensajes([m]); void (m.adjunto ? this.subirAdjuntos() : this.sincronizar()) }
   /** Quita un mensaje que aún no ha salido de este dispositivo */
   async quitarSinEnviar(id: string) { const t = this.db.transaction(['mensajes', 'adjuntos'], 'readwrite'); this.mensajes.delete(id); t.objectStore('mensajes').delete(id); t.objectStore('adjuntos').delete(id); this.emitir(); await hecho(t) }
   /** Dirección para verlo: la copia del dispositivo si está; si no, un enlace firmado que caduca */
@@ -255,8 +258,9 @@ export class Almacen {
   }
   private async sincronizarMensajes() {
     if (!this.consiente) return
-    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente && !q.adjunto).sort((a, b) => a.creado.localeCompare(b.creado))) {
-      await llamar('enviar_mensaje', { id: m.id, atleta: m.atletaId, texto: m.texto })
+    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente && !q.adjunto && !q.fallo).sort((a, b) => a.creado.localeCompare(b.creado))) {
+      // Uno que el servidor no admite se queda marcado, con su motivo: no puede frenar a los demás ni a la conversación
+      try { await llamar('enviar_mensaje', { id: m.id, atleta: m.atletaId, texto: m.texto }) } catch (e) { if (!noAdmitido(e)) throw e; await this.ponerMensajes([{ ...m, fallo: 'No se ha podido enviar.' }]); continue }
       const { pendiente: _p, ...q } = this.mensajes.get(m.id)!; await this.ponerMensajes([q])
     }
     for (const a of new Set([...this.mensajes.values()].filter((q) => q.leidoPendiente).map((q) => q.atletaId))) {
