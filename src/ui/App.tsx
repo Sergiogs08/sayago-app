@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
-import { cerrarSesion, claveCorta, miraClave, olvidarSesion } from '../datos/servidor.ts'
+import { cerrarSesion, olvidarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
 import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { llena } from './mochila.ts'
@@ -14,7 +14,6 @@ import { escuchar, sonar } from './sonido.ts'
 import { arrancar, mismaHoja, useRiel } from './movimiento.ts'
 import { Acceso } from './Acceso.tsx'
 import { Ajustes } from './Ajustes.tsx'
-import { ClavePropia } from './ClavePropia.tsx'
 import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
@@ -90,10 +89,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; motor.despierta() }, [pref.movimiento])
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido), [prep, planes]) // eslint-disable-line
   const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
-  // una contraseña provisional se cambia antes de ver nada
-  const [corta, ponCorta] = useState(() => almacen.modo === 'servidor' && claveCorta()); useEffect(() => { if (almacen.modo === 'servidor') void miraClave().then(ponCorta, () => {}) }, [almacen])
-  const riel = useRiel<HTMLElement>(`${ruta} ${(prep || d.consiente) && !corta}`)
-  if (corta) return <CtxMarco value={marco}><ClavePropia listo={() => { ponCorta(false); avisar('Contraseña guardada.') }} /></CtxMarco>
+  const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
   return (

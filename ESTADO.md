@@ -5,7 +5,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar con cada push. Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
 ## Qué hace hoy
-- **Acceso**: invitación de un uso, usuario o correo, contraseña propia obligatoria (10 caracteres), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
+- **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.
 - **Atleta**: entreno con referencia, descanso, discos, aproximación y edición; cambiar un ejercicio por hoy porque está ocupado o porque molesta (y entonces avisa al preparador); dieta con equivalencias y comidas libres; diario, medidas, pliegues, fotos; revisión semanal; chat con vídeo; todo sin conexión.
 - **Pausas** (vacaciones, enfermedad, lesión): las apunta cualquiera de los dos. Los días parados no cuentan como fallo, callan avisos y, a la vuelta, el preparador puede retomar el bloque donde se quedó.
@@ -26,7 +26,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - [x] Cómo se rehace todo: `tools/render/LEEME.md`
 
 ## Falta, y depende de personas
-- [ ] Cada cliente entra, pone su contraseña y da su permiso; hasta entonces la base no admite sus datos
+- [ ] Cada cliente entra y da su permiso; hasta entonces la base no admite sus datos
 - [ ] Poner el responsable verdadero de los datos en Ajustes
 - [ ] Probar en un iPhone y un Android de verdad: sonido, cámara, avisos y fluidez del 3D (aquí no hay GPU)
 - [ ] Activar en el panel de Supabase la comprobación de contraseñas filtradas (si el plan lo permite)

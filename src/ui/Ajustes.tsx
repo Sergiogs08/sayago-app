@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
-import { cambiarClave, explicar, llamar, vaciarEnvios, olvidarSesion } from '../datos/servidor.ts'
+import { cambiarClave, claveCorta, explicar, llamar, miraClave, vaciarEnvios, olvidarSesion } from '../datos/servidor.ts'
 import { hoy } from '../dominio/fechas.ts'
 import { SeccionAvisos } from './Avisos.tsx'
 import { SeccionInstalar } from './Instalar.tsx'
@@ -12,21 +12,22 @@ const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']
 const COPIA = 'sayago-ultima-copia'
 
 /** Con `sabida`, la actual se acaba de escribir al entrar y no se vuelve a pedir */
-export function FormClave({ listo, sabida = '' }: { listo: () => void; sabida?: string }) {
-  const [actual, ponA] = useState(sabida), [nueva, ponN] = useState(''), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
+function FormClave({ listo }: { listo: () => void }) {
+  const [actual, ponA] = useState(''), [nueva, ponN] = useState(''), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
   return <form className="pila" onSubmit={(e) => {
     e.preventDefault(); if (ocupado) return
     if (nueva.length < 10) return ponE('La nueva necesita al menos 10 caracteres.')
     if (nueva === actual) return ponE('La nueva tiene que ser distinta de la actual.')
     ponO(true); ponE(''); cambiarClave(actual, nueva).then(listo).catch((x) => ponE(explicar(x))).finally(() => ponO(false))
   }}>
-    {!sabida && <label className="campo"><span>Contraseña actual</span><input type="password" value={actual} onChange={(e) => ponA(e.target.value)} autoComplete="current-password" required /></label>}
+    <label className="campo"><span>Contraseña actual</span><input type="password" value={actual} onChange={(e) => ponA(e.target.value)} autoComplete="current-password" required /></label>
     <label className="campo"><span>Contraseña nueva, 10 caracteres o más</span><input type="password" value={nueva} onChange={(e) => ponN(e.target.value)} autoComplete="new-password" required /></label>
     {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : 'Guardar contraseña'}</button></form>
 }
 
 export function Ajustes() {
   const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
+  const [facil, ponFacil] = useState(() => !demo && claveCorta()); useEffect(() => { if (!demo) void miraClave().then(ponFacil, () => {}) }, [demo])
   const [pide, ponPide] = useState<'salir' | 'retirar' | 'borrar' | null>(null), [ocupado, ponO] = useState(''), fichero = useRef<HTMLInputElement>(null)
   const [copia, ponCopia] = useState(() => localStorage.getItem(COPIA)), [porRestaurar, ponR] = useState<{ nombre: string; datos: unknown } | null>(null)
   const [resp, ponResp] = useResponsable(d.modo), [edita, ponEdita] = useState(false), [clave, ponClave] = useState(false)
@@ -45,7 +46,7 @@ export function Ajustes() {
         <SeccionInstalar />
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
-        {!demo && <section className="pila"><h2>Contraseña</h2>{clave ? <FormClave listo={() => { ponClave(false); avisar('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.') }} />
+        {!demo && <section className="pila"><h2>Contraseña</h2>{facil && <p className="suave">La tuya es provisional y fácil de adivinar. Cámbiala cuando puedas: aquí guardas datos de salud.</p>}{clave ? <FormClave listo={() => { ponClave(false); ponFacil(false); avisar('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.') }} />
           : <button type="button" className="boton lleno" onClick={() => ponClave(true)}>Cambiar contraseña</button>}</section>}
         <section className="pila" id="responsable"><h2>Protección de datos</h2>
           {prep && !edita && resp === null && <p>Rellena quién responde de los datos. Lo verán tus clientes antes de dar su permiso, y sin esto no puedes invitarlos.</p>}

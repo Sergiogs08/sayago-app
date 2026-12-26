@@ -39,7 +39,7 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 - **Los subtítulos van debajo del vídeo**, con un solo botón de pausa, para no tapar el movimiento.
 - **Icono:** la S cruzada por una mancuerna, en tintas planas. Sergio eligió la opción 1 de tres. Se regenera con `tools/icono.mjs`.
 - **Usuario en vez de correo.** Quien escribe un nombre sin arroba entra con `nombre@sayago.invalid`, una dirección que no existe. Esas cuentas las crea el preparador; las invitaciones siguen pidiendo correo.
-- **Cuentas de prueba con contraseña corta.** Las pidió Sergio para probar, solo con datos ficticios. Cambiarlas exige 10 caracteres y cierra las demás sesiones.
+- **Cuentas de prueba con contraseña corta.** Las pidió Sergio. Desde el 26/12/2026, por decisión suya, no se obliga a cambiarlas al entrar ni antes de dar el permiso: Ajustes lo propone. Riesgo aceptado: quien adivine el usuario entra en la cuenta mientras no se cambie. La nueva exige 10 caracteres y cierra las demás sesiones.
 - **La web se queda en Vercel** (decisión de Sergio, 24/12/2026: uso interno, sabiendo que el plan gratuito no permite uso comercial). Cloudflare queda preparado por si hace falta.
 - **Vercel para probar, Cloudflare de reserva.** Sergio ya tiene cuenta en Vercel, pero su plan gratuito es solo para uso no comercial. `vercel.json` repite las cabeceras de `public/_headers`: si cambia una, cambia la otra. En Cloudflare va como Worker de solo archivos estáticos (`wrangler.jsonc`), que se publica con cada push sin guardar ninguna clave aquí.
 - **La clave pública está en `.env.production`,** con permiso expreso de Sergio (24/12/2026): viaja dentro de la web, así que no es secreta. La secreta sigue prohibida en el repositorio.
