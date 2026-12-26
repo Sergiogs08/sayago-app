@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { comido, dietaDe, dietaEn, extrasDe, macros, macrosDia, planDeHoy } from '../dominio/analisis.ts'
+import { comido, dietaDe, dietaEn, extrasDe, macros, macrosDia, planDeHoy, rutinaVigente, tipoEn } from '../dominio/analisis.ts'
 import { aOjo } from '../dominio/compra.ts'
 import { modoDe } from '../dominio/nutricion.ts'
 import { corta, DIAS, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
@@ -23,14 +23,14 @@ const orden = (n: number) => String(n + 1).padStart(2, '0')
 export function Dieta() {
   const { d, x, soyPreparador } = useSujeto(), h = hoy(), [f, ponF] = useState(h), [vista, ponV] = useState<'dia' | 'semana' | 'compra'>('dia')
   const [elegida, ponE] = useState<{ f: string; i: number } | null>(null), [apunta, ponAp] = useState<{ comidaId?: string; libre?: boolean; edita?: Extra } | null>(null)
-  const r = x.rutina?.contenido ?? null, dt = dietaEn(x, f), dia = dt && dietaDe(dt.contenido, r, f), reg = x.dias.find((q) => q.fecha === f), hechas = reg?.comidas ?? {}, { total: lleva } = comido(x, f, d.alimentos)
+  const r = rutinaVigente(x, f), dt = dietaEn(x, f), dia = dt && dietaDe(dt.contenido, r, f), reg = x.dias.find((q) => q.fecha === f), hechas = reg?.comidas ?? {}, { total: lleva } = comido(x, f, d.alimentos)
   const total = dia && macrosDia(dia, d.alimentos), entreno = r && planDeHoy(r, f), puede = !soyPreparador && f <= h, l = lunes(f)
   const marcar = (id: string) => { if (!puede) return; void guardarDia(d, x, f, { comida: [id, !hechas[id]] }); if (!hechas[id]) motor.destello(true) }
   const cuando = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : corta(f)
   const linea = (i: ItemDieta) => { const a = d.alimentos.get(i.alimentoId), u = aOjo(a, i.gramos); return <li key={i.id} className="fila entre"><span>{a?.nombre}{u && <span className="suave chica num">, {u}</span>}{i.cambios?.length ? <span className="suave chica"><br />o {i.cambios.map((c) => `${d.alimentos.get(c.alimentoId)?.nombre.toLowerCase()} ${c.gramos} g`).join(', o ')}</span> : null}</span><span className="num fijo">{num(i.gramos, 0)} g</span></li> }
   const dialogo = apunta && <Apuntar f={f} {...apunta} cerrar={() => ponAp(null)} />
   const tira = <div className="tira-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => ponF(sumar(f, -7))}><Trazo n="atras" /></button>
-    <div role="group" aria-label="Día de la semana">{DIAS.map((t, i) => { const q = sumar(l, i), z = x.dias.find((o) => o.fecha === q), pd = x.dieta && dietaDe(x.dieta.contenido, r, q), n = pd?.comidas.filter((c) => z?.comidas[c.id]).length ?? 0
+    <div role="group" aria-label="Día de la semana">{DIAS.map((t, i) => { const q = sumar(l, i), z = x.dias.find((o) => o.fecha === q), pd = tipoEn(x, q), n = pd?.comidas.filter((c) => z?.comidas[c.id]).length ?? 0
       return <button key={q} type="button" aria-pressed={q === f} aria-label={`${t[0] === 'M' && i === 2 ? 'X' : t[0]} ${Number(q.slice(8))}, ${t} ${corta(q)}`} className={(q === h ? 'hoy' : '') + (pd?.comidas.length && n === pd.comidas.length ? ' completo' : n || extrasDe(z).length ? ' algo' : '')} onClick={() => { ponF(q); ponV('dia') }}><span>{t[0] === 'M' && i === 2 ? 'X' : t[0]}</span>{' '}<b className="num">{Number(q.slice(8))}</b><i /></button> })}</div>
     <button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={l > h} onClick={() => ponF(sumar(f, 7))}><Trazo n="delante" /></button></div>
   if (!dia || !total || modoDe(dt?.contenido) !== 'cerrada') return <Flexible f={f} ponF={ponF} tira={tira} />
@@ -67,7 +67,7 @@ export function Dieta() {
             </li>) })}</ol>
           <Diario f={f} abrir={() => ponAp({})} editar={(edita) => ponAp({ edita })} />
           <Grafico que="calorias" />
-        </> : vista === 'compra' ? <Compra /> : <ol className="menu-semana">{DIAS.map((t, i) => { const q = sumar(l, i), pd = dietaDe(x.dieta!.contenido, r, q)!, e = r && planDeHoy(r, q); return (
+        </> : vista === 'compra' ? <Compra /> : <ol className="menu-semana">{DIAS.map((t, i) => { const q = sumar(l, i), pd = tipoEn(x, q)!, rq = rutinaVigente(x, q), e = rq && planDeHoy(rq, q); return (
           <li key={q}><button type="button" className="fila-boton" onClick={() => { ponF(q); ponV('dia') }}><span className="crece"><b>{t}</b>{q === h && <span className="pastilla">Hoy</span>}<br /><span className="suave chica num">{e ? e.nombre : 'Descanso'}, {num(macrosDia(pd, d.alimentos).kcal, 0)} kcal</span></span><Trazo n="delante" /></button>
             <ul>{pd.comidas.map((c) => <li key={c.id}><Foto c={c} /><b className="chica">{c.nombre}</b><span className="suave chica">{c.libre && !c.items.length ? 'Comida libre' : c.items.slice(0, 3).map((o) => d.alimentos.get(o.alimentoId)?.nombre).join(', ')}</span></li>)}</ul></li>) })}</ol>}
         {x.dieta?.contenido.notas && <section className="pila junta"><h2>Indicaciones</h2><p>{x.dieta.contenido.notas}</p></section>}

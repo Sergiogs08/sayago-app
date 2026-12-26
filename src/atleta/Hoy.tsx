@@ -4,7 +4,7 @@ import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
-import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
+import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
 import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
@@ -84,7 +84,7 @@ export function Hoy() {
 /** La semana en siete figuras: las de los días entrenados quedan en oro */
 function Semana({ r, f }: { r: Rutina; f: string }) {
   const { d, x } = useSujeto(), l = semanaDe(f)
-  const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
+  const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(rutinaVigente(x, q) ?? r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
   return <section className="pila junta"><div className="fila entre"><h2>Tu semana</h2><span className="suave chica">{van} de {Math.max(tocan, van)} entrenos</span></div>
     <ol className="semana">{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : oroDe(plan!.items, d.ejercicios)} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? <span className="oculto">Descanso</span>}{ses && <i className="ya"><span className="oculto">, hecho</span></i>}</b></>
       return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : plan ? '' : ' libre')}>{ses ? <Link href={'/entreno/' + ses.id}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>

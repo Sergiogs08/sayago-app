@@ -1,4 +1,4 @@
-import { cercania, adherencia, dietaDe, entre, extrasDe, mediaMovil, pesos, type Expediente } from './analisis.ts'
+import { cercania, adherencia, entre, extrasDe, mediaMovil, pesos, rutinaVigente, tipoEn, type Expediente } from './analisis.ts'
 import { diasEntre, hoy as deHoy, lunes, sumar } from './fechas.ts'
 import type { Dia, Diario, Foto3, Medida } from './tipos.ts'
 
@@ -65,7 +65,7 @@ const media = (xs: (number | undefined)[]) => { const v = xs.filter((x): x is nu
 export function dietaDia(x: Expediente, d: Dia): 'si' | 'parcial' | 'no' | null {
   if (d.dieta) return d.dieta
   const c = cercania(x, d); if (c !== null) return c === 1 ? 'si' : c ? 'parcial' : 'no'
-  const t = x.dieta && Object.keys(d.comidas).length ? dietaDe(x.dieta.contenido, x.rutina?.contenido ?? null, d.fecha) : null; if (!t?.comidas.length) return null
+  const t = Object.keys(d.comidas).length ? tipoEn(x, d.fecha) : null; if (!t?.comidas.length) return null
   const k = Object.values(d.comidas).filter(Boolean).length / t.comidas.length; return k >= 0.99 ? 'si' : k >= 0.5 ? 'parcial' : 'no'
 }
 export const entreno = (x: Expediente, f: string) => x.sesiones.some((s) => s.fin && s.fecha === f) || !!x.dias.find((d) => d.fecha === f)?.entreno
@@ -76,7 +76,7 @@ export function semana(x: Expediente, l: string) {
   const metas = ds.map((d) => cumplidos(x, d)), con = metas.reduce((a, q) => a + q.con, 0)
   return {
     lunes: l, peso, pesajes: ds.filter((d) => d.peso !== undefined).length, variacion: peso !== null && pesoAntes !== null ? peso - pesoAntes : null,
-    entrenos: Array.from({ length: 7 }, (_, i) => sumar(l, i)).filter((f) => entreno(x, f)).length, previstos: x.rutina ? x.rutina.contenido.dias.filter((d) => d.dia).length || null : null,
+    entrenos: Array.from({ length: 7 }, (_, i) => sumar(l, i)).filter((f) => entreno(x, f)).length, previstos: rutinaVigente(x, fin)?.dias.filter((d) => d.dia).length || null,
     dieta: dietas.length ? { bien: dietas.filter((q) => q === 'si').length, parcial: dietas.filter((q) => q === 'parcial').length, total: dietas.length } : null,
     agua: media(ds.map((d) => d.agua)), sueno: media(ds.map((d) => d.sueno)), calidad: media(ds.map((d) => d.calidad)), pasos: media(ds.map((d) => d.pasos)), cardio: ds.some((d) => d.cardio !== undefined) ? ds.reduce((a, d) => a + (d.cardio ?? 0), 0) : null,
     energia: media(ds.map((d) => d.energia)), hambre: media(ds.map((d) => d.hambre)), estres: media(ds.map((d) => d.estres)), digestion: media(ds.map((d) => d.digestion)), molestias: ds.filter((d) => d.molestia).length,

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
-import { planDeHoy } from '../dominio/analisis.ts'
+import { planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
 import { corta, DIAS, diaSemana, hoy, num, sumar } from '../dominio/fechas.ts'
 import { anterior, aParte, comoNuevo, diario, objetivo, type Hueco } from '../dominio/nutricion.ts'
 import type { Extra } from '../dominio/tipos.ts'
@@ -29,7 +29,7 @@ function Aro({ lleva, meta, children }: { lleva: number; meta: number; children:
 export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => void; tira: ReactNode }) {
   const { d, x, soyPreparador } = useSujeto(), { avisar } = useMarco(), h = hoy(), puede = !soyPreparador && f <= h, futuro = !soyPreparador && f > h
   const [abre, ponA] = useState<{ comidaId?: string; edita?: Extra } | null>(null), [menu, ponM] = useState<Hueco | 'dia' | null>(null), [mas, ponMas] = useState(false), [cierra, ponCi] = useState(false)
-  const dr = diario(x, f, d.alimentos), o = objetivo(x, f, d.alimentos), quedan = o ? Math.round(o.meta.kcal - dr.v.kcal) : 0, r = x.rutina?.contenido, en = r && planDeHoy(r, f), notas = x.dieta?.contenido.notas
+  const dr = diario(x, f, d.alimentos), o = objetivo(x, f, d.alimentos), quedan = o ? Math.round(o.meta.kcal - dr.v.kcal) : 0, r = rutinaVigente(x, f), en = r && planDeHoy(r, f), notas = x.dieta?.contenido.notas
   const pon = async (es: Omit<Extra, 'id' | 'at'>[], texto: string) => { if (!es.length) return; if (await guardarDia(d, x, f, { extras: es.map((e) => ({ ...e, id: nuevoId() })) })) { motor.destello(true); avisar(texto) } }
   const marcar = (c: Hueco) => { void guardarDia(d, x, f, { comida: [c.id, !c.hecha] }); if (!c.hecha) motor.destello(true) }
   const comer = (e: Extra) => { const { previsto: _p, at: _a, ...q } = e; void guardarDia(d, x, f, { extra: q }); motor.destello(true) }

@@ -215,6 +215,13 @@ describe('registro de entreno', () => {
     const v = { kcal: 500, p: 30, h: 60, g: 12 }; await sinc(ana, [dia({ comidas: { c1: true }, valores: { c1: v }, m: { 'c:c1': 10 } }), dia({ comidas: { c1: true }, valores: { c1: { ...v, kcal: 1 } }, m: { 'c:c1': 5 } })]); expect(ver(await sinc(coach), 'dia3')!.datos.valores).toEqual({ c1: v })
     await sinc(ana, [dia({ comidas: { c1: false }, m: { 'c:c1': 20 } })]); expect(ver(await sinc(coach), 'dia3')!.datos.valores).toEqual({})
   })
+  test('lo rechazado trae lo que hay de verdad, y nunca algo que no se pueda ver', async () => {
+    const r = await sinc(ana, [{ tipo: 'guardar', clase: 'atleta', id: ana.id, atletaId: ana.id, datos: { nombre: 'Otra' } }, plan(ana.id, 'borrador-ana'), { tipo: 'guardar', clase: 'dia', id: beto.id, atletaId: beto.id, datos: {} }, { tipo: 'guardar', clase: 'nota', id: 'x', atletaId: 'no-es-un-id', datos: {} }])
+    expect(r.rechazadas).toHaveLength(4); expect(r.rechazadas[0].hay).toMatchObject({ id: ana.id, clase: 'atleta', datos: { nombre: 'Ana Ficticia' } }); expect(r.rechazadas.slice(1).map((q: { hay: unknown }) => q.hay)).toEqual([null, null, null])
+  })
+  test('lo que se descarga es exactamente lo que dejan ver los permisos de la tabla', async () => {
+    for (const q of [coach, otro, ana, beto]) { const { data } = await q.c.from('registros').select('id').limit(1000); expect((await sinc(q)).cambios.map((c: { id: string }) => c.id).sort()).toEqual(data!.map((c) => c.id).sort()) }
+  })
   test('solo se devuelve lo nuevo', async () => { const r = await sinc(ana); expect((await sinc(ana, [], r.seq)).cambios).toEqual([]) })
 })
 

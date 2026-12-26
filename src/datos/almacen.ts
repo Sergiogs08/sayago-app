@@ -29,7 +29,7 @@ export const nuevoId = () => crypto.randomUUID()
 
 type EnCola = Operacion & { n: number }
 type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; adjunto?: Adjunto | null; editado?: string | null }
-type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string }[]; atletas: Cliente[] }
+type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string; /** lo que hay de verdad en el servidor; sin definir si aún no sabe decirlo */ hay?: Registro | null }[]; atletas: Cliente[] }
 
 /**
  * Datos del dispositivo. Cada escritura entra en memoria y en IndexedDB (junto con su operación pendiente)
@@ -49,6 +49,9 @@ export class Almacen {
   private subiendo = false
   private limpio = false
   private cache = new Map<string, unknown>()
+  /** Lo de cada atleta aparte ('' es lo común): un cambio en uno no obliga a rehacer la ficha de los demás */
+  private de = new Map<string, Map<string, Registro>>()
+  private fichas = new Map<string, { dia: string; x: Expediente | null }>()
   private oyentes = new Set<() => void>()
   private turno: Promise<unknown> = Promise.resolve()
   private reloj = 0
@@ -72,7 +75,7 @@ export class Almacen {
       t.objectStore('meta').put(Date.now(), 'sembrado')
       await hecho(t)
     }
-    for (const r of await pedir(db.transaction('registros').objectStore('registros').getAll()) as Registro[]) if (puedeVer(usuario, r)) a.registros.set(r.id, r)
+    for (const r of await pedir(db.transaction('registros').objectStore('registros').getAll()) as Registro[]) if (puedeVer(usuario, r)) a.poner(r)
     for (const m of await pedir(db.transaction('mensajes').objectStore('mensajes').getAll()) as Mensaje[]) if (usuario.rol === 'preparador' || m.atletaId === usuario.atletaId) a.mensajes.set(m.id, m)
     const meta = <T,>(k: string) => pedir(db.transaction('meta').objectStore('meta').get(k)) as Promise<T | undefined>
     // Sin la marca de haber empezado desde el principio, `seq` no vale: otra pestaña pudo escribirlo en una base recién vaciada
@@ -90,6 +93,13 @@ export class Almacen {
     return a
   }
   private despertar = () => { if (document.visibilityState === 'visible') void this.sincronizar() }
+  private poner(r: Registro) {
+    const k = r.atletaId ?? ''; this.registros.set(r.id, r)
+    let m = this.de.get(k); if (!m) this.de.set(k, m = new Map()); m.set(r.id, r); this.tocar(k)
+  }
+  private olvidar(id: string) { const r = this.registros.get(id); if (!r) return; const k = r.atletaId ?? ''; this.registros.delete(id); this.de.get(k)?.delete(id); this.tocar(k) }
+  private tocar(k: string) { this.fichas.delete(k); if (!k) this.comun.clear() }
+  private comun = new Map<string, unknown>()
   /** Tiempo real: el servidor avisa de que hay cambios y entrega los mensajes al momento */
   private async escuchar() {
     const c = await servidor(), yo = this.usuario.id
@@ -120,7 +130,7 @@ export class Almacen {
 
   private lector: Lector = {
     get: async (id) => this.registros.get(id) ?? null,
-    planes: async (at, tipo) => [...this.registros.values()].filter((r): r is Registro<'plan'> => r.clase === 'plan' && !r.borrado && r.atletaId === at && (r.datos as Plan).tipo === tipo),
+    planes: async (at, tipo) => [...this.de.get(at)?.values() ?? []].filter((r): r is Registro<'plan'> => r.clase === 'plan' && !r.borrado && (r.datos as Plan).tipo === tipo),
   }
 
   /** Aplica una operación en el dispositivo. Devuelve false (y avisa) si las reglas no la permiten. */
@@ -130,11 +140,11 @@ export class Almacen {
         const rs = await aplicar(op, this.usuario, this.lector)
         const t = this.db.transaction(['registros', 'cola'], 'readwrite')
         const antes = rs.map((r) => [r.id, this.registros.get(r.id)] as const)
-        for (const r of rs) { this.registros.set(r.id, r); t.objectStore('registros').put(r) }
+        for (const r of rs) { this.poner(r); t.objectStore('registros').put(r) }
         if (this.modo === 'servidor') t.objectStore('cola').add(op)
         // Se enseña cuando ya está escrito: lo que se ve en pantalla no se pierde aunque la app se cierre en ese instante
         const fin = hecho(t); t.commit?.()
-        try { await fin } catch (e) { for (const [id, r] of antes) if (r) this.registros.set(id, r); else this.registros.delete(id); throw e }
+        try { await fin } catch (e) { for (const [id, r] of antes) if (r) this.poner(r); else this.olvidar(id); throw e }
         if (this.modo === 'servidor') this.pendientes++
         this.emitir()
         if (this.modo === 'servidor') void this.sincronizar()
@@ -254,16 +264,19 @@ export class Almacen {
       await this.ponerMensajes([...this.mensajes.values()].filter((q) => q.leidoPendiente && q.atletaId === a).map(({ leidoPendiente: _l, ...q }) => q))
     }
     const c = await servidor()
-    for (;;) {
-      // Marca del servidor, con margen: dos mensajes simultáneos pueden confirmarse en otro orden
-      const ult = [...this.mensajes.values()].filter((m) => !m.pendiente && !m.leidoPendiente).reduce((a, m) => { for (const f of [m.creado, m.leido, m.editado]) if (f && f > a) a = f; return a }, '1970-01-01T00:00:00Z')
-      const d = new Date(Date.parse(ult) - 15_000).toISOString()
-      const { data, error } = await c.from('mensajes').select('*').or(`creado.gt.${d},leido.gt.${d},editado.gt.${d}`).order('creado').limit(500)
+    // Marca de la última vez que se terminó, con margen: dos mensajes simultáneos pueden confirmarse en otro orden.
+    // Solo avanza al acabar todas las páginas: deducirla de los ya recibidos se saltaba mensajes en una conversación larga abierta en un móvil nuevo.
+    const antes = (await pedir(this.db.transaction('meta').objectStore('meta').get('mensajes'))) as string | undefined, d = antes ? new Date(Date.parse(antes) - 15_000).toISOString() : '1970-01-01T00:00:00Z'
+    let ult = antes ?? d
+    for (let van = 0; ; van += 500) {
+      const { data, error } = await c.from('mensajes').select('*').or(`creado.gt.${d},leido.gt.${d},editado.gt.${d}`).order('creado').order('id').range(van, van + 499)
       if (error) throw error
-      const nuevos = (data as FilaMensaje[]).filter((f) => { const l = this.mensajes.get(f.id); return !l || (f.leido && l.leido !== f.leido) || (f.editado && l.editado !== f.editado) })
-      await this.recibir(nuevos)
-      if (data.length < 500 || !nuevos.length) break
+      for (const m of data as FilaMensaje[]) for (const f of [m.creado, m.leido, m.editado]) if (f && Date.parse(f) > Date.parse(ult)) ult = f
+      await this.recibir((data as FilaMensaje[]).filter((f) => { const l = this.mensajes.get(f.id); return !l || (f.leido && l.leido !== f.leido) || (f.editado && l.editado !== f.editado) }))
+      if (data.length < 500 || this.cerrado) break
     }
+    if (this.cerrado) return
+    if (ult !== antes) { const t = this.db.transaction('meta', 'readwrite'); t.objectStore('meta').put(ult, 'mensajes'); await hecho(t) }
     void this.subirAdjuntos(); void this.subirFotos(); void this.caducarAdjuntos()
   }
 
@@ -294,18 +307,19 @@ export class Almacen {
   }
   private async incorporar(d: Respuesta, cola: EnCola[]) {
     const t = this.db.transaction(['registros', 'cola', 'meta', 'mensajes'], 'readwrite'), cs = t.objectStore('cola'), rs = t.objectStore('registros')
-    const quitar = (id: string) => { this.registros.delete(id); rs.delete(id) }
+    const quitar = (id: string) => { this.olvidar(id); rs.delete(id) }
     for (const o of cola) cs.delete(o.n)
-    // Lo rechazado se deshace: se olvida aquí y se vuelve a pedir todo
+    // Lo rechazado se deshace: vuelve lo que hay en el servidor. Si no lo dice, se olvida aquí y se vuelve a pedir todo.
     for (const x of d.rechazadas) quitar(x.id)
-    const desdeCero = this.seq === 0; this.seq = d.rechazadas.length ? 0 : d.seq
-    for (const c of d.cambios) {
+    const desdeCero = this.seq === 0; this.seq = d.rechazadas.some((x) => x.hay === undefined) ? 0 : d.seq
+    for (const c of [...d.rechazadas.flatMap((x) => x.hay ? [x.hay] : []), ...d.cambios]) {
       const r: Registro = { ...c, at: Number(c.at), seq: Number(c.seq) }
-      try { if (!r.borrado) validar(r.clase, r.datos); this.registros.set(r.id, r); rs.put(r) } catch { console.warn('Registro ignorado', r.clase) }
+      try { if (!r.borrado) validar(r.clase, r.datos); this.poner(r); rs.put(r) } catch { console.warn('Registro ignorado', r.clase) }
     }
     // Quien ya no es cliente, o ha retirado el consentimiento, desaparece también de este dispositivo
+    const antes = new Set(this.clientes.filter((a) => a.consiente).map((a) => a.id)), con = new Set(d.atletas.filter((a) => a.consiente).map((a) => a.id))
     this.clientes = d.atletas
-    const con = new Set(d.atletas.filter((a) => a.consiente).map((a) => a.id))
+    if ([...con].some((id) => !antes.has(id))) t.objectStore('meta').delete('mensajes') // su conversación vuelve a pedirse entera
     for (const r of [...this.registros.values()]) if (r.atletaId && !con.has(r.atletaId)) quitar(r.id)
     for (const m of [...this.mensajes.values()]) if (!con.has(m.atletaId)) { this.mensajes.delete(m.id); t.objectStore('mensajes').delete(m.id) }
     if (this.usuario.rol === 'atleta') this.consiente = d.atletas[0]?.consiente ?? false
@@ -316,7 +330,7 @@ export class Almacen {
     // Lo escrito mientras se enviaba se vuelve a aplicar encima de lo recibido
     for (const { n: _n, ...o } of resto) {
       const rr = await aplicar(o, this.usuario, this.lector).catch(() => []), t2 = this.db.transaction('registros', 'readwrite')
-      for (const r of rr) { this.registros.set(r.id, r); t2.objectStore('registros').put(r) }
+      for (const r of rr) { this.poner(r); t2.objectStore('registros').put(r) }
       await hecho(t2)
     }
     this.pendientes = resto.length
@@ -326,20 +340,24 @@ export class Almacen {
 
   // ——— Lecturas (se calculan una vez por cambio) ———
   private memo<T>(k: string, f: () => T): T { if (!this.cache.has(k)) this.cache.set(k, f()); return this.cache.get(k) as T }
-  private deClase = <K extends Clase>(c: K) => [...this.registros.values()].filter((r) => r.clase === c && !r.borrado).map((r) => r.datos as Contenidos[K])
-  get ejercicios(): Ejercicios { return this.memo('ej', () => new Map([...EJERCICIOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
-  get alimentos(): Alimentos { return this.memo('al', () => new Map([...ALIMENTOS, ...(this.deClase('alimento') as Alimento[])].map((e) => [e.id, e]))) }
-  videoPropio(id: string): VideoPropio | undefined { return this.memo('vp', () => new Map((this.deClase('video') as VideoPropio[]).map((v) => [v.ejercicioId, v]))).get(id) }
-  get plantillas(): (Plantilla & { id: string })[] { return this.memo('pl', () => [...this.registros.values()].filter((r) => r.clase === 'plantilla' && !r.borrado).map((r) => ({ ...(r.datos as Plantilla), id: r.id })).sort((a, b) => a.nombre.localeCompare(b.nombre))) }
+  /** Lo común (ejercicios, alimentos, vídeos y plantillas) solo se rehace cuando cambia algo de ello */
+  private memoComun<T>(k: string, f: () => T): T { if (!this.comun.has(k)) this.comun.set(k, f()); return this.comun.get(k) as T }
+  private comunes = (c: Clase) => [...this.de.get('')?.values() ?? []].filter((r) => r.clase === c && !r.borrado)
+  private deClase = <K extends Clase>(c: K) => this.comunes(c).map((r) => r.datos as Contenidos[K])
+  get ejercicios(): Ejercicios { return this.memoComun('ej', () => new Map([...EJERCICIOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
+  get alimentos(): Alimentos { return this.memoComun('al', () => new Map([...ALIMENTOS, ...(this.deClase('alimento') as Alimento[])].map((e) => [e.id, e]))) }
+  videoPropio(id: string): VideoPropio | undefined { return this.memoComun('vp', () => new Map((this.deClase('video') as VideoPropio[]).map((v) => [v.ejercicioId, v]))).get(id) }
+  get plantillas(): (Plantilla & { id: string })[] { return this.memoComun('pl', () => this.comunes('plantilla').map((r) => ({ ...(r.datos as Plantilla), id: r.id })).sort((a, b) => a.nombre.localeCompare(b.nombre))) }
   expediente(id: string): Expediente | null {
-    return this.memo(`x:${id}:${hoy()}`, () => expediente(id, this.memo('por', () => { const m = new Map<string, Registro[]>(); for (const r of this.registros.values()) if (r.atletaId) (m.get(r.atletaId) ?? m.set(r.atletaId, []).get(r.atletaId)!).push(r); return m }).get(id) ?? []))
+    const dia = hoy(), f = this.fichas.get(id); if (f?.dia === dia) return f.x
+    const x = expediente(id, [...this.de.get(id)?.values() ?? []], dia); this.fichas.set(id, { dia, x }); return x
   }
   /** Conversación de un atleta, de antiguo a reciente */
   charla(id: string): Mensaje[] { return this.memo('m:' + id, () => [...this.mensajes.values()].filter((m) => m.atletaId === id).sort((a, b) => a.creado.localeCompare(b.creado))) }
   noLeidos(id?: string): number { return this.memo('nl:' + id, () => [...this.mensajes.values()].filter((m) => (!id || m.atletaId === id) && m.autorId !== this.usuario.id && !m.leido).length) }
   /** Lo que espera al preparador. Se recalcula con cada cambio. */
   get pendientesMios(): Pendiente[] { return this.memo('pm', () => this.usuario.rol === 'preparador' ? pendientes(this.atletas, (id) => this.charla(id), this.usuario.id) : []) }
-  get atletas(): Expediente[] { return this.memo('at', () => [...this.registros.values()].filter((r) => r.clase === 'atleta' && !r.borrado).map((r) => this.expediente(r.id)!).filter((x) => x?.ficha.activo)) }
+  get atletas(): Expediente[] { return this.memo('at', () => [...this.de.keys()].flatMap((id) => { const x = id ? this.expediente(id) : null; return x?.ficha.activo ? [x] : [] })) }
 }
 
 let actual: Almacen | null = null

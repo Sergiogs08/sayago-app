@@ -1,5 +1,5 @@
 import type { Alimento, Despensa, Dieta, Extra, Meta, Modo, Parte, TipoDia, Valores } from './tipos.ts'
-import { comido, dietaDe, dietaEn, extrasDe, macrosDia, previstosDe, type Alimentos, type Expediente } from './analisis.ts'
+import { comido, dietaEn, tipoEn, extrasDe, macrosDia, previstosDe, type Alimentos, type Expediente } from './analisis.ts'
 import { sumar } from './fechas.ts'
 
 /* Motor de nutrición. Todo se calcula aquí, en el dispositivo y siempre igual: cuentas en centésimas enteras, sin arrastrar decimales.
@@ -73,7 +73,7 @@ export const modoDe = (d: Dieta | null | undefined): Modo => d?.modo ?? 'cerrada
 export interface Objetivo { meta: Meta; /** de dónde sale: excepción, fecha suelta, día con o sin entreno, base, o la suma de una dieta cerrada */ de: 'excepcion' | 'fecha' | 'semana' | 'entreno' | 'descanso' | 'base' | 'dieta'; tipo: TipoDia | null; motivo?: string }
 /** Excepción del preparador > fecha prevista > día de la semana > entreno o descanso > base. El ejercicio hecho no suma comida por su cuenta. */
 export function objetivo(x: Expediente, f: string, al: Alimentos): Objetivo | null {
-  const e = x.excepciones.find((q) => q.fecha === f), plan = dietaEn(x, f), tipo = plan && dietaDe(plan.contenido, x.rutina?.contenido ?? null, f)
+  const e = x.excepciones.find((q) => q.fecha === f), plan = dietaEn(x, f), tipo = tipoEn(x, f)
   if (e) return { meta: e.meta, de: 'excepcion', tipo, motivo: e.motivo }
   if (!plan || !tipo) return null
   const de = tipo.fechas?.includes(f) ? 'fecha' : tipo.dias?.length ? 'semana' : tipo.cuando === 'siempre' ? 'base' : tipo.cuando
@@ -89,8 +89,8 @@ export interface Hueco { id: string; nombre: string; hora: string; /** comida pu
 export function diario(x: Expediente, f: string, al: Alimentos) {
   const { plan, total: t, valores, hay } = comido(x, f, al), dia = x.dias.find((q) => q.fecha === f), es = extrasDe(dia), ps = previstosDe(dia), modo = modoDe(dietaEn(x, f)?.contenido)
   const base = plan?.comidas.length ? plan.comidas.map((c) => ({ id: c.id, nombre: c.nombre, hora: c.hora, puesta: modo !== 'flexible' && c.items.length > 0 })) : HUECOS.map(([id, nombre, hora]) => ({ id, nombre, hora, puesta: false }))
-  const ids = new Set(base.map((c) => c.id)), sueltos = es.some((e) => !ids.has(e.comidaId ?? '')) || ps.some((e) => !ids.has(e.comidaId ?? ''))
-  const huecos: Hueco[] = [...base, ...(sueltos ? [{ id: '', nombre: 'Otras cosas', hora: '', puesta: false }] : [])].map((c) => { const de = (e: Extra) => c.id ? e.comidaId === c.id : !ids.has(e.comidaId ?? ''), xs = es.filter(de), v = valores[c.id]; return { ...c, hecha: !!dia?.comidas[c.id], extras: xs, previstos: ps.filter(de), v: total([...(v ? [v] : []), ...xs]).v } })
+  const ids = new Set(base.map((c) => c.id)), deOtra = Object.entries(valores).filter(([c]) => !ids.has(c)).map(([, v]) => v), sueltos = deOtra.length > 0 || es.some((e) => !ids.has(e.comidaId ?? '')) || ps.some((e) => !ids.has(e.comidaId ?? ''))
+  const huecos: Hueco[] = [...base, ...(sueltos ? [{ id: '', nombre: 'Otras cosas', hora: '', puesta: false }] : [])].map((c) => { const de = (e: Extra) => c.id ? e.comidaId === c.id : !ids.has(e.comidaId ?? ''), xs = es.filter(de), v = valores[c.id]; return { ...c, hecha: !!dia?.comidas[c.id], extras: xs, previstos: ps.filter(de), v: total([...(v ? [v] : []), ...(c.id ? [] : deOtra), ...xs]).v } })
   const todo = total([...Object.values(valores), ...es])
   return { modo, plan, huecos, v: { ...todo.v, ...t }, cortos: todo.cortos, hay, agua: dia?.agua ?? null }
 }

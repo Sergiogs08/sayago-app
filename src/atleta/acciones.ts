@@ -1,6 +1,6 @@
 import type { Almacen } from '../datos/almacen.ts'
 import { nuevoId } from '../datos/almacen.ts'
-import { dietaDe, dietaEn, type Expediente } from '../dominio/analisis.ts'
+import { tipoEn, type Expediente } from '../dominio/analisis.ts'
 import { porcion, total } from '../dominio/nutricion.ts'
 import { hoy } from '../dominio/fechas.ts'
 import type { Dia, DiaRutina, Diario, Extra, Foto3, Medida, Serie, Sesion } from '../dominio/tipos.ts'
@@ -25,7 +25,7 @@ export function guardarDia(d: Almacen, x: Expediente, fecha: string, { comida, e
   const { id: _i, ...sin } = a as Dia & { id?: string }, n: Dia = { ...sin, comidas: { ...a.comidas }, m: { ...a.m } }
   for (const [k, v] of Object.entries(c)) { if (v === undefined) continue; if (v === null) delete n[k as keyof Diario]; else Object.assign(n, { [k]: v }); n.m[k] = t }
   if (comida) {
-    const [k, si] = comida; n.comidas[k] = si; n.m['c:' + k] = t; const { [k]: _, ...z } = n.valores ?? {}, dt = dietaEn(x, fecha), items = si && dt ? dietaDe(dt.contenido, x.rutina?.contenido ?? null, fecha)?.comidas.find((q) => q.id === k)?.items ?? [] : []
+    const [k, si] = comida; n.comidas[k] = si; n.m['c:' + k] = t; const { [k]: _, ...z } = n.valores ?? {}, items = si ? tipoEn(x, fecha)?.comidas.find((q) => q.id === k)?.items ?? [] : []
     const v = total(items.flatMap((i) => { const al = d.alimentos.get(i.alimentoId); return al ? [porcion(al, i.gramos)] : [] })); if (items.length || n.valores) n.valores = items.length ? { ...z, [k]: Object.fromEntries(Object.entries(v.v).filter(([c]) => ['kcal', 'p', 'h', 'g'].includes(c) || !v.cortos.includes(c as 'fib'))) as never } : z
   }
   const nuevos = [...(extra ? [extra] : []), ...(extras ?? [])]
