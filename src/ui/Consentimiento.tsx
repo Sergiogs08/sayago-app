@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Sala } from '../escena/Sala.tsx'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { consentir, explicar } from '../datos/servidor.ts'
@@ -24,6 +25,6 @@ export function Consentimiento({ ampliar }: { ampliar?: boolean }) {
   </>
   if (ampliar) return <Lamina titulo="Permiso ampliado"><div className="pila ancha"><header><h1 className="medio">Activa tu seguimiento</h1><p className="suave">Se añaden el agua, el sueño, cómo te encuentras, las medidas y las fotos de control. Si no lo aceptas, todo lo demás sigue igual.</p></header>{texto}</div></Lamina>
   return (
-    <main className="acceso"><section className="bienvenida paso"><header><p className="pista">Hola, {d.usuario.nombre.split(' ')[0]}</p><h1 className="medio">Tu permiso para usar tus datos de salud</h1></header></section><div className="acceso-caja pila ancha">{texto}</div></main>
+    <main className="acceso"><section className="bienvenida paso"><Sala /><header><p className="pista">Hola, {d.usuario.nombre.split(' ')[0]}</p><h1 className="medio">Tu permiso para usar tus datos de salud</h1></header></section><div className="acceso-caja pila ancha">{texto}</div></main>
   )
 }

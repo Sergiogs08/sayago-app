@@ -169,3 +169,8 @@ Se tiró el maniquí anterior y se hizo otro desde cero. Lo de arriba sobre su c
 - **La cara es la de Sergio, a petición suya.** Se esculpió a partir de sus fotos; ni las fotos ni medidas suyas están en el repositorio, y ninguna textura contiene un píxel de ellas.
 - **El movimiento no se graba, se calcula**: cada ejercicio tiene su postura, su agarre y la mecánica de su máquina. Añadir uno es escribir su postura en `src/maniqui/`, y las pruebas dicen si las manos llegan, si pisa el suelo y si atraviesa el aparato.
 - **24 correcciones, no 500.** Es lo que cabe en un móvil: el error medio frente al modelo completo es de 1 mm, y el máximo, de 1,8 cm.
+
+## La portada es una sala de gimnasio, no una persona (26/12/2026)
+Sin fotografías de nadie en la entrada. Es una sala propia trazada con luz real (`tools/plato/portada.py`): hormigón, el nombre iluminado por detrás,
+un rack con la barra cargada y las mismas máquinas que se ven en las demostraciones. El rótulo de la pared hace de logotipo: no se repite encima.
+Se entrega como vistas de un travelín, no como escena en tiempo real, porque así un móvil modesto ve la misma luz que un ordenador y pesa menos.

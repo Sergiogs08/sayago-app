@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { claveSecreta, configurado, entrar, explicar, recuperar, registrar, verInvitacion } from '../datos/servidor.ts'
 import { EnlacePrivacidad, Quien } from './Privacidad.tsx'
+import { Sala } from '../escena/Sala.tsx'
 import type { Usuario } from '../dominio/tipos.ts'
 
 type Vista = 'entrar' | 'invitacion' | 'recuperar'
@@ -24,7 +25,7 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
   }
   return (
     <main className="acceso">
-      <section className="bienvenida"><header><p className="logo">SAYAGO</p><p className="suave">Tu entrenamiento, tu dieta y tu preparador, en el mismo sitio.</p></header></section>
+      <section className="bienvenida"><Sala /><header><p className="oculto">SAYAGO</p></header></section>
       <div className="acceso-caja pila ancha">
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>
