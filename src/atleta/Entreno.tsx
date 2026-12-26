@@ -1,3 +1,4 @@
+import { ascenso } from '../progreso/motor.ts'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'wouter'
 import { cargaDe, fuerzaDe, kilosDe, mejorMarca, pesoRaro, planDeHoy, propuesta, series, superaMarca, textoSerie, ultimaVez, valoresSerie, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
@@ -133,7 +134,9 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
     if (!edita) medida.current = null
     if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
     if (!edita) { motor.destello(true); ponGolpe((q) => q + 1) }
-    if (marca) avisar(marca.tipo === 'peso' ? `Tu mayor peso en ${ej.nombre}: ${num(s.kg, 2)} kg. Antes, ${num(marca.antes.kg, 2)} kg.` : `Nueva mejor marca en ${ej.nombre}: ${textoSerie(s, ej)}. Antes, ${textoSerie(marca.antes, ej)}.`)
+    const rango = edita ? '' : ascenso(ej, s, x.sesiones)
+    if (rango) avisar(rango + (marca ? ' · Récord personal' : ''))
+    else if (marca) avisar(marca.tipo === 'peso' ? `Tu mayor peso en ${ej.nombre}: ${num(s.kg, 2)} kg. Antes, ${num(marca.antes.kg, 2)} kg.` : `Nueva mejor marca en ${ej.nombre}: ${textoSerie(s, ej)}. Antes, ${textoSerie(marca.antes, ej)}.`)
     if (edita) { ponEdita(null); return }
     ponLuce(true)
     if (item.tecnica && k + 1 === item.series) return void setTimeout(() => ponTec({ s, n: s.extra ?? 0 }), 900) // la técnica va pegada a la última serie: el descanso empieza después

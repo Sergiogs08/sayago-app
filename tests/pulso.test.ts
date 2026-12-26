@@ -56,3 +56,26 @@ test('más asistencia no da récord de peso ni rango sin peso corporal',()=>{
   expect(h.records).toBe(0)
   expect(h.pct).toBeNull()
 })
+
+import { ascenso, banca, grado, tendencia } from '../src/progreso/motor.ts'
+test('banca plana se clasifica por carga real, no por una extrapolación',()=>{
+  const e={...ej,id:'press-banca'}
+  const s={...b.series.s,ejercicioId:e.id,kg:100,reps:15}
+  expect(ascenso(e,s,[])).toContain('Avanzado')
+  expect(ascenso({...e,equipo:'multipower'},s,[])).toBe('')
+  expect(ascenso(e,s,[{...a,series:{a:{...s,id:'otra'}}}])).toBe('')
+  expect(banca[grado(139.99)][1]).toBe('Experto')
+  expect(banca[grado(140)][1]).toBe('Élite')
+  expect(banca[grado(200)][1]).toBe('Olympia')
+})
+test('un día con dos sesiones no duplica XP',()=>{
+  const c=carrera(cerradas([b,{...b,id:'doble'}],fecha),fecha)
+  expect(c.xp).toBe(300)
+})
+test('tendencia ordenada y limitada a la carga de referencia',()=>{
+  expect(tendencia(datos(b,a,dia('2026-03-22',4,120)).filas).map(q=>q.reps)).toEqual([8,9])
+})
+test('una serie borrada deja de sumar en la vitrina',()=>{
+  const s={...b.series.s, ejercicioId:'press-banca',kg:200,borrada:true}
+  expect(carrera(cerradas([{...b,series:{s}}],fecha),fecha).bancaKg).toBe(0)
+})

@@ -11,3 +11,32 @@
   .sg-pulso:not([data-movimiento="no"]) > .pila { animation: sg-entrada .22s ease-out }
   @keyframes sg-entrada { from { opacity: 0; transform: translateY(5px) } }
 }
+.sg-pulso .sg-medalla { width: 46px; flex:none }
+.sg-pulso .fila-boton { align-items:center; gap: .75rem; min-height:64px }
+.sg-pulso .fila-boton > span:last-child { color:var(--oro); font-weight:700; font-size:.9rem }
+.sg-pulso .sg-ficha { padding: clamp(.85rem,3vw,1.3rem); border-radius:20px; background:var(--alza); border:1px solid var(--linea); display:grid; gap:.68rem; grid-template-columns:minmax(0,1fr) }
+.sg-pulso .sg-rotulo { font-size:.74rem; font-weight:750; letter-spacing:.11em; text-transform:uppercase; color:var(--media) }
+.sg-pulso .sg-par { display:flex; align-items:baseline; gap:.4rem; justify-content:space-between; margin-block:.45rem }
+.sg-banca strong { font-size:clamp(1.35rem,5vw,2rem); color:var(--oro) }
+.sg-pulso .sg-duo,.sg-pulso .sg-vitrina { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-block:12px }
+.sg-duo > div, .sg-vitrina button { display:flex; flex-direction:column; gap:6px; background:var(--hundido); border-radius:14px; padding:12px }
+.sg-duo small,.sg-barras small { color:var(--media); font-size:.8rem }
+.sg-duo > div:last-child b { color:var(--oro) }
+.sg-pulso .sg-vitrina { grid-template-columns:repeat(auto-fit,minmax(min(88px,30%),1fr)) }
+.sg-pulso .sg-vitrina button { font-size:.8rem; align-items:center; padding:10px 3px; border:1px solid transparent }
+.sg-pulso .sg-vitrina button[aria-pressed=true] { border-color:var(--oro); color:var(--oro) }
+.sg-pulso .sg-vitrina svg { width:min(62px,90%) }
+.sg-pulso .sg-barras { display:flex; align-items:flex-end; padding-block:16px; gap:8px; overflow-x:auto }
+.sg-barras div { display:grid; flex:1; min-width:35px; text-align:center; justify-items:center; gap:6px }
+.sg-barras i { width:70%; background:var(--media); border-radius:4px }
+.sg-barras div:last-child i { background:var(--oro) }
+.sg-pulso details[open] { padding-bottom:10px }
+.sg-pulso details > p { margin-block:8px }
+.sg-pulso details .boton { margin:4px 6px 0 0 }
+.sg-pulso progress { display:block; height:7px; border-radius:12px; overflow:hidden; appearance:none; border:none }
+.sg-pulso progress::-webkit-progress-bar { background:var(--linea) }
+.sg-pulso progress::-webkit-progress-value { background:linear-gradient(90deg,var(--o3),var(--o1)); border-radius:12px }
+@media (prefers-reduced-motion:no-preference) {
+ .sg-pulso[data-movimiento=auto] .sg-vitrina button[aria-pressed=true] svg { animation:sg-premio .35s ease-out }
+ @keyframes sg-premio { 0% {transform:scale(.86) rotate(-8deg)} 65% {transform:scale(1.08)} }
+}
