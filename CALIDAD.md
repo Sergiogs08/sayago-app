@@ -47,7 +47,9 @@ Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, t
 
 Evidencia del cierre del día (25/12/2026): 128 pruebas de unidad y 46 de servidor; asesoría completa con tres cuentas; avisos de punta a punta, con el recordatorio; series a 390, vídeos, publicada sin conexión y 4 móviles emulados. Las 230 fotos, miradas una a una en una hoja
 
-Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor); asesoría con tres cuentas, avisos, caída, cámara, copiloto, turno, medidas, pausas y versión publicada sin conexión; series a 360, 390 y 1440; 852 mandos a 390 px y 863 a 1440; 4 móviles emulados; contraste mínimo 5,12. Los 230 ejercicios, mirados en cuatro momentos cada uno y sus choques medidos: quedan roces de mancuerna de hasta 4 cm en seis ejercicios, sin que se vean en el plano de la app. Entrada en la app: 2,0 MB la primera vez. Sin medir: fluidez del 3D en teléfonos reales.
+Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor); asesoría con tres cuentas, avisos, caída, cámara, copiloto, turno, medidas, pausas y versión publicada sin conexión; series a 360, 390 y 1440; 852 mandos a 390 px y 863 a 1440; 4 móviles emulados; contraste mínimo 5,12. Los 230 ejercicios, mirados en cuatro momentos cada uno y sus choques medidos: quedaban roces de mancuerna de hasta 4 cm en seis ejercicios, sin que se vean en el plano de la app. Entrada en la app: 2,0 MB la primera vez. Sin medir: fluidez del 3D en teléfonos reales.
+
+Evidencia de la auditoría integral (26/12/2026): en `AUDITORIA.md`.
 
 ## Pendiente
 - [x] Estatua viva en los 238 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
@@ -101,3 +103,6 @@ Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor);
 - Una imagen que no se ha regenerado engaña: antes de juzgarla, borrar la anterior.
 - Un aviso que aparece al salir de un campo mueve la ventana en pleno toque y el toque se pierde. Los avisos esperan a que acabe.
 - `inset` detrás de `top` lo anula: la columna fija del escritorio llevaba tiempo sin estar fija.
+- Recompilar mientras una prueba de navegador lee los archivos la hace fallar sin motivo: primero se compila, después se prueba.
+- Un servidor que no contesta es peor que uno que da error: sin límite de tiempo, la app espera para siempre. Se prueba dejando una petición colgada de verdad.
+- Lo que se calcula con «el plan de hoy» reescribe el pasado en cuanto el plan cambia.

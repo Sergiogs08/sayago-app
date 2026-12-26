@@ -198,3 +198,12 @@ Código de barras (zxing-wasm, MIT), texto de etiquetas (Tesseract.js, Apache 2.
 
 ## Cómo llega una versión nueva a quien ya la tiene instalada (26/12/2026)
 La app busca versión nueva al abrirse, al volver a ella (como mucho cada 5 minutos), al recuperar la conexión y cada media hora si se queda abierta. Si la hay, avisa y espera a que se pulse «Actualizar»; durante un entreno el aviso espera a que acabe. `src/ui/version.ts`, probado en `tests/e2e/version.mjs`.
+
+## Un plan nuevo no cambia el pasado (26/12/2026)
+Las semanas ya vividas se miden con la rutina y la dieta que estaban vigentes cada día, no con las de hoy. Las versiones anteriores de un plan no se borran nunca.
+
+## Qué se cuenta como fuerza (26/12/2026)
+En dominadas, fondos y muscle-up la carga es el peso de la persona más el lastre; en las asistidas, menos la ayuda. Si no hay peso anotado se comparan repeticiones, sin inventar una carga. Por encima de 15 repeticiones contando las que quedaban, el máximo estimado no se presenta como fiable. Los kilos movidos se enseñan como constancia, no como estímulo para crecer.
+
+## Cuándo se da por perdida una petición (26/12/2026)
+A los 20 segundos sin respuesta, salvo fotos y vídeos. Un corte nunca se anuncia como acceso caducado: solo cuando el servidor dice que ese acceso ya no vale.

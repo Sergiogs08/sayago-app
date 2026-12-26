@@ -1,6 +1,6 @@
 # Estado
 
-Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Nutrición: `NUTRITION_PROGRESS.md`. El historial está en los commits.
+Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. El historial está en los commits.
 
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar con cada push. Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
@@ -23,6 +23,10 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 
 La rama `chatgpt/entrenador-3d` quedó descartada por su dueño; no se usa.
 
+## Auditoría integral (26/12/2026): lista en local, sin publicar
+- [x] Problemas, arreglos, medidas y notas en `AUDITORIA.md`. Restauración: etiqueta local `antes-de-auditoria`
+- [ ] Con permiso de Sergio, y en este orden: aplicar `supabase/migrations/20261226000003_escala.sql` en la base real y publicar. La app nueva también funciona con la base sin migrar
+
 ## Falta, y depende de personas
 - [ ] Cada cliente entra y da su permiso; hasta entonces la base no admite sus datos
 - [ ] Poner el responsable verdadero de los datos en Ajustes
@@ -30,10 +34,11 @@ La rama `chatgpt/entrenador-3d` quedó descartada por su dueño; no se usa.
 - [ ] Activar en el panel de Supabase la comprobación de contraseñas filtradas (si el plan lo permite)
 
 ## Límites conocidos
+- La base gratuita (500 MB) da para unas 115 personas con un año de datos y siete copias diarias. La copia completa de 100 clientes tarda 5,5 s y el límite es 8.
 - La copia descargada y la automática no incluyen fotos ni vídeos.
 - Reconocer un plato por foto necesita un servicio de IA de pago: no está hecho ni se simula. Escáner, dictado y foto de etiqueta están probados con cámara e imágenes simuladas, no en móviles de verdad.
 - El catálogo de productos lo escribe la comunidad de Open Food Facts: puede tener errores.
 - La cámara no cuenta recorridos muy cortos, giros ni ejercicios alternos.
 
 ## Pruebas
-`npm test` (dominio), `tests/servidor.test.ts` (permisos, con Supabase local) y `tests/e2e/*.mjs` (recorridos reales en navegador). No lanzar a la vez servidor, asesoría y avisos: comparten base.
+`npm test` (dominio), `tests/servidor.test.ts` (permisos, con Supabase local) y `tests/e2e/*.mjs` (recorridos reales en navegador; `fallos.mjs` provoca caídas del servidor). No recompilar `dist-pruebas` mientras corren. No lanzar a la vez servidor, asesoría y avisos: comparten base.
