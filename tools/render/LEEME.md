@@ -1,6 +1,6 @@
-# De un atlas de anatomía al atleta de SAYAGO
+# El entrenador de SAYAGO
 
-Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los ejercicios) sale de aquí. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
+Un solo personaje en toda la app: el de los ejercicios, el de la pantalla de inicio y la estatua de los músculos son la misma malla. Se construye en dos partes: el atlas de anatomía dice qué músculo hay en cada punto y con qué relieve; `entrenador/` pone el cuerpo, la cara, el pelo, la ropa y el esqueleto. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
 
 | Paso | Qué hace |
 | --- | --- |
@@ -14,22 +14,31 @@ Todo el cuerpo que se ve en la app (la estatua que gira y el maniquí de los eje
 | `5d-atleta.py pg.npz at.npz` | De modelo a culturista natural: vientre a cada músculo y surcos entre vecinos |
 | `5e-cabeza.py at.npz mq/base.npz ac.npz` | Cabeza de MakeHuman con el cuello fundido, pelo corto degradado, cejas e iris |
 | `6-maniqui.py ac.npz mq/base.npz mq` | Envuelve la malla articulada de MakeHuman sobre la escultura y hornea venas, fibra, pelo y cara en un atlas: `public/maniqui/atleta*` y `piel-*` |
-| `10-piel-real.py atleta.bin piel base.obj makehuman/data salida` | Lleva la piel fotográfica de MakeHuman 1.3.0 (CC0) al maniquí, iguala el tono, pone ojos y calza las zapatillas. Los ficheros terminados llevan el número de versión |
 | `12-manos.py atleta.bin makehuman salida.bin` | Quince falanges por mano y los tres agarres, calculados por contacto |
 | `13-zapatilla.py atleta.bin salida.bin zapato.webp` | Zapatilla propia, calcetín y volumen del pelo |
-| `14-cara.py atleta.bin piel-c.webp salida.webp` | Pestañas, patillas y nacimiento del pelo sobre la piel |
 | `15-gesto.py atleta.bin makehuman makehuman/data/poseunits salida.bin` | La cara al apretar y al cerrar los ojos. |
-| `16-talla.py atleta.bin calor.bin salida.bin salida-calor.bin 20,21,22` | Proporciones de persona: hombro, pecho y brazo. |
-| `17-cabeza.py atleta.bin cambio.npz base.obj makehuman/data piel-c.webp salida.bin salida-c.webp` | Cabeza definitiva: forma neutra con las formas CC0 de MakeHuman, cráneo sin volumen de pelo, corte a máquina, cejas, sombra de barba y ojos. Deja también los mapas `piel-*`. Va el último |
-| `20-postura.mjs atleta.bin postura.json -24,…,24` | Brazos cruzados para la portada de entrada, en cada giro |
-| `BARRO=1 21-retrato.py atleta.bin postura.json mapas versión nada carpeta 1200 40 -24,…,24` | Esa figura en bronce, con luz de estudio (Cycles) |
-| `22-empaqueta-retrato.py carpeta public/entrenador/1` | Las 25 vistas a webp y el camino de cada punto entre ellas |
-| `natural.py` | Proporciones de persona real (cuello, cintura, glúteo, muslo, pie) a partir de las formas CC0 de MakeHuman. La usa `10-piel-real.py`, que con `CAMBIO=cambio.npz` guarda la malla de antes y la de después |
-| `11-estatua-natural.py ac.npz mq/base.npz cambio.npz est.npz` | Lleva ese mismo cambio de proporciones a la escultura detallada, sin tocar el relieve |
-| `fibras.py` | Dirección de la fibra de cada músculo; la usan `6-maniqui.py` y `8-estatua.py` |
-| `8-estatua.py est.npz fin 1800 12 mox 0,1,…,31` | Grafito, músculo encendido y máscara desde 32 ángulos |
-| `9-empaquetar.py fin public/figura/5` | Lo que descarga el móvil |
 | `encuadra.py ac.npz src/escena/partes.ts` | Mide desde dónde se ve mejor cada músculo, para `VISTA` |
+
+## `entrenador/`: el personaje
+
+`AQ` es una carpeta de trabajo fuera del repositorio. Necesita `act/rig.npz` y `base1.npz` (modelo [MHR](https://github.com/facebookresearch/MHR), Apache 2.0) y las pieles CC0 de MakeHuman. Python con `bpy`, `scipy`, `opencv-python-headless` y `pillow`.
+
+| Paso | Qué hace |
+| --- | --- |
+| `poses.mts AQ/poses.json` | Todas las posturas de los ejercicios, para calcular las correcciones donde de verdad se usan |
+| `ajusta.py`, `registra.py`, `musculo.py` | El cuerpo de MHR en el reposo del motor, con las inserciones y el volumen de la escultura anatómica debajo de la piel |
+| `rostro.py` | Cara. Lee puntos de referencia medidos aparte: ni las fotos ni esos puntos están en el repositorio |
+| `mhuv.py`, `hornea.py`, `correc.py`, `normal.py` | Atlas, qué músculo hay en cada punto, 24 correcciones por postura y relieve |
+| `arma.py`, `pinta.py`, `pelo.py` | Pantalón, zapatillas, color de la piel, barba, cejas y pelo |
+| `exporta.py AQ salida 16` | Lo que descarga el móvil: `public/maniqui/atleta16.*`, `calor16.bin` y `piel-*16.webp` |
+| `postura.mts cruzados\|estatua carpeta -24,…,24` | Dónde queda cada punto con los brazos cruzados o de pie |
+| `vello.py AQ` | Barba, cejas y sienes hebra a hebra para el retrato |
+| `retrato.py AQ postura png 1200 48 -24,…,24` y `empaqueta-retrato.py png public/entrenador/2` | La pantalla de inicio |
+| `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 10 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/6` | La estatua de los músculos |
+
+`base/` guarda la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py`, `pelo.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
+
+Comprobaciones en `tools/maniqui/`: `apoyos.mts` (dónde toca cada cojín), `choques.mts` (qué parte del cuerpo atraviesa el aparato), `planos.cjs` (las tres cámaras de cada ejercicio) y `tira.cjs` (el recorrido entero en cuatro momentos).
 
 Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/indice.ts`, la carpeta de `public/figura` y `FIGURA` en `src/escena/partes.ts`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
 

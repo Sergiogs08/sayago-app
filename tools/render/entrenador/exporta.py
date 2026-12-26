@@ -1,0 +1,132 @@
+"""Escribe atleta16.bin (malla, huesos de piel, correcciones, gestos) y los mapas del atlas."""
+import os; RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../')
+import bpy,sys,pickle,struct,json,gzip; sys.path.insert(0,sys.argv[1]); from musculo import *; from rigsay import *; from hornea import par; from PIL import Image; import cv2; DEST=sys.argv[2]; VER=sys.argv[3]
+D_=pickle.load(open(AQ+'/partes.pkl','rb')); PT={q['tipo']:q for q in D_['partes']}; m1=np.load(AQ+'/m1.npz'); V,F=m1['V'].copy(),m1['F']; N=len(V); CU=lambda y:1.5*s(141,157,y); V[:,1]-=CU(V[:,1]); G=grafo(F,N); n=normales(V,F); B1=np.load(AQ+'/base1.npz'); UVs,FT=B1['texcoords'],B1['texcoord_faces']
+J0=T0.copy(); J0c=J0.copy()
+# --- lo que se hereda de la escultura anatómica, por punto del cuerpo
+b,C=A.b,A.C; o=4+A.n; nvv=C['v']; P,Fv,tr=viejo(); pw=np.frombuffer(b,'<i2',nvv*4,o).reshape(-1,4)[:,3].astype(int); da=np.frombuffer(b,'i1',nvv*4,o+nvv*20).reshape(-1,4)[:,3]; cal=np.frombuffer(open(RAIZ+'tools/render/entrenador/base/calor15.bin','rb').read(),'u1').astype(float); de=lambda Z:(Z[m1['bi']]*m1['bw'][...,None]).sum(1)
+t,w=par(de(np.load(AQ+'/cuerpo.npz')['x']),P,Fv); dom=Fv[t,w.argmax(1)]; MU,VE,MZ=tr[dom,3].astype(int),pw[dom]&63,da[dom].astype(int); IN=((pw>>6)[Fv[t]]*w).sum(1); CA=(cal[Fv[t]]*w).sum(1)
+cab=V[:,1]>150; IN[cab]=0
+for q in range(3): IN=.5*IN+.5*(G@IN); CA=.6*CA+.4*(G@CA)
+# trapecio superior: la escultura no lo traía por encima de la espina de la escápula. Del occipital y la nuca al tercio externo de la clavícula y el acromion
+Vu=np.load(AQ+'/m1.npz')['V']
+def trapecio(p,ids):
+    x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; z=z+0; bor=np.interp(y,[145,147,149,150.5,152,154,156,158,160.5],[17.5,15.5,13.2,11.4,9.6,7.6,6.0,3.8,1.6]); fr=np.interp(x,[0,3,5,7,10,13,16],[-1.,.4,1.4,2.6,4.2,4.6,4.0]); d=np.minimum.reduce([bor-x,(fr-z)*.9,160.5-y,y-143.]); return np.where(np.isin(ids&63,(0,9))|(y>146.5),d,-9)
+# porción clavicular del pecho: la escultura la traía como una tira. Nace en la mitad interna de la clavícula y va al húmero; por debajo la separa de la esternal el surco que sale de la articulación con el esternón
+def clavicular(p,ids):
+    """cm hasta el borde: >0 dentro de la clavicular, y lo mismo medido solo contra el surco (negativo por debajo)"""
+    x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; bajo=np.interp(x,[1.6,2.5,4,7,10,13,17,21],[142.4,140.9,138.7,136.1,134.3,133.2,132.7,132.6]); alto=np.interp(x,[2,2.8,5,8,10.5,12],[142.4,143.0,143.9,144.5,144.6,144.0]); mio=np.isin(ids,(1,2,3))|((ids==0)&(x<11.2)); d=np.minimum(y-bajo,np.where(x<11.2,alto-y,9)); return np.where(mio&(z>0)&(x>1.8)&(x<21),d,-9),np.where(np.isin(ids,(1,2,3))&(z>0),y-bajo,-9)
+# fosa de la escápula: la escultura la tapaba con el dorsal. Del borde interno (x≈8) al húmero, por debajo del deltoides: infraespinoso, redondo menor en el borde externo y redondo mayor desde el ángulo inferior; el dorsal empieza debajo
+def escapula(p,ids):
+    """músculo que toca (0 si ninguno), cm hasta su borde, cm del dorsal hasta el suyo y altura sobre el borde externo"""
+    x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; bo=np.interp(x,[7.6,7.9,8.4,9.1,10,11,14,18,20],[133.5,129.8,127.6,126.2,125.5,125.7,128.2,131.6,133.]); la=np.interp(x,[8.6,9,9.7,10.6,11.6,14,18,20],[126.9,125.1,123.3,122.2,121.8,122.9,126.2,127.6]); de=(z<3)&np.isin(ids,(11,12,13,14))&(x>7.4); me=bo-np.interp(x,[10,12,14.5],[0,.95,1.7])
+    k=np.where(de&(y>bo),13,np.where(de&(x>10)&(y>me),14,np.where(de&(y>la)&(y<=me),12,0))); d=np.where(k==13,y-bo,np.where(k==14,np.minimum(bo-y,y-me)*1.6,np.where(k==12,np.minimum(me-y,y-la),-9))); return k,d,np.where((ids==11)&(k==0)&(x>7.4)&(z<3),la-y,99.),y-bo
+# porción abdominal: la franja de abajo, de la vaina del recto hacia la axila
+def abdominal(p,ids): x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; return np.isin(ids,(2,3))&(z>0)&(x>1.6)&(x<17)&(y<np.interp(x,[1.6,3,5,7,9,11,13,15,17],[125.0,125.9,125.4,125.2,125.8,126.6,127.6,129.4,131.4]))
+fuera=(np.isin(VE,(23,24,25,26))&(Vu[:,1]<102.5)); MU[fuera]=0; VE[fuera]=0; CA[fuera]=0; dt=trapecio(Vu,MU); viejo9=(MU==9)&(dt<=0)&(Vu[:,2]>-1); MU[viejo9]=0; VE[viejo9]=0; CA[viejo9]=0; MU=np.where(dt>0,9,MU); VE=np.where(dt>0,9,VE); CA=np.where(dt>-1,np.maximum(CA*(np.isin(MU,(9,))),255*s(-.2,2.6,dt)),CA)
+dc,db=clavicular(Vu,MU); q1=dc>0; q2=(MU==1)&~q1&(Vu[:,2]>0); MU[q1]=1; VE[q1]=1; MU[q2]=2; VE[q2]=2; ek,ed,el,_=escapula(Vu,MU); resto=np.isin(MU,(12,13,14))&(ek==0); MU[resto]=11; VE[resto]=11; MU=np.where(ek>0,ek,MU); VE=np.where(ek>0,ek,VE); CA=np.where(ek>0,255*s(-.3,1.7,ed),np.where(el<9,np.minimum(CA,255*s(-.2,2.2,el)),CA)); qa=abdominal(Vu,MU); MU[(MU==3)&~qa]=2; VE[(VE==3)&~qa]=2; MU[qa]=3; VE[qa]=3; CA=np.where(q1,255*s(-.2,2.3,dc),np.where((db<=0)&(db>-9),np.minimum(CA,255*s(-.2,2.3,-db)),CA))
+for q in range(4): CA=np.where(np.isin(MU,(1,2)),.5*CA+.5*(G@CA),CA)
+for q in range(4): CA=np.where(MU==9,.5*CA+.5*(G@CA),CA)
+# --- correcciones por postura, comprimidas por zonas (correc.py deja geo.pkl)
+geo,act=pickle.load(open(AQ+'/geo.pkl','rb')); act=np.maximum(act,-9); I4=np.take_along_axis(B1['skin_indices'],np.argsort(-B1['skin_weights'],1)[:,:4],1); W4=np.take_along_axis(B1['skin_weights'].astype(float),np.argsort(-B1['skin_weights'],1)[:,:4],1); W4/=W4.sum(1,keepdims=True)
+ex=Piel(V,I4,W4); C1=np.load(AQ+'/corr1.npy',mmap_mode='r'); a0=activa(JP0)
+def zona(j):
+    m=NJ[j]
+    if m[:2] in('l_','r_'):
+        l=m[0]
+        if any(k in m for k in('thumb','index','middle','ring','pinky')): return l+'mano'
+        if any(k in m for k in('clavicle','arm','wrist')): return l+'brazo'
+        return l+'pierna' if any(k in m for k in('leg','foot','talo','subtalar','transverse','ball')) else None
+    return 'tronco' if m.startswith('c_spine') or m=='c_neck' or m=='c_head' or 'neck' in m else None
+KZ={'mano':4,'brazo':14,'pierna':12,'tronco':6}; zonas=[]; filas=[]
+for z in ('lpierna','rpierna','lbrazo','rbrazo','tronco','lmano','rmano'):
+    idx=np.array([a for j in range(2,127) if zona(j)==z for a in range((j-2)*24,(j-1)*24)]); Ax=act[:,idx]; viva=np.abs(Ax).max(0)>1e-6; idx=idx[viva]; Az=Ax[:,viva]; Cz=np.asarray(C1[idx]).astype(float); Cz=np.einsum('nij,anj->ani',ex.M0,Cz); 
+    if z!='tronco': Cz[:,cab]=0
+    Cv=Cz.reshape(len(idx),-1); K=KZ[z if z=='tronco' else z[1:]]; gr=Cv@Cv.T; U,_,_=np.linalg.svd(Az@np.linalg.cholesky(gr+1e-6*np.trace(gr)/len(gr)*np.eye(len(gr))),full_matrices=False); Bk=(U[:,:K].T@Az)@Cv; q_,_=np.linalg.qr(Bk.T); B=q_.T.reshape(K,N,3); Pr=Cv@q_ # act -> coef
+    m=np.abs(B).max((0,2)); co=Az@Pr; lim=np.abs(co).max(0); viv=np.flatnonzero((np.abs(B)*lim[:,None,None]).max((0,2))>.02); e=np.abs(B[:,viv]).max((1,2)); zonas.append(dict(z=z,K=K,pts=viv,e=e,B=np.round(B[:,viv]/e[:,None,None]*127).astype('i1'),Pr=Pr*e[None],idx=idx,co=co)); print(z,len(idx),len(viv),flush=True)
+SI,SW=R['0.sparse_indices'],R['0.sparse_weight']; tod=np.concatenate([z['idx'] for z in zonas]); fil=[]; 
+o_=np.lexsort((SI[1],SI[0])); SIo,SWo=SI[:,o_],SW[o_]; ini=np.searchsorted(SIo[0],np.arange(3001))
+cols=[SIo[1,ini[a]:ini[a+1]] for a in tod]; vals=[SWo[ini[a]:ini[a+1]] for a in tod]
+# --- huesos de piel
+used=np.unique(I4[W4>0]); 
+bones=list(np.unique(np.r_[used,[ij['c_head']],np.unique(np.concatenate([q['hi'][q['hw']>0] for q in D_['partes']]))])); ib={j:i for i,j in enumerate(bones)}; mapa=np.array([ib.get(j,0) for j in range(127)]); print('huesos de piel',len(bones))
+# --- gestos
+sv=B1['shape_vectors'][45:].astype(float); cie=(sv[12]+sv[13])*.80; apr=.75*(sv[0]+sv[1])+.55*(sv[4]+sv[5])+.55*(sv[28]+sv[29])+.40*(sv[60]+sv[61])+.22*(sv[40]+sv[41])+.5*(sv[62]+sv[63]+sv[64]+sv[65])+.25*(sv[6]+sv[7])
+cie,apr=[np.einsum('nij,nj->ni',ex.M0,q) for q in (cie,apr)]; ngA=normales(V+apr,F)-n; ngC=normales(V+cie,F)-n; LMy=np.load(AQ+'/ojos.npz')
+# --- hueco propio de cada punto
+def hueco(P_,N_,otras,k=40):
+    r=np.random.default_rng(3); d=r.normal(size=(k,3)); d/=np.linalg.norm(d,axis=1,keepdims=True); o=np.zeros(len(P_))
+    for i in range(len(P_)):
+        q=Vector(P_[i]+N_[i]*.06); c=t=0
+        for e in d:
+            x=e if e@N_[i]>0 else -e; w=x@N_[i]; t+=w; h=otras.ray_cast(q,Vector(x),14.); c+=w*(1 if h[0] is None else min(1,h[3]/14)**.7)
+        o[i]=c/t
+    return o
+Tc=BVHTree.FromPolygons(V.tolist(),F.tolist()); aoB=hueco(V,n,Tc); aoB=.5*aoB+.5*(G@aoB)
+# --- junta
+VS=[];NS=[];HI=[];HW=[];TR=[];UVv=[];TRI=[];CAL=[];ID=[];WP=[];MX=[];BA=[];BX=[]; base=0; ge_i=[];ge_d=[]
+dentro=lambda x:np.clip(x,0,255)
+for tipo in ('piel','tela','pelo','zapato'):
+    q=PT[tipo]; k=len(q['v']); v=q['v']; f=q['f']; nn=q['n'] if q['n'] is not None else normales(v,f); uv=q['uv'].copy(); T=np.zeros((k,4))
+    if tipo in('piel','tela'):
+        a,bb=q['ba'][:,0],q['ba'][:,1]; x=q['bp'][:,1]; do=np.where(x>.5,bb,a); uv[:,1]=1-uv[:,1]; T[:,3]=MU[do]; ve=VE[do]; mz=MZ[do]; inf=IN[a]*(1-x)+IN[bb]*x; ca=CA[a]*(1-x)+CA[bb]*x; ao=aoB[a]*(1-x)+aoB[bb]*x; BA.append(np.c_[a,bb]); BX.append(x)
+        if tipo=='tela': n0=np.stack([n[a,c]*(1-x)+n[bb,c]*x for c in range(3)],1); T[:,2]=60; T[:,1]=dentro(q['campo']*8+20); ao=.25+.75*ao
+    else:
+        BA.append(np.full((k,2),65535)); BX.append(np.zeros(k)); ve=mz=inf=ca=np.zeros(k); 
+        if tipo=='pelo': al=uv[:,1]%1; T[:,2]=120; ao=.28+.72*al**.8; uv=np.c_[(uv[:,0]%1),al]; rid=np.repeat(0,k)
+        else: T[:,2]=228; ao=np.ones(k); q['hi']=np.where(q['hw']>0,q['hi'],bones[0]); uv=q['uv']
+    T[:,0]=dentro(ao*255); VS.append(v); NS.append(nn); o4=np.argsort(-q['hw'],1); hw=np.take_along_axis(q['hw'],o4,1); hi=np.take_along_axis(q['hi'],o4,1); hw=np.round(hw*255); hw[:,0]+=255-hw.sum(1); HI.append(mapa[np.where(hw>0,hi,bones[0])]); HW.append(hw); TR.append(T); UVv.append(uv); TRI.append(f+base); CAL.append(ca); ID.append(ve); WP.append(inf); MX.append(mz); 
+    if tipo=='piel':
+        do=q['ba'][:,0]; m=np.flatnonzero((np.linalg.norm(apr[do],axis=1)>.012)|(np.linalg.norm(cie[do],axis=1)>.012)); ge_i=m+base; ge_d=np.c_[apr[do[m]]/10,cie[do[m]]/10,ngA[do[m]]*127/127]
+    base+=k
+cat=np.concatenate; VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX=[cat(z) for z in (VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX)]
+VS=VS/10+[0,C['suelo'],0]; esc=np.abs(VS).max()*1.0001; print('puntos',len(VS),'caras',len(TRI)); assert len(VS)<65535
+pos=np.zeros((len(VS),4),'<i2'); pos[:,:3]=np.round(VS/esc*32767); pos[:,3]=(np.clip(np.round(WP),0,511).astype(int)<<6)|(ID.astype(int)&63)
+# optimiza el orden de triángulos no hace falta: ya vienen por zonas
+ge=np.asarray(ge_d); eg=np.abs(ge[:,:6]).max(); gb=np.zeros((len(ge),9),'i1'); gb[:,:6]=np.round(ge[:,:6]/eg*127); gb[:,6:]=np.clip(np.round(ge[:,6:]*127),-127,127)
+nb=len(bones); cd=np.concatenate([np.full(len(c),0) for c in cols]) if 0 else None; ncol=np.array([len(c) for c in cols],'<u2'); cc=np.concatenate(cols).astype('<u2'); vv=np.concatenate(vals).astype('<f2')
+rig=dict(nj=NJ,piel=[NJ[j] for j in bones],n=N,zonas=[dict(k=z['K'],p=len(z['pts']),a=len(z['idx'])) for z in zonas],filas=len(tod),pesos=len(cc),caras=len(F),cuerpo=int(sum(len(PT[q]['v']) for q in('piel','tela'))))
+H={k:C[k] for k in ('huesos','juntas','agarres','suelo')}; H.update(v=len(VS),t=len(TRI),ancho=2,escala=float(esc),gesto=dict(n=len(ge),escala=float(eg),ojo=C['gesto']['ojo']),rig=rig)
+def par4(b): return b+b'\0'*(-len(b)&3)
+h=json.dumps(H,separators=(',',':')).encode(); h+=b' '*(-len(h)&3); out=struct.pack('<I',len(h))+h
+out+=pos.tobytes()+np.c_[HI,HW].astype('u1').tobytes()+TR.astype('u1').tobytes()+np.c_[np.round(NS*127),MX].astype('i1').tobytes()+np.round(np.clip(UVv,0,1)*65535).astype('<u2').tobytes()+TRI.astype('<u2').tobytes(); out=par4(out); out+=np.asarray(ge_i).astype('<u4').tobytes()+gb.tobytes(); out=par4(out)
+# rig: reposo de las 127 articulaciones en unidades del motor
+f4=lambda a:np.asarray(a,'<f4').tobytes(); out+=np.asarray(PA,'<i4').tobytes()+f4(T0/10)+f4(Q0)+f4(R['joint_prerotations'])+f4(JP0[:,3:6])
+Vb=np.round((V/10+[0,C['suelo'],0])/esc*32767).astype('<i2'); out+=par4(Vb.tobytes())+par4(F.astype('<u2').tobytes())+par4(BA.astype('<u2')[:rig['cuerpo']].tobytes())+par4(np.round(BX[:rig['cuerpo']]*255).astype('u1').tobytes())
+out+=par4(tod.astype('<u2').tobytes())+f4(a0[tod])+par4(ncol.tobytes())+par4(cc.tobytes())+par4(vv.tobytes())
+for z in zonas: out+=par4(z['pts'].astype('<u2').tobytes())+f4(np.ones(z['K'])/127*.1)+f4(z['Pr'])+par4(z['B'].tobytes())
+open(DEST+f'/atleta{VER}.bin','wb').write(out); open(DEST+f'/atleta{VER}.sgz','wb').write(gzip.compress(out,9,mtime=0)); print('bin',len(out)/1e6,'gz',len(gzip.compress(out,9))/1e6)
+np.savez(AQ+'/exp.npz',V=V,coef=np.concatenate([z['co']/z['e'][None] for z in zonas],1))
+# --- mapas
+def limpia(m):
+    # islas sueltas: trozos pequeños de un músculo separados del resto
+    for i in np.unique(m):
+        if not i: continue
+        k,l,st,_=cv2.connectedComponentsWithStats((m==i).astype('u1'),connectivity=8); ch=[j for j in range(1,k) if st[j,4]<min(900,.06*st[1:,4].max())]
+        if ch: m[np.isin(l,ch)]=0
+    return m
+def lima(m,sg=9):
+    # el reparto entre músculos venía a escalones de triángulo: cada punto pasa a ser de quien más pesa a su alrededor, sin mirar fuera de su isla del atlas
+    tela=m&64; q=m&63; mejor=np.full(m.shape,-1.,'f4'); sale=q.copy()
+    for i in np.unique(q[ll]):
+        g=cv2.GaussianBlur(((q==i)&ll).astype('f4'),(0,0),sg); k=(g>mejor)&ll; mejor[k]=g[k]; sale[k]=i
+    return (sale|tela).astype('u1')
+pub=RAIZ+'tools/render/entrenador/base/'; at=np.load(AQ+'/atlas.npz'); ou=at['ou']; ll=at['ll']; mx,my=(ou[...,0]*2048-.5).astype('f4'),(ou[...,1]*2048-.5).astype('f4'); lee=lambda n:np.asarray(Image.open(pub+n+'15.webp').convert('L')); guarda=lambda a,n,q=88:Image.fromarray(a).save(DEST+f'/{n}{VER}.webp',quality=q,method=6)
+FTY=(V[F][...,1].mean(1))[at['tri']]; cabT=FTY>150
+t_=cv2.remap(lee('piel-t'),mx,my,cv2.INTER_LINEAR); t_=np.where(cabT,200,cv2.GaussianBlur(t_,(0,0),3)).astype('u1')
+m=cv2.remap(lee('piel-m'),mx,my,cv2.INTER_NEAREST); tz=(V[F][...,2].mean(1))[at['tri']]; ty=FTY+0; TX=np.stack([sum(Vu[F][...,k,c][at['tri']]*at['bar'][...,k] for k in range(3)) for c in range(3)],-1); m[(ty>157.5)|((ty>147)&(tz>5.5))|((ty>152)&(tz>3.5))]=0; dT=trapecio(TX,m); m[np.isin(m&63,(23,24,25,26))&(TX[...,1]<103.0)]=0; m[((m&63)==9)&(dT<=0)&(TX[...,1]>143)&(TX[...,2]>-1)]=0; m=np.where(dT>0,9,m).astype('u1'); dC,dB=clavicular(TX,m&63); m=np.where((dC>0)&ll,1,np.where((m==1)&(TX[...,2]>0),2,m)).astype('u1'); qa=abdominal(TX,m&63); m[m==3]=2; m[qa]=3; m=cv2.medianBlur(m,9); m=lima(m); q=np.where(ll,m&63,0); eK,eD,_,eB=escapula(TX,q); m[np.isin(q,(12,13,14))&(eK==0)]=11; m=np.where(eK>0,eK,m).astype('u1'); m=limpia(m); q=m&63; te=((m&64)>0)&ll; ax=np.abs(TX[...,0]); y_=TX[...,1]; lo=1.7+.60*(y_-74); ba=te&(TX[...,2]>3)&np.isin(q,(0,38,39,41))&(ax>lo)&(ax<lo+np.interp(y_,[72,76,80,83.5],[4.6,4.6,3.4,.6]))&(y_<83.5); en=te&np.isin(q,(38,39,41))&(TX[...,2]>3)&~ba; m[ba]=64|38; m[en]=64 # a través del pantalón, los aductores se encendían en la entrepierna
+def calienta(q):
+    # por dónde arde cada músculo: centímetros hasta lo más cercano que no es él, medidos sobre el cuerpo y no sobre el atlas, para que las costuras no se noten. 0 en el borde, 1 en el centro del vientre
+    from scipy.spatial import cKDTree
+    sa=np.zeros(q.shape,'f4'); red=np.zeros(q.shape,bool); red[::2,::2]=True; re_=red&ll; P_,Q_=TX[re_],q[re_]
+    for i in np.unique(q[ll]):
+        if not i: continue
+        k=(q==i)&ll; p=TX[k]; o=(Q_!=i)&(P_>p.min(0)-2).all(1)&(P_<p.max(0)+2).all(1); d=np.maximum(cKDTree(P_[o]).query(p,workers=-1)[0]-.12,0); sa[k]=np.clip(d/max(np.percentile(d,90),.2),0,1)
+    # se alisa sin mezclar con lo de fuera de la isla, y fuera se prolonga lo más cercano
+    g=lambda x:cv2.GaussianBlur(x,(0,0),5); a=ll.astype('f4'); sa=g(sa*a)/np.maximum(g(a),1e-3); _,l=cv2.distanceTransformWithLabels((~ll).astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); de=np.zeros(l.max()+1,'f4'); de[l[ll]]=sa[ll]; return de[l]
+kk=np.clip(calienta(m&63)*255,0,255).astype('u1'); Image.fromarray(kk).save(AQ+'/tex/calor.png'); guarda(np.dstack([t_,kk,kk]),'piel-t',86)
+Image.fromarray(m).save(DEST+f'/piel-m{VER}.webp',lossless=True,method=6); print('músculos',np.unique(m).size)
+f=cv2.remap(lee('piel-f'),mx,my,cv2.INTER_LINEAR); f[(FTY>157.5)]=128; rf=np.random.default_rng(4).normal(size=4096); ru=lambda u:np.interp(u%4095,np.arange(4096),rf); cT=TX[...,1]+.80*np.abs(TX[...,0])+.35*np.sin(np.abs(TX[...,0])*.5); fT=128+46*ru(cT*5.5+400)+26*ru(cT*13+900)+14*ru(np.abs(TX[...,0])*2+cT*4+1500); kT=s(-.1,.5,np.where(ll,dT,-9)); an=np.arctan2(TX[...,1]-133.6,19.5-np.abs(TX[...,0]))*13; ra=np.hypot(TX[...,1]-133.6,19.5-np.abs(TX[...,0])); fC=128+46*ru(an*5.5+700)+26*ru(an*13+300)+14*ru(ra*.5+an*4+2500); kC=s(-.1,.5,np.where(ll,dC,-9)); f=f*(1-kC)+fC*kC; ei=np.arctan2(TX[...,1]-138.5,20.5-np.abs(TX[...,0]))*11; fE=np.where(eK==13,128+46*ru(ei*5.5+1700)+26*ru(ei*13+1300),128+46*ru(eB*5.5+2700)+26*ru(eB*13+3300)); kE=s(-.1,.4,np.where(ll,eD,-9)); f=f*(1-kE)+fE*kE; f=np.clip(f*(1-kT)+fT*kT,0,255).astype('u1'); guarda(f,'piel-f',72); 
+nt=np.load(AQ+'/n_tan.npy'); gx,gy=nt[...,0]/nt[...,2],-nt[...,1]/nt[...,2]; guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',84); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',84)
+c=Image.open(AQ+'/tex/c4.png').resize((2048,2048),Image.LANCZOS); a_=Image.open(AQ+'/tex/ojo4.png').resize((2048,2048),Image.LANCZOS).point(lambda x:255-int(x*.6)); c.putalpha(a_); c.save(DEST+f'/piel-c{VER}.webp',quality=86,method=6,exact=True)
+import shutil; shutil.copy(pub+'zapato15.webp',DEST+f'/zapato{VER}.webp')

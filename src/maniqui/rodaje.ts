@@ -40,7 +40,7 @@ function aLaVista(esc: Escena[], huesos: string[], ideal: number, vale: (g: numb
 function lucido(c: Cuerpo, d: Demo, ej: Pick<Ejercicio, 'primarios'>, esc: Escena[], ideal: number, alzas: number[], vale: (g: number) => number, libre: boolean) {
   const oro = oroLados(oroDe({ primarios: ej.primarios.slice(0, 1), secundarios: [] }), d), paso = Math.max(1, Math.floor(c.v / 5000)), tomas = esc.map(({ r, piezas }) => {
     const todo: V[] = [], luz: { p: V; n: V; w: number }[] = []
-    for (let i = 0; i < c.v; i += paso) { const x: V = [0, 1, 2].map((k) => c.pos[i * 4 + k]! / 32767 * c.escala) as V, h = c.huesos[c.peso[i * 8]!]!, p = r.T(h, x); todo.push(p); const m = c.trato[i * 4 + 3]!; if (m < 46 && oro[x[0] > 0 ? m : m + 46]! >= 1) luz.push({ p, n: uni(menos(r.T(h, mas(x, uni([c.dato[i * 4]!, c.dato[i * 4 + 1]!, c.dato[i * 4 + 2]!]))), p)), w: c.calor?.length === c.v ? 0.3 + c.calor[i]! / 255 : 1 }) }
+    for (let i = 0; i < c.v; i += paso) { const x: V = [0, 1, 2].map((k) => c.pos[i * 4 + k]! / 32767 * c.escala) as V, h = c.sigue[c.peso[i * 8]!]!, p = r.T(h, x); todo.push(p); const m = c.trato[i * 4 + 3]!; if (m < 46 && oro[x[0] > 0 ? m : m + 46]! >= 1) luz.push({ p, n: uni(menos(r.T(h, mas(x, uni([c.dato[i * 4]!, c.dato[i * 4 + 1]!, c.dato[i * 4 + 2]!]))), p)), w: 1 }) }
     return { todo, luz, piezas }
   })
   const CEL = 0.55, cands: { giro: number; alza: number; u: V; tope: number; caras: { q: V[]; s: number }[] }[] = []; let hay = 0; for (const { luz } of tomas) for (const q of luz) hay += q.w

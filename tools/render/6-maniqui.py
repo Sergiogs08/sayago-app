@@ -3,7 +3,7 @@
 uso: 6-maniqui.py cabeza.npz base.npz carpeta_salida [lado del atlas]"""
 import sys, json, os, gzip, numpy as np
 from scipy import sparse; from scipy.sparse.linalg import splu; from scipy.spatial import cKDTree; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from fibras import coordenadas
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'entrenador')); from fibras import coordenadas
 D = np.load(sys.argv[1]); B = np.load(sys.argv[2]); SAL = sys.argv[3]; LA = int(sys.argv[4]) if len(sys.argv) > 4 else 2048; s = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 UW = coordenadas(D['v'], D['id'].astype(int), [str(x) for x in D['pa']])
 V, RT, W0, P, Q, HU = B['V0'], B['RT'], B['X'], B['P'], B['Q'], [str(x) for x in B['huesos']]; J = json.loads(str(B['juntas'])); CAB = json.loads(str(B['cabezas'])); H = lambda *b: sum(P[:, i] for i, n in enumerate(HU) if n.split('.')[0] in b); OJ = B['OJ_V'] > .5

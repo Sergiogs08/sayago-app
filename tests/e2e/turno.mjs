@@ -6,7 +6,7 @@ await enCada('turno', async ({ p }) => {
   await p.waitForFunction(() => !document.getAnimations().some((q) => q.playState === 'running' && q.effect?.getTiming().iterations === 1)) // las dos llegan en movimiento
   const pastilla = await p.locator('.pestanas .corre').boundingBox(), activa = await p.locator('.pestanas [aria-current]').boundingBox(); assert.ok(Math.abs(pastilla.x - activa.x) < 2 && Math.abs(pastilla.width - activa.width) < 2, 'la pastilla no está bajo la pestaña abierta')
   const a = await s.boundingBox(), c = await p.locator('.redactar').boundingBox(); assert.ok(a.y + a.height <= c.y || a.x >= c.x + c.width, 'la barra tapa la caja de escribir')
-  const ir = await s.locator('a').getAttribute('href'); await s.locator('a').click(); await p.waitForURL('**' + ir); assert.equal(await s.count(), 0)
+  const ir = await s.locator('a').getAttribute('href'); await s.locator('a').click(); await p.waitForURL('**' + ir); await s.waitFor({ state: 'detached' })
   const abre = async (t) => { await p.keyboard.press('Control+k'); await p.getByPlaceholder('Atleta, sección o ejercicio').fill(t) }
   await abre('lucia die'); await p.keyboard.press('Enter'); await p.waitForURL('**/dieta')
   await abre('zzzz'); await p.getByText('Nada coincide').waitFor(); await p.keyboard.press('Escape')

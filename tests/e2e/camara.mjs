@@ -1,4 +1,4 @@
-// La cámara cuenta una serie de principio a fin, con las cabeceras de producción, y también un vídeo del chat. La «persona» es la escultura, rodada con tools/maniqui/serie.cjs
+// La cámara cuenta una serie de principio a fin, con las cabeceras de producción y los datos de prueba (npm run build:pruebas), y también un vídeo del chat. La «persona» es la escultura, rodada con tools/maniqui/serie.cjs
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
 import { execFileSync } from 'node:child_process'
@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os'
 import { extname } from 'node:path'
 import assert from 'node:assert/strict'
 const { chromium } = createRequire('/')('playwright'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2' }
-const cab = Object.fromEntries(readFileSync('dist/_headers', 'utf8').split(/^\/assets/m)[0].split('\n').slice(1).filter((l) => l.trim()).map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()] }))
-const s = createServer((q, r) => { let f = 'dist' + decodeURI(new URL(q.url, 'http://x').pathname); if (!existsSync(f) || statSync(f).isDirectory()) f = 'dist/index.html'; r.writeHead(200, { ...cab, 'Content-Type': T[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)) }).listen(4198)
+const cab = Object.fromEntries(readFileSync('dist-pruebas/_headers', 'utf8').split(/^\/assets/m)[0].split('\n').slice(1).filter((l) => l.trim()).map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()] }))
+const s = createServer((q, r) => { let f = 'dist-pruebas' + decodeURI(new URL(q.url, 'http://x').pathname); if (!existsSync(f) || statSync(f).isDirectory()) f = 'dist-pruebas/index.html'; r.writeHead(200, { ...cab, 'Content-Type': T[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)) }).listen(4198)
 const dir = mkdtempSync(tmpdir() + '/cam-'), rodaje = dir + '/c.mjpeg'; execFileSync('ffmpeg', ['-loglevel', 'error', '-i', 'tests/e2e/camara.webm', '-c:v', 'mjpeg', '-q:v', '6', rodaje])
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + rodaje] })
 const abre = async (rol, mas = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', serviceWorkers: 'block', permissions: ['camera'], ...mas }), p = await c.newPage(); p.setDefaultTimeout(30000); p.err = []; p.on('pageerror', (e) => p.err.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/XNNPACK|INFO|GL Driver/.test(m.text())) p.err.push(m.text()) }); await c.addInitScript(() => localStorage.setItem('sayago-preferencias', JSON.stringify({ tres: 'no', sonido: false }))); await p.goto('http://localhost:4198/'); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); return p }

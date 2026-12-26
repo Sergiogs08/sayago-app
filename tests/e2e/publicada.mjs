@@ -14,7 +14,7 @@ const m = JSON.parse(readFileSync('dist-pruebas/manifest.webmanifest', 'utf8'));
 const guardado = (q) => p.evaluate(async (q) => { let n = 0; for (const k of await caches.keys()) if (k.startsWith(q)) n += (await (await caches.open(k)).keys()).length; return n }, q), espera = async (q, n) => { for (let i = 0; await guardado(q) < n; i++) { assert.ok(i < 80, `${q}: guardados ${await guardado(q)} de ${n}`); await p.waitForTimeout(400) } }
 await espera('workbox-precache', 100)
 // Las fotos de su rutina y el atleta en 3D quedan guardados sin haberlos abierto
-await espera('maniqui-', 10); await espera('fotos-', 230)
+await espera('maniqui-', 9); await espera('fotos-', 230)
 await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller); await c.setOffline(true); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor(); await p.getByRole('heading').first().waitFor()
 // Y sin cobertura se entrena viendo la máquina
 await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.con-vivo .vivo[data-listo]').waitFor({ timeout: 40000 })

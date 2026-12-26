@@ -7,7 +7,8 @@ for f in sys.argv[1:]:
         id_, *c = l.rstrip('\n').split('\t'); v = []
         for i, x in enumerate(c):
             q = [float(a) for a in x.split() if a != '-']; e = 0
-            if len(q) == 5 and max(q) - min(q) <= .13 and id_ not in NO and f'{id_}:{i}' not in NO: e = min(q, key=abs) if min(q) * max(q) > 0 else 0
+            if len(q) == 5: d = sorted(q); q = d[1:] if d[4] - d[1] <= .05 < d[1] - d[0] else d[:4] if d[3] - d[0] <= .05 < d[4] - d[3] else q  # una medida suelta no cuenta
+            if len(q) >= 4 and max(q) - min(q) <= .13 and id_ not in NO and f'{id_}:{i}' not in NO: e = min(q, key=abs) if min(q) * max(q) > 0 else 0
             v.append(round(e, 2) if .04 < abs(e) < .95 else 0)
         while v and not v[-1]: v.pop()
         if v: sal[id_] = v

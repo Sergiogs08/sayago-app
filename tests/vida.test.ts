@@ -8,7 +8,7 @@ import { menos } from '../src/maniqui/mates.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
 import { aire, Barra, cara, CICLO, momento, TRAMOS } from '../src/maniqui/vida.ts'
 
-const b = readFileSync('public/maniqui/atleta14.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
+const b = readFileSync('public/maniqui/atleta16.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
 describe('la vida del atleta', () => {
   it('todas las repeticiones son iguales y ninguna va a tirones', () => {
     expect(TRAMOS.reduce((x: number, y) => x + y, 0)).toBeCloseTo(CICLO, 6)

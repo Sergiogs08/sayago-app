@@ -35,9 +35,9 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/(maniqui|vision)\//],
-        globIgnores: ['**/figura/5/hd/**', '**/entrenador/*/!(12).*', '**/comidas/**', '**/maniqui/**', '**/vision/**'],
+        globIgnores: ['**/figura/6/hd/**', '**/entrenador/*/!(12).*', '**/comidas/**', '**/maniqui/**', '**/vision/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-16', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-15', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/5\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-5', expiration: { maxEntries: 100 } } }, { urlPattern: /\/entrenador\//, handler: 'CacheFirst', options: { cacheName: 'entrenador-1', expiration: { maxEntries: 30 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-17', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-16', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/6\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-6', expiration: { maxEntries: 100 } } }, { urlPattern: /\/entrenador\//, handler: 'CacheFirst', options: { cacheName: 'entrenador-2', expiration: { maxEntries: 30 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

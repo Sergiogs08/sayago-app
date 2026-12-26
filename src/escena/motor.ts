@@ -22,7 +22,7 @@ export interface Pose {
 }
 /** Abdomen y oblicuos acaban en la cinturilla: el oro no mancha el pantalón */
 const CINTO = 0.99, TRONCO = ['recto_abdominal', 'oblicuo'].map((q) => `id == ${IDS_PARTE.indexOf(q as never) + 1}`).join(' || ')
-const N = 32, PASO = 360 / N, AN = 0.84, AL = 1.92, ZC = 0.865, TALLA = 1.745, NP = IDS_PARTE.length + 1
+const N = 32, PASO = 360 / N, AN = 0.84, AL = 1.92, ZC = 0.865, TALLA = 1.785, NP = IDS_PARTE.length + 1
 const VS = `#version 300 es
 in vec2 a; uniform vec4 marco; uniform vec2 pant; out vec2 p; out float alt; void main(){ vec2 c = a * pant; alt = c.y; p = vec2((c.x - marco.x) / marco.z + marco.w, (marco.y - c.y) / marco.z); gl_Position = vec4(a.x * 2. - 1., 1. - a.y * 2., 0., 1.); }`
 const FS = `#version 300 es
@@ -257,7 +257,7 @@ if (import.meta.env.DEV) Object.assign(globalThis, { motor })
 
 /** Encuadre de cada músculo: ángulo, altura y metros que caben. Medido sobre el modelo (tools/render/encuadra.py): el ángulo desde el que enseña más superficie y el centro de su altura. */
 export const VISTA: Record<Musculo, [giro: number, y: number, alto: number, x?: number]> = {
-  pecho_superior: [11, 1.38, 0.62], pecho_medio: [22, 1.31, 0.62], dorsal: [202, 1.17, 0.7], trapecio_medio: [191, 1.32, 0.66], trapecio_superior: [191, 1.47, 0.58], lumbar: [191, 1.06, 0.6], manguito: [191, 1.33, 0.56],
-  deltoides_anterior: [22, 1.37, 0.58], deltoides_lateral: [68, 1.36, 0.58], deltoides_posterior: [202, 1.35, 0.58], biceps: [22, 1.21, 0.62], braquial: [45, 1.08, 0.62], triceps: [214, 1.2, 0.62], antebrazo: [34, 0.98, 0.6],
-  abdomen: [11, 1.06, 0.64], oblicuos: [34, 1.08, 0.62], serrato: [68, 1.24, 0.6], gluteo_mayor: [202, 0.86, 0.66], gluteo_medio: [68, 0.91, 0.62], cuadriceps: [22, 0.62, 0.74], isquios: [191, 0.6, 0.74], aductores: [0, 0.68, 0.7], gemelos: [191, 0.34, 0.66], soleo: [214, 0.26, 0.62], tibial: [22, 0.27, 0.66],
+  pecho_superior: [11, 1.4, 0.62], pecho_medio: [22, 1.32, 0.62], dorsal: [202, 1.17, 0.7], trapecio_medio: [191, 1.34, 0.66], trapecio_superior: [191, 1.49, 0.58], lumbar: [191, 1.06, 0.6], manguito: [191, 1.33, 0.56],
+  deltoides_anterior: [22, 1.4, 0.58], deltoides_lateral: [56, 1.38, 0.58], deltoides_posterior: [202, 1.36, 0.58], biceps: [22, 1.23, 0.62], braquial: [22, 1.1, 0.62], triceps: [202, 1.22, 0.62], antebrazo: [34, 1.02, 0.6],
+  abdomen: [11, 1.12, 0.64], oblicuos: [34, 1.1, 0.62], serrato: [68, 1.25, 0.6], gluteo_mayor: [202, 0.86, 0.66], gluteo_medio: [68, 0.9, 0.62], cuadriceps: [22, 0.65, 0.74], isquios: [191, 0.62, 0.74], aductores: [0, 0.7, 0.7], gemelos: [191, 0.35, 0.66], soleo: [22, 0.27, 0.62], tibial: [22, 0.31, 0.66],
 }

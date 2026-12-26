@@ -10,7 +10,8 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 5. Nada simulado, ni botones sin función, ni cifras que la app no pueda saber.
 
 ## Listón visual
-- Plató a oscuras, escultura de bronce negro en la portada y persona de piel y hueso en los vídeos, fuego solo donde hay trabajo (ver «La forja» y «El atleta es una persona» en `DECISIONES.md`). El cuerpo es un hombre atlético normal, con cara, pelo y pantalón corto. Fibras solo en el músculo que trabaja; nada de carne viva ni cabezas raras (Sergio: «parece un bicho raro, hazlo más normal»).
+- Un solo entrenador virtual en toda la app, con la cara de Sergio: en color en la portada y en los ejercicios, y en bronce en los mapas musculares (ver «El entrenador virtual» en `DECISIONES.md`). Fuego solo donde hay trabajo, con el borde y las fibras de cada músculo. Nada pegado, nada geométrico, ninguna cabeza rara.
+- Un músculo iluminado se compara con un atlas de anatomía: dónde nace, dónde acaba y hacia dónde van sus fibras.
 - Una sola familia tipográfica, dos radios, un acento. Antes de añadir otro color, otra letra u otra sombra, quitar algo.
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
 - Zonas táctiles de 40 px o más y contraste de 4,5 o más.
@@ -23,7 +24,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Acceso y permiso | 9 | 9 | 8 | 9 | 7 | 9 | Contraseñas iguales al usuario; protección de claves filtradas apagada |
 | Hoy | 9 | 9 | 9 | 8 | 9 | 9 | 124 ms de bloqueo al entrar |
 | Entreno y series | 9 | 9 | 9 | 7 | 9 | 9 | Falta uso real en gimnasio; el 3D en vivo está sin medir en un teléfono |
-| Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Atleta con piel, manos y gesto. Fluidez sin medir en teléfonos; el pelo es una masa modelada, no cabello suelto |
+| Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Entrenador propio con la cara de Sergio, pelo a mechones, manos y gesto. Fluidez sin medir en teléfonos |
 | Dieta y diario | 9 | 9 | 9 | 8 | 9 | 9 | Sin lector de código de barras |
 | Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
 | Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
@@ -44,6 +45,8 @@ Evidencia de la segunda vuelta de la evolución (25/12/2026): 102 pruebas de uni
 Evidencia de la forja (25/12/2026): 109 pruebas de unidad; gimnasio, copiloto, turno del preparador, medidas, caída, publicada sin conexión, series a 360, 390 y 1440; 856 mandos a 390 px y los mismos recorridos a 1440 (Progreso y Medidas, repetidos tras un arreglo); 4 móviles emulados; más de 5.000 textos con contraste mínimo de 4,84 en los dos temas. Sin repetir: servidor, asesoría y avisos, que necesitan la base local.
 
 Evidencia del cierre del día (25/12/2026): 128 pruebas de unidad y 46 de servidor; asesoría completa con tres cuentas; avisos de punta a punta, con el recordatorio; series a 390, vídeos, publicada sin conexión y 4 móviles emulados. Las 230 fotos, miradas una a una en una hoja
+
+Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor); asesoría con tres cuentas, avisos, caída, cámara, copiloto, turno, medidas, pausas y versión publicada sin conexión; series a 360, 390 y 1440; 852 mandos a 390 px y 863 a 1440; 4 móviles emulados; contraste mínimo 5,12. Los 230 ejercicios, mirados en cuatro momentos cada uno y sus choques medidos: quedan roces de mancuerna de hasta 4 cm en seis ejercicios, sin que se vean en el plano de la app. Entrada en la app: 2,0 MB la primera vez. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
 - [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
@@ -92,3 +95,8 @@ Evidencia del cierre del día (25/12/2026): 128 pruebas de unidad y 46 de servid
 - Lo que sale de la pantalla sigue en el documento un momento: cualquier «¿hay algo abierto?» tiene que descontarlo.
 - Una cara que se deforma enseña lo que había escondido: el interior de la boca asomaba por la mejilla. Lo que no se ve nunca se quita de la malla.
 - Cambiar el calzado cambia el apoyo: la suela nueva se hundía en siete ejercicios. Lo cazó la prueba del suelo.
+- Un modelo nuevo destapa los errores del viejo: el dorsal llevaba meses ocupando el sitio del infraespinoso y nadie lo veía porque el borde ya era feo.
+- El brillo de un músculo va por textura y en centímetros. Por vértice, el borde sale a triángulos y parece una pegatina.
+- Una imagen que no se ha regenerado engaña: antes de juzgarla, borrar la anterior.
+- Un aviso que aparece al salir de un campo mueve la ventana en pleno toque y el toque se pierde. Los avisos esperan a que acabe.
+- `inset` detrás de `top` lo anula: la columna fija del escritorio llevaba tiempo sin estar fija.

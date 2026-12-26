@@ -12,13 +12,12 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **230 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
-## Última entrega (25/12/2026)
-- [x] Cabeza nueva del maniquí: una persona cualquiera, pelo corto, cejas naturales, sombra de barba y cuello proporcionado. No se parece a nadie (`tools/render/17-cabeza.py`)
-- [x] Portada de entrada: escultura de bronce con los brazos cruzados, que gira con el dedo (`20`, `21` y `22` de `tools/render`)
-- [x] Pausas y «Me molesta»
-- [x] Copia automática cada noche en la base real: siete por persona, recuperable (`PUESTA_EN_MARCHA.md`)
-- [x] Registro de fallos de la app, sin datos personales
-- [x] Botones que casi no se veían dentro de las tarjetas
+## Última entrega (26/12/2026)
+- [x] Entrenador virtual nuevo, hecho desde cero: cuerpo anatómico, cara de Sergio esculpida (sin usar píxeles de sus fotos), manos con agarre real, gesto y parpadeo. El mismo en portada, 230 ejercicios y mapas musculares
+- [x] Portada de entrada: el entrenador en color con los brazos cruzados, que gira con el dedo
+- [x] Los 230 ejercicios recolocados para el cuerpo nuevo y mirados uno a uno en cuatro momentos; choques con barra, mancuerna y máquina medidos (`tools/maniqui/choques.mts`)
+- [x] Mapa muscular corregido: porción clavicular del pecho, infraespinoso y redondos; el fuego sigue el borde real de cada músculo
+- [x] Cómo se rehace todo: `tools/render/LEEME.md`
 
 ## Falta, y depende de personas
 - [ ] Cada cliente entra, pone su contraseña y da su permiso; hasta entonces la base no admite sus datos

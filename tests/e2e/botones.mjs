@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 const { chromium } = createRequire('/')('playwright'), PUERTO = 5311 + process.pid % 80, U = `http://localhost:${PUERTO}/`, W = +(process.argv[2] ?? 390)
 process.on('exit', () => { try { process.kill(-v.pid) } catch { /* ya cerrado */ } })
-const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--bypass-lock'], { detached: true, stdio: 'ignore' })
+const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--outDir', 'dist-pruebas', '--bypass-lock'], { detached: true, stdio: 'ignore' })
 for (let i = 0; i < 60; i++) { if (await fetch(U).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)) }
 const RUTAS = {
   atleta: ['/hoy', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/progreso/historial', '/revision', '/revision/enviar', '/revision/cambios', '/mensajes', '/ajustes'],

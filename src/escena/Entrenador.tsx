@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-/** La escultura que recibe: brazos cruzados, gira un poco sola y con el dedo. Aquí no se lee ningún músculo, solo se saluda.
- * 25 vistas renderizadas cada 2° (tools/render/21-retrato.py). Entre dos vistas no se funden: cada punto se lleva por su camino, medido al empaquetar (22-empaqueta-retrato.py). */
-const RUTA = '/entrenador/1', N = 25, PASO = 2, TOPE = (N - 1) / 2 * PASO, COL = 5, FW = 96, FH = 120, MAXF = 24
+/** El entrenador que recibe: brazos cruzados, gira un poco sola y con el dedo. Aquí no se lee ningún músculo, solo se saluda.
+ * 25 vistas renderizadas cada 2° (tools/render/entrenador/retrato.py). Entre dos vistas no se funden: cada punto se lleva por su camino, medido al empaquetar (empaqueta-retrato.py). */
+const RUTA = '/entrenador/2', N = 25, PASO = 2, TOPE = (N - 1) / 2 * PASO, COL = 5, FW = 96, FH = 120, MAXF = 24
 export const RETRATO = `${RUTA}/12.webp`
 const VS = `#version 300 es
 in vec2 p; out vec2 u; void main(){ u=vec2(p.x*.5+.5,.5-p.y*.5); gl_Position=vec4(p,0.,1.); }`

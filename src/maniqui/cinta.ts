@@ -30,12 +30,12 @@ export function guia(c: Cuerpo, id: string): Guia {
 }
 /** Corte de la piel con un plano, envuelto como lo haría una cinta tensa: salva los huecos */
 function contorno(c: Cuerpo, r: Resuelto, O: V, n: V, vale: (hueso: string) => boolean): V[] {
-  const e = c.escala / 32767, ok = c.huesos.map(vale), N = c.v, P: (V | null)[] = new Array(N).fill(null), D = new Float32Array(N)
+  const e = c.escala / 32767, ok = c.sigue.map(vale), N = c.v, P: (V | null)[] = new Array(N).fill(null), D = new Float32Array(N)
   for (let i = 0; i < N; i++) {
     let mejor = 0; for (let k = 1; k < 4; k++) if (c.peso[i * 8 + 4 + k]! > c.peso[i * 8 + 4 + mejor]!) mejor = k
     if (!ok[c.peso[i * 8 + mejor]!]) continue
     const p: V = [c.pos[i * 4]! * e, c.pos[i * 4 + 1]! * e, c.pos[i * 4 + 2]! * e]; let q: V = [0, 0, 0]
-    for (let k = 0; k < 4; k++) { const w = c.peso[i * 8 + 4 + k]! / 255; if (!w) continue; const b = c.huesos[c.peso[i * 8 + k]!]!, h = b.startsWith('pie2') ? b.replace('pie2', 'pie1') : b; q = mas(q, por(mas(r.p[h]!, gira(r.q[h]!, menos(p, c.juntas[h]!))), w)) }
+    for (let k = 0; k < 4; k++) { const w = c.peso[i * 8 + 4 + k]! / 255; if (!w) continue; const h = c.sigue[c.peso[i * 8 + k]!]!; q = mas(q, por(mas(r.p[h]!, gira(r.q[h]!, menos(p, c.juntas[h]!))), w)) }
     P[i] = q; D[i] = pun(menos(q, O), n)
   }
   const u = uni(cruz(Math.abs(n[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0], n)), v = cruz(n, u), pts: [number, number][] = []

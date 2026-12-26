@@ -3,7 +3,7 @@ import { fotoDe, rutaFoto as rutaPlato } from '../dominio/fotos.ts'
 import type { Dieta, Rutina } from '../dominio/tipos.ts'
 import { rutaFoto } from './FotoEj.tsx'
 
-const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-5'], DE = /^(fotos|maniqui|figura-hd)-/
+const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-6'], DE = /^(fotos|maniqui|figura-hd)-/
 const mete = async (nombre: string, us: string[]) => { const c = await caches.open(nombre); const ya = new Set((await c.keys()).map((r) => new URL(r.url).pathname)), faltan = us.filter((u) => !ya.has(u)); for (let i = 0; i < faltan.length; i += 6) await Promise.all(faltan.slice(i, i + 6).map((u) => c.add(u))) }
 /** Antes de salir hacia el gimnasio: guarda las fotos de su rutina y su dieta y el atleta en 3D, para que el entreno se vea igual sin cobertura. De paso tira lo de versiones anteriores */
 export function llena(r: Rutina | undefined, dt: Dieta | undefined): () => void {
@@ -17,7 +17,7 @@ export function llena(r: Rutina | undefined, dt: Dieta | undefined): () => void 
     await mete('comidas', [...new Set((dt?.dias ?? []).flatMap((d) => d.comidas.flatMap((c) => { const f = fotoDe(c); return f ? [rutaPlato(f)] : [] })))])
     const red = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
     if (!vivo || red?.saveData || /2g|3g/.test(red?.effectiveType ?? '')) return
-    if (ids.length) await mete(VIVAS[1]!, [SALA, `/maniqui/calor${VER}.bin`, `/maniqui/atleta${VER}.${typeof DecompressionStream === 'undefined' ? 'bin' : 'sgz'}`, ...CAPAS.map((c) => `/maniqui/${c}${VER}.webp`)])
+    if (ids.length) await mete(VIVAS[1]!, [SALA, `/maniqui/atleta${VER}.${typeof DecompressionStream === 'undefined' ? 'bin' : 'sgz'}`, ...CAPAS.map((c) => `/maniqui/${c}${VER}.webp`)])
     // y las demás fotos, que juntas pesan poco más de un mega: la técnica se consulta en el gimnasio
     if (vivo) await mete(VIVAS[0]!, conDemo().map(rutaFoto))
   })().catch(() => { /* sin red: otra vez será */ }), 1500)

@@ -142,10 +142,10 @@ Sergio: «esto es de tercera, quiero primera».
 - Las fotos tienen su propio número de versión (`VER_FOTO`), para que rehacerlas no obligue a bajar otra vez el atleta.
 
 ## El atleta es una persona (25/12/2026)
-- **En los vídeos deja de ser una escultura.** El bronce se leía como maniquí; la piel, las manos y la cara son lo que hace creíble un gesto. La portada mantiene la escultura aprobada.
+- **En los vídeos deja de ser una escultura.** El bronce se leía como maniquí; la piel, las manos y la cara son lo que hace creíble un gesto.
 - **Los agarres se calculan por contacto**, no a mano (`tools/render/12-manos.py`): cada dedo se cierra hasta tocar la barra. Qué manos apoyan o van sueltas está en `src/maniqui/manos.ts`.
 - **Sin teatro.** Cámara en mano, muecas, temblor y carne que se mueve se probaron y se quitaron: distraían del gesto. Quedan la repetición limpia, tres planos fijos, el parpadeo y la barra que cede con mucho peso.
-- **Proporciones de una persona** (`tools/render/16-talla.py`): 110 cm de pecho y 36 de brazo, no de escaparate.
+- **Proporciones de una persona**: 110 cm de pecho y 36 de brazo, no de escaparate.
 - **Nada pega saltos**: una prueba recorre los 230 ejercicios fotograma a fotograma y falla si una articulación da un tirón.
 - **La flecha de la barra es orientativa**, no una medida: crece con los kilos puestos.
 
@@ -155,11 +155,18 @@ Sergio: «esto es de tercera, quiero primera».
 - **El aviso dice cuántas cosas faltan, nunca cuáles**: se lee con el móvil bloqueado.
 - **El audio se comprueba al volver a la app.** Instalada en un iPhone, puede volver «interrumpido» o con el reloj parado; se despierta o se hace uno nuevo en el siguiente toque. Lo que no pudo sonar no se encola.
 
-## Cabeza, pausas y resguardo (25/12/2026)
-- **El maniquí no es nadie.** Se probaron una cara con rasgos reales y otra sin pelo, y se descartaron. Queda la figura de siempre con una cara neutra bien hecha.
-- **Pelo a máquina, pintado sobre el cráneo**: con volumen parecía un casco. Mapas y malla salen de un solo programa.
-- **La entrada es de bronce y se cruza de brazos.** Es un saludo, no enseña músculos: se distingue de la estatua que arde.
+## Pausas y resguardo (25/12/2026)
 - **Una pausa no es un fallo.** Los días parados salen de la adherencia y de los avisos. El motivo nunca va en la notificación.
 - **«Me molesta» no diagnostica**: aparta el ejercicio por hoy, ofrece otro movimiento y avisa al preparador.
 - **Copia cada noche dentro de la propia base**, porque el plan gratuito no la hace. Cubre errores humanos, no la pérdida del proyecto: por eso se sigue pidiendo descargar una por semana.
 - **Los fallos se apuntan sin saber de quién**: se quitan identificadores, correos y textos en el propio móvil, y se borran a los 30 días.
+
+## El entrenador virtual (26/12/2026)
+Se tiró el maniquí anterior y se hizo otro desde cero. Lo de arriba sobre su cuerpo y su cabeza ya no vale; lo de los vídeos, sí.
+- **Un solo personaje.** El de los ejercicios, el de la entrada y la estatua de los músculos son la misma malla y la misma cara. Antes eran tres.
+- **El cuerpo parte de MHR (Meta, Apache 2.0)**, un modelo articulado hecho con personas escaneadas: trae correcciones por postura, y por eso hombros, codos, caderas y rodillas no se aplastan al doblarse. Se descartaron SMPL y similares porque su licencia no permite uso comercial, y grabar o generar vídeo porque no respeta el agarre, la carga ni el recorrido de cada ejercicio, y no se puede girar.
+- **La anatomía sigue siendo la del atlas**: cada punto de la piel sabe qué músculo de los 45 tiene debajo y en qué dirección van sus fibras. No se ha pintado a ojo.
+- **La cara es la de Sergio, a petición suya.** Se esculpió a partir de sus fotos; ni las fotos ni medidas suyas están en el repositorio, y ninguna textura contiene un píxel de ellas.
+- **El movimiento no se graba, se calcula**: cada ejercicio tiene su postura, su agarre y la mecánica de su máquina. Añadir uno es escribir su postura en `src/maniqui/`, y las pruebas dicen si las manos llegan, si pisa el suelo y si atraviesa el aparato.
+- **24 correcciones, no 500.** Es lo que cabe en un móvil: el error medio frente al modelo completo es de 1 mm, y el máximo, de 1,8 cm.
+- **La entrada es un retrato en color con los brazos cruzados**; los mapas musculares, la estatua en bronce. Mismo hombre, dos usos: uno saluda y el otro explica.

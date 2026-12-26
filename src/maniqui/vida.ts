@@ -20,8 +20,8 @@ export function momento(t: number, baja: boolean): { k: number; fase: 0 | 1 | 2 
 
 const t01 = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const azar = (n: number) => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x) }
-/** Párpados relajados: con la malla tal cual, el ojo queda abierto de susto */
-const PARPADO = 0.3
+/** Párpados en reposo */
+const PARPADO = 0
 /** La cara en el segundo `t`: tranquila, al frente y con un parpadeo cada pocos segundos */
 export function cara(t: number): Gesto {
   const n = Math.floor(t / 3.6), x = t - n * 3.6 - 0.4 - azar(n) * 2.6, p = x < 0 || x > 0.24 ? 0 : t01(0, 0.08, x) * t01(0.24, 0.11, x)

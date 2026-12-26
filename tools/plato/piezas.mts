@@ -6,7 +6,7 @@ import { plantea } from '../../src/maniqui/escena.ts'
 import { gira, hacia, mas } from '../../src/maniqui/mates.ts'
 import { leerCuerpo, type Pieza } from '../../src/maniqui/motor.ts'
 import { mancuerna, pesaRusa, discoHierro } from '../../src/maniqui/taller.ts'
-const b = readFileSync(new URL('../../public/maniqui/atleta14.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any, S = process.argv[2]!
+const b = readFileSync(new URL('../../public/maniqui/atleta16.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any, S = process.argv[2]!
 const MAQ = process.argv[3]!.split(',')
 /** Triángulos planos: x y z material */
 const saca = (ps: Pieza[]) => { const o: number[] = []
