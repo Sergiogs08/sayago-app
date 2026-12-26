@@ -63,7 +63,7 @@ export function Entreno() {
 /** Si el plan de esa sesión ya no está, los ejercicios salen de lo que se registró */
 const deLoHecho = (s: Sesion): ItemSemana[] => [...new Set(series(s).map((q) => q.itemId))].map((id) => { const qs = series(s).filter((q) => q.itemId === id), rs = qs.map((q) => q.reps); return itemEn({ id, ejercicioId: qs[0]!.ejercicioId, series: qs.length, repMin: Math.min(...rs), repMax: Math.max(...rs), rir: Math.min(6, qs[0]!.rir ?? 1), descanso: 120 }) })
 export function EnCurso({ id }: { id: string }) {
-  const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar } = useMarco()
+  const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar, celebrar } = useMarco()
   const s = x.sesiones.find((q) => q.id === id), plan = x.planes.find((p) => p.id === s?.planId)?.contenido as Rutina | undefined
   const [cambios, ponCambios] = useState(() => leeCambios(id)), [cambia, ponCambia] = useState(false), /** los que hoy no se hacen porque molestan */ [saltados, ponSaltados] = useState<string[]>([])
   const pauta = useMemo(() => s ? (plan && rutinaEn(plan, s.fecha).dias.find((q) => q.id === s.diaId)?.items) ?? deLoHecho(s) : [], [plan, s?.diaId, s?.fecha]) // eslint-disable-line
@@ -71,11 +71,11 @@ export function EnCurso({ id }: { id: string }) {
   const items = useMemo(() => pauta.map((i) => { const id = cambios[i.id] ?? (s && series(s).filter((q) => q.itemId === i.id).at(-1)?.ejercicioId); return id && id !== i.ejercicioId && d.ejercicios.has(id) ? { ...i, ejercicioId: id } : i }), [pauta, cambios, s, d.ejercicios])
   const hechas = (i: ItemSemana) => s ? series(s).filter((q) => q.itemId === i.id) : []
   const [n, ponN] = useState(() => { const h = items.findIndex((i) => '#' + i.id === location.hash); if (h >= 0) return h; const p = items.findIndex((i) => hechas(i).length < i.series); return p < 0 ? 0 : p })
-  const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId), [fin, ponFin] = useState(false), [cartel, ponCartel] = useState(false), [premios, ponPremios] = useState<Premio[]>([])
+  const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId), [fin, ponFin] = useState(false), [cartel, ponCartel] = useState(false)
   useDespierta(!!s && !s.fin)
   if (!s) return <Lamina titulo="Entreno"><h1>Este entreno no está en el dispositivo</h1><Link href="/entreno" className="enlace">Volver a la rutina</Link></Lamina>
   const total = series(s).length
-  const terminar = async (esfuerzo?: number) => { descanso.parar(); const ps = premiosDe(x, s); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { olvidaCambios(s.id); avisar('Entreno guardado.'); if (ps.length) ponPremios(ps); else ir('/hoy') } }
+  const terminar = async (esfuerzo?: number) => { descanso.parar(); const ps = premiosDe(x, s); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { olvidaCambios(s.id); avisar('Entreno guardado.'); ir('/hoy'); if (ps.length) celebrar(ps) } }
   const oro = oroDe(items, d.ejercicios, (i) => Math.min(1, hechas(i).length / i.series))
   if (fin || !item || !ej) return (
     <Lamina titulo="Terminar entreno" ancho={520} alto={70} etiqueta="Figura con los músculos de hoy resaltados" pose={{ ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.84, 1.3), bajo: false, oro, rotulo: total >= s.previstas ? 'Hecho' : `${total}/${s.previstas}` }} portada={<><h1 className="menor">{total >= s.previstas ? 'Entreno completo' : `Te ${s.previstas - total === 1 ? 'falta' : 'faltan'} ${s.previstas - total} series`.replace(/ 1 series$/, ' 1 serie')}</h1><Balance s={s} /></>}>
@@ -86,7 +86,6 @@ export function EnCurso({ id }: { id: string }) {
         {total > 0 && <button type="button" className="boton lleno" onClick={() => ponCartel(true)}><Trazo n="compartir" />Compartir en una imagen</button>}
         <div className="fila"><button type="button" className="boton crece" onClick={() => ponFin(false)}>Volver</button><button type="button" className="boton crece" onClick={() => void terminar()}>Terminar sin valorar</button></div>
       </div>
-      {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => ir('/hoy')} /></Suspense>}
       {cartel && <Cartel e={{ nombre: s.nombre, fecha: s.fecha, series: total, kilos: Math.round(kilosDe(series(s), d.ejercicios)), marcas: marcasDe(s, x, d.ejercicios).map((z) => ({ nombre: d.ejercicios.get(z.ejercicioId)?.nombre ?? 'Ejercicio', serie: textoSerie(z, d.ejercicios.get(z.ejercicioId)) })), oro }} cerrar={() => ponCartel(false)} />}
     </Lamina>
   )

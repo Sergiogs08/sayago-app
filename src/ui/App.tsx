@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Premio } from '../progreso/Gloria.tsx'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
@@ -29,6 +30,7 @@ import { MiDia } from '../atleta/MiDia.tsx'
 import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 
+const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -89,7 +91,9 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => { const s = navigator.serviceWorker, f = (e: MessageEvent<{ sayago?: string; ir?: string }>) => { if (e.data?.sayago === 'ir' && e.data.ir?.startsWith('/')) irA(e.data.ir) }; s?.addEventListener('message', f); return () => s?.removeEventListener('message', f) }, [irA])
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; motor.despierta() }, [pref.movimiento])
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido), [prep, planes]) // eslint-disable-line
-  const marco = useMemo<Marco>(() => ({ pref, avisar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
+  // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
+  const [premios, celebrar] = useState<Premio[]>([])
+  const marco = useMemo<Marco>(() => ({ pref, avisar, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
   const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
@@ -120,6 +124,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
           </Sujeto>
         )}</Red>
         {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>
     </CtxMarco>

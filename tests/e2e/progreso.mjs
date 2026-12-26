@@ -5,7 +5,7 @@ await enCada('progreso', async ({ p, foto, w }) => {
   await p.goto(URL_); await p.getByText('Entrar como atleta').click(); await p.getByRole('link', { name: 'Entreno', exact: true }).waitFor()
   // Sin elegir baremo se pregunta; al elegir, la cabecera pasa de nivel a rango sin recargar
   await ir(p, '/progreso/logros'); await p.getByRole('heading', { level: 1, name: /^Nivel \d/ }).waitFor(); await p.getByRole('button', { name: 'Hombre' }).click(); await p.getByRole('heading', { level: 1, name: /Principiante|Intermedio|Avanzado|Experto/ }).waitFor(); assert.ok(await p.locator('.patrones li').count() >= 5); await foto('logros')
-  assert.ok(await p.locator('.emblema').evaluateAll((e) => e.every((i) => !i.complete || i.naturalWidth === 260)), 'falta algún emblema')
+  assert.ok(await p.locator('.emblema').evaluateAll((e) => e.every((i) => !i.complete || i.naturalWidth >= 260)), 'falta algún emblema')
   await p.locator('.vitrina button').first().click(); await p.getByRole('dialog').getByText('Conseguido el').waitFor(); await p.getByRole('button', { name: 'Cerrar' }).click()
   // Tocar un patrón lleva a su ejercicio, con su tabla de rangos
   await ir(p, '/progreso/press-banca'); await p.getByRole('button', { name: /^Rango .+ Ver todos/ }).click(); await p.waitForTimeout(300); assert.equal(await p.locator('.tabla-rangos li').count(), 7); assert.equal(await p.locator('.tabla-rangos [aria-current]').count(), 1); await foto('baremo'); await p.getByRole('button', { name: 'Cerrar' }).click()

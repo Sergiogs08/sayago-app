@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Premio } from '../progreso/Gloria.tsx'
 import type { Almacen } from '../datos/almacen.ts'
 import { useDatos } from '../datos/almacen.ts'
 import type { Expediente } from '../dominio/analisis.ts'
@@ -16,7 +17,7 @@ export function aplicarTema(t = leerPref().tema) {
 }
 enOscuro.addEventListener('change', () => aplicarTema())
 export const guardarPref = (p: Preferencias) => { localStorage.setItem(CLAVE, JSON.stringify({ ...p, v: 2 })); aplicarTema(p.tema) }
-export interface Marco { pref: Preferencias; ponerPref: (p: Partial<Preferencias>) => void; avisar: (t: string, accion?: { texto: string; hacer: () => void }) => void; salir: (vaciar?: boolean) => Promise<void> }
+export interface Marco { pref: Preferencias; ponerPref: (p: Partial<Preferencias>) => void; celebrar: (ps: Premio[]) => void; avisar: (t: string, accion?: { texto: string; hacer: () => void }) => void; salir: (vaciar?: boolean) => Promise<void> }
 export const CtxMarco = createContext<Marco>(null!)
 export const useMarco = () => useContext(CtxMarco)
 

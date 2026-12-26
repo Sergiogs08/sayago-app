@@ -111,3 +111,5 @@ Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servido
 - Si un arreglo no cambia nada en pantalla, no es que falte fuerza: es que no llega. La mandíbula se talló varias veces y el último paso descartaba todo lo de debajo de la boca.
 - Lo que tapa otra cosa hay que mirarlo sin ella: al quitar la barba apareció un corte recto en la mejilla que llevaba tiempo ahí.
 - Una mano se juzga por el pulgar: con cuatro dedos perfectos y el pulgar en el aire, no agarra.
+- Lo que se celebra vive fuera de la pantalla que lo gana. Al cerrar la app a media celebración, el atleta volvía a un entreno ya terminado y sin menú.
+- Una tanda que tarda mucho menos de lo normal no ha ido rápido: medio lote de fotos se quedó con la figura vieja. Se comprueba la fecha de lo que ha salido, no que haya terminado.

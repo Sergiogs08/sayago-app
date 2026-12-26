@@ -190,7 +190,7 @@ Se entrega como vistas de un travelín, no como escena en tiempo real, porque as
 ## El entrenador, en arcilla y muy marcado (26/12/2026)
 Un cuerpo de 1,75 m y 85 kg con cada músculo visible, envuelto sobre dos esculturas con licencia CC BY 4.0 (`public/maniqui/LICENCIA.md`). **La cabeza es genérica, por decisión de Sergio**: la media del modelo MHR, que no es de nadie, con las facciones algo talladas y el pelo rapado en el tono de la figura. No hay fotografías ni rasgos de ninguna persona en la app.
 
-**El pulgar cierra el agarre**: rodea la barra y apoya en ella, junto al índice. Está calculado por contacto, igual que los otros cuatro dedos.
+**El pulgar cierra el agarre**: rodea la barra y apoya en ella, junto al índice. Está calculado por contacto, igual que los otros cuatro dedos. Una mancuerna cogida con las dos manos (goblet, pullover, extensión sobre la cabeza) no se agarra por el mango: descansa por la cabeza en las palmas y cuelga por su peso.
 
 Los apoyos de cada máquina y la separación de las mancuernas se recalcularon para el cuerpo nuevo.
 

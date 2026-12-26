@@ -136,16 +136,16 @@ export const criterioDe = (ps: readonly Plantilla[], atletaId: string, ejercicio
   const cs = ps.filter((p): p is ConPara & { nombre: string; creada: string } => p.tipo === 'criterio'), a = ejercicioId && cs.find((p) => p.para?.atletaId === atletaId && p.para.ejercicioId === ejercicioId), b = cs.find((p) => p.para?.atletaId === atletaId && !p.para.ejercicioId), g = cs.find((p) => !p.para)
   return a ? { c: a.criterio, de: 'ejercicio' } : b ? { c: b.criterio, de: 'cliente' } : g ? { c: g.criterio, de: 'general' } : { c: CRITERIO, de: 'serie' }
 }
-export interface Lectura { tono: 'mira' | 'sube' | 'nada'; t: string }
+export interface Lectura { tono: 'mira' | 'sube' | 'nada'; /** de qué va, para juntar los ejercicios a los que les pasa lo mismo */ que?: 'margen' | 'cae' | 'clavado' | 'limite'; t: string }
 /** Solo describe lo registrado con el criterio elegido. No toca el plan ni adivina por qué. */
 export function lecturas(filas: Fila[], c: Criterio): Lectura[] {
   const v = filas.slice(-c.sesiones); if (v.length < c.sesiones) return [{ tono: 'nada', t: `Faltan ${c.sesiones - v.length === 1 ? 'una sesión' : `${c.sesiones - v.length} sesiones`} para mirarlo con tu criterio.` }]
   const a = v[0]!.mejor, o = v.slice(1).map((f) => f.mejor), r: Lectura[] = []
   if (o.every((q) => q.kg === a.kg)) {
-    if (o.every((q) => q.reps <= a.reps - c.caida)) r.push({ tono: 'mira', t: `Pierde ${a.reps - Math.max(...o.map((q) => q.reps))} repeticiones o más con el mismo peso en ${c.sesiones} sesiones.` })
-    else if (o.every((q) => q.reps === a.reps)) r.push(a.rir !== null && o.every((q) => q.rir !== null && q.rir > a.rir!) ? { tono: 'sube', t: 'Hace las mismas repeticiones con más reserva: tiene margen para subir.' } : { tono: 'mira', t: `Lleva ${c.sesiones} sesiones clavado en ${a.reps} repeticiones con el mismo peso.` })
+    if (o.every((q) => q.reps <= a.reps - c.caida)) r.push({ tono: 'mira', que: 'cae', t: `Pierde ${a.reps - Math.max(...o.map((q) => q.reps))} repeticiones o más con el mismo peso en ${c.sesiones} sesiones.` })
+    else if (o.every((q) => q.reps === a.reps)) r.push(a.rir !== null && o.every((q) => q.rir !== null && q.rir > a.rir!) ? { tono: 'sube', que: 'margen', t: 'Hace las mismas repeticiones con más reserva: tiene margen para subir.' } : { tono: 'mira', que: 'clavado', t: `Lleva ${c.sesiones} sesiones clavado en ${a.reps} repeticiones con el mismo peso.` })
   }
-  if (v.every((f) => f.mejor.rir !== null && f.mejor.rir <= c.rir)) r.push({ tono: 'mira', t: `Todas sus mejores series acaban en RIR ${c.rir}${c.rir ? ' o menos' : ''}.` })
+  if (v.every((f) => f.mejor.rir !== null && f.mejor.rir <= c.rir)) r.push({ tono: 'mira', que: 'limite', t: `Todas sus mejores series acaban en RIR ${c.rir}${c.rir ? ' o menos' : ''}.` })
   const sin = v.filter((f) => f.mejor.rir === null).length; if (sin) r.push({ tono: 'nada', t: `${sin === 1 ? 'Una sesión no lleva' : `${sin} sesiones no llevan`} RIR: el esfuerzo no se puede valorar.` })
   return r.length ? r : [{ tono: 'nada', t: 'Nada que revisar con tu criterio.' }]
 }
