@@ -30,13 +30,13 @@ export default function Vivo({ ej, kg, hecho, golpe, listo, falla }: { ej: Ejerc
         const anda = e.t < e.hasta; if (anda) e.t = Math.min(e.hasta, e.t + dt * (1 - para))
         if (!e.dedo) { e.giro += e.vel * dt; e.vel *= Math.exp(-3.2 * dt); if (Math.abs(e.vel) < 0.02) e.vel = 0 }
         e.luz += (e.hecho - e.luz) * (1 - Math.exp(-4 * dt)); e.golpe = Math.max(0, e.golpe - dt * 0.75)
-        const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : { k: ca.en(momento(e.t, d.baja).k, para ? ap.k : momento(e.t, d.baja).k) }, { r, piezas } = plantea(ta.c, d, q.k, otro, ca.kg, ca.entra, quieto ? 0 : para ? ca.en(aire(e.t, d.baja), aire(ap.t, d.baja)) : aire(e.t, d.baja), ca.antes), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
+        const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : { k: ca.en(momento(e.t, d.baja, ej.id).k, para ? ap.k : momento(e.t, d.baja, ej.id).k) }, { r, piezas } = plantea(ta.c, d, q.k, otro, ca.kg, ca.entra, quieto ? 0 : para ? ca.en(aire(e.t, d.baja), aire(ap.t, d.baja)) : aire(e.t, d.baja), ca.antes), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
         const sigue = e.t < e.hasta || ca.anda || !!e.vel || e.golpe > 0 || Math.abs(e.hecho - e.luz) > 0.004 || !!e.dedo, K = Math.min(devicePixelRatio, 2) * (sigue ? calidad : 1) /* el último fotograma, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         // la chapa del objetivo tapa el suelo: la escena sube un poco
         const c: Encuadre = enmarca(base, base.giro + e.giro, base.alza, W / H); c.radio *= 1.1 - 0.04 * e.golpe; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.07, c.centro[2]]
         const enciende = Math.min(1, 0.5 + 0.5 * e.luz + e.golpe), oL = lados[otro ? 1 : 0]!.map((v) => v * enciende)
-        c.comba = barra.paso((r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, ca.kg); c.gesto = cara(quieto ? 0 : e.t); tAntes = e.t
+        c.comba = barra.paso((r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, ca.kg); c.gesto = cara(quieto ? 0 : e.t, quieto || d.quieto ? 0 : activo); tAntes = e.t
         try { ta.e.pintar(r, piezas, oL, Math.min(1, 0.2 + activo * 0.6 + e.golpe * 0.5), c, contrae(ta.c, r, oL, 0.75 + activo * 0.35 + e.golpe * 0.4)) } catch { falla(); return }
         if (!avisado) { avisado = true; cj.dataset.listo = ''; listo() }
         if (sigue) raf = requestAnimationFrame(pinta); else antes = 0

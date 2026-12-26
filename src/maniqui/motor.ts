@@ -1,3 +1,4 @@
+import { forma, pigmento, textura } from './retrato.ts'
 import { CAPAS, SALA, VER } from './indice.ts'
 import type { Reposo, Resuelto } from './esqueleto.ts'
 import { hacia, largo, mas, menos, por, uni, type Q, type V } from './mates.ts'
@@ -24,7 +25,7 @@ const capa = async (n: string) => createImageBitmap(await (await trae(`/maniqui/
 let sala: Promise<ImageBitmap> | null = null
 export const LENTE = Math.tan(0.24)
 export const cargarSala = () => sala ??= trae(SALA).then((x) => x.blob()).then((b) => createImageBitmap(b)).catch((e) => { sala = null; throw e })
-export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa)]).then(([b, ...piel]) => ({ ...leerCuerpo(b), piel })).catch((e) => { cuerpo = null; throw e })
+export const cargarCuerpo = () => cuerpo ??= Promise.all([malla(), ...CAPAS.map(capa), textura(VER)]).then(([b, ...capas]) => ({ ...leerCuerpo(b), piel: capas.filter((i): i is ImageBitmap => !!i) })).catch((e) => { cuerpo = null; throw e })
 export function leerCuerpo(b: ArrayBuffer): Cuerpo {
   const n = new DataView(b).getUint32(0, true), c = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) as Cuerpo; let o = 4 + n
   const pos = new Int16Array(b, o, c.v * 4); o += c.v * 8; const peso = new Uint8Array(b, o, c.v * 8); o += c.v * 8; const trato = new Uint8Array(b, o, c.v * 4); o += c.v * 4; const dato = new Int8Array(b, o, c.v * 4); o += c.v * 4; const uv = new Uint16Array(b, o, c.v * 2); o += c.v * 4
@@ -45,9 +46,10 @@ vec3 gira(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }`
 const VS_CUERPO = `#version 300 es
 precision highp float; precision highp sampler2D; layout(location=0) in vec4 p; layout(location=1) in vec4 n; layout(location=2) in vec4 h; layout(location=3) in vec4 w; layout(location=4) in vec4 t; layout(location=5) in vec2 u; layout(location=8) in vec3 ge; layout(location=9) in vec3 gc; layout(location=10) in vec3 gn;
 uniform mat4 uV, uL; uniform sampler2D uHu; uniform vec4 uMus[46], uGes; uniform float uE, uEsp, uGe; out vec3 vP, vN, vR; out vec4 vL, vA; out vec2 vF; ${COMUN}
+${VER === '19' ? forma : 'vec3 retrato(vec3 p){return p;}'}
 /* uMus: fuego a izquierda y derecha, y cuánto se hincha a izquierda y derecha. uHu: tres filas de matriz por hueso */
 void main(){ vec3 r=p.xyz*uE, m=normalize(n.xyz); r+=(ge*uGes.x+gc*uGes.y)*uGe; m=normalize(m+gn*uGes.x);
-  int k0=int(p.w*32767.+.5), a0=int(t.w*255.+.5), b0=k0&63; vec4 mu=mix(uMus[min(a0,45)],uMus[min(b0,45)],n.w/127.); bool iz=p.x>0.; vec4 q0=vec4(r+m*float(k0>>6)/511.*(iz?mu.z:mu.w),1.);
+  int k0=int(p.w*32767.+.5), a0=int(t.w*255.+.5), b0=k0&63; vec4 mu=mix(uMus[min(a0,45)],uMus[min(b0,45)],n.w/127.); bool iz=p.x>0.; vec4 q0=vec4(retrato(r)+m*float(k0>>6)/511.*(iz?mu.z:mu.w),1.);
   vec4 A=vec4(0.),B=vec4(0.),C=vec4(0.); for(int i=0;i<4;i++) if(w[i]>0.){ int k=int(h[i]); A+=texelFetch(uHu,ivec2(0,k),0)*w[i]; B+=texelFetch(uHu,ivec2(1,k),0)*w[i]; C+=texelFetch(uHu,ivec2(2,k),0)*w[i]; }
   vP=vec3(dot(A,q0),dot(B,q0),dot(C,q0)); vN=normalize(vec3(dot(A.xyz,m),dot(B.xyz,m),dot(C.xyz,m))); vA=vec4(t.xyz,0.); vF=u;
   vL=uL*vec4(vP+vN*.06,1.); if(uEsp>.5) vP.y=-vP.y; vR=r; gl_Position=uV*vec4(vP,1.); }`
@@ -91,7 +93,7 @@ vec3 metal(vec3 f0, vec3 N, vec3 V, float ru, float s, float ao){ float f=fres(N
 vec3 barniz(vec3 b, vec3 N, vec3 V, float ru, float k, float s, float ao){ float f=fres(N,V); return b*difusa(N,s,ao)+estudio(reflect(-V,N),ru)*(.04+.96*f)*k*ocl(max(0.,dot(N,V)),ao,ru)*(.6+.4*s); }
 `
 const FS_CUERPO = `#version 300 es
-${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm, uPz; uniform vec4 uMus[46], uMal; uniform vec3 uGlo; uniform float uMalo, uBrasa;
+${LUZ}in vec3 vP, vN, vR; in vec4 vL, vA; in vec2 vF; out vec4 o; uniform float uPulso; uniform sampler2D uPu, uPv, uPf, uPt, uPm, uPz, uCara; uniform float uPersonal; uniform vec4 uGes; uniform vec4 uMus[46], uMal; uniform vec3 uGlo; uniform float uMalo, uBrasa;
 vec3 marca(vec3 c, vec3 N, vec3 V){ if(uMalo>.001){ float dm=distance(vec3(vP.x,uEsp>.5?-vP.y:vP.y,vP.z),uMal.xyz)/uMal.w, zo=smoothstep(1.,.25,dm), an2=smoothstep(.055,.0,abs(dm-.93)), gr=dot(c,vec3(.30,.55,.15)); c=mix(c,vec3(gr)*vec3(.94,.97,1.05)*.86,.86*uMalo); vec3 ro=vec3(1.,.035,.045)*(gr*1.9+.05+.22*uPulso)+vec3(.55,.0,.02)*pow(1.-max(0.,dot(N,V)),2.5); c=mix(c,ro,zo*.92*uMalo); c+=vec3(1.,.10,.08)*an2*.55*uMalo; } return c; }
 void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normalize(vN); if(uEsp>.5) N.y=-N.y; vec3 Ng=N;
   float ao0=hueco(), s0=sombra(vL,max(0.,dot(Ng,uLz)));
@@ -114,6 +116,12 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   float rp=mix(mix(.42,.36,cres)+.09*cabe,.82,pelo)+(1.-smoothstep(12.,40.,le))*su*.08; { vec3 n1=dFdx(N), n2=dFdy(N); rp=sqrt(rp*rp+min(.30,.9*(dot(n1,n1)+dot(n2,n2)))); }
   /* el surco entre dos músculos, dibujado: así se lee cada uno aunque la figura mida tres dedos */ float surco=tq.b*(1.-tela)*(1.-cabe); m*=1.-.50*surco;
   vec3 c=mix(barniz(m,N,V,rp,.92,s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.10*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.30,.33,.38)*pow(1.-nv,4.)*.18*a*(1.-.6*pelo)+m*(.26*cara*(1.-pelo)+1.05*pelo)*mix(.7,1.,vA.x);
+  if(tela<.1) {
+    // Acabado satinado continuo de la figura. Respeta las máscaras de grupos activos.
+    c*=vec3(1.09,1.,.945);
+    c*=1.+.085*(cres-.48)-.055*surco;
+  }
+  ${VER === '19' ? pigmento : ''}
   if(tela>.5){ /* pantalón: punto técnico negro, cinturilla y costura en bronce */
     float cin=smoothstep(1.35,1.45,vR.y), ce2=max(fwidth(cm),.02), banda=cin*(1.-smoothstep(3.2,3.2+ce2,cm)), filo=cin*(1.-smoothstep(.12,.12+ce2,abs(cm-3.3))), dob=(1.-cin)*max(1.-smoothstep(.0,.07+ce2,abs(cm-1.5)),1.-smoothstep(.0,.07+ce2,abs(cm-1.9)))*(1.-smoothstep(.25,.6,ce2)); float lej=1.-smoothstep(18.,42.,le);
     vec3 tej=vec3(.0135,.0142,.0165)*(1.+(.6*abs(sin(vR.y*75.)*sin(vR.x*75.+vR.z*75.))-.2)*lej)*(1.+banda*(.5+.5*sin(vR.y*160.)*lej)); vec3 ct=barniz(tej,N,V,.80,.32,s,a)+vec3(.028,.030,.036)*pow(1.-max(0.,dot(N,V)),3.)*a; ct+=dob*vec3(.022,.023,.026)*a; ct=mix(ct,metal(vec3(.62,.38,.19),N,V,.45,s,a),filo*.9);
@@ -249,7 +257,7 @@ export class Escultura {
     const q = 17, uL = mult(new Float32Array([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / 40, 0, 0, 0, 0, 1]), mira(e.centro, LZ, [0, 1, 0]))
     const [a, b, px, pz] = e.peana, grupos = (['caja', 'cil', 'disco'] as const).map((f) => piezas.filter((p) => p.f === f)), hechas = piezas.filter((p) => p.f === 'malla'), todas: Pieza[] = [...grupos.flat(), { f: 'cil', c: [px, -0.24, pz] as V, q: hacia([1, 0, 0], [0, 1, 0]), s: [0.24, Math.max(a, b) * 1.75, Math.max(a, b) * 1.75] as V, m: 0 }], dat = new Float32Array(todas.length * 11); todas.forEach((p, i) => dat.set([...p.c, ...p.q, ...p.s, p.m], i * 11)); g.bindBuffer(g.ARRAY_BUFFER, this.inst); g.bufferData(g.ARRAY_BUFFER, dat, g.DYNAMIC_DRAW)
     const tr = r.p['esp1'] ?? e.centro, usa = (k: string, m: M4, esp: number) => { const p = this.pr[k]!; g.useProgram(p.p); g.uniformMatrix4fv(p.u('uV'), false, m); g.uniformMatrix4fv(p.u('uL'), false, uL); g.uniform1f(p.u('uEsp'), esp); g.uniform3fv(p.u('uOjo'), ojo); g.uniform3fv(p.u('uLz'), LZ); g.uniform1i(p.u('uS'), 0); g.uniform1i(p.u('uAo'), 5); g.uniform2f(p.u('uPx'), 1 / W, 1 / H); g.uniform1i(p.u('uRo'), 4); g.uniform4f(p.u('uCala'), tr[0], tr[1], tr[2], e.cala ?? 0); g.uniform2f(p.u('uGi'), gc, gs); return p }
-    const cuerpo = (k: string, m: M4, esp: number, brasa = 0) => { const p = usa(k, m, esp); g.uniform1f(p.u('uBrasa'), brasa); g.uniform1i(p.u('uHu'), 15); g.uniform1f(p.u('uE'), this.c.escala); const ge = this.c.gesto, x = e.gesto; g.uniform1f(p.u('uGe'), ge?.escala ?? 0); g.uniform4f(p.u('uGes'), x?.aprieta ?? 0, x?.cierra ?? 0, x?.mira[0] ?? 0, x?.mira[1] ?? 0); g.uniform3fv(p.u('uGlo'), ge?.ojo ?? [0, 0, 0]); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm', 'uPz'][i]!), 8 + i)); g.uniform1f(p.u('uPulso'), pulso); if (k === 'cuerpo') { const q = e.mal; g.uniform1f(p.u('uMalo'), q?.w ?? 0); if (q) g.uniform4f(p.u('uMal'), q.p[0], q.p[1], q.p[2], q.r) } g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
+    const cuerpo = (k: string, m: M4, esp: number, brasa = 0) => { const p = usa(k, m, esp); g.uniform1f(p.u('uBrasa'), brasa); g.uniform1i(p.u('uHu'), 15); g.uniform1f(p.u('uE'), this.c.escala); const ge = this.c.gesto, x = e.gesto; g.uniform1f(p.u('uGe'), ge?.escala ?? 0); g.uniform4f(p.u('uGes'), x?.aprieta ?? 0, x?.cierra ?? 0, x?.mira[0] ?? 0, x?.mira[1] ?? 0); g.uniform3fv(p.u('uGlo'), ge?.ojo ?? [0, 0, 0]); g.uniform4fv(p.u('uMus'), mus); this.piel.forEach((_, i) => g.uniform1i(p.u(['uPu', 'uPv', 'uPf', 'uPt', 'uPm', 'uPz', 'uCara'][i]!), 8 + i)); g.uniform1i(p.u('uCara'), this.piel.length === 7 ? 14 : 11); g.uniform1f(p.u('uPersonal'), this.piel.length === 7 ? 1 : 0); g.uniform1f(p.u('uPulso'), pulso); if (k === 'cuerpo') { const q = e.mal; g.uniform1f(p.u('uMalo'), q?.w ?? 0); if (q) g.uniform4f(p.u('uMal'), q.p[0], q.p[1], q.p[2], q.r) } g.bindVertexArray(this.vCuerpo); g.drawElements(g.TRIANGLES, this.c.tri.length, this.c.ancho === 4 ? g.UNSIGNED_INT : g.UNSIGNED_SHORT, 0) }
     const tanda = (fo: number, de: number, k: number) => { if (!k) return; const [v, vs] = this.formas[fo]!; g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER, this.inst); for (const [i, n, o] of [[2, 3, 0], [3, 4, 12], [4, 3, 28], [5, 1, 40]] as const) g.vertexAttribPointer(i, n, g.FLOAT, false, 44, o + de * 44); g.drawArraysInstanced(g.TRIANGLES, 0, vs, k) }
     const cosas = (k: string, m: M4, esp: number) => { const p = usa(k, m, esp); let de = 0; grupos.forEach((q, f) => { g.uniform1f(p.u('uForma'), f); tanda(f, de, q.length); de += q.length })
       if (!hechas.length) return; const w = usa(k === 'pieza' ? 'malla' : 'sm', m, esp); g.uniform1f(w.u('uForma'), 4); for (const q of hechas) { const [v, n, t] = this.vaoDe(q.g!), ro = q.g!.rotulo; if (t && k === 'pieza') { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.activeTexture(g.TEXTURE0); g.uniform1i(w.u('uRo'), 4); const z = ro!.zona; g.uniform4f(w.u('uZona'), z[0], z[1], z[2], ro!.cara === 'x' ? -z[3] : z[3] + 50) } g.uniform1f(w.u('uMovil'), q.movil ? 1 : 0); g.uniform2f(w.u('uCo'), q.flexa ?? 0, q.flexa === undefined ? 0 : e.comba ?? 0); g.uniform3fv(w.u('uC'), q.c); g.uniform4fv(w.u('uQ'), q.q); g.bindVertexArray(v); g.drawArrays(g.TRIANGLES, 0, n) } }

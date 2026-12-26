@@ -14,10 +14,20 @@ const camino = (v: (x: number) => number) => { const N = 240, s = [0]; for (let 
 const frena = camino((x) => sube(0, 0.24, x) * sube(1, 0.68, x)), empuja = camino((x) => sube(0, 0.24, x) * sube(1, 0.56, x) * (1 - 0.40 * Math.exp(-(((x - 0.46) / 0.13) ** 2))))
 /** Coge aire al bajar y lo suelta al hacer fuerza: de -1 a 1 */
 export const aire = (t: number, baja: boolean) => { const b = TRAMOS[0] + TRAMOS[1], c = TRAMOS[2] + TRAMOS[3], r = t % CICLO, x = baja ? r : (r + b) % CICLO; return x < b ? -Math.cos((x / b) * Math.PI) : Math.cos(((x - b) / c) * Math.PI) }
-export function momento(t: number, baja: boolean): { k: number; fase: 0 | 1 | 2 | 3 } {
+// Mantiene los tiempos de los rótulos y de la respiración. Solo varía el perfil de velocidad.
+const traccion = camino(x => sube(0,.27,x)*sube(1,.51,x)*(1-.18*x))
+const aislamiento = camino(x => sube(0,.33,x)*sube(1,.57,x))
+const pierna = camino(x => sube(0,.20,x)*sube(1,.61,x)*(1-.28*Math.exp(-(((x-.34)/.14)**2))))
+function subida(id: string) {
+  if (/^(remo|dominada|jalon|pullover)/.test(id)) return traccion
+  if (/^(curl|elevacion|lateral|pajaros|apertura|extension-triceps)/.test(id)) return aislamiento
+  if (/^(prensa|sentadilla|hack|bulgara)/.test(id)) return pierna
+  return empuja
+}
+export function momento(t: number, baja: boolean, id = ''): { k: number; fase: 0 | 1 | 2 | 3 } {
   // Si el ejercicio empieza arriba, primero baja; si empieza estirado, primero sube
   const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = t % CICLO
-  for (const f of orden) { if (r < TRAMOS[f]) { const x = (f === 2 ? empuja : frena)(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
+  for (const f of orden) { if (r < TRAMOS[f]) { const x = (f === 2 ? subida(id) : frena)(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
   return { k: 0, fase: orden[0] }
 }
 
@@ -44,9 +54,9 @@ const azar = (n: number) => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; 
 /** Párpados en reposo */
 const PARPADO = 0
 /** La cara en el segundo `t`: tranquila, al frente y con un parpadeo cada pocos segundos */
-export function cara(t: number): Gesto {
+export function cara(t: number, esfuerzo = 0): Gesto {
   const n = Math.floor(t / 3.6), x = t - n * 3.6 - 0.4 - azar(n) * 2.6, p = x < 0 || x > 0.24 ? 0 : t01(0, 0.08, x) * t01(0.24, 0.11, x)
-  return { aprieta: 0, cierra: PARPADO + (1 - PARPADO) * p, mira: [0, 0] }
+  return { aprieta: .12 * Math.sin(Math.PI * Math.max(0, Math.min(1, esfuerzo))) ** 2, cierra: PARPADO + (1 - PARPADO) * p, mira: [0, 0] }
 }
 
 const PASO = 1 / 240, QUEDA = -0.0062, W = 16, Z = 0.55
