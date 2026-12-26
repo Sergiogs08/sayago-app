@@ -60,15 +60,16 @@ const nota5 = nro(1, 5), nota10 = nro(0, 10)
 const ESQUEMAS: Record<Clase, V> = {
   inicial: obj({
     meta: opc(txt(300)), para: opc(fecha), experiencia: opc(uno('nada', 'menos1', 'de1a3', 'mas3')), dias: opc(lista(nro(1, 7), 7)), minutos: opc(nro(10, 300)), lugar: opc(uno('gimnasio', 'casa', 'ambos')), material: opc(txt(500)), gusta: opc(txt(500)), evita: opc(txt(500)),
-    lesiones: opc(txt(500)), salud: opc(txt(450)), comidas: opc(nro(1, 8)), horario: opc(uno('mañana', 'mediodía', 'tarde', 'noche')), alergias: opc(txt(500)), noCome: opc(txt(500)), trabajo: opc(uno('sentado', 'de pie', 'físico')), sueno: opc(nro(0, 24)), alturaCm: opc(nro(100, 230)), nacimiento: opc(nro(1920, 2020)), mas: opc(txt(1000)), enviada: opc(instante),
+    lesiones: opc(txt(500)), salud: opc(txt(450)), comidas: opc(nro(1, 8)), horario: opc(uno('mañana', 'mediodía', 'tarde', 'noche')), alergias: opc(txt(500)), noCome: opc(txt(500)), trabajo: opc(uno('sentado', 'de pie', 'físico')), sueno: opc(nro(0, 24)), alturaCm: opc(nro(100, 230)), nacimiento: opc(nro(1920, 2020)), sexo: opc(uno('hombre', 'mujer')), mas: opc(txt(1000)), enviada: opc(instante),
   }),
   plantilla: (x, r) => {
-    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
+    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
+    if (b.tipo === 'criterio') return { ...b, criterio: obj({ sesiones: uno(3, 4, 5), caida: uno(1, 2, 3), rir: uno(0, 1, 2) })(o.criterio, 'criterio'), ...(o.para !== undefined && { para: obj({ atletaId: id, ejercicioId: opc(id) })(o.para, 'para') }) }
     return b.tipo === 'mensaje' ? { ...b, texto: txt(2000)(o.texto, 'texto') } : { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)(o.contenido, 'contenido') }
   },
   atleta: obj({
     nombre: txt(80), nivel: uno('principiante', 'intermedio', 'avanzado', 'competición'), fase: uno('definición', 'volumen', 'mantenimiento', 'preparación', 'aprendizaje'),
-    objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)),
+    objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)), sexo: opc(uno('hombre', 'mujer')),
     ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha), diaRevision: opc(nro(1, 7)), servicio: opc(uno('completo', 'entreno', 'dieta')),
     metas: opc(obj({ agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 30000)), peso: opc(nro(25, 350)), inicio: opc(fecha), cada: opc(nro(0, 26)) })),
   }),

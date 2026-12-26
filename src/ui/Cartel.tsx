@@ -8,12 +8,12 @@ import { useMarco } from './contexto.tsx'
 import { Dialogo } from './piezas.tsx'
 
 export interface Entrenado { nombre: string; fecha: string; series: number; kilos: number; marcas: { nombre: string; serie: string }[]; oro: Oro }
-const W = 1080, H = 1920, letra = (peso: number, px: number, ancho = 'extra-condensed') => `${peso} ${ancho} ${px}px "Archivo Variable", sans-serif`
+export const W = 1080, H = 1920, letra = (peso: number, px: number, ancho = 'extra-condensed') => `${peso} ${ancho} ${px}px "Archivo Variable", sans-serif`
 const trae = async (u: string, datos = false) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return createImageBitmap(await r.blob(), datos ? { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } : undefined) }
 const pixeles = (b: ImageBitmap) => { const c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(b, 0, 0); return g.getImageData(0, 0, b.width, b.height) }
 /** La estatua con lo que se ha entrenado encendido, en grande */
-async function figura(oro: Oro) {
-  const ms = IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.3), v = ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 75 ? 1 : -1), 0) > 0 ? '18' : '02'
+export async function figura(oro: Oro, espalda?: boolean) {
+  const ms = IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.3), v = (espalda ?? ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 75 ? 1 : -1), 0) > 0) ? '18' : '02'
   const [m, o, x] = (await Promise.all([trae(`${FIGURA}/hd/m${v}.webp`), trae(`${FIGURA}/hd/o${v}.webp`), trae(`${FIGURA}/hd/x${v}.webp`, true)])).map(pixeles) as [ImageData, ImageData, ImageData], t = [0, ...IDS_PARTE.map((q) => oro[PARTES[q].de] ?? 0)]
   for (let i = 0; i < m.data.length; i += 4) { const q = t[Math.round(x.data[i]! / 4)] ?? 0, e = (q > 0.05 ? Math.min(1, 0.45 + q * 0.6) : 0) * (x.data[i + 1]! > 200 ? 1 : 0); const hl = (e * Math.max(o.data[i]!, o.data[i + 1]!)) / 255; if (e) for (let k = 0; k < 3; k++) m.data[i + k] = Math.min(255, m.data[i + k]! * (1 - 0.55 * hl) + o.data[i + k]! * 1.08 * e) }
   const c = new OffscreenCanvas(m.width, m.height); c.getContext('2d')!.putImageData(m, 0, 0); return c

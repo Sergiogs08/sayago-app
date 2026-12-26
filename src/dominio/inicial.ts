@@ -10,6 +10,6 @@ export function INICIAL(i: Inicial): [string, string][] {
     ['Experiencia', i.experiencia && EXP[i.experiencia]], ['Días', i.dias?.length ? `${i.dias.map((q) => DIAS[q - 1]!.toLowerCase()).join(', ')}${mins ? `. ${mins} cada uno` : ''}` : undefined],
     ['Dónde', i.lugar && `${LUGAR[i.lugar]}${i.material ? `. ${i.material}` : ''}`], ['Le gusta', i.gusta], ['No quiere', i.evita],
     ['Comidas', i.comidas && `${i.comidas} al día${i.horario ? `. Entrena por la ${i.horario}`.replace('por la mediodía', 'a mediodía') : ''}`], ['No come', i.noCome],
-    ['Trabajo', i.trabajo && i.trabajo.replace(/^./, (q) => q.toUpperCase())], ['Sueño', i.sueno && (i.sueno <= 5 ? '5 h o menos' : i.sueno >= 8 ? '8 h o más' : `${num(i.sueno)} h`)], ['Altura', i.alturaCm && `${i.alturaCm} cm`], ['Nació en', i.nacimiento && String(i.nacimiento)], ['Además', i.mas],
+    ['Trabajo', i.trabajo && i.trabajo.replace(/^./, (q) => q.toUpperCase())], ['Sueño', i.sueno && (i.sueno <= 5 ? '5 h o menos' : i.sueno >= 8 ? '8 h o más' : `${num(i.sueno)} h`)], ['Altura', i.alturaCm && `${i.alturaCm} cm`], ['Sexo', i.sexo && (i.sexo === 'mujer' ? 'Mujer' : 'Hombre')], ['Nació en', i.nacimiento && String(i.nacimiento)], ['Además', i.mas],
   ] as [string, string | undefined][]).filter((q): q is [string, string] => !!q[1])
 }

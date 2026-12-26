@@ -6,13 +6,24 @@ import { DEMOS } from '../src/maniqui/ejercicios.ts'
 import { plantea } from '../src/maniqui/escena.ts'
 import { menos } from '../src/maniqui/mates.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
-import { aire, apoyo, Barra, Cambio, cara, CICLO, momento, TRAMOS } from '../src/maniqui/vida.ts'
+import { aire, apoyo, Barra, Cambio, cara, CICLO, esfuerzo, familiaDe, momento, SUBIDAS, TRAMOS } from '../src/maniqui/vida.ts'
 
-const b = readFileSync('public/maniqui/atleta19.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
+const b = readFileSync('public/maniqui/atleta20.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
 describe('la vida del atleta', () => {
   it('todas las repeticiones son iguales y ninguna va a tirones', () => {
     expect(TRAMOS.reduce((x: number, y) => x + y, 0)).toBeCloseTo(CICLO, 6)
-    for (const baja of [true, false]) { let v0 = 0; for (let i = 1; i < 2 * CICLO * 60; i++) { const k = (t: number) => momento(t, baja).k, v = (k(i / 60) - k((i - 1) / 60)) * 60; expect(Math.abs(v - v0)).toBeLessThan(0.16); v0 = v; expect(k(i / 60)).toBeCloseTo(k(i / 60 + CICLO), 6) } }
+    for (const id of ['press-banca', 'remo-barra', 'sentadilla', 'peso-muerto', 'curl-barra', 'swing']) for (const baja of [true, false]) { let v0 = 0; for (let i = 1; i < 2 * CICLO * 60; i++) { const k = (t: number) => momento(t, baja, id).k, v = (k(i / 60) - k((i - 1) / 60)) * 60; expect(Math.abs(v - v0)).toBeLessThan(0.16); v0 = v; expect(k(i / 60)).toBeCloseTo(k(i / 60 + CICLO), 6) } }
+  })
+  it('cada ejercicio tiene su familia, y cada familia su forma de subir', () => {
+    expect(EJERCICIOS.filter((e) => !familiaDe(e.id)).map((e) => e.id)).toEqual([])
+    for (const f of Object.values(SUBIDAS)) { expect(f(0)).toBe(0); expect(f(1)).toBeCloseTo(1, 9); let a = 0; for (let i = 1; i <= 100; i++) { const b = f(i / 100); expect(b).toBeGreaterThanOrEqual(a); a = b } }
+    expect(new Set(Object.values(SUBIDAS).map((f) => f(0.3).toFixed(3))).size).toBe(Object.keys(SUBIDAS).length)
+    // tirar cuesta más al final que al principio; despegar un peso muerto, al revés
+    const t = SUBIDAS.traccion, m = SUBIDAS.cadera; expect(t(0.5)).toBeGreaterThan(0.6); expect(m(0.25)).toBeLessThan(0.12)
+  })
+  it('el gesto de esfuerzo es contenido, solo aparece al mover la carga y es mayor al subir', () => {
+    for (const baja of [true, false]) { const xs = Array.from({ length: CICLO * 60 }, (_, i) => esfuerzo(i / 60, baja)); expect(Math.max(...xs)).toBeGreaterThan(0.95); expect(Math.min(...xs)).toBe(0); expect(xs[0]).toBeLessThan(0.01); for (let i = 1; i < xs.length; i++) expect(Math.abs(xs[i]! - xs[i - 1]!)).toBeLessThan(0.05) }
+    expect(cara(1, 1).aprieta).toBeLessThanOrEqual(0.5); expect(esfuerzo(TRAMOS[0] / 2, true)).toBeLessThan(0.5); expect(esfuerzo(TRAMOS[0] + 0.2, true)).toBe(0)
   })
   it('la cara trae párpados y está tranquila: mira al frente y parpadea de vez en cuando', () => {
     expect(c.mueca?.length).toBe(c.v * 12); let n = 0, dentro = false
@@ -21,7 +32,7 @@ describe('la vida del atleta', () => {
   it('nada pega saltos de un fotograma a otro en ningún ejercicio', () => {
     const mal: string[] = []
     for (const ej of EJERCICIOS) { const d = DEMOS[ej.id]!, kg = deMuestra(ej); let a: Record<string, [number, number, number]> | null = null, v: Record<string, number> = {}, peor = ['', 0] as [string, number]
-      for (let i = 0; i < CICLO * 30; i++) { const t = i / 30, { r } = plantea(c, d, d.quieto ? 0.5 - 0.5 * Math.cos(t * 1.6) : momento(t, d.baja).k, false, kg, 1, aire(t, d.baja)), w: Record<string, number> = {}
+      for (let i = 0; i < CICLO * 30; i++) { const t = i / 30, { r } = plantea(c, d, d.quieto ? 0.5 - 0.5 * Math.cos(t * 1.6) : momento(t, d.baja, ej.id).k, false, kg, 1, aire(t, d.baja)), w: Record<string, number> = {}
         for (const h in r.p) if (a) { w[h] = Math.hypot(...menos(r.p[h]!, a[h]!)); if (v[h] !== undefined && Math.abs(w[h]! - v[h]!) > peor[1]) peor = [h, Math.abs(w[h]! - v[h]!)] } a = r.p; v = w }
       if (peor[1] > 0.14) mal.push(`${ej.id} ${peor[0]} ${peor[1].toFixed(2)}`) }
     expect(mal).toEqual([])

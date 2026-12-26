@@ -9,13 +9,15 @@ import { Mini } from '../escena/Escena.tsx'
 import { oroSesion } from '../escena/oro.ts'
 import { Curva, Titular } from '../ui/Heroe.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { FichaEjercicio } from '../progreso/Ejercicio.tsx'
+import { CabeceraLogros, Logros } from '../progreso/Logros.tsx'
 import { Barra, Fecha, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
-type Vista = 'fuerza' | 'peso' | 'comparar' | 'historial'
-const VISTAS = [['fuerza', 'Fuerza'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
+type Vista = 'fuerza' | 'logros' | 'peso' | 'comparar' | 'historial'
+const VISTAS = [['fuerza', 'Fuerza'], ['logros', 'Logros'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
 
 export function Progreso({ que }: { que?: string }) {
-  const { d, x, base } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
+  const { d, x, base } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'logros' || que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
   const ids = useMemo(() => { const n = new Map<string, number>(); x.sesiones.forEach((s) => new Set(series(s).map((q) => q.ejercicioId)).forEach((id) => n.set(id, (n.get(id) ?? 0) + 1))); return [...n].sort((a, b) => b[1] - a[1]).map(([id]) => id) }, [x.sesiones])
   const ejId = que && d.ejercicios.has(que) ? que : ids[0], ej = ejId ? d.ejercicios.get(ejId) : undefined, [elige, ponE] = useState(false), [sel, ponSel] = useState<number | null>(null)
   const ev = useMemo(() => ejId ? evolucion(x.sesiones, ejId, cargaDe(x, ej)) : [], [ejId, ej, x.sesiones, x.dias]) // eslint-disable-line
@@ -29,17 +31,19 @@ export function Progreso({ que }: { que?: string }) {
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
   const conCurva = (vista === 'fuerza' || vista === 'peso') && ps.length > 1 && k !== null, valor = p ? (medias?.[k!] ?? p.v) : 0, dif = conCurva ? valor - (medias?.[0] ?? ps[0]!.v) : 0, dec = vista === 'peso' || (!porReps && valor < 60) ? 1 : 0, u = porReps ? 'repeticiones' : 'kg'
   const cabeza = vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span>{ej && <Trazo n="abajo" />}</button>
-    : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
+    : vista === 'logros' ? <CabeceraLogros /> : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
   return (
     <Lamina titulo="Progreso" heroe={<>{cabeza}
       {conCurva && p && <><Titular t={num(valor, dec)} como={(medias ?? ps.map((q) => q.v)).map((q) => num(q, dec)).reduce((a, q) => q.length > a.length ? q : a)} unidad={porReps ? 'reps' : 'kg'} alto={230} />
         <p className="heroe-pie num"><b className={dif > 0.05 && vista === 'fuerza' ? 'oro' : undefined}>{Math.abs(dif) < 0.05 ? 'Igual' : `${signo(dif, porReps ? 0 : 1)} ${u}`}</b> {k === 0 ? 'Tu primer registro' : `desde el ${corta(ps[0]!.fecha)}`}{vista === 'fuerza' && !porReps ? `. Máximo ${mitad((e) => e.fiable) ? 'estimado' : 'orientativo'}${cargaDe(x, ej).de(0) ? ', contando tu cuerpo' : ''}` : vista === 'peso' ? '. Media de siete días' : ''}</p>
         <Curva ps={ps} sel={k!} elegir={ponSel} nombre={vista === 'peso' ? 'peso' : ej?.nombre ?? ''} unidad={u} suave={medias} marcas={vista === 'fuerza'} /></>}
       {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
-      <Segmento nombre="Qué ver" v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
+      <Segmento nombre="Qué ver" ceñido v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
       {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva}>
       <div className="pila ancha">
-        {!base && !ids.length && vista !== 'peso' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
+        {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
+        {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}
+        {vista === 'logros' && <Logros />}
         {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}

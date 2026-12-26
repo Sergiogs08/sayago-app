@@ -18,7 +18,7 @@ export default function Modelo({ ej, kg, punto }: { ej: Ejercicio; kg?: number |
         raf = requestAnimationFrame(pinta); if (document.hidden || ta.lz.parentElement !== cj) return
         const K = Math.min(devicePixelRatio, 2), W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K), { t, k } = punto.current, llave = [t.toFixed(3), k, giro.current.toFixed(3), alza.current.toFixed(3), W, H].join(); if (!W || !H || llave === antes) return; antes = llave
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
-        const m = d.quieto ? { k: 0.5 } : k !== null ? { k } : momento(t, d.baja), { r, piezas } = plantea(ta.c, d, m.k, false, q0, 1, 0), act = d.baja ? 1 - m.k : m.k, c = enmarca(base, giro.current, alza.current, W / H); c.cala = 1; c.radio *= 0.93
+        const m = d.quieto ? { k: 0.5 } : k !== null ? { k } : momento(t, d.baja, ej.id), { r, piezas } = plantea(ta.c, d, m.k, false, q0, 1, 0), act = d.baja ? 1 - m.k : m.k, c = enmarca(base, giro.current, alza.current, W / H); c.cala = 1; c.radio *= 0.93
         try { ta.e.pintar(r, piezas, oro, 0.25 + act * 0.75, c, contrae(ta.c, r, oro, 0.75 + act * 0.35)) } catch { ponF(true); cancelAnimationFrame(raf) }
       }
       const perdido = () => ponF(true); ta.lz.addEventListener('webglcontextlost', perdido); pide.current = () => { antes = '' }; pinta(); ponL(true)

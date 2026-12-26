@@ -31,6 +31,8 @@ function golpe(f: number, vol: number, dura: number, q = 6, en = 0, eco = 0.25) 
   const s = c.createBufferSource(), h = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; h.type = 'bandpass'; h.frequency.value = f; h.Q.value = q; g.gain.value = vol * 3.4 * Math.sqrt(q) /* el filtro se come casi toda la energía */; s.connect(h).connect(g); sale(g, eco); s.start(t)
 }
 const RE = 293.66, ESC = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3, 10 / 3, 4], nota = (i: number) => RE * ESC[Math.max(0, Math.min(ESC.length - 1, i))]!
+/** Segundo en que cae el golpe de un ascenso: la imagen usa el mismo */
+export const GOLPE = 1.3
 let ultimo = 0, grande = 0
 const SONES = {
   toque: () => { golpe(1900, 0.5, 0.035); golpe(420, 0.35, 0.05, 3) },
@@ -43,6 +45,8 @@ const SONES = {
   ejercicio: () => { [0, 3, 5].forEach((k, i) => campana(nota(k), 0.1, 2.2, i * 0.09)); golpe(160, 0.9, 0.16, 1.2) },
   record: () => { [0, 2, 3, 5, 7, 8].forEach((k, i) => campana(nota(k), 0.1, 2.6, i * 0.075)); golpe(6000, 0.16, 0.3, 2, 0.4, 1) },
   final: () => { campana(RE / 2, 0.2, 5); campana(RE / 4, 0.2, 6); [0, 3, 5, 8, 10].forEach((k, i) => campana(nota(k), 0.08, 3.4, 0.35 + i * 0.13)) },
+  /** el disco se calienta (trueno que crece), cae el golpe a los 1,3 s y suena el acorde entero */
+  ascenso: () => { for (let i = 0; i < 9; i++) golpe(58 + i * 6, 0.16 + i * 0.07, 0.3, 1.1, i * 0.14, 0.5); golpe(4200, 0.12, 0.5, 1.2, 0.8, 1); golpe(74, 1.6, 0.5, 0.9, GOLPE, 0.7); golpe(2100, 0.9, 0.09, 3, GOLPE, 1); campana(RE / 4, 0.26, 7, GOLPE); campana(RE / 2, 0.2, 6, GOLPE); [0, 3, 5, 7, 8, 10].forEach((k, i) => campana(nota(k), 0.085, 3.8, GOLPE + 0.12 + i * 0.1)); golpe(7000, 0.2, 0.7, 1.6, GOLPE + 0.02, 1) },
   descanso: () => { campana(nota(3), 0.2, 2.4); campana(nota(5), 0.2, 2.8, 0.22); campana(nota(3), 0.14, 2.4, 0.9); campana(nota(5), 0.14, 2.8, 1.12) },
   cuenta: () => golpe(2200, 0.7, 0.03, 10),
   mensaje: () => { campana(nota(3), 0.06, 0.8); campana(nota(6), 0.06, 1, 0.08) },
@@ -50,10 +54,10 @@ const SONES = {
   abre: () => { campana(RE / 2, 0.1, 3.6); campana(nota(3), 0.05, 2.8, 0.12); campana(nota(5), 0.05, 3, 0.24) },
 } as const
 export type Son = keyof typeof SONES
-const VIBRA: Partial<Record<Son, number | number[]>> = { rueda: 5, serie: 18, ejercicio: [20, 50, 30], record: [20, 40, 20, 40, 60], final: [30, 60, 90], descanso: [180, 90, 180], marca: 10 }
+const VIBRA: Partial<Record<Son, number | number[]>> = { rueda: 5, serie: 18, ejercicio: [20, 50, 30], record: [20, 40, 20, 40, 60], final: [30, 60, 90], ascenso: [12, 180, 14, 150, 18, 120, 24, 90, 30, 60, 40, 330, 220], descanso: [180, 90, 180], marca: 10 }
 export function sonar(q: Son, k?: number) {
   const t = performance.now(); if ((q === 'rueda' || q === 'muesca') && t - ultimo < 28) return; if (q === 'rueda' || q === 'muesca') ultimo = t
-  if (q === 'aviso' && t - grande < 900) return; if (q === 'record' || q === 'final' || q === 'ejercicio' || q === 'serie') grande = t // un aviso no pisa una celebración
+  if (q === 'aviso' && t - grande < 900) return; if (q === 'ascenso' || q === 'record' || q === 'final' || q === 'ejercicio' || q === 'serie') grande = t // un aviso no pisa una celebración
   const v = VIBRA[q]; if (v) navigator.vibrate?.(v); if (!leerPref().sonido) return
   try {
     const c = abre(), toca = () => (SONES[q] as (k?: number) => void)(k)

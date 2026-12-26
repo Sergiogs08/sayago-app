@@ -1,3 +1,4 @@
+import { AvisoResumen } from '../progreso/AvisoResumen.tsx'
 import { useEffect, useMemo } from 'react'
 import { diario, modoDe, objetivo } from '../dominio/nutricion.ts'
 import { motor } from '../escena/motor.ts'
@@ -59,6 +60,7 @@ export function Hoy() {
         </section>}
         <div className="pila ancha">
           {!r && <><Primeros /><ProponerAvisos /></>}
+          <AvisoResumen />
           {(sin > 0 || pend || cambio || x.siguiente) && <section className="pila junta">
             {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
             {pend && <Link href="/revision/enviar" className="tarjeta" style={{ textDecoration: 'none' }}><b>Toca enviar la revisión</b><br /><span className="suave chica">Semana del {corta(pend)}. Tardas un minuto.</span></Link>}

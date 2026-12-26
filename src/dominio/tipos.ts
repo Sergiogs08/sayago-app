@@ -48,7 +48,7 @@ export interface Alimento extends Resto { id: string; nombre: string; grupo: 'pr
 export type Fase = 'definición' | 'volumen' | 'mantenimiento' | 'preparación' | 'aprendizaje'
 export interface Atleta {
   nombre: string; nivel: 'principiante' | 'intermedio' | 'avanzado' | 'competición'; fase: Fase
-  objetivo: string; alta: string; nacimiento?: number; alturaCm?: number; limitaciones?: string
+  objetivo: string; alta: string; nacimiento?: number; alturaCm?: number; limitaciones?: string; /** solo para saber con qué baremo de fuerza se compara */ sexo?: 'hombre' | 'mujer'
   /** Variación de peso buscada, en % del peso corporal por semana [mín, máx] */
   ritmo: [number, number]
   /** Series semanales objetivo por músculo [mín, máx] */
@@ -131,11 +131,13 @@ export interface Inicial {
   lugar?: 'gimnasio' | 'casa' | 'ambos'; material?: string; gusta?: string; evita?: string
   lesiones?: string; salud?: string
   comidas?: number; horario?: 'mañana' | 'mediodía' | 'tarde' | 'noche'; alergias?: string; noCome?: string
-  trabajo?: 'sentado' | 'de pie' | 'físico'; sueno?: number; alturaCm?: number; nacimiento?: number; mas?: string
+  trabajo?: 'sentado' | 'de pie' | 'físico'; sueno?: number; alturaCm?: number; nacimiento?: number; /** baremo de fuerza */ sexo?: 'hombre' | 'mujer'; mas?: string
   enviada?: string
 }
+/** Coach DNA: con cuántas sesiones, qué caída y qué esfuerzo un preparador quiere que se le avise */
+export interface Criterio { /** sesiones seguidas que se miran */ sesiones: 3 | 4 | 5; /** repeticiones de menos con el mismo peso */ caida: 1 | 2 | 3; /** RIR igual o por debajo de este en todas */ rir: 0 | 1 | 2 }
 /** Trabajo del preparador para usar con cualquiera: planes enteros y respuestas escritas. Los clientes no la ven. */
-export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string })
+export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } })
 
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta

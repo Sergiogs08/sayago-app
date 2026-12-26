@@ -62,9 +62,9 @@ export function Ajuste({ nombre, v, alCambiar, paso = 1, min = 0, max, dec = 0, 
 
 export const Barra = ({ pct }: { pct: number }) => <span className={'barra'} aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})` }} /></span>
 
-export function Segmento<T extends string>({ nombre, v, op, alCambiar }: { nombre: string; v: T; op: readonly (readonly [T, string])[]; alCambiar: (v: T) => void }) {
+export function Segmento<T extends string>({ nombre, v, op, ceñido, alCambiar }: { nombre: string; /** cada opción ocupa lo que mide su palabra: para que quepan cinco */ ceñido?: boolean; v: T; op: readonly (readonly [T, string])[]; alCambiar: (v: T) => void }) {
   const r = useRiel<HTMLDivElement>(v, true)
-  return <div className="segmento" role="group" aria-label={nombre} ref={r}><i className="corre" aria-hidden="true" />{op.map(([k, t]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => alCambiar(k)}>{t}</button>)}</div>
+  return <div className={'segmento' + (ceñido ? ' cenido' : '')} role="group" aria-label={nombre} ref={r}><i className="corre" aria-hidden="true" />{op.map(([k, t]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => alCambiar(k)}>{t}</button>)}</div>
 }
 
 export function Dialogo({ titulo, cerrar, cine, children }: { titulo: string; cerrar: () => void; /** la imagen manda: ocupa el borde superior y el título va encima */ cine?: boolean; children: ReactNode }) {
