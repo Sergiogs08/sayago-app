@@ -28,8 +28,9 @@ export function Buscador() {
     if (!ab) return []; const w = llano(q).split(/\s+/).filter(Boolean)
     if (!w.length) return d.pendientesMios.slice(0, 6).map((p) => ({ id: p.id, ir: p.ir, t: p.quien, s: p.que }))
     const gente = d.atletas.flatMap((x) => { const n = llano(x.ficha.nombre), nom = w.filter((p) => n.split(/\s+/).some((z) => z.startsWith(p))), resto = w.filter((p) => !nom.includes(p)); if (!nom.length) return []; return SITIOS.filter(([, , c]) => resto.length ? resto.every((p) => c.split(' ').some((z) => z.startsWith(p))) : true).slice(0, resto.length ? 2 : 4).map(([r, t]) => ({ id: x.id + r, ir: `/equipo/${x.id}${r}`, t: x.ficha.nombre, s: t })) })
+    const todos = w.length === 1 && w[0]!.length > 2 && 'nutricion comida dieta'.split(' ').some((z) => z.startsWith(w[0]!)) ? [{ id: 'nutricion', ir: '/equipo/nutricion', t: 'Nutrición', s: 'Qué come cada cliente' }] : []
     const ejs = w.join('').length > 2 ? buscarEjercicios(q, [...d.ejercicios.values()]).slice(0, 6).map((e) => ({ id: e.id, ir: `/biblioteca?q=${encodeURIComponent(e.nombre)}`, t: e.nombre, s: MUSCULOS[e.primarios[0]!].nombre, foto: e.id })) : []
-    return [...gente.slice(0, 8), ...ejs]
+    return [...todos, ...gente.slice(0, 8), ...ejs]
   }, [ab, q, d, d.pendientesMios, d.atletas])
   const va = (x?: Hallado) => { if (x) { abrir(false); ir(x.ir) } }, sel = Math.min(k, xs.length - 1)
   return <><button type="button" className="busca-ya" onClick={() => { ponQ(''); ponK(0); abrir(true) }}><Trazo n="buscar" />Buscar<span className="suave chica">Ctrl K</span></button>

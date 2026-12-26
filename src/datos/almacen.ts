@@ -129,10 +129,14 @@ export class Almacen {
       try {
         const rs = await aplicar(op, this.usuario, this.lector)
         const t = this.db.transaction(['registros', 'cola'], 'readwrite')
+        const antes = rs.map((r) => [r.id, this.registros.get(r.id)] as const)
         for (const r of rs) { this.registros.set(r.id, r); t.objectStore('registros').put(r) }
-        if (this.modo === 'servidor') { t.objectStore('cola').add(op); this.pendientes++ }
+        if (this.modo === 'servidor') t.objectStore('cola').add(op)
+        // Se enseña cuando ya está escrito: lo que se ve en pantalla no se pierde aunque la app se cierre en ese instante
+        const fin = hecho(t); t.commit?.()
+        try { await fin } catch (e) { for (const [id, r] of antes) if (r) this.registros.set(id, r); else this.registros.delete(id); throw e }
+        if (this.modo === 'servidor') this.pendientes++
         this.emitir()
-        await hecho(t)
         if (this.modo === 'servidor') void this.sincronizar()
         return true
       } catch (e) {

@@ -15,6 +15,7 @@ export const Quien = ({ r }: { r: Responsable }) => <address className="responsa
 export const Politica = ({ r }: { r: Responsable | null | undefined }) => <dl className="pila politica">
   <div><dt><h3>Responsable de tus datos</h3></dt><dd>{r ? <Quien r={r} /> : <span className="suave">El preparador que te ha invitado. Su nombre y su correo aparecen al abrir la invitación y dentro de la app.</span>}</dd></div>
   {PRIVACIDAD.map(([t, x]) => <div key={t}><dt><h3>{t}</h3></dt><dd className="suave">{x}</dd></div>)}
+  <div><dt><h3>Escáner de productos</h3></dt><dd className="suave">Es opcional. La imagen de la cámara se lee en tu móvil y no se guarda ni se envía. Si el producto no está en la app, se pregunta por su número de código de barras a Open Food Facts, una asociación francesa sin ánimo de lucro; no recibe tu nombre ni lo que comes, aunque sí la dirección IP, como cualquier web.</dd></div>
 </dl>
 /** Enlace a la política. Se abre encima para no perder lo que se estuviera rellenando; también tiene dirección propia. */
 export function EnlacePrivacidad({ r, clase = 'en-linea' }: { r: Responsable | null | undefined; clase?: string }) {

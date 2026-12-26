@@ -39,6 +39,7 @@ export function Equipo() {
         <ProponerAvisos />
         <GraficoEquipo />
         {xs.length > 0 && cab}
+        {xs.length > 0 && <Link href="/equipo/nutricion" className="boton lleno">Qué come cada uno</Link>}
         {mal.length > 0 && <section className="pila"><header><h1>Señales en los datos</h1><p className="suave">Estancamientos, fatiga, adherencia y peso fuera de lo previsto.</p></header><ul className="equipo">{mal.map(({ x, a }) => <li key={x.id} className="tarjeta pila junta"><Link href={`/equipo/${x.id}`} className="fila" style={{ textDecoration: 'none' }}><Mini oro={oroSemana(x, d.ejercicios, ref)} /><span className="crece"><h2>{x.ficha.nombre}</h2><span className="suave chica">{mayus(x.ficha.fase)}, nivel {x.ficha.nivel}</span></span>{d.noLeidos(x.id) > 0 && <b className="cuenta" aria-label={`${d.noLeidos(x.id)} mensajes sin leer`}>{d.noLeidos(x.id)}</b>}</Link>
           <ul className="cambios">{a.slice(0, 2).map((v) => <li key={v.clave}><Link href={`/equipo/${x.id}/${RUTA[v.ir]}`} style={{ textDecoration: 'none' }}><b>{v.titulo}.</b> <span className="suave">{v.detalle}</span></Link></li>)}</ul>{a.length > 2 && <Link href={`/equipo/${x.id}`} className="enlace" style={{ minHeight: 36 }}>{a.length - 2 === 1 ? 'Un aviso más' : `${a.length - 2} avisos más`}</Link>}</li>)}</ul></section>}
         <div className="dos par">

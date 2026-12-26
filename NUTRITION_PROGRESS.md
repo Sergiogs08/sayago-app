@@ -20,17 +20,17 @@ Leer esto antes de seguir. Máximo 100 líneas. Lo general está en `ESTADO.md`.
 
 ## Estado
 - [x] **P0** Esquema, permisos, motor, modalidades, diario, catálogo, apuntar (buscar, de un toque, a mano, alimento propio, favoritos), copiar comidas y días, agua, objetivos por tipo de día y fechas sueltas, vista del preparador
-- [ ] **P1** Escáner (en iPhone no hay `BarcodeDetector`: hace falta lector propio), recetas con peso final, edición de comidas guardadas, excepciones desde el calendario del preparador
-- [ ] **P2** Panel nutricional de todos los clientes, alertas, comparación de ingesta con peso, medidas, pasos y rendimiento
-- [ ] **P3** Texto y voz, foto de etiqueta, «Completar mis macros» con restricciones
+- [x] **P1** Escáner EAN/UPC (`src/alimentos/lector.ts`, zxing en wasm; número a mano y foto como alternativa), recetas y comidas guardadas con versión y peso ya hecho (`Receta.tsx`), objetivo de un día suelto (`equipo/Excepciones.tsx`)
+- [x] **P2** `/equipo/nutricion` (todos los clientes, por urgencia; `dominio/ingesta.ts`), «Comida y cuerpo» por semanas en la dieta de cada cliente. Sin conexión: cola del almacén; lo que se enseña ya está escrito en el dispositivo
+- [x] **P3** «Contarlo» (texto o dictado del teclado, `dominio/dictado.ts`), foto de la tabla nutricional en el móvil (`alimentos/texto.ts`, Tesseract, dos lecturas; `dominio/etiqueta.ts`), «Completar lo que falta» (`dominio/completar.ts`: optimiza con pesos, cantidades realistas, alergias y lo que no come)
 
 ## Pruebas
-- `tests/nutricion.test.ts` (cálculo, historial, conversiones, recetas, búsqueda), `tests/servidor.test.ts` (permisos, unión, valores imposibles, aprobar sin comidas), `tests/e2e/nutricion.mjs` (recorrido completo en 360, 390 y 1440).
+- `tests/nutricion.test.ts` (cálculo, historial, conversiones, recetas, búsqueda), `tests/servidor.test.ts` (permisos, unión, valores imposibles, aprobar sin comidas), `tests/e2e/nutricion.mjs` (recorrido completo en 360, 390 y 1440), `tests/ingesta.test.ts`, `tests/ayudas.test.ts`, `tests/e2e/escaner.mjs` (cámara falsa con un código torcido) y `tests/e2e/ayudas.mjs` (con la CSP publicada).
 - Medido aquí: índice de 60.000 productos, 190 ms una vez; cada búsqueda, de 3 a 32 ms.
 
 ## Bloqueos
-- Reconocer platos por foto y OCR en la nube necesitan un servicio de IA de pago y su clave. No se simulan.
+- Reconocer platos por foto necesita un servicio de IA de pago y su clave. No se simulan.
 - La búsqueda por texto de Open Food Facts responde 503 sin cuenta: se busca en el catálogo propio y solo se consulta fuera por código de barras.
 
 ## Siguiente acción
-P1: lector EAN/UPC propio sobre la cámara (`src/alimentos/`), con el código a mano como alternativa.
+Probar en móviles de verdad el escáner, el dictado y la foto de la etiqueta. Después, lo que pidan los clientes.

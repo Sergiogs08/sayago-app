@@ -11,6 +11,7 @@ import { Trazo } from '../ui/iconos.tsx'
 import { Barra, Cuenta, Dialogo, Fecha, Lamina } from '../ui/piezas.tsx'
 import { guardarDia } from './acciones.ts'
 import { Apuntar } from './Apuntar.tsx'
+import { Completar } from './Completar.tsx'
 import { cuantoDe } from './Diario.tsx'
 
 const MAC = [['p', 'Proteína'], ['h', 'Hidratos'], ['g', 'Grasa']] as const, MAS = [['fib', 'Fibra'], ['az', 'Azúcares'], ['sat', 'Saturadas'], ['sal', 'Sal']] as const
@@ -27,7 +28,7 @@ function Aro({ lleva, meta, children }: { lleva: number; meta: number; children:
 /** Diario de comidas para dietas flexibles, híbridas o sin dieta: objetivo, lo que llevas y lo que queda */
 export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => void; tira: ReactNode }) {
   const { d, x, soyPreparador } = useSujeto(), { avisar } = useMarco(), h = hoy(), puede = !soyPreparador && f <= h, futuro = !soyPreparador && f > h
-  const [abre, ponA] = useState<{ comidaId?: string; edita?: Extra } | null>(null), [menu, ponM] = useState<Hueco | 'dia' | null>(null), [mas, ponMas] = useState(false)
+  const [abre, ponA] = useState<{ comidaId?: string; edita?: Extra } | null>(null), [menu, ponM] = useState<Hueco | 'dia' | null>(null), [mas, ponMas] = useState(false), [cierra, ponCi] = useState(false)
   const dr = diario(x, f, d.alimentos), o = objetivo(x, f, d.alimentos), quedan = o ? Math.round(o.meta.kcal - dr.v.kcal) : 0, r = x.rutina?.contenido, en = r && planDeHoy(r, f), notas = x.dieta?.contenido.notas
   const pon = async (es: Omit<Extra, 'id' | 'at'>[], texto: string) => { if (!es.length) return; if (await guardarDia(d, x, f, { extras: es.map((e) => ({ ...e, id: nuevoId() })) })) { motor.destello(true); avisar(texto) } }
   const marcar = (c: Hueco) => { void guardarDia(d, x, f, { comida: [c.id, !c.hecha] }); if (!c.hecha) motor.destello(true) }
@@ -56,6 +57,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
       <div className="pila ancha">
         <header className="pila">{tira}</header>
         <div className="apartados">{dr.huecos.map(hueco)}</div>
+        {!soyPreparador && f >= h && o && (dr.hay || dr.huecos.some((c) => c.previstos.length)) && quedan >= 100 && <button type="button" className="boton lleno" onClick={() => ponCi(true)}>Completar lo que falta</button>}
         {puede && d.ampliado(x.id) && <section className="apartado" aria-label="Agua"><header className="fila"><div className="crece"><h2>Agua</h2><p className="suave chica num">{num(dr.agua ?? 0, 2)} l{agua ? ` de ${num(agua, 1)}` : ''}</p></div><button type="button" className="mando" aria-label="Quitar un vaso" disabled={!dr.agua} onClick={() => bebe(-0.25)}><Trazo n="menos" /></button><button type="button" className="mando" aria-label="Sumar un vaso de 250 ml" onClick={() => bebe(0.25)}><Trazo n="mas" /></button></header>{agua ? <Barra pct={((dr.agua ?? 0) / agua) * 100} /> : null}</section>}
         <section className="pila junta"><div className="fila entre"><h2>El resto de la etiqueta</h2><button type="button" className="enlace" aria-expanded={mas} onClick={() => ponMas(!mas)}>{mas ? 'Ocultar' : 'Ver'}</button></div>
           {mas && <><dl className="nutri">{MAS.map(([k, t]) => <div key={k}><dt>{t}</dt><dd className="num">{dr.v[k] === undefined ? 'Sin dato' : `${num(dr.v[k]!, 1)} g`}{k === 'fib' && o?.meta.fib ? ` de ${num(o.meta.fib, 0)}` : ''}</dd></div>)}</dl>{dr.cortos.some((k) => MAS.some(([m]) => m === k)) && <p className="suave chica">Son mínimos: no todos los alimentos traen estos datos.</p>}</>}
@@ -67,8 +69,9 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
     </Lamina>
     {(puede || futuro) && <button type="button" className="boton principal flota" onClick={() => { const id = deAhora(dr.huecos, f === h ? ahora : '00:00'); ponA(id ? { comidaId: id } : {}) }}><Trazo n="mas" />Apuntar</button>}
     {abre && <Apuntar f={f} {...abre} cerrar={() => ponA(null)} />}
+    {cierra && <Completar f={f} huecos={dr.huecos} sitio={deAhora(dr.huecos, f === h ? ahora : '00:00')} cerrar={() => ponCi(false)} />}
     {menu && menu !== 'dia' && <DeToma c={menu} f={f} cerrar={() => ponM(null)} />}
-    {menu === 'dia' && <Copiar f={f} ir={ponF} cerrar={() => ponM(null)} />}
+    {menu === 'dia' && <Copiar f={f} ir={(q) => { ponF(q); scrollTo(0, 0) }} cerrar={() => ponM(null)} />}
   </>
 }
 const Puntos = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" style={{ strokeWidth: 3, strokeLinecap: 'round' }} /></svg>

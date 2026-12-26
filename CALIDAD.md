@@ -26,7 +26,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Entreno y series | 9 | 9 | 9 | 7 | 9 | 9 | Falta uso real en gimnasio; el 3D en vivo está sin medir en un teléfono |
 | Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Entrenador de arcilla gris muy marcado, ritmo con punto de atasco y discos que se cambian de uno en uno. Fluidez sin medir en teléfonos |
 | Dieta cerrada | 9 | 9 | 9 | 8 | 9 | 9 | |
-| Nutrición flexible | 9 | 7 | 8 | 8 | 9 | 9 | Sin lector de código de barras, recetas ni panel de todos los clientes (`NUTRITION_PROGRESS.md`) |
+| Nutrición flexible | 9 | 7 | 8 | 8 | 9 | 9 | Escáner, dictado y lectura de etiquetas sin probar en móviles reales; platos por foto, sin hacer (IA de pago) |
 | Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
 | Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
 | Revisión y mensajes | 9 | 9 | 9 | 8 | 9 | 9 | Avisos sin ver en un teléfono |

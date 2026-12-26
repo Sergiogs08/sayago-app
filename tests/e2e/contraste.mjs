@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/'
 const RUTAS = {
   atleta: ['/', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/revision', '/revision/cambios', '/mensajes', '/ajustes'],
-  preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
+  preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/nutricion', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
 }
 const nav = await chromium.launch()
 const mira = async (rol, tema, w) => {

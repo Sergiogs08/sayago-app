@@ -13,6 +13,8 @@ import { GuardarPlantilla } from './Plantillas.tsx'
 import { fotoDe, FOTOS, rutaFoto, SIN_FOTO } from '../dominio/fotos.ts'
 import { Foto } from '../ui/Foto.tsx'
 import { Comido } from './Comido.tsx'
+import { Excepciones } from './Excepciones.tsx'
+import { ComidaYCuerpo } from './Nutricion.tsx'
 import { AjusteDatos } from './AjusteDatos.tsx'
 import { MenuActivo } from './Menu.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
@@ -59,7 +61,8 @@ function Vigente({ tipo }: { tipo: Tipo }) {
         {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}{i.tecnica && <span className="oro chica"><br />{TECNICAS[i.tecnica.tipo].nombre}</span>}</span><span className="suave num chica fijo">{resumenItem(i)}</span></li>)}</ul></section>)}</div>}
         {act && tipo === 'dieta' && <AjusteDatos dieta={act.contenido as Dieta} crear={(c, m) => void crear(c, m, act.hasta)} />}
         {act && tipo === 'dieta' && <MenuActivo dieta={act.contenido as Dieta} />}
-        {tipo === 'dieta' ? <Comido /> : <Pedidos />}
+        {act && tipo === 'dieta' && modoDe(act.contenido as Dieta) !== 'cerrada' && <Excepciones />}
+        {tipo === 'dieta' ? <><Comido /><ComidaYCuerpo /></> : <Pedidos />}
       </div>
       {copia && <Selector titulo={`Copiar una ${tipo}`} op={otros} elegir={(id) => void crear(deNuevo(otros.find((o) => o.id === id)!.c))} cerrar={() => ponC(false)} />}
       {menu && <Dialogo titulo={`${act ? 'Otra' : 'Crear la'} ${tipo}`} cerrar={() => ponMenu(false)}><p className="suave">Siempre se crea un borrador. {n1} no ve nada hasta que lo apruebes.</p><div className="opciones">{opciones.map(([t, q, hacer]) => <button key={t} type="button" onClick={() => { ponMenu(false); hacer() }}><b>{t}</b><span className="suave chica">{q}</span></button>)}</div></Dialogo>}

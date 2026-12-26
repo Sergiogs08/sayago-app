@@ -8,13 +8,13 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.
 - **Atleta**: entreno con referencia, descanso, discos, aproximación y edición; cambiar un ejercicio por hoy porque está ocupado o porque molesta (y entonces avisa al preparador); dieta con equivalencias y comidas libres; diario, medidas, pliegues, fotos; revisión semanal; chat con vídeo; todo sin conexión.
-- **Nutrición flexible**: el preparador elige dieta cerrada, flexible o híbrida y pone objetivos por tipo de día; el atleta busca entre 213.427 productos, apunta, repite y copia, y ve lo que le queda.
+- **Nutrición flexible**: el preparador elige dieta cerrada, flexible o híbrida y pone objetivos por tipo de día; el atleta busca entre 213.427 productos, apunta, repite y copia, y ve lo que le queda. También escanea códigos de barras, guarda recetas, cuenta la comida con palabras, lee la tabla de una etiqueta con una foto y pide ideas para completar el día. El preparador ve la comida de todos en `/equipo/nutricion` y puede cambiar el objetivo de un día.
 - **Pausas** (vacaciones, enfermedad, lesión): las apunta cualquiera de los dos. Los días parados no cuentan como fallo, callan avisos y, a la vuelta, el preparador puede retomar el bloque donde se quedó.
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **238 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
 ## Última entrega (26/12/2026)
-- [x] Nutrición flexible, primera parte (P0): modalidades, diario, catálogo real y vista del preparador
+- [x] Nutrición flexible: modalidades, diario, catálogo real, escáner, recetas, panel del preparador, dictado, etiquetas y «Completar lo que falta»
 - [x] Entrenador de arcilla gris, calvo, sin parecido con nadie y con los músculos muy marcados, en los 238 ejercicios (8 máquinas nuevas), sus fotos y los mapas musculares. El músculo que trabaja se enciende
 - [x] Movimiento con ritmo de persona: bajada frenada, arranque, punto de atasco y bloqueo suave
 - [x] Cambiar el peso: el atleta vuelve al apoyo y solo se mueven los discos que cambian, de uno en uno y con su cierre; en las pilas, el pasador sale y se clava en su placa
@@ -31,7 +31,7 @@ La rama `chatgpt/entrenador-3d` quedó descartada por su dueño; no se usa.
 
 ## Límites conocidos
 - La copia descargada y la automática no incluyen fotos ni vídeos.
-- Todavía no hay lector de códigos de barras, recetas ni panel nutricional de todos los clientes: van en ese orden.
+- Reconocer un plato por foto necesita un servicio de IA de pago: no está hecho ni se simula. Escáner, dictado y foto de etiqueta están probados con cámara e imágenes simuladas, no en móviles de verdad.
 - El catálogo de productos lo escribe la comunidad de Open Food Facts: puede tener errores.
 - La cámara no cuenta recorridos muy cortos, giros ni ejercicios alternos.
 

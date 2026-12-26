@@ -189,3 +189,9 @@ Se entrega como vistas de un travelín, no como escena en tiempo real, porque as
 
 ## El entrenador, en arcilla y muy marcado (26/12/2026)
 Gris neutro, calvo, serio, con los músculos separados como en una escultura anatómica. La referencia es un modelo de Tripo que eligió Sergio: ese archivo no está en el proyecto. Si llega en GLB, sustituye al objetivo de `escultura.py` y se rehace todo con el mismo proceso.
+
+## Lo que se ve ya está guardado (26/12/2026)
+Una prueba descubrió que, al cerrar la app justo después de guardar, el último cambio podía perderse aunque la pantalla ya lo enseñara. Ahora el cambio se enseña cuando el dispositivo confirma que está escrito, y si falla se deshace.
+
+## Ayudas de nutrición dentro del móvil (26/12/2026)
+Código de barras (zxing-wasm, MIT), texto de etiquetas (Tesseract.js, Apache 2.0, con el idioma de `@tesseract.js-data/spa`, MIT), dictado y «Completar lo que falta» funcionan en el dispositivo: sin coste, sin enviar fotos y sin clave de nadie. El dictado usa el micrófono del teclado, así que no hace falta permiso ni mandar voz a otro servicio. Nada se apunta sin confirmarlo. Una medida que no se sabe cuánto pesa se pregunta, no se inventa. «Completar» no propone lo que choca con las alergias o los gustos del cuestionario y avisa de las que no entiende.
