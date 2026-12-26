@@ -1,7 +1,7 @@
 import type { Musculo } from '../dominio/tipos.ts'
 
 /** Carpeta de la estatua. Cambia de número cada vez que se vuelve a renderizar */
-export const FIGURA = '/figura/7'
+export const FIGURA = '/figura/8'
 /* Las 45 porciones que distingue la estatua. El orden es el número con el que cada una va pintada en la máscara (tools/render): no se cambia sin volver a renderizar. */
 interface Porcion { nombre: string; de: Musculo; hace: string }
 const p = (nombre: string, de: Musculo, hace: string): Porcion => ({ nombre, de, hace })
@@ -53,7 +53,7 @@ export const PARTES = {
   tibial: p('Tibial anterior', 'tibial', 'Sube la punta del pie'),
 } as const satisfies Record<string, Porcion>
 export type Parte = keyof typeof PARTES
-/** músculos profundos: no se ven, así que la estatua enseña el que los cubre */
-export const CUBIERTA: Partial<Record<Parte, Parte>> = { romboides: 'trap_transverso', vasto_intermedio: 'recto_femoral' }
+/** músculos profundos o bajo el pantalón: no se ven, así que la estatua enseña el vecino que sí */
+export const CUBIERTA: Partial<Record<Parte, Parte>> = { romboides: 'trap_transverso', vasto_intermedio: 'recto_femoral', pectineo: 'aductor_largo' }
 export const IDS_PARTE = Object.keys(PARTES) as Parte[]
 export const partesDe = (m: Musculo) => IDS_PARTE.filter((q) => PARTES[q].de === m)

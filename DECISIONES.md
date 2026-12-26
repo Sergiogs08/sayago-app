@@ -188,7 +188,9 @@ Se entrega como vistas de un travelín, no como escena en tiempo real, porque as
 - **Lo que no se sabe no es cero.** Un macro sin dato se dice; un día sin apuntar no entra en las medias.
 
 ## El entrenador, en arcilla y muy marcado (26/12/2026)
-Gris neutro, calvo, serio, con los músculos separados como en una escultura anatómica. La referencia es un modelo de Tripo que eligió Sergio: ese archivo no está en el proyecto. Si llega en GLB, sustituye al objetivo de `escultura.py` y se rehace todo con el mismo proceso.
+Primero fue calvo y sin rasgos. Sergio pidió después un cuerpo de 1,75 m y 85 kg con cada músculo visible, y una cara propia: el cuerpo se envuelve sobre dos esculturas con licencia CC BY 4.0 (`public/maniqui/LICENCIA.md`) y la cabeza, el pelo y la barba están modelados aparte. Es una figura 3D: no hay ninguna fotografía de nadie en la app ni en el proyecto, y el material de referencia no se guarda aquí.
+
+Los apoyos de cada máquina y la separación de las mancuernas se recalcularon para el cuerpo nuevo.
 
 ## Lo que se ve ya está guardado (26/12/2026)
 Una prueba descubrió que, al cerrar la app justo después de guardar, el último cambio podía perderse aunque la pantalla ya lo enseñara. Ahora el cambio se enseña cuando el dispositivo confirma que está escrito, y si falla se deshace.

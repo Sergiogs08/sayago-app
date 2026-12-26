@@ -1,9 +1,9 @@
 """Malla densa del entrenador de pie, con el músculo de cada punto leído del atlas, para la estatua. uso: piel-estatua.py AQ carpeta_postura salida.npz"""
 import bpy, sys, os, json, struct, numpy as np; from PIL import Image
-AQ, PO, SAL = sys.argv[1:4]; RA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../'); b = open(RA + 'public/maniqui/atleta18.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; C = json.loads(b[4:4 + n]); o = 4 + n; nv = C['v']; r = {}
+AQ, PO, SAL = sys.argv[1:4]; RA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../'); b = open(RA + 'public/maniqui/atleta19.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; C = json.loads(b[4:4 + n]); o = 4 + n; nv = C['v']; r = {}
 for k, t, c in (('pos', '<i2', 4), ('peso', 'u1', 8), ('trato', 'u1', 4), ('dato', 'i1', 4), ('uv', '<u2', 2)): r[k] = np.frombuffer(b, t, nv * c, o).reshape(nv, c); o += r[k].nbytes
 f = np.frombuffer(b, '<u2', C['t'] * 3, o).reshape(-1, 3).astype(int); uv = r['uv'] / 65535; tip = r['trato'][:, 2]; P0 = r['pos'][:, :3] * C['escala'] / 32767; V = np.fromfile(PO + '/0.f32', '<f4').reshape(-1, 3); J = json.load(open(PO + '/0.json')); M = np.array(J['cabeza']).reshape(3, 4); a3 = lambda v: np.c_[v[:, 0], -v[:, 2], v[:, 1]] / 10
-mm = np.asarray(Image.open(RA + 'public/maniqui/piel-m18.webp').convert('L')); ids = (mm & 63).astype('u1'); ids[ids > 45] = 0; Image.fromarray((ids * 4).astype('u1')).save(AQ + '/tex/musculo.png')
+mm = np.asarray(Image.open(RA + 'public/maniqui/piel-m19.webp').convert('L')); ids = (mm & 63).astype('u1'); ids[ids > 45] = 0; Image.fromarray((ids * 4).astype('u1')).save(AQ + '/tex/musculo.png')
 VS, FS, US, TE, ID, ZA = [], [], [], [], [], []; base = 0
 for cual, sub, te in ((tip < 30, 2, 0), ((tip > 30) & (tip < 100), 3, 1), (tip > 200, 0, 2)):
     k = cual[f].all(1); g = f[k]; us = np.unique(g); q_, ig = np.unique(np.round(P0[us] * 4000).astype(int), axis=0, return_inverse=True); ig = ig.ravel(); re = np.zeros(nv, int); re[us] = ig; h = re[g]; ok = (h[:, 0] != h[:, 1]) & (h[:, 1] != h[:, 2]) & (h[:, 0] != h[:, 2]); h, g = h[ok], g[ok]; pr = np.zeros(len(q_), int); pr[ig] = us
@@ -14,4 +14,4 @@ for cual, sub, te in ((tip < 30, 2, 0), ((tip > 30) & (tip < 100), 3, 1), (tip >
     if te < 2: vu = np.zeros((len(x), 2)); vu[fv.ravel()] = u3; i_ = ids[np.clip((vu[:, 1] * 2048).astype(int), 0, 2047), np.clip((vu[:, 0] * 2048).astype(int), 0, 2047)].astype(int)
     VS.append(x); FS.append(fv + base); US.append(u3); TE.append(np.full(len(x), 1. if te else -1.)); ZA.append(np.full(len(x), float(te == 2))); ID.append(i_); base += len(x); print(len(x), len(fv))
 import re as _r; PA = _r.findall(r"^  (\w+): p\(", open(RA + 'src/escena/partes.ts').read(), _r.M); assert len(PA) == 45
-np.savez(SAL, v=np.concatenate(VS), f=np.concatenate(FS), uv=np.concatenate(US), tela=np.concatenate(TE), id=np.concatenate(ID), pa=np.array(PA), gorro=os.path.abspath(AQ + '/tex/gorro.png'), normal=os.path.abspath(AQ + '/tex/n.png'), musculo=os.path.abspath(AQ + '/tex/musculo.png'), calor=os.path.abspath(AQ + '/tex/calor.png'), zap=np.concatenate(ZA))
+np.savez(SAL, v=np.concatenate(VS), f=np.concatenate(FS), uv=np.concatenate(US), tela=np.concatenate(TE), id=np.concatenate(ID), pa=np.array(PA), gorro=os.path.abspath(AQ + '/tex/gorro.png'), claro=os.path.abspath(AQ + '/tex/claro.png'), normal=os.path.abspath(AQ + '/tex/n.png'), musculo=os.path.abspath(AQ + '/tex/musculo.png'), calor=os.path.abspath(AQ + '/tex/calor.png'), zap=np.concatenate(ZA))

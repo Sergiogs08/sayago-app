@@ -4,7 +4,7 @@ import type { Dieta, Rutina } from '../dominio/tipos.ts'
 import { rutaFoto } from './FotoEj.tsx'
 
 declare const __CATALOGO__: string
-const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-7'], DE = /^(fotos|maniqui|figura-hd)-/
+const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-8'], DE = /^(fotos|maniqui|figura-hd)-/
 const mete = async (nombre: string, us: string[]) => { const c = await caches.open(nombre); const ya = new Set((await c.keys()).map((r) => new URL(r.url).pathname)), faltan = us.filter((u) => !ya.has(u)); for (let i = 0; i < faltan.length; i += 6) await Promise.all(faltan.slice(i, i + 6).map((u) => c.add(u))) }
 /** Antes de salir hacia el gimnasio: guarda las fotos de su rutina y su dieta y el atleta en 3D, para que el entreno se vea igual sin cobertura. De paso tira lo de versiones anteriores */
 export function llena(r: Rutina | undefined, dt: Dieta | undefined): () => void {

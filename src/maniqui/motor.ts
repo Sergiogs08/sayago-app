@@ -106,14 +106,14 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   N=normalize(N+(T*g.x+B*g.y)*mix(1.,.25,tela*(1.-or)));
   { const float q=1./2048.; vec2 dh=vec2(texture(uPf,vF+vec2(q,0.)).r-texture(uPf,vF-vec2(q,0.)).r,texture(uPf,vF+vec2(0.,q)).r-texture(uPf,vF-vec2(0.,q)).r); N=normalize(N-(T*dh.x+B*dh.y)*(or*.85+tenue*.45+piel*(1.-or)*(1.-pelo)*(1.-cabe)*.07)); }
   if(dot(N,V)<0.) N=normalize(N-V*dot(N,V)*1.02);
-  /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=cabe*smoothstep(.2,.9,vR.z); float a=mix(mix(.55,1.,vA.x)*ao0,1.,.45*cara), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,max(.34*cara,.26*piel));
+  /* la cara es pequeña y se mira mucho: la sombra de las cejas y la nariz no puede comérsela */ float cara=cabe*smoothstep(.2,.9,vR.z); float a=mix(mix(.55,1.,vA.x)*ao0,1.,max(.62*cara,.88*pelo)), nl=max(0.,dot(N,uLz)), s=mix(s0,1.,max(max(.50*cara,.80*pelo),.26*piel));
   float su=(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,le)), poro=piel*(1.-or)*(1.-smoothstep(16.,34.,le))*(1.-pelo);
   /* poros: la piel nunca es lisa, y eso rompe el brillo de plástico */ N=normalize(N+(vec3(ruido(vR*58.),ruido(vR*58.+9.),ruido(vR*58.+17.))-.5)*.030*poro);
-  /* grafito: una escultura sin rostro ni piel de nadie. Los surcos se oscurecen, la cresta recoge la luz y las fibras apenas se insinúan */
-  float cres=smoothstep(.25,.95,ti)*smoothstep(.30,.95,vA.x), nv=max(0.,dot(N,V)); vec3 m=mix(mix(vec3(.082,.082,.091),vec3(.142,.142,.155),cres),mix(vec3(.0045,.0048,.0056),vec3(.0165,.0175,.0205),cres),pelo);
-  float rp=mix(mix(.42,.36,cres)+.05*cabe,.60,pelo)+(1.-smoothstep(12.,40.,le))*su*.08; { vec3 n1=dFdx(N), n2=dFdy(N); rp=sqrt(rp*rp+min(.30,.9*(dot(n1,n1)+dot(n2,n2)))); }
+  /* arcilla gris; en la cabeza, el mapa dice cuánto pelo hay y si es claro u oscuro. Los surcos se oscurecen, la cresta recoge la luz y las fibras apenas se insinúan */
+  float cres=smoothstep(.25,.95,ti)*smoothstep(.30,.95,vA.x), nv=max(0.,dot(N,V)); vec3 m=mix(mix(vec3(.082,.082,.091),vec3(.142,.142,.155),cres),mix(vec3(.0050,.0050,.0055),vec3(.105,.101,.101),cres*cres),pelo)*(1.+.75*cabe*smoothstep(.90,1.,ti)*(1.-pelo));
+  float rp=mix(mix(.42,.36,cres)+.09*cabe,.82,pelo)+(1.-smoothstep(12.,40.,le))*su*.08; { vec3 n1=dFdx(N), n2=dFdy(N); rp=sqrt(rp*rp+min(.30,.9*(dot(n1,n1)+dot(n2,n2)))); }
   /* el surco entre dos músculos, dibujado: así se lee cada uno aunque la figura mida tres dedos */ float surco=tq.b*(1.-tela)*(1.-cabe); m*=1.-.50*surco;
-  vec3 c=mix(barniz(m,N,V,rp,.92,s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.10*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.30,.33,.38)*pow(1.-nv,4.)*.18*a;
+  vec3 c=mix(barniz(m,N,V,rp,.92,s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.10*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.30,.33,.38)*pow(1.-nv,4.)*.18*a*(1.-.6*pelo)+m*(.26*cara*(1.-pelo)+1.05*pelo)*mix(.7,1.,vA.x);
   if(tela>.5){ /* pantalón: punto técnico negro, cinturilla y costura en bronce */
     float cin=smoothstep(1.35,1.45,vR.y), ce2=max(fwidth(cm),.02), banda=cin*(1.-smoothstep(3.2,3.2+ce2,cm)), filo=cin*(1.-smoothstep(.12,.12+ce2,abs(cm-3.3))), dob=(1.-cin)*max(1.-smoothstep(.0,.07+ce2,abs(cm-1.5)),1.-smoothstep(.0,.07+ce2,abs(cm-1.9)))*(1.-smoothstep(.25,.6,ce2)); float lej=1.-smoothstep(18.,42.,le);
     vec3 tej=vec3(.0135,.0142,.0165)*(1.+(.6*abs(sin(vR.y*75.)*sin(vR.x*75.+vR.z*75.))-.2)*lej)*(1.+banda*(.5+.5*sin(vR.y*160.)*lej)); vec3 ct=barniz(tej,N,V,.80,.32,s,a)+vec3(.028,.030,.036)*pow(1.-max(0.,dot(N,V)),3.)*a; ct+=dob*vec3(.022,.023,.026)*a; ct=mix(ct,metal(vec3(.62,.38,.19),N,V,.45,s,a),filo*.9);

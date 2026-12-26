@@ -10,7 +10,7 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 5. Nada simulado, ni botones sin función, ni cifras que la app no pueda saber.
 
 ## Listón visual
-- Un solo entrenador virtual en toda la app, de arcilla gris y sin parecido con nadie, en los ejercicios, sus fotos y los mapas musculares (ver «El entrenador virtual» en `DECISIONES.md`). Fuego solo donde hay trabajo, con el borde y las fibras de cada músculo. Nada pegado, nada geométrico, ninguna cabeza rara.
+- Un solo entrenador virtual en toda la app, de arcilla gris, en los ejercicios, sus fotos y los mapas musculares (ver «El entrenador virtual» en `DECISIONES.md`). Fuego solo donde hay trabajo, con el borde y las fibras de cada músculo. Nada pegado, nada geométrico, ninguna cabeza rara.
 - Un músculo iluminado se compara con un atlas de anatomía: dónde nace, dónde acaba y hacia dónde van sus fibras.
 - Una sola familia tipográfica, dos radios, un acento. Antes de añadir otro color, otra letra u otra sombra, quitar algo.
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
@@ -50,6 +50,8 @@ Evidencia del cierre del día (25/12/2026): 128 pruebas de unidad y 46 de servid
 Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor); asesoría con tres cuentas, avisos, caída, cámara, copiloto, turno, medidas, pausas y versión publicada sin conexión; series a 360, 390 y 1440; 852 mandos a 390 px y 863 a 1440; 4 móviles emulados; contraste mínimo 5,12. Los 230 ejercicios, mirados en cuatro momentos cada uno y sus choques medidos: quedaban roces de mancuerna de hasta 4 cm en seis ejercicios, sin que se vean en el plano de la app. Entrada en la app: 2,0 MB la primera vez. Sin medir: fluidez del 3D en teléfonos reales.
 
 Evidencia de la auditoría integral (26/12/2026): en `AUDITORIA.md`.
+
+Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servidor; asesoría con tres cuentas, avisos, caída, fallos del servidor, actualización de la app instalada, cámara, copiloto, turno, medidas, pausas, nutrición, escáner y versión sin conexión; series a 360, 390 y 1440; 893 mandos a 390 px y 888 a 1440; 4 móviles emulados; contraste mínimo 5,12. Choques medidos en los 238 ejercicios y sus 238 fotos miradas en una hoja: el cuerpo se hunde hasta 5 cm en cojines, que ceden, y quedan roces de hasta 3 cm con piezas duras en pocas máquinas. Fallo encontrado, anterior a esta figura: en la prensa a 45° la plataforma está mal orientada y el pie la atraviesa. El modelo pesa 1,9 MB. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
 - [x] Estatua viva en los 238 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.

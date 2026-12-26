@@ -15,7 +15,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 
 ## Última entrega (26/12/2026)
 - [x] Nutrición flexible: modalidades, diario, catálogo real, escáner, recetas, panel del preparador, dictado, etiquetas y «Completar lo que falta»
-- [x] Entrenador de arcilla gris, calvo, sin parecido con nadie y con los músculos muy marcados, en los 238 ejercicios (8 máquinas nuevas), sus fotos y los mapas musculares. El músculo que trabaja se enciende
+- [x] Entrenador nuevo de arcilla gris: proporciones de 1,75 m y 85 kg, muy definido, con cara propia, pelo y barba cortos. En los 238 ejercicios, sus fotos y los mapas musculares. El músculo que trabaja se enciende
 - [x] Movimiento con ritmo de persona: bajada frenada, arranque, punto de atasco y bloqueo suave
 - [x] Cambiar el peso: el atleta vuelve al apoyo y solo se mueven los discos que cambian, de uno en uno y con su cierre; en las pilas, el pasador sale y se clava en su placa
 - [x] Portada: sala de gimnasio en 3D con SAYAGO iluminado, sin personas. Imagen fija; faltan por trazar las vistas del movimiento de cámara
@@ -29,7 +29,7 @@ La rama `chatgpt/entrenador-3d` quedó descartada por su dueño; no se usa.
 
 ## Falta, y depende de personas
 - [ ] Cada cliente entra y da su permiso; hasta entonces la base no admite sus datos
-- [ ] Poner el responsable verdadero de los datos en Ajustes
+- [x] Responsable verdadero de los datos puesto en Ajustes
 - [ ] Probar en un iPhone y un Android de verdad: sonido, cámara, avisos y fluidez del 3D (aquí no hay GPU)
 - [ ] Activar en el panel de Supabase la comprobación de contraseñas filtradas (si el plan lo permite)
 

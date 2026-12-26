@@ -62,7 +62,7 @@ cf=np.r_[ca,ca[bi_l]]; k_=vt2[:,1]>92; cf[k_]=np.maximum(0,(zc_(vt2)-vt2[:,1])[k
 parte('tela',vt2,np.r_[ft,np.array(ft2)],np.r_[ut,ut[bi_l]],np.r_[hi,hi[bi_l]],np.r_[hw,hw[bi_l]],np.r_[ba,ba[bi_l]],np.r_[bp,bp[bi_l]]); partes[-1]['campo']=cf
 _,jn=np.unique(np.round(vt2[:nv],3),axis=0,return_inverse=True); jn=jn.ravel(); nt_=normales(vt2,np.array(ft)); na=np.stack([np.bincount(jn,nt_[:nv,c]) for c in range(3)],1)[jn]; na/=np.linalg.norm(na,axis=1,keepdims=True)+1e-9; nn_t=np.r_[na,na[bi_l]*.5+np.c_[bi_l*0,aba[bi_l,0],bi_l*0]*.5]; partes[-1]['n']=nn_t/np.linalg.norm(nn_t,axis=1,keepdims=True)
 # cuerpo sin lo que tapan pantalón y zapatilla
-pieY=np.minimum(V[:,1],99); quita=(campo>2.6)|(V[:,1]<20.5); ok=~quita[F].all(1)
+pieY=np.minimum(V[:,1],99); quita=(campo>2.6)|(V[:,1]<23.2); ok=~quita[F].all(1)
 # ojos: el hueco se hunde y delante va el globo
 OJ={'l':[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398],'r':[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246]}; ojo=[]
 cl=(LM[OJ['l']].mean(0)+LM[OJ['r']].mean(0)*[-1,1,1])/2; an=(np.ptp(LM[OJ['l'],0])+np.ptp(LM[OJ['r'],0]))/2; R_=1.22; EYF=float(sys.argv[3]) if len(sys.argv)>3 else .06
@@ -76,6 +76,7 @@ for g,l in ((1,'l'),(-1,'r')):
     ojo.append((c,zc,den))
 zc=(ojo[0][1]+ojo[1][1])/2
 for (c,_,den),g in zip(ojo,(1,-1)): ojo[0 if g>0 else 1]=(np.array([c[0],c[1]+.02,zc-R_+EYF]),zc,den)
+pz_=V[:,1]<26.5; Vc[pz_]-=n[pz_]*(.7*(1-s(24.2,26.2,V[pz_,1])))[:,None] # bajo el calcetín la piel se mete: así no asoma al flexionar el tobillo
 usa,inv=np.unique(FT[ok],return_inverse=True); vi=uvde[usa]
 parte('piel',Vc[vi],inv.reshape(-1,3),UV[usa],I4[vi],W4[vi],np.stack([vi]*3,1),np.c_[np.ones(len(vi)),np.zeros((len(vi),2))],nn=n[vi])
 # globo del ojo: casquete delantero; la textura del iris va en el hueco libre del atlas
@@ -94,11 +95,12 @@ b,C=A.b,A.C; of=4+A.n; nvv=C['v']; P,_,tr=viejo(); Fv=np.frombuffer(b,'<u4' if C
 Fz=Fv[(tr[Fv,2]==228).all(1)]; us,iv=np.unique(Fz,return_inverse=True); M_={'pie':'talocrural','dedos':'ball','pie1':'lowleg','mus2':'upleg'}; mapa=np.array([ij.get({'L':'l_','R':'r_'}.get(h_[-1],'')+M_.get(h_[:-2],''),0) for h_ in C['huesos']]); w=pz[us,4:]/255.; 
 Pz_=P[us].copy(); Tb=BVHTree.FromPolygons(V.tolist(),F.tolist()); mv=0
 for i in np.flatnonzero(Pz_[:,1]>12.5): # la caña del calcetín se ciñe a la pierna que haya
-    h_=Tb.find_nearest(Vector(Pz_[i])); g_=(Vector(Pz_[i])-h_[0]).dot(h_[1]); k_=float(s(12.5,16.5,Pz_[i,1])); Pz_[i]=(np.array(h_[0])+np.array(h_[1])*min(max(g_,.50+.25*float(s(17,22,Pz_[i,1]))),.85))*k_+Pz_[i]*(1-k_)
+    h_=Tb.find_nearest(Vector(Pz_[i])); g_=(Vector(Pz_[i])-h_[0]).dot(h_[1]); k_=float(s(12.5,16.5,Pz_[i,1])); Pz_[i]=(np.array(h_[0])+np.array(h_[1])*min(max(g_,.60+.22*float(s(16,22,Pz_[i,1]))),.86))*k_+Pz_[i]*(1-k_)
 for i in np.flatnonzero(Pz_[:,1]>7.5):
     h_=Tb.find_nearest(Vector(Pz_[i])); g_=(Vector(Pz_[i])-h_[0]).dot(h_[1]); mi=.42
     if g_<mi: Pz_[i]=np.array(h_[0])+np.array(h_[1])*mi; mv+=1
-print('calcetín ajustado',mv); parte('zapato',Pz_,iv.reshape(-1,3),uvv[us],mapa[pz[us,:4]],w/w.sum(1,keepdims=True),nn=nrm[us]); print('zapato alto',P[us,1].max().round(1),'huesos',{C['huesos'][q] for q in np.unique(pz[us,:4][pz[us,4:]>0])})
+print('calcetín ajustado',mv); hz,wz=mapa[pz[us,:4]].copy(),(w/w.sum(1,keepdims=True)).copy(); from scipy.spatial import cKDTree as _K; al_=np.flatnonzero(Pz_[:,1]>15.5); cv_=_K(V).query(Pz_[al_])[1]; hz[al_],wz[al_]=I4[cv_],W4[cv_] # la caña se mueve con la pierna, no con el pie: de puntillas, el gemelo la atravesaba
+parte('zapato',Pz_,iv.reshape(-1,3),uvv[us],hz,wz,nn=nrm[us]); print('zapato alto',P[us,1].max().round(1),'huesos',{C['huesos'][q] for q in np.unique(pz[us,:4][pz[us,4:]>0])})
 CUELLO=lambda y:0*y
 for q in partes: q['v'][:,1]-=CUELLO(q['v'][:,1])
 import pickle; pickle.dump(dict(partes=partes,ojo=[q[0] for q in ojo],campo=campo,t=t,Vc=Vc,n=n),open(AQ+'/partes.pkl','wb'))

@@ -74,7 +74,7 @@ def ropa(q, piel):
 def bronce(q, h):
     # grafito pulido a mano: recoge la luz en las crestas y se hunde en los surcos
     p = q.n('ShaderNodeBsdfPrincipled', _Metallic=.12, _Coat_Weight=.35, _Coat_Roughness=.22); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.3), .2, 1, .25, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .8))
-    q.L(q.mez(q.op('MULTIPLY', q.tex('gorro'), .8), q.mez(ao, (.075, .076, .084), (.235, .235, .255)), (.020, .021, .024)), p.inputs['Base Color']); q.L(q.rango(q.ruido(38, 4), .3, .75, .32, .44), p.inputs['Roughness']); q.L(h, p.inputs['Normal']); return p
+    go = q.op('MULTIPLY', q.tex('gorro'), .97); no = q.op('SUBTRACT', 1, go); q.L(q.mez(go, q.mez(ao, (.075, .076, .084), (.235, .235, .255)), q.mez(q.op('POWER', q.tex('claro'), 1.5), (.006, .006, .007), (.105, .102, .104))), p.inputs['Base Color']); q.L(q.op('ADD', q.rango(q.ruido(38, 4), .3, .75, .32, .44), q.op('MULTIPLY', go, .38)), p.inputs['Roughness']); q.L(q.op('MULTIPLY', no, .35), p.inputs['Coat Weight']); q.L(q.op('MULTIPLY', no, .12), p.inputs['Metallic']); q.L(q.op('ADD', .12, q.op('MULTIPLY', no, .38)), p.inputs['Specular IOR Level']); q.L(h, p.inputs['Normal']); return p
 def grafito():
     q = Mat('grafito'); carne = q.rango(q.at('dentro'), .5, 1); h = q.op('ADD', q.op('MULTIPLY', q.op('MULTIPLY', fibras(q), carne), .32), q.op('MULTIPLY', q.ruido(420, 3), .08)); p = bronce(q, relieve(q, h, .42, .0016))
     q.L(ropa(q, p.outputs[0]), q.sal.inputs[0]); return q.m
@@ -88,7 +88,10 @@ def oro():
 def mascara():
     # R: parte · G: hay músculo · B: profundidad, para girar sin saltos
     q = Mat('mascara'); g = q.at('carne')
-    cam = q.n('ShaderNodeCameraData').outputs['View Z Depth']; x = q.n('ShaderNodeCombineColor'); mu_ = q.op('MULTIPLY', q.tex('musculo', interpolation='Closest'), q.op('LESS_THAN', q.at('zap'), .5)); q.L(mu_, x.inputs[0]); q.L(q.op('GREATER_THAN', mu_, .01), x.inputs[1]); q.L(q.op('SUBTRACT', 4.5, cam), x.inputs[2]); e = q.n('ShaderNodeEmission'); q.L(x.outputs[0], e.inputs[0]); q.L(e.outputs[0], q.sal.inputs[0]); return q.m
+    cam = q.n('ShaderNodeCameraData').outputs['View Z Depth']; x = q.n('ShaderNodeCombineColor'); mu_ = q.op('MULTIPLY', q.tex('musculo', interpolation='Closest'), q.op('LESS_THAN', q.at('zap'), .5))
+    # la ingle no se enciende a través del pantalón; el glúteo y el cuádriceps, sí
+    ad = [i + 1 for i, k in enumerate(PA) if str(k).startswith('aductor') or k in ('gracil', 'pectineo')]; mu_ = q.op('MULTIPLY', mu_, q.op('SUBTRACT', 1, q.op('MULTIPLY', q.op('GREATER_THAN', q.at('tela'), 0), q.op('MULTIPLY', q.op('GREATER_THAN', mu_, (min(ad) - .5) * 4 / 255), q.op('LESS_THAN', mu_, (max(ad) + .5) * 4 / 255)))))
+    q.L(mu_, x.inputs[0]); q.L(q.op('GREATER_THAN', mu_, .01), x.inputs[1]); q.L(q.op('SUBTRACT', 4.5, cam), x.inputs[2]); e = q.n('ShaderNodeEmission'); q.L(x.outputs[0], e.inputs[0]); q.L(e.outputs[0], q.sal.inputs[0]); return q.m
 def torno(perfil, m):
     N = 256; a = np.linspace(0, math.tau, N, endpoint=False); vs = [(r * math.cos(t), r * math.sin(t), z) for r, z in perfil for t in a]; k = len(perfil); fs = [(i * N + j, (i + 1) * N + j, (i + 1) * N + (j + 1) % N, i * N + (j + 1) % N) for i in range(k - 1) for j in range(N)]; fs.append(tuple(range((k - 1) * N, k * N))); q = bpy.data.meshes.new('p'); q.from_pydata(vs, [], fs); [setattr(x, 'use_smooth', len(x.vertices) == 4) for x in q.polygons]; q.materials.append(m); w = bpy.data.objects.new('p', q); s.collection.objects.link(w); return w
 def piedra(): q = Mat('peana'); p = q.n('ShaderNodeBsdfPrincipled', _Base_Color=(.012, .013, .016, 1), _Roughness=.34); q.L(p.outputs[0], q.sal.inputs[0]); return q.m

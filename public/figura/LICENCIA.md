@@ -4,7 +4,7 @@ Renders hechos con Blender (Cycles) a partir de Z-Anatomy (Gauthier Kervyn, Marc
 
 El cuerpo es el mismo entrenador de los ejercicios: sus demás fuentes están en `maniqui/LICENCIA.md`.
 
-En la carpeta `7`:
+En la carpeta `8`:
 
 - `mNN.webp`, arcilla gris, y `oNN.webp`, músculo encendido: 32 ángulos, uno cada 11,25°. `hd/`, los mismos en grande.
 - `xNN.webp`, datos: rojo, porción de músculo (número por 4); verde, si hay músculo; azul, profundidad.
