@@ -1,3 +1,4 @@
+import { gira } from '../src/maniqui/mates.ts'
 import { describe, expect, it } from 'vitest'
 import { barraDe, montaje } from '../src/dominio/carga.ts'
 import { cambio } from '../src/maniqui/cambio.ts'
@@ -11,6 +12,7 @@ describe('montaje visible', () => {
       const piezas = conCarga(kg, () => barra([0,0,0]))
       for (const lado of [-1,1]) {
         const ds = piezas.filter(p=>p.c[0]*lado>0 && p.g?.clave.startsWith('disco'))
+        for (const p of ds) expect(gira(p.q,[0,1,0])[1]).toBeCloseTo(1)
         expect(ds.map(p=>p.g?.clave)).toEqual(discos.map(d=>'disco'+d))
       }
     })

@@ -10,7 +10,7 @@ import { porLado } from '../dominio/carga.ts'
 
 const lado = (v: V, s: number): V => [v[0] * s, v[1], v[2]]
 /** Pesa rusa colgada de la mano: `p` es el asa y `u` hacia dónde cae la bola */
-const rusa = (p: V, u: V): Pieza => { const d = uni(u), q = ((): [number, number, number, number] => { const a = Math.atan2(d[2], -d[1]) / 2; return [-Math.sin(a), 0, 0, Math.cos(a)] })(); return piezaMalla(pesaRusa(Math.max(1, Math.round(laCarga() * 4) / 4)), p, q) }
+const rusa = (p: V, u: V): Pieza => { const d = uni(u), q = ((): [number, number, number, number] => { const a = Math.atan2(d[2], -d[1]) / 2; return [-Math.sin(a), 0, 0, Math.cos(a)] })(); return piezaMalla(pesaRusa(laCarga()), p, q) }
 
 /** Máquina de brazos independientes: trabaja el izquierdo y el derecho espera en la salida */
 const deUno = (d: Demo): Demo => ({ ...d, solo: true, alterna: true,
