@@ -1,0 +1,2 @@
+/** La imagen de marca: una foto real, recortada y en blanco y negro. Solo sale antes de entrar. El fondo es transparente para que la luz la ponga la página. */
+export const Retrato = () => <picture className="retrato"><source media="(min-width: 900px)" srcSet="/marca/retrato-1.webp" /><img src="/marca/retrato-1-m.webp" width="760" height="868" alt="Retrato en blanco y negro del preparador, con camiseta negra y mirando a cámara" fetchPriority="high" draggable={false} /></picture>
