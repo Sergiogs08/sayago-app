@@ -31,10 +31,28 @@ const curlPie = (que: 'barra' | 'manc' | 'martillo'): Demo => ({
   postura: (k) => ({ tronco: pie_(m(1, -3, k)), manos: (b) => { const g = m(8, 142, k), t = que === 'manc' ? Math.min(1, k * 1.8) : 1, e: V = que === 'martillo' ? [0, 0.25, 1] : [m(0, 1, t), 0.15, m(1, 0, t)], ax: V = que === 'martillo' ? giraEjeX(NEU, -g + 10) : e; return { p: giraX(mas(b.S, [que === 'barra' ? 0.25 : 0.55, -2.5, m(0.1, 0.45, k)]), 3.4, g), eje: ax, polo: [0.12, -0.35, -1] } }, pies: pie(1.45, 0, 10) }),
   cosas: (r) => que === 'barra' ? barra([0, r.manos[0].p[1], r.manos[0].p[2]], true) : mancs(r),
 })
+/** Roldanas fijas. El tramo libre sale tangente a la garganta, no del eje. */
+function reenvio(y: number, z: number, neutro: boolean) {
+  const radio = .49, alto = 19.75, centro = (neutro ? 1.1 : .9) + radio
+  const dz = z - centro, dy = y - alto
+  const inicio = Math.atan2(dz, dy) + Math.acos(radio / Math.hypot(dy, dz))
+  const tangente = inicio > 0 ? inicio - 2 * Math.PI : inicio
+  const punto = (a: number): V => [0, alto + radio * Math.cos(a), centro + radio * Math.sin(a)]
+  const desde = punto(tangente), hasta: V = [0, y, z]
+  const piezas = [...polea([0, alto, centro]), cable(hasta, desde)]
+  for (let i = 0; i < 8; i++) piezas.push(cable(punto(tangente * i / 8), punto(tangente * (i + 1) / 8)))
+  // La segunda roldana entrega el cable a la columna por dentro del carenado.
+  const final = 6.58 - radio
+  piezas.push(...polea([0, alto, final]), cable(punto(0), [0, alto + radio, final]))
+  const vuelta = (a: number): V => [0, alto + radio * Math.cos(a), final + radio * Math.sin(a)]
+  for (let i = 0; i < 8; i++) piezas.push(cable(vuelta(i * Math.PI / 16), vuelta((i + 1) * Math.PI / 16)))
+  return piezas
+}
+
 const jalon = (neutro: boolean): Demo => ({
   baja: false, giro: 215, alza: 12,
   postura: (k) => { const inc = m(-4, -17, k); return { tronco: { cadera: [0, 5.9, 0], rot: [inc, 0, 0], esp: [m(0, -8, k), 0, 0] }, manos: (b) => ({ p: neutro ? [1.75, m(b.S[1] + 5.55, b.S[1] + 0.35, k), m(1.1, 1.75, k)] : [m(4.3, 4.3, k), m(b.S[1] + 5.0, b.S[1] + 0.15, k), m(0.9, 1.35, k)], eje: neutro ? [0, 0.1, -1] : PRO, polo: neutro ? [0.35, -1, -0.2] : [0.7, -1, -0.35] }), pies: pie(1.6, 3.9, 6), hombro: [m(8, -8, k), 0] } },
-  cosas: (r) => { const y = r.manos[0].p[1] + (neutro ? 0.9 : 0.35), z = r.manos[0].p[2], w = neutro ? 1.75 : 4.3; return [...asiento([0, 5.9, 0]), ...torreCable(0, 5.6, 20.5, -1), caja([0, 20.5, 3.4], [0.3, 0.25, 2.4], 4), ...polea([0, 19.9, z]), cable([0, 19.8, z], [0, y + 0.2, z]), ...(neutro ? [tubo([-w, y, z], [w, y, z], 0.15, 2), ...r.manos.flatMap((q) => [asa(q), cable([q.p[0], y, z], q.p)]), ...r.manos.map((q) => tubo([q.p[0], y, z], [q.p[0], q.p[1], q.p[2] - 0.7], 0.1, 2))] : [tubo([-3.4, y, z], [3.4, y, z], 0.16, 1), ...[-1, 1].map((s) => tubo([3.4 * s, y, z], [5.2 * s, y - 0.75, z], 0.16, 1))]), cil([-1.9, 6.95 + 0.55, 2.7], [1.9, 7.5, 2.7], 0.48)] },
+  cosas: (r) => { const y = r.manos[0].p[1] + (neutro ? 0.9 : 0.35), z = r.manos[0].p[2], w = neutro ? 1.75 : 4.3; return [...asiento([0, 5.9, 0]), ...torreCable(0, 5.6, 20.5, -1), caja([0, 20.5, 3.4], [0.3, 0.25, 2.4], 4), ...reenvio(y, z, neutro), ...(neutro ? [tubo([-w, y, z], [w, y, z], 0.15, 2), ...r.manos.flatMap((q) => [asa(q), cable([q.p[0], y, z], q.p)]), ...r.manos.map((q) => tubo([q.p[0], y, z], [q.p[0], q.p[1], q.p[2] - 0.7], 0.1, 2))] : [tubo([-3.4, y, z], [3.4, y, z], 0.16, 1), ...[-1, 1].map((s) => tubo([3.4 * s, y, z], [5.2 * s, y - 0.75, z], 0.16, 1))]), cil([-1.9, 6.95 + 0.55, 2.7], [1.9, 7.5, 2.7], 0.48)] },
 })
 const paralelas = (): Pieza => fija('paralelas', (o) => { for (const s of [-1, 1]) { tuboM(o, [2.75 * s, 13, -3.4], [2.75 * s, 13, 1.9], 0.19, 2); agarre(o, [2.75 * s, 13, 0.35], [0, 0, 1], 1.1); perfil(o, [[2.75 * s, 13, -3.3], [2.75 * s, 0.3, -4.0]], 0.3, 0.3); perfil(o, [[2.75 * s, 12.7, 1.2], [2.75 * s, 8.6, -3.45]], 0.2, 0.2); perfil(o, [[2.75 * s, 0.24, 2.4], [2.75 * s, 0.24, -6.4]], 0.32, 0.22, 4, { topes: true }) } perfil(o, [[-2.75, 1.9, -3.94], [2.75, 1.9, -3.94]], 0.26, 0.26); perfil(o, [[-2.75, 0.24, -5.6], [2.75, 0.24, -5.6]], 0.3, 0.2) })
 const domin = (ayuda: boolean): Demo => ({

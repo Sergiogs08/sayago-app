@@ -1,6 +1,6 @@
 # Estado
 
-Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. El historial está en los commits.
+Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `chatgpt/entrenador-3d` (sin fusionar). Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. El historial está en los commits.
 
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar con cada push. Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
@@ -13,8 +13,9 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **230 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
 ## Última entrega (26/12/2026)
-- [x] Entrenador virtual nuevo, hecho desde cero: cuerpo anatómico, cara de Sergio esculpida (sin usar píxeles de sus fotos), manos con agarre real, gesto y parpadeo. El mismo en portada, 230 ejercicios y mapas musculares
-- [x] Portada de entrada: el entrenador en color con los brazos cruzados, que gira con el dedo
+- [x] Entrenador virtual nuevo, hecho desde cero: cuerpo anatómico, cara de Sergio esculpida (sin usar píxeles de sus fotos), manos con agarre real, gesto y parpadeo. Se conserva en los ejercicios y mapas mientras se evalúa el piloto
+- [x] Portada de entrada con la sala de gimnasio 3D.
+- [ ] Piloto Vitruvian aislado en `tools/render/piloto`. Revisar sentadilla antes de extenderlo. La app aún usa atleta16.
 - [x] Los 230 ejercicios recolocados para el cuerpo nuevo y mirados uno a uno en cuatro momentos; choques con barra, mancuerna y máquina medidos (`tools/maniqui/choques.mts`)
 - [x] Mapa muscular corregido: porción clavicular del pecho, infraespinoso y redondos; el fuego sigue el borde real de cada músculo
 - [x] Cómo se rehace todo: `tools/render/LEEME.md`

@@ -11,3 +11,7 @@
 Las adaptaciones que contienen la anatomía se distribuyen con la misma licencia CC BY-SA 4.0.
 
 `gimnasio1.webp`, el gimnasio de detrás, es obra propia: está modelado e iluminado con `tools/plato/` y las máquinas del motor de SAYAGO.
+
+## Estudio externo de sentadilla
+
+Los guiones de `tools/render/piloto` utilizan [Vitruvian para CharMorph](https://github.com/Upliner/CharMorph-Vitruvian), de Sean Buckley y Olaf Delgado-Friedrichs, con aportaciones de SirMaxim, Upliner, AgentA1CR, Benjamin McDonnell y Mindfront. Licencia CC0 según config.yaml. Morfología, postura, iluminación y accesorios adaptados para este estudio. La malla de origen no se incluye aquí ni sustituye los recursos de la aplicación.

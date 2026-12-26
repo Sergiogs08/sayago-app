@@ -1,3 +1,4 @@
+import '../estilos/sin-webgl.css'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
 import type { Parte } from '../escena/partes.ts'
@@ -17,7 +18,7 @@ export function Lamina({ titulo, ancho, pie, pose, portada, heroe, alto = 46, to
   )
   if (pose) return (
     <main className="hoja con" aria-label={titulo} style={{ ['--portada' as string]: alto + 'svh', ...(ancho && { ['--ancho' as string]: ancho + 'px' }) }}>
-      <div className="cuerpo-hoja"><section className="portada"><Hueco pose={pose} tocar={tocar} etiqueta={etiqueta}>{sobre}</Hueco><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
+      <div className="cuerpo-hoja"><section className="portada" data-resumen={pose.rotulo}><Hueco pose={pose} tocar={tocar} etiqueta={etiqueta}>{sobre}</Hueco><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
     </main>
   )
   return (

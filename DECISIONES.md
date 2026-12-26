@@ -174,3 +174,11 @@ Se tiró el maniquí anterior y se hizo otro desde cero. Lo de arriba sobre su c
 Sin fotografías de nadie en la entrada. Es una sala propia trazada con luz real (`tools/plato/portada.py`): hormigón, el nombre iluminado por detrás,
 un rack con la barra cargada y las mismas máquinas que se ven en las demostraciones. El rótulo de la pared hace de logotipo: no se repite encima.
 Se entrega como vistas de un travelín, no como escena en tiempo real, porque así un móvil modesto ve la misma luz que un ordenador y pesa menos.
+
+## Piloto de sentadilla · 26/12/2026
+
+Se conserva WebGL2 en la aplicación. El estudio de Blender utiliza una malla independiente para valorar proporciones y apoyos antes de exportar. No se cargan sus recursos en el navegador. El perfil de inspección oculta el disco y el manguito cercanos para poder ver la espalda. La cámara de vídeo queda fija durante toda la repetición. No se usan referencias faciales personales.
+
+En las vistas de atleta que dependen de WebGL2, el rótulo pasa al flujo del documento cuando no hay contexto gráfico. Así la cabecera y el texto no se superponen. En Biblioteca se muestra el recuento y se puede restablecer la búsqueda y el filtro en una acción.
+
+El cambio de discos se calcula en el tiempo de presentación y dura 1,18 s nominales. Se conserva el orden de carga que devuelve el dominio. Se reutilizan las mallas del taller y la preferencia de sonido. En la columna el pasador es una pieza separada que comparte el desplazamiento del bloque seleccionado. En el jalón las poleas son fijas y la salida se calcula por tangencia.

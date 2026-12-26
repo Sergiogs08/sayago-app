@@ -1,3 +1,4 @@
+import '../estilos/biblioteca.css'
 import { useState } from 'react'
 import { nuevoId, useDatos } from '../datos/almacen.ts'
 import { buscarEjercicios, llano } from '../dominio/buscar.ts'
@@ -17,6 +18,9 @@ export function Biblioteca() {
   const es = buscarEjercicios(q, [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region))).sort(por)), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)
   // sin buscar nada, por zonas; al buscar o filtrar, una sola lista con lo que mejor casa primero
   const grupos: [string, Ejercicio[]][] = q.trim() || zona ? [['', es]] : ZONAS.map((z): [string, Ejercicio[]] => [z, es.filter((e) => MUSCULOS[e.primarios[0]!].region === z)]).filter(([, xs]) => xs.length)
+  const cantidad = v === 'ejercicios' ? es.length : as.length
+  const filtrando = !!(q.trim() || zona)
+  const limpiar = () => { ponQ(''); ponZ(''); abrir(null) }
   return (
     <Lamina titulo="Biblioteca" ancho={1120}>
       <div className="pila ancha">
@@ -24,11 +28,14 @@ export function Biblioteca() {
         <div className="pila"><Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); ponZ(''); abrir(null) }} />
         <input className="entrada" type="search" aria-label="Buscar" placeholder={v === 'ejercicios' ? 'Nombre, músculo o material' : 'Nombre o grupo'} value={q} onChange={(e) => ponQ(e.target.value)} />
         <div className="zonas" role="group" aria-label="Filtrar">{['', ...zonas].map((z) => <button key={z} type="button" aria-pressed={zona === z} onClick={() => { ponZ(z); abrir(null) }}>{z ? mayus(z) : 'Todos'}</button>)}</div>
-        <p className={q.trim() || zona || v === 'alimentos' ? 'suave chica num' : 'oculto'} role="status">{(v === 'ejercicios' ? es : as).length} {v}</p></div>
+        <div className="fila entre">
+          <span className="suave chica num" role="status">{cantidad} {cantidad === 1 ? v.slice(0, -1) : v}{zona && ` · ${mayus(zona)}`}</span>
+          {filtrando && <button className="boton chico" type="button" onClick={limpiar}>Limpiar filtros</button>}
+        </div></div>
         {v === 'ejercicios' ? grupos.map(([z, xs]) => <section key={z || 'todo'} className="pila junta">{z && <h2 className="fila entre"><span>{mayus(z)}</span><span className="suave num">{xs.length}</span></h2>}<ul className="galeria">{xs.map((e) => <li key={e.id} className={ab === e.id ? 'abierto' : undefined}><BotonVideo ej={e} foto /><button type="button" className="galeria-pie" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><b>{e.nombre}</b><span className="suave chica">{MUSCULOS[e.primarios[0]!].nombre}{e.propio && ', tuyo'}</span></button>{!tieneDemo(e.id) && !d.videoPropio(e.id) && <BotonVideo ej={e} />}
           {ab === e.id && <div className="pila junta detalle"><p className="suave">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}.</p><p>{e.preparacion}</p><ol className="numerada">{e.claves.map((c) => <li key={c}>{c}</li>)}</ol>{e.error && <p><b>Error habitual.</b> {e.error}</p>}<div><BotonVideo ej={e} falla /></div>{e.propio && <button type="button" className="boton chico" onClick={() => ponE(e)}>Editar</button>}</div>}</li>)}</ul></section>)
           : <ul className="lista doble">{as.map((a) => <li key={a.id} className="fila-boton"><span className="crece"><b>{a.nombre}</b>{a.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica num">P {num(a.p)}, H {num(a.h)}, G {num(a.g)} por 100 g</span></span><span className="num fijo">{num(a.kcal, 0)} kcal</span>{a.propio && <button type="button" className="enlace" onClick={() => ponE(a)}>Editar</button>}</li>)}</ul>}
-        {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide{q && ` con «${q}»`}{zona && ` en ${zona.toLowerCase()}`}.</p>}
+        {cantidad === 0 && <p className="suave">Sin resultados{q && ` con «${q}»`}{zona && ` en ${zona.toLowerCase()}`}. {filtrando && 'Prueba con otro nombre o limpia los filtros.'}</p>}
       </div>
       {edita && (v === 'ejercicios' ? <FormEj e={edita === 'nuevo' ? null : edita as Ejercicio} cerrar={() => ponE(null)} /> : <FormAl a={edita === 'nuevo' ? null : edita as Alimento} cerrar={() => ponE(null)} />)}
     </Lamina>

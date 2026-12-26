@@ -100,3 +100,11 @@ Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor);
 - Una imagen que no se ha regenerado engaña: antes de juzgarla, borrar la anterior.
 - Un aviso que aparece al salir de un campo mueve la ventana en pleno toque y el toque se pierde. Los avisos esperan a que acabe.
 - `inset` detrás de `top` lo anula: la columna fija del escritorio llevaba tiempo sin estar fija.
+
+## Piloto no publicado · 26/12/2026
+
+- Inventario reproducible en tools/render/piloto. 230 fichas con foto y postura, 170 con demostración del fallo. Los 59 registros de equipo máquina incluyen variantes. La prensa de 45 grados y la horizontal ya existen. Pendientes de distinguir o incorporar la vertical, la pendular y el remo en T con apoyo. No confundir la sentadilla en péndulo con una prensa.
+- Cuatro muestras numéricas por ejercicio (920 posturas). Este control comprueba coordenadas y desplazamiento conjunto de pila y selector. No certifica ausencia de choques.
+- Piloto 3D separado de atleta16. La geometría provisional, el agarre y las zapatillas no pasan aún el criterio de producción. Sin medición en teléfonos físicos.
+- Capturas locales de las secciones principales a 390 y 1440 px, sin WebGL para verificar la alternativa de texto. Recorrido de pausas en ambos tamaños. Pendiente completar series y el resto de recorridos.
+- Cambio de carga en WebGL2 reutilizando montaje y porLado. Se conserva el prefijo común y se retira el resto en orden inverso. Contrastar fotogramas de carga y descarga con 60, 100, 142,5 y 40 kg. Pendiente medir el tiempo efectivo en móvil.

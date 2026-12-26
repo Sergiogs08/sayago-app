@@ -1,6 +1,6 @@
 import type { Mano, Pie, Postura, Resuelto } from './esqueleto.ts'
 import { entre, espejo, G, gira, eje as giraEje, hacia, mas, menos, por, uni, type V } from './mates.ts'
-import { agarre, asa, asiento, ATRAS, banco, barra, cable, carro, DE_PIE, enfila, giraEjeX, giraX, jarra, laCarga, lastre, m, manc, mancs, NEU, pad, cuelga, pie, pie_, polea, PRO, sentado, silla, SUP, torreCable, type Demo, tobillera } from './material.ts'
+import { agarre, asa, asiento, ATRAS, banco, barra, cable, carro, DE_PIE, enfila, giraEjeX, giraX, jarra, laCarga, cargaPrevia, lastre, m, manc, mancs, NEU, pad, cuelga, pie, pie_, polea, PRO, sentado, silla, SUP, torreCable, type Demo, tobillera } from './material.ts'
 import { piezaMalla, tubo, type Pieza } from './motor.ts'
 import { cordon, fija, malla, montante, perfil, plataformaCajon, torno, tuboM, type Obra } from './taller.ts'
 import { montaje } from '../dominio/carga.ts'
@@ -11,7 +11,7 @@ export const cuerda = (r: Resuelto, h: V): Pieza[] => r.manos.flatMap((q) => { c
 /** Cable de un punto a una polea alta o baja en su columna */
 export const aPolea = (h: V, t: V, col: V, frente = 1, alto = 20): Pieza[] => [cable(h, t), ...polea(t), tubo(t, [col[0], t[1], col[2]], 0.16, 4), ...torreCable(col[0], col[2], alto, frente)]
 /** Barra Z: caña ondulada y manguitos cortos */
-export const barraZ = (c: V, inc = 0): Pieza[] => { const d = montaje(laCarga(), 10).discos, q = giraEje([1, 0, 0], inc * G); return [piezaMalla(malla('barraz', (o) => { const l = 3.6, on: V[] = [[-l, 0, 0], [-2.7, 0, 0], [-2.05, 0, 0.62], [-1.0, 0, -0.1], [-0.55, 0, 0.35], [0.55, 0, 0.35], [1.0, 0, -0.1], [2.05, 0, 0.62], [2.7, 0, 0], [l, 0, 0]]; perfil(o, on, 0.145, 0.145, 2, { codo: 0.3, canto: 0.145, lado: [0, 1, 0] }); for (const s of [-1, 1]) { torno(o, [0, 0, 0], [s, 0, 0], [[l - 0.1, 0.145], [l - 0.1, 0.34], [l + 0.1, 0.34], [l + 0.14, 0.25], [5.7, 0.25], [5.75, 0]], 2, 28); torno(o, [0, 0, 0], [s, 0, 0], [[5.72, 0.17], [5.78, 0.14], [5.78, 0]], 1, 20) } }), c, q), ...[-1, 1].flatMap((s) => enfila(mas(c, [s * 3.75, 0, 0]), [s, 0, 0], d))] }
+export const barraZ = (c: V, inc = 0): Pieza[] => { const d = montaje(laCarga(), 10).discos, q = giraEje([1, 0, 0], inc * G); return [piezaMalla(malla('barraz', (o) => { const l = 3.6, on: V[] = [[-l, 0, 0], [-2.7, 0, 0], [-2.05, 0, 0.62], [-1.0, 0, -0.1], [-0.55, 0, 0.35], [0.55, 0, 0.35], [1.0, 0, -0.1], [2.05, 0, 0.62], [2.7, 0, 0], [l, 0, 0]]; perfil(o, on, 0.145, 0.145, 2, { codo: 0.3, canto: 0.145, lado: [0, 1, 0] }); for (const s of [-1, 1]) { torno(o, [0, 0, 0], [s, 0, 0], [[l - 0.1, 0.145], [l - 0.1, 0.34], [l + 0.1, 0.34], [l + 0.14, 0.25], [5.7, 0.25], [5.75, 0]], 2, 28); torno(o, [0, 0, 0], [s, 0, 0], [[5.72, 0.17], [5.78, 0.14], [5.78, 0]], 1, 20) } }), c, q), ...[-1, 1].flatMap((s) => enfila(mas(c, [s * 3.75, 0, 0]), [s, 0, 0], d, true, montaje(cargaPrevia(), 10).discos, 2))] }
 export const esterilla = (z: number, l = 4.6): Pieza => piezaMalla(malla('esterilla' + l, (o) => { perfil(o, [[0, 0, -l], [0, 0, l]], 2.5, 0.1, 5, { canto: 0.08 }); for (const s of [-1, 1]) perfil(o, [[2.3 * s, 0.1, -l + 0.2], [2.3 * s, 0.1, l - 0.2]], 0.03, 0.012, 1, { canto: 0.01 }) }), [0, 0.1, z])
 export const tumbado: Postura['tronco'] = { cadera: [0, 5.28, 0], rot: [-83, 0, 0], esp: [-9, 0, 0] }
 export const pisaBanco = pie(2.5, 3.5, 18, { polo: [0.5, 1, 0.35] })

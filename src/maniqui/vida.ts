@@ -11,10 +11,13 @@ export const CICLO = 4.7
 const suave = (x0: number) => { const x = x0 + 0.05 * Math.sin(2 * Math.PI * x0); return x * x * x * (x * (6 * x - 15) + 10) }
 /** Coge aire al bajar y lo suelta al hacer fuerza: de -1 a 1 */
 export const aire = (t: number, baja: boolean) => { const b = TRAMOS[0] + TRAMOS[1], c = TRAMOS[2] + TRAMOS[3], r = t % CICLO, x = baja ? r : (r + b) % CICLO; return x < b ? -Math.cos((x / b) * Math.PI) : Math.cos(((x - b) / c) * Math.PI) }
-export function momento(t: number, baja: boolean): { k: number; fase: 0 | 1 | 2 | 3 } {
+export function momento(t: number, baja: boolean, ejercicio = ''): { k: number; fase: 0 | 1 | 2 | 3 } {
   // Si el ejercicio empieza arriba, primero baja; si empieza estirado, primero sube
   const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = t % CICLO
-  for (const f of orden) { if (r < TRAMOS[f]) { const x = suave(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
+  for (const f of orden) { if (r < TRAMOS[f]) { const u = r / TRAMOS[f]
+    // Una breve pérdida de velocidad en la fase concéntrica, sin cambiar el tiempo total.
+    const esfuerzo = ejercicio === 'sentadilla' ? .036 : ejercicio === 'prensa' ? .024 : ejercicio === 'jalon' ? .015 : 0
+    const x = suave(f === 2 ? u + esfuerzo * Math.sin(2 * Math.PI * u) : u); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
   return { k: 0, fase: orden[0] }
 }
 

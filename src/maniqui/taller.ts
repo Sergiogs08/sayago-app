@@ -120,7 +120,11 @@ const costado = (alto: number, e: number): [number, number][] => { const a = 1.0
 export const letrero = (alto: number) => malla('letrero' + alto, (o) => chapa(o, 0, costado(alto, 0.2).map(([z, y]) => [z - ZP, y - alto / 2] as [number, number]), 0.03, 7), { cara: 'x', zona: [0, 0, 3.3, 3.3], ancho: 1024, alto: 1024, pinta: (x) => { x.translate(512, 512); x.rotate(-Math.PI / 2); x.font = LETRA(860, '148px'); let a = -((6 - 1) * 148) / 2; for (const c of 'SAYAGO') { x.fillText(c, a, 0); a += 148 } } })
 const placa = (o: Obra, y: number) => perfil(o, [[-1.04, y, ZP], [1.04, y, ZP]], 0.42, 0.125, 7, { canto: 0.03 })
 /** Las placas elegidas, que suben con el cable, y su pasador */
-export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14); for (const s of [-1, 1]) torno(o, [0.35, Y0 + (PLACAS - n) * PASO, ZP], [0, 0, s], [[0.3, 0.05], [0.46, 0.05], [0.46, 0.15], [0.82, 0.15], [0.88, 0.1], [0.88, 0]], 3, 18) }
+export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14) }
+export const alturaPin = (n: number) => Y0 + (PLACAS - n) * PASO
+export const pinPila = () => malla('pinPila', o => {
+  torno(o, [0.35, 0, ZP], [0, 0, 1], [[0.08, 0.045], [0.48, 0.045], [0.48, 0.125], [0.78, 0.125], [0.84, 0.10], [0.84, 0]], 3, 18)
+})
 /** Los kilos de cada placa, de arriba abajo */
 export const kilosPlaca = (salto: number): Rotulo => ({ cara: 'z', zona: [-1.04, Y0 - PASO / 2, 1.04, Y0 + (PLACAS - 0.5) * PASO], ancho: 256, alto: 512, pinta: (x) => { x.font = LETRA(800, '21px'); for (let i = 0; i < PLACAS; i++) x.fillText(num((i + 1) * salto), 62, (i + 0.5) * 32 + 1) } })
 
@@ -129,15 +133,15 @@ const DISCO: Record<number, [number, number]> = { 25: [2.25, 0.23], 20: [2.25, 0
 export const grueso = (kg: number) => DISCO[kg]![1] * 2 + 0.015
 /** Disco de hierro fundido: aro, plato hundido con cuatro nervios, buje y letras en relieve */
 export function discoHierro(kg: number): Malla {
-  const [R, t] = DISCO[kg]!, h = 0.27, gr = R > 1.2
+  const [R, t] = DISCO[kg]!, h = 0.255, gr = R > 1.2, buje = Math.max(.272, (h + .047) / R)
   return malla('disco' + kg, (o) => {
-    const cara: [number, number][] = [[t * 0.9, h], [t * 0.96, h + 0.03], [t * 0.96, R * 0.265], [t * 0.86, R * 0.285], [t * 0.42, R * 0.3], [t * 0.36, R * 0.32], [t * 0.36, R * 0.795], [t * 0.5, R * 0.815], [t * 0.9, R * 0.845], [t, R * 0.86], [t, R * 0.972], [t * 0.82, R * 0.995], [t * 0.5, R]]
+    const cara: [number, number][] = [[t * 0.9, h], [t * 0.96, h + 0.03], [t * 0.96, R * buje], [t * 0.86, R * (buje + .02)], [t * 0.42, R * (buje + .032)], [t * 0.36, R * (buje + .05)], [t * 0.36, R * 0.795], [t * 0.5, R * 0.815], [t * 0.9, R * 0.845], [t, R * 0.86], [t, R * 0.972], [t * 0.82, R * 0.995], [t * 0.5, R]]
     torno(o, [0, 0, 0], [1, 0, 0], [[-t * 0.9, h], ...cara.slice(1).map(([x, r]) => [-x, r] as [number, number]), ...cara.slice(1).reverse(), [t * 0.9, h]], 7, 72); torno(o, [0, 0, 0], [1, 0, 0], [[t * 0.9, h], [-t * 0.9, h]], 2, 32)
-    if (gr) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, u = (r: number): V => [s * t * 0.46, Math.sin(a) * r, Math.cos(a) * r]; perfil(o, [u(R * 0.27), u(R * 0.83)], R * 0.024, t * 0.26, 7, { canto: R * 0.02, lado: [0, Math.cos(a), -Math.sin(a)] }) }
+    if (gr) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, u = (r: number): V => [s * t * 0.46, Math.sin(a) * r, Math.cos(a) * r]; perfil(o, [u(R * buje), u(R * 0.83)], R * 0.033, t * 0.32, 7, { canto: R * 0.02, lado: [0, Math.cos(a), -Math.sin(a)] }) }
   }, { cara: 'x', zona: [0, 0, R, R], ancho: 512, alto: 512, pinta: (x) => {
-    const arco = (tx: string, a0: number, paso: number, r: number, al: number) => { x.font = LETRA(860, al + 'px'); [...tx].forEach((c, i) => { const a = a0 + (i - (tx.length - 1) / 2) * paso; x.save(); x.translate(256 + Math.sin(a) * r, 256 - Math.cos(a) * r); x.rotate(a); x.fillText(c, 0, 0); x.restore() }) }
-    if (gr) { arco('SAYAGO', 0, 0.235, 152, 50); arco('SAYAGO', Math.PI, 0.235, 152, 50); for (const [q, a, b] of [[116, num(kg), 'KG'], [396, num(Math.round(kg * 2.2046)), 'LB']] as const) { x.font = LETRA(860, (a.length > 2 ? 40 : 52) + 'px'); x.fillText(a, q, 234); x.font = LETRA(860, '40px'); x.fillText(b, q, 281) } }
-    else { arco('SAYAGO', 0, 0.3, 142, 52); arco(num(kg) + ' KG', Math.PI, 0.26, 142, 58) }
+    const arco = (tx: string, a0: number, paso: number, r: number, al: number) => { x.font = LETRA(860, al + 'px'); [...tx].forEach((c, i) => { const inferior = a0 === Math.PI, a = a0 + (i - (tx.length - 1) / 2) * paso * (inferior ? -1 : 1); x.save(); x.translate(256 + Math.sin(a) * r, 256 - Math.cos(a) * r); x.rotate(a - a0); x.fillText(c, 0, 0); x.restore() }) }
+    if (gr) { arco('SAYAGO', 0, 0.245, 163, 46); arco('SAYAGO', Math.PI, 0.245, 163, 46); for (const [q, a, b] of [[116, num(kg), 'KGS'], [396, num(Math.round(kg * 2.2046)), 'LBS']] as const) { x.font = LETRA(860, (a.length > 2 ? 40 : 52) + 'px'); x.fillText(a, q, 234); x.font = LETRA(820, '34px'); x.fillText(b, q, 281) } }
+    else { arco('SAYAGO', 0, 0.265, 162, 46); arco(num(kg) + ' KG', Math.PI, 0.245, 162, 46) }
   } })
 }
 /** Mancuerna redonda de gimnasio: crece con los kilos y los lleva escritos en la tapa */

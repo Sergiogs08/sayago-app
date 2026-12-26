@@ -1,0 +1,15 @@
+/* Al abrir la ficha, conservar la proporción del vídeo y dejar las claves a la vista. */
+@media (min-width: 800px) {
+  .galeria > li.abierto {
+    display: grid;
+    grid-template-columns: minmax(240px, 40%) minmax(0, 1fr);
+    gap: 12px 24px;
+    align-items: start;
+    padding: 18px;
+    border-radius: var(--r);
+    background: var(--alza);
+  }
+  .galeria > li.abierto > .ver-foto { grid-area: 1 / 1 / span 3; }
+  .galeria > li.abierto > :not(.ver-foto) { grid-column: 2; }
+  .galeria > li.abierto .galeria-pie { padding-top: 0; font-size: 1.25rem; }
+}

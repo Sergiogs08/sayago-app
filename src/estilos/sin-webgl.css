@@ -1,0 +1,28 @@
+/* Sin lienzo no hay coordenadas para situar el rótulo. El título vuelve
+   al flujo de su propia sección, también con texto ampliado. */
+body:has(.lienzo[data-gl=no]) .rotulo { display: none; }
+body:has(.lienzo[data-gl=no]) .hoja.con .cuerpo-hoja:has(> .portada[data-resumen]) {
+  display: block;
+  max-width: 760px;
+  margin-inline: auto;
+  width: 100%;
+}
+body:has(.lienzo[data-gl=no]) .hoja.con .portada[data-resumen] {
+  display: flex;
+  height: auto;
+  min-height: 0;
+  padding-top: calc(88px + var(--isla));
+  gap: 12px;
+}
+body:has(.lienzo[data-gl=no]) .hoja.con .portada[data-resumen]::after,
+body:has(.lienzo[data-gl=no]) .hoja.con .portada[data-resumen] > .hueco:not(:has(*)) { display: none; }
+body:has(.lienzo[data-gl=no]) .hoja.con .portada[data-resumen]::before {
+  content: attr(data-resumen);
+  margin-inline: var(--lado);
+  font-size: clamp(32px, 9vw, 52px);
+  font-weight: 800;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+}
+body:has(.lienzo[data-gl=no]) .hoja.con .portada[data-resumen] .portada-texto { padding-top: 0; }
