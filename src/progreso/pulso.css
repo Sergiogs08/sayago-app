@@ -40,3 +40,13 @@
  .sg-pulso[data-movimiento=auto] .sg-vitrina button[aria-pressed=true] svg { animation:sg-premio .35s ease-out }
  @keyframes sg-premio { 0% {transform:scale(.86) rotate(-8deg)} 65% {transform:scale(1.08)} }
 }
+.sg-en-vivo,.sg-cierre { padding: .85rem 1rem; border-radius: 16px; background:var(--alza); border:1px solid var(--linea) }
+.sg-en-vivo summary { cursor:pointer; font-weight:700; padding-block:.45rem }
+.sg-en-vivo select { display:block; font:inherit; width:100%; padding:10px; color:var(--tinta); border-radius:10px; background:var(--hoja); border:1px solid var(--linea) }
+.sg-cierre { display:grid; gap:6px; border-left:3px solid var(--oro) }
+.sg-cierre h2 { color:var(--oro) }
+.sg-pulso .sg-acciones { display:flex; flex-wrap:wrap }
+.sg-pulso .sg-analisis { display:grid; gap:8px; padding-block:8px; }
+.sg-pulso .sg-analisis p { padding-left:12px; border-left:2px solid var(--oro) }
+.sg-pulso .sg-barras small { white-space:nowrap; font-size:.72rem }
+.sg-pulso .sg-barras .sg-hoy { color:var(--oro) }

@@ -79,3 +79,33 @@ test('una serie borrada deja de sumar en la vitrina',()=>{
   const s={...b.series.s, ejercicioId:'press-banca',kg:200,borrada:true}
   expect(carrera(cerradas([{...b,series:{s}}],fecha),fecha).bancaKg).toBe(0)
 })
+
+import { distribucion, lecturas, referencia, resultado } from '../src/progreso/criterios.ts'
+test('solo una semana completamente protegida conserva la racha sin XP extra',()=>{
+  const ss=cerradas([dia('2026-03-16'),b],fecha)
+  const pausa={desde:'2026-03-23',hasta:'2026-03-29'}
+  expect(carrera(ss,fecha,[pausa])).toMatchObject({racha:2,xp:600})
+  expect(carrera(ss,fecha,[{...pausa,hasta:'2026-03-28'}]).racha).toBe(1)
+})
+test('en vivo no se salta una sesión con carga distinta salvo al pedir la mejor histórica',()=>{
+  const ss=cerradas([a,dia(fecha,6,110)],fecha)
+  expect(referencia(ss,'b',100,false)).toBeUndefined()
+  expect(referencia(ss,'b',100,true)?.fecha).toBe(a.fecha)
+})
+test('no premia una repetición más si también aumenta el esfuerzo',()=>{
+  expect(resultado(a.series.s,{...b.series.s,rir:0})).toMatchObject({supera:false,titulo:'Esfuerzo distinto'})
+})
+test('Coach distingue más reserva de datos ausentes',()=>{
+  const reglas=(rir:number|null)=>lecturas(datos(a,dia(fecha,8,100,rir)).filas,2,1,1).join(' ')
+  expect(reglas(2)).toContain('más reserva')
+  expect(reglas(null)).toContain('Faltan registros')
+  expect(reglas(null)).not.toContain('o menos')
+  expect(reglas(1)).toContain('o menos')
+})
+test('el mapa separa trabajo principal de indirecto y cuenta días únicos',()=>{
+  const ss=cerradas([a,b,{...b,id:'otra'}],fecha)
+  const mapa=new Map([[ej.id,ej]])
+  expect(distribucion(ss,mapa,'pecho_medio',fecha).at(-1)).toMatchObject({principal:2,secundaria:0,dias:1})
+  mapa.set(ej.id,{...ej,primarios:[],secundarios:['pecho_medio']})
+  expect(distribucion(ss,mapa,'pecho_medio',fecha).at(-1)).toMatchObject({principal:0,secundaria:2,dias:0})
+})

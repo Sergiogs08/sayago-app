@@ -1,8 +1,9 @@
+import { continuidad, referencia, resultado } from './criterios.ts'
 import { cargaDe, fuerzaDe, series, type Expediente } from '../dominio/analisis.ts'
 import { lunes, sumar } from '../dominio/fechas.ts'
 import type { Ejercicio, Serie } from '../dominio/tipos.ts'
 
-type Cerrada = { id: string; fecha: string; plan: string; filas: Serie[] }
+type Cerrada = { id: string; fecha: string; plan: string; dia:string; completa:boolean; filas: Serie[] }
 
 export function cerradas(ss: Expediente['sesiones'], hoy: string): Cerrada[] {
   const vistas = new Set<string>()
@@ -10,20 +11,14 @@ export function cerradas(ss: Expediente['sesiones'], hoy: string): Cerrada[] {
     if (!s.fin || s.fecha > hoy || vistas.has(s.id)) return []
     vistas.add(s.id)
     const filas = series(s).filter(q => Number.isFinite(q.kg) && q.kg >= 0 && Number.isInteger(q.reps))
-    return filas.length ? [{ id: s.id, fecha: s.fecha, plan: s.planId, filas }] : []
+    return filas.length ? [{ id: s.id, fecha: s.fecha, plan: s.planId, dia:s.diaId, completa:s.previstas>0 && filas.length>=s.previstas, filas }] : []
   })
 }
 
 /** Una semana activa requiere una sesión terminada. La semana en curso no corta la racha. */
-export function carrera(ss: Cerrada[], hoy: string) {
+export function carrera(ss: Cerrada[], hoy: string, pausas: Parameters<typeof continuidad>[2] = []) {
   const semanas = new Set(ss.map(s => lunes(s.fecha)))
-  let mejor = 0, tramo = 0, previa = ''
-  for (const f of semanas) {
-    tramo = previa && sumar(previa, 7) === f ? tramo + 1 : 1
-    previa = f
-    mejor = Math.max(mejor, tramo)
-  }
-  const racha = previa && previa >= sumar(lunes(hoy), -7) ? tramo : 0
+  const {mejor,racha}=continuidad(semanas,hoy,pausas)
   const dias = new Set(ss.map(s => s.fecha)).size
   const xp = dias * 100 + semanas.size * 200
   const bancaKg = ss.reduce((max,s) => s.filas.reduce((k,q) => q.ejercicioId === 'press-banca' ? Math.max(k,q.kg) : k,max),0)
@@ -79,12 +74,11 @@ export function ghost(filas: Fila[], personal: boolean) {
   const mejor = (a: Serie, b: Serie) => b.reps > a.reps ||
     (b.reps === a.reps && (b.rir ?? -1) > (a.rir ?? -1)) ? b : a
   for (const kg of new Set([hoy.mejor.kg, ...hoy.filas.map(q => q.kg)])) {
-    const prev = (personal ? filas.slice(0,-1) : filas.slice(-2,-1)).flatMap(f => f.filas.filter(q => q.kg === kg))
-    if (!prev.length) continue
-    const a = prev.reduce(mejor), b = hoy.filas.filter(q => q.kg === kg).reduce(mejor)
-    const delta = b.reps - a.reps
-    const rir = a.rir !== null && b.rir !== null ? b.rir - a.rir : null
-    return { a, b, delta, rir, fecha: filas.find(f => f.filas.includes(a))!.fecha, supera: delta > 0 || (delta === 0 && rir !== null && rir > 0) }
+    const ref=referencia(filas.slice(0,-1),hoy.mejor.ejercicioId,kg,personal)
+    if(!ref) continue
+    const a=ref.serie, b=hoy.filas.filter(q=>q.kg===kg).reduce(mejor)
+    return {a,b,fecha:ref.fecha,...resultado(a,b)}
+
   }
 }
 
@@ -96,7 +90,11 @@ export function comparar(filas: Fila[], porPlan: boolean, semanas: number, fecha
       : i ? f.fecha >= corte : f.fecha >= inicio && f.fecha < corte)
     if (!grupo.length) return null
     const mejor = grupo.reduce((a,b) => b.valor > a.valor ? b : a)
-    return { desde: grupo[0].fecha, hasta: grupo.at(-1)!.fecha, plan: mejor.plan,
+    const series=grupo.flatMap(f=>f.filas)
+    const esfuerzo=series.flatMap(q=>q.rir===null?[]:[q.rir])
+    const dias=new Set(grupo.map(f=>f.fecha)).size
+    const media=esfuerzo.length?esfuerzo.reduce((t,v)=>t+v,0)/esfuerzo.length:null
+    return { dias, media, registradas:esfuerzo.length, desde: grupo[0].fecha, hasta: grupo.at(-1)!.fecha, plan: mejor.plan,
       sesiones: grupo.length, series: grupo.reduce((n,f) => n + f.filas.length, 0), mejor: mejor.mejor }
   })
 }

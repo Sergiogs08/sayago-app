@@ -41,7 +41,7 @@ export function Vitrina({hitos}: Pick<ReturnType<typeof carrera>,'hitos'>) {
 }
 
 /** PNG vertical sin identificadores, nombre del atleta ni notas. */
-export function descargar(texto: string) {
+export function descargar(texto: string, record=false) {
   const c=document.createElement('canvas')
   c.width=1080; c.height=1920
   const p=c.getContext('2d')
@@ -59,10 +59,14 @@ export function descargar(texto: string) {
   datos.forEach((dato,i)=>{
     const y=520+380*i
     p.fillStyle='#484a50'; p.fillRect(86,y,900,2)
-    linea(dato.split(' ')[0],y+217,200,'#fff')
-    linea(dato.split(' ')[1].toUpperCase(),y+298,48,acento)
+    if (record) {
+      linea(dato,y+210,i===0?142:82,i===0?acento:'#fff')
+    } else {
+      linea(dato.split(' ')[0],y+217,200,'#fff')
+      linea(dato.split(' ')[1].toUpperCase(),y+298,48,acento)
+    }
   })
-  linea('ENTRENAMIENTO    /    RESUMEN',1770,36,'#b3b6be')
+  linea(record?'ENTRENAMIENTO    /    RÉCORD':'ENTRENAMIENTO    /    RESUMEN',1770,36,'#b3b6be')
   const a=document.createElement('a')
-  a.href=c.toDataURL('image/png'); a.download='SAYAGO-'+periodo.slice(-10)+'.png'; a.click()
+  a.href=c.toDataURL('image/png'); a.download=(record?'SAYAGO-Record-':'SAYAGO-')+periodo.slice(-10)+'.png'; a.click()
 }
