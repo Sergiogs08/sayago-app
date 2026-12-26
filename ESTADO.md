@@ -23,9 +23,9 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 
 La rama `chatgpt/entrenador-3d` quedó descartada por su dueño; no se usa.
 
-## Auditoría integral (26/12/2026): lista en local, sin publicar
-- [x] Problemas, arreglos, medidas y notas en `AUDITORIA.md`. Restauración: etiqueta local `antes-de-auditoria`
-- [ ] Con permiso de Sergio, y en este orden: aplicar `supabase/migrations/20261226000003_escala.sql` en la base real y publicar. La app nueva también funciona con la base sin migrar
+## Auditoría integral (26/12/2026)
+- [x] Problemas, arreglos, medidas y notas en `AUDITORIA.md`
+- [x] `20261226000003_escala.sql` aplicada en la base real y versión publicada, con permiso de Sergio
 
 ## Falta, y depende de personas
 - [ ] Cada cliente entra y da su permiso; hasta entonces la base no admite sus datos

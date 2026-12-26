@@ -1,6 +1,6 @@
 # Auditoría integral (26/12/2026)
 
-Punto de restauración: etiqueta local `antes-de-auditoria` (la versión publicada antes de empezar). Los cambios están en commits locales, sin publicar. La base real no se ha tocado: la migración `20261226000003_escala.sql` solo se ha aplicado en local.
+Punto de restauración: etiqueta local `antes-de-auditoria` (la versión publicada antes de empezar). Publicada el 26/12/2026 con permiso de Sergio, junto con la migración `20261226000003_escala.sql`. Los registros de la base real quedaron idénticos (misma huella antes y después).
 
 Gravedad: **A** pérdida de datos, bloqueo o cifra que engaña; **B** molesta de verdad; **C** acabado.
 
