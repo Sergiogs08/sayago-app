@@ -1,4 +1,4 @@
-import { adherencia, dietaDe, entre, extrasDe, mediaMovil, pesos, type Expediente } from './analisis.ts'
+import { cercania, adherencia, dietaDe, entre, extrasDe, mediaMovil, pesos, type Expediente } from './analisis.ts'
 import { diasEntre, hoy as deHoy, lunes, sumar } from './fechas.ts'
 import type { Dia, Diario, Foto3, Medida } from './tipos.ts'
 
@@ -64,6 +64,7 @@ const media = (xs: (number | undefined)[]) => { const v = xs.filter((x): x is nu
 /** ¿Siguió la dieta? Lo que dijo; si no lo dijo, lo que marcó comida a comida. */
 export function dietaDia(x: Expediente, d: Dia): 'si' | 'parcial' | 'no' | null {
   if (d.dieta) return d.dieta
+  const c = cercania(x, d); if (c !== null) return c === 1 ? 'si' : c ? 'parcial' : 'no'
   const t = x.dieta && Object.keys(d.comidas).length ? dietaDe(x.dieta.contenido, x.rutina?.contenido ?? null, d.fecha) : null; if (!t?.comidas.length) return null
   const k = Object.values(d.comidas).filter(Boolean).length / t.comidas.length; return k >= 0.99 ? 'si' : k >= 0.5 ? 'parcial' : 'no'
 }

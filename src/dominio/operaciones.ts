@@ -6,7 +6,7 @@ export class Rechazo extends Error {}
 
 const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial']
 /** También los puede escribir el preparador: las medidas que toma él, los días que trae de sus hojas y las pausas que le cuentan de palabra */
-const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa']
+const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa']
 /** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
 export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
@@ -49,8 +49,8 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    const suya = (previo.clase === 'medida' || previo.clase === 'pausa') && previo.atletaId === u.atletaId
-    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
+    const suya = (previo.clase === 'medida' || previo.clase === 'pausa' || previo.clase === 'despensa') && previo.atletaId === u.atletaId
+    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 
@@ -83,7 +83,7 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
 const contenidoCompleto = (p: Plan) => p.tipo === 'rutina'
   ? (p.contenido as Rutina).dias.some((d) => d.items.length)
-  : (p.contenido as Dieta).dias.some((d) => d.comidas.some((c) => c.items.length))
+  : (p.contenido as Dieta).dias.some((d) => (d.meta?.kcal ?? 0) > 0 || d.comidas.some((c) => c.items.length))
 
 /** Une dos copias campo a campo: gana la marca de tiempo más reciente de cada uno, no la copia entera. */
 function unirCampos<T extends { m: Record<string, number> }>(a: T, b: T, campos: (keyof T & string)[]): T {
@@ -101,7 +101,7 @@ export function unirSesion(a: Sesion, b: Sesion): Sesion {
 export function unirDia(a: Dia, b: Dia): Dia {
   const r = unirCampos(a, b, [...CAMPOS_DIA])
   r.comidas = { ...a.comidas }
-  for (const [k, v] of Object.entries(b.comidas)) { const c = 'c:' + k; if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r.comidas[k] = v; r.m[c] = b.m[c] } }
+  for (const [k, v] of Object.entries(b.comidas)) { const c = 'c:' + k; if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r.comidas[k] = v; r.m[c] = b.m[c]; const { [k]: _, ...z } = r.valores ?? {}, n = b.valores?.[k]; if (n || r.valores) r.valores = n ? { ...z, [k]: n } : z } }
   if (a.extras || b.extras) { r.extras = { ...a.extras }; for (const e of Object.values(b.extras ?? {})) if (!r.extras[e.id] || e.at > r.extras[e.id]!.at) r.extras[e.id] = e }
   return r
 }

@@ -1,11 +1,12 @@
 /** Cuánto hay que mover cada cojín, por su normal, para que la piel apoye en él hundiéndose un poco. Uso: node --experimental-transform-types tools/maniqui/apoyos.mts parte partes */
+import { VER } from '../../src/maniqui/indice.ts'
 import { readFileSync } from 'node:fs'
 import { TODOS } from '../../src/maniqui/ejercicios.ts'
 import { leerCuerpo } from '../../src/maniqui/motor.ts'
 import { resolver } from '../../src/maniqui/esqueleto.ts'
 import { medidor } from '../../src/maniqui/piel.ts'
 import { gira } from '../../src/maniqui/mates.ts'
-const b = readFileSync(new URL('../../public/maniqui/atleta16.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any, BLANDO = 0.13, punto = medidor(c)
+const b = readFileSync(new URL(`../../public/maniqui/atleta${process.env.CUERPO ?? VER}.bin`, import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any, BLANDO = 0.13, punto = medidor(c)
 const m = +process.argv[2]! || 0, n = +process.argv[3]! || 1, no = new Set(c.sigue.map((h: string, i: number) => /^(ant|mano|dedos)/.test(h) ? i : -1))
 for (const id of Object.keys(TODOS).filter((_, i) => i % n === m)) {
   const d: any = TODOS[id], ks = [0, 0.25, 0.5, 0.75, 1], sal: number[][] = []

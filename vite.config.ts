@@ -12,8 +12,11 @@ const vision = (): Plugin => ({
   generateBundle() { for (const [u, f] of Object.entries(MOTOR)) this.emitFile({ type: 'asset', fileName: u.slice(1), source: deMotor(f) }) },
 })
 
+/** Cambia al rehacer el catálogo de alimentos: así los móviles se bajan el nuevo */
+const CATALOGO = '1'
+
 export default defineConfig(({ mode }) => ({
-  define: { __DEMO__: JSON.stringify(mode !== 'production'), __VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)) },
+  define: { __DEMO__: JSON.stringify(mode !== 'production'), __CATALOGO__: JSON.stringify(CATALOGO), __VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)) },
   plugins: [
     react(), vision(),
     VitePWA({
@@ -34,10 +37,10 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/(maniqui|vision)\//],
-        globIgnores: ['**/figura/6/hd/**', '**/comidas/**', '**/maniqui/**', '**/vision/**', '**/sala/**'],
+        navigateFallbackDenylist: [/^\/(maniqui|vision|alimentos)\//],
+        globIgnores: ['**/figura/7/hd/**', '**/comidas/**', '**/maniqui/**', '**/vision/**', '**/sala/**'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-17', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-16', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/6\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-6', expiration: { maxEntries: 100 } } }, { urlPattern: /\/sala\//, handler: 'CacheFirst', options: { cacheName: 'sala-1', expiration: { maxEntries: 30 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-19', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-18', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/7\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-7', expiration: { maxEntries: 100 } } }, { urlPattern: /\/sala\//, handler: 'CacheFirst', options: { cacheName: 'sala-1', expiration: { maxEntries: 30 } } }, { urlPattern: /\/alimentos\//, handler: 'CacheFirst', options: { cacheName: 'alimentos-' + CATALOGO, expiration: { maxEntries: 6 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

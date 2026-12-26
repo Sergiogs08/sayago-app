@@ -4,18 +4,39 @@ import type { Gesto } from './motor.ts'
  * Hubo balanceo, muecas, miradas, temblor y carne que vibraba: enseñaban peor el ejercicio y se quitaron. */
 
 /** Bajar, estirado, subir y arriba, en segundos. Todas las repeticiones son iguales */
-export const TRAMOS = [2.3, 0.4, 1.4, 0.6] as const
-export const CICLO = 4.7
+export const TRAMOS = [2.4, 0.4, 1.6, 0.6] as const
+export const CICLO = 5
 
-/** Arranca y frena suave, y por el medio va casi a velocidad constante, como una carga de verdad */
-const suave = (x0: number) => { const x = x0 + 0.05 * Math.sin(2 * Math.PI * x0); return x * x * x * (x * (6 * x - 15) + 10) }
+const sube = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** Un recorrido de 0 a 1 a partir de su velocidad en cada instante */
+const camino = (v: (x: number) => number) => { const N = 240, s = [0]; for (let i = 1; i <= N; i++) s.push(s[i - 1]! + v((i - 0.5) / N)); const T = s[N]!; return (x: number) => { const p = Math.max(0, Math.min(1, x)) * N, i = Math.min(N - 1, Math.floor(p)); return (s[i]! + (s[i + 1]! - s[i]!) * (p - i)) / T } }
+/** La bajada, frenada: coge velocidad pronto y la mantiene. La subida arranca fuerte, se atasca antes de la mitad, vuelve a ganar velocidad y termina sin golpe */
+const frena = camino((x) => sube(0, 0.24, x) * sube(1, 0.68, x)), empuja = camino((x) => sube(0, 0.24, x) * sube(1, 0.56, x) * (1 - 0.40 * Math.exp(-(((x - 0.46) / 0.13) ** 2))))
 /** Coge aire al bajar y lo suelta al hacer fuerza: de -1 a 1 */
 export const aire = (t: number, baja: boolean) => { const b = TRAMOS[0] + TRAMOS[1], c = TRAMOS[2] + TRAMOS[3], r = t % CICLO, x = baja ? r : (r + b) % CICLO; return x < b ? -Math.cos((x / b) * Math.PI) : Math.cos(((x - b) / c) * Math.PI) }
 export function momento(t: number, baja: boolean): { k: number; fase: 0 | 1 | 2 | 3 } {
   // Si el ejercicio empieza arriba, primero baja; si empieza estirado, primero sube
   const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = t % CICLO
-  for (const f of orden) { if (r < TRAMOS[f]) { const x = suave(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
+  for (const f of orden) { if (r < TRAMOS[f]) { const x = (f === 2 ? empuja : frena)(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
   return { k: 0, fase: orden[0] }
+}
+
+/** Dónde está la carga apoyada: con pila de placas, abajo; si no, en la salida. Ahí se cambia el peso */
+export const apoyo = (baja: boolean, pila: boolean) => pila && baja ? { k: 1, t: TRAMOS[0] + TRAMOS[1] / 2 } : { k: 0, t: 0 }
+/** Cambiar el peso: el atleta vuelve a la posición de apoyo, se cambian los discos o el pasador y sigue. Si llegan varios cambios seguidos, va directo al último */
+export class Cambio {
+  kg: number; antes: number; private quiere: number; entra = 1; /** de 0 a 1, cuánto se ha parado */ para = 0
+  constructor(kg: number) { this.kg = this.antes = this.quiere = kg }
+  get anda() { return this.entra < 1 || this.kg !== this.quiere }
+  pide(kg: number, ya = false) { this.quiere = kg; if (ya) { this.kg = this.antes = kg; this.entra = 1; this.para = 0 } }
+  /** Devuelve si acaba de terminar */
+  paso(dt: number): boolean {
+    if (!this.anda) return false; if (this.para < 1) { this.para = Math.min(1, this.para + dt / 0.28); return false }
+    if (this.entra >= 1) { this.antes = this.kg; this.kg = this.quiere; this.entra = 0 } else this.entra = Math.min(1, this.entra + (dt / 1.15) * (this.kg === this.quiere ? 1 : 2.6))
+    if (this.anda) return false; this.para = 0; return true
+  }
+  /** El punto del recorrido, llevado hacia el apoyo */
+  en(k: number, apoyo: number) { const p = this.para; return k + (apoyo - k) * p * p * (3 - 2 * p) }
 }
 
 const t01 = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }

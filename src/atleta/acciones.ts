@@ -1,6 +1,7 @@
 import type { Almacen } from '../datos/almacen.ts'
 import { nuevoId } from '../datos/almacen.ts'
-import type { Expediente } from '../dominio/analisis.ts'
+import { dietaDe, dietaEn, type Expediente } from '../dominio/analisis.ts'
+import { porcion, total } from '../dominio/nutricion.ts'
 import { hoy } from '../dominio/fechas.ts'
 import type { Dia, DiaRutina, Diario, Extra, Foto3, Medida, Serie, Sesion } from '../dominio/tipos.ts'
 
@@ -19,12 +20,16 @@ export const editarSesion = (d: Almacen, x: Expediente, s: Sesion & { id: string
 }
 type Anotar = { [K in keyof Diario]?: Diario[K] | null }
 /** Anota uno o varios datos del día. `null` borra lo que hubiera. */
-export function guardarDia(d: Almacen, x: Expediente, fecha: string, { comida, extra, ...c }: Anotar & { comida?: [string, boolean]; extra?: Omit<Extra, 'at'> }) {
+export function guardarDia(d: Almacen, x: Expediente, fecha: string, { comida, extra, extras, ...c }: Anotar & { comida?: [string, boolean]; extra?: Omit<Extra, 'at'>; /** varias a la vez: una comida entera o un día copiado */ extras?: Omit<Extra, 'at'>[] }) {
   const t = Date.now(), a: Dia = d.expediente(x.id)?.dias.find((q) => q.fecha === fecha) ?? { fecha, comidas: {}, m: {} }
   const { id: _i, ...sin } = a as Dia & { id?: string }, n: Dia = { ...sin, comidas: { ...a.comidas }, m: { ...a.m } }
   for (const [k, v] of Object.entries(c)) { if (v === undefined) continue; if (v === null) delete n[k as keyof Diario]; else Object.assign(n, { [k]: v }); n.m[k] = t }
-  if (comida) { n.comidas[comida[0]] = comida[1]; n.m['c:' + comida[0]] = t }
-  if (extra) n.extras = { ...a.extras, [extra.id]: { ...extra, at: t } }
+  if (comida) {
+    const [k, si] = comida; n.comidas[k] = si; n.m['c:' + k] = t; const { [k]: _, ...z } = n.valores ?? {}, dt = dietaEn(x, fecha), items = si && dt ? dietaDe(dt.contenido, x.rutina?.contenido ?? null, fecha)?.comidas.find((q) => q.id === k)?.items ?? [] : []
+    const v = total(items.flatMap((i) => { const al = d.alimentos.get(i.alimentoId); return al ? [porcion(al, i.gramos)] : [] })); if (items.length || n.valores) n.valores = items.length ? { ...z, [k]: Object.fromEntries(Object.entries(v.v).filter(([c]) => ['kcal', 'p', 'h', 'g'].includes(c) || !v.cortos.includes(c as 'fib'))) as never } : z
+  }
+  const nuevos = [...(extra ? [extra] : []), ...(extras ?? [])]
+  if (nuevos.length) n.extras = { ...a.extras, ...Object.fromEntries(nuevos.map((e, i) => [e.id, { ...e, at: t + i }])) }
   return d.guardar('dia', `${x.id}:${fecha}`, x.id, n)
 }
 export const idMedida = (x: Expediente, fecha: string) => `${x.id}:med:${fecha}`

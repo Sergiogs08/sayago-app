@@ -1,10 +1,11 @@
 /** De cada demostración saca qué articulación hace la repetición, de cuánto a cuánto va y si la salida es arriba. Es la referencia con la que la cámara cuenta y compara.
     Uso: node --experimental-transform-types tools/maniqui/patrones.mts > src/dominio/patrones.ts */
+import { VER } from '../../src/maniqui/indice.ts'
 import { readFileSync } from 'node:fs'
 import { TODOS } from '../../src/maniqui/ejercicios.ts'
 import { leerCuerpo } from '../../src/maniqui/motor.ts'
 import { resolver } from '../../src/maniqui/esqueleto.ts'
-const b = readFileSync(new URL('../../public/maniqui/atleta16.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any
+const b = readFileSync(new URL(`../../public/maniqui/atleta${process.env.CUERPO ?? VER}.bin`, import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer) as any
 const ang = (a: number[], v: number[], q: number[]) => { const u = a.map((x, i) => x - v[i]!), w = q.map((x, i) => x - v[i]!), d = u.reduce((s, x, i) => s + x * w[i]!, 0); return Math.acos(Math.max(-1, Math.min(1, d / Math.hypot(...u) / Math.hypot(...w)))) * 180 / Math.PI }
 if (process.argv[2]) { const r = resolver(c, (TODOS as any)[process.argv[2]].postura(0)); console.log(r.p); process.exit() }
 // las mismas articulaciones que ve la cámara: cadera-rodilla-tobillo, hombro-codo-muñeca, hombro-cadera-rodilla y codo-hombro-cadera

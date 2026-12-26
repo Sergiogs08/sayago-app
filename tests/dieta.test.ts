@@ -35,7 +35,7 @@ describe('registro de comidas', () => {
     expect(r.extras!['a']!.kcal).toBe(300); expect(r.extras!['b']!.borrada).toBe(true); expect(r.extras!['c']!.kcal).toBe(80); expect(unirDia(dia(), dia()).extras).toBeUndefined()
   })
   test('suma lo marcado del plan y lo apuntado, sin lo borrado', () => {
-    const c: Comida = { id: 'c1', nombre: 'Comida', hora: '14:00', items: [{ id: '1', alimentoId: 'arroz', gramos: 100 }] }, x = { dias: [dia({ comidas: { c1: true }, extras: { ...e('a', 300, 1), ...e('b', 999, 1, { borrada: true }) } })], rutina: null, dieta: { contenido: { nombre: '', dias: [tipo('t', { comidas: [c] })] } } } as unknown as Expediente
+    const c: Comida = { id: 'c1', nombre: 'Comida', hora: '14:00', items: [{ id: '1', alimentoId: 'arroz', gramos: 100 }] }, x = { dias: [dia({ comidas: { c1: true }, extras: { ...e('a', 300, 1), ...e('b', 999, 1, { borrada: true }) } })], planes: [], rutina: null, dieta: { contenido: { nombre: '', dias: [tipo('t', { comidas: [c] })] } } } as unknown as Expediente
     expect(comido(x, '2026-12-23', AL).total.kcal).toBe(AL.get('arroz')!.kcal + 300)
   })
   test('el servidor acepta un día con extras y rechaza basura', () => {

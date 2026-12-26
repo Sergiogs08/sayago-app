@@ -103,6 +103,8 @@ export const FALLOS: Record<string, Familia> = Object.fromEntries([
   ...de('largo', 'fondos aperturas-manc aperturas-polea fondos-banco'),
   ...de('arquea', 'hip-thrust hip-thrust-maquina hip-thrust-multipower puente-gluteo', { a: 13 }),
   ...de('encoge', 'remo-polea remo-alto elevacion-lateral-maquina remo-bajo-discos', { giro: 155 }), ...de('dobla', 'pullover-polea', { giro: 150 }), ...de('gira', 'jalon-una triceps-una trx-remo-una-mano remo-discos-una', { giro: 155 }), ...de('valgo', 'trx-pistol prensa-horizontal-una', { giro: 28, a: 0.7 }),
+  ...de('arquea', 'press-vikingo extension-cadera-maquina'), ...de('despega', 'prensa-vertical', { bien: 'Zona lumbar pegada. Corta la bajada antes de que la cadera se despegue.' }), ...de('levanta', 'remo-t-apoyado', { bien: 'Pecho pegado al apoyo: solo se mueven los brazos.' }), ...de('levanta', 'remo-foca', { a: 14, bien: 'Pecho pegado al banco. Tiran los codos.' }), ...de('abre', 'triceps-alto-maquina'),
+  ...de('suelta', 'fondos-asistidos', { hueso: 'pelvis', bien: 'Frena la bajada: la plataforma ayuda, no rebota.' }), ...de('suelta', 'sissy-banco', { hueso: 'pie1.L', bien: 'Tres segundos para bajar. Frena tú, no el tope.' }),
   ...de('suelta', 'extension-cuad', { hueso: 'pie.L' }), ...de('suelta', 'curl-scott-ez'), ...de('suelta', 'abduccion gemelo-pie gemelo-multipower aduccion-pie-maquina', { hueso: 'pie.L', bien: 'Frena dos segundos y para antes de volver a empujar.' }), ...de('suelta', 'press-declinado-barra press-suelo', { bien: 'Baja en dos segundos y toca suave.' }),
 ])
 

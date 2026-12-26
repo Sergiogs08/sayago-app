@@ -167,6 +167,11 @@ describe('asignaciones y planes', () => {
     const r = await sinc(coach, [plan(ana.id, 'dieta', { tipo: 'dieta', contenido: { dias: [{ comidas: [{ items: [{ id: 'arroz' }] }] }] } }), { tipo: 'aprobar', id: 'dieta', atletaId: ana.id }])
     expect(r.rechazadas).toEqual([]); expect(ver(await sinc(ana), 'v2')!.datos.estado).toBe('activo')
   })
+  test('una dieta flexible se aprueba solo con objetivo, sin comidas', async () => {
+    const dt = (id: string, dias: object[]) => plan(ana.id, id, { tipo: 'dieta', contenido: { modo: 'flexible', dias } }), ap = (id: string) => ({ tipo: 'aprobar', id, atletaId: ana.id })
+    const r = await sinc(coach, [dt('flex0', [{ comidas: [], meta: { kcal: 0 } }]), ap('flex0'), dt('flex', [{ comidas: [], meta: { kcal: 2400, p: 160, h: 280, g: 70 } }]), ap('flex')])
+    expect(r.rechazadas).toHaveLength(1); const a = await sinc(ana); expect(ver(a, 'flex')!.datos.estado).toBe('activo'); expect(ver(a, 'dieta')!.datos.estado).toBe('anterior')
+  })
   test('el preparador asigna tarea y objetivo; el cliente marca la tarea y el preparador lo ve', async () => {
     const t = await sinc(coach, [{ tipo: 'guardar', clase: 'tarea', id: 't1', atletaId: ana.id, datos: { texto: 'Sube fotos' } }, { tipo: 'guardar', clase: 'objetivo', id: 'o1', atletaId: ana.id, datos: { texto: '80 kg en banca' } }])
     const a = await sinc(ana, [{ tipo: 'guardar', clase: 'cumplida', id: 'c:t1', atletaId: ana.id, datos: { tareaId: 't1', hecha: true } }])
@@ -195,6 +200,17 @@ describe('registro de entreno', () => {
     const x = (ver(await sinc(coach), 'dia2')!.datos as { extras: Record<string, { kcal: number; borrada?: boolean }> }).extras
     expect(x['a']!.kcal).toBe(300); expect(x['b']!.borrada).toBe(true)
     expect(ver(await sinc(beto), 'dia2')).toBeUndefined()
+  })
+  test('nutrición flexible: la despensa es del atleta, la excepción solo del preparador y lo imposible no entra', async () => {
+    const des = (id: string, atletaId = ana.id, datos: object = { tipo: 'alimento', nombre: 'Pan de casa', kcal: 250, p: 8, h: 50, g: 1 }) => ({ tipo: 'guardar', clase: 'despensa', id, atletaId, datos }), exc = (id: string) => ({ tipo: 'guardar', clase: 'excepcion', id, atletaId: ana.id, datos: { fecha: '2026-12-31', meta: { kcal: 3000, p: 150, h: 400, g: 80 }, motivo: 'Fiesta', creado: '2026-12-26T10:00:00.000Z' } })
+    const r = await sinc(ana, [des('pan'), des('raro', ana.id, { tipo: 'otro' }), exc('exc-ana')]); expect(r.rechazadas.map((x: { motivo: string }) => x.motivo)).toEqual([expect.stringMatching(/no válidos/), expect.stringMatching(/Solo el preparador/)])
+    expect(ver(await sinc(coach, [exc('exc')]), 'pan')).toBeTruthy(); expect(ver(await sinc(ana), 'exc')!.datos).toMatchObject({ motivo: 'Fiesta' })
+    expect((await sinc(beto, [des('intruso')])).rechazadas).toHaveLength(1); const b = await sinc(beto); expect(ver(b, 'pan')).toBeUndefined(); expect(ver(b, 'exc')).toBeUndefined()
+    expect((await sinc(ana, [{ tipo: 'borrar', id: 'exc', atletaId: ana.id }])).rechazadas).toHaveLength(1); expect((await sinc(ana, [{ tipo: 'borrar', id: 'pan', atletaId: ana.id }])).rechazadas).toEqual([])
+    const dia = (datos: object) => ({ tipo: 'guardar', clase: 'dia', id: 'dia3', atletaId: ana.id, datos: { comidas: {}, m: {}, ...datos } }), ex = (kcal: unknown) => ({ extras: { z: { id: 'z', nombre: 'Z', kcal, p: 0, h: 0, g: 0, at: 1 } } })
+    expect((await sinc(ana, [dia(ex(-50)), dia(ex(99999)), dia(ex('mucho'))])).rechazadas).toHaveLength(3)
+    const v = { kcal: 500, p: 30, h: 60, g: 12 }; await sinc(ana, [dia({ comidas: { c1: true }, valores: { c1: v }, m: { 'c:c1': 10 } }), dia({ comidas: { c1: true }, valores: { c1: { ...v, kcal: 1 } }, m: { 'c:c1': 5 } })]); expect(ver(await sinc(coach), 'dia3')!.datos.valores).toEqual({ c1: v })
+    await sinc(ana, [dia({ comidas: { c1: false }, m: { 'c:c1': 20 } })]); expect(ver(await sinc(coach), 'dia3')!.datos.valores).toEqual({})
   })
   test('solo se devuelve lo nuevo', async () => { const r = await sinc(ana); expect((await sinc(ana, [], r.seq)).cambios).toEqual([]) })
 })

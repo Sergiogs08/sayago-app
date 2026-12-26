@@ -1,6 +1,6 @@
 # El entrenador de SAYAGO
 
-Un solo personaje en toda la app: el de los ejercicios, el de la pantalla de inicio y la estatua de los músculos son la misma malla. Se construye en dos partes: el atlas de anatomía dice qué músculo hay en cada punto y con qué relieve; `entrenador/` pone el cuerpo, la cara, el pelo, la ropa y el esqueleto. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
+Un solo personaje en toda la app: el de los ejercicios y la estatua de los músculos son la misma malla. Se construye en dos partes: el atlas de anatomía dice qué músculo hay en cada punto y con qué relieve; `entrenador/` pone el cuerpo, la cabeza, el pelo, la ropa y el esqueleto. Es una figura de grafito que no se parece a nadie, y el músculo que trabaja se enciende. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
 
 | Paso | Qué hace |
 | --- | --- |
@@ -21,27 +21,26 @@ Un solo personaje en toda la app: el de los ejercicios, el de la pantalla de ini
 
 ## `entrenador/`: el personaje
 
-`AQ` es una carpeta de trabajo fuera del repositorio. Necesita `act/rig.npz` y `base1.npz` (modelo [MHR](https://github.com/facebookresearch/MHR), Apache 2.0) y las pieles CC0 de MakeHuman. Python con `bpy`, `scipy`, `opencv-python-headless` y `pillow`.
+`AQ` es una carpeta de trabajo fuera del repositorio. Necesita `act/rig.npz` y `base1.npz` (modelo [MHR](https://github.com/facebookresearch/MHR), Apache 2.0). Python con `bpy`, `scipy`, `opencv-python-headless` y `pillow`.
 
 | Paso | Qué hace |
 | --- | --- |
 | `poses.mts AQ/poses.json` | Todas las posturas de los ejercicios, para calcular las correcciones donde de verdad se usan |
 | `ajusta.py`, `registra.py`, `musculo.py` | El cuerpo de MHR en el reposo del motor, con las inserciones y el volumen de la escultura anatómica debajo de la piel |
-| `rostro.py` | Cara. Lee puntos de referencia medidos aparte: ni las fotos ni esos puntos están en el repositorio |
-| `mhuv.py`, `hornea.py`, `correc.py`, `normal.py` | Atlas, qué músculo hay en cada punto, 24 correcciones por postura y relieve |
-| `arma.py`, `pinta.py`, `pelo.py` | Pantalón, zapatillas, color de la piel, barba, cejas y pelo |
-| `exporta.py AQ salida 16` | Lo que descarga el móvil: `public/maniqui/atleta16.*`, `calor16.bin` y `piel-*16.webp` |
-| `postura.mts cruzados\|estatua carpeta -24,…,24` | Dónde queda cada punto con los brazos cruzados o de pie |
-| `vello.py AQ` | Barba, cejas y sienes hebra a hebra para el retrato |
-| `retrato.py AQ postura png 1200 48 -24,…,24` y `empaqueta-retrato.py png public/entrenador/2` | La pantalla de inicio |
-| `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 10 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/6` | La estatua de los músculos |
+| `neutra.py AQ_origen AQ`, `talla.py` | Cabeza sin identidad: la media del modelo, simétrica, y el cráneo sin pelo |
+| `escultura.py AQ AQ_origen` (usa `fisico.py` y `cincel.py`) | El físico: proporciones, masa por zonas, vientre y surco de cada músculo. Para otra figura de referencia, se cambia aquí el objetivo |
+| `hornea.py`, `correc.py`, `normal.py` | Atlas, qué músculo hay en cada punto, 24 correcciones por postura y relieve |
+| `arma.py` | Pantalón y zapatillas |
+| `exporta.py AQ salida 18` | Lo que descarga el móvil: `public/maniqui/atleta18.*` y `piel-*18.webp`. Aquí se da volumen al pecho y al dorsal, y se graba en el relieve el vientre de cada músculo |
+| `postura.mts estatua carpeta 0` | Dónde queda cada punto de pie, con los brazos abiertos |
+| `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 12 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/7` | La estatua de los músculos |
 
-`base/` guarda la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py`, `pelo.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
+`base/` guarda la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
 
 Comprobaciones en `tools/maniqui/`: `apoyos.mts` (dónde toca cada cojín), `choques.mts` (qué parte del cuerpo atraviesa el aparato), `planos.cjs` (las tres cámaras de cada ejercicio) y `tira.cjs` (el recorrido entero en cuatro momentos).
 
 Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/indice.ts`, la carpeta de `public/figura` y `FIGURA` en `src/escena/partes.ts`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
 
-Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto12 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
+Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto19 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
 
 El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

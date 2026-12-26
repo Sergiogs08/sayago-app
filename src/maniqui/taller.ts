@@ -120,7 +120,11 @@ const costado = (alto: number, e: number): [number, number][] => { const a = 1.0
 export const letrero = (alto: number) => malla('letrero' + alto, (o) => chapa(o, 0, costado(alto, 0.2).map(([z, y]) => [z - ZP, y - alto / 2] as [number, number]), 0.03, 7), { cara: 'x', zona: [0, 0, 3.3, 3.3], ancho: 1024, alto: 1024, pinta: (x) => { x.translate(512, 512); x.rotate(-Math.PI / 2); x.font = LETRA(860, '148px'); let a = -((6 - 1) * 148) / 2; for (const c of 'SAYAGO') { x.fillText(c, a, 0); a += 148 } } })
 const placa = (o: Obra, y: number) => perfil(o, [[-1.04, y, ZP], [1.04, y, ZP]], 0.42, 0.125, 7, { canto: 0.03 })
 /** Las placas elegidas, que suben con el cable, y su pasador */
-export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14); for (const s of [-1, 1]) torno(o, [0.35, Y0 + (PLACAS - n) * PASO, ZP], [0, 0, s], [[0.3, 0.05], [0.46, 0.05], [0.46, 0.15], [0.82, 0.15], [0.88, 0.1], [0.88, 0]], 3, 18) }
+export function elegidas(o: Obra, n: number) { for (let i = PLACAS - n; i < PLACAS; i++) placa(o, Y0 + i * PASO); const y = Y0 + PLACAS * PASO; perfil(o, [[-0.9, y + 0.05, ZP], [0.9, y + 0.05, ZP]], 0.34, 0.17, 4); tuboM(o, [0, y, ZP], [0, y + 0.75, ZP], 0.11, 2, 14) }
+/** El pasador amarillo, con su punto de giro en el centro de la placa */
+export const clavija = (o: Obra) => { for (const s of [-1, 1]) torno(o, [0, 0, 0], [0, 0, s], s > 0 ? [[0, 0.05], [0.46, 0.05], [0.46, 0.15], [0.82, 0.15], [0.88, 0.1], [0.88, 0]] : [[0, 0.05], [0.4, 0.05], [0.44, 0.02], [0.44, 0]], 3, 18) }
+/** Dónde va el pasador para llevarse `n` placas; `fuera`, de 0 a 1, cuánto se ha sacado */
+export const enPlaca = (n: number, fuera = 0): V => [0.35, Y0 + (PLACAS - n) * PASO, ZP + fuera * 0.95]
 /** Los kilos de cada placa, de arriba abajo */
 export const kilosPlaca = (salto: number): Rotulo => ({ cara: 'z', zona: [-1.04, Y0 - PASO / 2, 1.04, Y0 + (PLACAS - 0.5) * PASO], ancho: 256, alto: 512, pinta: (x) => { x.font = LETRA(800, '21px'); for (let i = 0; i < PLACAS; i++) x.fillText(num((i + 1) * salto), 62, (i + 0.5) * 32 + 1) } })
 

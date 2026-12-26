@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { comido, dietaDe, extrasDe, macros, macrosDia, planDeHoy } from '../dominio/analisis.ts'
+import { comido, dietaDe, dietaEn, extrasDe, macros, macrosDia, planDeHoy } from '../dominio/analisis.ts'
 import { aOjo } from '../dominio/compra.ts'
+import { modoDe } from '../dominio/nutricion.ts'
 import { corta, DIAS, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import type { Extra, ItemDieta } from '../dominio/tipos.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
@@ -9,10 +10,12 @@ import { motor } from '../escena/motor.ts'
 import { Foto } from '../ui/Foto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Plato, Titular } from '../ui/Heroe.tsx'
-import { Barra, Cuenta, Lamina, Segmento } from '../ui/piezas.tsx'
+import { Barra, Lamina, Segmento } from '../ui/piezas.tsx'
 import { guardarDia } from './acciones.ts'
 import { Compra } from './Compra.tsx'
-import { Apuntar, Diario } from './Diario.tsx'
+import { Apuntar } from './Apuntar.tsx'
+import { Diario } from './Diario.tsx'
+import { Flexible } from './Flexible.tsx'
 
 const MAC = [['p', 'Proteína'], ['h', 'Hidratos'], ['g', 'Grasa']] as const
 const orden = (n: number) => String(n + 1).padStart(2, '0')
@@ -20,7 +23,7 @@ const orden = (n: number) => String(n + 1).padStart(2, '0')
 export function Dieta() {
   const { d, x, soyPreparador } = useSujeto(), h = hoy(), [f, ponF] = useState(h), [vista, ponV] = useState<'dia' | 'semana' | 'compra'>('dia')
   const [elegida, ponE] = useState<{ f: string; i: number } | null>(null), [apunta, ponAp] = useState<{ comidaId?: string; libre?: boolean; edita?: Extra } | null>(null)
-  const r = x.rutina?.contenido ?? null, dia = x.dieta && dietaDe(x.dieta.contenido, r, f), reg = x.dias.find((q) => q.fecha === f), hechas = reg?.comidas ?? {}, { total: lleva } = comido(x, f, d.alimentos)
+  const r = x.rutina?.contenido ?? null, dt = dietaEn(x, f), dia = dt && dietaDe(dt.contenido, r, f), reg = x.dias.find((q) => q.fecha === f), hechas = reg?.comidas ?? {}, { total: lleva } = comido(x, f, d.alimentos)
   const total = dia && macrosDia(dia, d.alimentos), entreno = r && planDeHoy(r, f), puede = !soyPreparador && f <= h, l = lunes(f)
   const marcar = (id: string) => { if (!puede) return; void guardarDia(d, x, f, { comida: [id, !hechas[id]] }); if (!hechas[id]) motor.destello(true) }
   const cuando = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : corta(f)
@@ -30,7 +33,7 @@ export function Dieta() {
     <div role="group" aria-label="Día de la semana">{DIAS.map((t, i) => { const q = sumar(l, i), z = x.dias.find((o) => o.fecha === q), pd = x.dieta && dietaDe(x.dieta.contenido, r, q), n = pd?.comidas.filter((c) => z?.comidas[c.id]).length ?? 0
       return <button key={q} type="button" aria-pressed={q === f} aria-label={`${t[0] === 'M' && i === 2 ? 'X' : t[0]} ${Number(q.slice(8))}, ${t} ${corta(q)}`} className={(q === h ? 'hoy' : '') + (pd?.comidas.length && n === pd.comidas.length ? ' completo' : n || extrasDe(z).length ? ' algo' : '')} onClick={() => { ponF(q); ponV('dia') }}><span>{t[0] === 'M' && i === 2 ? 'X' : t[0]}</span>{' '}<b className="num">{Number(q.slice(8))}</b><i /></button> })}</div>
     <button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={l > h} onClick={() => ponF(sumar(f, 7))}><Trazo n="delante" /></button></div>
-  if (!dia || !total) return <Lamina titulo="Dieta" pose={{ giro: 338, y: 0.84, alto: 1.66 }} alto={52} portada={<><header><h1>Sin dieta todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Mientras, puedes apuntar lo que comes.</p></header>{lleva.kcal > 0 && <p className="cifra-grande"><b className="cifron"><Cuenta v={Math.round(lleva.kcal)} /></b><span>kcal {cuando.toLowerCase()}</span></p>}</>}><div className="pila ancha">{tira}{(puede || soyPreparador) && <Diario f={f} abrir={() => ponAp({})} editar={(edita) => ponAp({ edita })} />}</div>{dialogo}</Lamina>
+  if (!dia || !total || modoDe(dt?.contenido) !== 'cerrada') return <Flexible f={f} ponF={ponF} tira={tira} />
   const cs = dia.comidas, kc = cs.map((c) => macros(c.items, d.alimentos).kcal), sig = cs.findIndex((c) => !hechas[c.id]), n = Math.min(cs.length - 1, elegida?.f === f ? elegida.i : Math.max(0, sig)), c0 = cs[n], hecha0 = !!c0 && !!hechas[c0.id]
   // lo que falta por comer; en un día que aún no ha llegado, o visto por el preparador, el total
   const cuenta = !soyPreparador && f <= h, falta = Math.round(total.kcal - lleva.kcal), cifra = cuenta ? Math.abs(falta) : Math.round(total.kcal)

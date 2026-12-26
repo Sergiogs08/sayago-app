@@ -40,7 +40,10 @@ export interface Ejercicio {
   preparacion: string; claves: string[]; error: string
   propio?: boolean
 }
-export interface Alimento { id: string; nombre: string; grupo: 'proteína' | 'hidratos' | 'grasa' | 'verdura' | 'fruta' | 'lácteo' | 'otro'; kcal: number; p: number; h: number; g: number; unidad?: { nombre: string; gramos: number }; propio?: boolean }
+/** Lo demás de la etiqueta. Si falta es que no se sabe: nunca vale cero. */
+export interface Resto { /** fibra */ fib?: number; /** azúcares */ az?: number; /** saturadas */ sat?: number; sal?: number }
+export interface Valores extends Resto { kcal: number; p: number; h: number; g: number }
+export interface Alimento extends Resto { id: string; nombre: string; grupo: 'proteína' | 'hidratos' | 'grasa' | 'verdura' | 'fruta' | 'lácteo' | 'otro'; kcal: number; p: number; h: number; g: number; unidad?: { nombre: string; gramos: number }; propio?: boolean }
 
 export type Fase = 'definición' | 'volumen' | 'mantenimiento' | 'preparación' | 'aprendizaje'
 export interface Atleta {
@@ -71,8 +74,12 @@ export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string; /**
 
 export interface ItemDieta { id: string; alimentoId: string; gramos: number; cambios?: { alimentoId: string; gramos: number }[] }
 export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string; /** foto elegida a mano; sin ella se busca la que más se parece */ foto?: string; /** el atleta come lo que quiera y lo apunta */ libre?: boolean }
-export interface TipoDia { id: string; nombre: string; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; /** días concretos (1 = lunes … 7 = domingo); mandan sobre `cuando` */ dias?: number[]; comidas: Comida[] }
-export interface Dieta { nombre: string; dias: TipoDia[]; notas?: string }
+/** Lo que hay que comer un día. La fibra es orientativa. */
+export interface Meta { kcal: number; p: number; h: number; g: number; fib?: number }
+export interface TipoDia { id: string; nombre: string; /** objetivo del día en dietas flexibles e híbridas; en las cerradas manda la suma de las comidas */ meta?: Meta; /** fechas sueltas en las que toca este tipo de día (una recarga, un viaje); mandan sobre todo lo demás */ fechas?: string[]; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; /** días concretos (1 = lunes … 7 = domingo); mandan sobre `cuando` */ dias?: number[]; comidas: Comida[] }
+/** Cerrada: se come lo que pone. Flexible: solo objetivos. Híbrida: unas comidas puestas y el resto libre hasta el objetivo. */
+export type Modo = 'cerrada' | 'flexible' | 'hibrida'
+export interface Dieta { nombre: string; /** sin fijar, cerrada */ modo?: Modo; dias: TipoDia[]; notas?: string }
 
 export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
 export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[]; /** último día previsto; sin él no caduca */ hasta?: string }
@@ -89,9 +96,9 @@ export type Foto3 = 'frontal' | 'perfil' | 'espalda'
 /** Control de medidas. `v` guarda cada medida por su clave: cm en los perímetros y mm en los pliegues. */
 export interface Medida { fecha: string; v: Record<string, number>; /** ruta en el almacén privado */ fotos: Partial<Record<Foto3, string>>; nota?: string; m: Record<string, number> }
 /** Registro diario: cada campo lleva su marca de tiempo en `m` para poder unir cambios de varios dispositivos */
-export interface Dia extends Diario { fecha: string; comidas: Record<string, boolean>; extras?: Record<string, Extra>; m: Record<string, number> }
+export interface Dia extends Diario { fecha: string; comidas: Record<string, boolean>; /** lo que sumaba cada comida del plan al marcarla: no cambia aunque cambie el plan o el alimento */ valores?: Record<string, Valores>; extras?: Record<string, Extra>; m: Record<string, number> }
 /** Algo comido que el atleta apunta por su cuenta. Guarda sus valores: no cambian aunque cambie el alimento. */
-export interface Extra { id: string; nombre: string; alimentoId?: string; gramos?: number; kcal: number; p: number; h: number; g: number; /** comida trampa o libre */ libre?: boolean; /** comida del plan a la que sustituye */ comidaId?: string; at: number; borrada?: boolean }
+export interface Extra extends Resto { id: string; nombre: string; alimentoId?: string; gramos?: number; kcal: number; p: number; h: number; g: number; /** comida trampa o libre */ libre?: boolean; /** comida del día en la que va; en una dieta cerrada, la que sustituye */ comidaId?: string; /** cómo se midió: «2 rebanadas», «250 ml» */ medida?: string; /** macros que la etiqueta no dice: se guardan como 0, pero no se sabe cuánto son */ sin?: ('p' | 'h' | 'g')[]; /** marca o tienda */ marca?: string; /** código de barras */ codigo?: string; /** apuntado de antemano, sin comer todavía */ previsto?: boolean; at: number; borrada?: boolean }
 export interface Revision { semana: string; energia: number; sueno: number; hambre: number; estres: number; agujetas: number; dieta: number; molestias: string; comentario: string; enviada: string }
 export interface Respuesta { revisionId: string; texto: string; at: string }
 export interface Nota { texto: string; at: string }
@@ -105,6 +112,16 @@ export interface Adjunto { tipo: 'video' | 'foto' | 'audio'; ruta: string; /** m
 export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; editado?: string | null; adjunto?: Adjunto; /** por qué no se pudo enviar */ fallo?: string; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
 /** Tiempo sin entrenar que se avisa: lo apunta el atleta o su preparador. Las dos fechas entran. */
 export interface Pausa { desde: string; hasta: string; motivo: 'vacaciones' | 'enfermedad' | 'lesion' | 'otro'; nota?: string; creada: string }
+/** Ingrediente o parte de una comida guardada: lleva sus valores por 100 g, así no depende de que el alimento siga existiendo */
+export interface Parte extends Valores { nombre: string; gramos: number; alimentoId?: string; codigo?: string; marca?: string; medida?: string; sin?: ('p' | 'h' | 'g')[] }
+/** Lo que el atleta guarda para apuntar deprisa. Una receta reparte lo cocinado: `peso` es lo que pesa hecha. */
+export type Despensa =
+  | ({ tipo: 'alimento'; nombre: string; marca?: string; codigo?: string; unidad?: { nombre: string; gramos: number }; ml?: boolean; sin?: ('p' | 'h' | 'g')[]; creado: string } & Valores)
+  | { tipo: 'comida'; nombre: string; partes: Parte[]; creado: string }
+  | { tipo: 'receta'; nombre: string; partes: Parte[]; raciones: number; peso?: number; nota?: string; version: number; creado: string }
+  | { tipo: 'favorito'; clave: string; si: boolean; creado: string }
+/** Cambio del preparador para un día concreto. Manda sobre el plan y no lo toca. */
+export interface Excepcion { fecha: string; meta: Meta; motivo: string; creada: string }
 export interface Aplazada { clave: string; hasta: string }
 
 /** Lo que cuenta el cliente antes de tener plan. Uno por cliente; se guarda a medias y se envía al final. */
@@ -123,7 +140,7 @@ export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; 
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa; despensa: Despensa; excepcion: Excepcion
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {

@@ -1,4 +1,5 @@
-import { adherencia, comido, diasFijos, evolucion, macrosDia, mediaMovil, pesos, series, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
+import { adherencia, comido, diasFijos, evolucion, mediaMovil, pesos, series, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
+import { modoDe, objetivo } from '../dominio/nutricion.ts'
 import { corta, DIAS, diaSemana, lunes, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS } from '../dominio/tipos.ts'
 import type { Celda, Datos } from './Relieve.tsx'
@@ -37,9 +38,9 @@ export function fuerza(x: Expediente, ej: Ejercicios, hoy: string, n = 12): Dato
 /** Calorías de cada día: lo del plan, lo de fuera y la media prevista */
 export function calorias(x: Expediente, al: Alimentos, hoy: string, n = 14): Datos | null {
   const fs = Array.from({ length: n }, (_, i) => sumar(hoy, i + 1 - n)), ds = fs.map((f) => comido(x, f, al)); if (ds.filter((q) => q.hay).length < 2) return null
-  const prev = ds.map((q) => q.plan ? macrosDia(q.plan, al).kcal : 0).filter(Boolean), meta = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : 0
-  return { titulo: 'Lo que has comido', que: 'Cada columna es un día', filas: [''], cols: fs.map((f) => `${DIAS[diaSemana(f) - 1]} ${corta(f)}`), bajo: claros(fs.map((f) => corta(f)), 4), max: Math.max(meta * 1.15, ...ds.map((q) => q.total.kcal)), grosor: 0.7, ...(meta && { meta, rotuloMeta: `Plan, ${num(meta, 0)}` }), leyenda: [[1, 'Del plan'], [2, 'Fuera del plan']],
-    celdas: [ds.map((q): Celda => { const e = q.extras.reduce((a, z) => a + z.kcal, 0); return q.hay ? { trozos: [{ v: q.total.kcal - e, mat: 1 }, { v: e, mat: 2 }], texto: `${num(q.total.kcal, 0)} kcal${e ? `, ${num(e, 0)} fuera del plan` : ''}` } : vacio })] }
+  const libre = !x.dieta || modoDe(x.dieta.contenido) !== 'cerrada', prev = ds.map((_, i) => objetivo(x, fs[i]!, al)?.meta.kcal ?? 0).filter(Boolean), meta = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : 0
+  return { titulo: 'Lo que has comido', que: 'Cada columna es un día', filas: [''], cols: fs.map((f) => `${DIAS[diaSemana(f) - 1]} ${corta(f)}`), bajo: claros(fs.map((f) => corta(f)), 4), max: Math.max(meta * 1.15, ...ds.map((q) => q.total.kcal)), grosor: 0.7, ...(meta && { meta, rotuloMeta: `${libre ? 'Objetivo' : 'Plan'}, ${num(meta, 0)}` }), leyenda: libre ? [[1, 'Del plan'], [2, 'Apuntado']] : [[1, 'Del plan'], [2, 'Fuera del plan']],
+    celdas: [ds.map((q): Celda => { const e = q.extras.reduce((a, z) => a + z.kcal, 0); return q.hay ? { trozos: [{ v: q.total.kcal - e, mat: 1 }, { v: e, mat: 2 }], texto: `${num(q.total.kcal, 0)} kcal${e ? `, ${num(e, 0)} ${libre ? 'apuntadas' : 'fuera del plan'}` : ''}` } : vacio })] }
 }
 
 /** Media de peso de cada semana. La base se recorta: lo que importa es el cambio. */

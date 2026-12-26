@@ -1,11 +1,12 @@
 /** Busca dónde el cuerpo atraviesa la barra, los discos o la máquina en cada ejercicio. Los cojines ceden, así que se les perdona algo; las manos agarran y no cuentan. Uso: node --experimental-transform-types tools/maniqui/choques.mts parte partes */
+import { VER } from '../../src/maniqui/indice.ts'
 import { readFileSync } from 'node:fs'
 import { DEMOS } from '../../src/maniqui/ejercicios.ts'
 import { leerCuerpo } from '../../src/maniqui/motor.ts'
 import { plantea } from '../../src/maniqui/escena.ts'
 import { medidor } from '../../src/maniqui/piel.ts'
 import { gira } from '../../src/maniqui/mates.ts'
-const b = readFileSync(new URL('../../public/maniqui/atleta16.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), punto = medidor(c), m = +process.argv[2]! || 0, n = +process.argv[3]! || 1
+const b = readFileSync(new URL(`../../public/maniqui/atleta${process.env.CUERPO ?? VER}.bin`, import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), punto = medidor(c), m = +process.argv[2]! || 0, n = +process.argv[3]! || 1
 const mide = Array.from({ length: c.v }, (_, i) => i).filter((i) => i % 2 === 0 && c.trato[i * 4 + 2] !== 120 && !/^(mano|d\d)/.test(c.sigue[c.peso[i * 8]!]!))
 /** distancia de un punto a un triángulo */
 function dt(p: number[], v: Float32Array, i: number) { const a = [v[i]!, v[i + 1]!, v[i + 2]!], q = [v[i + 7]! - a[0]!, v[i + 8]! - a[1]!, v[i + 9]! - a[2]!], w = [v[i + 14]! - a[0]!, v[i + 15]! - a[1]!, v[i + 16]! - a[2]!], d = p.map((x, j) => x - a[j]!), D = (x: number[], y: number[]) => x[0]! * y[0]! + x[1]! * y[1]! + x[2]! * y[2]!; const qq = D(q, q), qw = D(q, w), ww = D(w, w), dq = D(d, q), dw = D(d, w), de = qq * ww - qw * qw || 1e-9; let s = (ww * dq - qw * dw) / de, t = (qq * dw - qw * dq) / de; s = Math.max(0, Math.min(1, s)); t = Math.max(0, Math.min(1 - s, t)); return Math.hypot(...d.map((x, j) => x - s * q[j]! - t * w[j]!)) }

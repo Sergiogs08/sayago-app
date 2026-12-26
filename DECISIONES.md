@@ -58,7 +58,7 @@ Sustituye al panel aprobado el día 23. Sergio pidió rehacerlo todo: interfaz, 
 
 ## Demostraciones en 3D (24/12/2026)
 
-- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 230 ejercicios.
+- **Fuera los clips de vídeo.** Ocupaban 60 MB, eran grises y no se podían girar. Ahora una sola figura (3,8 MB, una vez y sin conexión después) hace los 238 ejercicios.
 - **Máquinas propias, no copias.** Se han tomado como referencia los tipos de construcción de Hammer Strength, Prime, Technogym y Nautilus: palancas independientes, levas en espiral, bastidor de tubo y pila con pasador. Sin sus logotipos: en los discos pone SAYAGO.
 - **El peso es el de la serie.** `src/dominio/carga.ts` traduce los kilos a discos por lado, placa o mancuerna, y es lo mismo que se lee y lo que se dibuja. Desde la demostración se puede probar otro peso y llevarlo a la serie. En la biblioteca, sin atleta, se usa un peso de ejemplo.
 - **En las máquinas de discos se anota la suma de los dos lados,** sin contar la máquina, porque cada marca pesa distinto y la app no puede saberlo.
@@ -146,7 +146,7 @@ Sergio: «esto es de tercera, quiero primera».
 - **Los agarres se calculan por contacto**, no a mano (`tools/render/12-manos.py`): cada dedo se cierra hasta tocar la barra. Qué manos apoyan o van sueltas está en `src/maniqui/manos.ts`.
 - **Sin teatro.** Cámara en mano, muecas, temblor y carne que se mueve se probaron y se quitaron: distraían del gesto. Quedan la repetición limpia, tres planos fijos, el parpadeo y la barra que cede con mucho peso.
 - **Proporciones de una persona**: 110 cm de pecho y 36 de brazo, no de escaparate.
-- **Nada pega saltos**: una prueba recorre los 230 ejercicios fotograma a fotograma y falla si una articulación da un tirón.
+- **Nada pega saltos**: una prueba recorre los 238 ejercicios fotograma a fotograma y falla si una articulación da un tirón.
 - **La flecha de la barra es orientativa**, no una medida: crece con los kilos puestos.
 
 ## Cierre del día y sonido (25/12/2026)
@@ -166,7 +166,8 @@ Se tiró el maniquí anterior y se hizo otro desde cero. Lo de arriba sobre su c
 - **Un solo personaje.** El de los ejercicios, el de la entrada y la estatua de los músculos son la misma malla y la misma cara. Antes eran tres.
 - **El cuerpo parte de MHR (Meta, Apache 2.0)**, un modelo articulado hecho con personas escaneadas: trae correcciones por postura, y por eso hombros, codos, caderas y rodillas no se aplastan al doblarse. Se descartaron SMPL y similares porque su licencia no permite uso comercial, y grabar o generar vídeo porque no respeta el agarre, la carga ni el recorrido de cada ejercicio, y no se puede girar.
 - **La anatomía sigue siendo la del atlas**: cada punto de la piel sabe qué músculo de los 45 tiene debajo y en qué dirección van sus fibras. No se ha pintado a ojo.
-- **La cara es la de Sergio, a petición suya.** Se esculpió a partir de sus fotos; ni las fotos ni medidas suyas están en el repositorio, y ninguna textura contiene un píxel de ellas.
+- **No se parece a nadie.** Hubo una versión con la cara del dueño y otras con piel realista; se descartaron. Es una escultura de grafito: enseña mejor el músculo y no envejece como un personaje.
+- **El volumen va en la malla, no solo en la luz**: pecho y dorsal se levantan hasta un centímetro donde la escultura anatómica los traía planos.
 - **El movimiento no se graba, se calcula**: cada ejercicio tiene su postura, su agarre y la mecánica de su máquina. Añadir uno es escribir su postura en `src/maniqui/`, y las pruebas dicen si las manos llegan, si pisa el suelo y si atraviesa el aparato.
 - **24 correcciones, no 500.** Es lo que cabe en un móvil: el error medio frente al modelo completo es de 1 mm, y el máximo, de 1,8 cm.
 
@@ -174,3 +175,17 @@ Se tiró el maniquí anterior y se hizo otro desde cero. Lo de arriba sobre su c
 Sin fotografías de nadie en la entrada. Es una sala propia trazada con luz real (`tools/plato/portada.py`): hormigón, el nombre iluminado por detrás,
 un rack con la barra cargada y las mismas máquinas que se ven en las demostraciones. El rótulo de la pared hace de logotipo: no se repite encima.
 Se entrega como vistas de un travelín, no como escena en tiempo real, porque así un móvil modesto ve la misma luz que un ordenador y pesa menos.
+
+## Ritmo y cambio de peso (26/12/2026)
+- **La repetición no va a velocidad constante.** Baja frenada en 2,4 s, para, arranca fuerte, se atasca antes de la mitad y termina sin golpe. Es igual en todas para que el bucle no se note.
+- **Solo se mueve lo que cambia.** De 100 a 120 kg el disco de 25 se queda y se cambia el de 15. Primero sale el cierre, luego los discos de fuera adentro; entran del más grande al más pequeño. Menos de segundo y medio, y si se toca varias veces va directo al último peso.
+- **El peso se cambia con la carga apoyada**: el atleta vuelve a la salida (o abajo, si es una pila de placas) antes de tocar nada.
+
+## Nutrición flexible junto a la dieta cerrada (26/12/2026)
+- **La modalidad es parte de la dieta**, no de la cuenta: se cambia con un borrador, se explica y se aprueba. La cerrada queda exactamente como estaba.
+- **El catálogo viaja con la app.** 213.427 productos vendidos en España de Open Food Facts, con licencia ODbL: se busca sin red, en milisegundos y sin contarle a nadie qué come el cliente.
+- **Lo apuntado se congela con sus valores.** El historial no cambia aunque cambie el alimento.
+- **Lo que no se sabe no es cero.** Un macro sin dato se dice; un día sin apuntar no entra en las medias.
+
+## El entrenador, en arcilla y muy marcado (26/12/2026)
+Gris neutro, calvo, serio, con los músculos separados como en una escultura anatómica. La referencia es un modelo de Tripo que eligió Sergio: ese archivo no está en el proyecto. Si llega en GLB, sustituye al objetivo de `escultura.py` y se rehace todo con el mismo proceso.

@@ -6,9 +6,9 @@ import { DEMOS } from '../src/maniqui/ejercicios.ts'
 import { plantea } from '../src/maniqui/escena.ts'
 import { menos } from '../src/maniqui/mates.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
-import { aire, Barra, cara, CICLO, momento, TRAMOS } from '../src/maniqui/vida.ts'
+import { aire, apoyo, Barra, Cambio, cara, CICLO, momento, TRAMOS } from '../src/maniqui/vida.ts'
 
-const b = readFileSync('public/maniqui/atleta16.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
+const b = readFileSync('public/maniqui/atleta18.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
 describe('la vida del atleta', () => {
   it('todas las repeticiones son iguales y ninguna va a tirones', () => {
     expect(TRAMOS.reduce((x: number, y) => x + y, 0)).toBeCloseTo(CICLO, 6)
@@ -30,5 +30,16 @@ describe('la vida del atleta', () => {
     const y = new Barra(); y.paso(5, 0, 220); let mueve = 0; for (let i = 0; i < 30; i++) mueve = Math.max(mueve, Math.abs(y.paso(5 + (i / 30) ** 2 * 4, 1 / 30, 220) + 0.0062)); expect(mueve).toBeGreaterThan(0.0003)
     let u = 0; for (let i = 0; i < 60; i++) u = y.paso(9, 1 / 30, 220); expect(u).toBeCloseTo(-0.0062, 4)
     const l = new Barra(); l.paso(5, 0, 20); expect(Math.abs(l.paso(5.4, 1 / 30, 20))).toBe(0)
+  })
+  it('la subida se atasca y se recupera; la bajada va frenada, sin acelerones', () => {
+    const v = (a: number, b: number) => Array.from({ length: 60 }, (_, i) => Math.abs(momento(a + (b - a) * (i + 1) / 60, true).k - momento(a + (b - a) * i / 60, true).k) / ((b - a) / 60)), baja = v(0, TRAMOS[0]), sube = v(TRAMOS[0] + TRAMOS[1], TRAMOS[0] + TRAMOS[1] + TRAMOS[2])
+    const medio = sube[27]!; expect(Math.max(...sube.slice(10, 22))).toBeGreaterThan(medio * 1.15); expect(Math.max(...sube.slice(34, 48))).toBeGreaterThan(medio * 1.15); expect(Math.max(...baja)).toBeLessThan(Math.max(...sube))
+  })
+  it('al cambiar el peso solo se mueven los discos que cambian, y acaba exactamente en el peso puesto', () => {
+    const d = DEMOS.sentadilla!, discos = (kg: number, e = 1, antes = kg) => plantea(c, d, 0, false, kg, e, 0, antes).piezas.filter((p) => p.flexa !== undefined).map((p) => p.c[0].toFixed(3)), fin = discos(120), de = discos(100)
+    expect(discos(120, 0.9999, 100).length).toBe(fin.length); expect(plantea(c, d, 0, false, 120, 1, 0, 100).piezas.length).toBe(plantea(c, d, 0, false, 120).piezas.length)
+    for (let e = 0; e < 1; e += 0.05) { const x = discos(120, e, 100); for (const p of de.filter((q) => fin.includes(q))) expect(x).toContain(p) } // 25 + 15 → 25 + 25: el primero no se mueve
+    const y = new Cambio(60); y.pide(80); let t = 0; while (!y.paso(1 / 60)) t += 1 / 60; expect(t).toBeLessThan(1.5); expect(y.kg).toBe(80); expect(y.anda).toBe(false)
+    y.pide(85); for (let i = 0; i < 30; i++) y.paso(1 / 60); y.pide(100); y.pide(140); while (!y.paso(1 / 60)); expect(y.kg).toBe(140); expect(apoyo(true, true).k).toBe(1); expect(momento(apoyo(true, true).t, true).k).toBe(1); expect(apoyo(true, false).k).toBe(0)
   })
 })

@@ -10,7 +10,7 @@ def parte(tipo,v,f,uv,hi,hw,ba=None,bp=None,nn=None): partes.append(dict(tipo=ti
 # campo del pantalón: >0 dentro. cintura horizontal y bajo según el largo del muslo
 hip=[T0[ij['l_upleg']],T0[ij['r_upleg']]]; kne=[T0[ij['l_lowleg']],T0[ij['r_lowleg']]]
 la=V[:,0]>=0; t=np.where(la,((V-hip[0])@(kne[0]-hip[0]))/np.sum((kne[0]-hip[0])**2),((V-hip[1])@(kne[1]-hip[1]))/np.sum((kne[1]-hip[1])**2)); arm=np.isin(I4[:,0],[j for j in range(127) if any(k in NJ[j] for k in ('arm','wrist','thumb','index','middle','ring','pinky','clav'))])
-HEM=.60; largo=np.linalg.norm(kne[0]-hip[0]); cint=103.4+.02*V[:,2]; campo=np.minimum(cint-V[:,1],(HEM-t)*largo); campo[arm]=-30
+HEM=.30; largo=np.linalg.norm(kne[0]-hip[0]); cint=98.6+.02*V[:,2]; campo=np.minimum(cint-V[:,1],(HEM-t)*largo); campo[arm]=-30
 def corta(Fi,c):
     """triángulos con c>0, cortados justo en la frontera; puntos nuevos como mezcla de dos"""
     pt={}; ab=[]; tri=[]
@@ -29,7 +29,7 @@ def corta(Fi,c):
         for a in range(1,len(L)-1): tri.append((L[0],L[a],L[a+1]))
     return np.array(ab),np.array(tri)
 # tela: superficie suave por fuera del cuerpo
-dm=.55+1.05*s(.10,HEM,t)*s(97,86,V[:,1])+.25*s(99,92,V[:,1]); zona=campo>-4; S_=V.copy(); ini=su(np.where(campo>-6,1.,0.),4)
+dm=.42+.22*s(0,HEM,t)*s(95,86,V[:,1])+.15*s(97,91,V[:,1]); zona=campo>-4; S_=V.copy(); ini=su(np.where(campo>-6,1.,0.),4)
 for it in range(140):
     S_=S_+((G@S_)-S_)*.6*(ini[:,None]>.3)*(campo>-1.5)[:,None]; d=((S_-V)*n).sum(1); f_=np.maximum(dm-d,0)*(campo>-6); S_+=n*f_[:,None]
 S_=S_*(campo>-6)[:,None]+V*(campo<=-6)[:,None]
@@ -51,10 +51,10 @@ dentro=cu[bi_l]+nn_[bi_l]*.08-np.c_[bi_l*0,aba[bi_l,0]*.9,bi_l*0]; nv=len(vt); i
 for i,j,p,q in lb: ft2+=[(q,p,inn[i]),(q,inn[i],inn[j])]
 vt2=np.r_[vt,dentro]; ba=np.stack([uvde[a],uvde[b],uvde[a]],1); bp=np.c_[1-x,x,x*0]
 # cinturilla recta: el borde sigue un plano y la distancia se mide sobre la tela ya puesta
-zc_=lambda v:103.4+.02*v[:,2]; cin_=lambda v,c:(v[:,1]>90)
+zc_=lambda v:98.6+.02*v[:,2]; cin_=lambda v,c:(v[:,1]>90)
 vt2[:nv][(ca<.02)&(vt[:,1]>92),1]=zc_(vt2[:nv][(ca<.02)&(vt[:,1]>92)]); 
 for it_ in range(6):
-    m_=(vt2[:nv,1]>97)&(ca>=.02); lim_=zc_(vt2[:nv])-.05; q_=m_&(vt2[:nv,1]>lim_); vt2[:nv][q_,1]=lim_[q_]
+    m_=(vt2[:nv,1]>94)&(ca>=.02); lim_=zc_(vt2[:nv])-.05; q_=m_&(vt2[:nv,1]>lim_); vt2[:nv][q_,1]=lim_[q_]
 for i_h in (0,1):
     ax_=kne[i_h]-hip[i_h]; ld_=(vt[:,0]>=0)==(i_h==0); tt_=((vt2[:nv]-hip[i_h])@ax_)/(ax_@ax_); q_=ld_&(ca<.02)&(vt[:,1]<92); vt2[:nv][q_]+=((HEM-tt_)[q_,None])*ax_; q_=ld_&(ca>=.02)&(vt[:,1]<92)&(tt_>HEM-.004); vt2[:nv][q_]+=((HEM-.004-tt_)[q_,None])*ax_
     il_=np.isin(bi_l,np.flatnonzero(ld_&(vt[:,1]<92))); tv_=((vt2[nv:]-hip[i_h])@ax_)/(ax_@ax_); vt2[nv:][il_]+=((HEM-.02-tv_)[il_,None])*ax_

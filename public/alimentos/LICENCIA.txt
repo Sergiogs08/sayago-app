@@ -1,0 +1,4 @@
+Productos de Open Food Facts (https://world.openfoodfacts.org), volcado del 2026-12-26.
+Base de datos con licencia Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); contenidos, con Database Contents License 1.0.
+Esta selección (productos vendidos en España con calorías y macros completos, sin valores imposibles ni repetidos) es una base derivada y se ofrece con la misma licencia ODbL 1.0.
+Cómo se hizo: tools/alimentos/catalogo.py. 213428 productos.

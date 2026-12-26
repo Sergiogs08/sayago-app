@@ -1,12 +1,12 @@
 import { useEffect, useRef, type PointerEvent as Puntero } from 'react'
-import { deMuestra } from '../dominio/carga.ts'
+import { deMuestra, formaDe } from '../dominio/carga.ts'
 import type { Ejercicio } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { DEMOS } from './ejercicios.ts'
 import { abreTaller } from './Demo.tsx'
 import { contrae, encuadre, enmarca, oroDe, oroLados, plantea } from './escena.ts'
 import type { Encuadre } from './motor.ts'
-import { aire, Barra, cara, CICLO, momento } from './vida.ts'
+import { aire, apoyo, Barra, Cambio, cara, CICLO, momento } from './vida.ts'
 
 /** Segundos en marcha después de cada gesto; luego se queda quieto en la salida y no gasta batería */
 const RATO = CICLO * 5
@@ -14,28 +14,29 @@ const RATO = CICLO * 5
 let justo = false
 /** El plató detrás de la serie: el atleta en su máquina, con los kilos que se van a hacer. Se mueve al llegar y al cambiar el peso; al guardar, aprieta. */
 export default function Vivo({ ej, kg, hecho, golpe, listo, falla }: { ej: Ejercicio; kg: number | null; /** de 0 a 1, cuánto del ejercicio está hecho */ hecho: number; /** sube con cada serie guardada */ golpe: number; listo: () => void; falla: () => void }) {
-  const caja = useRef<HTMLDivElement>(null), d = DEMOS[ej.id]!, est = useRef({ kg: kg ?? deMuestra(ej), entra: 1, t: 0, hasta: RATO, giro: 0, luz: hecho, hecho, golpe: 0, vel: 0, dedo: null as [number, number] | null, pide: () => {} }), e = est.current
+  const caja = useRef<HTMLDivElement>(null), d = DEMOS[ej.id]!, est = useRef({ kg: kg ?? deMuestra(ej), cambio: new Cambio(kg ?? deMuestra(ej)), t: 0, hasta: RATO, giro: 0, luz: hecho, hecho, golpe: 0, vel: 0, dedo: null as [number, number] | null, pide: () => {} }), e = est.current
   useEffect(() => { e.hecho = hecho; e.pide() }, [hecho]) // eslint-disable-line
-  useEffect(() => { const q = kg ?? deMuestra(ej); if (q === e.kg) return; const h = setTimeout(() => { e.kg = q; e.entra = justo ? 1 : 0; if (!justo && e.t >= e.hasta) e.hasta = (Math.floor(e.t / CICLO) + 1) * CICLO; e.pide() }, 130); return () => clearTimeout(h) }, [kg]) // eslint-disable-line
+  useEffect(() => { const q = kg ?? deMuestra(ej); if (q === e.kg) return; const h = setTimeout(() => { e.kg = q; e.cambio.pide(q, justo || leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches); if (!justo && e.t >= e.hasta) e.hasta = (Math.floor(e.t / CICLO) + 1) * CICLO; e.pide() }, 130); return () => clearTimeout(h) }, [kg]) // eslint-disable-line
   useEffect(() => { if (golpe) { e.golpe = justo ? 0 : 1; if (justo) e.luz = e.hecho; e.pide() } }, [golpe]) // eslint-disable-line
   useEffect(() => {
     let vivo = true, raf = 0, antes = 0, visto = true, calidad = 1, lentos = 0, tarde = 0, van = 0, avisado = false; const cj = caja.current!, quieto = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches, lim: (() => void)[] = []
-    e.t = 0; e.hasta = quieto || justo ? 0 : RATO; e.giro = 0; e.entra = 1; e.golpe = 0
+    e.t = 0; e.hasta = quieto || justo ? 0 : RATO; e.giro = 0; e.cambio.pide(e.kg, true); e.golpe = 0
     abreTaller().then((ta) => {
       if (!vivo) return; const barra = new Barra(); let tAntes = 0; const oro = oroDe(ej), lados = [oroLados(oro, d), oroLados(oro, d, true)], base = encuadre(ta.c, d, e.kg)
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto || ta.lz.parentElement !== cj) return
-        const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); if (antes && ++van > 2 /* los dos primeros incluyen la preparación de la gráfica */) tarde = ahora - antes > 110 ? tarde + ahora - antes : Math.max(0, tarde - 150); if (tarde > 900 && !e.dedo) { justo = true; e.hasta = e.t; e.entra = 1; e.vel = 0; e.golpe = 0; e.luz = e.hecho } antes = ahora; if (lentos > 14 && calidad > 0.55) { calidad *= 0.8; lentos = 0 }
-        const anda = e.t < e.hasta; if (anda) e.t = Math.min(e.hasta, e.t + dt)
+        const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); if (antes && ++van > 2 /* los dos primeros incluyen la preparación de la gráfica */) tarde = ahora - antes > 110 ? tarde + ahora - antes : Math.max(0, tarde - 150); if (tarde > 900 && !e.dedo) { justo = true; e.hasta = e.t; e.cambio.pide(e.kg, true); e.vel = 0; e.golpe = 0; e.luz = e.hecho } antes = ahora; if (lentos > 14 && calidad > 0.55) { calidad *= 0.8; lentos = 0 }
+        const ca = e.cambio, ap = apoyo(d.baja, formaDe(ej) === 'placas'), para = d.quieto ? 0 : ca.para; if (ca.paso(dt) && !d.quieto) { e.t = Math.floor(e.t / CICLO) * CICLO + ap.t; if (e.t >= e.hasta) e.hasta = (Math.floor(e.t / CICLO) + 1) * CICLO }
+        const anda = e.t < e.hasta; if (anda) e.t = Math.min(e.hasta, e.t + dt * (1 - para))
         if (!e.dedo) { e.giro += e.vel * dt; e.vel *= Math.exp(-3.2 * dt); if (Math.abs(e.vel) < 0.02) e.vel = 0 }
-        e.entra = quieto ? 1 : Math.min(1, e.entra + dt * 1.9); e.luz += (e.hecho - e.luz) * (1 - Math.exp(-4 * dt)); e.golpe = Math.max(0, e.golpe - dt * 0.75)
-        const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : momento(e.t, d.baja), { r, piezas } = plantea(ta.c, d, q.k, otro, e.kg, e.entra, quieto ? 0 : aire(e.t, d.baja)), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
-        const sigue = e.t < e.hasta || e.entra < 1 || !!e.vel || e.golpe > 0 || Math.abs(e.hecho - e.luz) > 0.004 || !!e.dedo, K = Math.min(devicePixelRatio, 2) * (sigue ? calidad : 1) /* el último fotograma, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
+        e.luz += (e.hecho - e.luz) * (1 - Math.exp(-4 * dt)); e.golpe = Math.max(0, e.golpe - dt * 0.75)
+        const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : { k: ca.en(momento(e.t, d.baja).k, para ? ap.k : momento(e.t, d.baja).k) }, { r, piezas } = plantea(ta.c, d, q.k, otro, ca.kg, ca.entra, quieto ? 0 : para ? ca.en(aire(e.t, d.baja), aire(ap.t, d.baja)) : aire(e.t, d.baja), ca.antes), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
+        const sigue = e.t < e.hasta || ca.anda || !!e.vel || e.golpe > 0 || Math.abs(e.hecho - e.luz) > 0.004 || !!e.dedo, K = Math.min(devicePixelRatio, 2) * (sigue ? calidad : 1) /* el último fotograma, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         // la chapa del objetivo tapa el suelo: la escena sube un poco
         const c: Encuadre = enmarca(base, base.giro + e.giro, base.alza, W / H); c.radio *= 1.1 - 0.04 * e.golpe; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.07, c.centro[2]]
         const enciende = Math.min(1, 0.5 + 0.5 * e.luz + e.golpe), oL = lados[otro ? 1 : 0]!.map((v) => v * enciende)
-        c.comba = barra.paso((r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, e.kg); c.gesto = cara(quieto ? 0 : e.t); tAntes = e.t
+        c.comba = barra.paso((r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, ca.kg); c.gesto = cara(quieto ? 0 : e.t); tAntes = e.t
         try { ta.e.pintar(r, piezas, oL, Math.min(1, 0.2 + activo * 0.6 + e.golpe * 0.5), c, contrae(ta.c, r, oL, 0.75 + activo * 0.35 + e.golpe * 0.4)) } catch { falla(); return }
         if (!avisado) { avisado = true; cj.dataset.listo = ''; listo() }
         if (sigue) raf = requestAnimationFrame(pinta); else antes = 0

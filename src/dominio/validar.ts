@@ -39,10 +39,12 @@ const rutina = obj({
     items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), video: opc(bool), nota: opc(txt(400)), semanas: opc(lista(nulo(pauta), 16)) }), 20),
   }), 7),
 })
+const resto = { fib: opc(nro(0, 1500)), az: opc(nro(0, 1500)), sat: opc(nro(0, 1000)), sal: opc(nro(0, 1000)) }, valores = { kcal: nro(0, 10000), p: nro(0, 1000), h: nro(0, 1500), g: nro(0, 1000), ...resto }, sin = opc(lista(uno('p', 'h', 'g'), 3)), codigo = opc(txt(14))
+const meta = obj({ kcal: nro(500, 10000), p: nro(0, 600), h: nro(0, 1500), g: nro(0, 500), fib: opc(nro(0, 150)) })
 const dieta = obj({
-  nombre: txt(80), notas: opc(txt(2000)),
+  nombre: txt(80), notas: opc(txt(2000)), modo: opc(uno('cerrada', 'flexible', 'hibrida')),
   dias: lista(obj({
-    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'), dias: opc(lista(nro(1, 7), 7)),
+    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'), dias: opc(lista(nro(1, 7), 7)), meta: opc(meta), fechas: opc(lista(fecha, 60)),
     comidas: lista(obj({
       id, nombre: txt(60), hora: txt(5), nota: opc(txt(400)), foto: opc(txt(40)), libre: opc(bool),
       items: lista(obj({ id, alimentoId: id, gramos: nro(0, 3000), cambios: opc(lista(obj({ alimentoId: id, gramos: nro(0, 3000) }), 6)) }), 20),
@@ -76,19 +78,26 @@ const ESQUEMAS: Record<Clase, V> = {
     series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool), extra: opc(nro(0, 60)), cam: opc(obj({ g: lista(nro(0, 360), 100), s: lista(nro(0, 60), 100) })) }), 200), m: mapa(tiempo, 10),
   }),
   dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 10000)), calidad: opc(nota10), energia: opc(nota10), hambre: opc(nota10), estres: opc(nota10), digestion: opc(nota10),
-    molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), m: mapa(tiempo, 60),
-    extras: opc(mapa(obj({ id, nombre: txt(80), alimentoId: opc(id), gramos: opc(nro(0, 5000)), kcal: nro(0, 10000), p: nro(0, 1000), h: nro(0, 1500), g: nro(0, 1000), libre: opc(bool), comidaId: opc(id), at: tiempo, borrada: opc(bool) }), 80)) }),
+    molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), valores: opc(mapa(obj(valores), 30)), m: mapa(tiempo, 60),
+    extras: opc(mapa(obj({ id, nombre: txt(80), alimentoId: opc(id), gramos: opc(nro(0, 5000)), ...valores, medida: opc(txt(40)), sin, marca: opc(txt(40)), codigo, previsto: opc(bool), libre: opc(bool), comidaId: opc(id), at: tiempo, borrada: opc(bool) }), 200)) }),
   revision: obj({ semana: fecha, energia: nota5, sueno: nota5, hambre: nota5, estres: nota5, agujetas: nota5, dieta: nota5, molestias: txt(1000), comentario: txt(2000), enviada: instante }),
   medida: obj({ fecha, v: mapa(nro(1, 400), 40), nota: opc(txt(500)), m: mapa(tiempo, 60), fotos: obj({ frontal: opc(ruta), perfil: opc(ruta), espalda: opc(ruta) }) }),
   respuesta: obj({ revisionId: id, texto: txt(3000), at: instante }),
   nota: obj({ texto: txt(3000), at: instante }),
   pausa: (x, r) => { const p = obj({ desde: fecha, hasta: fecha, motivo: uno('vacaciones', 'enfermedad', 'lesion', 'otro'), nota: opc(txt(300)), creada: instante })(x, r) as Pausa; return p.hasta < p.desde ? no(r, 'termina antes de empezar') : diasEntre(p.desde, p.hasta) >= MAX_PAUSA ? no(r, `una pausa dura ${MAX_PAUSA} días como mucho`) : p },
+  despensa: (x, r) => {
+    const b = obj({ tipo: uno('alimento', 'comida', 'receta', 'favorito') })(x, r) as { tipo: string }, parte = obj({ nombre: txt(80), gramos: nro(0, 5000), ...valores, alimentoId: opc(id), codigo, marca: opc(txt(40)), medida: opc(txt(40)), sin })
+    return { ...b, ...(obj(b.tipo === 'favorito' ? { clave: txt(120), si: bool, creado: instante }
+      : b.tipo === 'alimento' ? { nombre: txt(80), marca: opc(txt(40)), codigo, unidad: opc(obj({ nombre: txt(30), gramos: nro(0.1, 2000) })), ml: opc(bool), sin, creado: instante, ...valores, kcal: nro(0, 950), p: nro(0, 100), h: nro(0, 100), g: nro(0, 100) }
+      : { nombre: txt(80), partes: lista(parte, 40), creado: instante, ...(b.tipo === 'receta' && { raciones: nro(0.5, 100), peso: opc(nro(1, 50000)), nota: opc(txt(1000)), version: nro(1, 9999) }) })(x, r) as object) }
+  },
+  excepcion: obj({ fecha, meta, motivo: txt(200), creada: instante }),
   aplazada: obj({ clave: txt(80), hasta: fecha }),
   video: obj({ ejercicioId: id, ruta: txt(300), at: instante }),
   tarea: obj({ titulo: txt(120), detalle: opc(txt(1000)), repetir: uno('una', 'diaria', 'semanal'), para: opc(fecha), creada: fecha, activa: bool }),
   cumplida: obj({ tareaId: id, periodo: txt(10), hecha: bool, at: instante }),
   objetivo: obj({ tipo: uno('peso', 'marca', 'libre'), titulo: txt(120), meta: opc(nro(0, 1000)), reps: opc(nro(1, 60)), ejercicioId: opc(id), desde: opc(nro(0, 1000)), para: opc(fecha), estado: uno('abierto', 'logrado', 'cerrado'), creado: fecha }),
   ejercicio: obj({ id, nombre: txt(80), equipo: uno('barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower', 'suspensión', 'pesa rusa'), primarios: lista(musc, 6), secundarios: lista(musc, 8), salto: nro(0, 20), preparacion: txt(600), claves: lista(txt(300), 8), error: txt(400), propio: opc(bool) }),
-  alimento: obj({ id, nombre: txt(80), grupo: uno('proteína', 'hidratos', 'grasa', 'verdura', 'fruta', 'lácteo', 'otro'), kcal: nro(0, 950), p: nro(0, 100), h: nro(0, 100), g: nro(0, 100), unidad: opc(obj({ nombre: txt(30), gramos: nro(1, 1000) })), propio: opc(bool) }),
+  alimento: obj({ id, nombre: txt(80), grupo: uno('proteína', 'hidratos', 'grasa', 'verdura', 'fruta', 'lácteo', 'otro'), kcal: nro(0, 950), p: nro(0, 100), h: nro(0, 100), g: nro(0, 100), ...resto, unidad: opc(obj({ nombre: txt(30), gramos: nro(1, 1000) })), propio: opc(bool) }),
 }
 export const validar = (c: Clase, x: unknown) => ESQUEMAS[c] ? ESQUEMAS[c](x, '') : no('clase', 'desconocida')

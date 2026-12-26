@@ -68,13 +68,13 @@ def mezcla(q, t, a, b): x = q.n('ShaderNodeMixShader'); q.L(t, x.inputs[0]); q.L
 def ropa(q, piel):
     # malla técnica negra con cinturilla de canalé
     z = q.n('ShaderNodeSeparateXYZ'); q.L(q.co, z.inputs[0]); an = q.op('ARCTAN2', z.outputs[1], z.outputs[0]); ci = q.op('MULTIPLY', q.rango(z.outputs[2], CIN - .040, CIN - .037), q.op('SUBTRACT', 1, q.rango(z.outputs[2], CIN + .02, CIN + .03)))
-    t = q.n('ShaderNodeBsdfPrincipled', _Roughness=.62, _Sheen_Weight=.7, _Sheen_Roughness=.35); q.L(q.mez(ci, (.010, .011, .013), (.030, .032, .037)), t.inputs['Base Color']); q.L(q.op('MULTIPLY', q.op('SUBTRACT', 1.1, q.at('zap')), .42), t.inputs['Sheen Weight']); q.L(q.op('SUBTRACT', .62, q.op('MULTIPLY', q.at('zap'), .24)), t.inputs['Roughness'])
+    t = q.n('ShaderNodeBsdfPrincipled', _Roughness=.62, _Specular_IOR_Level=.3, _Sheen_Weight=.7, _Sheen_Roughness=.35); q.L(q.mez(ci, (.010, .011, .013), (.030, .032, .037)), t.inputs['Base Color']); q.L(q.op('MULTIPLY', q.op('SUBTRACT', 1.1, q.at('zap')), .42), t.inputs['Sheen Weight']); q.L(q.op('SUBTRACT', .62, q.op('MULTIPLY', q.at('zap'), .24)), t.inputs['Roughness'])
     h = q.op('ADD', q.op('MULTIPLY', q.ruido(900, 1), .35), q.op('MULTIPLY', ci, q.op('ADD', .8, q.op('MULTIPLY', q.op('SINE', q.op('MULTIPLY', an, 260)), .5)))); b = q.n('ShaderNodeBump', _Strength=.4, _Distance=.0014); q.L(h, b.inputs['Height']); q.L(b.outputs[0], t.inputs['Normal'])
     return mezcla(q, q.rango(q.at('tela'), -.12, .12), piel, t.outputs[0])
 def bronce(q, h):
-    # bronce negro pulido a mano: brilla en las crestas y se hunde en los surcos
-    p = q.n('ShaderNodeBsdfPrincipled', _Metallic=.55, _Coat_Weight=.6, _Coat_Roughness=.12); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.3), .2, 1, .25, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .8))
-    q.L(q.mez(ao, (.006, .0065, .008), (.105, .108, .118)), p.inputs['Base Color']); q.L(q.rango(q.ruido(38, 4), .3, .75, .27, .42), p.inputs['Roughness']); q.L(h, p.inputs['Normal']); return p
+    # grafito pulido a mano: recoge la luz en las crestas y se hunde en los surcos
+    p = q.n('ShaderNodeBsdfPrincipled', _Metallic=.12, _Coat_Weight=.35, _Coat_Roughness=.22); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.3), .2, 1, .25, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .8))
+    q.L(q.mez(q.op('MULTIPLY', q.tex('gorro'), .8), q.mez(ao, (.075, .076, .084), (.235, .235, .255)), (.020, .021, .024)), p.inputs['Base Color']); q.L(q.rango(q.ruido(38, 4), .3, .75, .32, .44), p.inputs['Roughness']); q.L(h, p.inputs['Normal']); return p
 def grafito():
     q = Mat('grafito'); carne = q.rango(q.at('dentro'), .5, 1); h = q.op('ADD', q.op('MULTIPLY', q.op('MULTIPLY', fibras(q), carne), .32), q.op('MULTIPLY', q.ruido(420, 3), .08)); p = bronce(q, relieve(q, h, .42, .0016))
     q.L(ropa(q, p.outputs[0]), q.sal.inputs[0]); return q.m
@@ -102,18 +102,12 @@ w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; bg = w.node_tree.
 luces = [luz((-2.0, -.5, 2.3), (.4, 1.7), 160, (1, .96, .90)), luz((1.9, .75, 1.35), (.22, 2.4), 170, (.74, .85, 1.)), luz((-1.6, 1.4, 1.3), (.22, 2.3), 80, (1, .90, .78)), luz((0, .5, 3.0), (.9, .35), 80, (1, .96, .92)), luz((1.1, -2.6, .9), (1.2, 2.2), 6, (.86, .92, 1.))]
 r = s.render; r.engine = 'CYCLES'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('HILOS', 4)); s.cycles.use_denoising = True; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02; s.cycles.use_auto_tile = False; r.use_persistent_data = True; s.cycles.max_bounces = 3; s.cycles.sample_clamp_indirect = 5; r.film_transparent = True; r.resolution_y = H; r.resolution_x = round(H * AN / AL); r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '8'
 if os.environ.get('RECORTE'): R_ = bpy.context.scene.render; R_.use_border = R_.use_crop_to_border = True; R_.border_min_x, R_.border_max_x, R_.border_min_y, R_.border_max_y = [float(x) for x in os.environ['RECORTE'].split(',')]
-qo = bpy.data.meshes.new('pelo'); qo.from_pydata(D['pv'].tolist(), [], D['pf'].tolist()); po_ = bpy.data.objects.new('pelo', qo); s.collection.objects.link(po_); po_.parent = o; qo.materials.append(None)
-def negro(): q = Mat('negro'); e = q.n('ShaderNodeEmission'); cam_ = q.n('ShaderNodeCameraData').outputs['View Z Depth']; x = q.n('ShaderNodeCombineColor'); q.L(q.op('SUBTRACT', 4.5, cam_), x.inputs[2]); q.L(x.outputs[0], e.inputs[0]); return q, e
-nx, ex_ = negro(); nx.L(ex_.outputs[0], nx.sal.inputs[0]); no, eo = negro(); eo.inputs[1].default_value = 0; no.L(eo.outputs[0], no.sal.inputs[0]); HE = []
-for k_, ra_ in (('hebras', 85e-6), ('vello', 42e-6)):
-    h_ = D[k_]; cu = bpy.data.hair_curves.new(k_); cu.add_curves([h_.shape[1]] * len(h_)); cu.attributes['position'].data.foreach_set('vector', h_.ravel()); a_ = cu.attributes.get('radius') or cu.attributes.new('radius', 'FLOAT', 'POINT'); a_.data.foreach_set('value', np.tile(ra_ * (1 - .7 * np.linspace(0, 1, h_.shape[1]) ** 2), len(h_)).astype('f4')); mh = Mat(k_); p_ = mh.n('ShaderNodeBsdfPrincipled', _Metallic=.6, _Roughness=.38, _Base_Color=(.05, .05, .055, 1)); mh.L(p_.outputs[0], mh.sal.inputs[0]); cu.materials.append(mh.m); x_ = bpy.data.objects.new(k_, cu); s.collection.objects.link(x_); x_.parent = o; HE.append(x_)
 MATS = dict(m=grafito, o=oro, x=mascara); me.materials.append(None)
 for q_ in pases:
     me.materials[0] = MATS[q_](); x = q_ == 'x'
     for q in luces: q.hide_render = q_ != 'm'
     bg.inputs[1].default_value = .03 if q_ == 'm' else 0; bg.inputs[0].default_value = (.5, .55, .65, 1)
-    for q in ped + HE: q.hide_render = q_ != 'm'
-    po_.hide_render = q_ == 'm'; qo.materials[0] = nx.m if x else no.m
+    for q in ped: q.hide_render = q_ != 'm'
     s.cycles.samples = 1 if x else mu; s.cycles.use_denoising = not x; s.cycles.pixel_filter_type = 'BOX' if x else 'BLACKMAN_HARRIS'; s.cycles.filter_width = .01 if x else 1.5
     s.view_settings.view_transform = 'Raw' if x else 'AgX' if q_ == 'm' else 'Standard'; s.view_settings.look = 'AgX - Medium High Contrast' if q_ == 'm' else 'None'; s.view_settings.exposure = 0 if q_ != 'm' else .3
     for g in gr:

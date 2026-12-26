@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { leerCuerpo } from '../../../src/maniqui/motor.ts'
 import { resolver } from '../../../src/maniqui/esqueleto.ts'
 import { medidor, Piel } from '../../../src/maniqui/piel.ts'
-const [, , TIPO, CAR, ANG = '0'] = process.argv, b = readFileSync(new URL('../../../public/maniqui/atleta16.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), punto = medidor(c), SIGUE = 0.62; mkdirSync(CAR!, { recursive: true })
+const [, , TIPO, CAR, ANG = '0'] = process.argv, b = readFileSync(new URL('../../../public/maniqui/atleta18.bin', import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), punto = medidor(c), SIGUE = 0.62; mkdirSync(CAR!, { recursive: true })
 const d = { iz: [-1.22, 4.26, 1.7], izEje: [0.12, 1, 0.05], izCara: [-0.42, -0.05, -0.85], izPolo: [1.4, -1, 0.2], de: [0.78, 3.8, 1.22], deEje: [0.05, 0.25, -1], deCara: [0.1, -1, -0.25], dePolo: [-1.4, -1, 0.2], hombro: [6, 12], esp: [-2, 0, 0], cuello: 5, mira: [0, 0], ...JSON.parse(process.env.POSE ?? '{}') } as any
 const sube = (p: number[]) => p.map((v, i) => i === 1 ? v + 8.2 : v)
 for (const a of ANG.split(',').map(Number)) {

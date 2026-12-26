@@ -1,4 +1,4 @@
-import { adherenciaDieta, comido, dietaDe, evolucion, macrosDia, pesos, series, signo, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
+import { adherenciaDieta, comido, dietaDe, evolucion, macrosDia, pesos, previsto, series, signo, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
 import { diasEntre, num, sumar } from './fechas.ts'
 import { semana } from './seguimiento.ts'
 import type { Dieta, ItemDieta, Revision } from './tipos.ts'
@@ -27,12 +27,12 @@ export function recta(ps: { fecha: string; v: number }[]) {
 export function ajusteDieta(x: Expediente, al: Alimentos, ref: string): Ajuste | null {
   if (!x.dieta) return null
   const VEN = 21, ini = sumar(ref, -VEN), ps = pesos(x.dias).filter((p) => p.fecha >= ini && p.fecha <= ref), n1 = x.ficha.nombre.split(' ')[0]
-  const plan = Array.from({ length: 7 }, (_, i) => dietaDe(x.dieta!.contenido, x.rutina?.contenido ?? null, sumar(ref, i))).reduce((a, d) => a + (d ? macrosDia(d, al).kcal : 0), 0) / 7
-  const dias = Array.from({ length: VEN }, (_, i) => comido(x, sumar(ref, -1 - i), al)).filter((c) => c.hay && c.plan && (c.hechas.length + c.extras.length) >= Math.max(2, c.plan.comidas.length * 0.6))
+  const plan = Array.from({ length: 7 }, (_, i) => dietaDe(x.dieta!.contenido, x.rutina?.contenido ?? null, sumar(ref, i))).reduce((a, d) => a + (d ? previsto(x.dieta!.contenido, d, al).kcal : 0), 0) / 7
+  const dias = Array.from({ length: VEN }, (_, i) => comido(x, sumar(ref, -1 - i), al)).filter((c) => c.hay && c.plan && ((x.dieta!.contenido.modo ?? 'cerrada') !== 'cerrada' ? c.total.kcal >= plan * 0.6 : (c.hechas.length + c.extras.length) >= Math.max(2, c.plan.comidas.length * 0.6)))
   if (ps.length < 8 || diasEntre(ps[0]!.fecha, ps.at(-1)!.fecha) < 13 || dias.length < 10) { const f = [ps.length < 8 || diasEntre(ps[0]!.fecha, ps.at(-1)!.fecha) < 13 ? `que se pese 8 días repartidos en dos semanas (lleva ${ps.length})` : '', dias.length < 10 ? `10 días con las comidas apuntadas (lleva ${dias.length})` : ''].filter(Boolean); return { estado: 'faltan-datos', texto: `Para calcular su gasto real hace falta ${f.join(' y ')} en las tres últimas semanas.`, plan } }
   const r = recta(ps), kg = r.b * 7, pct = (kg / r.media) * 100, come = dias.reduce((a, c) => a + c.total.kcal, 0) / dias.length, mant = come - r.b * KG, mas = Math.max(80, Math.min(400, r.error * KG * 1.6)), [lo, hi] = x.ficha.ritmo, base = { come, ritmo: { kg, pct }, mantiene: { kcal: mant, mas }, plan }
   const cumple = adherenciaDieta(x, ref)
-  if (cumple && cumple.pct < 70) return { ...base, estado: 'sin-cumplir', texto: `Marca el ${cumple.pct} % de las comidas. Antes de cambiar números conviene que pueda cumplir los que tiene.` }
+  if (cumple && cumple.pct < 70) return { ...base, estado: 'sin-cumplir', texto: `${(x.dieta.contenido.modo ?? 'cerrada') === 'cerrada' ? `Marca el ${cumple.pct} % de las comidas.` : 'Muchos días queda lejos de sus calorías.'} Antes de cambiar números conviene que pueda cumplir los que tiene.` }
   if (pct >= lo - 0.1 && pct <= hi + 0.1) return { ...base, estado: 'en-ritmo', texto: `${signo(pct, 2)} % por semana, ${pct >= lo - 0.005 && pct <= hi + 0.005 ? 'dentro' : 'muy cerca'} de lo que buscas (${signo(lo)} a ${signo(hi)} %). No hay que tocar nada.` }
   const meta = mant + (((lo + hi) / 2 / 100) * r.media * KG) / 7, bruto = Math.max(-250, Math.min(250, meta - plan)), delta = Math.round(bruto / 25) * 25
   // Si el plan ya daba para el ritmo buscado, el problema no está en el plan
@@ -43,6 +43,7 @@ export function ajusteDieta(x: Expediente, al: Alimentos, ref: string): Ajuste |
 /** Suma o quita energía solo con los hidratos, repartida entre las comidas que los llevan. Proteína, grasa y verdura no se tocan. */
 export function aplicaAjuste(dieta: Dieta, delta: number, al: Alimentos): { dieta: Dieta; delta: number } {
   let hecho = 0
+  if ((dieta.modo ?? 'cerrada') !== 'cerrada') { const g = Math.round(delta / 4 / 5) * 5, dias = dieta.dias.map((d) => { if (!d.meta) return d; const h = Math.max(0, d.meta.h + g); hecho += ((h - d.meta.h) * 4) / dieta.dias.length; return { ...d, meta: { ...d.meta, h, kcal: d.meta.kcal + (h - d.meta.h) * 4 } } }); return { dieta: { ...dieta, dias }, delta: Math.round(hecho) } }
   const dias = dieta.dias.map((d) => {
     const es = (i: ItemDieta) => al.get(i.alimentoId)?.grupo === 'hidratos', kcal = (i: ItemDieta) => (al.get(i.alimentoId)!.kcal * i.gramos) / 100, tot = d.comidas.flatMap((c) => c.items).filter(es).reduce((a, i) => a + kcal(i), 0); if (!tot) return d
     const f = Math.max(-0.5, Math.min(1, delta / tot)); let debe = 0

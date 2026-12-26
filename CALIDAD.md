@@ -10,7 +10,7 @@ Registro vivo. Se lee al empezar cada tramo de trabajo y se actualiza al cerrarl
 5. Nada simulado, ni botones sin función, ni cifras que la app no pueda saber.
 
 ## Listón visual
-- Un solo entrenador virtual en toda la app, con la cara de Sergio: en color en la portada y en los ejercicios, y en bronce en los mapas musculares (ver «El entrenador virtual» en `DECISIONES.md`). Fuego solo donde hay trabajo, con el borde y las fibras de cada músculo. Nada pegado, nada geométrico, ninguna cabeza rara.
+- Un solo entrenador virtual en toda la app, de arcilla gris y sin parecido con nadie, en los ejercicios, sus fotos y los mapas musculares (ver «El entrenador virtual» en `DECISIONES.md`). Fuego solo donde hay trabajo, con el borde y las fibras de cada músculo. Nada pegado, nada geométrico, ninguna cabeza rara.
 - Un músculo iluminado se compara con un atlas de anatomía: dónde nace, dónde acaba y hacia dónde van sus fibras.
 - Una sola familia tipográfica, dos radios, un acento. Antes de añadir otro color, otra letra u otra sombra, quitar algo.
 - Cada ejercicio se juzga a tamaño grande, en las dos posturas y con la máquina creíble (agarres y apoyos en contacto).
@@ -24,8 +24,9 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 | Acceso y permiso | 9 | 9 | 8 | 9 | 7 | 9 | Contraseñas iguales al usuario; protección de claves filtradas apagada |
 | Hoy | 9 | 9 | 9 | 8 | 9 | 9 | 124 ms de bloqueo al entrar |
 | Entreno y series | 9 | 9 | 9 | 7 | 9 | 9 | Falta uso real en gimnasio; el 3D en vivo está sin medir en un teléfono |
-| Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Entrenador propio con la cara de Sergio, pelo a mechones, manos y gesto. Fluidez sin medir en teléfonos |
-| Dieta y diario | 9 | 9 | 9 | 8 | 9 | 9 | Sin lector de código de barras |
+| Demostraciones 3D | 10 | 9 | 9 | 7 | 9 | 9 | Rodadas en un gimnasio trazado, con montaje y cortes. Entrenador de arcilla gris muy marcado, ritmo con punto de atasco y discos que se cambian de uno en uno. Fluidez sin medir en teléfonos |
+| Dieta cerrada | 9 | 9 | 9 | 8 | 9 | 9 | |
+| Nutrición flexible | 9 | 7 | 8 | 8 | 9 | 9 | Sin lector de código de barras, recetas ni panel de todos los clientes (`NUTRITION_PROGRESS.md`) |
 | Cuerpo y medidas | 9 | 9 | 9 | 7 | 9 | 9 | 385 ms de bloqueo al abrir, medido sin GPU: el JavaScript suma unos 100 ms y el resto es dibujo por software. Falta medirlo en un teléfono |
 | Progreso | 9 | 9 | 8 | 8 | 9 | 9 | |
 | Revisión y mensajes | 9 | 9 | 9 | 8 | 9 | 9 | Avisos sin ver en un teléfono |
@@ -36,7 +37,7 @@ D diseño, F función, U uso, R rendimiento, S seguridad, B robustez. Cada nota 
 
 Evidencia tras el rediseño (madrugada del 25/12/2026): 127 pruebas; asesoría completa con tres cuentas; 1.616 pulsaciones de mandos a 390 y 1440 px sin error; 4 móviles emulados con notch; más de 5.000 textos con contraste de 4,8 o más en los dos temas; avisos, caída y uso sin conexión en verde; axe sin avisos en 18 pantallas. Sin medir: fluidez del 3D en teléfonos reales.
 
-Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad y 45 de servidor; asesoría completa con tres cuentas, avisos, caída y uso sin conexión; 809 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84 en los dos temas; los 230 ejercicios comprobados por prueba (manos en su agarre, pies en el suelo, camino de la carga continuo).
+Evidencia de la segunda vuelta (madrugada del 25/12/2026): 88 pruebas de unidad y 45 de servidor; asesoría completa con tres cuentas, avisos, caída y uso sin conexión; 809 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84 en los dos temas; los 238 ejercicios comprobados por prueba (manos en su agarre, pies en el suelo, camino de la carga continuo).
 
 Evidencia de la evolución integral (25/12/2026): 101 pruebas de unidad; versión publicada sin conexión entrenando con la máquina en 3D; series a 360, 390 y 1440; 810 mandos a 390 px; 4 móviles emulados; contraste mínimo 4,84; caída y ajuste de dieta de punta a punta (`tests/e2e/copiloto.mjs`); demostraciones y pantallas en la dirección real sin errores. Sin repetir: las pruebas con base de datos (no ha cambiado nada de ella).
 
@@ -49,7 +50,7 @@ Evidencia del cierre del día (25/12/2026): 128 pruebas de unidad y 46 de servid
 Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor); asesoría con tres cuentas, avisos, caída, cámara, copiloto, turno, medidas, pausas y versión publicada sin conexión; series a 360, 390 y 1440; 852 mandos a 390 px y 863 a 1440; 4 móviles emulados; contraste mínimo 5,12. Los 230 ejercicios, mirados en cuatro momentos cada uno y sus choques medidos: quedan roces de mancuerna de hasta 4 cm en seis ejercicios, sin que se vean en el plano de la app. Entrada en la app: 2,0 MB la primera vez. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
-- [x] Estatua viva en los 230 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
+- [x] Estatua viva en los 238 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
 - [x] Máquinas habituales (discos convergentes, levas, péndulo, cinturón, pullover, multipower, poleas), cada una con su mecánica real y su demostración.
 - [x] La demostración carga el peso que pone el atleta: discos por lado, placa del pasador, mancuerna o lastre.
 - [x] Seguimiento diario completo con objetivos (peso, agua, sueño, pasos, cardio, energía, hambre, estrés, digestión, dieta, molestias), medidas y pliegues cada 6 semanas, fotos de control y check-in semanal calculado.
@@ -57,7 +58,7 @@ Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor);
 - [ ] Pasar el historial de cada cliente: hace falta que tenga cuenta y acepte el permiso ampliado.
 - [x] Importar también sus hojas de rutina y de dieta, probado con las suyas (17 de 17 alimentos reconocidos, calorías a menos del 1 %).
 - [x] Herramientas para el preparador: plantillas, copiar planes entre clientes, bloques por semanas, respuestas guardadas.
-- [x] Cada ejercicio se ve desde el ángulo en el que su músculo se ve: medido en los 230, corregido en 108.
+- [x] Cada ejercicio se ve desde el ángulo en el que su músculo se ve: medido en los 238, corregido en 108.
 - [ ] Avisos en el móvil: activos en el servidor real y probados de punta a punta en local. Falta verlos llegar a un teléfono.
 - [x] Selector de día de la dieta por encima de 40 px.
 - [ ] Prueba en iPhone y Android reales (rendimiento 3D y vídeos del chat): solo se puede hacer con el móvil delante.

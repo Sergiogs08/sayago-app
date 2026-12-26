@@ -1,5 +1,5 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Dia, Dieta, Ejercicio, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia } from './tipos.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { proximoControl } from './seguimiento.ts'
@@ -11,7 +11,7 @@ export interface Expediente {
   sesiones: (Sesion & { id: string })[]; dias: Dia[]
   revisiones: (Revision & { id: string })[]; respuestas: Map<string, Respuesta>
   /** la que toca hoy */ rutina: (Plan<Rutina> & { id: string }) | null; /** ya aprobada, pero su bloque empieza más adelante */ siguiente: (Plan<Rutina> & { id: string }) | null; dieta: (Plan<Dieta> & { id: string }) | null
-  planes: (Plan & { id: string })[]; aplazadas: Aplazada[]
+  planes: (Plan & { id: string })[]; aplazadas: Aplazada[]; /** alimentos, comidas, recetas y favoritos del atleta */ despensa: (Despensa & { id: string })[]; /** objetivos de un día suelto, puestos por el preparador */ excepciones: (Excepcion & { id: string })[]
   tareas: (Tarea & { id: string })[]; cumplidas: Map<string, Cumplida>; objetivos: (Objetivo & { id: string })[]; notas: (Nota & { id: string })[]
   medidas: (Medida & { id: string })[]; /** cuestionario de entrada, también a medias */ inicial: Inicial | null
   /** vacaciones, bajas y viajes, por fecha */ pausas: (Pausa & { id: string })[]
@@ -38,6 +38,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
     aplazadas: sacar<Aplazada>('aplazada'),
     tareas: sacar<Tarea>('tarea').sort((a, b) => a.creada.localeCompare(b.creada)), cumplidas: new Map(sacar<Cumplida>('cumplida').map((c) => [`${c.tareaId}:${c.periodo}`, c])),
     inicial: sacar<Inicial>('inicial')[0] ?? null,
+    despensa: sacar<Despensa>('despensa'), excepciones: sacar<Excepcion>('excepcion'),
     pausas: sacar<Pausa>('pausa').sort((a, b) => a.desde.localeCompare(b.desde)),
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
     objetivos: sacar<Objetivo>('objetivo').sort((a, b) => a.creado.localeCompare(b.creado)), notas: sacar<Nota>('nota').sort((a, b) => b.at.localeCompare(a.at)),
@@ -157,22 +158,43 @@ export function macros(items: { alimentoId: string; gramos: number }[], al: Alim
   return t
 }
 export const macrosDia = (d: TipoDia, al: Alimentos) => macros(d.comidas.flatMap((c) => c.items), al)
+/** Lo previsto para ese día: el objetivo en las flexibles e híbridas, la suma de las comidas en las cerradas */
+export const previsto = (dt: Dieta | null | undefined, d: TipoDia, al: Alimentos): Macros => (dt?.modo ?? 'cerrada') !== 'cerrada' && d.meta ? d.meta : macrosDia(d, al)
 export function dietaDe(d: Dieta, r: Rutina | null, fecha: string): TipoDia | null {
   const entreno = !!(r && planDeHoy(r, fecha)), n = diaSemana(fecha), resto = d.dias.filter((t) => !t.dias?.length)
-  return d.dias.find((t) => t.dias?.includes(n)) ?? resto.find((t) => t.cuando === (entreno ? 'entreno' : 'descanso')) ?? resto.find((t) => t.cuando === 'siempre') ?? resto[0] ?? d.dias[0] ?? null
+  return d.dias.find((t) => t.fechas?.includes(fecha)) ?? d.dias.find((t) => t.dias?.includes(n)) ?? resto.find((t) => t.cuando === (entreno ? 'entreno' : 'descanso')) ?? resto.find((t) => t.cuando === 'siempre') ?? resto[0] ?? d.dias[0] ?? null
 }
-/** Lo apuntado por el atleta, en el orden en que lo hizo */
-export const extrasDe = (d: Dia | undefined): Extra[] => Object.values(d?.extras ?? {}).filter((e) => !e.borrada).sort((a, b) => a.at - b.at)
+/** La dieta que estaba en vigor ese día: aprobar una nueva no cambia lo que ya pasó */
+export function dietaEn(x: Pick<Expediente, 'planes' | 'dieta'>, f: string): Expediente['dieta'] {
+  const ds = x.planes.filter((p) => p.tipo === 'dieta' && p.aprobado && (p.estado === 'activo' || p.estado === 'anterior')) as NonNullable<Expediente['dieta']>[]
+  return ds.findLast((p) => iso(new Date(p.aprobado!)) <= f) ?? ds[0] ?? x.dieta
+}
+const vivos = (d: Dia | undefined) => Object.values(d?.extras ?? {}).filter((e) => !e.borrada).sort((a, b) => a.at - b.at)
+/** Lo comido que ha apuntado el atleta, en el orden en que lo hizo */
+export const extrasDe = (d: Dia | undefined): Extra[] => vivos(d).filter((e) => !e.previsto)
+/** Lo que ha dejado preparado y aún no ha comido: no suma */
+export const previstosDe = (d: Dia | undefined): Extra[] => vivos(d).filter((e) => e.previsto)
 export const suma = (...ms: Macros[]): Macros => ms.reduce((t, m) => ({ kcal: t.kcal + m.kcal, p: t.p + m.p, h: t.h + m.h, g: t.g + m.g }), { kcal: 0, p: 0, h: 0, g: 0 })
 /** Lo comido un día: comidas del plan marcadas más lo apuntado */
 export function comido(x: Expediente, fecha: string, al: Alimentos) {
-  const dia = x.dias.find((q) => q.fecha === fecha), plan = x.dieta ? dietaDe(x.dieta.contenido, x.rutina?.contenido ?? null, fecha) : null, extras = extrasDe(dia)
+  const dia = x.dias.find((q) => q.fecha === fecha), dt = dietaEn(x, fecha), plan = dt ? dietaDe(dt.contenido, x.rutina?.contenido ?? null, fecha) : null, extras = extrasDe(dia)
   const hechas = plan?.comidas.filter((c) => dia?.comidas[c.id]) ?? []
-  return { plan, extras, hechas, total: suma(macros(hechas.flatMap((c) => c.items), al), ...extras), hay: hechas.length > 0 || extras.length > 0 }
+  // cada comida marcada vale lo que valía al marcarla; las de antes de guardar ese dato, lo que diga el plan
+  const valores: Record<string, Valores> = Object.fromEntries(hechas.filter((c) => c.items.length).map((c) => [c.id, dia?.valores?.[c.id] ?? macros(c.items, al)]))
+  return { plan, extras, hechas, valores, total: suma(...Object.values(valores), ...extras), hay: hechas.length > 0 || extras.length > 0 }
+}
+/** Lo cerca que ha quedado del objetivo un día de dieta flexible: 1 hasta un 10 % de diferencia, 0,5 hasta un 20 %. `null` si no apuntó o no había objetivo. */
+export function cercania(x: Expediente, d: Dia): number | null {
+  const dt = dietaEn(x, d.fecha), t = dt && dt.contenido.modo && dt.contenido.modo !== 'cerrada' ? dietaDe(dt.contenido, x.rutina?.contenido ?? null, d.fecha) : null, meta = x.excepciones.find((e) => e.fecha === d.fecha)?.meta ?? t?.meta; if (!t || !meta?.kcal) return null
+  const k = extrasDe(d).reduce((a, e) => a + e.kcal, 0) + Object.entries(d.valores ?? {}).reduce((a, [c, v]) => a + (d.comidas[c] ? v.kcal : 0), 0), q = Math.abs(k - meta.kcal) / meta.kcal; return k ? q <= 0.1 ? 1 : q <= 0.2 ? 0.5 : 0 : null
 }
 export function adherenciaDieta(x: Expediente, ref: string, n = 14) {
   if (!x.dieta) return null
   const ds = x.dias.filter((d) => d.fecha >= sumar(ref, -n) && d.fecha < ref && Object.keys(d.comidas).length)
+  if ((x.dieta.contenido.modo ?? 'cerrada') !== 'cerrada') { // sin comidas que marcar: cuánto se acerca al objetivo los días que apunta
+    const q = x.dias.filter((d) => d.fecha >= sumar(ref, -n) && d.fecha < ref).flatMap((d) => { const k = cercania(x, d); return k === null ? [] : [k] })
+    return q.length < 3 ? null : { pct: Math.round(q.reduce((a, b) => a + b, 0) / q.length * 100), dias: q.length }
+  }
   if (ds.length < 3) return null
   let hechas = 0, total = 0
   for (const d of ds) { const t = dietaDe(x.dieta.contenido, x.rutina?.contenido ?? null, d.fecha); total += t?.comidas.length ?? 0; hechas += Object.values(d.comidas).filter(Boolean).length }
@@ -247,7 +269,7 @@ export function avisos(x: Expediente, ej: Ejercicios, ref: string): Aviso[] {
     if (ad && ad.pct < 70) add('adherencia', 50 + (70 - ad.pct) / 2, 'Baja adherencia', `${ad.hechas} de ${ad.previstas} sesiones en tres semanas (${ad.pct} %).`, 'historial')
   }
   const dt = adherenciaDieta(x, ref)
-  if (dt && !parado && dt.pct < 70) add('adherencia', 45, 'La dieta se le escapa', `${dt.pct} % de las comidas marcadas en los últimos ${dt.dias} días con registro.`, 'dieta')
+  if (dt && !parado && dt.pct < 70) add('adherencia', 45, 'La dieta se le escapa', (x.dieta?.contenido.modo ?? 'cerrada') === 'cerrada' ? `${dt.pct} % de las comidas marcadas en los últimos ${dt.dias} días con registro.` : `Se aleja de sus calorías: ${dt.pct} % de cumplimiento en ${dt.dias} días apuntados.`, 'dieta')
   const atras = x.tareas.filter((t) => t.activa && t.repetir === 'una' && t.para && t.para < ref && !hechaEn(x, t, ref))
   if (atras.length) add('tarea', 38, atras.length === 1 ? 'Tarea sin hacer' : `${atras.length} tareas sin hacer`, `${atras[0]!.titulo}. Era para el ${atras[0]!.para!.split('-').reverse().slice(0, 2).join('/')}.`, 'tareas')
   const fat = senalesFatiga(x, ej, ref)
@@ -317,10 +339,13 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
     if ((A.notas ?? '') !== (B.notas ?? '')) out.push('Cambian las notas generales.')
   } else {
     const A = antes as Dieta, B = desp as Dieta, n = (id: string) => al.get(id)?.nombre ?? id
+    if ((A.modo ?? 'cerrada') !== (B.modo ?? 'cerrada')) out.push(`La dieta pasa de ${A.modo === 'hibrida' ? 'híbrida' : A.modo ?? 'cerrada'} a ${B.modo === 'hibrida' ? 'híbrida' : B.modo ?? 'cerrada'}.`)
     for (const d of B.dias) {
       const v = A.dias.find((x) => x.id === d.id)
       if (!v) { out.push(`${d.nombre}: día nuevo.`); continue }
       const [a, b] = [macrosDia(v, al), macrosDia(d, al)]
+      const [y, z] = [v.meta, d.meta]; if (JSON.stringify(y) !== JSON.stringify(z)) out.push(z ? `${d.nombre}: objetivo de ${num(z.kcal, 0)} kcal, ${num(z.p, 0)} P, ${num(z.h, 0)} H, ${num(z.g, 0)} G${y ? ` (antes ${num(y.kcal, 0)})` : ''}.` : `${d.nombre}: ya no lleva objetivo propio.`)
+      if ((v.fechas ?? []).join() !== (d.fechas ?? []).join()) out.push(`${d.nombre}: cambian sus fechas.`)
       if (Math.abs(b.kcal - a.kcal) >= 5) out.push(`${d.nombre}: de ${num(a.kcal, 0)} a ${num(b.kcal, 0)} kcal.`)
       for (const c of d.comidas) {
         const w = v.comidas.find((x) => x.id === c.id)
