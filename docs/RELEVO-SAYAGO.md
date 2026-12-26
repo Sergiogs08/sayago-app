@@ -13,7 +13,7 @@ En demostración, entra como atleta en Progreso → Fuerza → Press banca → V
 | 3. Experiencia y retos | 100 XP por día, 200 por semana activa, nivel cada 1000 XP. La semana en curso sigue abierta. Una pausa que cubre de lunes a domingo conserva la racha sin dar puntos por descanso. El reto semanal cuenta cada día del plan una vez si se alcanza el número previsto de series. |
 | 4. Ghost | En directo y en el historial, compara a igual carga contra la sesión anterior del ejercicio o la mejor serie previa. Más repeticiones con menos RIR se señala como esfuerzo distinto. |
 | 5. Tendencia | Hasta ocho referencias a la misma carga y las últimas cinco marcas. Reutiliza la propuesta de la rutina vigente cuando corresponde. |
-| 6. Mapa y avatar | Seis semanas de series directas, desglose actual de indirectas y días directos, enlace al explorador 3D. El modelo 19 lleva textura derivada, ajustes de perfil, hombros, dorsales y pecho. El parecido es aproximado. Conserva la textura y las coordenadas de reposo al cambiar la malla. |
+| 6. Mapa y avatar | Seis semanas de series directas, desglose actual de indirectas y días directos, enlace al explorador 3D. El modelo 19 usa un rostro genérico y ajustes de proporción en reposo. Mantén el avatar sin texturas personales. |
 | 7. Lab | Últimos dos planes o ventanas consecutivas de 2, 4, 6 u 8 semanas. Incluye series por día entrenado, mejor serie y RIR medio con número de registros. Solo compara repeticiones entre mejores series a igual carga. |
 | 8. Respuesta visual, sonora y táctil | Insignias y avisos conectados al sistema de sonido y vibración existente. Ritmo distinto por movimiento y expresión facial en los ciclos 3D. La vibración depende del dispositivo. |
 | 9. Wrapped | El atleta puede compartir texto, descargar el resumen en PNG de siete días, mes o año en curso y guardar una tarjeta del último récord. |
@@ -23,7 +23,7 @@ En demostración, entra como atleta en Progreso → Fuerza → Press banca → V
 
 - `src/progreso/motor.ts` y `criterios.ts` calculan resultados a partir del historial. No hay tabla de puntuaciones ni clasificaciones entre usuarios. Al corregir o borrar series se recalculan los logros.
 - `src/progreso/Pulso.tsx`, `Trofeos.tsx` y `pulso.css` se integran en `src/atleta/Progreso.tsx`. `EnSesion.tsx` se monta en `src/atleta/Entreno.tsx`. Mantén las preferencias separadas por usuario y el acceso según rol.
-- `src/maniqui/retrato.ts`, `personal19.webp` y `vida.ts` contienen los ajustes de aspecto y movimiento. No subir fotografías originales. Comprobar la misma deformación en sombras y en la pasada visible.
+- `src/maniqui/retrato.ts` y `vida.ts` contienen los ajustes de aspecto y movimiento. No subir fotografías originales. Comprobar la misma deformación en sombras y en la pasada visible.
 - Revisar `tests/pulso.test.ts` y `tests/ritmo-maniqui.test.ts`. Ejecutar `npm test` y `npm run build` con los recursos completos antes de integrar.
 
 ## Validación y prioridades
