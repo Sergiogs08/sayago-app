@@ -51,7 +51,7 @@ Evidencia del entrenador virtual (26/12/2026): 191 pruebas (dominio y servidor);
 
 Evidencia de la auditoría integral (26/12/2026): en `AUDITORIA.md`.
 
-Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servidor; asesoría con tres cuentas, avisos, caída, fallos del servidor, actualización de la app instalada, cámara, copiloto, turno, medidas, pausas, nutrición, escáner y versión sin conexión; series a 360, 390 y 1440; 893 mandos a 390 px y 888 a 1440; 4 móviles emulados; contraste mínimo 5,12. Choques medidos en los 238 ejercicios y sus 238 fotos miradas en una hoja: el cuerpo se hunde hasta 5 cm en cojines, que ceden, y quedan roces de hasta 3 cm con piezas duras en pocas máquinas. Fallo encontrado, anterior a esta figura: en la prensa a 45° la plataforma está mal orientada y el pie la atraviesa. El modelo pesa 1,9 MB. Sin medir: fluidez del 3D en teléfonos reales.
+Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servidor; asesoría con tres cuentas, avisos, caída, fallos del servidor, actualización de la app instalada, cámara, copiloto, turno, medidas, pausas, nutrición, escáner y versión sin conexión; series a 360, 390 y 1440; 893 mandos a 390 px y 888 a 1440; 4 móviles emulados; contraste mínimo 5,12. Choques medidos en los 238 ejercicios y sus 238 fotos miradas en una hoja: el cuerpo se hunde hasta 5 cm en cojines, que ceden, y quedan roces de hasta 3 cm con piezas duras en pocas máquinas. La prensa a 45° se rehízo: la plataforma iba paralela a los raíles y el pie la atravesaba. El modelo pesa 1,9 MB. Sin medir: fluidez del 3D en teléfonos reales.
 
 ## Pendiente
 - [x] Estatua viva en los 238 ejercicios: se gira, se para en cualquier punto y se acerca al músculo.
