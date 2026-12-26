@@ -25,7 +25,7 @@ export function Progreso({ que }: { que?: string }) {
   const ps = useMemo<Punto[]>(() => {
     if (vista === 'peso') return pesos(x.dias).slice(-120).map((p) => ({ id: p.fecha, fecha: p.fecha, v: p.v, texto: `${num(p.v)} kg` }))
     if (!ejId) return []
-    return ev.filter((e) => porReps || e.rm > 0).map((e) => ({ id: e.fecha, fecha: e.fecha, v: porReps ? e.mejor.reps : Math.round(e.rm * 10) / 10, texto: `${textoSerie(e.mejor, ej)}${e.mejor.rir !== null ? `, RIR ${e.mejor.rir}` : ''}` }))
+    return ev.filter((e) => porReps || e.rm > 0).map((e) => ({ id: e.fecha, fecha: e.fecha, v: porReps ? e.mejor.reps : Math.round(e.rm * 10) / 10, texto: `${textoSerie(e.mejor, ej)}${e.mejor.rir !== null ? `, RIR ${e.mejor.rir}` : ''}` }))
   }, [vista, ejId, ev, ej, porReps, x.dias])
   const k = sel !== null && ps[sel] ? sel : ps.length ? ps.length - 1 : null, p = k !== null ? ps[k] : undefined, medias = vista === 'peso' ? mediaMovil(ps).map((q) => q.v) : undefined
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
@@ -37,9 +37,9 @@ export function Progreso({ que }: { que?: string }) {
       {conCurva && p && <><Titular t={num(valor, dec)} como={(medias ?? ps.map((q) => q.v)).map((q) => num(q, dec)).reduce((a, q) => q.length > a.length ? q : a)} unidad={porReps ? 'reps' : 'kg'} alto={230} />
         <p className="heroe-pie num"><b className={dif > 0.05 && vista === 'fuerza' ? 'oro' : undefined}>{Math.abs(dif) < 0.05 ? 'Igual' : `${signo(dif, porReps ? 0 : 1)} ${u}`}</b> {k === 0 ? 'Tu primer registro' : `desde el ${corta(ps[0]!.fecha)}`}{vista === 'fuerza' && !porReps ? `. Máximo ${mitad((e) => e.fiable) ? 'estimado' : 'orientativo'}${cargaDe(x, ej).de(0) ? ', contando tu cuerpo' : ''}` : vista === 'peso' ? '. Media de siete días' : ''}</p>
         <Curva ps={ps} sel={k!} elegir={ponSel} nombre={vista === 'peso' ? 'peso' : ej?.nombre ?? ''} unidad={u} suave={medias} marcas={vista === 'fuerza'} /></>}
-      {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
+      {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha).split(',')[0]}, {corta(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
       <Segmento nombre="Qué ver" ceñido v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
-      {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva}>
+      {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva && vista !== 'logros'}>
       <div className="pila ancha">
         {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
         {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}

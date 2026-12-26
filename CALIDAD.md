@@ -108,3 +108,6 @@ Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servido
 - Recompilar mientras una prueba de navegador lee los archivos la hace fallar sin motivo: primero se compila, después se prueba.
 - Un servidor que no contesta es peor que uno que da error: sin límite de tiempo, la app espera para siempre. Se prueba dejando una petición colgada de verdad.
 - Lo que se calcula con «el plan de hoy» reescribe el pasado en cuanto el plan cambia.
+- Si un arreglo no cambia nada en pantalla, no es que falte fuerza: es que no llega. La mandíbula se talló varias veces y el último paso descartaba todo lo de debajo de la boca.
+- Lo que tapa otra cosa hay que mirarlo sin ella: al quitar la barba apareció un corte recto en la mejilla que llevaba tiempo ahí.
+- Una mano se juzga por el pulgar: con cuatro dedos perfectos y el pulgar en el aire, no agarra.

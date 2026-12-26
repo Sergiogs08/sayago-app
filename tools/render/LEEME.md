@@ -1,6 +1,6 @@
 # El entrenador de SAYAGO
 
-Un solo personaje en toda la app: el de los ejercicios y la estatua de los músculos son la misma malla. Se construye en dos partes: el atlas de anatomía dice qué músculo hay en cada punto y con qué relieve; `entrenador/` pone el cuerpo, la cabeza, el pelo, la ropa y el esqueleto. Es una figura de arcilla gris, muy musculada, con pelo y barba cortos; el músculo que trabaja se enciende. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
+Un solo personaje en toda la app: el de los ejercicios y la estatua de los músculos son la misma malla. Se construye en dos partes: el atlas de anatomía dice qué músculo hay en cada punto y con qué relieve; `entrenador/` pone el cuerpo, la cabeza, el pelo, la ropa y el esqueleto. Es una figura de arcilla gris, muy musculada, con cabeza genérica y pelo rapado; el músculo que trabaja se enciende. Python 3.13 con `bpy`, `scipy`, `scikit-image`, `edt`, `connected-components-3d`, `fast-simplification`, `embreex` y `pillow`.
 
 | Paso | Qué hace |
 | --- | --- |
@@ -27,9 +27,9 @@ Un solo personaje en toda la app: el de los ejercicios y la estatua de los músc
 | --- | --- |
 | `poses.mts AQ/poses.json` | Todas las posturas de los ejercicios, para calcular las correcciones donde de verdad se usan |
 | `ajusta.py`, `registra.py`, `musculo.py` | El cuerpo de MHR en el reposo del motor, con las inserciones y el volumen de la escultura anatómica debajo de la piel |
-| `neutra.py AQ_origen AQ`, `talla.py` | Punto de partida de la cabeza: la media del modelo, simétrica. Los rasgos, el pelo y la barba se modelan después, fuera del repositorio |
+| `neutra.py AQ_origen AQ`, `talla.py` | Punto de partida de la cabeza: la media del modelo, simétrica, que no es de nadie. Encima se tallan mandíbula, pómulo y ceja y se pinta el pelo |
 | `escultura.py AQ AQ_origen` (usa `fisico.py` y `cincel.py`) | El físico: proporciones, masa por zonas, vientre y surco de cada músculo. Para otra figura de referencia, se cambia aquí el objetivo |
-| (fuera del repositorio) | Desde la versión 19, la malla de MHR se envuelve sobre las dos esculturas citadas en `public/maniqui/LICENCIA.md` y su relieve se hornea en el atlas. Deja en `AQ` `m1.npz`, `t.npz`, `n_esc.npy`, `cav.npy`, `tono.npy`, `ti.npy`, `mechones.npz` y `parche.npz`, que leen `arma.py` y `exporta.py` |
+| (fuera del repositorio) | Desde la versión 19, la malla de MHR se envuelve sobre las dos esculturas citadas en `public/maniqui/LICENCIA.md` y su relieve se hornea en el atlas. Deja en `AQ` `m1.npz`, `t.npz`, `n_esc.npy`, `cav.npy`, `tono.npy` y `ti.npy`, que leen `arma.py` y `exporta.py` |
 | `zonas.py` | Contorno de cada músculo sobre ese cuerpo: qué se enciende |
 | `hornea.py`, `correc.py`, `normal.py` | Atlas, qué músculo hay en cada punto, 24 correcciones por postura y relieve |
 | `arma.py` | Pantalón y zapatillas |
@@ -37,7 +37,7 @@ Un solo personaje en toda la app: el de los ejercicios y la estatua de los músc
 | `postura.mts estatua carpeta 0` | Dónde queda cada punto de pie, con los brazos abiertos |
 | `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 12 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/9` | La estatua de los músculos |
 
-`base/` guarda la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
+`base/pulgar.json` es el pulgar del agarre y `base/mano-relajada.json`, la mano de la estatua, en giros por falange; los dos, calculados por contacto. `base/` guarda además la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
 
 Comprobaciones en `tools/maniqui/`: `apoyos.mts` (dónde toca cada cojín), `choques.mts` (qué parte del cuerpo atraviesa el aparato), `planos.cjs` (las tres cámaras de cada ejercicio) y `tira.cjs` (el recorrido entero en cuatro momentos).
 

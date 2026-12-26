@@ -188,7 +188,9 @@ Se entrega como vistas de un travelín, no como escena en tiempo real, porque as
 - **Lo que no se sabe no es cero.** Un macro sin dato se dice; un día sin apuntar no entra en las medias.
 
 ## El entrenador, en arcilla y muy marcado (26/12/2026)
-Primero fue calvo y sin rasgos. Sergio pidió después un cuerpo de 1,75 m y 85 kg con cada músculo visible, y una cara propia: el cuerpo se envuelve sobre dos esculturas con licencia CC BY 4.0 (`public/maniqui/LICENCIA.md`) y la cabeza, el pelo y la barba están modelados aparte. Es una figura 3D: no hay ninguna fotografía de nadie en la app ni en el proyecto, y el material de referencia no se guarda aquí.
+Un cuerpo de 1,75 m y 85 kg con cada músculo visible, envuelto sobre dos esculturas con licencia CC BY 4.0 (`public/maniqui/LICENCIA.md`). **La cabeza es genérica, por decisión de Sergio**: la media del modelo MHR, que no es de nadie, con las facciones algo talladas y el pelo rapado en el tono de la figura. No hay fotografías ni rasgos de ninguna persona en la app.
+
+**El pulgar cierra el agarre**: rodea la barra y apoya en ella, junto al índice. Está calculado por contacto, igual que los otros cuatro dedos.
 
 Los apoyos de cada máquina y la separación de las mancuernas se recalcularon para el cuerpo nuevo.
 
@@ -209,3 +211,16 @@ En dominadas, fondos y muscle-up la carga es el peso de la persona más el lastr
 
 ## Cuándo se da por perdida una petición (26/12/2026)
 A los 20 segundos sin respuesta, salvo fotos y vídeos. Un corte nunca se anuncia como acceso caducado: solo cuando el servidor dice que ese acceso ya no vale.
+
+## Lo que se tomó de la rama de ChatGPT, y lo que no (26/12/2026)
+Se compararon los diez sistemas de `chatgpt/sayago-integrado` con lo que había. Las ideas se quedan todas; el código se escribió de nuevo en `src/progreso/`, sobre los datos y la estética de SAYAGO.
+- **Rangos.** Siete, los mismos en todos los ejercicios. Los escalones de banca son los de SAYAGO para un hombre de 85 kg; el paso a sentadilla, peso muerto y mujeres sale de marcas reales de competición sin equipar (van den Hoek y otros, 2024). El resto de ejercicios lleva un coeficiente propio y la app lo dice. Las máquinas y poleas no llevan baremo: 60 kg en una no son 60 en otra.
+- **El sexo se pregunta, no se supone**, y solo elige el baremo. Sin contestar, no hay rango.
+- **El peso corporal es el de aquel día.** Si no hay ninguno cerca, se dice.
+- **Un ascenso necesita un antes.** El primer día con un ejercicio sitúa, no se celebra.
+- **Nada se guarda dos veces.** Rangos, trofeos, resúmenes y fantasma se calculan de los entrenos: si se corrige una serie, todo se corrige.
+- **Fantasma**: contra la última vez que se hizo ese ejercicio, serie a serie. En descarga no compite.
+- **Resumen** de semana, mes y año, en láminas para compartir. Se hacen en el móvil y no llevan datos que la persona no haya registrado.
+- **Coach DNA** describe cómo programa cada preparador a partir de sus planes aprobados (desde tres) y señala en qué se sale un plan de su costumbre. No aconseja. El criterio de aviso se guarda como una plantilla más: no hizo falta tocar la base.
+- **Ritmo por familias**: empujar, tirar, rodilla, cadera, aislar y lanzar no suben igual. El gesto de esfuerzo es contenido.
+- **No se tomó** la figura de esa rama ni sus baremos para máquinas.

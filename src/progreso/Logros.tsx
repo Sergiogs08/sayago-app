@@ -19,7 +19,7 @@ export function useCarrera() { const { x } = useSujeto(), ref = hoy(), ss = useM
 /** Cabecera: el rango global si hay para calcularlo; si no, el nivel */
 export function CabeceraLogros() {
   const { d, x, soyPreparador } = useSujeto(), { c } = useCarrera(), s = useSexo(x), p = useMemo(() => perfil(x, d.ejercicios, s), [x, d.ejercicios, s]), g = p.global
-  return <div className="cabecera-logros"><Emblema i={g ? g.i : 'n' + METAL_NIVEL(c.nivel)} clase="grande-e" /><div><h1>{g ? RANGOS[g.i] : `Nivel ${c.nivel}`}</h1><p className="suave">{g ? `${soyPreparador ? 'Su' : 'Tu'} rango con ${p.por.length} de ${Object.keys(PATRONES).length} patrones medidos` : c.dias ? `${num(c.xp, 0)} puntos` : 'Empieza a contar con el primer entreno'}</p>{g && <Barra pct={g.i === 6 ? 100 : g.k * 100} />}</div></div>
+  return <div className="cabecera-logros"><Emblema i={g ? g.i : 'n' + METAL_NIVEL(c.nivel)} clase="grande-e" grande /><div><h1>{g ? RANGOS[g.i] : `Nivel ${c.nivel}`}</h1><p className="suave">{g ? `${soyPreparador ? 'Su' : 'Tu'} rango con ${p.por.length} de ${Object.keys(PATRONES).length} patrones medidos` : c.dias ? `${num(c.xp, 0)} puntos` : 'Empieza a contar con el primer entreno'}</p>{g && <Barra pct={g.i === 6 ? 100 : g.k * 100} />}</div></div>
 }
 function Trofeos({ ts }: { ts: Trofeo[] }) {
   const [t, pon] = useState<Trofeo | null>(null), ya = ts.filter((q) => q.v >= q.meta), cerca = ts.filter((q) => q.v < q.meta && q.v > 0).sort((a, b) => b.v / b.meta - a.v / a.meta)[0]

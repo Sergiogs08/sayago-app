@@ -15,13 +15,19 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 
 ## Última entrega (26/12/2026)
 - [x] Nutrición flexible: modalidades, diario, catálogo real, escáner, recetas, panel del preparador, dictado, etiquetas y «Completar lo que falta»
-- [x] Entrenador nuevo de arcilla gris: proporciones de 1,75 m y 85 kg, muy definido, con cara propia, pelo y barba cortos. En los 238 ejercicios, sus fotos y los mapas musculares. El músculo que trabaja se enciende
+- [x] Entrenador nuevo de arcilla gris: proporciones de 1,75 m y 85 kg, muy definido, con cabeza genérica y pelo rapado. En los 238 ejercicios, sus fotos y los mapas musculares. El músculo que trabaja se enciende
 - [x] Movimiento con ritmo de persona: bajada frenada, arranque, punto de atasco y bloqueo suave
 - [x] Cambiar el peso: el atleta vuelve al apoyo y solo se mueven los discos que cambian, de uno en uno y con su cierre; en las pilas, el pasador sale y se clava en su placa
 - [x] Portada: sala de gimnasio en 3D con SAYAGO iluminado, sin personas. Imagen fija; faltan por trazar las vistas del movimiento de cámara
 - [x] Cómo se rehace todo: `tools/render/LEEME.md`
 
-La rama `chatgpt/entrenador-3d` quedó descartada por su dueño; no se usa.
+De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.md`). La rama `chatgpt/entrenador-3d` quedó descartada.
+
+## Progreso y logros (26/12/2026)
+- [x] Rangos por ejercicio, con baremo de hombre y mujer, y celebración al ascender
+- [x] Fantasma en directo, trofeos, nivel, y resumen de semana, mes y año para compartir
+- [x] Coach DNA y criterio de aviso del preparador; comparación cada seis semanas
+- [x] Pulgar cerrado sobre la barra en todos los agarres; ritmo propio de cada tipo de movimiento
 
 ## Auditoría integral (26/12/2026)
 - [x] Problemas, arreglos, medidas y notas en `AUDITORIA.md`

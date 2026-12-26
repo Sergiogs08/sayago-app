@@ -15,7 +15,7 @@ import { Postal } from './Resumen.tsx'
 import { eligeSexo, useSexo } from './sexo.ts'
 import './progreso.css'
 
-export const Emblema = ({ i, clase = '' }: { i: number | string; clase?: string }) => <img className={'emblema ' + clase} src={`/rango/${i}.webp`} alt="" width="260" height="260" decoding="async" />
+export const Emblema = ({ i, clase = '', grande }: { i: number | string; clase?: string; grande?: boolean }) => <img className={'emblema ' + clase} src={`/rango/${i}${grande ? 'g' : ''}.webp`} alt="" width="260" height="260" decoding="async" onError={(e) => { const m = e.currentTarget; if (grande && m.src.endsWith('g.webp')) m.src = `/rango/${i}.webp` }} />
 /** Sin saber con qué baremo comparar no se inventa un rango: se pregunta */
 export function EligeBaremo() {
   const { x, base, soyPreparador } = useSujeto(); if (soyPreparador) return <p className="suave">Para darle un rango falta saber con qué baremo comparar. <Link href={base + '/ficha'} className="en-linea">Ponlo en su ficha</Link>.</p>
@@ -57,7 +57,7 @@ export function FichaEjercicio({ ej }: { ej: Ejercicio }) {
     {soyPreparador && <CriterioEjercicio ej={ej} filas={h.filas} />}
     <DueloPasado filas={h.filas} ej={ej} />
     {(curva.length > 1 || sig) && <section className="pila"><h2>{sig ? 'La próxima vez' : 'Con el mismo peso'}</h2>{sig && <p>{sig}</p>}{curva.length > 1 && <div className="pila junta"><ol className="columnas" aria-label={`Repeticiones con ${num(u.mejor.kg, 2)} kg`}>{curva.map((q, i) => <li key={q.fecha + i} className={i === curva.length - 1 ? 'hoy' : ''}><b className="num">{q.s.reps}</b><i style={{ height: `${12 + 60 * (q.s.reps / alto)}px` }} /><span className="suave num">{corta(q.fecha)}</span></li>)}</ol><p className="suave chica">Repeticiones con {textoSerie({ kg: u.mejor.kg, reps: 0 }, ej).replace(/\s×\s0$|^0\sreps$/, '') || 'tu cuerpo'}, sesión a sesión.</p></div>}</section>}
-    {h.filas.length > 1 && <section className="pila"><div className="fila entre"><h2>{soyPreparador ? 'Sus' : 'Tus'} mejores marcas</h2>{ult && !soyPreparador && <button type="button" className="boton chico" onClick={() => ponP(true)}>Compartir el récord</button>}</div>
+    {h.filas.length > 1 && <section className="pila"><div className="fila entre"><h2>{soyPreparador ? 'Sus' : 'Tus'} mejores marcas</h2>{ult && !soyPreparador && <button type="button" className="boton chico" onClick={() => ponP(true)} aria-label="Compartir el récord">Compartir</button>}</div>
       <ol className="podio">{mejores.map(({ f, n }, i) => <li key={f.id}><span className="orden">{i + 1}</span><b className="num">{textoSerie(f.mejor, ej)}</b><span className="suave num">{n > 1 && `${n} días, desde el `}{corta(f.fecha)}{f.fecha.slice(0, 4) !== ref.slice(0, 4) && ` ${f.fecha.slice(0, 4)}`}</span></li>)}</ol></section>}
     {h.filas.length > 1 && <details className="pliega"><summary><h2>Comparar bloques</h2></summary><Lab ej={ej} h={h} /></details>}
     {rec.length > 0 && <details className="pliega"><summary><h2>{rec.length} {rec.length === 1 ? 'récord' : 'récords'}</h2></summary><ul className="lista">{[...rec].reverse().slice(0, 20).map((f) => <li key={f.id} className="fila entre"><span>{tipo[f.marca as 'serie']}<br /><span className="suave chica num">{corta(f.fecha)} {f.fecha.slice(0, 4)}</span></span><b className="num">{textoSerie(f.premiada, ej)}</b></li>)}</ul></details>}
