@@ -93,11 +93,13 @@ for (c,_,_) in []:
 b,C=A.b,A.C; of=4+A.n; nvv=C['v']; P,_,tr=viejo(); Fv=np.frombuffer(b,'<u4' if C['ancho']==4 else '<u2',C['t']*3,of+nvv*28).reshape(-1,3).astype(int); pz=np.frombuffer(b,'u1',nvv*8,of+nvv*8).reshape(-1,8); uvv=np.frombuffer(b,'<u2',nvv*2,of+nvv*24).reshape(-1,2)/65535; nrm=np.frombuffer(b,'i1',nvv*4,of+nvv*20).reshape(-1,4)[:,:3]/127.
 Fz=Fv[(tr[Fv,2]==228).all(1)]; us,iv=np.unique(Fz,return_inverse=True); M_={'pie':'talocrural','dedos':'ball','pie1':'lowleg','mus2':'upleg'}; mapa=np.array([ij.get({'L':'l_','R':'r_'}.get(h_[-1],'')+M_.get(h_[:-2],''),0) for h_ in C['huesos']]); w=pz[us,4:]/255.; 
 Pz_=P[us].copy(); Tb=BVHTree.FromPolygons(V.tolist(),F.tolist()); mv=0
+for i in np.flatnonzero(Pz_[:,1]>12.5): # la caña del calcetín se ciñe a la pierna que haya
+    h_=Tb.find_nearest(Vector(Pz_[i])); g_=(Vector(Pz_[i])-h_[0]).dot(h_[1]); k_=float(s(12.5,16.5,Pz_[i,1])); Pz_[i]=(np.array(h_[0])+np.array(h_[1])*min(max(g_,.50+.25*float(s(17,22,Pz_[i,1]))),.85))*k_+Pz_[i]*(1-k_)
 for i in np.flatnonzero(Pz_[:,1]>7.5):
     h_=Tb.find_nearest(Vector(Pz_[i])); g_=(Vector(Pz_[i])-h_[0]).dot(h_[1]); mi=.42
     if g_<mi: Pz_[i]=np.array(h_[0])+np.array(h_[1])*mi; mv+=1
 print('calcetín ajustado',mv); parte('zapato',Pz_,iv.reshape(-1,3),uvv[us],mapa[pz[us,:4]],w/w.sum(1,keepdims=True),nn=nrm[us]); print('zapato alto',P[us,1].max().round(1),'huesos',{C['huesos'][q] for q in np.unique(pz[us,:4][pz[us,4:]>0])})
-CUELLO=lambda y:1.5*s(141,157,y)
+CUELLO=lambda y:0*y
 for q in partes: q['v'][:,1]-=CUELLO(q['v'][:,1])
 import pickle; pickle.dump(dict(partes=partes,ojo=[q[0] for q in ojo],campo=campo,t=t,Vc=Vc,n=n),open(AQ+'/partes.pkl','wb'))
 if len(sys.argv)>2 and sys.argv[2]=='ojo':

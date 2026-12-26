@@ -2,7 +2,7 @@ import { EJERCICIOS } from '../dominio/biblioteca.ts'
 /** Todo ejercicio de la biblioteca tiene su demostración en 3D; las pruebas lo exigen (tests/maniqui.test.ts) */
 const ids = new Set(EJERCICIOS.map((e) => e.id))
 /** Número de la figura y de sus fotos: cambia cada vez que se rehace, para que el móvil no mezcle lo nuevo con lo guardado */
-export const VER = '18'
+export const VER = '19'
 /** Las fotos llevan el suyo: cambian también con el gimnasio de detrás, y rehacer solo las fotos no obliga a volver a bajar el atleta */
 export const VER_FOTO = '19', SALA = '/maniqui/gimnasio1.webp'
 export const tieneDemo = (id: string) => ids.has(id)

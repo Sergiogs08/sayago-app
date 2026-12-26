@@ -1,6 +1,6 @@
 """Escribe atleta18.bin (malla, huesos de piel, correcciones, gestos) y los mapas del atlas."""
 import os; RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../')
-import bpy,sys,pickle,struct,json,gzip; sys.path.insert(0,sys.argv[1]); from musculo import *; from rigsay import *; from hornea import par; from PIL import Image; import cv2; from talla import pelo; DEST=sys.argv[2]; VER=sys.argv[3]
+import bpy,sys,pickle,struct,json,gzip; sys.path.insert(0,sys.argv[1]); from musculo import *; from rigsay import *; from hornea import par; from PIL import Image; import cv2; from talla import pelo; from zonas import reparte; DEST=sys.argv[2]; VER=sys.argv[3]
 D_=pickle.load(open(AQ+'/partes.pkl','rb')); PT={q['tipo']:q for q in D_['partes']}; m1=np.load(AQ+'/m1.npz'); V,F=m1['V'].copy(),m1['F']; N=len(V);  G=grafo(F,N); n=normales(V,F); B1=np.load(AQ+'/base1.npz'); UVs,FT=B1['texcoords'],B1['texcoord_faces']
 J0=T0.copy(); J0c=J0.copy()
 # --- lo que se hereda de la escultura anatómica, por punto del cuerpo
@@ -9,7 +9,7 @@ t,w=par(de(np.load(AQ+'/cuerpo.npz')['x']),P,Fv); dom=Fv[t,w.argmax(1)]; MU,VE,M
 cab=V[:,1]>150; IN[cab]=0
 for q in range(3): IN=.5*IN+.5*(G@IN); CA=.6*CA+.4*(G@CA)
 # trapecio superior: la escultura no lo traía por encima de la espina de la escápula. Del occipital y la nuca al tercio externo de la clavícula y el acromion
-Vu=np.load(AQ+'/m1.npz')['V']
+Vu=np.load(AQ+'/viejo.npz')['V'] # las fronteras se midieron sobre la primera figura: cada punto conserva su sitio de entonces
 def trapecio(p,ids):
     x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; y=y+2.4*s(147,157,y); bor=np.interp(y,[145,147,149,150.5,152,154,156,158,160.5],[17.5,15.5,13.2,11.4,9.6,7.6,6.0,3.8,1.6]); fr=np.interp(x,[0,3,5,7,10,13,16],[-1.,.4,1.4,2.6,4.2,4.6,4.0]); d=np.minimum.reduce([bor-x,(fr-z)*.9,160.5-y,y-143.]); return np.where(np.isin(ids&63,(0,9))|(y>146.5),d,-9)
 # porción clavicular del pecho: la escultura la traía como una tira. Nace en la mitad interna de la clavícula y va al húmero; por debajo la separa de la esternal el surco que sale de la articulación con el esternón
@@ -25,6 +25,7 @@ def escapula(p,ids):
 def abdominal(p,ids): x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; return np.isin(ids,(2,3))&(z>0)&(x>1.6)&(x<17)&(y<np.interp(x,[1.6,3,5,7,9,11,13,15,17],[125.0,125.9,125.4,125.2,125.8,126.6,127.6,129.4,131.4]))
 fuera=(np.isin(VE,(23,24,25,26))&(Vu[:,1]<102.5)); MU[fuera]=0; VE[fuera]=0; CA[fuera]=0; dt=trapecio(Vu,MU); viejo9=(MU==9)&(dt<=0)&(Vu[:,2]>-1); MU[viejo9]=0; VE[viejo9]=0; CA[viejo9]=0; MU=np.where(dt>0,9,MU); VE=np.where(dt>0,9,VE); CA=np.where(dt>-1,np.maximum(CA*(np.isin(MU,(9,))),255*s(-.2,2.6,dt)),CA)
 dc,db=clavicular(Vu,MU); q1=dc>0; q2=(MU==1)&~q1&(Vu[:,2]>0); MU[q1]=1; VE[q1]=1; MU[q2]=2; VE[q2]=2; ek,ed,el,_=escapula(Vu,MU); resto=np.isin(MU,(12,13,14))&(ek==0); MU[resto]=11; VE[resto]=11; MU=np.where(ek>0,ek,MU); VE=np.where(ek>0,ek,VE); CA=np.where(ek>0,255*s(-.3,1.7,ed),np.where(el<9,np.minimum(CA,255*s(-.2,2.2,el)),CA)); qa=abdominal(Vu,MU); MU[(MU==3)&~qa]=2; VE[(VE==3)&~qa]=2; MU[qa]=3; VE[qa]=3; CA=np.where(q1,255*s(-.2,2.3,dc),np.where((db<=0)&(db>-9),np.minimum(CA,255*s(-.2,2.3,-db)),CA))
+VT=np.load(AQ+'/t.npz')['V']; nT=normales(VT,F); MU=reparte(VT,nT,MU); VE=reparte(VT,nT,VE)
 for q in range(4): CA=np.where(np.isin(MU,(1,2)),.5*CA+.5*(G@CA),CA)
 for q in range(4): CA=np.where(MU==9,.5*CA+.5*(G@CA),CA)
 # --- volumen de verdad en los músculos que la escultura traía planos: se mueve la malla, no solo la luz
@@ -72,14 +73,17 @@ Tc=BVHTree.FromPolygons(V.tolist(),F.tolist()); aoB=hueco(V,n,Tc); aoB=.5*aoB+.5
 # --- junta
 VS=[];NS=[];HI=[];HW=[];TR=[];UVv=[];TRI=[];CAL=[];ID=[];WP=[];MX=[];BA=[];BX=[]; base=0; ge_i=[];ge_d=[]
 dentro=lambda x:np.clip(x,0,255)
-for tipo in ('piel','tela','zapato'):
+if os.path.exists(AQ+'/mechones.npz'): # pelo largo: mechones con volumen, pegados a la cabeza; su color sale de un punto del atlas que es todo pelo
+    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',v=z_['v'],n=z_['n'],f=z_['f'],uv=np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
+for tipo in ('piel','tela','zapato','pelo'):
+    if tipo not in PT: continue
     q=PT[tipo]; k=len(q['v']); v=q['v']; f=q['f']; nn=q['n'] if q['n'] is not None else normales(v,f); uv=q['uv'].copy(); T=np.zeros((k,4))
     if tipo in('piel','tela'):
         a,bb=q['ba'][:,0],q['ba'][:,1]; x=q['bp'][:,1]; do=np.where(x>.5,bb,a); uv[:,1]=1-uv[:,1]; T[:,3]=MU[do]; ve=VE[do]; mz=MZ[do]; inf=IN[a]*(1-x)+IN[bb]*x; ca=CA[a]*(1-x)+CA[bb]*x; ao=aoB[a]*(1-x)+aoB[bb]*x; BA.append(np.c_[a,bb]); BX.append(x)
         if tipo=='tela': n0=np.stack([n[a,c]*(1-x)+n[bb,c]*x for c in range(3)],1); T[:,2]=60; T[:,1]=dentro(q['campo']*8+20); ao=.25+.75*ao
     else:
         BA.append(np.full((k,2),65535)); BX.append(np.zeros(k)); ve=mz=inf=ca=np.zeros(k); 
-        T[:,2]=228; ao=np.ones(k); q['hi']=np.where(q['hw']>0,q['hi'],bones[0]); uv=q['uv']
+        T[:,2]=228 if tipo=='zapato' else 0; ao=q.get('t',np.ones(k)); q['hi']=np.where(q['hw']>0,q['hi'],bones[0]); uv=q['uv']
     T[:,0]=dentro(ao*255); VS.append(v); NS.append(nn); o4=np.argsort(-q['hw'],1); hw=np.take_along_axis(q['hw'],o4,1); hi=np.take_along_axis(q['hi'],o4,1); hw=np.round(hw*255); hw[:,0]+=255-hw.sum(1); HI.append(mapa[np.where(hw>0,hi,bones[0])]); HW.append(hw); TR.append(T); UVv.append(uv); TRI.append(f+base); CAL.append(ca); ID.append(ve); WP.append(inf); MX.append(mz); 
     if tipo=='piel':
         do=q['ba'][:,0]; m=np.flatnonzero((np.linalg.norm(apr[do],axis=1)>.012)|(np.linalg.norm(cie[do],axis=1)>.012)); ge_i=m+base; ge_d=np.c_[apr[do[m]]/10,cie[do[m]]/10,ngA[do[m]]*127/127]
@@ -120,7 +124,20 @@ def lima(m,sg=9):
 pub=RAIZ+'tools/render/entrenador/base/'; at=np.load(AQ+'/atlas.npz'); ou=at['ou']; ll=at['ll']; mx,my=(ou[...,0]*2048-.5).astype('f4'),(ou[...,1]*2048-.5).astype('f4'); lee=lambda n:np.asarray(Image.open(pub+n+'15.webp').convert('L')); guarda=lambda a,n,q=88:Image.fromarray(a).save(DEST+f'/{n}{VER}.webp',quality=q,method=6)
 FTY=(V[F][...,1].mean(1))[at['tri']]; cabT=FTY>150
 t_=cv2.remap(lee('piel-t'),mx,my,cv2.INTER_LINEAR); t_=np.where(cabT,200,cv2.GaussianBlur(t_,(0,0),3)).astype('u1')
-m=cv2.remap(lee('piel-m'),mx,my,cv2.INTER_NEAREST); tz=(V[F][...,2].mean(1))[at['tri']]; ty=FTY+0; TX=np.stack([sum(Vu[F][...,k,c][at['tri']]*at['bar'][...,k] for k in range(3)) for c in range(3)],-1); m[(ty>157.5)|((ty>147)&(tz>5.5))|((ty>152)&(tz>3.5))]=0; dT=trapecio(TX,m); m[np.isin(m&63,(23,24,25,26))&(TX[...,1]<103.0)]=0; m[((m&63)==9)&(dT<=0)&(TX[...,1]>143)&(TX[...,2]>-1)]=0; dT=np.where(np.isfinite(dT),dT,-9); bT=cv2.GaussianBlur((dT>0).astype('f4'),(0,0),7)/np.maximum(cv2.GaussianBlur(ll.astype('f4'),(0,0),7),.05); zt=(np.abs(TX[...,1]-147)<7)&ll; m=np.where(np.where(zt,bT>.5,dT>0),9,np.where(zt&((m&63)==9),0,m)).astype('u1'); dC,dB=clavicular(TX,m&63); m=np.where((dC>0)&ll,1,np.where((m==1)&(TX[...,2]>0),2,m)).astype('u1'); qa=abdominal(TX,m&63); m[m==3]=2; m[qa]=3; m=cv2.medianBlur(m,9); m=lima(m); q=np.where(ll,m&63,0); eK,eD,_,eB=escapula(TX,q); m[np.isin(q,(12,13,14))&(eK==0)]=11; m=np.where(eK>0,eK,m).astype('u1'); m=limpia(m); q=m&63; te=((m&64)>0)&ll; ax=np.abs(TX[...,0]); y_=TX[...,1]; lo=1.7+.60*(y_-74); ba=te&(TX[...,2]>3)&np.isin(q,(0,38,39,41))&(ax>lo)&(ax<lo+np.interp(y_,[72,76,80,83.5],[4.6,4.6,3.4,.6]))&(y_<83.5); en=te&np.isin(q,(38,39,41))&(TX[...,2]>3)&~ba; m[ba]=64|38; m[en]=64 # a través del pantalón, los aductores se encendían en la entrepierna
+m=cv2.remap(lee('piel-m'),mx,my,cv2.INTER_NEAREST); tz=(Vu[F][...,2].mean(1))[at['tri']]; ty=(Vu[F][...,1].mean(1))[at['tri']]; enTX=lambda Z:np.stack([sum(Z[F][...,k,c][at['tri']]*at['bar'][...,k] for k in range(3)) for c in range(3)],-1); TX=enTX(Vu); m[(ty>157.5)|((ty>147)&(tz>5.5))|((ty>152)&(tz>3.5))]=0; dT=trapecio(TX,m); m[np.isin(m&63,(23,24,25,26))&(TX[...,1]<103.0)]=0; m[((m&63)==9)&(dT<=0)&(TX[...,1]>143)&(TX[...,2]>-1)]=0; dT=np.where(np.isfinite(dT),dT,-9); bT=cv2.GaussianBlur((dT>0).astype('f4'),(0,0),7)/np.maximum(cv2.GaussianBlur(ll.astype('f4'),(0,0),7),.05); zt=(np.abs(TX[...,1]-147)<7)&ll; m=np.where(np.where(zt,bT>.5,dT>0),9,np.where(zt&((m&63)==9),0,m)).astype('u1'); dC,dB=clavicular(TX,m&63); m=np.where((dC>0)&ll,1,np.where((m==1)&(TX[...,2]>0),2,m)).astype('u1'); qa=abdominal(TX,m&63); m[m==3]=2; m[qa]=3; m=cv2.medianBlur(m,9); m=lima(m); q=np.where(ll,m&63,0); eK,eD,_,eB=escapula(TX,q); m[np.isin(q,(12,13,14))&(eK==0)]=11; m=np.where(eK>0,eK,m).astype('u1'); m=limpia(m); q=m&63; te=((m&64)>0)&ll; ax=np.abs(TX[...,0]); y_=TX[...,1]; lo=1.7+.60*(y_-74); ba=te&(TX[...,2]>3)&np.isin(q,(0,38,39,41))&(ax>lo)&(ax<lo+np.interp(y_,[72,76,80,83.5],[4.6,4.6,3.4,.6]))&(y_<83.5); en=te&np.isin(q,(38,39,41))&(TX[...,2]>3)&~ba; m[ba]=64|38; m[en]=64 # a través del pantalón, los aductores se encendían en la entrepierna
+# cada frontera se arrima al surco que tiene al lado en la figura de verdad: se deja libre una franja y se rellena desde los dos lados hasta el fondo del surco
+TV=TX; TX=enTX(V); nt_=np.load(AQ+'/n_esc.npy'); gx_,gy_=nt_[...,0]/nt_[...,2],-nt_[...,1]/nt_[...,2]; cv_=lambda x,g:cv2.GaussianBlur(x.astype('f4'),(0,0),g); hon=np.clip(-(np.gradient(cv_(gx_,4),axis=1)+np.gradient(cv_(gy_,4),axis=0))*22,0,1)+1.2*cv_(np.load(AQ+'/cav.npy'),4)
+def arrima(q,libre=1.15):
+    from scipy.spatial import cKDTree; from skimage.segmentation import watershed
+    d=np.full(q.shape,9.,'f4'); red=np.zeros(q.shape,bool); red[::3,::3]=True; re_=red&ll; P_,Q_=TX[re_],q[re_]
+    for i in np.unique(q[ll]):
+        k=(q==i)&ll; p=TX[k]; o=(Q_!=i)&(P_>p.min(0)-2).all(1)&(P_<p.max(0)+2).all(1)
+        if o.any(): d[k]=cKDTree(P_[o]).query(p,workers=-1)[0]
+    ma=np.where(d>libre,q+1,0); 
+    for i in np.unique(q[ll]):  # los estrechos no se pierden: guardan su centro
+        k=(q==i)&ll; b=min(libre,np.percentile(d[k],60)); ma[k&(d>b)]=i+1
+    zona=ll&(FTY<150)&(np.abs(TX[...,0])<50); ma=np.where(zona,ma,0); w=watershed(hon+.10*np.clip(d/libre,0,1)*0,ma,mask=zona)-1; return np.where(zona&(w>=0),w,q).astype('u1')
+VT=np.load(AQ+'/t.npz')['V']; m=(np.where(ll,reparte(enTX(VT),enTX(normales(VT,F)),m&63),m&63)|(m&64)).astype('u1'); Image.fromarray(m).save(AQ+'/tex/m0.png'); q_=arrima(m&63,.8); q_=lima(q_,12); Image.fromarray(q_).save(AQ+'/tex/m1.png'); print('texeles que cambian de músculo',((q_!=(m&63))&ll).sum()/ll.sum()); m=(q_|(m&64)).astype('u1'); m=limpia(m)
 def calienta(q):
     # por dónde arde cada músculo: centímetros hasta lo más cercano que no es él, medidos sobre el cuerpo y no sobre el atlas, para que las costuras no se noten. 0 en el borde, 1 en el centro del vientre
     from scipy.spatial import cKDTree
@@ -139,11 +156,12 @@ def surcos(q):
         if not i: continue
         k=(q==i)&ll; p=TX[k]; o=(Q_!=i)&(P_>p.min(0)-2).all(1)&(P_<p.max(0)+2).all(1)
         if o.any(): d[k]=cKDTree(P_[o]).query(p,workers=-1)[0]
-    r=s(1.0,.12,d)*ll*s(149,143,FTY); g=lambda x:cv2.GaussianBlur(x,(0,0),2.5); a=ll.astype('f4'); r=g((r*a).astype('f4'))/np.maximum(g(a),1e-3)
+    r=.45*s(.6,.10,d)*ll*s(149,143,FTY); g=lambda x:cv2.GaussianBlur(x,(0,0),2.5); a=ll.astype('f4'); r=g((r*a).astype('f4'))/np.maximum(g(a),1e-3)
     _,l=cv2.distanceTransformWithLabels((~ll).astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); de=np.zeros(l.max()+1,'f4'); de[l[ll]]=r[ll]; return de[l]
-SU=np.clip(surcos(m&63)*255,0,255).astype('u1'); Image.fromarray(SU).save(AQ+'/tex/surco.png')
+SU=surcos(m&63); SU=np.maximum(SU,np.clip(np.load(AQ+'/cav.npy')*1.3,0,1)*s(145,141,FTY)); TO=np.load(AQ+'/tono.npy'); SU=np.clip(np.where(FTY>150,TO,SU)*255,0,255).astype('u1'); Image.fromarray(SU).save(AQ+'/tex/surco.png')
+pt_=PT['tela']; ut_=pt_['uv'].copy(); ut_[:,1]=1-ut_[:,1]; cub=np.zeros(m.shape,'u1'); [cv2.fillConvexPoly(cub,np.round(ut_[c_]*2048-.5).astype('i4'),1) for c_ in pt_['f'] if np.ptp(ut_[c_],axis=0).max()<.05]; m[(cub>0)&np.isin(m&63,(30,31,32,33))]=64 # el cuádriceps se enciende desde donde acaba el pantalón, no a través de él
 Image.fromarray(m).save(DEST+f'/piel-m{VER}.webp',lossless=True,method=6); print('músculos',np.unique(m).size)
-f=cv2.remap(lee('piel-f'),mx,my,cv2.INTER_LINEAR); f[(FTY>157.5)]=128; rf=np.random.default_rng(4).normal(size=4096); ru=lambda u:np.interp(u%4095,np.arange(4096),rf); cT=TX[...,1]+.80*np.abs(TX[...,0])+.35*np.sin(np.abs(TX[...,0])*.5); fT=128+46*ru(cT*5.5+400)+26*ru(cT*13+900)+14*ru(np.abs(TX[...,0])*2+cT*4+1500); kT=s(-.1,.5,np.where(ll,dT,-9)); an=np.arctan2(TX[...,1]-133.6,19.5-np.abs(TX[...,0]))*13; ra=np.hypot(TX[...,1]-133.6,19.5-np.abs(TX[...,0])); fC=128+46*ru(an*5.5+700)+26*ru(an*13+300)+14*ru(ra*.5+an*4+2500); kC=s(-.1,.5,np.where(ll,dC,-9)); f=f*(1-kC)+fC*kC; ei=np.arctan2(TX[...,1]-138.5,20.5-np.abs(TX[...,0]))*11; fE=np.where(eK==13,128+46*ru(ei*5.5+1700)+26*ru(ei*13+1300),128+46*ru(eB*5.5+2700)+26*ru(eB*13+3300)); kE=s(-.1,.4,np.where(ll,eD,-9)); f=f*(1-kE)+fE*kE; f=np.clip(f*(1-kT)+fT*kT,0,255).astype('u1'); guarda(f,'piel-f',72); 
+f=cv2.remap(lee('piel-f'),mx,my,cv2.INTER_LINEAR); f[(FTY>157.5)]=128; rf=np.random.default_rng(4).normal(size=4096); ru=lambda u:np.interp(u%4095,np.arange(4096),rf); TX_=TX; TX=TV; cT=TX[...,1]+.80*np.abs(TX[...,0])+.35*np.sin(np.abs(TX[...,0])*.5); fT=128+46*ru(cT*5.5+400)+26*ru(cT*13+900)+14*ru(np.abs(TX[...,0])*2+cT*4+1500); kT=s(-.1,.5,np.where(ll,dT,-9)); an=np.arctan2(TX[...,1]-133.6,19.5-np.abs(TX[...,0]))*13; ra=np.hypot(TX[...,1]-133.6,19.5-np.abs(TX[...,0])); fC=128+46*ru(an*5.5+700)+26*ru(an*13+300)+14*ru(ra*.5+an*4+2500); kC=s(-.1,.5,np.where(ll,dC,-9)); f=f*(1-kC)+fC*kC; ei=np.arctan2(TX[...,1]-138.5,20.5-np.abs(TX[...,0]))*11; fE=np.where(eK==13,128+46*ru(ei*5.5+1700)+26*ru(ei*13+1300),128+46*ru(eB*5.5+2700)+26*ru(eB*13+3300)); kE=s(-.1,.4,np.where(ll,eD,-9)); f=f*(1-kE)+fE*kE; f=np.clip(f*(1-kT)+fT*kT,0,255).astype('u1'); guarda(f,'piel-f',72); TX=TX_
 # --- relieve: el horneado de la escultura, el vientre de cada músculo y el pelo tallado, todo como pendiente sobre la superficie
 nt=np.load(AQ+'/n_esc.npy'); gx,gy=nt[...,0]/nt[...,2],-nt[...,1]/nt[...,2]; ca_=s(152,158,FTY)
 def pendiente(H):
@@ -162,5 +180,5 @@ zo_=ll&(FTY>62)&(FTY<92)&(np.abs(TX[...,0])<26); rs=[]
 for q_ in (gx,gy):
     a_=q_.astype('f4'); lo_=np.clip((a_+1)*127.5,0,255).astype('u1'); me_=cv2.medianBlur(lo_,25).astype('f4')/127.5-1; rs.append((a_,me_))
 mal=zo_&((np.abs(rs[0][0]-rs[0][1])>.10)|(np.abs(rs[1][0]-rs[1][1])>.10)); mal=cv2.GaussianBlur(cv2.dilate(mal.astype('f4'),np.ones((7,7))),(0,0),2)*ll; gx,gy=[a_*(1-mal)+cv2.GaussianBlur(me_,(0,0),2)*mal for a_,me_ in rs]
-nn_=np.dstack([gx,-gy,np.ones_like(gx)]); nn_/=np.linalg.norm(nn_,axis=-1,keepdims=True); Image.fromarray(np.clip(np.round((nn_*.5+.5)*255),0,255).astype('u1')).save(AQ+'/tex/n.png'); Image.fromarray((gorro*255).astype('u1')).save(AQ+'/tex/gorro.png'); guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',86); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',86); tt=np.where(gorro>.02,np.clip(205+HP*650,110,255),t_); guarda(np.dstack([np.where(gorro>.02,t_*(1-gorro)+tt*gorro,t_).astype('u1'),kk,SU]),'piel-t',88)
+nn_=np.dstack([gx,-gy,np.ones_like(gx)]); nn_/=np.linalg.norm(nn_,axis=-1,keepdims=True); Image.fromarray(np.clip(np.round((nn_*.5+.5)*255),0,255).astype('u1')).save(AQ+'/tex/n.png'); Image.fromarray((gorro*255).astype('u1')).save(AQ+'/tex/gorro.png'); guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',86); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',86); tt=np.where(gorro>.02,np.clip(205+HP*650,110,255),t_); guarda(np.dstack([np.where(gorro>.02,t_*(1-gorro)+tt*gorro,t_).astype('u1'),kk,SU]),'piel-t',90)
 import shutil; shutil.copy(pub+'zapato15.webp',DEST+f'/zapato{VER}.webp')

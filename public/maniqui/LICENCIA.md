@@ -5,7 +5,8 @@
 - Cuerpo articulado y correcciones por postura: [MHR, Momentum Human Rig](https://github.com/facebookresearch/MHR), © Meta Platforms, [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Modificado por SAYAGO: proporciones, reducción por zonas, esqueleto y correcciones.
 - Anatomía (qué músculo hay en cada punto y su relieve): Z-Anatomy (Gauthier Kervyn, Marcin Zielinski), basado en BodyParts3D, © The Database Center for Life Science, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - Calcetín: MakeHuman 1.3.0, CC0.
-- Forma del cuerpo, pantalón, zapatilla y acabado de arcilla: modelados por SAYAGO. La cabeza es la media del modelo MHR, simétrica y sin rasgos de ninguna persona.
+- Relieve muscular del cuerpo (versión 19): a partir de [Male base muscular anatomy](https://sketchfab.com/3d-models/male-base-muscular-anatomy-0954aa04666d45aab9633009318f7b66), de CharacterZone (Harshit Prajapati), y [Male Human Strong Body](https://sketchfab.com/3d-models/male-human-strong-body-free-downloadable-c370d7b22dd249129acad646e04d2452), de Orthovasky, ambos [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificados por SAYAGO: proporciones, unión de los dos, postura, reducción y mapas.
+- Cabeza, pelo, pantalón, zapatilla y acabado de arcilla: modelados por SAYAGO; la cabeza, sobre el modelo MHR.
 - `foto*`: cada ejercicio con su aparato, dibujado por el propio motor de SAYAGO con todo lo anterior.
 
 Las adaptaciones que contienen la anatomía se distribuyen con la misma licencia CC BY-SA 4.0.
