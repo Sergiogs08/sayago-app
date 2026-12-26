@@ -1,3 +1,4 @@
+import { forma, pigmento } from './retrato.ts'
 import { CAPAS, SALA, VER } from './indice.ts'
 import type { Reposo, Resuelto } from './esqueleto.ts'
 import { hacia, largo, mas, menos, por, uni, type Q, type V } from './mates.ts'
@@ -45,9 +46,10 @@ vec3 gira(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }`
 const VS_CUERPO = `#version 300 es
 precision highp float; precision highp sampler2D; layout(location=0) in vec4 p; layout(location=1) in vec4 n; layout(location=2) in vec4 h; layout(location=3) in vec4 w; layout(location=4) in vec4 t; layout(location=5) in vec2 u; layout(location=8) in vec3 ge; layout(location=9) in vec3 gc; layout(location=10) in vec3 gn;
 uniform mat4 uV, uL; uniform sampler2D uHu; uniform vec4 uMus[46], uGes; uniform float uE, uEsp, uGe; out vec3 vP, vN, vR; out vec4 vL, vA; out vec2 vF; ${COMUN}
+${VER === '19' ? forma : 'vec3 retrato(vec3 p){return p;}'}
 /* uMus: fuego a izquierda y derecha, y cuánto se hincha a izquierda y derecha. uHu: tres filas de matriz por hueso */
 void main(){ vec3 r=p.xyz*uE, m=normalize(n.xyz); r+=(ge*uGes.x+gc*uGes.y)*uGe; m=normalize(m+gn*uGes.x);
-  int k0=int(p.w*32767.+.5), a0=int(t.w*255.+.5), b0=k0&63; vec4 mu=mix(uMus[min(a0,45)],uMus[min(b0,45)],n.w/127.); bool iz=p.x>0.; vec4 q0=vec4(r+m*float(k0>>6)/511.*(iz?mu.z:mu.w),1.);
+  int k0=int(p.w*32767.+.5), a0=int(t.w*255.+.5), b0=k0&63; vec4 mu=mix(uMus[min(a0,45)],uMus[min(b0,45)],n.w/127.); bool iz=p.x>0.; vec4 q0=vec4(retrato(r)+m*float(k0>>6)/511.*(iz?mu.z:mu.w),1.);
   vec4 A=vec4(0.),B=vec4(0.),C=vec4(0.); for(int i=0;i<4;i++) if(w[i]>0.){ int k=int(h[i]); A+=texelFetch(uHu,ivec2(0,k),0)*w[i]; B+=texelFetch(uHu,ivec2(1,k),0)*w[i]; C+=texelFetch(uHu,ivec2(2,k),0)*w[i]; }
   vP=vec3(dot(A,q0),dot(B,q0),dot(C,q0)); vN=normalize(vec3(dot(A.xyz,m),dot(B.xyz,m),dot(C.xyz,m))); vA=vec4(t.xyz,0.); vF=u;
   vL=uL*vec4(vP+vN*.06,1.); if(uEsp>.5) vP.y=-vP.y; vR=r; gl_Position=uV*vec4(vP,1.); }`
@@ -114,6 +116,7 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   float rp=mix(mix(.42,.36,cres)+.09*cabe,.82,pelo)+(1.-smoothstep(12.,40.,le))*su*.08; { vec3 n1=dFdx(N), n2=dFdy(N); rp=sqrt(rp*rp+min(.30,.9*(dot(n1,n1)+dot(n2,n2)))); }
   /* el surco entre dos músculos, dibujado: así se lee cada uno aunque la figura mida tres dedos */ float surco=tq.b*(1.-tela)*(1.-cabe); m*=1.-.50*surco;
   vec3 c=mix(barniz(m,N,V,rp,.92,s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.10*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.30,.33,.38)*pow(1.-nv,4.)*.18*a*(1.-.6*pelo)+m*(.26*cara*(1.-pelo)+1.05*pelo)*mix(.7,1.,vA.x);
+  ${VER === '19' ? pigmento : ''}
   if(tela>.5){ /* pantalón: punto técnico negro, cinturilla y costura en bronce */
     float cin=smoothstep(1.35,1.45,vR.y), ce2=max(fwidth(cm),.02), banda=cin*(1.-smoothstep(3.2,3.2+ce2,cm)), filo=cin*(1.-smoothstep(.12,.12+ce2,abs(cm-3.3))), dob=(1.-cin)*max(1.-smoothstep(.0,.07+ce2,abs(cm-1.5)),1.-smoothstep(.0,.07+ce2,abs(cm-1.9)))*(1.-smoothstep(.25,.6,ce2)); float lej=1.-smoothstep(18.,42.,le);
     vec3 tej=vec3(.0135,.0142,.0165)*(1.+(.6*abs(sin(vR.y*75.)*sin(vR.x*75.+vR.z*75.))-.2)*lej)*(1.+banda*(.5+.5*sin(vR.y*160.)*lej)); vec3 ct=barniz(tej,N,V,.80,.32,s,a)+vec3(.028,.030,.036)*pow(1.-max(0.,dot(N,V)),3.)*a; ct+=dob*vec3(.022,.023,.026)*a; ct=mix(ct,metal(vec3(.62,.38,.19),N,V,.45,s,a),filo*.9);
