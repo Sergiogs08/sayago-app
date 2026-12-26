@@ -169,8 +169,3 @@ Se tiró el maniquí anterior y se hizo otro desde cero. Lo de arriba sobre su c
 - **La cara es la de Sergio, a petición suya.** Se esculpió a partir de sus fotos; ni las fotos ni medidas suyas están en el repositorio, y ninguna textura contiene un píxel de ellas.
 - **El movimiento no se graba, se calcula**: cada ejercicio tiene su postura, su agarre y la mecánica de su máquina. Añadir uno es escribir su postura en `src/maniqui/`, y las pruebas dicen si las manos llegan, si pisa el suelo y si atraviesa el aparato.
 - **24 correcciones, no 500.** Es lo que cabe en un móvil: el error medio frente al modelo completo es de 1 mm, y el máximo, de 1,8 cm.
-
-## La marca es una foto (26/12/2026)
-- **La entrada lleva una foto real de Sergio, a petición suya**, en blanco y negro de estudio: recorte del pelo hebra a hebra (BiRefNet, MIT), enderezada, luz que cae hacia el borde y sin la marca de la camiseta. No se le ha tocado la cara ni el cuerpo. Un retrato 3D siempre pierde contra una foto.
-- **El logotipo va sobre lo negro de la camiseta, nunca sobre la cara**, y el formulario en su columna, sin imagen detrás. Las pantallas de antes de entrar son siempre oscuras.
-- **La foto solo sale antes de entrar.** Dentro manda el contenido. En el repositorio está solo la versión recortada y tratada.
