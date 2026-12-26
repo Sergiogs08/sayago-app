@@ -1,0 +1,116 @@
+import { cargaDe, fuerzaDe, series, type Expediente } from '../dominio/analisis.ts'
+import { lunes, sumar } from '../dominio/fechas.ts'
+import type { Ejercicio, Serie } from '../dominio/tipos.ts'
+
+type Cerrada = { id: string; fecha: string; plan: string; filas: Serie[] }
+
+export function cerradas(ss: Expediente['sesiones'], hoy: string): Cerrada[] {
+  const vistas = new Set<string>()
+  return ss.flatMap(s => {
+    if (!s.fin || s.fecha > hoy || vistas.has(s.id)) return []
+    vistas.add(s.id)
+    const filas = series(s).filter(q => Number.isFinite(q.kg) && q.kg >= 0 && Number.isInteger(q.reps))
+    return filas.length ? [{ id: s.id, fecha: s.fecha, plan: s.planId, filas }] : []
+  })
+}
+
+/** Una semana activa requiere una sesión terminada. La semana en curso no corta la racha. */
+export function carrera(ss: Cerrada[], hoy: string) {
+  const semanas = new Set(ss.map(s => lunes(s.fecha)))
+  let mejor = 0, tramo = 0, previa = ''
+  for (const f of semanas) {
+    tramo = previa && sumar(previa, 7) === f ? tramo + 1 : 1
+    previa = f
+    mejor = Math.max(mejor, tramo)
+  }
+  const racha = previa && previa >= sumar(lunes(hoy), -7) ? tramo : 0
+  const dias = new Set(ss.map(s => s.fecha)).size
+  const xp = dias * 100 + semanas.size * 200
+  const hitos = [
+    ['Primer paso', dias, 1], ['En marcha', dias, 10], ['Veterano', dias, 100],
+    ['Dos seguidas', mejor, 2], ['Un trimestre', mejor, 13], ['Un año', mejor, 52]
+  ] as const
+  return { racha, xp, nivel: 1 + Math.floor(xp / 1000), hitos }
+}
+
+const meta = [0, 5, 10, 20, 35, 50]
+export function historial(ss: Cerrada[], e: Ejercicio, x: Pick<Expediente, 'dias'>) {
+  const carga = cargaDe(x, e)
+  const puntos = (q: Serie) => fuerzaDe(q, carga)
+  const asistencia = carga.ayuda || /asistid/i.test(e.nombre)
+  const referencias = new Set<number>()
+  let cargaConocida = true
+  let max = -Infinity, peso = -Infinity, inicial = 0, records = 0
+  const reps = new Map<number, number>()
+  const filas = ss.flatMap(s => {
+    const qs = s.filas.filter(q => q.ejercicioId === e.id)
+    if (!qs.length) return []
+    const mejor = qs.reduce((a,b) => puntos(b) > puntos(a) ? b : a)
+    const kg = Math.max(...qs.map(q => q.kg))
+    referencias.add(mejor.kg)
+    cargaConocida &&= carga.de(mejor.kg) > 0
+    const comparable = referencias.size === 1 || cargaConocida
+    const marca = max === -Infinity ? '' : comparable && puntos(mejor) > max + 1e-6 ? 'serie'
+      : !asistencia && kg > peso ? 'carga'
+      : qs.some(q => reps.has(q.kg) && q.reps > reps.get(q.kg)!) ? 'repeticiones' : ''
+    if (marca) records++
+    for (const q of qs) reps.set(q.kg, Math.max(reps.get(q.kg) ?? 0, q.reps))
+    if (max === -Infinity) inicial = puntos(mejor)
+    max = Math.max(max, puntos(mejor))
+    peso = Math.max(peso, kg)
+    return [{ ...s, filas: qs, mejor, marca, valor: puntos(mejor) }]
+  })
+  // Sin peso corporal conocido, cambiar de asistencia no permite deducir una mejora.
+  const comparable = filas.length && (cargaConocida || referencias.size === 1)
+  const pct = comparable ? (max / inicial - 1) * 100 : null
+  const rango = pct === null ? 0 : meta.filter(v => v <= pct + 1e-6).length
+  return { filas, records, pct, rango, siguiente: meta[rango] }
+}
+
+type Fila = ReturnType<typeof historial>['filas'][number]
+export function ghost(filas: Fila[], personal: boolean) {
+  const hoy = filas.at(-1)
+  if (!hoy) return
+  const mejor = (a: Serie, b: Serie) => b.reps > a.reps ||
+    (b.reps === a.reps && (b.rir ?? -1) > (a.rir ?? -1)) ? b : a
+  for (const kg of new Set([hoy.mejor.kg, ...hoy.filas.map(q => q.kg)])) {
+    const prev = (personal ? filas.slice(0,-1) : filas.slice(-2,-1)).flatMap(f => f.filas.filter(q => q.kg === kg))
+    if (!prev.length) continue
+    const a = prev.reduce(mejor), b = hoy.filas.filter(q => q.kg === kg).reduce(mejor)
+    const delta = b.reps - a.reps
+    const rir = a.rir !== null && b.rir !== null ? b.rir - a.rir : null
+    return { a, b, delta, rir, supera: delta > 0 || (delta === 0 && rir !== null && rir > 0) }
+  }
+}
+
+export function comparar(filas: Fila[], porPlan: boolean, semanas: number, fecha: string) {
+  const planes = [...new Set(filas.map(f => f.plan).filter(Boolean))]
+  const corte = sumar(fecha, 1 - semanas * 7), inicio = sumar(corte, -semanas * 7)
+  return [0,1].map(i => {
+    const grupo = filas.filter(f => porPlan ? f.plan === planes.at(i - 2)
+      : i ? f.fecha >= corte : f.fecha >= inicio && f.fecha < corte)
+    if (!grupo.length) return null
+    const mejor = grupo.reduce((a,b) => b.valor > a.valor ? b : a)
+    return { desde: grupo[0].fecha, hasta: grupo.at(-1)!.fecha, plan: mejor.plan,
+      sesiones: grupo.length, series: grupo.reduce((n,f) => n + f.filas.length, 0), mejor: mejor.mejor }
+  })
+}
+
+export function revision(filas: Fila[], n: number, umbral: number) {
+  const ultimas = filas.slice(-n)
+  if (ultimas.length < n) return 'Faltan sesiones para evaluar esta regla.'
+  if (new Set(ultimas.map(f => f.mejor.kg)).size !== 1) return 'Cargas distintas. Compara las series en Ghost.'
+  const base = ultimas[0].mejor.reps
+  if (ultimas.slice(1).every(f => f.mejor.reps <= base - umbral))
+    return 'Revisar con el atleta la ejecución, el esfuerzo y el descanso antes de ajustar la pauta.'
+  if (ultimas.every(f => f.mejor.reps === base)) return 'Repeticiones estables. Revisa el RIR antes de subir carga.'
+  return 'Sin caída sostenida según esta regla.'
+}
+
+export function resumen(ss: Cerrada[], desde: string, hasta: string) {
+  const periodo = ss.filter(s => s.fecha >= desde && s.fecha <= hasta)
+  const total = periodo.reduce((n,s) => n + s.filas.length, 0)
+  const ejercicios = new Set(periodo.flatMap(s => s.filas.map(q => q.ejercicioId))).size
+  return ['SAYAGO · ' + desde + ' — ' + hasta, periodo.length + (periodo.length === 1 ? ' sesión' : ' sesiones'),
+    total + (total === 1 ? ' serie' : ' series'), ejercicios + (ejercicios === 1 ? ' ejercicio' : ' ejercicios')].join('\n')
+}

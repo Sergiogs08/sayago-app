@@ -1,0 +1,13 @@
+.sg-pulso { border-block: 1px solid var(--linea); padding-block: .6rem; overflow-wrap: anywhere }
+.sg-pulso .crece > span { display: block }
+.sg-pulso > .pila { padding-block: 1rem }
+.sg-pulso summary { cursor: pointer; font-weight: 700; padding-block: .85rem; border-top: 1px solid var(--linea) }
+.sg-pulso select { max-width: 100%; background: var(--alza); color: var(--tinta); border: 1px solid var(--linea); border-radius: .75rem; padding: .65rem; margin-block: .45rem; font: inherit }
+.sg-pulso label { display: block }
+.sg-pulso progress { width: 100%; accent-color: var(--oro) }
+.sg-pulso .sg-tarjeta { white-space: pre-line; user-select: text; padding: 1rem; margin-bottom: .75rem; background: var(--alza); border-radius: 1rem; font-weight: 700; line-height: 1.65 }
+.sg-tarjeta::first-line { color: var(--oro) }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-pulso:not([data-movimiento="no"]) > .pila { animation: sg-entrada .22s ease-out }
+  @keyframes sg-entrada { from { opacity: 0; transform: translateY(5px) } }
+}

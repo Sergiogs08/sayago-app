@@ -1,3 +1,4 @@
+import { Pulso } from '../progreso/Pulso.tsx'
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { avance, cargaDe, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo, textoSerie } from '../dominio/analisis.ts'
@@ -40,6 +41,7 @@ export function Progreso({ que }: { que?: string }) {
       {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva}>
       <div className="pila ancha">
         {!base && !ids.length && vista !== 'peso' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
+        {vista === 'fuerza' && ej && <Pulso key={x.id + ':' + ej.id} ej={ej} />}
         {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}
