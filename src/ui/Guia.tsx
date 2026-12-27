@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Dialogo } from './piezas.tsx'
 
 const pasos: Record<string, string[]> = {
+  seguimientoAtleta:['Toca el peso medio para consultar su evolución. En Mi día puedes registrar peso, agua, pasos y sensaciones.','En Medidas y fotos puedes comparar controles. En Revisiones encontrarás las respuestas de tu preparador.'],
   registro: [
     'Introduce la carga y las repeticiones de la serie que acabas de hacer. En ejercicios con ayuda anota la asistencia, en ejercicios con lastre solo el peso añadido.',
     'Si podrías hacer dos repeticiones más, ¿qué RIR registrarías?',
@@ -71,10 +72,10 @@ const pasos: Record<string, string[]> = {
   biblioteca: ['Consulta tus ejercicios y plantillas. Revisa cada modificación antes de aprobar el plan del cliente.'],
   cuestionario: ['Indica tu objetivo, experiencia y disponibilidad real. Incluye limitaciones y revisa tus datos antes de enviar.'],
 }
-export function Guia({ ruta, id }: { ruta: string; id: string }) {
-  const partes = ruta.split('/'),
+export function Guia({ ruta, id, automatico=false }: { ruta: string; id: string; automatico?:boolean }) {
+  const partes = (ruta==='/arena'?'/progreso/logros':ruta).split('/'),
     final = partes.at(-1) ?? ''
-  const tema =
+  const tema = ruta==='/seguimiento'?'seguimientoAtleta':
     partes.includes('progreso') && ['logros', 'historial', 'comparar', 'peso'].includes(final)
       ? final
       : partes[1] === 'equipo'
@@ -87,7 +88,7 @@ export function Guia({ ruta, id }: { ruta: string; id: string }) {
     clave = 'sayago-guia-1:' + id + ':' + tema
   const [k, ir] = useState(() => {
     try {
-      return localStorage.getItem(clave) ? -1 : 0
+      return !automatico || localStorage.getItem(clave) ? -1 : 0
     } catch {
       return -1
     }

@@ -39,7 +39,8 @@ export function Progreso({ que }: { que?: string }) {
         <p className="heroe-pie num"><b className={dif > 0.05 && vista === 'fuerza' ? 'oro' : undefined}>{Math.abs(dif) < 0.05 ? 'Igual' : `${signo(dif, porReps ? 0 : 1)} ${u}`}</b> {k === 0 ? 'Tu primer registro' : `desde el ${corta(ps[0]!.fecha)}`}{vista === 'fuerza' && !porReps ? `. Máximo ${mitad((e) => e.fiable) ? 'estimado' : 'orientativo'}${cargaDe(x, ej).de(0) ? ', contando tu cuerpo' : ''}` : vista === 'peso' ? '. Media de siete días' : ''}</p>
         <Curva ps={ps} sel={k!} elegir={ponSel} nombre={vista === 'peso' ? 'peso' : ej?.nombre ?? ''} unidad={u} suave={medias} marcas={vista === 'fuerza'} /></>}
       {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha).split(',')[0]}, {corta(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
-      <Segmento nombre="Qué ver" ceñido v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
+      {!base&&vista!=='logros'&&<nav className="sg-links" aria-label="Seguimiento"><Link href="/seguimiento">← Resumen semanal</Link></nav>}
+      {(base||vista!=='logros')&&<Segmento nombre="Qué ver" ceñido v={vista} op={base?VISTAS:VISTAS.filter(([k])=>k!=='logros')} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />}
       {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva && vista !== 'logros'}>
       <div className="pila ancha">
         {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}

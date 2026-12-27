@@ -55,7 +55,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
   return <>
     <Lamina titulo="Dieta" ancho={980} heroe={heroe}>
       <div className="pila ancha">
-        <header className="pila">{tira}</header>
+        <header className="pila">{tira}{puede&&<button type="button" className="boton" onClick={()=>ponA({})}>Buscar alimentos y recetas</button>}</header>
         <div className="apartados">{dr.huecos.map(hueco)}</div>
         {!soyPreparador && f >= h && o && (dr.hay || dr.huecos.some((c) => c.previstos.length)) && quedan >= 100 && <button type="button" className="boton lleno" onClick={() => ponCi(true)}>Completar lo que falta</button>}
         {puede && d.ampliado(x.id) && <section className="apartado" aria-label="Agua"><header className="fila"><div className="crece"><h2>Agua</h2><p className="suave chica num">{num(dr.agua ?? 0, 2)} l{agua ? ` de ${num(agua, 1)}` : ''}</p></div><button type="button" className="mando" aria-label="Quitar un vaso" disabled={!dr.agua} onClick={() => bebe(-0.25)}><Trazo n="menos" /></button><button type="button" className="mando" aria-label="Sumar un vaso de 250 ml" onClick={() => bebe(0.25)}><Trazo n="mas" /></button></header>{agua ? <Barra pct={((dr.agua ?? 0) / agua) * 100} /> : null}</section>}

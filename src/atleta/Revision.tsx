@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'wouter'
 import { diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
@@ -38,17 +38,44 @@ function Enviar({ semana, previa }: { semana: string; previa?: Rev }) {
   const { d, x } = useSujeto(), [, ir] = useLocation()
   const { avisar } = useMarco(), [n, ponN] = useState<Partial<Notas>>(() => { if (previa) return previa; const s = resumen(x, semana), q = { energia: aCinco(s.energia), sueno: aCinco(s.calidad), hambre: aCinco(s.hambre), estres: aCinco(s.estres) }; return Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined)) }), [traidas] = useState(() => !previa && Object.keys(n).length > 0), [mol, ponM] = useState(previa?.molestias ?? ''), [com, ponC] = useState(previa?.comentario ?? '')
   const falta = PREGUNTAS.filter(([k]) => !n[k]).length
-  const enviar = async () => { if (await d.guardar('revision', `${x.id}-rev-${semana}`, x.id, { ...(n as Notas), semana, molestias: mol.trim(), comentario: com.trim(), enviada: new Date().toISOString() })) { avisar('Revisión enviada.'); ir('/revision/' + semana) } }
+  const [lista,listo]=useState(false),[estado,indicar]=useState(''),[ocupado,bloquear]=useState(false)
+  const enviando=useRef(false)
+  useEffect(()=>{
+    let vivo=true
+    void d.borradorRevision(semana).then(texto=>{
+      if(!vivo||!texto)return
+      const dato=JSON.parse(texto)
+      ponN(dato.n);ponM(dato.mol);ponC(dato.com);indicar('Borrador recuperado')
+    }).catch(()=>{if(vivo)indicar('No se pudo leer el borrador')}).finally(()=>{if(vivo)listo(true)})
+    return ()=>{vivo=false}
+  },[d,semana])
+  useEffect(()=>{
+    if(!lista||enviando.current)return
+    void d.borradorRevision(semana,JSON.stringify({n,mol,com})).then(()=>indicar('Borrador guardado en este dispositivo')).catch(()=>indicar('No se pudo guardar el borrador'))
+  },[d,semana,lista,n,mol,com])
+  const enviar=async()=>{
+    if(enviando.current||falta||!lista)return
+    enviando.current=true;bloquear(true)
+    try{
+      const ok=await d.guardar('revision',x.id+'-rev-'+semana,x.id,{...(n as Notas),semana,molestias:mol.trim(),comentario:com.trim(),enviada:new Date().toISOString()})
+      if(!ok)return
+      if(d.modo==='demo')await d.borradorRevision(semana,null).catch(()=>{})
+      avisar(d.modo==='demo'?'Revisión guardada.':'Guardada en el dispositivo. Comprueba el estado de envío.')
+      ir('/revision/'+semana)
+    }finally{enviando.current=false;bloquear(false)}
+  }
+  if(!lista)return <Lamina titulo="Revisión"><p>Recuperando tu revisión…</p></Lamina>
   return (
     <Lamina titulo="Enviar revisión"><div className="pila ancha">
       <header><Link href="/revision" className="enlace">Todas las semanas</Link><h1>Semana del {corta(semana)} al {corta(sumar(semana, 6))}</h1></header>
       <EnDatos x={x} semana={semana} />
+      <p className="suave chica">{estado}</p>
       {traidas && <p className="suave chica">Algunas respuestas ya salen de lo que has anotado cada día. Cámbialas si no te encajan.</p>}
       {PREGUNTAS.map(([k, t, a, b]) => <fieldset key={k} className="escala"><legend>{t}</legend><div>{[1, 2, 3, 4, 5].map((v) => <button key={v} type="button" aria-pressed={n[k] === v} aria-label={`${t}: ${v} de 5`} onClick={() => ponN({ ...n, [k]: v })}>{v}</button>)}</div><p className="fila entre suave chica"><span>{a}</span><span>{b}</span></p></fieldset>)}
       <label className="campo"><span>Molestias o dolor, si hay</span><textarea value={mol} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Dónde, cuándo y con qué ejercicio" /></label>
       <label className="campo"><span>Cómo ha ido la semana</span><textarea value={com} maxLength={2000} onChange={(e) => ponC(e.target.value)} /></label>
       <p className="suave chica">Si una molestia es fuerte o no se va, consulta a un profesional sanitario. SAYAGO no hace diagnósticos.</p>
-      <button type="button" className="boton principal lleno" disabled={falta > 0} onClick={() => void enviar()}>{falta ? `Te ${falta === 1 ? 'falta una respuesta' : `faltan ${falta} respuestas`}` : 'Enviar revisión'}</button>
+      <button type="button" className="boton principal lleno" disabled={ocupado||falta > 0} onClick={() => void enviar()}>{falta ? `Te ${falta === 1 ? 'falta una respuesta' : `faltan ${falta} respuestas`}` : 'Enviar revisión'}</button>
     </div></Lamina>
   )
 }
@@ -59,10 +86,12 @@ function EnDatos({ x, semana }: { x: Expediente; semana: string }) {
 }
 function Una({ rev: r }: { rev: Rev & { id: string } }) {
   const { d, x, base, soyPreparador } = useSujeto()
+  const confirmado=!!d.registros.get(r.id)?.seq
+  useEffect(()=>{if(!soyPreparador&&confirmado)void d.borradorRevision(r.semana,null).catch(()=>{})},[d,r.semana,confirmado,soyPreparador])
   const { avisar } = useMarco(), res = x.respuestas.get(r.id), [t, pon] = useState(res?.texto ?? '')
   return (
     <Lamina titulo={`Semana del ${corta(r.semana)}`}><div className="pila ancha">
-      <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">Enviada el {larga(r.enviada.slice(0, 10))}</p></header>
+      <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">{soyPreparador||confirmado?'Enviada el '+larga(r.enviada.slice(0,10)):d.modo==='demo'?'Revisión guardada':'Guardada en este dispositivo · pendiente de envío'}</p></header>
       <EnDatos x={x} semana={r.semana} />
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}

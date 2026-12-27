@@ -47,3 +47,8 @@ Supabase rechazó restaurar SAYAGO Integración por el límite de dos proyectos 
 ## Prueba de la cola sin red
 
 Con dist-mock en el puerto 4230 como en la prueba de sesión, copiar tests/rls-aislado.mjs a la carpeta temporal con PGlite y funciones.sql. Ejecutar python tests/cola.py /ruta/a/esa/carpeta. La prueba usa una sesión ficticia e intercepta las solicitudes a fixture.invalid. Al pulsar +250 ml en Chromium móvil desconectado, se comprobó que no hubo envíos, que la reconexión guardó exactamente 0,25 litros en PostgreSQL local y que la recarga conservó el valor sin repetir la operación. No intervienen Auth ni Realtime alojados.
+
+## Navegación del atleta · 27 diciembre 2026
+
+Inicio, Entreno, Nutrición, Progreso (/seguimiento) y Arena. Perfil desde la inicial. Se mantienen los enlaces antiguos y el acceso a la guía con ?. Sin cambios en modelos, animaciones ni esquema de Supabase. Los borradores de revisión son locales al dispositivo. Desde el 28 de diciembre se limita la recompensa por repetir el mismo día de rutina en una semana.
+Validación con datos ficticios en Chromium, 13 vistas con axe, recarga de borrador, serie con RIR vacío, agua sin red y reconexión con PostgreSQL aislado. Compilaciones normal y de pruebas y 83 pruebas unitarias. Pendiente comprobar teclado, gestos y PWA instalada en iOS y Android físicos. Para revertir la interfaz, restaurar el despliegue de 4e81238 en Vercel.

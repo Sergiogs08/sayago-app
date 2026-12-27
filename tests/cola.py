@@ -35,12 +35,12 @@ try:
     p.evaluate("s=>localStorage.setItem('sayago-sesion',JSON.stringify(s))",session)
     p.reload(wait_until='domcontentloaded')
     p.get_by_role('button',name='Saltar',exact=True).first.click()
-    vaso=p.get_by_text('+ 250 ml',exact=True).first
+    vaso=p.get_by_text('Agua · + 250 ml',exact=True).first
     vaso.wait_for()
     c.set_offline(True)
     p.wait_for_function('!navigator.onLine')
     vaso.click()
-    p.wait_for_function("document.querySelector('.agua-cifra')?.textContent.includes('25')")
+    p.wait_for_function("document.querySelector('.sg-grid button strong[aria-live]')?.textContent.includes('25')")
     p.wait_for_timeout(500)
     assert not sent
     print('Guardado sin red')
@@ -52,7 +52,7 @@ try:
     rows=sync({'desde':0,'operaciones':[]})['cambios']
     assert [r['datos']['agua'] for r in rows if r['clase']=='dia']==[0.25]
     p.reload(wait_until='domcontentloaded')
-    p.wait_for_function("document.querySelector('.agua-cifra')?.textContent.includes('25')")
+    p.wait_for_function("document.querySelector('.sg-grid button strong[aria-live]')?.textContent.includes('25')")
     assert len(sent)==1
     print('OK 250 ml recuperados de PostgreSQL, una sola escritura tras reconectar y recargar')
     browser.close()

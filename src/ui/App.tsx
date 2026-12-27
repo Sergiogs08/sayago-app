@@ -1,3 +1,4 @@
+import { Seguimiento } from '../atleta/Seguimiento.tsx'
 import { Guia } from './Guia.tsx'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
@@ -99,7 +100,12 @@ function Raiz() {
 }
 
 type Destino = readonly [string, string, Icono_]
-const ATLETA: Destino[] = [['/hoy', 'Hoy', 'hoy'], ['/entreno', 'Entreno', 'entreno'], ['/dieta', 'Dieta', 'dieta'], ['/cuerpo', 'Cuerpo', 'cuerpo'], ['/progreso', 'Progreso', 'progreso'], ['/revision', 'Revisión', 'revision']]
+const ATLETA: Destino[] = [['/hoy','Inicio','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
+function activa(ruta:string,r:string){
+ if(ruta==='/progreso/logros'||ruta==='/arena')return r==='/arena'
+ if(/^\/(dia|cuerpo|medidas|revision|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
+ return ruta===r||ruta.startsWith(r+'/')||(r==='/hoy'&&ruta==='/cuestionario')
+}
 const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
@@ -131,6 +137,8 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
         ) : (
           <Sujeto id={yo}>
             <Switch>
+              <Route path="/seguimiento"><Seguimiento /></Route>
+              <Route path="/arena"><Progreso que="logros" /></Route>
               <Route path="/hoy"><Hoy /></Route>
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
@@ -148,7 +156,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={activa(ruta,r) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>
@@ -164,9 +172,9 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
     <header className="cabecera-app">
       <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
       <span className="estado" role="status"><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
-      <Guia key={ruta} ruta={ruta} id={d.usuario.id} />
+      <Guia automatico={prep||ruta==='/hoy'} key={ruta} ruta={ruta} id={d.usuario.id} />
       {prep && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
-      {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Ajustes" aria-current={aqui('/ajustes')}><Icono n="ajustes" /></Link></>}
+      {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.trim().slice(0,1).toUpperCase()||'S'}</span></Link></>}
     </header>
   )
 }
