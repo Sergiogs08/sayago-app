@@ -146,5 +146,17 @@ set role authenticated;
   await db.exec('reset role;update consentimientos set retirado=current_date;set role authenticated')
   assert.equal((await sync(3, [peso])).rechazadas.length, 1)
   console.log('OK RPC')
+  if (process.argv.includes('--cola')) {
+    const {createInterface}=await import('node:readline')
+    await db.exec('reset role;delete from registros;update consentimientos set retirado=null;set role authenticated')
+    const perfil={nombre:'Prueba',nivel:'principiante',fase:'mantenimiento',objetivo:'Prueba',alta:'2026-01-01',ritmo:[0,0],volumen:{},activo:true}
+    const alta=await sync(1,[{...guardar('atleta',perfil),id:id(3)}])
+    assert.equal(alta.rechazadas.length,0)
+    console.log('LISTO')
+    for await(const linea of createInterface({input:process.stdin})){
+      const {desde,operaciones}=JSON.parse(linea)
+      console.log(JSON.stringify(await sync(3,operaciones,desde)))
+    }
+  }
 }
 await db.close()

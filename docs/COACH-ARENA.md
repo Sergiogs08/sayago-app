@@ -43,3 +43,7 @@ order by case proname when 'sincronizar' then 3 when 'aplicar' then 2 when 'lo_q
 ## Antes de publicar
 
 Supabase rechazó restaurar SAYAGO Integración por el límite de dos proyectos gratuitos activos. No se pausó ningún otro proyecto. La web publicada sayago-asesorias.vercel.app usa SAYAGO Clientes como servidor y llama a sayago-admin. Pausarlo interrumpiría su servicio aunque no tenga registros. Validar en un entorno aislado con dos preparadores y dos atletas ficticios que las notas no se leen desde otro perfil, probar escrituras autorizadas y rechazadas, reconexión de la cola y renovación real. Completar auditoría de accesibilidad y de tutoriales, pruebas de Safari y PWA Android, revisar el paquete completo y ensayar reversión en preview. No hay migraciones. Revertir el commit de esta rama recupera el código previo. No se probó rollback en Vercel. No promover mientras falten estas pruebas.
+
+## Prueba de la cola sin red
+
+Con dist-mock en el puerto 4230 como en la prueba de sesión, copiar tests/rls-aislado.mjs a la carpeta temporal con PGlite y funciones.sql. Ejecutar python tests/cola.py /ruta/a/esa/carpeta. La prueba usa una sesión ficticia e intercepta las solicitudes a fixture.invalid. Al pulsar +250 ml en Chromium móvil desconectado, se comprobó que no hubo envíos, que la reconexión guardó exactamente 0,25 litros en PostgreSQL local y que la recarga conservó el valor sin repetir la operación. No intervienen Auth ni Realtime alojados.
