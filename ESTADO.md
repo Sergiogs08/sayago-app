@@ -28,6 +28,11 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 - [x] Músculo real iluminado: principal en naranja, el que ayuda en rojo oscuro. Fondo de estudio
 - [x] Titulares debajo de la figura, semana en siete columnas, datos de la sesión en una línea
 
+## Fluidez (27/12/2026)
+- [x] Mitad de trabajo por fotograma en ejercicios; la figura no se redibuja al desplazar
+- [x] La definición en movimiento se adapta a cada móvil y se recuerda; parado, siempre nítido
+- [ ] Confirmarlo en móviles reales: aquí no hay ninguno, solo se mide el coste
+
 ## Progreso y logros (26/12/2026)
 - [x] Rangos por ejercicio, con baremo de hombre y mujer, y celebración al ascender
 - [x] Fantasma en directo, trofeos, nivel, y resumen de semana, mes y año para compartir

@@ -238,3 +238,12 @@ Se compararon los diez sistemas de `chatgpt/sayago-integrado` con lo que había.
 - **Fuera la palabra gigante detrás de la cabeza.** Competía con la figura y se cortaba. El titular va debajo, legible, con los datos de la sesión en una línea.
 - **La semana son siete columnas iguales**, con los días libres vacíos y el de hoy marcado.
 - «Pendiente de mí» conserva su titular y su disposición: está aprobado. Solo cambia la estatua, que es la misma en toda la app.
+
+## Fluidez en el móvil (27/12/2026)
+El 3D iba a tirones en un móvil real. Se midió qué costaba cada pasada del dibujo y se quitó lo que no se veía, antes de bajar calidad.
+- **La figura solo se pinta cuando cambia.** Al desplazar la página se mueve el dibujo ya hecho. Fuera el efecto de inclinar el móvil: con el teléfono en la mano obligaba a redibujar sin parar, y nadie lo pidió.
+- **Ejercicios.** El trabajo por fotograma baja a la mitad con la misma imagen: no se calculan las caras de atrás, ni el suelo y la sala que tapa la figura, ni un cuerpo entero para el reflejo del suelo (se ha quitado: apenas se veía).
+- **La carne de cada articulación va por su lado** y solo se rehace si se mueve más de 0,4 mm. `medidor`, que usan las herramientas de contacto, sigue siendo exacto.
+- **La definición se ajusta sola (`src/ui/soltura.ts`).** En movimiento se pinta con los puntos que el móvil aguanta, y se recuerda para la próxima vez. Parado, siempre entero. Si bajar puntos no acelera nada (ahorro de batería a 30 por segundo), se devuelven.
+- **Sin cristal esmerilado** en barras y botones: desenfocar lo que hay detrás en cada fotograma es de lo más caro en un móvil. Barras opacas.
+- **Al publicar**, si la hoja de estilos o el programa faltan un momento, se vuelven a pedir solos (`public/tema.js`).

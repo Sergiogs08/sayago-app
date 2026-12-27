@@ -115,3 +115,4 @@ Evidencia de la figura nueva (26/12/2026): 222 pruebas de unidad y 54 de servido
 - Una tanda que tarda mucho menos de lo normal no ha ido rápido: medio lote de fotos se quedó con la figura vieja. Se comprueba la fecha de lo que ha salido, no que haya terminado.
 - El gesto se juzga en sus dos extremos y con un número. A media repetición todo parecía correcto; el recorrido corto solo se vio al medir el ángulo del codo al empezar y al acabar.
 - Al borrar una clase, buscar las que empiezan igual: quitar `.rotulo` se llevó `.rotulos`, los nombres de las gráficas 3D. Lo vio una captura, no una prueba.
+- Que vaya bien en el ordenador no dice nada del móvil. Se mide el coste de cada pasada y del procesador frenado; el primer culpable no era el que parecía.

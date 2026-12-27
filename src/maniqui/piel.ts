@@ -26,21 +26,30 @@ export function lleva(n: string) {
   for (const [a, h] of [['clavicle', 'clav'], ['uparm', 'bra2'], ['lowarm_twist3', 'ant2'], ['lowarm_twist4', 'ant2'], ['lowarm', 'ant1'], ['wrist_twist', 'ant2'], ['wrist', 'mano'], ['upleg', 'mus2'], ['lowleg', 'pie1'], ['foot', 'pie1'], ['ball', 'dedos']] as const) if (s.startsWith(a)) return `${h}.${l}`
   return `pie.${l}`
 }
+interface ZonaViva { z: Zona; s: Float32Array; /** con qué se hizo la última vez */ s0: Float32Array; r: Float32Array; caras: Uint32Array; cuerpo: Uint32Array }
 export class Piel {
-  private ij: Record<string, number> = {}; private act: Float32Array; private del: Float32Array; private nor: Float32Array; private nor0: Float32Array; private v: Float32Array; private rasgo = new Float32Array(750); private tocados: Uint8Array; private caras: Uint32Array
-  readonly huesos: Float32Array; private usa: Int32Array; private G: Q[] = []; private X: V[] = []; private antes = ''
+  private ij: Record<string, number> = {}; private act: Float32Array; private del: Float32Array; private nor: Float32Array; private nor0: Float32Array; private v: Float32Array; private rasgo = new Float32Array(750); 
+  readonly huesos: Float32Array; private usa: Int32Array; private G: Q[] = []; private X: V[] = []; private antes: Float32Array | null = null; /** cuánto puede moverse la carne, en decímetros, sin rehacerla: 0, siempre exacta */ holgura = 0
   constructor(private d: DatosPiel, private c: Reposo & { escala: number }) {
     d.rig.nj.forEach((n, i) => { this.ij[n] = i }); this.usa = Int32Array.from(d.rig.piel, (n) => this.ij[n]!); this.huesos = new Float32Array(d.rig.piel.length * 12); this.act = new Float32Array(d.rig.filas)
-    const n = d.rig.n; this.del = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.nor0 = new Float32Array(n * 3); this.tocados = new Uint8Array(n); for (const z of d.zonas) for (const p of z.pts) this.tocados[p] = 1
+    const n = d.rig.n; this.del = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.nor0 = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) this.v[i] = (d.base[i]! / 32767) * c.escala
-    const ca: number[] = []; for (let i = 0; i < d.cara.length; i += 3) if (this.tocados[d.cara[i]!] || this.tocados[d.cara[i + 1]!] || this.tocados[d.cara[i + 2]!]) ca.push(i); this.caras = Uint32Array.from(ca)
-    const todas = Uint32Array.from({ length: d.rig.caras }, (_, i) => i * 3); this.normales(todas, this.v, this.nor0)
+    const todas = Uint32Array.from({ length: d.rig.caras }, (_, i) => i * 3); this.normales(todas, this.v, this.nor0, Uint32Array.from({ length: n }, (_, i) => i)); this.nor.set(this.nor0)
   }
-  private normales(caras: Uint32Array, v: Float32Array, o: Float32Array) {
-    o.fill(0); const f = this.d.cara
+  /** Normales de los puntos de `pts`; `caras` son todas las que los tocan */
+  private normales(caras: Uint32Array, v: Float32Array, sal: Float32Array, pts: Uint16Array | Uint32Array) {
+    const f = this.d.cara, o = this.suma ??= new Float32Array(sal.length), np = pts.length; for (let i = 0; i < np; i++) { const q = pts[i]! * 3; o[q] = o[q + 1] = o[q + 2] = 0 }
     for (let q = 0; q < caras.length; q++) { const i = caras[q]!, a = f[i]! * 3, b = f[i + 1]! * 3, c = f[i + 2]! * 3, ax = v[a]!, ay = v[a + 1]!, az = v[a + 2]!, ux = v[b]! - ax, uy = v[b + 1]! - ay, uz = v[b + 2]! - az, wx = v[c]! - ax, wy = v[c + 1]! - ay, wz = v[c + 2]! - az, x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx; o[a]! += x; o[a + 1]! += y; o[a + 2]! += z; o[b]! += x; o[b + 1]! += y; o[b + 2]! += z; o[c]! += x; o[c + 1]! += y; o[c + 2]! += z }
-    for (let i = 0; i < o.length; i += 3) { const l = Math.hypot(o[i]!, o[i + 1]!, o[i + 2]!) || 1; o[i]! /= l; o[i + 1]! /= l; o[i + 2]! /= l }
+    for (let i = 0; i < np; i++) { const q = pts[i]! * 3, x = o[q]!, y = o[q + 1]!, z = o[q + 2]!, l = x * x + y * y + z * z, k = l > 0 ? 1 / Math.sqrt(l) : 0; sal[q] = x * k; sal[q + 1] = y * k; sal[q + 2] = z * k }
   }
+  /** Lo de cada zona: su carne, las caras que la tocan y los puntos del cuerpo que dependen de ella */
+  private reparte(): ZonaViva[] {
+    const { cara, ba, rig } = this.d; return this.d.zonas.map((z) => { const en = new Uint8Array(rig.n), ca: number[] = [], cu: number[] = []; for (const p of z.pts) en[p] = 1
+      for (let i = 0; i < cara.length; i += 3) if (en[cara[i]!] || en[cara[i + 1]!] || en[cara[i + 2]!]) ca.push(i)
+      for (let i = 0; i < rig.cuerpo; i++) if (en[ba[i * 2]!] || en[ba[i * 2 + 1]!]) cu.push(i)
+      return { z, s: new Float32Array(z.k), s0: new Float32Array(z.k).fill(1e9), r: new Float32Array(z.p * 3), caras: Uint32Array.from(ca), cuerpo: Uint32Array.from(cu) } })
+  }
+  private zs?: ZonaViva[]; private suma?: Float32Array
   private T(j: number): V { const t = this.d.t0; return [t[j * 3]!, t[j * 3 + 1]!, t[j * 3 + 2]!] }
   private Q0(j: number): Q { const q = this.d.q0; return [q[j * 4]!, q[j * 4 + 1]!, q[j * 4 + 2]!, q[j * 4 + 3]!] }
   private pre(j: number): Q { const q = this.d.pre; return [q[j * 4]!, q[j * 4 + 1]!, q[j * 4 + 2]!, q[j * 4 + 3]!] }
@@ -73,19 +82,24 @@ export class Piel {
   }
   /** Postura nueva: deja los huesos en `huesos` (tres filas por hueso) y escribe posiciones y normales de cuerpo y ropa. Devuelve si algo cambió */
   mueve(r: Resuelto, pos: Int16Array, dato: Int8Array, dato0: Int8Array) {
-    const { G, X } = this.articula(r), h = this.huesos, clave: number[] = []
+    const { G, X } = this.articula(r), h = this.huesos
     for (let i = 0; i < this.usa.length; i++) { const j = this.usa[i]!, [x, y, z, w] = G[j]!, t = this.T(j), p = X[j]!, m = [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 0, 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), 0, 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y), 0]; t[1] += this.c.suelo; for (let f = 0; f < 3; f++) m[f * 4 + 3] = p[f]! - (m[f * 4]! * t[0] + m[f * 4 + 1]! * t[1] + m[f * 4 + 2]! * t[2]); h.set(m, i * 12) }
     // ángulos de cada articulación respecto a su padre
     const { d, rasgo: F } = this, N = 127, gl: Q[] = []; for (let j = 0; j < N; j++) gl[j] = qm(G[j] ?? [0, 0, 0, 1], this.Q0(j))
     for (let j = 2; j < N; j++) { const [x, y, z, w] = qm(qi(this.pre(j)), qm(qi(gl[d.pa[j]!]!), gl[j]!)), o = (j - 2) * 6; F[o] = -2 * (y * y + z * z); F[o + 1] = 2 * (x * y + w * z); F[o + 2] = 2 * (x * z - w * y); F[o + 3] = 2 * (x * y - w * z); F[o + 4] = -2 * (x * x + z * z); F[o + 5] = 2 * (y * z + w * x) }
-    for (let i = 0; i < 750; i += 7) clave.push(Math.round(F[i]! * 4000)); const cl = clave.join(); if (cl === this.antes) return false; this.antes = cl
+    const an = this.antes; if (an) { let i = 0; while (i < 750 && Math.abs(F[i]! - an[i]!) < 0.0001) i++; if (i === 750) return false; an.set(F) } else this.antes = F.slice()
     const A = this.act; for (let i = 0, o = 0; i < A.length; i++) { let s = 0; for (const fin = o + d.nc[i]!; o < fin; o++) s += d.val[o]! * F[d.col[o]!]!; A[i] = Math.max(0, s) - d.a0[i]! }
-    const D = this.del; D.fill(0); let fi = 0
-    for (const z of d.zonas) { for (let k = 0; k < z.k; k++) { let s = 0; for (let a = 0; a < z.a; a++) s += A[fi + a]! * z.pr[a * z.k + k]!; s *= z.e[k]!; if (Math.abs(s) < 1e-5) continue; const b = z.b, o = k * z.p * 3; for (let i = 0, q = o; i < z.p; i++, q += 3) { const v = z.pts[i]! * 3; D[v]! += b[q]! * s; D[v + 1]! += b[q + 1]! * s; D[v + 2]! += b[q + 2]! * s } } fi += z.a }
-    const V2 = this.v2 ??= new Float32Array(D.length); for (let i = 0; i < D.length; i++) V2[i] = this.v[i]! + D[i]!; this.normales(this.caras, V2, this.nor)
+    // rehacer el volumen es lo caro. Cada zona (codo, hombro, rodilla…) va por su lado y solo se rehace si su carne se ha movido lo bastante para que se note: en un curl, las piernas no se tocan
+    const zs = this.zs ??= this.reparte(), nuevas: ZonaViva[] = []; let fi = 0
+    for (const q of zs) { const z = q.z, s = q.s, nk = z.k, np = z.p; let salto = 0; for (let k = 0; k < nk; k++) { let x = 0; for (let a = 0; a < z.a; a++) x += A[fi + a]! * z.pr[a * nk + k]!; x *= z.e[k]!; s[k] = x; salto += Math.abs(x - q.s0[k]!) * 127 } fi += z.a
+      if (salto <= this.holgura) continue; q.s0.set(s); nuevas.push(q); const R = q.r, b = z.b, m = np * 3; R.fill(0)
+      for (let k = 0; k < nk; k += 2) { const s1 = s[k]!, s2 = k + 1 < nk ? s[k + 1]! : 0, o1 = k * m, o2 = k + 1 < nk ? o1 + m : o1; for (let i = 0; i < m; i++) R[i]! += b[o1 + i]! * s1 + b[o2 + i]! * s2 } }
+    if (!nuevas.length) return false
+    const D = this.del, V1 = this.v, V2 = this.v2 ??= V1.slice(); D.fill(0); for (const { z, r } of zs) { const pts = z.pts, np = z.p; for (let i = 0, q = 0; i < np; i++, q += 3) { const v = pts[i]! * 3; D[v]! += r[q]!; D[v + 1]! += r[q + 1]!; D[v + 2]! += r[q + 2]! } }
+    for (const { z, caras } of nuevas) { const pts = z.pts, np = z.p; for (let i = 0; i < np; i++) { const v = pts[i]! * 3; V2[v] = V1[v]! + D[v]!; V2[v + 1] = V1[v + 1]! + D[v + 1]!; V2[v + 2] = V1[v + 2]! + D[v + 2]! } this.normales(caras, V2, this.nor, pts) }
     const es = 32767 / this.c.escala, ba = d.ba, bx = d.bx, n = this.nor, n0 = this.nor0, P0 = this.pos0 ??= pos.slice(0, d.rig.cuerpo * 4)
-    for (let i = 0; i < d.rig.cuerpo; i++) { const a = ba[i * 2]! * 3, b = ba[i * 2 + 1]! * 3, x = bx[i]! / 255, y = 1 - x; if (!this.tocados[a / 3] && !this.tocados[b / 3]) continue
-      for (let c = 0; c < 3; c++) { pos[i * 4 + c] = P0[i * 4 + c]! + (D[a + c]! * y + D[b + c]! * x) * es; dato[i * 4 + c] = Math.max(-127, Math.min(127, dato0[i * 4 + c]! + ((n[a + c]! - n0[a + c]!) * y + (n[b + c]! - n0[b + c]!) * x) * 127)) } }
+    for (const { cuerpo: to } of nuevas) for (let q = 0; q < to.length; q++) { const i = to[q]!, a = ba[i * 2]! * 3, b = ba[i * 2 + 1]! * 3, x = bx[i]! / 255, y = 1 - x, o = i * 4
+      for (let c = 0; c < 3; c++) { pos[o + c] = P0[o + c]! + (D[a + c]! * y + D[b + c]! * x) * es; const m = dato0[o + c]! + ((n[a + c]! - n0[a + c]!) * y + (n[b + c]! - n0[b + c]!) * x) * 127; dato[o + c] = m > 127 ? 127 : m < -127 ? -127 : m } }
     return true
   }
   private v2?: Float32Array; private pos0?: Int16Array
