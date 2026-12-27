@@ -62,3 +62,8 @@ Sin cambios de datos, permisos, planes ni recursos 3D. Pruebas con Chromium y da
 
 Balance en resumen y revisión, con comparación de semanas separadas por 1, 2, 3, 4, 6 u 8 semanas. Las series eliminadas o de sesiones abiertas quedan fuera. RIR cero cuenta y RIR ausente se omite. Las sugerencias requieren incorporación manual. Borrador de respuesta en IndexedDB por cuenta, atleta y revisión. El estado de sincronización usa la secuencia del registro de respuesta. Sin migraciones ni modificaciones automáticas de planes.
 88 pruebas unitarias, compilaciones normal y demo. Prueba de recuperación del borrador y respuesta en Chromium con datos ficticios. Falta validar en iPhone y Android físicos y comprobar envío entre dispositivos de prueba conectados a Supabase. Reversión al despliegue 122ded0.
+
+## Planificación del preparador
+
+Radar incorpora agenda por semana con revisión prevista, renovaciones y próximo control. Son fechas del plan y no se envían recordatorios nuevos. Los borradores incluyen historial local de 30 cambios de contenido y vencimiento, durante la edición actual. El motivo se mantiene aparte. Bloque completo resume días, series y RIR por semana. Previsión nutricional usa la rutina aprobada y los objetivos de dieta flexible o híbrida. Los días incompletos impiden calcular la media semanal. Sin cambios de esquema, permisos o aprobación.
+90 pruebas unitarias, compilación normal y demo. Comprobar gestos en dispositivos físicos. Para revertir, restaurar la versión 30f78a9.

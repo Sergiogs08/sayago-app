@@ -15,3 +15,4 @@
 .balance-coach summary{padding:14px 0;cursor:pointer}
 .balance-coach p{overflow-wrap:anywhere;white-space:pre-line}
 .balance-coach .boton.chico{padding:5px 8px;min-height:44px}
+.medidor-plan{display:block;width:100%;height:12px;accent-color:var(--oro)}
