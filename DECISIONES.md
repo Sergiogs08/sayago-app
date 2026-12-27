@@ -230,3 +230,11 @@ Se compararon los diez sistemas de `chatgpt/sayago-integrado` con lo que había.
 - **Se mide, no se ajusta a ojo.** `tools/maniqui/alcance.mts` busca cuánto hay que alargar y escribe `src/maniqui/alcance.ts`. Si la barra está en el suelo, sube el cuerpo; si lo fijo es la barra alta, baja el cuerpo; en las máquinas de palanca se recorre más arco.
 - **En flexiones y plancha las piernas van rectas** y el cuerpo gira sobre la puntera. La extensión de cuádriceps y la prensa horizontal terminan con la rodilla casi estirada.
 - Una prueba lo vigila (`tests/maniqui.test.ts`).
+
+## Más profesional: cuerpo, luz y titulares (27/12/2026)
+- **Proporciones medidas, no a ojo.** Los hombros eran 57,8 cm de lado a lado, demasiado para 1,75 m, y la cabeza parecía pequeña. Ahora: 52,4 cm, cintura de 30 cm vista de frente, cuello más corto y grueso, pecho y antebrazo más finos. Las articulaciones no se mueven, así que los 238 ejercicios conservan sus agarres y ángulos. Está en `tools/render/entrenador/proporcion.py`.
+- **El músculo se enseña, no se tiñe.** Donde antes había una luz naranja sobre arcilla, ahora hay músculo con sus fibras, con su propia luz y sombra. El que ayuda va en rojo oscuro; el principal, en naranja.
+- **Arcilla gris satinada y luz de estudio**, sin brillo metálico. El gimnasio del fondo queda oscuro y neutro: lo que se mira es el movimiento.
+- **Fuera la palabra gigante detrás de la cabeza.** Competía con la figura y se cortaba. El titular va debajo, legible, con los datos de la sesión en una línea.
+- **La semana son siete columnas iguales**, con los días libres vacíos y el de hoy marcado.
+- «Pendiente de mí» conserva su titular y su disposición: está aprobado. Solo cambia la estatua, que es la misma en toda la app.

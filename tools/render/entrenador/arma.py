@@ -93,7 +93,7 @@ for (c,_,_) in []:
 # zapatilla y calcetín propios (los del maniquí anterior, modelados por SAYAGO)
 b,C=A.b,A.C; of=4+A.n; nvv=C['v']; P,_,tr=viejo(); Fv=np.frombuffer(b,'<u4' if C['ancho']==4 else '<u2',C['t']*3,of+nvv*28).reshape(-1,3).astype(int); pz=np.frombuffer(b,'u1',nvv*8,of+nvv*8).reshape(-1,8); uvv=np.frombuffer(b,'<u2',nvv*2,of+nvv*24).reshape(-1,2)/65535; nrm=np.frombuffer(b,'i1',nvv*4,of+nvv*20).reshape(-1,4)[:,:3]/127.
 Fz=Fv[(tr[Fv,2]==228).all(1)]; us,iv=np.unique(Fz,return_inverse=True); M_={'pie':'talocrural','dedos':'ball','pie1':'lowleg','mus2':'upleg'}; mapa=np.array([ij.get({'L':'l_','R':'r_'}.get(h_[-1],'')+M_.get(h_[:-2],''),0) for h_ in C['huesos']]); w=pz[us,4:]/255.; 
-Pz_=P[us].copy(); Tb=BVHTree.FromPolygons(V.tolist(),F.tolist()); mv=0
+Pz_=P[us].copy(); q_=np.where(Pz_[:,0]>0,1,-1.); Pz_[:,0]=q_*19.6+(Pz_[:,0]-q_*19.6)*.94; Pz_[:,2]=1.5+(Pz_[:,2]-1.5)*.925; Tb=BVHTree.FromPolygons(V.tolist(),F.tolist()); mv=0
 for i in np.flatnonzero(Pz_[:,1]>12.5): # la caña del calcetín se ciñe a la pierna que haya
     h_=Tb.find_nearest(Vector(Pz_[i])); g_=(Vector(Pz_[i])-h_[0]).dot(h_[1]); k_=float(s(12.5,16.5,Pz_[i,1])); Pz_[i]=(np.array(h_[0])+np.array(h_[1])*min(max(g_,.60+.22*float(s(16,22,Pz_[i,1]))),.86))*k_+Pz_[i]*(1-k_)
 for i in np.flatnonzero(Pz_[:,1]>7.5):

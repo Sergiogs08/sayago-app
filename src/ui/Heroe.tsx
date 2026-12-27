@@ -1,16 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type PointerEvent as PE } from 'react'
 import { corta, num } from '../dominio/fechas.ts'
 import type { Comida } from '../dominio/tipos.ts'
-import { ajusta } from '../escena/rotulo.ts'
 import { Foto } from './Foto.tsx'
 import type { Punto } from './piezas.tsx'
 import { sonar } from './sonido.ts'
 
-/** Palabra o cifra que llena el ancho de su caja, siempre con la letra al mismo alto. `como`: lo que se mide, para que una cifra que cambia no baile */
+/** Cifra grande de una pantalla: llega a `alto` y solo mengua si no cabe. `como`: lo que se mide, para que una cifra que cambia no baile */
 export function Titular({ t, como = t, alto, unidad }: { t: string; como?: string; /** tope del cuerpo de letra */ alto: number; unidad?: string }) {
   const r = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const c = r.current!, s = c.firstElementChild as HTMLElement, pon = () => { const t0 = s.firstChild!.nodeValue; s.firstChild!.nodeValue = como.replace(/\d/g, '0'); const f = ajusta(s, c.clientWidth, Math.min(alto, innerHeight * (innerWidth >= 900 && document.querySelector('.sujeto') ? 0.2 : 0.27))); s.firstChild!.nodeValue = t0; c.style.height = f * (como.includes(',') ? 0.84 : 0.74) + 'px' }
+    const c = r.current!, s = c.firstElementChild as HTMLElement, pon = () => { const t0 = s.firstChild!.nodeValue; s.firstChild!.nodeValue = como.replace(/\d/g, '0'); const ancho = (s.style.fontSize = '100px', s.offsetWidth || 1), f = Math.min((c.clientWidth / ancho) * 100, alto, innerHeight * 0.2); s.style.fontSize = f + 'px'; s.firstChild!.nodeValue = t0; c.style.height = f * (como.includes(',') ? 0.84 : 0.74) + 'px' }
     pon(); void document.fonts?.ready.then(pon); const o = new ResizeObserver(pon); o.observe(c.parentElement!); return () => o.disconnect()
   }, [como.replace(/\d/g, '0'), alto, unidad]) // eslint-disable-line
   return <div ref={r} className="titular" aria-hidden="true"><span>{t}{unidad && <small>{unidad}</small>}</span></div>

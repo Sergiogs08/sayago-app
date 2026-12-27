@@ -70,9 +70,6 @@ function empuja(app: HTMLElement, va: HTMLElement, viene: HTMLElement, sujetoVa?
   // en el ordenador la hoja no puede pasar por encima del menú ni de la cabecera: se recorta en su propio borde
   const pone = (p: number) => ({ transform: `translate${eje}(${p}%)`, ...(amplio && { clipPath: p < 0 ? (eje === 'X' ? `inset(0 0 0 ${-p}%)` : `inset(${-p}% 0 0 0)`) : 'inset(0 0 0 0)' }) }), mueve = (e: HTMLElement, a: number, b: number) => e.animate([pone(a), pone(b)], op)
   const fuera = [mueve(va, base, -d * 100), ...(sujetoVa ? [mueve(sujetoVa, base, -d * 100)] : [])], an = mueve(viene, base + d * 100, 0); if (sujetoViene) mueve(sujetoViene, base + d * 100, 0).onfinish = function () { (this as Animation).cancel() }
-  // la palabra gigante va detrás de la estatua, en otra capa, pero viaja con su hoja
-  const lado = eje === 'X' ? innerWidth : innerHeight, letra = (s: string, a: number, b: number) => document.querySelectorAll<HTMLElement>(s).forEach((e) => { const f = (p: number) => eje === 'X' ? `${(p / 100) * lado}px 0` : `0 ${(p / 100) * lado}px`; e.animate({ translate: [f(a), f(b)] }, op).onfinish = function () { (this as Animation).cancel() } })
-  letra('.rotulo[data-sale] > span', base, -d * 100); letra('.rotulo:not([data-sale]) > span', base + d * 100, 0)
   const este = curso = { hoja: viene, eje, desde: base + d * 100, an, fin: () => { fuera.forEach((q) => q.cancel()); an.cancel(); va.remove(); sujetoVa?.remove(); if (curso === este) { curso = null; motor.hoja = null } motor.despierta() } }
   motor.hoja = viene; motor.destello(); motor.despierta(dur + 200); an.onfinish = este.fin; posa(piezas(viene), eje === 'X' ? 'x' : 'y', d)
 }

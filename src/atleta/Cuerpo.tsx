@@ -35,7 +35,7 @@ export function Cuerpo({ m }: { m?: string }) {
   }
   const reg = [...new Set(IDS_MUSCULO.map((q) => MUSCULOS[q].region))]
   return (
-    <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro, rotulo: `${dorados(oro)}/${IDS_MUSCULO.length}` }} alto={84} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<header><h1 className="menor">Volumen de la semana</h1><p className="suave">{dorados(oro)} de {IDS_MUSCULO.length} músculos ya tienen su trabajo hecho. Toca uno para verlo.</p></header>}>
+    <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro }} alto={84} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<header><h1 className="medio">Volumen de la semana</h1><p className="linea-datos num"><span><b>{dorados(oro)}</b> de {IDS_MUSCULO.length} músculos con su trabajo hecho</span></p><p className="suave">Toca uno para verlo.</p></header>}>
       <div className="pila ancha">
         {!soyPreparador && d.ampliado(x.id) && <Segmento nombre="Qué ver" v="cuerpo" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'medidas') ir('/medidas') }} />}
         <Grafico que="volumen" />

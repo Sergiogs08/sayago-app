@@ -1,6 +1,5 @@
 import type { Musculo } from '../dominio/tipos.ts'
 import { FIGURA, IDS_PARTE, PARTES, type Parte } from './partes.ts'
-import { ajusta } from './rotulo.ts'
 
 /* La estatua es una sola y vive detrás de toda la app. Cada pantalla dice cómo quiere verla (giro, encuadre y qué va en oro) y ella se mueve hasta ahí.
    Los fotogramas salen de Cycles (tools/render): 32 ángulos en bronce negro, los mismos con solo la luz del músculo al rojo y una máscara con porción (45), carne o tendón, y profundidad.
@@ -18,7 +17,6 @@ export interface Pose {
   /** y, dentro de él, una sola de sus porciones */ parte?: Parte | null
   fuerza?: number
   /** grados por segundo: gira sola hasta que la tocan */ ronda?: number
-  /** palabra enorme detrás de la estatua, que la pisa con la cabeza, como en una portada */ rotulo?: string
 }
 /** Abdomen y oblicuos acaban en la cinturilla: el oro no mancha el pantalón */
 const CINTO = 0.99, TRONCO = ['recto_abdominal', 'oblicuo'].map((q) => `id == ${IDS_PARTE.indexOf(q as never) + 1}`).join(' || ')
@@ -53,20 +51,25 @@ vec4 capa(sampler2D m, sampler2D o, sampler2D x, vec2 q) {
   if (k.b > 0.) {
     float w = .5 - k.b, y = q.y * S + w * C, zr = q.y * C - w * S; vec3 P = vec3(q.x * cos(giro) + y * sin(giro), -q.x * sin(giro) + y * cos(giro), zr);
     float n = smoothstep(.2, .78, ru(P * 30.) * .62 + ru(P * 80.) * .27 + ru(P * 210.) * .11), e = 0., luzF = 0.;
-    // cada punto mezcla las cuatro casillas que lo rodean: el borde entre dos músculos queda nítido y sin escalones
+    // cada punto mezcla las nueve casillas que lo rodean con pesos de B-spline: el borde entre dos músculos es una curva, sin escalones
     float cinto = smoothstep(-.003, .003, zr + ${(ZC - CINTO).toFixed(3)});
-    vec2 tam = vec2(textureSize(x, 0)), t = uv(q) * tam - .5; ivec2 i0 = ivec2(floor(t)), fin = ivec2(tam) - 1; vec2 fr = t - floor(t);
-    for (int j = 0; j < 4; j++) { ivec2 d = ivec2(j & 1, j >> 1); vec4 v = texelFetch(x, clamp(i0 + d, ivec2(0), fin), 0); float pe = (d.x == 1 ? fr.x : 1. - fr.x) * (d.y == 1 ? fr.y : 1. - fr.y); int id = int(v.r * 63.75 + .5); float o1 = oro[id] * (${TRONCO} ? cinto : 1.); e += pe * step(.5, v.g) * clamp(o1 + (n - .5) * o1 * (1. - o1) * .9, 0., 1.); luzF += pe * foco[id] * (${TRONCO} ? cinto : 1.); }
+    vec2 tam = vec2(textureSize(x, 0)), t = uv(q) * tam - .5; ivec2 i0 = ivec2(floor(t + .5)), fin = ivec2(tam) - 1; vec2 fr = t - floor(t + .5); vec3 bx = vec3(.5 * (.5 - fr.x) * (.5 - fr.x), .75 - fr.x * fr.x, .5 * (.5 + fr.x) * (.5 + fr.x)), by = vec3(.5 * (.5 - fr.y) * (.5 - fr.y), .75 - fr.y * fr.y, .5 * (.5 + fr.y) * (.5 + fr.y));
+    for (int j = 0; j < 9; j++) { ivec2 d = ivec2(j % 3, j / 3); vec4 v = texelFetch(x, clamp(i0 + d - 1, ivec2(0), fin), 0); float pe = bx[d.x] * by[d.y]; int id = int(v.r * 63.75 + .5); float o1 = oro[id] * (${TRONCO} ? cinto : 1.); e += pe * step(.5, v.g) * clamp(o1, 0., 1.); luzF += pe * foco[id] * (${TRONCO} ? cinto : 1.); }
     float h = (zr + ${ZC.toFixed(3)}) / ${TALLA}, l = lleno <= 0. ? 0. : smoothstep(-.006, .006, lleno * 1.03 + (n - .5) * .035 - h), r = lleno <= 0. || lleno >= .995 ? 0. : exp(-abs(lleno * 1.03 + (n - .5) * .035 - h) * 60.) * .8; e = max(e, l);
-    vec3 au = suave(o, q).rgb / a.a; float b = q.x * .5 + q.y - barre, hl = max(au.r, au.g);
-    // a medio encender solo queda la brasa del centro, y más roja; con todo, el músculo arde. Se suma al bronce, que conserva sus brillos
-    vec3 fu = max(au - vec3(.50, .42, .3) * (1. - e), 0.) * smoothstep(0., .25, e) * luz; fu += au * vec3(1., .8, .6) * exp(-b * b * 90.) * .7 * e; if (brasa > .5) return vec4(fu + vec3(1., .42, .08) * r * step(.001, lleno), 1.) * a.a * mix(1., mix(.3, 1., luzF), focoF);
-    c = c * (1. - .55 * e * hl) + fu; c += vec3(1., .66, .24) * r * step(.001, lleno);
+    // el músculo que trabaja llega ya iluminado: ocupa el sitio de la arcilla y conserva su sombra y sus haces. A medio encender queda en rojo oscuro, como el músculo que ayuda en los ejercicios
+    vec3 au = suave(o, q).rgb / a.a; float b = q.x * .5 + q.y - barre, hl = smoothstep(.03, .14, max(au.r, au.g)), pone = smoothstep(0., .45, e) * hl;
+    if (brasa > .5) return vec4((au * au * smoothstep(.45, .95, au.r) * e * .5 * luz + vec3(1., .42, .08) * (r * .8 + exp(-b * b * 90.) * .35 * e * hl)) * step(.001, e + r), 1.) * a.a * mix(1., mix(.3, 1., luzF), focoF);
+    c = mix(c, au * mix(vec3(.60, .40, .34), vec3(.95), smoothstep(.3, .9, e)), pone); c += vec3(1., .72, .42) * exp(-b * b * 90.) * .22 * e * hl + vec3(1., .60, .22) * r * step(.001, lleno) * .7;
     c *= mix(1., mix(.42, 1.06, luzF), focoF);
   } else { if (brasa > .5) return vec4(0., 0., 0., a.a); c *= mix(1., .5, focoF); }
   return vec4(c, 1.) * a.a; }
+vec4 toma(vec2 P) {
+  vec2 q = vec2(P.x, P.y + (y0 - ${ZC.toFixed(3)}) * C); vec4 c = capa(ma, oa, xa, dos > 0. ? origen(xa, q, da) : q); if (dos > 1.) { vec4 e = capa(mb, ob, xb, origen(xb, q, db)); float w = c.a * (1. - mez) + e.a * mez; if (w > 0.) c = vec4((c.rgb * (1. - mez) + e.rgb * mez) / w, 1.) * max(c.a * (1. - smoothstep(.85, 1., mez)), e.a * smoothstep(0., .15, mez)); }
+  return c; }
 void main() {
-  vec2 q = vec2(p.x, p.y + (y0 - ${ZC.toFixed(3)}) * C); vec4 c = capa(ma, oa, xa, dos > 0. ? origen(xa, q, da) : q); if (dos > 1.) { vec4 e = capa(mb, ob, xb, origen(xb, q, db)); float w = c.a * (1. - mez) + e.a * mez; if (w > 0.) c = vec4((c.rgb * (1. - mez) + e.rgb * mez) / w, 1.) * max(c.a * (1. - smoothstep(.85, 1., mez)), e.a * smoothstep(0., .15, mez)); }
+  // al girar, el contorno se busca punto a punto y sale mordido: ahí, y solo ahí, cada punto se mira cuatro veces
+  vec4 c = toma(p); float bo = fwidth(c.a), u = length(vec2(dFdx(p.x), dFdy(p.y))) * .7071; if (bo > .05) c = (c + toma(p + u * vec2(.38, .16)) + toma(p + u * vec2(-.16, .38)) + toma(p + u * vec2(-.3, -.36))) * .25;
+  vec2 q = vec2(p.x, p.y + (y0 - ${ZC.toFixed(3)}) * C);
   float pie = smoothstep(-${(AL / 2).toFixed(3)}, -${(AL / 2 - 0.05).toFixed(3)}, q.y); sale = c * opac * pie * (techo > 0. ? smoothstep(techo - 12., techo + 30., alt) : 1.); }`
 const VP = `#version 300 es
 in vec4 s; uniform float t, brote, dpr, cuanto; uniform vec2 pant, origenP; out float al; void main(){ float v = fract(s.w + t * (.012 + s.z * .02)); vec2 q = vec2(s.x + sin(t * .3 + s.w * 40.) * .02, 1. - v); float r = brote * (.35 + s.z * .9); vec2 b = origenP + vec2(cos(s.w * 6.283) * r * .42 * pant.y / pant.x, sin(s.w * 6.283) * r * .42 + brote * brote * .12); float eb = step(.5, s.y) * step(.001, brote); q = mix(q, b, eb); al = eb > .5 ? (1. - brote) * 1.4 : cuanto * sin(v * 3.1416) * (.25 + .6 * s.z); gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.); gl_PointSize = dpr * (1. + s.z * 2.6) * (eb > .5 ? 1.5 : 1.); }`
@@ -123,7 +126,7 @@ class Motor {
     const p = this.pb, pasa = (de: WebGLTexture, a_: WebGLFramebuffer | null, dx: number, dy: number, f: number, fin = 0) => { gl.bindFramebuffer(gl.FRAMEBUFFER, a_); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, de); gl.uniform1i(this.uni(p, 't'), 0); gl.uniform2f(this.uni(p, 'd'), dx / lw, dy / lh); gl.uniform1f(this.uni(p, 'k'), f); gl.uniform1f(this.uni(p, 'fin'), fin); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
     gl.useProgram(p); gl.bindVertexArray(this.placa); gl.disable(gl.BLEND); pasa(A.t, B.f, 1.2, 0, 1); pasa(B.t, A.f, 0, 1.2, 1)
     const suma = (f: number) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.viewport(0, 0, w, a); pasa(A.t, null, 0, 0, f, 1); gl.viewport(0, 0, lw, lh); gl.disable(gl.BLEND) }
-    suma(0.3); pasa(A.t, B.f, 3.4, 0, 1); pasa(B.t, A.f, 0, 3.4, 1); pasa(A.t, B.f, 5, 0, 1); pasa(B.t, A.f, 0, 5, 1); suma(0.42); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, w, a)
+    suma(0.10); pasa(A.t, B.f, 3.4, 0, 1); pasa(B.t, A.f, 0, 3.4, 1); pasa(A.t, B.f, 5, 0, 1); pasa(B.t, A.f, 0, 5, 1); suma(0.22); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, w, a)
   }
   private uni(p: WebGLProgram, n: string) { const k = (p === this.pr ? 'e' : p === this.pb ? 'b' : 'p') + n; if (!this.u.has(k)) this.u.set(k, this.gl.getUniformLocation(p, n)); return this.u.get(k)! }
   private textura(b: ImageBitmap) { const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, a, v); return t }
@@ -154,7 +157,7 @@ class Motor {
     const h = this.huecos.find((q) => q.el === el), nuevo = !h; if (h) h.pose = pose; else this.huecos.push({ el, pose })
     if (this.huecos.at(-1)!.el === el) this.apunta(pose, nuevo); this.despierta()
   }
-  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); else { this.retira(); this.letrero?.replaceChildren(); this.rotAlto = 0; this.rotTexto = '' } this.despierta() }
+  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); this.despierta() }
   /** La estatua se funde antes de llegar a la cabecera, para que se lea */
   private techoY = 0; private mideTecho() { const s = document.querySelector('.sujeto'), c = innerWidth < 900 && !document.querySelector('.marcha') ? document.querySelector('.cabecera-app') : null; this.techoY = (s ?? c)?.getBoundingClientRect().bottom ?? 0 }
   private apunta(p: Pose, nuevo: boolean) {
@@ -162,25 +165,15 @@ class Motor {
     if (nuevo && !this.primera) this.viaja = true
     // por el camino corto, y siempre a un ángulo con fotograma propio: así, en reposo, se ve en alta resolución
     if (nuevo || this.metaGiro !== p.giro) { const d = Math.round(p.giro / PASO) * PASO; this.g.d = this.g.v + mod(d - this.g.v + 180, 360) - 180; this.metaGiro = p.giro; this.suelto = 0 }
-    this.titula(p.rotulo ?? ''); this.encaja(); this.x.d = p.x ?? 0; this.ll.d = p.lleno ?? 0; this.fo.d = p.foco ? p.fuerza ?? 1 : 0
+    this.encaja(); this.x.d = p.x ?? 0; this.ll.d = p.lleno ?? 0; this.fo.d = p.foco ? p.fuerza ?? 1 : 0
     const luz = typeof p.foco === 'string' ? [p.foco] : p.foco ?? []; IDS_PARTE.forEach((q, i) => { this.oro[i]!.d = p.oro?.[PARTES[q].de] ?? 0; if (p.foco) this.luces[i]!.d = p.parte ? (q === p.parte ? 1 : luz.includes(PARTES[q].de) ? 0.35 : 0) : luz.includes(PARTES[q].de) ? 1 : 0 })
   }
   /** Coloca la estatua en lo que de verdad se ve: entre la cabecera y el texto. Entera o de medio cuerpo, con la cabeza dentro; de cerca, el músculo en el centro. */
   private medido = 0; private encaja() {
     const u = this.huecos.at(-1); if (!u) return; this.medido = performance.now(); const p = u.pose, r = this.sitio(u.el), H = r.height; if (!H) { this.y.d = p.y; this.al.d = p.alto; return }
-    const baja = u.el.closest('.cuerpo-hoja')?.scrollTop ?? 0, pt = u.el.parentElement?.querySelector<HTMLElement>('.portada-texto'), t = pt && this.sitio(pt), tapa = t && t.left < r.left + r.width / 2, a = Math.max(tapa ? 0 : H * 0.03, tapa ? this.techoY - r.top - baja : 0) + 8 + (this.rotAlto && !tapa ? Math.max(84, H * 0.09) - H * 0.03 : 0) + this.rotAlto * 0.6, b = tapa ? Math.max(a + H * 0.3, t.top - r.top) : H - 8, bb = r.width < 600 ? b - 40 : b
-    if (p.foco || (p.bajo && !p.rotulo)) { /* en escritorio, sin que los brazos pisen la columna del texto */ const busto = !tapa && p.y > 1.12; /* si la cabeza asoma, entra entera y el músculo queda debajo */ this.al.d = tapa ? p.alto : Math.max(busto ? (H * (1.79 - p.y + p.alto * 0.34)) / (bb - a) : p.alto, (0.68 * H) / r.width); this.y.d = busto ? 1.79 - ((H / 2 - a) * this.al.d) / H : p.y - ((H / 2 - (a + b) / 2) * this.al.d) / H }
+    const baja = u.el.closest('.cuerpo-hoja')?.scrollTop ?? 0, pt = u.el.parentElement?.querySelector<HTMLElement>('.portada-texto'), t = pt && this.sitio(pt), tapa = t && t.left < r.left + r.width / 2, a = Math.max(tapa ? 0 : H * 0.03, tapa ? this.techoY - r.top - baja : 0) + 14, b = tapa ? Math.max(a + H * 0.3, t.top - r.top) : H - 8, bb = r.width < 600 ? b - 40 : b
+    if (p.foco || (p.bajo && p.alto < 2)) { /* en escritorio, sin que los brazos pisen la columna del texto */ const busto = !tapa && p.y > 1.12; /* si la cabeza asoma, entra entera y el músculo queda debajo */ this.al.d = tapa ? p.alto : Math.max(busto ? (H * (1.79 - p.y + p.alto * 0.34)) / (bb - a) : p.alto, (0.68 * H) / r.width); this.y.d = busto ? 1.79 - ((H / 2 - a) * this.al.d) / H : p.y - ((H / 2 - (a + b) / 2) * this.al.d) / H }
     else { this.al.d = p.alto >= 2 ? (H * 1.84) / (b + (tapa ? 22 : 0) - a) : p.alto; this.y.d = 1.765 - ((H / 2 - a) * this.al.d) / H }
-  }
-  /** La palabra de detrás. Llena el ancho a base de cuerpo de letra; si es corta, además se ensancha con el eje variable de Archivo, nunca deformándola */
-  private retira() { const c = this.letrero, s = c?.firstElementChild; if (!c || !s || this.quieto || document.hidden) return; const v = c.cloneNode(true) as HTMLElement; v.dataset.sale = ''; c.before(v); (v.firstElementChild as HTMLElement).className = ''; v.firstElementChild!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'both' }).onfinish = () => v.remove() }
-  letrero: HTMLElement | null = null; private rotAlto = 0; private rotTexto = ''; private rotW = 0
-  private titula(texto: string, fuerza = false) {
-    const c = this.letrero, u = this.huecos.at(-1); if (!c || !u) return; if (!texto) { this.retira(); c.replaceChildren(); this.rotAlto = 0; this.rotTexto = ''; return }
-    const r = this.sitio(u.el), H = r.height, ancho = r.width - (r.width < 600 ? 30 : 96); if (!H || (!fuerza && texto === this.rotTexto && Math.abs(ancho - this.rotW) < 2)) return
-    const nuevo = texto !== this.rotTexto, s = document.createElement('span'); s.textContent = texto; if (nuevo && !this.quieto) { s.className = 'entra-rotulo'; this.retira() } c.replaceChildren(s); this.rotTexto = texto; this.rotW = ancho
-    this.rotAlto = ajusta(s, ancho, Math.min(H * (u.pose.alto >= 2 ? 0.24 : 0.34), r.width * 0.62)) * 0.7
-    c.style.width = r.width + 'px'; c.style.setProperty('--alto', this.rotAlto + 'px'); if (nuevo) document.fonts?.ready.then(() => { if (this.rotTexto === texto && Math.abs(s.offsetWidth - ancho) > 6) { this.titula(texto, true); this.encaja(); this.despierta() } })
   }
   private metaGiro = NaN
   /** La hoja que está llegando: su hueco se mide donde va a quedar, no donde va por el camino */
@@ -212,8 +205,8 @@ class Motor {
     // si el móvil no llega a unos 40 cuadros por segundo, mientras se mueve se pinta con menos puntos; quieta, siempre con todos
     if (h < 0.034) this.media += (h - this.media) * 0.08; else this.media += (0.034 - this.media) * 0.08; if (this.media > 0.025 && this.techo > 1 && ahora - this.cambio > 700) { this.techo = Math.max(1, this.techo * 0.75); this.cambio = ahora; this.media = 0.016 }
     const gl = this.gl, dpr = Math.min(devicePixelRatio || 1, this.lento ? this.techo : 2.5), W = c.clientWidth, H = c.clientHeight, w = Math.round(W * dpr), a = Math.round(H * dpr); if (c.width !== w || c.height !== a) { c.width = w; c.height = a }
-    const u = this.huecos.at(-1); let vivo = ahora < this.vela; if (ahora - this.medido > 350) { if (u?.pose.rotulo) this.titula(u.pose.rotulo); this.encaja() }
-    if (u) { const r = this.sitio(u.el), o = c.getBoundingClientRect(), par = 0.45, top = r.top - o.top, base = r.height; this.cx.d = r.left - o.left + r.width / 2; this.cy.d = (top < 0 ? top * par : top) + base / 2; this.escala = base / this.al.v; if (this.rotTexto && this.letrero) { this.letrero.style.transform = `translate3d(${r.left}px, ${(r.width < 600 ? Math.max(this.techoY, u.el.offsetTop) + 10 : r.top + Math.max(84, base * 0.09)) + Math.min(0, top) * 0.72}px, 0)`; this.letrero.style.opacity = String(Math.max(0, Math.min(1, 1 + (top / base) * 1.7))) } if (u.pose.anclas) { const s = u.el.style, gi = Math.abs(mod(this.g.v - u.pose.giro + 180, 360) - 180); s.setProperty('--ex', (this.cx.v - r.left + o.left).toFixed(1) + 'px'); s.setProperty('--ey', (this.cy.v - r.top + o.top + this.y.v * this.escala).toFixed(1) + 'px'); s.setProperty('--e', this.escala.toFixed(2) + 'px'); u.el.dataset.anclado = ''; s.setProperty('--ver', String(Math.max(0, Math.min(1, 1.5 - gi / 14)))) } if (r.bottom < 0) this.op.d = 0; else this.op.d = Math.max(0.0, Math.min(1, 1 + (top / base) * 0.9)) } else this.op.d = 0
+    const u = this.huecos.at(-1); let vivo = ahora < this.vela; if (ahora - this.medido > 350) this.encaja()
+    if (u) { const r = this.sitio(u.el), o = c.getBoundingClientRect(), par = 0.45, top = r.top - o.top, base = r.height; this.cx.d = r.left - o.left + r.width / 2; this.cy.d = (top < 0 ? top * par : top) + base / 2; this.escala = base / this.al.v; if (u.pose.anclas) { const s = u.el.style, gi = Math.abs(mod(this.g.v - u.pose.giro + 180, 360) - 180); s.setProperty('--ex', (this.cx.v - r.left + o.left).toFixed(1) + 'px'); s.setProperty('--ey', (this.cy.v - r.top + o.top + this.y.v * this.escala).toFixed(1) + 'px'); s.setProperty('--e', this.escala.toFixed(2) + 'px'); u.el.dataset.anclado = ''; s.setProperty('--ver', String(Math.max(0, Math.min(1, 1.5 - gi / 14)))) } if (r.bottom < 0) this.op.d = 0; else this.op.d = Math.max(0.0, Math.min(1, 1 + (top / base) * 0.9)) } else this.op.d = 0
     const todos = [this.g, this.y, this.al, this.x, this.op, this.fo, this.ll, this.hdF, this.incl, ...this.oro, ...this.luces]
     if (this.primera && u) { this.cx.fija(); this.cy.fija(); this.y.fija(); this.al.fija(); this.x.fija(); if (!this.quieto) this.g.v = this.g.d - 150; this.primera = false }
     // al desplazar la página la estatua acompaña sin retraso; entre pantallas, viaja

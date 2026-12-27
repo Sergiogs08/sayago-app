@@ -113,17 +113,17 @@ void main(){ if(uEsp>.5&&vP.y>-.02) discard; vec3 V=normalize(uOjo-vP), N=normal
   float cres=smoothstep(.25,.95,ti)*smoothstep(.30,.95,vA.x), nv=max(0.,dot(N,V)); vec3 m=mix(mix(vec3(.030,.0302,.0335),vec3(.084,.0843,.091),cres),mix(vec3(.004,.004,.0042),vec3(.052,.050,.049),cres),pelo)*(1.+.75*cabe*smoothstep(.90,1.,ti)*(1.-pelo));
   float rp=mix(mix(.54,.45,cres)+.02*cabe,.80,pelo)+(1.-smoothstep(12.,40.,le))*su*.08; { vec3 n1=dFdx(N), n2=dFdy(N); rp=sqrt(rp*rp+min(.30,.9*(dot(n1,n1)+dot(n2,n2)))); }
   /* el surco entre dos músculos, dibujado: así se lee cada uno aunque la figura mida tres dedos */ float surco=tq.b*(1.-tela)*(1.-cabe); m*=1.-.50*surco;
-  vec3 c=mix(barniz(m,N,V,rp,.92*(1.-.7*pelo),s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.22*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.42,.36,.32)*pow(1.-nv,3.)*.22*a*(1.-.85*pelo)+m*(.62*cara*(1.-pelo)+1.05*pelo)*mix(.7,1.,vA.x);
+  vec3 c=mix(barniz(m,N,V,rp,.92*(1.-.7*pelo),s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.06*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.40,.38,.37)*pow(1.-nv,3.)*.10*a*(1.-.85*pelo)+m*(.62*cara*(1.-pelo)+1.05*pelo)*mix(.7,1.,vA.x);
   if(tela>.5){ /* pantalón: punto técnico negro, cinturilla y costura en bronce */
     float cin=smoothstep(1.35,1.45,vR.y), ce2=max(fwidth(cm),.02), banda=cin*(1.-smoothstep(3.2,3.2+ce2,cm)), filo=cin*(1.-smoothstep(.12,.12+ce2,abs(cm-3.3))), dob=(1.-cin)*max(1.-smoothstep(.0,.07+ce2,abs(cm-1.5)),1.-smoothstep(.0,.07+ce2,abs(cm-1.9)))*(1.-smoothstep(.25,.6,ce2)); float lej=1.-smoothstep(18.,42.,le);
     vec3 tej=vec3(.0135,.0142,.0165)*(1.+(.6*abs(sin(vR.y*75.)*sin(vR.x*75.+vR.z*75.))-.2)*lej)*(1.+banda*(.5+.5*sin(vR.y*160.)*lej)); vec3 ct=barniz(tej,N,V,.80,.32,s,a)+vec3(.028,.030,.036)*pow(1.-max(0.,dot(N,V)),3.)*a; ct+=dob*vec3(.022,.023,.026)*a; ct=mix(ct,metal(vec3(.62,.38,.19),N,V,.45,s,a),filo*.9);
     c=ct; }
-  /* músculo encendido: hierro en la forja. El borde se queda en brasa oscura y el centro del vientre, al rojo; las fibras se leen como grietas de luz */
-  float hf=smoothstep(.10,.92,h), cal=smoothstep(.0,.95,/* 0 en el borde de cada músculo, 1 en el centro del vientre: por ahí arde */ texture(uPt,vF).g), q0=clamp(cal*(.62+.38*uPulso)*(.50+.62*hf),0.,1.); vec3 fria=vec3(.060,.010,.006);
-  vec3 q=metal(vec3(.30,.13,.085),N,V,.34,s,mix(.4,1.,a))*mix(.55,.28,cal)+fria*difusa(N,s,a);
-  q+=vec3(1.15,.085,.012)*smoothstep(.02,.55,q0)*.62+vec3(1.,.36,.055)*smoothstep(.38,1.,q0)*.72+vec3(1.,.14,.03)*pow(1.-max(0.,dot(N,V)),3.)*.22*(.4+.6*uPulso);
-  if(uBrasa>.5){ float dm=distance(vP,uMal.xyz)/max(uMal.w,.01); o=vec4((vec3(1.,.22,.035)*smoothstep(.25,.9,q0)*or*(1.-.9*uMalo)+vec3(1.,.06,.04)*smoothstep(1.,.2,dm)*uMalo*(.45+.55*uPulso))*.9,0.); return; }
-  c=mix(c,q,max(or,tenue*.38));
+  /* el músculo que trabaja: carne naranja con sus haces, bajo las mismas luces que el cuerpo. Oscuro en el borde, claro en la cresta del vientre; al apretar gana color, nunca se quema */
+  float hf=smoothstep(.10,.92,h), cal=smoothstep(.0,.95,/* 0 en el borde de cada músculo, 1 en el centro del vientre */ texture(uPt,vF).g), kq=clamp((pow(cal,.6)*.42+hf*.50+.08*uPulso)*mix(.30,1.,a)*(1.-.35*surco),0.,1.);
+  vec3 al=kq<.30?mix(vec3(.032,.003,.001),vec3(.20,.014,.002),kq/.30):kq<.55?mix(vec3(.20,.014,.002),vec3(.56,.055,.005),(kq-.30)/.25):kq<.78?mix(vec3(.56,.055,.005),vec3(.80,.125,.011),(kq-.55)/.23):mix(vec3(.80,.125,.011),vec3(.88,.20,.026),(kq-.78)/.22);
+  vec3 q=barniz(al*.44,N,V,.44,.62,s,a)+al*(.05+.09*uPulso);
+  if(uBrasa>.5){ float dm=distance(vP,uMal.xyz)/max(uMal.w,.01); o=vec4(vec3(1.,.24,.04)*smoothstep(.55,1.,kq)*or*(1.-.9*uMalo)*.22*(.4+.6*uPulso)+vec3(1.,.06,.04)*smoothstep(1.,.2,dm)*uMalo*(.45+.55*uPulso)*.7,0.); return; }
+  /* el que ayuda, en rojo oscuro: se lee sin competir con el principal ni volverse rosa */ c=mix(c,q*vec3(.62,.36,.27),tenue*.80); c=mix(c,q,or);
   /* el fallo: el cuerpo se queda en gris y arde solo la zona que se equivoca, con un filo que la recorta */ c=marca(c,N,V);
   o=vec4(tono(c),1.); if(uEsp>.5) o*=.20*smoothstep(-5.,0.,vP.y); }`
 const FS_PIEZA = `#version 300 es
@@ -180,7 +180,7 @@ precision highp float; uniform sampler2D uT; uniform mat3 uEje; uniform vec3 uOj
 /* lectura cúbica: la vista se amplía mucho y sin esto se verían cuadritos */
 vec3 lee(vec2 u){ float L=uDe.y; vec2 z=vec2(textureSize(uT,0))*exp2(-L), p=u*z-.5, f=fract(p); p-=f; vec2 f2=f*f, f3=f2*f, w0=(1.-3.*f+3.*f2-f3)/6., w1=(4.-6.*f2+3.*f3)/6., w3=f3/6., w2=1.-w0-w1-w3, g0=w0+w1, g1=w2+w3, a=(p-.5+w1/g0)/z, b=(p+1.5+w3/g1)/z; return (textureLod(uT,a,L).rgb*g0.x+textureLod(uT,vec2(b.x,a.y),L).rgb*g1.x)*g0.y+(textureLod(uT,vec2(a.x,b.y),L).rgb*g0.x+textureLod(uT,b,L).rgb*g1.x)*g1.y; }
 void main(){ vec2 s=(gl_FragCoord.xy*uVe.xy)*2.-1.; vec3 d=uEje*vec3((s-vec2(0.,uDe.x))*uVe.zw,-1.); vec3 i=1./d, t1=(vec3(-75.,0.,-75.)-uOjo)*i, t2=(vec3(75.,40.,75.)-uOjo)*i, t=max(t1,t2); vec3 h=normalize(uOjo+d*min(t.x,min(t.y,t.z))-vec3(0.,9.,0.));
-  vec3 c=lee(vec2(.5+atan(h.x,-h.z)/6.2831853,.5-asin(clamp(h.y,-1.,1.))/1.5707963)); c=c*c*uDe.z; float v=1.-.5*dot(s,s)*.5; o=vec4(sqrt(c)*v+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.); }`
+  vec3 c=lee(vec2(.5+atan(h.x,-h.z)/6.2831853,.5-asin(clamp(h.y,-1.,1.))/1.5707963)); c=c*c*uDe.z; /* estudio: la sala queda en penumbra, casi sin color, y un foco suave recorta al atleta por detrás */ float g=dot(c,vec3(.3,.55,.15)); g=g/(1.+2.6*g); c=mix(vec3(g)*vec3(.92,.97,1.06),c/(1.+2.6*c),.18)*.26; vec2 q=s*vec2(.62,.8)-vec2(0.,.06); c+=vec3(.0285,.0315,.0365)*exp(-dot(q,q)*3.2); float v=1.-.5*dot(s,s)*.5; o=vec4(sqrt(c+vec3(.0012,.0016,.0022))*v+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.); }`
 const FS_NADA = `#version 300 es
 precision highp float; void main(){}`
 

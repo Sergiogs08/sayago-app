@@ -23,6 +23,11 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 
 De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.md`). La rama `chatgpt/entrenador-3d` quedó descartada.
 
+## Aspecto (27/12/2026)
+- [x] Cuerpo reproporcionado (hombros 52 cm, cuello y cintura creíbles) en ejercicios, 238 fotos y estatua
+- [x] Músculo real iluminado: principal en naranja, el que ayuda en rojo oscuro. Fondo de estudio
+- [x] Titulares debajo de la figura, semana en siete columnas, datos de la sesión en una línea
+
 ## Progreso y logros (26/12/2026)
 - [x] Rangos por ejercicio, con baremo de hombre y mujer, y celebración al ascender
 - [x] Fantasma en directo, trofeos, nivel, y resumen de semana, mes y año para compartir

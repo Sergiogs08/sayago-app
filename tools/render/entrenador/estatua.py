@@ -72,19 +72,20 @@ def ropa(q, piel):
     h = q.op('ADD', q.op('MULTIPLY', q.ruido(900, 1), .35), q.op('MULTIPLY', ci, q.op('ADD', .8, q.op('MULTIPLY', q.op('SINE', q.op('MULTIPLY', an, 260)), .5)))); b = q.n('ShaderNodeBump', _Strength=.4, _Distance=.0014); q.L(h, b.inputs['Height']); q.L(b.outputs[0], t.inputs['Normal'])
     return mezcla(q, q.rango(q.at('tela'), -.12, .12), piel, t.outputs[0])
 def bronce(q, h):
-    # grafito pulido a mano: recoge la luz en las crestas y se hunde en los surcos
-    p = q.n('ShaderNodeBsdfPrincipled', _Metallic=.12, _Coat_Weight=.35, _Coat_Roughness=.22); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.3), .2, 1, .25, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .8))
-    go = q.rango(q.tex('gorro'), .10, .72, 0, .985); no = q.op('SUBTRACT', 1, go); q.L(q.mez(go, q.mez(ao, (.036, .0365, .040), (.158, .158, .171)), q.mez(q.rango(q.tex('claro'), .15, .95, 0, 1), (.009, .009, .0094), (.105, .101, .099))), p.inputs['Base Color']); q.L(q.op('ADD', q.rango(q.ruido(38, 4), .3, .75, .36, .48), q.op('MULTIPLY', go, .38)), p.inputs['Roughness']); q.L(q.op('MULTIPLY', no, .35), p.inputs['Coat Weight']); q.L(q.op('MULTIPLY', no, .12), p.inputs['Metallic']); q.L(q.op('ADD', .12, q.op('MULTIPLY', no, .38)), p.inputs['Specular IOR Level']); q.L(h, p.inputs['Normal']); return p
+    # arcilla gris satinada: el volumen lo cuenta la luz, no el brillo
+    p = q.n('ShaderNodeBsdfPrincipled', _Metallic=0., _Coat_Weight=.0, _Coat_Roughness=.3); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.3), .2, 1, .25, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .8))
+    go = q.rango(q.tex('gorro'), .10, .72, 0, .985); no = q.op('SUBTRACT', 1, go); q.L(q.mez(go, q.mez(ao, (.030, .030, .033), (.128, .128, .138)), q.mez(q.rango(q.tex('claro'), .15, .95, 0, 1), (.009, .009, .0094), (.105, .101, .099))), p.inputs['Base Color']); q.L(q.op('ADD', q.rango(q.ruido(38, 4), .3, .75, .46, .56), q.op('MULTIPLY', go, .38)), p.inputs['Roughness']); q.L(q.op('ADD', .12, q.op('MULTIPLY', no, .38)), p.inputs['Specular IOR Level']); q.L(h, p.inputs['Normal']); return p
 def grafito():
     q = Mat('grafito'); carne = q.rango(q.at('dentro'), .5, 1); h = q.op('ADD', q.op('MULTIPLY', q.op('MULTIPLY', fibras(q), carne), .32), q.op('MULTIPLY', q.ruido(420, 3), .08)); p = bronce(q, relieve(q, h, .42, .0016))
     q.L(ropa(q, p.outputs[0]), q.sal.inputs[0]); return q.m
 def oro():
-    # hierro al rojo, y solo su luz: la app la suma sobre el bronce, que conserva sus brillos. El centro casi blanco, las fibras como brasa y el borde apagado
-    q = Mat('oro'); fi = fibras(q); ca = q.tex('calor'); ao = q.ao(.022, 1.4)
-    k = q.op('MULTIPLY', q.op('ADD', q.op('MULTIPLY', q.op('POWER', ca, .7), .84), q.op('MULTIPLY', q.op('SUBTRACT', fi, .55), .42)), q.rango(ao, .10, .95, .14, 1)); r = q.n('ShaderNodeValToRGB'); q.L(k, r.inputs[0]); e = r.color_ramp.elements
-    e[0].position, e[0].color = .0, (0, 0, 0, 1); e[1].position, e[1].color = 1., (1, .62, .20, 1)
-    for p_, c_ in ((.18, (.06, .002, .0, 1)), (.46, (.48, .032, .001, 1)), (.72, (1., .150, .005, 1)), (.90, (1., .36, .045, 1))): e.new(p_).color = c_
-    em = q.n('ShaderNodeEmission'); q.L(r.outputs[0], em.inputs[0]); ne = q.n('ShaderNodeEmission'); ne.inputs[1].default_value = 0; q.L(mezcla(q, q.op('MULTIPLY', q.rango(q.at('tela'), -.12, .12), q.op('SUBTRACT', 1, q.at('glu'))), em.outputs[0], ne.outputs[0]), q.sal.inputs[0]); return q.m
+    # el músculo que trabaja: carne naranja con sus haces, iluminada por las mismas luces que el cuerpo. La app lo pone en lugar de la arcilla, así conserva sombra, relieve y brillo
+    q = Mat('oro'); fi = fibras(q); ca = q.tex('calor'); ao = q.rango(q.ao(.05, 1.3), .2, 1, .30, 1)
+    k = q.op('MULTIPLY', q.op('ADD', q.op('MULTIPLY', q.op('POWER', ca, .6), .52), q.op('MULTIPLY', fi, .48)), ao); r = q.n('ShaderNodeValToRGB'); q.L(k, r.inputs[0]); e = r.color_ramp.elements
+    e[0].position, e[0].color = .0, (.045, .004, .001, 1); e[1].position, e[1].color = 1., (1., .30, .045, 1)
+    for p_, c_ in ((.30, (.26, .018, .002, 1)), (.55, (.70, .070, .006, 1)), (.78, (.95, .155, .014, 1))): e.new(p_).color = c_
+    h = q.op('ADD', q.op('MULTIPLY', fi, .75), q.op('MULTIPLY', q.ruido(420, 3), .05)); p = q.n('ShaderNodeBsdfPrincipled', _Roughness=.42, _Specular_IOR_Level=.42, _Emission_Strength=.16); q.L(r.outputs[0], p.inputs['Base Color']); q.L(r.outputs[0], p.inputs['Emission Color']); q.L(relieve(q, h, .5, .0018), p.inputs['Normal'])
+    ne = q.n('ShaderNodeBsdfDiffuse', _Color=(0, 0, 0, 1)); q.L(mezcla(q, q.op('MULTIPLY', q.rango(q.at('tela'), -.12, .12), q.op('SUBTRACT', 1, q.at('glu'))), p.outputs[0], ne.outputs[0]), q.sal.inputs[0]); return q.m
 def mascara():
     # R: parte · G: hay músculo · B: profundidad, para girar sin saltos
     q = Mat('mascara'); g = q.at('carne')
@@ -102,17 +103,17 @@ cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects
 def luz(p, tam, e, c, a=(0, 0, .95)):
     l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.color = c; l.shape = 'RECTANGLE'; l.size, l.size_y = tam; q = bpy.data.objects.new('l', l); s.collection.objects.link(q); q.location = p; q.rotation_euler = (Vector(a) - q.location).to_track_quat('-Z', 'Y').to_euler(); q.visible_camera = False; return q
 w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
-luces = [luz((-2.0, -.5, 2.3), (.4, 1.7), 160, (1, .96, .90)), luz((1.9, .75, 1.35), (.22, 2.4), 170, (.74, .85, 1.)), luz((-1.6, 1.4, 1.3), (.22, 2.3), 80, (1, .90, .78)), luz((0, .5, 3.0), (.9, .35), 80, (1, .96, .92)), luz((1.1, -2.6, .9), (1.2, 2.2), 6, (.86, .92, 1.))]
+luces = [luz((-1.9, -1.5, 2.5), (.9, 1.5), 150, (1, .965, .92)), luz((1.9, .85, 1.35), (.30, 2.4), 95, (.80, .88, 1.)), luz((-1.7, 1.3, 1.3), (.30, 2.3), 50, (1, .93, .85)), luz((0, .3, 3.0), (1.2, .5), 60, (1, .97, .94)), luz((1.5, -2.6, 1.0), (1.6, 2.2), 16, (.88, .93, 1.))]
 r = s.render; r.engine = 'CYCLES'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('HILOS', 4)); s.cycles.use_denoising = True; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02; s.cycles.use_auto_tile = False; r.use_persistent_data = True; s.cycles.max_bounces = 3; s.cycles.sample_clamp_indirect = 5; r.film_transparent = True; r.resolution_y = H; r.resolution_x = round(H * AN / AL); r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '8'
 if os.environ.get('RECORTE'): R_ = bpy.context.scene.render; R_.use_border = R_.use_crop_to_border = True; R_.border_min_x, R_.border_max_x, R_.border_min_y, R_.border_max_y = [float(x) for x in os.environ['RECORTE'].split(',')]
 MATS = dict(m=grafito, o=oro, x=mascara); me.materials.append(None)
 for q_ in pases:
     me.materials[0] = MATS[q_](); x = q_ == 'x'
-    for q in luces: q.hide_render = q_ != 'm'
-    bg.inputs[1].default_value = .03 if q_ == 'm' else 0; bg.inputs[0].default_value = (.5, .55, .65, 1)
+    for q in luces: q.hide_render = x
+    bg.inputs[1].default_value = 0 if x else .05; bg.inputs[0].default_value = (.5, .55, .65, 1)
     for q in ped: q.hide_render = q_ != 'm'
     s.cycles.samples = 1 if x else mu; s.cycles.use_denoising = not x; s.cycles.pixel_filter_type = 'BOX' if x else 'BLACKMAN_HARRIS'; s.cycles.filter_width = .01 if x else 1.5
-    s.view_settings.view_transform = 'Raw' if x else 'AgX' if q_ == 'm' else 'Standard'; s.view_settings.look = 'AgX - Medium High Contrast' if q_ == 'm' else 'None'; s.view_settings.exposure = 0 if q_ != 'm' else .3
+    s.view_settings.view_transform = 'Raw' if x else 'AgX'; s.view_settings.look = 'None' if x else 'AgX - Medium High Contrast' if q_ == 'm' else 'AgX - Punchy'; s.view_settings.exposure = 0 if x else .3 if q_ == 'm' else .45
     for g in gr:
         if os.path.exists(f'{C}/{q_}{g:02d}.png'): continue
         o.rotation_euler = (0, 0, g * math.tau / 32); r.filepath = f'{C}/{q_}{g:02d}.png'; bpy.ops.render.render(write_still=True)

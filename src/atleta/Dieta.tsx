@@ -39,7 +39,7 @@ export function Dieta() {
   const cuenta = !soyPreparador && f <= h, falta = Math.round(total.kcal - lleva.kcal), cifra = cuenta ? Math.abs(falta) : Math.round(total.kcal)
   const heroe = <>
     <header className="heroe-cab"><h1>{cuando}{cuando === dia.nombre || DIAS.includes(cuando) ? '' : <span className="suave">, {dia.nombre.toLowerCase()}</span>}</h1><p className="suave">{entreno ? `${f < h ? 'Entrenabas' : 'Entrenas'} ${entreno.nombre}` : 'Día sin entreno'}</p></header>
-    <Titular t={num(cifra, 0)} como={num(Math.round(total.kcal), 0)} alto={210} /><p className="heroe-pie"><span className="oculto">{num(cifra, 0)} </span>{!cuenta ? 'kcal en todo el día' : falta < 0 ? `kcal por encima de las ${num(total.kcal, 0)} del plan` : falta === 0 ? 'kcal por comer. Todo hecho' : `kcal por comer, de ${num(total.kcal, 0)}`}</p>
+    <Titular t={num(cifra, 0)} como={num(Math.round(total.kcal), 0)} alto={112} /><p className="heroe-pie"><span className="oculto">{num(cifra, 0)} </span>{!cuenta ? 'kcal en todo el día' : falta < 0 ? `kcal por encima de las ${num(total.kcal, 0)} del plan` : falta === 0 ? 'kcal por comer. Todo hecho' : `kcal por comer, de ${num(total.kcal, 0)}`}</p>
     {c0 && <><Plato comidas={cs} kcal={kc} hechas={hechas} sel={n} elegir={(i) => ponE({ f, i })} />
       <div className="fila entre heroe-comida"><div className="crece"><h2>{c0.nombre}</h2><p className="suave num">{c0.hora}{kc[n]! > 0 && `, ${num(kc[n]!, 0)} kcal`}</p></div>{puede && <button type="button" className={'boton' + (hecha0 ? '' : ' principal chico')} aria-pressed={hecha0} onClick={() => { marcar(c0.id); if (hecha0) ponE({ f, i: n }); else ponE(null) }}>{hecha0 ? 'Hecha' : 'Ya la he comido'}</button>}</div></>}
   </>

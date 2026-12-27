@@ -17,7 +17,7 @@ export async function figura(oro: Oro, espalda?: boolean) {
   // sin conexión y sin haberla visto antes, vale la pequeña, que viene instalada con la app
   const tres = (d: string) => Promise.all([trae(`${FIGURA}${d}/m${v}.webp`), trae(`${FIGURA}${d}/o${v}.webp`), trae(`${FIGURA}${d}/x${v}.webp`, true)])
   const [m, o, x] = (await tres('/hd').catch(() => tres(''))).map(pixeles) as [ImageData, ImageData, ImageData], t = [0, ...IDS_PARTE.map((q) => oro[PARTES[q].de] ?? 0)]
-  for (let i = 0; i < m.data.length; i += 4) { const q = t[Math.round(x.data[i]! / 4)] ?? 0, e = (q > 0.05 ? Math.min(1, 0.45 + q * 0.6) : 0) * (x.data[i + 1]! > 200 ? 1 : 0); const hl = (e * Math.max(o.data[i]!, o.data[i + 1]!)) / 255; if (e) for (let k = 0; k < 3; k++) m.data[i + k] = Math.min(255, m.data[i + k]! * (1 - 0.55 * hl) + o.data[i + k]! * 1.08 * e) }
+  for (let i = 0; i < m.data.length; i += 4) { const q = t[Math.round(x.data[i]! / 4)] ?? 0, e = (q > 0.05 ? Math.min(1, 0.45 + q * 0.6) : 0) * (x.data[i + 1]! > 200 ? 1 : 0); const au = Math.min(1, Math.max(0, (Math.max(o.data[i]!, o.data[i + 1]!) - 8) / 28)) * e; if (au) for (let k = 0; k < 3; k++) m.data[i + k] = m.data[i + k]! * (1 - au) + o.data[i + k]! * au }
   const c = new OffscreenCanvas(m.width, m.height); c.getContext('2d')!.putImageData(m, 0, 0); return c
 }
 /** El entreno en una imagen vertical, del tamaño de una historia. Se dibuja en el móvil: no sale de él hasta que la persona la comparte */

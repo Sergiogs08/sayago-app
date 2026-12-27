@@ -11,7 +11,7 @@ const sube = (p: number[]) => p.map((v, i) => i === 1 ? v + 8.2 : v)
 for (const a of ANG.split(',').map(Number)) {
   const r = resolver(c, TIPO === 'cruzados'
     ? { tronco: { cadera: [0, 9.46, 0], esp: d.esp, cuello: d.cuello, mira: [d.mira[0] - a * SIGUE, d.mira[1]] }, hombro: d.hombro, manos: () => [{ p: sube(d.iz), eje: d.izEje, polo: d.izPolo, cara: d.izCara, dedos: 'suelta' }, { p: sube(d.de), eje: d.deEje, polo: d.dePolo, cara: d.deCara, dedos: 'suelta' }], pies: { p: [1.35, 0, 0], giro: 14 } } as any
-    : { tronco: { cadera: [0, 9.46, 0], esp: [-1, 0, 0], cuello: 3 }, manos: () => ({ p: [3.35, 8.6, 0.45], eje: [-0.3, 0.1, 1], polo: [0.5, 0, -1], dedos: 'suelta', cara: [-1, 0, 0.1] }), pies: { p: [1.45, 0, 0], giro: 14 } } as any)
+    : { tronco: { cadera: [0, 9.46, 0], esp: [-1, 0, 0], cuello: 3 }, manos: () => ({ p: [2.98, 8.42, 0.5], eje: [-0.25, 0.1, 1], polo: [0.35, 0, -1], dedos: 'suelta', cara: [-1, 0, 0.1] }), pies: { p: [1.45, 0, 0], giro: 14 } } as any)
   const S = punto(r); writeFileSync(`${CAR}/${a}.f32`, Buffer.from(S.buffer, S.byteOffset, S.byteLength))
   const p = new Piel(c.carne, c); p.mueve(r, c.pos.slice(), c.dato.slice(), c.dato.slice()); const k = c.rig.piel.indexOf('c_head') * 12; writeFileSync(`${CAR}/${a}.json`, JSON.stringify({ cabeza: [...p.huesos.slice(k, k + 12)], suelo: c.suelo }))
   if (!a) console.log('codos', r.p['ant1.L']!.map((x) => +x.toFixed(2)), r.p['ant1.R']!.map((x) => +x.toFixed(2)))
