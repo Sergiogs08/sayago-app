@@ -16,3 +16,7 @@
 .balance-coach p{overflow-wrap:anywhere;white-space:pre-line}
 .balance-coach .boton.chico{padding:5px 8px;min-height:44px}
 .medidor-plan{display:block;width:100%;height:12px;accent-color:var(--oro)}
+.curva8{display:grid;grid-template-columns:repeat(8,1fr);margin:14px 0 6px;background:repeating-linear-gradient(0deg,transparent 0 31px,#9992 31px 32px)}
+.curva8 button{display:flex;flex-direction:column;justify-content:end;align-items:center;height:146px;padding:4px 2px;gap:7px;border-radius:9px;color:inherit}
+.curva8 span{display:block;width:70%;border-radius:6px;background:linear-gradient(#c7a567,#886328)}
+.curva8 [aria-pressed=true]{outline:1px solid currentColor;background:#cdac6926}

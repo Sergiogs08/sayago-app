@@ -67,3 +67,7 @@ Balance en resumen y revisión, con comparación de semanas separadas por 1, 2, 
 
 Radar incorpora agenda por semana con revisión prevista, renovaciones y próximo control. Son fechas del plan y no se envían recordatorios nuevos. Los borradores incluyen historial local de 30 cambios de contenido y vencimiento, durante la edición actual. El motivo se mantiene aparte. Bloque completo resume días, series y RIR por semana. Previsión nutricional usa la rutina aprobada y los objetivos de dieta flexible o híbrida. Los días incompletos impiden calcular la media semanal. Sin cambios de esquema, permisos o aprobación.
 90 pruebas unitarias, compilación normal y demo. Comprobar gestos en dispositivos físicos. Para revertir, restaurar la versión 30f78a9.
+
+## Lotes, gráficos y notificaciones
+
+En el borrador se pueden ajustar las repeticiones o el RIR entre la semana seleccionada y el final elegido. Omite descargas, AMRAP y rangos fuera de límites. En Balance, evolución interactiva de 8 semanas. Radar muestra los controles de avisos del preparador y una prueba local sin datos personales. Reutiliza el servicio existente sin cambios de servidor. La prueba local no confirma la entrega push. Validación pendiente en dispositivo físico con permiso y cuentas de prueba. Reversión al despliegue 040d378.

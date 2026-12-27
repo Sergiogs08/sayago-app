@@ -1,3 +1,4 @@
+import {Lote} from './Lote.tsx'
 import {BloqueCompleto,SemanaDieta} from './Planificacion.tsx'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'wouter'
@@ -201,6 +202,7 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
   const video = (i: ItemRutina) => { const v = itemEn(i, k).video; if (!c.bloque) return pi(i.id, { video: v ? undefined : true }); const base = { ...i, video: undefined }, todas = Array.from({ length: n }, (_, w) => { const p = pautaDe(i, w), va = p.video ?? !!i.video; return { ...p, video: w === k || (sigue && w > k) ? !v : va } }); pd({ items: cambiar(dia!.items, i.id, conSemanas(base, todas.some((p) => p.video) ? todas : todas.map((p) => ({ ...p, video: undefined })))) }) }
   return (
     <section className="pila ancha"><Bloque c={c} pon={pon} k={k} ponK={ponK} sigue={sigue} ponSigue={ponSigue} ponHasta={ponHasta} />
+      <Lote key={k+"-"+n} r={c} k={k} pon={pon}/>
       <div className="pila"><Dias dias={c.dias} sel={dia?.id ?? ''} elegir={(id) => { ponS(id); abrir(null) }} anadir={nuevoDia} max={7} />
       {dia && <>
         <div className="rejilla"><label className="campo"><span>Nombre del día</span><input value={dia.nombre} maxLength={60} onChange={(e) => pd({ nombre: e.target.value })} /></label><label className="campo"><span>Cuándo</span><select value={dia.dia ?? ''} onChange={(e) => pd({ dia: e.target.value ? +e.target.value : null })}><option value="">Día libre</option>{DIAS.map((q, i) => <option key={q} value={i + 1}>{q}</option>)}</select></label></div>

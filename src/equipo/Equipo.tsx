@@ -1,7 +1,7 @@
 import {Agenda} from './Planificacion.tsx'
 import { agrupar, normalizar, señalesUnicas } from './radar.ts'
 import './radar.css'
-import { ProponerAvisos } from '../ui/Avisos.tsx'
+import { SeccionAvisos } from '../ui/Avisos.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -44,6 +44,7 @@ export function Equipo({clientes=false}:{clientes?:boolean}) {
       <div className="pila ancha">
         {!!xs.length && !clientes && <>
           <Agenda/>
+          <details className="radar-mas tarjeta"><summary>Mis notificaciones</summary><SeccionAvisos /></details>
           <div className="radar-filtros" role="group" aria-label="Filtrar radar">
             {filtros.map(([k,t,n])=><button type="button" key={k} aria-pressed={vista===k} onClick={()=>cambiar(k)}><strong>{n}</strong>{t}</button>)}
           </div>
@@ -58,7 +59,7 @@ export function Equipo({clientes=false}:{clientes?:boolean}) {
           <ul className="cambios">{a.slice(0, 2).map((v) => <li key={v.clave+v.titulo}><Link href={`/equipo/${x.id}/${RUTA[v.ir]}`} style={{ textDecoration: 'none' }}><b>{v.titulo}.</b> <span className="suave">{v.detalle}</span></Link></li>)}</ul>{a.length > 2 && <Link href={`/equipo/${x.id}`} className="enlace" style={{ minHeight: 36 }}>{a.length - 2 === 1 ? 'Un aviso más' : `${a.length - 2} avisos más`}</Link>}</li>)}</ul></section>}
           <Link className="boton lleno" href="/equipo/nutricion">Nutrición del equipo</Link>
           <details className="radar-mas"><summary>Actividad semanal del equipo</summary><GraficoEquipo /></details>
-          <ProponerAvisos />
+
         </>}
         {(clientes || !xs.length) && <>
           {!!xs.length && <><label className="campo"><span>Buscar cliente</span><input type="search" value={buscar} onChange={e=>filtrar(e.target.value)} placeholder="Nombre o apellido"/></label>

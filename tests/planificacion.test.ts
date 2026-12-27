@@ -13,3 +13,17 @@ test('agenda separa semanas y respeta el día de revisión',()=>{
  expect(eventos.some(e=>e.titulo==='Fin de dieta')).toBe(false)
  expect(agenda([x],'2026-12-27',1).some(e=>e.titulo==='Fin de dieta')).toBe(true)
 })
+import {ajustar} from '../src/equipo/lote.ts'
+import {pautaDe} from '../src/dominio/bloque.ts'
+test('el lote respeta las descargas, AMRAP, los límites y la herencia posterior',()=>{
+ const s={repMin:6,repMax:8,rir:2,rirMax:3}
+ const item={id:'a',ejercicioId:'b',descanso:90,series:3,...s,semanas:[{series:[s,{...s,rir:0},{...s,amrap:true}]}]}
+ const r={nombre:'R',bloque:{inicio:'2026-12-21',semanas:[{},{descarga:true},{},{}]},dias:[{nombre:'A',dia:1,id:'1',items:[item]}]}
+ const {rutina,cambios}=ajustar(r,['1/a'],0,2,'rir',-1)
+ expect(cambios).toBe(2)
+ const i=rutina.dias[0]!.items[0]!
+ expect(pautaDe(i,0).series[0]).toMatchObject({rir:1,rirMax:2})
+ for(const k of [1,3])expect(pautaDe(i,k)).toEqual(pautaDe(item,k))
+ expect(ajustar(r,['1/a'],0,0,'reps',1).cambios).toBe(2)
+ expect(ajustar(r,[],0,3,'reps',1).cambios).toBe(0)
+})
