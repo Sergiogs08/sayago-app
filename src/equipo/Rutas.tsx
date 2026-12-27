@@ -12,6 +12,7 @@ export default function Rutas() {
   return (
     <><Switch>
       <Route path="/equipo"><Equipo /></Route>
+      <Route path="/clientes"><Equipo clientes /></Route>
       <Route path="/equipo/nutricion"><Nutricion /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
       <Route path="/mensajes"><Mensajes /></Route>

@@ -63,8 +63,9 @@ const pasos: Record<string, string[]> = {
     'Comprueba la semana, valora tu recuperación y adherencia y anota cualquier molestia.',
     'Revisa tus respuestas antes de enviar. Consulta después la respuesta del preparador.',
   ],
+  clientes: ['Busca por nombre o apellido. Abre la ficha y pulsa Apartados para ir a la rutina, la dieta o las revisiones.', 'Invitar cliente genera un enlace individual. Las cuentas sin permiso aparecen por separado.'],
   equipo: [
-    'Resuelve primero los pendientes. En Radar abre una señal para ver qué registros la explican.',
+    'Pendientes agrupa las tareas por cliente. Abre Revisiones para responderlas o Señales para investigar los registros.',
     'En Progreso de cada ficha puedes comparar bloques y registrar hipótesis privadas. Coach DNA permite ajustar los criterios de revisión.',
   ],
   mensajes: ['Abre la conversación y revisa el destinatario. Comprueba el estado del envío antes de repetirlo.'],

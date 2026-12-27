@@ -52,3 +52,8 @@ Con dist-mock en el puerto 4230 como en la prueba de sesión, copiar tests/rls-a
 
 Inicio, Entreno, Nutrición, Progreso (/seguimiento) y Arena. Perfil desde la inicial. Se mantienen los enlaces antiguos y el acceso a la guía con ?. Sin cambios en modelos, animaciones ni esquema de Supabase. Los borradores de revisión son locales al dispositivo. Desde el 28 de diciembre se limita la recompensa por repetir el mismo día de rutina en una semana.
 Validación con datos ficticios en Chromium, 13 vistas con axe, recarga de borrador, serie con RIR vacío, agua sin red y reconexión con PostgreSQL aislado. Compilaciones normal y de pruebas y 83 pruebas unitarias. Pendiente comprobar teclado, gestos y PWA instalada en iOS y Android físicos. Para revertir la interfaz, restaurar el despliegue de 4e81238 en Vercel.
+
+## Preparador · 27 diciembre 2026
+
+/equipo abre Radar con tareas por cliente en orden de prioridad, revisiones y señales adicionales. Las revisiones son un subconjunto de las tareas. Señales cuenta clientes. /clientes reúne búsqueda, invitaciones y cuentas pendientes de permiso. En una ficha, Apartados permite saltar a cualquiera de las diez vistas. Las rutas anteriores siguen activas.
+Sin cambios de datos, permisos, planes ni recursos 3D. Pruebas con Chromium y datos simulados, 86 pruebas unitarias, compilación normal y de pruebas. Pendiente comprobar dispositivos físicos. Para revertir, restaurar en Vercel la versión 122ded0.
