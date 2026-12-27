@@ -1,4 +1,5 @@
 // Esquema mínimo local y reglas de lectura observadas el 27-12-2026. No conectar a producción.
+import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import assert from 'node:assert/strict'
 const db = new PGlite()
@@ -93,4 +94,57 @@ for (const [n, atletas, perfiles] of [
 await db.exec("reset role;update consentimientos set retirado=current_date;set role authenticated;set app.uid='" + id(1) + "'")
 for (const table of ['registros', 'mensajes']) assert.equal((await db.query('select * from ' + table)).rows.length, 0)
 console.log('OK RLS 6 identidades, 32 comprobaciones')
+// Opcional. Solo definiciones revisadas de las funciones del proyecto.
+if (process.argv[2]) {
+  await db.exec(String.raw`
+reset role;
+delete from registros;
+update consentimientos set retirado=null;
+alter table perfiles add column nombre text default 'Ficticio',add column rol text;
+update perfiles set rol=case when preparador_id is null then 'preparador' else 'atleta' end;
+alter table consentimientos add column version text default '5';
+create sequence privado.orden_cambios;
+create table pulsos (perfil_id uuid,seq bigint);
+alter table registros add column id text,add column seq bigint default nextval('privado.orden_cambios'),add column borrado boolean default false,add column at bigint,add column autor uuid,add primary key(espacio,id);
+${readFileSync(process.argv[2], 'utf8')}
+set role authenticated;
+`)
+  let at = 100
+  async function sync(n, op = [], seq = 0) {
+    await db.exec("set app.uid='" + id(n) + "'")
+    return (await db.query('select public.sincronizar($1,$2) r', [seq, JSON.stringify(op)])).rows[0].r
+  }
+  const guardar = (clase, datos, atleta = 3) => ({
+    tipo: 'guardar',
+    clase,
+    datos,
+    id: clase + '1',
+    atletaId: id(atleta),
+    at: at++,
+    opId: 'q' + at,
+  })
+  const note = guardar('nota', { texto: 'Prueba', at: '2026-12-27T00:00:00Z' })
+  const a = await sync(1, [note])
+  assert.equal(a.rechazadas.length, 0)
+  assert.equal(a.cambios.length, 1)
+  for (const n of [2, 3, 4, 5]) {
+    const b = await sync(n, [note])
+    assert.equal(b.cambios.length, 0)
+    assert.equal(b.rechazadas.length, 1)
+    assert.equal(b.rechazadas[0].hay, null)
+  }
+  const peso = guardar('dia', { peso: 70, m: { peso: 5 }, comidas: {} })
+  const b = await sync(3, [peso])
+  assert.equal(b.rechazadas.length, 0)
+  assert.equal(b.cambios.length, 1)
+  const c = await sync(3, [guardar('dia', { agua: 2, m: { agua: 8 }, comidas: {} })], b.seq)
+  assert.equal(c.cambios[0].datos.peso, 70)
+  assert.equal(c.cambios[0].datos.agua, 2)
+  assert.equal((await sync(3, [], c.seq)).cambios.length, 0)
+  assert.equal((await sync(1)).cambios.length, 2)
+  assert.equal((await sync(2)).cambios.length, 0)
+  await db.exec('reset role;update consentimientos set retirado=current_date;set role authenticated')
+  assert.equal((await sync(3, [peso])).rechazadas.length, 1)
+  console.log('OK RPC')
+}
 await db.close()

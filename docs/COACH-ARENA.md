@@ -28,8 +28,18 @@ Axe-core 4.14.1 con reglas WCAG 2 A, AA y 2.1 A, AA en Chromium móvil no detect
 
 ## Verificación local de permisos
 
-En una carpeta temporal vacía, copiar tests/rls-aislado.mjs, instalar @electric-sql/pglite@0.6.4 con npm y ejecutar node rls-aislado.mjs. Se probaron las funciones y expresiones SELECT de SAYAGO App sobre un esquema mínimo local con auth.uid simulado. Las 32 comprobaciones cubren dos entrenadores, tres atletas y una identidad sin perfil, retirada de consentimiento y denegación de inserción directa con los permisos locales. No se consultaron filas de clientes. Revisar la vigencia de las políticas antes de reutilizar esta instantánea. No se probaron las funciones de escritura de Supabase con estos roles.
+En una carpeta temporal vacía, copiar tests/rls-aislado.mjs, instalar @electric-sql/pglite@0.6.4 con npm y ejecutar node rls-aislado.mjs. Se probaron las funciones y expresiones SELECT de SAYAGO App sobre un esquema mínimo local con auth.uid simulado. Las 32 comprobaciones cubren dos entrenadores, tres atletas y una identidad sin perfil, retirada de consentimiento y denegación de inserción directa con los permisos locales. No se consultaron filas de clientes. Revisar la vigencia de las políticas antes de reutilizar esta instantánea. También se ejecutó node rls-aislado.mjs funciones.sql con las definiciones SQL del proyecto en una base local en memoria. Pasaron las escrituras autorizadas, el rechazo a otros perfiles sin devolver la nota, la combinación de peso y agua del mismo día, el cursor incremental y el rechazo tras retirar consentimiento. No se validaron Auth, Realtime ni los permisos efectivos del servicio alojado.
+
+Para reproducirlo, exportar únicamente el resultado de esta consulta como texto SQL, revisar y pasar el archivo local al script. No incluye filas de usuarios.
+
+```sql
+select pg_get_functiondef(p.oid) || ';'
+from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+where (n.nspname='privado' and proname in ('aplicar','yo','unir','unir_sesion','unir_dia','unir_medida','comido_valido','permiso','fila','lo_que_hay','traido'))
+or (n.nspname='public' and proname='sincronizar')
+order by case proname when 'sincronizar' then 3 when 'aplicar' then 2 when 'lo_que_hay' then 1 else 0 end,proname;
+```
 
 ## Antes de publicar
 
-Supabase rechazó restaurar SAYAGO Integración por el límite de dos proyectos gratuitos activos. No se pausó ningún otro proyecto. Validar en un entorno aislado con dos preparadores y dos atletas ficticios que las notas no se leen desde otro perfil, probar escrituras autorizadas y rechazadas, reconexión de la cola y renovación real. Completar auditoría de accesibilidad y de tutoriales, pruebas de Safari y PWA Android, revisar el paquete completo y ensayar reversión en preview. No hay migraciones. Revertir el commit de esta rama recupera el código previo. No se probó rollback en Vercel. No promover mientras falten estas pruebas.
+Supabase rechazó restaurar SAYAGO Integración por el límite de dos proyectos gratuitos activos. No se pausó ningún otro proyecto. La web publicada sayago-asesorias.vercel.app usa SAYAGO Clientes como servidor y llama a sayago-admin. Pausarlo interrumpiría su servicio aunque no tenga registros. Validar en un entorno aislado con dos preparadores y dos atletas ficticios que las notas no se leen desde otro perfil, probar escrituras autorizadas y rechazadas, reconexión de la cola y renovación real. Completar auditoría de accesibilidad y de tutoriales, pruebas de Safari y PWA Android, revisar el paquete completo y ensayar reversión en preview. No hay migraciones. Revertir el commit de esta rama recupera el código previo. No se probó rollback en Vercel. No promover mientras falten estas pruebas.
