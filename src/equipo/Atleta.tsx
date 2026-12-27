@@ -1,3 +1,4 @@
+import { Balance } from './Balance.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -48,11 +49,11 @@ function Resumen() {
   const { d, x, base } = useSujeto(), ref = hoy(), { avisar } = useMarco(), as = avisos(x, d.ejercicios, ref), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter((s) => s.fin).at(-1)
   const [nota, ponN] = useState(''), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto')
   return (
-    <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1120} alto={34} etiqueta={`Lo que ha entrenado ${x.ficha.nombre} esta semana, resaltados`} pose={{ giro: 22, y: 1.0, alto: 1.0, oro: oroSemana(x, d.ejercicios, ref) }} portada={<header><h1 className="medio">{as.length ? 'Qué necesita' : 'Va según lo previsto'}</h1>{!as.length && <p className="suave">Ningún aviso. Entrena, cumple y avanza al ritmo marcado.</p>}</header>}>
+    <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1120} alto={34} etiqueta={`Lo que ha entrenado ${x.ficha.nombre} esta semana, resaltados`} pose={{ giro: 22, y: 1.0, alto: 1.0, oro: oroSemana(x, d.ejercicios, ref) }} portada={<header><h1 className="medio">{as.length ? 'Qué necesita' : 'Resumen del cliente'}</h1>{!as.length && <p className="suave">Sin avisos activos.</p>}</header>}>
       <div className="dos par">
         <div className="pila ancha">
-          {as.length > 0 && <section className="pila">{ <ul className="lista">{as.map((a) => <li key={a.clave} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul>}</section>}
-          <SuPausa />
+          {as.length > 0 && <section className="pila">{ <ul className="lista">{as.map((a) => <li key={a.clave+a.titulo} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul>}</section>}
+          <SuPausa /><Balance />
           <Respuestas />
           {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
         </div>

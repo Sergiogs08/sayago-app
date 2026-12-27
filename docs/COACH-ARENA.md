@@ -57,3 +57,8 @@ Validación con datos ficticios en Chromium, 13 vistas con axe, recarga de borra
 
 /equipo abre Radar con tareas por cliente en orden de prioridad, revisiones y señales adicionales. Las revisiones son un subconjunto de las tareas. Señales cuenta clientes. /clientes reúne búsqueda, invitaciones y cuentas pendientes de permiso. En una ficha, Apartados permite saltar a cualquiera de las diez vistas. Las rutas anteriores siguen activas.
 Sin cambios de datos, permisos, planes ni recursos 3D. Pruebas con Chromium y datos simulados, 86 pruebas unitarias, compilación normal y de pruebas. Pendiente comprobar dispositivos físicos. Para revertir, restaurar en Vercel la versión 122ded0.
+
+## Revisión semanal del preparador
+
+Balance en resumen y revisión, con comparación de semanas separadas por 1, 2, 3, 4, 6 u 8 semanas. Las series eliminadas o de sesiones abiertas quedan fuera. RIR cero cuenta y RIR ausente se omite. Las sugerencias requieren incorporación manual. Borrador de respuesta en IndexedDB por cuenta, atleta y revisión. El estado de sincronización usa la secuencia del registro de respuesta. Sin migraciones ni modificaciones automáticas de planes.
+88 pruebas unitarias, compilaciones normal y demo. Prueba de recuperación del borrador y respuesta en Chromium con datos ficticios. Falta validar en iPhone y Android físicos y comprobar envío entre dispositivos de prueba conectados a Supabase. Reversión al despliegue 122ded0.

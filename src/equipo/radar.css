@@ -8,3 +8,10 @@
 .accesos-ficha .boton{padding:5px;font-size:14px;min-height:48px}
 .acceso-ficha{flex:none;min-height:44px}
 .sujeto-nombre h1.crece{min-width:0;font-size:clamp(20px,6vw,32px)}
+.balance-coach table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(12px,3.55vw,15px);font-variant-numeric:tabular-nums}
+.balance-coach :is(td,th){padding:9px 3px;text-align:right;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);overflow-wrap:anywhere}
+.balance-coach th:first-child{text-align:left;width:42%;font-weight:500}
+.balance-coach tr>:last-child{background:rgba(207,170,99,.12);font-weight:700}
+.balance-coach summary{padding:14px 0;cursor:pointer}
+.balance-coach p{overflow-wrap:anywhere;white-space:pre-line}
+.balance-coach .boton.chico{padding:5px 8px;min-height:44px}

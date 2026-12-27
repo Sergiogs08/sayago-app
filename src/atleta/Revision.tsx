@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'wouter'
 import { diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
@@ -9,6 +9,7 @@ import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { oroSemana } from '../escena/oro.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 
+const Balance = lazy(()=>import('../equipo/Balance.tsx').then(m=>({default:m.Balance})))
 export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'Sueño', 'Malo', 'Muy bueno'], ['hambre', 'Hambre', 'Nada', 'Mucha'], ['estres', 'Estrés', 'Nada', 'Mucho'], ['agujetas', 'Agujetas', 'Nada', 'Muchas'], ['dieta', 'He seguido la dieta', 'Nada', 'Todo']] as const
 type Notas = Record<(typeof PREGUNTAS)[number][0], number>
 
@@ -88,15 +89,15 @@ function Una({ rev: r }: { rev: Rev & { id: string } }) {
   const { d, x, base, soyPreparador } = useSujeto()
   const confirmado=!!d.registros.get(r.id)?.seq
   useEffect(()=>{if(!soyPreparador&&confirmado)void d.borradorRevision(r.semana,null).catch(()=>{})},[d,r.semana,confirmado,soyPreparador])
-  const { avisar } = useMarco(), res = x.respuestas.get(r.id), [t, pon] = useState(res?.texto ?? '')
+  const res=x.respuestas.get(r.id)
   return (
     <Lamina titulo={`Semana del ${corta(r.semana)}`}><div className="pila ancha">
       <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">{soyPreparador||confirmado?'Enviada el '+larga(r.enviada.slice(0,10)):d.modo==='demo'?'Revisión guardada':'Guardada en este dispositivo · pendiente de envío'}</p></header>
-      <EnDatos x={x} semana={r.semana} />
+      {!soyPreparador&&<EnDatos x={x} semana={r.semana} />}
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
       {r.comentario && <section className="pila junta"><h2>Comentario</h2><p>{r.comentario}</p></section>}
-      {soyPreparador ? <section className="pila"><label className="campo"><span>Tu respuesta</span><textarea value={t} maxLength={3000} onChange={(e) => pon(e.target.value)} rows={6} /></label>{!res && <button type="button" className="boton lleno" onClick={() => pon(respuestaPropuesta(x, r, d.ejercicios))}>{t.trim() ? 'Volver a escribirla con sus datos' : 'Escribirla con sus datos'}</button>}{!res && t.trim() && <p className="suave chica">Sale de lo que ha registrado. Repásala y ponle tu voz antes de enviarla.</p>}<button type="button" className="boton principal lleno" disabled={!t.trim() || t.trim() === res?.texto} onClick={() => void d.guardar('respuesta', r.id + '-resp', x.id, { revisionId: r.id, texto: t.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) avisar('Respuesta enviada.') })}>{res ? 'Guardar respuesta' : 'Responder revisión'}</button></section>
+      {soyPreparador ? <><Suspense fallback={<p>Calculando balance…</p>}><Balance fecha={r.semana}/></Suspense><Responder rev={r}/></>
         : <section className="tarjeta pila junta"><h2>{res ? 'Respuesta de tu preparador' : 'Esperando respuesta'}</h2><p>{res?.texto ?? 'Te avisaremos aquí cuando la lea.'}</p></section>}
     </div></Lamina>
   )
@@ -111,4 +112,51 @@ function Cambios() {
       {!ps.length && <p className="suave">Todavía no hay ningún plan aprobado.</p>}
     </div></Lamina>
   )
+}
+
+function Responder({rev:r}:{rev:Rev & {id:string}}){
+  const {d,x}=useSujeto(), {avisar}=useMarco()
+  const res=x.respuestas.get(r.id), id=r.id+'-resp', clave='respuesta:'+x.id+':'+r.id
+  const [texto,editar]=useState(res?.texto??''), [listo,habilitar]=useState(false)
+  const [estado,indicar]=useState(''), [ocupado,bloquear]=useState(false)
+  const [propuesta,mostrar]=useState(''), original=useRef(res?.texto??'')
+  const distinto=original.current!==(res?.texto??'')
+  useEffect(()=>{
+    let vivo=true
+    void d.borradorRevision(clave).then(raw=>{
+      if(!vivo||!raw)return
+      const dato=JSON.parse(raw)
+      if(dato.original===original.current && typeof dato.texto==='string'){
+        editar(dato.texto);indicar('Borrador recuperado')
+      }
+    }).catch(()=>{if(vivo)indicar('No se pudo leer el borrador')}).finally(()=>{if(vivo)habilitar(true)})
+    return ()=>{vivo=false}
+  },[d,clave])
+  function escribir(t:string){
+    editar(t)
+    void d.borradorRevision(clave,t===original.current?null:JSON.stringify({original:original.current,texto:t}))
+      .then(()=>indicar(t===original.current?'':'Borrador en este dispositivo'))
+      .catch(()=>indicar('No se pudo guardar el borrador'))
+  }
+  async function guardar(){
+    if(ocupado||distinto||!texto.trim())return
+    bloquear(true)
+    try{
+      const ok=await d.guardar('respuesta',id,x.id,{revisionId:r.id,texto:texto.trim(),at:new Date().toISOString()})
+      if(!ok)return
+      original.current=texto.trim()
+      editar(texto.trim());mostrar('');indicar('')
+      await d.borradorRevision(clave,null).catch(()=>{})
+      avisar('Respuesta guardada en el dispositivo.')
+    }finally{bloquear(false)}
+  }
+  return <section className="pila">
+    {res&&<p role="status">{d.modo==='demo'?'Respuesta de demostración':d.registros.get(id)?.seq?'Respuesta sincronizada':'Guardada en este dispositivo · pendiente de sincronización'}</p>}
+    {distinto&&<div role="alert">La respuesta ha cambiado. Copia tu borrador antes de cargar la versión actual.<button className="boton" onClick={()=>{original.current=res?.texto??'';escribir(original.current)}}>Cargar versión actual</button></div>}
+    <label className="campo"><span>Tu respuesta para {x.ficha.nombre}</span><textarea rows={7} maxLength={3000} disabled={!listo||ocupado} value={texto} onChange={e=>escribir(e.target.value)}/></label>
+    <p className="suave chica">{estado} · {texto.length}/3000</p>
+    {!res&&<button className="boton" onClick={()=>mostrar(propuesta?'':respuestaPropuesta(x,r,d.ejercicios))}>{propuesta?'Ocultar sugerencia':'Ver sugerencia automática'}</button>}
+    {propuesta&&<div className="tarjeta pila"><h2>Sugerencia automática</h2><p style={{whiteSpace:'pre-line'}}>{propuesta}</p><button className="boton" disabled={!listo||ocupado||texto.length+propuesta.length+(texto?2:0)>3000} onClick={()=>{escribir(texto?texto+'\n\n'+propuesta:propuesta);mostrar('')}}>Añadir a mi borrador</button></div>}
+    <button className="boton principal lleno" disabled={!listo||ocupado||distinto||!texto.trim()||texto.trim()===res?.texto} onClick={()=>void guardar()}>{res?'Guardar respuesta':'Responder revisión'}</button>
+  </section>
 }
