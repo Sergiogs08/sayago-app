@@ -5,14 +5,14 @@ Base de las dos ramas de Claude y producción observada en Vercel `7344c87`. Rev
 ## Dónde revisar
 
 - Hoy, registro y cierre reutilizan propuesta y sesiones. Una subida exige el RIR registrado de cada serie comparable. La orientación automática queda separada del chat. Radar amplía las señales existentes sin cambiar los planes ni enviar mensajes.
-- Equipo → atleta → Progreso → Fuerza → ADN. Dos ventanas contiguas de 2 a 8 semanas, primera serie a igual carga y RIR con tres días por ventana. No se infiere causalidad. Las hipótesis se guardan como notas privadas. Son observaciones manuales por ejercicio, sin estimación automática del efecto de una intervención. La dieta usa el campo diario declarado. El descanso entre series es el pautado.
-- Progreso → Arena conserva logros, Ghost, rangos y resúmenes. Reto por intercambio voluntario de fecha y puntuación, sin tabla pública. No hay verificación antifraude ni emparejamiento en servidor. La puntuación compara adherencia, no fuerza absoluta. Las etapas dependen del bloque vigente.
+- Equipo → atleta → Progreso → Fuerza → ADN. Dos ventanas contiguas de 2 a 8 semanas, primera serie a igual carga y RIR con tres días por ventana. No se infiere causalidad. Las hipótesis se guardan como notas privadas. Son observaciones manuales por ejercicio, sin estimación automática del efecto de una intervención. La dieta usa el campo diario declarado y se muestran además kcal y proteína de los días con comida anotada. Las intervenciones se vinculan al ejercicio por identificador, con fecha, variable y ventana de revisión. Evaluar restaura ambos periodos una vez concluida la ventana. El descanso entre series es el pautado.
+- Progreso → Arena conserva logros, Ghost, rangos y resúmenes. Reto por intercambio voluntario de fecha y puntuación, sin tabla pública. Clasificación efímera para 15 personas, con empates y retirada de participantes. No hay verificación antifraude ni emparejamiento en servidor. La puntuación compara adherencia, no fuerza absoluta. Las etapas dependen del bloque vigente.
 - Guías por usuario y sección en almacenamiento local. El botón ? las repite. Probar diálogos simultáneos, lector de pantalla y entradas profundas. Se mantiene la instalación PWA. No se enlazó ninguna APK.
 - Acceso usa el cliente Supabase existente, comprueba el identificador de sesión y conserva metadatos ante errores de apertura. Probar apertura desde el icono, caducidad, logout, múltiples pestañas y desconexión prolongada en equipos físicos.
 
 ## Validación reproducible
 
-Ejecutar npm ci, npm run build, npm test y npm run build:pruebas. El entorno de revisión descargó por GitHub los módulos enlazados, recursos seleccionados y seis archivos Vitest. Pasaron 80 pruebas. No se dispuso del árbol completo de recursos y tests. Chromium 390 × 844 abrió Hoy, Arena y Equipo con datos ficticios. Arena volvió a abrir sin red tras calentar la caché.
+Ejecutar npm ci, npm run build, npm test y npm run build:pruebas. El entorno de revisión descargó por GitHub los módulos enlazados, recursos seleccionados y seis archivos Vitest. Pasaron 82 pruebas. No se dispuso del árbol completo de recursos y tests. Chromium 390 × 844 abrió Hoy, Arena y Equipo con datos ficticios. Arena volvió a abrir sin red tras calentar la caché. Una hipótesis ficticia persistió al recargar la ficha del preparador en IndexedDB.
 
 Prueba de sesión con Python Playwright y Chromium instalado. Ejecutar el último comando desde otra terminal. CHROMIUM permite escoger el ejecutable. No usar secretos ni un proyecto real.
 
@@ -24,6 +24,12 @@ python tests/sesion_aislada.py
 
 Pasaron renovación simulada, recuperación de perfil, cambio de identificador y acceso sin sesión. La prueba intercepta Auth y perfiles. No cubre RLS, Realtime ni sincronización en servidor.
 
+Axe-core 4.14.1 con reglas WCAG 2 A, AA y 2.1 A, AA en Chromium móvil no detectó infracciones en Hoy, Equipo, Progreso de la ficha y Arena tras corregir seis etiquetas de la línea temporal. No cubre todas las rutas ni reemplaza la revisión manual con VoiceOver.
+
+## Verificación local de permisos
+
+En una carpeta temporal vacía, copiar tests/rls-aislado.mjs, instalar @electric-sql/pglite@0.6.4 con npm y ejecutar node rls-aislado.mjs. Se probaron las funciones y expresiones SELECT de SAYAGO App sobre un esquema mínimo local con auth.uid simulado. Las 32 comprobaciones cubren dos entrenadores, tres atletas y una identidad sin perfil, retirada de consentimiento y denegación de inserción directa con los permisos locales. No se consultaron filas de clientes. Revisar la vigencia de las políticas antes de reutilizar esta instantánea. No se probaron las funciones de escritura de Supabase con estos roles.
+
 ## Antes de publicar
 
-SAYAGO Integración estaba inactivo. Validar en un entorno aislado con dos preparadores y dos atletas ficticios que las notas no se leen desde otro perfil, probar escrituras autorizadas y rechazadas, reconexión de la cola y renovación real. Completar auditoría de accesibilidad y de tutoriales, pruebas de Safari y PWA Android, revisar el paquete completo y ensayar reversión en preview. No hay migraciones. Revertir el commit de esta rama recupera el código previo. No se probó rollback en Vercel. No promover mientras falten estas pruebas.
+Supabase rechazó restaurar SAYAGO Integración por el límite de dos proyectos gratuitos activos. No se pausó ningún otro proyecto. Validar en un entorno aislado con dos preparadores y dos atletas ficticios que las notas no se leen desde otro perfil, probar escrituras autorizadas y rechazadas, reconexión de la cola y renovación real. Completar auditoría de accesibilidad y de tutoriales, pruebas de Safari y PWA Android, revisar el paquete completo y ensayar reversión en preview. No hay migraciones. Revertir el commit de esta rama recupera el código previo. No se probó rollback en Vercel. No promover mientras falten estas pruebas.

@@ -1,3 +1,4 @@
+import { Guia } from '../ui/Guia.tsx'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'wouter'
 import { cargaDe, fuerzaDe, kilosDe, mejorMarca, pesoRaro, planDeHoy, propuesta, series, superaMarca, textoSerie, ultimaVez, valoresSerie, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
@@ -181,6 +182,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
       </div>
       <section className="bajo"><div className="pila ancha">
         {item.video && <section className="fila entre"><div className="crece"><h2>Graba una serie</h2><p className="suave chica">Tu preparador quiere ver cómo lo haces. De lado y con el cuerpo entero.</p></div><BotonPedido item={item} detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} /></section>}
+        <div className="fila entre"><h2>Ayuda con las series</h2><Guia ruta="/registro" id={d.usuario.id} /></div>
         <EnCarrera sesion={sesion} ej={ej} kg={v.kg} hechas={hechas} va={va} descarga={semana?.descarga} />
         <table className="series">
           <thead><tr><th>Serie</th><th>Hoy</th><th>{previa ? hace(previa.fecha)[0]!.toUpperCase() + hace(previa.fecha).slice(1) : 'Anterior'}</th></tr></thead>
