@@ -1,3 +1,4 @@
+import { SalaHoy } from './SalaHoy.tsx'
 import { AvisoResumen } from '../progreso/AvisoResumen.tsx'
 import { useEffect, useMemo } from 'react'
 import { diario, modoDe, objetivo } from '../dominio/nutricion.ts'
@@ -5,7 +6,7 @@ import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
-import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
+import { propuesta, ultimaVez, dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
 import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
@@ -45,7 +46,7 @@ export function Hoy() {
   const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 0.3 + 0.7 * van }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); const q = poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.3); return { ...q, alto: q.bajo ? 2.1 : q.alto, oro } }, [r, dia, x, ej, f, van])
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
   return (
-    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={82} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
+    <><SalaHoy /><Lamina titulo="Hoy" ancho={1080} pose={pose} alto={82} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
           <header><h1>{parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino'}</h1>
             {!parado && dia ? <><p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p>{sem && <p className="suave">{tituloSemana(r!, sem.k)}</p>}</>
               : <p className="suave">{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p>}</header>
@@ -53,6 +54,18 @@ export function Hoy() {
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
+      {dia && !parado && !hecha && !abierta && !sem?.despues && dia.items.length>0 && <details className="tarjeta">
+        <summary>Live Coach · orientación automática</summary>
+        <ul className="lista">{dia.items.map(i=>{const e=ej.get(i.ejercicioId)
+          if(!e)return null
+          const anterior=ultimaVez(x.sesiones.filter(s=>s.fin&&s.fecha<f),e.id)
+          return <li key={i.id}><b>{e.nombre}</b><p>{propuesta(i,e,anterior,0,{descarga:sem?.descarga}).texto}</p></li>})}</ul>
+      </details>}
+      <nav aria-label="Registros y progreso" className="fila envuelve">
+        {d.ampliado(x.id)&&<><Link className="boton" href="/dia">Mi día</Link><Link className="boton" href="/medidas">Medidas</Link></>}
+        <Link className="boton" href="/progreso/logros">Arena</Link>
+        {pend&&<Link className="boton" href="/revision">Revisión pendiente</Link>}
+      </nav>
       {r && <Semana r={r} f={f} />}
       <div className="dos par">
         {r && <section className="pila">
@@ -81,7 +94,7 @@ export function Hoy() {
         <AvisoInstalar />{r && <ProponerAvisos />}
       </div>
       </div>
-    </Lamina>
+    </Lamina></>
   )
 }
 /** La semana en siete figuras: las de los días entrenados quedan en oro */

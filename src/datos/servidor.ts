@@ -17,7 +17,7 @@ const conLimite: typeof fetch = (q, o) => {
 }
 /** El corte está en el camino, no en lo que se pide */
 export const esCorte = (e: unknown) => { const q = e as { name?: string; message?: string; code?: string }; return !q?.code && /fetch|network|load failed|timed? ?out|abort/i.test(`${q?.name ?? ''} ${q?.message ?? e}`) }
-export const servidor = () => cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(DIR!, CLAVE!, { auth: { storageKey: 'sayago-sesion', detectSessionInUrl: false }, global: { fetch: conLimite } }))
+export const servidor = () => cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(DIR!, CLAVE!, { auth: { storageKey: 'sayago-sesion', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }, global: { fetch: conLimite } }))
 
 const TRADUCE: [RegExp, string][] = [
   [/invalid login/i, 'El usuario o la contraseña no coinciden.'],
@@ -36,7 +36,7 @@ export async function llamar<T = unknown>(funcion: string, datos: Record<string,
   if (error) throw error
   return data as T
 }
-async function quienSoy(): Promise<Usuario> {
+export async function quienSoy(): Promise<Usuario> {
   const c = await servidor(), { data: { session } } = await c.auth.getSession()
   if (!session) throw new Error('No hay sesión abierta.')
   const { data, error } = await c.from('perfiles').select('id,rol,nombre').eq('id', session.user.id).single()

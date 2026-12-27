@@ -1,3 +1,4 @@
+import { Respuesta } from '../progreso/Respuesta.tsx'
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { avance, cargaDe, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo, textoSerie } from '../dominio/analisis.ts'
@@ -14,7 +15,7 @@ import { CabeceraLogros, Logros } from '../progreso/Logros.tsx'
 import { Barra, Fecha, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
 type Vista = 'fuerza' | 'logros' | 'peso' | 'comparar' | 'historial'
-const VISTAS = [['fuerza', 'Fuerza'], ['logros', 'Logros'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
+const VISTAS = [['fuerza', 'Fuerza'], ['logros', 'Arena'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
 
 export function Progreso({ que }: { que?: string }) {
   const { d, x, base } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'logros' || que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
@@ -43,6 +44,7 @@ export function Progreso({ que }: { que?: string }) {
       <div className="pila ancha">
         {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
         {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}
+        {vista === 'fuerza' && ej && base && <Respuesta key={x.id + ej.id} id={ej.id} />}
         {vista === 'logros' && <Logros />}
         {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}

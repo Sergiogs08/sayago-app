@@ -154,7 +154,10 @@ export function propuesta(item: ItemRutina, ej: Ejercicio, previa: Previa | null
   if (!mias.length) return { kg: null, texto: `Aún no la has hecho en ${p.repMin}–${p.repMax}. Baja un poco el peso de la serie pesada.` }
   const ayuda = conAyuda(ej), kg = (ayuda ? Math.min : Math.max)(...mias.map((q) => q.s.kg)), top = mias.filter((q) => q.s.kg === kg), piden = ps.filter((q) => mismoRango(q, p)).length
   if (ctx.descarga) return { kg, texto: `Semana de descarga: ${num(kg, 2)} kg o algo menos, dejando ${textoRir(p)} en reserva. Hoy no toca subir.` }
-  const cumple = top.length >= Math.min(piden, Math.max(mias.length, piden - 1)) && top.every((q) => q.s.reps >= p.repMax && (q.s.rir ?? q.p.rir) >= q.p.rir)
+  if (top.some(q => q.s.rir == null)) return { kg, texto: 'Falta el RIR anterior. Ajusta la carga a la pauta y anota el margen real antes de progresar.' }
+  if (top.some(q => q.s.rir! < q.p.rir)) return { kg, texto: 'La última vez quedó menos margen del previsto. Prioriza el RIR indicado y ajusta la carga si hace falta.' }
+  const cumple = top.length >= piden && top.every(q => q.s.reps >= p.repMax)
+  if (!cumple && top.some(q => q.s.reps >= p.repMax)) return { kg, texto: 'Consolida todas las series dentro del rango y conserva el RIR indicado.' }
   if (cumple && ayuda && !kg) return { kg, texto: 'Ya lo haces sin ayuda: coméntale a tu preparador pasar a la versión libre.' }
   if (cumple && ayuda && ej.salto > 0) { const m = Math.max(0, kg - ej.salto); return { kg: m, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${m ? `Quita ayuda: ${num(m, 2)} kg.` : 'Prueba sin ayuda.'}` } }
   if (cumple && !ayuda && ej.salto > 0) return { kg: kg + ej.salto, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${ej.equipo === 'peso corporal' && !kg ? `Añade ${num(ej.salto, 2)} kg de lastre` : `Sube a ${num(kg + ej.salto, 2)} kg`}.` }
@@ -297,6 +300,27 @@ export function senalesFatiga(x: Expediente, ej: Ejercicios, ref: string): strin
     if (rev.agujetas >= 4) out.push(`agujetas ${rev.agujetas}/5`)
     if (rev.estres >= 4) out.push(`estrés ${rev.estres}/5`)
   }
+  if (!enPausa(x,ref)) {
+    const dias=x.dias.filter(d=>d.fecha<=ref&&d.fecha>sumar(ref,-7)&&!enPausa(x,d.fecha))
+    const dieta=dias.filter(d=>d.dieta)
+    if(dieta.length>=4&&dieta.filter(d=>d.dieta!=='si').length>dieta.length/2) out.push('dieta completa en '+dieta.filter(d=>d.dieta==='si').length+' de '+dieta.length+' días informados')
+    const horas=dias.flatMap(d=>d.sueno??[])
+    if(horas.length>=4&&horas.filter(h=>h<6).length>=3&&!out.some(t=>t.startsWith('sueño')))out.push('menos de 6 h de sueño en '+horas.filter(h=>h<6).length+' noches')
+    const tensas=new Set<string>()
+    for(const s of x.sesiones){
+      if(!s.fin||s.traida||s.fecha>ref||s.fecha<=sumar(ref,-14)||enPausa(x,s.fecha))continue
+      const plan=x.planes.find(p=>p.id===s.planId&&p.tipo==='rutina'&&p.aprobado)
+      if(!plan)continue
+      const items=rutinaEn(plan.contenido as Rutina,s.fecha).dias.find(d=>d.id===s.diaId)?.items??[]
+      let fallos=0
+      for(const i of items){
+        const hechas=series(s).filter(q=>q.itemId===i.id)
+        i.pauta.forEach((p,k)=>{const q=hechas[k];if(!p.amrap&&q?.ejercicioId===i.ejercicioId&&q.rir!=null&&q.rir<p.rir)fallos++})
+      }
+      if(fallos>=2)tensas.add(s.fecha)
+    }
+    if(tensas.size>=2)out.push('menos RIR del pautado en varias series de '+tensas.size+' días')
+  }
   const caen = tendencias(x, ej, ref).filter((e) => e.pct <= -3)
   if (caen.length) out.push(`baja el rendimiento en ${caen.slice(0, 2).map((c) => c.nombre.toLowerCase()).join(' y ')}`)
   const ult = x.sesiones.filter((s) => s.fecha > sumar(ref, -10) && s.esfuerzo)
@@ -326,7 +350,7 @@ export const avisos = porFicha((x: Expediente, ej: Ejercicios, ref: string): Avi
   const atras = x.tareas.filter((t) => t.activa && t.repetir === 'una' && t.para && t.para < ref && !hechaEn(x, t, ref))
   if (atras.length) add('tarea', 38, atras.length === 1 ? 'Tarea sin hacer' : `${atras.length} tareas sin hacer`, `${atras[0]!.titulo}. Era para el ${atras[0]!.para!.split('-').reverse().slice(0, 2).join('/')}.`, 'tareas')
   const fat = senalesFatiga(x, ej, ref)
-  if (fat.length >= 2) add('fatiga', 60 + fat.length * 5, 'Señales de fatiga', mayus(fat.join(', ') + '.'), 'progreso')
+  if (!parado && fat.length >= 2) add('fatiga', Math.min(80,60 + fat.length * 5), 'Revisar recuperación y adherencia', mayus(fat.join(', ') + '.'), 'progreso')
   const est = estancados(x, ej, ref)
   if (est.length) add('estancamiento', 40 + est.length * 2, pierdePeso(x) ? 'Pierde fuerza' : 'Estancamiento', `${pierdePeso(x) ? 'Baja más de un 3 % respecto a hace tres semanas en' : 'Tres semanas sin mejorar en'} ${est.slice(0, 3).map((e) => e.nombre.toLowerCase()).join(', ')}.`, 'progreso')
   const rp = ritmoPeso(x, ref)

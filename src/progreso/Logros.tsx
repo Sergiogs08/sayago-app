@@ -1,3 +1,4 @@
+import { Temporada } from './Temporada.tsx'
 import { useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { textoSerie } from '../dominio/analisis.ts'
@@ -30,8 +31,9 @@ function Trofeos({ ts }: { ts: Trofeo[] }) {
 export function Logros() {
   const { d, x, base, soyPreparador } = useSujeto(), { ss, c } = useCarrera(), ref = hoy(), s = useSexo(x), p = useMemo(() => perfil(x, d.ejercicios, s), [x, d.ejercicios, s]), [wrap, ponW] = useState(false)
   const r = x.rutina?.contenido, blo = r && semanaBloque(r, ref), dias = r && !blo?.antes && !blo?.despues && (!x.rutina!.hasta || x.rutina!.hasta >= ref) ? rutinaEn(r, ref).dias.filter((q) => q.items.length) : [], re = reto(x, dias, ss, ref), parado = enPausa(x, ref), sin = (Object.keys(PATRONES) as Patron[]).filter((q) => !p.por.some((z) => z.patron === q))
-  if (!ss.length) return <p className="suave">{soyPreparador ? 'Todavía no ha terminado ningún entreno.' : 'Termina tu primer entreno y aquí aparecerán tu nivel, tus rangos y tus trofeos.'}</p>
+  if (!ss.length) return <><Temporada ss={ss} /><p className="suave">{soyPreparador ? 'Todavía no ha terminado ningún entreno.' : 'Termina tu primer entreno y aquí aparecerán tu nivel, tus rangos y tus trofeos.'}</p></>
   return <>
+    <Temporada ss={ss} />
     {!soyPreparador && <button type="button" className="abre-historia" data-son="abre" onClick={() => ponW(true)}><span><b>Tu resumen</b><span className="suave chica">La semana, el mes o el año, para ver y compartir</span></span><i aria-hidden /></button>}
     {soyPreparador && <CoachDna />}
     <section className="pila"><div className="fila entre"><h2>Nivel {c.nivel}</h2><span className="suave num">{num(c.en, 0)} de {num(PUNTOS.nivel, 0)} puntos</span></div><Barra pct={(c.en / PUNTOS.nivel) * 100} />

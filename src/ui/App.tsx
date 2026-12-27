@@ -1,9 +1,10 @@
+import { Guia } from './Guia.tsx'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
-import { cerrarSesion, olvidarSesion } from '../datos/servidor.ts'
+import { configurado, servidor, quienSoy, cerrarSesion, olvidarSesion } from '../datos/servidor.ts'
 import type { Usuario } from '../dominio/tipos.ts'
 import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { llena } from './mochila.ts'
@@ -48,14 +49,37 @@ function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
     const s = await Almacen.abrir(a.modo, a.usuario, __DEMO__ && a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
-    localStorage.setItem(ACCESO, JSON.stringify(a)); fijarAlmacen(s); ponAlmacen(s)
+    localStorage.setItem(ACCESO, JSON.stringify(a)); localStorage.removeItem('sayago-salida'); fijarAlmacen(s); ponAlmacen(s)
   }, [])
-  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a?.modo === 'demo' && !__DEMO__) { localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2') } else if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
+  const [fallo, errorLocal] = useState(false)
+  useEffect(() => {
+    async function recuperar() {
+      let a: Entrada | null = null
+      try { a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') } catch { /* recuperar con la sesión */ }
+      if (a?.modo === 'demo') {
+        if (__DEMO__) return abrir(a)
+        localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2')
+        return
+      }
+      if (localStorage.getItem('sayago-salida') || !configurado || !localStorage.getItem('sayago-sesion')) return
+      const { data, error } = await (await servidor()).auth.getSession()
+      if (error) {
+        if (error.status === 400 || error.status === 401 || error.status === 403) return
+        throw error
+      }
+      if (!data.session) return
+      const usuario = a?.modo === 'servidor' && a.usuario?.id === data.session.user.id ? a.usuario : await quienSoy()
+      if (usuario.id !== data.session.user.id || (usuario.rol === 'atleta' && usuario.atletaId !== usuario.id)) throw new Error('Perfil incoherente')
+      const actual = await (await servidor()).auth.getSession()
+      if (actual.data.session?.user.id === usuario.id && !localStorage.getItem('sayago-salida')) await abrir({ modo: 'servidor', usuario })
+    }
+    void recuperar().catch(() => errorLocal(true)).finally(() => ponListo(true))
+  }, [abrir])
   /** Al salir se cierra la sesión y, salvo que caduque con datos sin enviar, no queda nada en el dispositivo */
   const saliendo = useRef(false), salir = useCallback(async (vaciar = true) => {
     if (saliendo.current) return; saliendo.current = true
     const real = almacen?.modo === 'servidor'
-    localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
+    localStorage.setItem('sayago-salida', '1'); localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
     localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
@@ -68,6 +92,7 @@ function Raiz() {
   }, [almacen])
   if (lugar === '/privacidad') return <PaginaPrivacidad />
   if (!listo) return null
+  if (fallo) return <Lamina titulo="Recuperar acceso"><h1>No se pudo abrir la sesión</h1><p>Comprueba la conexión y el espacio disponible. Conservamos los registros pendientes.</p><button className="boton principal" onClick={() => location.reload()}>Reintentar</button><button className="boton" onClick={() => errorLocal(false)}>Volver al acceso</button></Lamina>
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
   if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
   return <Dentro key={almacen.usuario.id + almacen.modo} almacen={almacen} salir={salir} />
@@ -139,6 +164,7 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
     <header className="cabecera-app">
       <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
       <span className="estado" role="status"><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
+      <Guia key={ruta} ruta={ruta} id={d.usuario.id} />
       {prep && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
       {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Ajustes" aria-current={aqui('/ajustes')}><Icono n="ajustes" /></Link></>}
     </header>
