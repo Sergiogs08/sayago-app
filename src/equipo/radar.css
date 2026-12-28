@@ -20,3 +20,8 @@
 .curva8 button{display:flex;flex-direction:column;justify-content:end;align-items:center;height:146px;padding:4px 2px;gap:7px;border-radius:9px;color:inherit}
 .curva8 span{display:block;width:70%;border-radius:6px;background:linear-gradient(#c7a567,#886328)}
 .curva8 [aria-pressed=true]{outline:1px solid currentColor;background:#cdac6926}
+.sg-tabla{border-collapse:collapse;font-size:14px}
+.sg-tabla th,.sg-tabla td{border:1px solid #8886;padding:6px;min-width:132px}
+.sg-tabla button,.sg-tabla select{color:inherit;min-height:44px;width:100%;border-radius:8px}
+.sg-tabla button[aria-pressed=true]{background:#c59f552b}
+.sg-tabla span{display:block;padding:4px}

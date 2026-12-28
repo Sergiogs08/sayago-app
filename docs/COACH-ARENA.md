@@ -77,3 +77,9 @@ En el borrador se pueden ajustar las repeticiones o el RIR entre la semana selec
 /planificar reúne planes, biblioteca, vídeos recibidos y objetivos fechados. La ficha agrupa el historial. En dieta, el ajuste energético por tipo de día muestra el cambio de macros antes de incorporarlo al borrador. El ajuste cerrado no garantiza proteína constante.
 En /negocio cada cuota manual se almacena como nota privada con ID cuota-v1- y datos en céntimos. El historial y las notas deportivas excluyen estos IDs. Solo se computan clientes accesibles. Retirar permisos cambia los totales visibles. No usar como registro contable, pasarela ni sistema de facturación. No hay migraciones. Revertir el frontal a c730b13 dejaría las cuotas como notas privadas JSON visibles al preparador.
 94 pruebas unitarias, compilación normal y demo. Falta prueba en dispositivos físicos, recepción push y sincronización entre dispositivos con cuentas de prueba.
+
+## Pagos, planificación e informes · 28 diciembre
+
+Negocio permite registrar pagos manuales con fecha de hoy, filtrar por cliente y marcar una cuota cobrada. La advertencia de posibles duplicados es local y no impide conflictos entre dispositivos. No se conectan bancos. Radar abre la primera tarea por prioridad. En Balance hay 11 indicadores y ventanas de 4, 8, 12 y 24 semanas. El informe de 4 semanas usa impresión del navegador e incluye respuestas, nunca notas privadas ni pagos.
+Tabla del bloque abre una celda sin propagar cambios a semanas posteriores. El orden se cambia por arrastre o selector. Los tiempos se estiman con las hipótesis visibles. La recuperación de versiones anteriores crea un borrador. El ajuste energético cerrado puede limitarse a una comida.
+Reversión al despliegue bba5d66 sin cambios de esquema. Verificar en iOS/Android físicos, avisos push y sincronización entre dispositivos antes de dar por validados esos flujos.

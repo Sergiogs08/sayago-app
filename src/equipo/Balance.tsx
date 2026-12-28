@@ -1,3 +1,4 @@
+import {Informe} from './Informe.tsx'
 import {Tendencia} from './Tendencia.tsx'
 import { useState } from 'react'
 import { Link } from 'wouter'
@@ -38,6 +39,7 @@ export function Balance({fecha}:{fecha?:string}){
    <label className="campo"><span>Comparar con</span><select value={intervalo} onChange={e=>comparar(Number(e.target.value))}>{[1,2,3,4,6,8].map(n=><option key={n} value={n}>{n===1?'Semana anterior':'Hace '+n+' semanas'}</option>)}</select></label>
    {inicio===actual&&<p className="suave chica">Semana en curso. Los totales aún pueden cambiar.</p>}
    <Tendencia inicio={inicio}/>
+   <Informe inicio={inicio}/>
    <table aria-label="Comparativa semanal"><thead><tr><th>Semana del</th><th>{corta(b.lunes)}</th><th>{corta(a.lunes)}</th></tr></thead>
    <tbody>{filas.map(([t,f])=><tr key={t}><th scope="row">{t}</th><td>{f(b)}</td><td>{f(a)}</td></tr>)}</tbody></table>
    <p className="suave chica">Las medias usan solo registros disponibles. Dieta sobre días registrados. Series de sesiones finalizadas. El guion indica que falta información.</p>
