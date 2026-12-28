@@ -102,11 +102,13 @@ function Raiz() {
 type Destino = readonly [string, string, Icono_]
 const ATLETA: Destino[] = [['/hoy','Inicio','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
 function activa(ruta:string,r:string){
+ if(ruta==='/biblioteca'||ruta==='/equipo/nutricion')return r==='/planificar'
+ if(ruta.startsWith('/equipo/'))return r==='/clientes'
  if(ruta==='/progreso/logros'||ruta==='/arena')return r==='/arena'
  if(/^\/(dia|cuerpo|medidas|revision|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
  return ruta===r||ruta.startsWith(r+'/')||(r==='/hoy'&&ruta==='/cuestionario')
 }
-const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','equipo'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
+const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','biblioteca'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','progreso']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
@@ -174,6 +176,7 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
       <span className="estado" role="status"><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
       <Guia automatico={prep?ruta==='/equipo':ruta==='/hoy'} key={ruta} ruta={ruta} id={d.usuario.id} />
       {prep && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
+      {prep&&<Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.slice(0,1).toUpperCase()}</span></Link>}
       {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.trim().slice(0,1).toUpperCase()||'S'}</span></Link></>}
     </header>
   )

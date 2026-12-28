@@ -1,3 +1,5 @@
+import {Planificar} from './Planificar.tsx'
+import {Negocio} from './Negocio.tsx'
 import { Nutricion } from './Nutricion.tsx'
 import { Redirect, Route, Switch } from 'wouter'
 import { Ajustes } from '../ui/Ajustes.tsx'
@@ -12,6 +14,7 @@ export default function Rutas() {
   return (
     <><Switch>
       <Route path="/equipo"><Equipo /></Route>
+      <Route path="/planificar"><Planificar/></Route><Route path="/negocio"><Negocio/></Route>
       <Route path="/clientes"><Equipo clientes /></Route>
       <Route path="/equipo/nutricion"><Nutricion /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>

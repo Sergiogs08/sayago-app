@@ -24,9 +24,9 @@ function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
     {a.mini && <img src={a.mini} alt="" />}{a.tipo === 'video' && k === undefined && <i><Trazo n="ver" /></i>}{k !== undefined && <span className="subida" style={{ ['--k' as string]: k }}>{Math.round(k * 100)} %</span>}{a.dur ? <span className="dur">{reloj(a.dur)}</span> : null}</button>
 }
 
-export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
+export function Chat({ atletaId, con, volver, dentro, videoInicial }: { videoInicial?:string; atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
   const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), [t, pon] = useState(''), fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
-  const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
+  const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(()=>ms.find(m=>m.id===videoInicial&&m.adjunto?.tipo==='video'&&!m.adjunto.borrado)??null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
   const voz = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [seg, ponSeg] = useState<number | null>(null)
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible' && sin) void d.marcarLeidos(atletaId) }; f(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [sin, atletaId, d])
   useLayoutEffect(() => { fin.current?.scrollIntoView({ block: 'end' }) }, [ms.length])

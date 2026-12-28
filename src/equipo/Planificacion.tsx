@@ -16,7 +16,7 @@ export function Agenda(){
  return <details className="radar-mas tarjeta"><summary>Agenda semanal · {lista.length}</summary>
  <Semana k={k} pon={pon}/>
  {!lista.length&&<p>Sin revisiones ni cambios previstos.</p>}
- <ul className="lista">{lista.map(e=><li key={e.url+e.titulo}><Link className="fila-boton" href={e.url}><span className="crece"><b>{e.nombre}</b><br/>{e.titulo}</span><span>{corta(e.fecha)}</span></Link></li>)}</ul></details>
+ <ul className="lista">{lista.map((e,i)=><li key={e.url+e.titulo+i}><Link className="fila-boton" href={e.url}><span className="crece"><b>{e.nombre}</b><br/>{e.titulo}</span><span>{corta(e.fecha)}</span></Link></li>)}</ul></details>
 }
 export function BloqueCompleto({r,pon}:{r:Rutina;pon:(k:number)=>void}){
  const filas=mapa(r)

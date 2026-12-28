@@ -63,6 +63,8 @@ const pasos: Record<string, string[]> = {
     'Comprueba la semana, valora tu recuperación y adherencia y anota cualquier molestia.',
     'Revisa tus respuestas antes de enviar. Consulta después la respuesta del preparador.',
   ],
+  planificar: ['Selecciona un cliente para abrir sus planes, o retoma un borrador. Los vídeos recibidos se abren en la conversación correspondiente.'],
+  negocio: ['Registra cuotas manualmente. Añade la fecha de cobro solo cuando lo hayas recibido. Los movimientos se vinculan a las fichas con permiso vigente.'],
   clientes: ['Busca por nombre o apellido. Abre la ficha y pulsa Apartados para ir a la rutina, la dieta o las revisiones.', 'Invitar cliente genera un enlace individual. Las cuentas sin permiso aparecen por separado.'],
   equipo: [
     'Pendientes agrupa las tareas por cliente. Abre Revisiones para responderlas o Señales para investigar los registros.',

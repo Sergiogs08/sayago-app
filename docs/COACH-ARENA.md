@@ -71,3 +71,9 @@ Radar incorpora agenda por semana con revisión prevista, renovaciones y próxim
 ## Lotes, gráficos y notificaciones
 
 En el borrador se pueden ajustar las repeticiones o el RIR entre la semana seleccionada y el final elegido. Omite descargas, AMRAP y rangos fuera de límites. En Balance, evolución interactiva de 8 semanas. Radar muestra los controles de avisos del preparador y una prueba local sin datos personales. Reutiliza el servicio existente sin cambios de servidor. La prueba local no confirma la entrega push. Validación pendiente en dispositivo físico con permiso y cuentas de prueba. Reversión al despliegue 040d378.
+
+## Planificar y Negocio
+
+/planificar reúne planes, biblioteca, vídeos recibidos y objetivos fechados. La ficha agrupa el historial. En dieta, el ajuste energético por tipo de día muestra el cambio de macros antes de incorporarlo al borrador. El ajuste cerrado no garantiza proteína constante.
+En /negocio cada cuota manual se almacena como nota privada con ID cuota-v1- y datos en céntimos. El historial y las notas deportivas excluyen estos IDs. Solo se computan clientes accesibles. Retirar permisos cambia los totales visibles. No usar como registro contable, pasarela ni sistema de facturación. No hay migraciones. Revertir el frontal a c730b13 dejaría las cuotas como notas privadas JSON visibles al preparador.
+94 pruebas unitarias, compilación normal y demo. Falta prueba en dispositivos físicos, recepción push y sincronización entre dispositivos con cuentas de prueba.

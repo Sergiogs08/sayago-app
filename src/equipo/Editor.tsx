@@ -1,3 +1,4 @@
+import {Energia} from './Energia.tsx'
 import {Lote} from './Lote.tsx'
 import {BloqueCompleto,SemanaDieta} from './Planificacion.tsx'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -238,6 +239,7 @@ function Dieta_({ c, pon }: { c: Dieta; pon: (c: Dieta) => void }) {
   return (
     <section className="pila"><Segmento nombre="Tipo de dieta" v={modo} op={[['cerrada', 'Cerrada'], ['flexible', 'Flexible'], ['hibrida', 'Híbrida']]} alCambiar={aModo} /><p className="suave chica">{modo === 'cerrada' ? 'Come lo que pongas aquí y lo va marcando.' : modo === 'flexible' ? 'Solo objetivos: elige qué come y lo apunta. Las comidas de abajo son los apartados de su diario.' : 'Marca las comidas que le pongas y elige el resto hasta llegar al objetivo.'}</p><Dias dias={c.dias} sel={dia?.id ?? ''} elegir={(id) => { ponS(id); abrir(null) }} anadir={nuevoDia} max={7} />
       {dia && m && <>
+        <Energia key={dia.id} c={c} dia={dia} pon={pon}/>
         <div className="rejilla"><label className="campo"><span>Nombre del día</span><input value={dia.nombre} maxLength={60} onChange={(e) => pd({ nombre: e.target.value })} /></label><label className="campo"><span>Cuándo</span><select value={dia.dias ? 'dias' : dia.cuando} onChange={(e) => { const v = e.target.value; if (v === 'dias') { const n = libre1(); pd({ cuando: 'siempre', dias: n ? [n] : [] }) } else pd({ cuando: v as TipoDia['cuando'], dias: undefined }) }}>{CUANDO.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label></div>
         {dia.dias && <div className="dias-suyos" role="group" aria-label="Días de la semana">{DIAS.map((t, i) => <button key={t} type="button" aria-label={t} aria-pressed={suyos.includes(i + 1)} onClick={() => alternar(i + 1)}>{i === 2 ? 'X' : t[0]}</button>)}</div>}
         {mt && <section className="pila junta" aria-label="Objetivo"><h3>Objetivo del día</h3>

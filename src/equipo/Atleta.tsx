@@ -1,3 +1,5 @@
+import {prefijo} from './cuotas.ts'
+import {Historia} from './Planificar.tsx'
 import { Balance } from './Balance.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
@@ -40,7 +42,7 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
           </section>)}
         </Dialogo>}
         <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }
@@ -53,7 +55,7 @@ function Resumen() {
       <div className="dos par">
         <div className="pila ancha">
           {as.length > 0 && <section className="pila">{ <ul className="lista">{as.map((a) => <li key={a.clave+a.titulo} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul>}</section>}
-          <SuPausa /><Balance />
+          <SuPausa /><Balance /><Historia/>
           <Respuestas />
           {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
         </div>
@@ -65,7 +67,7 @@ function Resumen() {
           {objs.length > 0 && <Objetivos x={x} objs={objs} />}
           <section className="pila"><header><h2>Notas privadas</h2><p className="suave chica">Solo las ves tú.</p></header>
             <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>
-            {x.notas.length > 0 && <ul className="lista">{x.notas.map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
+            {x.notas.some(n=>!n.id.startsWith(prefijo)) && <ul className="lista">{x.notas.filter(n=>!n.id.startsWith(prefijo)).map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
           </section>
         </div>
       </div>
