@@ -1,3 +1,4 @@
+import { Pasaporte } from './Pasaporte.tsx'
 import { Temporada } from './Temporada.tsx'
 import { useMemo, useState } from 'react'
 import { Link } from 'wouter'
@@ -34,6 +35,8 @@ export function Logros() {
   if (!ss.length) return <><Temporada ss={ss} /><p className="suave">{soyPreparador ? 'Todavía no ha terminado ningún entreno.' : 'Termina tu primer entreno y aquí aparecerán tu nivel, tus rangos y tus trofeos.'}</p></>
   return <>
     <Temporada ss={ss} />
+    {!soyPreparador && <Pasaporte c={c}/>}
+    <Anuario key={x.id} ss={ss} c={c} base={base}/>
     {!soyPreparador && <button type="button" className="abre-historia" data-son="abre" onClick={() => ponW(true)}><span><b>Tu resumen</b><span className="suave chica">La semana, el mes o el año, para ver y compartir</span></span><i aria-hidden /></button>}
     {soyPreparador && <CoachDna />}
     <section className="pila"><div className="fila entre"><h2>Nivel {c.nivel}</h2><span className="suave num">{num(c.en, 0)} de {num(PUNTOS.nivel, 0)} puntos</span></div><Barra pct={(c.en / PUNTOS.nivel) * 100} />
@@ -47,4 +50,29 @@ export function Logros() {
     <Trofeos ts={c.trofeos} />
     {wrap && <Resumido cerrar={() => ponW(false)} />}
   </>
+}
+
+function Anuario({ss,c,base}:ReturnType<typeof useCarrera>&{base:string}){
+ const anos=[...new Set(ss.map(s=>s.fecha.slice(0,4)))].sort().reverse()
+ const [elegido,elegir]=useState(''),ano=anos.includes(elegido)?elegido:anos[0]!
+ const [mes,abrir]=useState('')
+ const meses=Array.from({length:12},(_,i)=>{
+  const clave=ano+'-'+String(i+1).padStart(2,'0')
+  const sesiones=ss.filter(s=>s.fecha.startsWith(clave))
+  return {clave,sesiones,nombre:new Date(+ano,i,1).toLocaleString('es',{month:'short'})}
+ })
+ const max=Math.max(1,...meses.map(m=>m.sesiones.length))
+ const actual=meses.find(m=>m.clave===mes)
+ return <details className="tarjeta"><summary>Mi año en sesiones · {ano}</summary>
+  <div className="pila"><label>Año <select value={ano} onChange={e=>{elegir(e.target.value);abrir('')}}>{anos.map(a=><option key={a}>{a}</option>)}</select></label>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:4}}>
+   {meses.map(({clave,nombre,sesiones})=><button key={clave} disabled={!sesiones.length} aria-pressed={mes===clave} onClick={()=>abrir(clave)}
+    style={{padding:'6px 0',borderRadius:9,outline:mes===clave?'2px solid currentColor':undefined}}>
+    {sesiones.length}<span style={{display:'block',margin:'4px auto',width:10,height:Math.round(48*sesiones.length/max),background:'#deac56'}}/>{nombre}
+   </button>)}</div>
+   {actual?<><b>{actual.nombre} · {actual.sesiones.length} sesiones</b>
+    {c.trofeos.filter(t=>t.fecha?.startsWith(mes)).map(t=><p key={t.id}>★ {t.nombre}</p>)}
+    {actual.sesiones.map(s=><Link className="fila-boton" href={base+'/progreso/historial?sesion='+encodeURIComponent(s.id)} key={s.id}>{s.traida?'Importada · semana de ':''}{s.fecha} · {s.filas.length} series →</Link>)}</>:<p className="suave chica">Elige un mes para consultar las sesiones y los trofeos.</p>}
+  </div>
+ </details>
 }

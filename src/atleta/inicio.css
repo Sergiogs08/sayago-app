@@ -21,3 +21,15 @@
 .sg-pasos b{color:var(--oro)}
 .sg-carrera{display:flex;align-items:center;gap:14px}
 .sg-carrera strong{font-variant-numeric:tabular-nums;font-size:28px}
+.sg-marca{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;padding-bottom:8px}
+.sg-marca i{width:26px;height:10px;transform:skewX(-23deg);background:repeating-linear-gradient(90deg,var(--oro) 0 6px,transparent 6px 9px)}
+.sg-sesion h1{overflow-wrap:anywhere;text-wrap:balance}
+.sg-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px -5px 0}
+.sg-cal button{display:grid;justify-items:center;align-content:center;min-height:74px;padding:4px 0;border-radius:13px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--tinta) 5%,transparent);color:var(--tinta)}
+.sg-cal small{font-weight:600;font-size:11px}
+.sg-cal b{font-size:19px}
+.sg-cal span{line-height:14px;font-weight:bold}
+.sg-cal [aria-current]{background:linear-gradient(135deg,#ffe4a3,#ca903a);color:#231705}
+.sg-cal [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
+.sg-dia{margin-top:12px;padding:12px 16px;border-inline-start:3px solid var(--oro);background:color-mix(in srgb,var(--oro) 6%,transparent);display:grid;gap:6px}
+@media(max-height:700px){.sg-marca{display:none}.hoja[aria-label=Hoy] .portada-texto h1{font-size:36px}}

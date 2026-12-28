@@ -85,7 +85,11 @@ function Comparar({ x }: { x: Expediente }) {
   </section>
 }
 function Historial({ x }: { x: Expediente }) {
-  const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(null), [n, ponN] = useState(20), ss = [...x.sesiones].reverse()
+  const destino=new URLSearchParams(location.search).get('sesion')
+  const ss=[...x.sesiones].reverse()
+  const [inicial]=useState(()=>ss.find(s=>s.id===destino)?.id??null)
+  if(inicial)ss.sort((a,b)=>Number(b.id===inicial)-Number(a.id===inicial))
+  const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(inicial), [n, ponN] = useState(20)
   return <section className="pila">{!ss.length && <p className="suave">Todavía no hay ninguna.</p>}
     <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = Map.groupBy ? Map.groupBy(q, (y) => y.ejercicioId) : new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
       <li key={s.id}><button type="button" className="fila-boton" aria-expanded={ab === s.id} onClick={() => abrir(ab === s.id ? null : s.id)}><Mini oro={oroSesion(q, d.ejercicios)} /><span className="crece"><h2>{s.nombre}</h2><span className="suave num">{dia(s.fecha)}</span></span><span className="num fijo">{q.length} de {s.previstas}<br /><span className="suave">{s.fin ? s.esfuerzo ? `esfuerzo ${s.esfuerzo}` : 'terminada' : 'sin terminar'}</span></span></button>

@@ -21,3 +21,11 @@
 .sg-tabla button,.sg-tabla select{color:inherit;min-height:44px;width:100%;border-radius:8px}
 .sg-tabla button[aria-pressed=true]{background:#c59f552b}
 .sg-tabla span{display:block;padding:4px}
+.sg-estudio{display:none}
+@media(min-width:950px){
+.sg-estudio{display:block;overflow:auto}
+.sg-estudio table{width:100%;text-align:left;border-collapse:collapse}
+.sg-estudio :is(th,td,caption){padding:12px 8px;border-bottom:1px solid #ffffff26}
+.sg-estudio a{text-decoration:underline;text-underline-offset:4px}
+.sg-estudio tr:focus-within,.sg-estudio tr:hover{background:#ffffff0c}
+}

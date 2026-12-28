@@ -8,13 +8,13 @@ import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
 import { propuesta, ultimaVez, dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
 import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
-import { IDS_MUSCULO, type Rutina, type Tarea } from '../dominio/tipos.ts'
+import { IDS_MUSCULO, MUSCULOS, type Rutina, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
-import { Mini, poseDe } from '../escena/Escena.tsx'
+import { poseDe } from '../escena/Escena.tsx'
 import type { Pose } from '../escena/motor.ts'
-import { oroDe, oroSemana, oroSesion } from '../escena/oro.ts'
+import { oroDe, oroSemana } from '../escena/oro.ts'
 import './inicio.css'
 import { tituloSemana } from '../ui/Bloque.tsx'
 import { MiPausa } from '../ui/Pausa.tsx'
@@ -58,13 +58,14 @@ export function Hoy() {
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
   return (
     <><SalaHoy /><Lamina titulo="Hoy" ancho={1080} pose={pose} alto={57} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
-          <header><h1>{parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino'}</h1>
+          <header className="sg-sesion"><div className="sg-marca"><i/>{abierta?'En curso':hecha?'Sesión terminada':DIAS[(aFecha(f).getDay()+6)%7]} · {corta(f)}</div><h1>{abierta?.nombre??(parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
             {!parado && dia ? <><p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p>{sem && <p className="suave">{tituloSemana(r!, sem.k)}</p>}</>
               : <p className="suave">{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p>}</header>
           {(dia||abierta) && <button type="button" className={'boton lleno' + (parado && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
+      {r&&<Semana r={r} f={f}/>}
       <div className="sg-panel">
         <div className="fila entre"><h2>{abierta?'En entrenamiento':hora>=20?'Cierre del día':completada?'Después del entreno':hora<12?'Esta mañana':'Tu tarde'}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro →</Link></div>
         {abierta?<p>{series(abierta).length} series guardadas · {abierta.nombre}</p>:completada?<Link className="sg-review" href="/progreso/historial">{completada.nombre} · {series(completada).length} series · Ver sesión →</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar →</Link>:null}
@@ -85,7 +86,7 @@ export function Hoy() {
           return <li key={i.id}><b>{e.nombre}</b><p>{propuesta(i,e,anterior,0,{descarga:sem?.descarga}).texto}</p></li>})}</ul>
       </details>}
       <div className="dos par">
-        {r && <details className="tarjeta"><summary>Rutina y semana</summary><Semana r={r} f={f} /><section className="pila">
+        {r && <details className="tarjeta"><summary>Ejercicios de hoy</summary><section className="pila">
           {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
           {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><FotoEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
         </section></details>}
@@ -114,7 +115,17 @@ export function Hoy() {
 function Semana({ r, f }: { r: Rutina; f: string }) {
   const { d, x } = useSujeto(), l = semanaDe(f)
   const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(rutinaVigente(x, q) ?? r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
-  return <section className="pila junta"><div className="fila entre"><h2>Tu semana</h2><span className="suave chica">{van} de {Math.max(tocan, van)} entrenos</span></div>
-    <ol className="semana">{dias.map(({ q, plan, ses }, i) => { const dentro = <><span className="chica">{q === f ? 'Hoy' : DIAS[i]!.slice(0, 3)}</span>{ses || plan ? <Mini oro={ses ? oroSesion(series(ses), d.ejercicios) : oroDe(plan!.items, d.ejercicios)} /> : <i className="mini" />}<b className="chica">{ses?.nombre ?? plan?.nombre ?? <span className="oculto">Descanso</span>}{ses && <i className="ya"><span className="oculto">, hecho</span></i>}</b></>
-      return <li key={q} className={(q === f ? 'hoy' : '') + (ses ? ' hecho' : plan ? '' : ' libre')}>{ses ? <Link href={'/entreno/' + ses.id}>{dentro}</Link> : <div>{dentro}</div>}</li> })}</ol></section>
+  const [indice,seleccionar]=useState<number|null>(null)
+  const elegido=indice===null?null:dias[indice]
+  return <section className="sg-semana">
+    <div className="fila entre"><h2>Tu semana</h2><span className="chica suave">{van} días entrenados · {tocan} previstos</span></div>
+    <div className="sg-cal">{dias.map(({q,plan,ses},i)=><button type="button" key={q} aria-current={q===f?'date':undefined} aria-pressed={i===indice} onClick={()=>seleccionar(i===indice?null:i)}>
+      <span className="oculto">{corta(q)} · {ses?'Entrenado · '+ses.nombre:plan?.nombre??'Descanso'} · </span><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small><b>{Number(q.slice(-2))}</b><span aria-hidden="true">{ses?'✓':plan?'━':'·'}</span>
+    </button>)}</div>
+    {elegido&&<div className="sg-dia" aria-live="polite">
+      <b>{elegido.ses?.nombre??elegido.plan?.nombre??'Descanso'} · {corta(elegido.q)}</b>
+      {elegido.ses?<Link className="enlace" href={'/progreso/historial?sesion='+encodeURIComponent(elegido.ses.id)}>Ver {series(elegido.ses).length} series →</Link>:elegido.plan?<><p className="suave chica">{[...new Set(elegido.plan.items.flatMap(i=>d.ejercicios.get(i.ejercicioId)?.primarios??[]))].map(m=>MUSCULOS[m].nombre).join(' · ')}</p>
+      {elegido.plan.items.map(i=><p key={i.id} className="chica">{d.ejercicios.get(i.ejercicioId)?.nombre} · {resumenItem(i)}</p>)}</>:<p className="suave">Sin sesión programada.</p>}
+    </div>}
+  </section>
 }

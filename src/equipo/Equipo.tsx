@@ -44,6 +44,17 @@ export function Equipo({clientes=false}:{clientes?:boolean}) {
       <div className="pila ancha">
         {!!xs.length && !clientes && <>
           {ps[0]&&<Link className="boton principal lleno" href={ps[0].ir}>Empezar jornada · {ps[0].quien}</Link>}
+          <details className="tarjeta sg-estudio"><summary>Mesa de revisión · {xs.length} clientes</summary>
+            <table><caption>Semana en curso · prioridad por pendientes</caption>
+            <thead><tr><th>Atleta</th><th>Sesiones cerradas</th><th>Siguiente acción</th><th>Accesos</th></tr></thead>
+            <tbody>{[...xs].sort((a,b)=>{const orden=(id:string)=>{const i=ps.findIndex(p=>p.atletaId===id);return i<0?Infinity:i};return orden(a.x.id)-orden(b.x.id)}).map(({x})=>{
+              const p=ps.find(t=>t.atletaId===x.id),url='/equipo/'+x.id
+              return <tr key={x.id}><th scope="row"><Link href={url}>{x.ficha.nombre}</Link></th>
+              <td>{enSemana(x.sesiones,semanaDe(ref)).filter(s=>s.fin&&s.fecha<=ref).length}</td>
+              <td>{p?<Link href={p.ir}>{p.que}</Link>:'Sin pendientes'}</td>
+              <td><Link href={url+'/seguimiento'}>Progreso</Link> · <Link href={url+'/mensajes'}>Chat</Link></td></tr>
+            })}</tbody></table>
+          </details>
           <Agenda/>
           <details className="radar-mas tarjeta"><summary>Mis notificaciones</summary><SeccionAvisos /></details>
           <div className="radar-filtros" role="group" aria-label="Filtrar radar">

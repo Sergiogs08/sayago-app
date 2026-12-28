@@ -89,3 +89,11 @@ Reversión al despliegue bba5d66 sin cambios de esquema. Verificar en iOS/Androi
 Inicio contextual según hora y sesión. Mi máquina almacena texto y foto reducida solo en IndexedDB, por cuenta y ejercicio, sin sincronización. Se pueden borrar desde el propio ejercicio. Historial muestra sesiones finalizadas. Live Coach distingue esfuerzo y RIR ausente y respeta las descargas. El buscador de comidas compara los ingredientes con alternativas autorizadas, sin registrar alimentos ni cambiar el plan.
 Progreso comparte la gráfica de 4–24 semanas. Arena incorpora objetivos con fecha. Revisión distingue registro local, confirmación y respuesta. Reversión al despliegue 8ddce61, sin migraciones.
 Pruebas con datos ficticios en Chromium. Queda validar en dispositivos físicos, recepción push y sincronización. No se han integrado Apple Health, Watch, widgets ni actividades en la pantalla bloqueada.
+
+## 28 diciembre · Inicio y evolución
+
+Inicio conserva la escena y añade iluminación en CSS y una semana consultable. Los enlaces a sesiones seleccionan un registro del expediente en Historial. Arena incluye un anuario y un pasaporte PNG local. El alias es temporal. No se exportan identificadores, medidas ni mensajes.
+
+El cierre compara primeras series con la última sesión anterior disponible de otro día, sin importaciones ni técnicas extra, con carga y RIR idénticos. En Tendencia, el contraste de sueño usa 112 días y exige cuatro registros por grupo del mismo plan, día, ítem, ejercicio, carga y RIR. Selección por cobertura. Puede haber confusión temporal, no se infiere causalidad ni se ajustan planes.
+
+Chat enlaza audios recibidos disponibles. Radar incluye una tabla desde 950 px. No hay migraciones ni cambios de permisos. Validar en pruebas con npm test, npm run build y npm run build:pruebas. Pendiente comprobar compartir en iOS/Android físicos, audio con dos cuentas de prueba y funcionamiento sin conexión. Para revertir, restaurar el despliegue de 675da47 si sigue siendo el anterior.
