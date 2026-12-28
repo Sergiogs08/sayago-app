@@ -83,3 +83,9 @@ En /negocio cada cuota manual se almacena como nota privada con ID cuota-v1- y d
 Negocio permite registrar pagos manuales con fecha de hoy, filtrar por cliente y marcar una cuota cobrada. La advertencia de posibles duplicados es local y no impide conflictos entre dispositivos. No se conectan bancos. Radar abre la primera tarea por prioridad. En Balance hay 11 indicadores y ventanas de 4, 8, 12 y 24 semanas. El informe de 4 semanas usa impresión del navegador e incluye respuestas, nunca notas privadas ni pagos.
 Tabla del bloque abre una celda sin propagar cambios a semanas posteriores. El orden se cambia por arrastre o selector. Los tiempos se estiman con las hipótesis visibles. La recuperación de versiones anteriores crea un borrador. El ajuste energético cerrado puede limitarse a una comida.
 Reversión al despliegue bba5d66 sin cambios de esquema. Verificar en iOS/Android físicos, avisos push y sincronización entre dispositivos antes de dar por validados esos flujos.
+
+## Uso diario del atleta
+
+Inicio contextual según hora y sesión. Mi máquina almacena texto y foto reducida solo en IndexedDB, por cuenta y ejercicio, sin sincronización. Se pueden borrar desde el propio ejercicio. Historial muestra sesiones finalizadas. Live Coach distingue esfuerzo y RIR ausente y respeta las descargas. El buscador de comidas compara los ingredientes con alternativas autorizadas, sin registrar alimentos ni cambiar el plan.
+Progreso comparte la gráfica de 4–24 semanas. Arena incorpora objetivos con fecha. Revisión distingue registro local, confirmación y respuesta. Reversión al despliegue 8ddce61, sin migraciones.
+Pruebas con datos ficticios en Chromium. Queda validar en dispositivos físicos, recepción push y sincronización. No se han integrado Apple Health, Watch, widgets ni actividades en la pantalla bloqueada.

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'wouter'
-import { hoy, sumar, corta } from '../dominio/fechas.ts'
+import { hoy, sumar, corta, diasEntre } from '../dominio/fechas.ts'
 import { semanaBloque } from '../dominio/bloque.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import type { Cerrada } from './calculo.ts'
@@ -10,6 +10,7 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
     r = x.rutina?.contenido,
     f = hoy(),
     b = r && semanaBloque(r, f)
+  const metas=x.objetivos.filter(o=>o.estado==='abierto'&&o.para).sort((a,b)=>a.para!.localeCompare(b.para!))
   const [codigo, pon] = useState(''),
     [acepta, aceptar] = useState(false)
   const [otros, lista] = useState<number[]>([]),
@@ -22,6 +23,8 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
         <span className="suave chica">SAYAGO ARENA · CARRERA</span>
         <h2>{r?.nombre ?? 'Trayectoria'}</h2>
       </header>
+      {metas.length>0&&<details className="sg-pasos"><summary>Objetivos · {metas.length}</summary>
+       <ul>{metas.map(o=>{const n=diasEntre(f,o.para!);return <li key={o.id} className="sg-carrera"><strong>{n<0?'—':n}</strong><span>{o.titulo}<br/><small>{n<0?'Fecha superada':n===0?'Hoy':n===1?'Día restante':'Días restantes'} · {corta(o.para!)}</small></span></li>})}</ul></details>}
       {b && r?.bloque && (
         <>
           <p>

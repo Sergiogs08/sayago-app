@@ -1,3 +1,4 @@
+import {Tendencia} from '../equipo/Tendencia.tsx'
 import { Link } from 'wouter'
 import { hoy, lunes, corta, num } from '../dominio/fechas.ts'
 import { semana } from '../dominio/seguimiento.ts'
@@ -26,6 +27,7 @@ export function Seguimiento(){
     <Link href="/dieta"><span>Días con dieta</span><strong>{s.dieta?s.dieta.bien+' de '+s.dieta.total:'Sin registro'}</strong></Link>
     <Link href={ampliado?'/dia':'/permiso'}><span>Registro diario</span><strong>{ampliado?'Mi día →':'Activar'}</strong></Link>
    </div>
+   <div className="tarjeta sg-evolucion"><Tendencia inicio={inicio}/></div>
    <ul className="lista">{controles.map(([url,titulo,texto])=><li key={titulo}><Link className="fila-boton" href={url!}><span className="crece"><b>{titulo}</b><br/><span className="suave chica">{texto}</span></span><span aria-hidden="true">→</span></Link></li>)}</ul>
   </div>
  </Lamina>

@@ -1,3 +1,5 @@
+import {lecturaSerie} from './lecturaSerie.ts'
+import {Maquina} from './Maquina.tsx'
 import { Guia } from '../ui/Guia.tsx'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'wouter'
@@ -131,6 +133,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
   const [gloria, ponGloria] = useState<Premio[] | null>(null), pasa = useRef(false)
   const PASO = { kg: ej.salto || 1, reps: 1, rir: 1 }, MAX = { kg: 1000, reps: 99, rir: 10 }
   const mover = (c: Campo, q: number) => { sonar('rueda'); pon((a) => ({ ...a, [c]: Math.max(0, Math.min(MAX[c], Math.round(((a[c] ?? 0) + q * PASO[c]) * 100) / 100)) })) }
+  const [consejo,orientar]=useState('')
   const guardar = async (seguro = false) => {
     if (!v.reps || ocupado.current) return
     if (v.kg === null && !corporal) { avisar('Pon primero los kilos.'); kilos.current?.querySelector('input')?.focus(); return } // un cero por descuido estropearía su progreso
@@ -139,6 +142,9 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
     const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir: v.rir, at: Date.now(), ...(edita?.extra && { extra: edita.extra }), ...(edita ? edita.cam && edita.reps === v.reps && { cam: edita.cam } : medida.current?.g.length === v.reps && { cam: medida.current }) }, marca = superaMarca(x.sesiones, s, carga), sube = edita ? null : ascenso(x, sesion, s, ej, sexoDe(x))
     if (!(await ponerSerie(d, x, sesion, s))) return
     if (!edita) medida.current = null
+    const lectura=edita?'':lecturaSerie(s,pide,previa?.series[k],k+1>=item.series,!!semana?.descarga)
+    orientar(lectura)
+    if(!edita&&!marca&&!sube&&k+1<item.series&&s.rir!==null&&!pide.amrap&&(s.rir<pide.rir||s.reps<pide.repMin))avisar('Live Coach · '+lectura)
     if (sube) ponGloria([{ tipo: 'rango', a: sube, peso: pesoEn(x.dias, sesion.fecha) }]); else if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
     if (!edita) { motor.destello(true); ponGolpe((q) => q + 1) }
     if (marca && !sube) avisar(marca.tipo === 'peso' ? `Tu mayor peso en ${ej.nombre}: ${num(s.kg, 2)} kg. Antes, ${num(marca.antes.kg, 2)} kg.` : `Nueva mejor marca en ${ej.nombre}: ${textoSerie(s, ej)}. Antes, ${textoSerie(marca.antes, ej)}.`)
@@ -149,7 +155,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
     if (k + 1 === item.series) { if (sube) pasa.current = true; else setTimeout(siguiente, 1200) } // con un ascenso delante, se cambia de ejercicio al cerrarlo
   }
   const cierraTec = async (n: number) => { const q = tec; if (!q) return; if (n && !(await ponerSerie(d, x, sesion, { ...q.s, extra: n, at: Date.now() }))) return; ponTec(null); descanso.iniciar(item.descanso, sesion.id); siguiente() }
-  const quitar = (q: Serie) => { void ponerSerie(d, x, sesion, { ...q, borrada: true, at: Date.now() }).then((ok) => { if (ok) avisar('Serie borrada.') }); ponBorrar(null); ponEdita(null) }
+  const quitar = (q: Serie) => { void ponerSerie(d, x, sesion, { ...q, borrada: true, at: Date.now() }).then((ok) => { if (ok) orientar(''); if (ok) avisar('Serie borrada.') }); ponBorrar(null); ponEdita(null) }
   const editar = (q: Serie, e?: { currentTarget: Element }) => { ponEdita(q); e?.currentTarget.closest('.marcha')?.scrollTo({ top: 0, behavior: 'smooth' }) }, ultima = hechas.at(-1)
   const sube = !edita && !des && prop.kg !== null && ref && (carga.ayuda ? prop.kg < ref.kg : prop.kg > ref.kg) && v.kg !== prop.kg
   // Antes de la primera serie de cada zona, los escalones hasta el peso de trabajo. No cuentan como series: se apuntan solo aquí
@@ -182,6 +188,8 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
         </section>
       </div>
       <section className="bajo"><div className="pila ancha">
+        {consejo&&<p className="tarjeta" role="status"><b>Live Coach · automático</b><br/>{consejo}</p>}
+        <Maquina key={ej.id} ej={ej} sesion={sesion.id}/>
         {item.video && <section className="fila entre"><div className="crece"><h2>Graba una serie</h2><p className="suave chica">Tu preparador quiere ver cómo lo haces. De lado y con el cuerpo entero.</p></div><BotonPedido item={item} detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} /></section>}
         <div className="fila entre"><h2>Ayuda con las series</h2><Guia ruta="/registro" id={d.usuario.id} /></div>
         <EnCarrera minimo={pide.repMin} maximo={pide.amrap?null:pide.repMax} margen={pide.rir} sesion={sesion} ej={ej} kg={v.kg} hechas={hechas} va={va} descarga={semana?.descarga} />

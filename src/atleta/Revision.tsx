@@ -70,6 +70,7 @@ function Enviar({ semana, previa }: { semana: string; previa?: Rev }) {
     <Lamina titulo="Enviar revisión"><div className="pila ancha">
       <header><Link href="/revision" className="enlace">Todas las semanas</Link><h1>Semana del {corta(semana)} al {corta(sumar(semana, 6))}</h1></header>
       <EnDatos x={x} semana={semana} />
+      <div className="fila entre"><label htmlFor="sg-revision">Sensaciones · {PREGUNTAS.length-falta} de {PREGUNTAS.length}</label><progress id="sg-revision" max={PREGUNTAS.length} value={PREGUNTAS.length-falta}/></div>
       <p className="suave chica">{estado}</p>
       {traidas && <p className="suave chica">Algunas respuestas ya salen de lo que has anotado cada día. Cámbialas si no te encajan.</p>}
       {PREGUNTAS.map(([k, t, a, b]) => <fieldset key={k} className="escala"><legend>{t}</legend><div>{[1, 2, 3, 4, 5].map((v) => <button key={v} type="button" aria-pressed={n[k] === v} aria-label={`${t}: ${v} de 5`} onClick={() => ponN({ ...n, [k]: v })}>{v}</button>)}</div><p className="fila entre suave chica"><span>{a}</span><span>{b}</span></p></fieldset>)}
@@ -93,7 +94,7 @@ function Una({ rev: r }: { rev: Rev & { id: string } }) {
   return (
     <Lamina titulo={`Semana del ${corta(r.semana)}`}><div className="pila ancha">
       <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">{soyPreparador||confirmado?'Enviada el '+larga(r.enviada.slice(0,10)):d.modo==='demo'?'Revisión guardada':'Guardada en este dispositivo · pendiente de envío'}</p></header>
-      {!soyPreparador&&<EnDatos x={x} semana={r.semana} />}
+      {!soyPreparador&&<><p className="tarjeta" role="status">{res?'Respondida por tu preparador':d.modo==='demo'?'Revisión de demostración':confirmado?'Recibida · pendiente de respuesta':'Guardada en este dispositivo · pendiente de sincronización'}</p><EnDatos x={x} semana={r.semana} /></>}
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
       {r.comentario && <section className="pila junta"><h2>Comentario</h2><p>{r.comentario}</p></section>}

@@ -48,7 +48,7 @@ export function Peso({ fecha }: { fecha: string }) {
     {!hecho && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => { sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => pon(null)) }}>{v ? `Guardar ${num(v, 2)} kg` : 'Guardar'}</button>}</section>
 }
 /** Se anota con los mandos o escribiendo, y se guarda solo */
-function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fecha: string; k: 'pasos' | 'cardio' | 'sueno'; titulo: string; ayuda: string; dec: number; max: number; paso: number; /** de dónde sale el primer toque: lo que suele hacer o su objetivo */ parte: number }) {
+export function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fecha: string; k: 'pasos' | 'cardio' | 'sueno'; titulo: string; ayuda: string; dec: number; max: number; paso: number; /** de dónde sale el primer toque: lo que suele hacer o su objetivo */ parte: number }) {
   const { d, x } = useSujeto(), v = x.dias.find((q) => q.fecha === fecha)?.[k] ?? null, [n, pon] = useState<number | null>(null), id = k + '-hoy', h = useRef(0), pend = useRef<number | null>(null), ver = n ?? v
   const suelta = () => { clearTimeout(h.current); if (pend.current === null) return; const q = pend.current; pend.current = null; void guardarDia(d, x, fecha, { [k]: q }).then(() => { if (pend.current === null) pon(null) }) }
   const alSalir = useRef(suelta); alSalir.current = suelta; useEffect(() => () => alSalir.current(), [])

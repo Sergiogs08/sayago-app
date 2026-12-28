@@ -25,7 +25,7 @@ import { FotoEj } from '../ui/FotoEj.tsx'
 import { Dialogo, Barra, Lamina } from '../ui/piezas.tsx'
 import { guardarDia, empezar, enCurso } from './acciones.ts'
 import { Primeros, pasosPrimeros } from './Primeros.tsx'
-import { Pasos, Peso } from './MiDia.tsx'
+import { Pasos, Peso, Cifra } from './MiDia.tsx'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
 const FREC = { una: '', diaria: 'Cada día', semanal: 'Cada semana' }
@@ -35,7 +35,7 @@ export function Hoy() {
   const r = x.rutina?.contenido ?? null, dia = r && planDeHoy(r, f), ej = d.ejercicios, sem = r && semanaBloque(r, f)
   const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && s.fin && s.diaId === dia?.id), ses = abierta ?? hecha
   const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), sig = modoDe(x.dieta?.contenido) === 'cerrada' ? comidas?.comidas.find((c) => !dd?.comidas[c.id]) : undefined, ob = sig || (x.dieta && modoDe(x.dieta.contenido) === 'cerrada') ? null : objetivo(x, f, d.alimentos), lleva = ob ? diario(x, f, d.alimentos).v : null
-  const [campo,abrirCampo]=useState<'Peso'|'Pasos'|null>(null), sumando=useRef(false)
+  const [campo,abrirCampo]=useState<'Peso'|'Pasos'|'Sueño'|null>(null), sumando=useRef(false)
   const agua=async()=>{
     if(sumando.current)return
     sumando.current=true
@@ -45,6 +45,9 @@ export function Hoy() {
   }
   const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id)
   const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
+  const [hora,reloj]=useState(()=>new Date().getHours())
+  useEffect(()=>{const actualizar=()=>reloj(new Date().getHours()),t=setInterval(actualizar,60000);document.addEventListener('visibilitychange',actualizar);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',actualizar)}},[])
+  const completada=hecha??x.sesiones.findLast(s=>s.fecha===f&&s.fin)
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
   const parado = r ? enPausa(x, f) : null
@@ -63,7 +66,8 @@ export function Hoy() {
     </>}>
       <div className="pila ancha">
       <div className="sg-panel">
-        <div className="fila entre"><h2>Tu día</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro →</Link></div>
+        <div className="fila entre"><h2>{abierta?'En entrenamiento':hora>=20?'Cierre del día':completada?'Después del entreno':hora<12?'Esta mañana':'Tu tarde'}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro →</Link></div>
+        {abierta?<p>{series(abierta).length} series guardadas · {abierta.nombre}</p>:completada?<Link className="sg-review" href="/progreso/historial">{completada.nombre} · {series(completada).length} series · Ver sesión →</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar →</Link>:null}
         <div className="sg-grid">
           <Link href="/dieta"><span>Nutrición</span><strong>{ob&&lleva?num(lleva.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' / '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
           {d.ampliado(x.id)?<button type="button" disabled={(dd?.agua??0)>=15} onClick={()=>void agua()}><span>Agua · + 250 ml</span><strong aria-live="polite">{num(dd?.agua??0,2)} L</strong></button>:<Link href="/permiso"><span>Agua y sueño</span><strong>Activar</strong></Link>}
@@ -71,7 +75,7 @@ export function Hoy() {
           <button type="button" onClick={()=>abrirCampo('Peso')}><span>Peso</span><strong>{dd?.peso?num(dd.peso,2)+' kg':'Anotar'}</strong></button>
         </div>
       </div>
-      {campo&&<Dialogo titulo={campo} cerrar={()=>abrirCampo(null)}>{campo==='Peso'?<Peso fecha={f}/>:<Pasos fecha={f}/>}</Dialogo>}
+      {campo&&<Dialogo titulo={campo} cerrar={()=>abrirCampo(null)}>{campo==='Sueño'?<Cifra fecha={f} k="sueno" paso={0.5} parte={x.ficha.metas?.sueno??7.5} titulo="Sueño" ayuda="Horas de descanso" dec={1} max={24}/>:campo==='Peso'?<Peso fecha={f}/>:<Pasos fecha={f}/>}</Dialogo>}
       {pend&&<Link className="sg-review" href="/revision/enviar">Completar revisión semanal <span>→</span></Link>}
       {dia && !parado && !hecha && !abierta && !sem?.despues && dia.items.length>0 && <details className="tarjeta">
         <summary>Live Coach · orientación automática</summary>

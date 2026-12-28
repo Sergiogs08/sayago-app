@@ -10,3 +10,14 @@
 .sg-grid>*:active,.sg-links a:active{background:color-mix(in srgb,var(--oro) 18%,var(--alza))}
 @media(max-width:375px){.nav a[href="/arena"]{font-size:10px}.nav:has(a[href="/arena"]) a{font-size:10px;letter-spacing:-.02em}}
 .sg-touch{display:inline-flex;align-items:center;min-height:44px}.sg-panel + .sg-review{margin-top:-6px}.sg-links button{min-height:44px;flex:1 0 auto}
+.curva8{display:grid;grid-template-columns:repeat(8,1fr);margin:14px 0 6px;background:repeating-linear-gradient(0deg,transparent 0 31px,#9992 31px 32px)}
+.curva8 button{display:flex;flex-direction:column;justify-content:end;align-items:center;height:146px;padding:4px 2px;gap:7px;border-radius:9px;color:inherit}
+.curva8 span{display:block;width:70%;border-radius:6px;background:linear-gradient(#c7a567,#886328)}
+.curva8 [aria-pressed=true]{outline:1px solid currentColor;background:#cdac6926}
+.sg-maquina input[type=file]{font-size:14px;max-width:100%}
+.sg-evolucion summary,.sg-pasos summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650}
+.sg-evolucion .curva8 button{min-width:0}
+.sg-pasos li{padding:10px 0;border-bottom:1px solid #9993}
+.sg-pasos b{color:var(--oro)}
+.sg-carrera{display:flex;align-items:center;gap:14px}
+.sg-carrera strong{font-variant-numeric:tabular-nums;font-size:28px}

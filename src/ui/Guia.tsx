@@ -4,6 +4,7 @@ import { Dialogo } from './piezas.tsx'
 const pasos: Record<string, string[]> = {
   seguimientoAtleta:['Toca el peso medio para consultar su evolución. En Mi día puedes registrar peso, agua, pasos y sensaciones.','En Medidas y fotos puedes comparar controles. En Revisiones encontrarás las respuestas de tu preparador.'],
   registro: [
+    'Bajo Guardar serie encontrarás Mi máquina. Guarda asiento, agarre y una foto en este dispositivo. Historial abre las sesiones anteriores sin salir del ejercicio.',
     'Introduce la carga y las repeticiones de la serie que acabas de hacer. En ejercicios con ayuda anota la asistencia, en ejercicios con lastre solo el peso añadido.',
     'Si podrías hacer dos repeticiones más, ¿qué RIR registrarías?',
     'Guarda una vez y usa el temporizador. Desliza hacia abajo para consultar Ghost, las series anteriores y la técnica. Toca una serie para corregirla.',
