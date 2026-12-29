@@ -203,6 +203,17 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
     const charla: [boolean, string, number, number][] = p.id === 'a01' ? [[false, 'He dejado el press en 72,5 porque la última se me atascó.', -2, 20], [true, 'Bien hecho. Quédate ahí hasta sacar 8 en todas y entonces subimos.', -2, 21], [false, 'Hecho. Mañana me toca torso.', -1, 19], [true, 'Perfecto. Grábame la última serie de press, quiero ver el recorrido.', -1, 22]]
       : p.id === 'a04' ? [[false, 'Me molesta un poco el hombro al bajar en el press. ¿Lo dejo?', -1, 18]] : p.id === 'a08' ? [[true, '¿Qué tal la semana?', -3, 10], [false, 'Muy bien, aunque la prensa siempre está ocupada.', -3, 12]] : []
     charla.forEach(([mio, texto, d, h], i) => mensajes.push({ id: `${p.id}-m${i}`, atletaId: p.id, autorId: mio ? PREPARADOR : p.id, texto, creado: new Date(ts(sumar(ref, d), h)).toISOString(), leido: i === charla.length - 1 ? null : new Date(ts(sumar(ref, d), h, 30)).toISOString() }))
+    // Arena: lo que el preparador reconoce a mano y las lecciones leídas
+    const FIRMA = 'M22 74Q40 28 46 57Q52 86 59 63Q66 40 73 59Q80 78 88 65Q96 52 104 66Q112 80 119 55Q126 30 132 57Q138 84 147 71Q156 58 164 68Q172 78 181 66Q190 54 199 65Q208 76 218 68Q228 60 249 63L270 66', medalla = (id: string, dias: number, m: { titulo: string; motivo: string; dedicatoria?: string; forma: 'escudo' | 'disco' | 'hexagono' | 'estrella'; metal: 'bronce' | 'plata' | 'oro' }) => { const f = sumar(ref, -dias); poner('reconocimiento', `${p.id}-rec-${id}`, p.id, { tipo: 'medalla', ...m, fecha: f, de: 'Sergio Sayago', firma: FIRMA }, ts(f, 20), PREPARADOR) }
+    const valida = (nodo: string, dias: number, nota?: string) => { const f = sumar(ref, -dias); poner('reconocimiento', `${p.id}:maestria:${nodo}`, p.id, { tipo: 'maestria', nodo, fecha: f, de: 'Sergio Sayago', ...(nota && { nota }) }, ts(f, 20), PREPARADOR) }
+    const lee = (...ls: string[]) => ls.forEach((l, i) => { const f = sumar(ref, -40 + i * 9); poner('vitrina', `${p.id}:vitrina:lec:${l}`, p.id, { tipo: 'leccion', leccion: l, fecha: f }, ts(f, 21), p.id) })
+    if (p.id === 'a01') {
+      medalla('1', 38, { titulo: 'Preguntar a tiempo', motivo: 'Bajaste el peso cuando la técnica se rompía, sin que nadie te lo dijera.', forma: 'hexagono', metal: 'plata' })
+      medalla('2', 2, { titulo: 'Once semanas', motivo: 'Has sostenido el plan entero en el trimestre más cargado de trabajo que has tenido.', dedicatoria: 'Lo difícil no era la barra, era venir. Y has venido.\nSeguimos.', forma: 'escudo', metal: 'oro' })
+      valida('tec:empuje', 30, 'Recorrido completo y escápulas quietas.'); valida('tec:bisagra', 12); lee('rir', 'descarga', 'sueno', 'proteina')
+      poner('objetivo', 'a01-o3', p.id, { tipo: 'libre', titulo: 'Seis semanas con el registro completo', estado: 'logrado', logrado: sumar(ref, -20), creado: alta }, ts(sumar(ref, -20), 12), PREPARADOR)
+    }
+    if (p.id === 'a02') { valida('tec:sentadilla', 21, 'Profundidad estable en las cuatro series.'); lee('rir') }
   })
   return { registros: out, mensajes }
 }

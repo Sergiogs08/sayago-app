@@ -56,14 +56,6 @@ export function carrera(ss: Cerrada[], ref: string, pausas: readonly Pick<Pausa,
   const orden = [...semanas].sort(), logra = (f: Familia, m: number, n: string) => f === 'dias' ? fechas[m - 1] ?? null : f === 'banca' ? cuando[n] ?? null : mejor < m ? null : orden.find((q) => continuidad(new Set(orden.filter((w) => w <= q)), q, pausas).mejor >= m) ?? null
   return { racha, mejorRacha: mejor, dias: fechas.length, semanas: semanas.size, xp, nivel: 1 + Math.floor(xp / PUNTOS.nivel), en: xp % PUNTOS.nivel, trofeos: TROFEOS.map(([nombre, familia, grado, meta]) => ({ id: nombre, nombre, familia, grado, meta, v: familia === 'dias' ? fechas.length : familia === 'racha' ? mejor : banca, fecha: logra(familia, meta, nombre) })) }
 }
-/** Lo que suma cerrar esta sesión. Si ya estaba cerrada y solo se corrige, nada. */
-export function alCerrar(x: Expediente, s: Expediente['sesiones'][number], ref: string) {
-  if (s.fin || s.fecha > ref) return null
-  const otras = x.sesiones.filter((q) => q.id !== s.id), a = cerradas(otras, ref), b = cerradas([...otras, { ...s, fin: 1 }], ref); if (a.length === b.length) return null
-  const A = carrera(a, ref, x.pausas), B = carrera(b, ref, x.pausas)
-  return { xp: B.xp - A.xp, nivel: B.nivel > A.nivel ? B.nivel : null, en: B.en, dias: B.dias, antes: A, racha: B.racha, sube: B.racha > A.racha, trofeos: B.trofeos.filter((t, i) => t.v >= t.meta && A.trofeos[i]!.v < t.meta) }
-}
-
 // ——— Historial de un ejercicio ———
 export interface Fila { id: string; fecha: string; plan: string; filas: Serie[]; mejor: Serie; valor: number; /** qué récord fue */ marca: '' | 'serie' | 'carga' | 'repeticiones'; premiada: Serie }
 export const ESCALA = [0, 5, 10, 20, 35, 50] as const
@@ -82,6 +74,16 @@ export function historia(ss: Cerrada[], e: Ejercicio, x: Pick<Expediente, 'dias'
     return [{ id: s.id, fecha: s.fecha, plan: s.plan, filas: qs, mejor, valor: val(mejor), marca, premiada }]
   }), pct = filas.length && ini > 0 && (sabe || cargas.size === 1) ? (max / ini - 1) * 100 : null, paso = pct === null ? 0 : ESCALA.filter((v) => v <= pct + 1e-6).length
   return { filas, records, pct, paso, sigue: ESCALA[paso] ?? null }
+}
+/** Seis escalones medidos contra el primer día de cada uno. No salen de ninguna tabla ni de nadie más. */
+export const PASOS = ['Base', 'Arranque', 'Impulso', 'Ascenso', 'Salto', 'Transformación'] as const
+export interface Avance { e: Ejercicio; de: number; a: number; serie: Serie; pct: number; siguiente: number | null }
+/** Lo que cambia al guardar una serie: solo si con ella se cruza un escalón al que ninguna otra había llegado. El primer día no se celebra: marca el punto de partida. */
+export function avanza(x: Pick<Expediente, 'sesiones' | 'dias'>, sesion: Expediente['sesiones'][number], s: Serie, e: Ejercicio, ref: string): Avance | null {
+  const h = historia(cerradas(x.sesiones.filter((q) => q.id !== sesion.id), ref), e, x); if (h.pct === null) return null
+  const c = cargaDe(x, e), ini = h.filas[0]!.valor, v = fuerzaDe(s, c); if (c.de(s.kg) <= 0 && h.filas.some((f) => f.mejor.kg !== s.kg)) return null
+  const hoy_ = Object.values(sesion.series).filter((q) => q.id !== s.id && !q.borrada && q.ejercicioId === e.id).map((q) => fuerzaDe(q, c)), en = (k: number) => ESCALA.filter((q) => q <= (k / ini - 1) * 100 + 1e-6).length
+  const de = Math.max(h.paso, ...hoy_.map(en)), a = en(v); return a > de && a > 1 ? { e, de, a, serie: s, pct: (v / ini - 1) * 100, siguiente: ESCALA[a] ?? null } : null
 }
 /** Las series con el mismo peso que la última, para ver subir las repeticiones a carga igual */
 export function aIgualCarga(filas: Fila[], n = 8) {

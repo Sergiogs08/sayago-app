@@ -55,6 +55,13 @@ const plan: V = (x, r) => {
   const b = obj({ tipo: uno('rutina', 'dieta'), estado: uno('borrador', 'activo', 'anterior', 'descartado'), version: nro(0, 9999), motivo: txt(1000), basadoEn: nulo(id), creado: instante, aprobado: opc(instante), cambios: opc(lista(txt(300), 60)), hasta: opc(fecha) })(x, r) as Record<string, unknown>
   return { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)((x as Record<string, unknown>).contenido, 'contenido') }
 }
+/** Trazo de una firma: solo órdenes de dibujo y números */
+const lleno = (m: number): V => (x, r) => { const t = txt(m)(x, r) as string; return t.trim() ? t : no(r, 'no puede ir vacío') }
+const trazo: V = (x, r) => typeof x === 'string' && x.length <= 12000 && /^[MLQ0-9 .-]+$/.test(x) ? x : no(r, 'firma no válida')
+/** Unos 20 s de voz caben de sobra; más grande no viaja bien con mala cobertura */
+export const MAX_AUDIO = 420_000
+const voz: V = (x, r) => typeof x === 'string' && x.length <= MAX_AUDIO && /^data:audio\/(mp4|webm|ogg|mpeg)(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+/=]+$/.test(x) ? x : no(r, 'nota de voz no válida')
+const clave: V = (x, r) => typeof x === 'string' && /^[\w:-]{1,60}$/.test(x) ? x : no(r, 'clave no válida')
 const nota5 = nro(1, 5), nota10 = nro(0, 10)
 
 const ESQUEMAS: Record<Clase, V> = {
@@ -92,12 +99,20 @@ const ESQUEMAS: Record<Clase, V> = {
       : b.tipo === 'alimento' ? { nombre: txt(80), marca: opc(txt(40)), codigo, unidad: opc(obj({ nombre: txt(30), gramos: nro(0.1, 2000) })), ml: opc(bool), sin, creado: instante, ...valores, kcal: nro(0, 950), p: nro(0, 100), h: nro(0, 100), g: nro(0, 100) }
       : { nombre: txt(80), partes: lista(parte, 40), creado: instante, ...(b.tipo === 'receta' && { raciones: nro(0.5, 100), peso: opc(nro(1, 50000)), nota: opc(txt(1000)), version: nro(1, 9999) }) })(x, r) as object) }
   },
+  reconocimiento: (x, r) => {
+    const b = obj({ tipo: uno('medalla', 'maestria'), fecha, de: txt(80) })(x, r) as { tipo: string }
+    return { ...b, ...(obj(b.tipo === 'medalla' ? { titulo: lleno(40), motivo: lleno(300), dedicatoria: opc(txt(600)), forma: uno('escudo', 'disco', 'hexagono', 'estrella'), metal: uno('bronce', 'plata', 'oro'), firma: opc(trazo), audio: opc(voz), dur: opc(nro(0, 60)) } : { nodo: clave, nota: opc(txt(300)) })(x, r) as object) }
+  },
+  vitrina: (x, r) => {
+    const b = obj({ tipo: uno('estilo', 'leccion') })(x, r) as { tipo: string }
+    return { ...b, ...(obj(b.tipo === 'estilo' ? { titulo: opc(clave), marco: opc(clave), fondo: opc(clave), entorno: opc(clave), expedicion: opc(clave), piezas: opc(mapa(clave, 12)), insignias: opc(lista(clave, 3)) } : { leccion: clave, fecha })(x, r) as object) }
+  },
   excepcion: obj({ fecha, meta, motivo: txt(200), creada: instante }),
   aplazada: obj({ clave: txt(80), hasta: fecha }),
   video: obj({ ejercicioId: id, ruta: txt(300), at: instante }),
   tarea: obj({ titulo: txt(120), detalle: opc(txt(1000)), repetir: uno('una', 'diaria', 'semanal'), para: opc(fecha), creada: fecha, activa: bool }),
   cumplida: obj({ tareaId: id, periodo: txt(10), hecha: bool, at: instante }),
-  objetivo: obj({ tipo: uno('peso', 'marca', 'libre'), titulo: txt(120), meta: opc(nro(0, 1000)), reps: opc(nro(1, 60)), ejercicioId: opc(id), desde: opc(nro(0, 1000)), para: opc(fecha), estado: uno('abierto', 'logrado', 'cerrado'), creado: fecha }),
+  objetivo: obj({ tipo: uno('peso', 'marca', 'libre'), titulo: txt(120), meta: opc(nro(0, 1000)), reps: opc(nro(1, 60)), ejercicioId: opc(id), desde: opc(nro(0, 1000)), para: opc(fecha), estado: uno('abierto', 'logrado', 'cerrado'), creado: fecha, logrado: opc(fecha) }),
   ejercicio: obj({ id, nombre: txt(80), equipo: uno('barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower', 'suspensión', 'pesa rusa'), primarios: lista(musc, 6), secundarios: lista(musc, 8), salto: nro(0, 20), preparacion: txt(600), claves: lista(txt(300), 8), error: txt(400), propio: opc(bool) }),
   alimento: obj({ id, nombre: txt(80), grupo: uno('proteína', 'hidratos', 'grasa', 'verdura', 'fruta', 'lácteo', 'otro'), kcal: nro(0, 950), p: nro(0, 100), h: nro(0, 100), g: nro(0, 100), ...resto, unidad: opc(obj({ nombre: txt(30), gramos: nro(1, 1000) })), propio: opc(bool) }),
 }

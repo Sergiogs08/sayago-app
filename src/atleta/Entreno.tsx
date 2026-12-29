@@ -34,8 +34,7 @@ import { Barras } from '../camara/Barras.tsx'
 import { AlCerrar, premiosDe } from '../progreso/Cierre.tsx'
 import { EnCarrera } from '../progreso/Fantasma.tsx'
 import type { Premio } from '../progreso/Gloria.tsx'
-import { ascenso, pesoEn } from '../progreso/rangos.ts'
-import { sexoDe } from '../progreso/sexo.ts'
+import { avanza } from '../progreso/calculo.ts'
 
 export function Entreno() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), de = entera && planDeHoy(entera, hoy()), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
@@ -80,7 +79,7 @@ export function EnCurso({ id }: { id: string }) {
   useDespierta(!!s && !s.fin)
   if (!s) return <Lamina titulo="Entreno"><h1>Este entreno no está en el dispositivo</h1><Link href="/entreno" className="enlace">Volver a la rutina</Link></Lamina>
   const total = series(s).length
-  const terminar = async (esfuerzo?: number) => { descanso.parar(); const ps = premiosDe(x, s); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { olvidaCambios(s.id); avisar('Entreno guardado.'); ir('/hoy'); if (ps.length) celebrar(ps) } }
+  const terminar = async (esfuerzo?: number) => { descanso.parar(); const ps = premiosDe(x, d.ejercicios, s); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { olvidaCambios(s.id); avisar('Entreno guardado.'); ir('/hoy'); if (ps.length) celebrar(ps) } }
   const oro = oroDe(items, d.ejercicios, (i) => Math.min(1, hechas(i).length / i.series))
   if (fin || !item || !ej) return (
     <Lamina titulo="Terminar entreno" ancho={520} alto={70} etiqueta="Figura con los músculos de hoy resaltados" pose={{ ...poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.84, 1.3), bajo: false, oro }} portada={<><h1 className="medio">{total >= s.previstas ? 'Entreno completo' : `Te ${s.previstas - total === 1 ? 'falta' : 'faltan'} ${s.previstas - total} series`.replace(/ 1 series$/, ' 1 serie')}</h1><Balance s={s} /></>}>
@@ -141,14 +140,14 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
     if (v.kg === null && !corporal) { avisar('Pon primero los kilos.'); kilos.current?.querySelector('input')?.focus(); return } // un cero por descuido estropearía su progreso
     if (!seguro) { const q = pesoRaro(x.sesiones.map((s) => edita && s.id === sesion.id ? { ...s, series: { ...s.series, [edita.id]: { ...edita, borrada: true } } } : s), ej.id, v.kg ?? 0, ej.salto); if (q) { dudaRir.current = rir; return ponDuda(q) } }
     ocupado.current = true; setTimeout(() => { ocupado.current = false }, 600) // un doble toque no guarda dos series
-    const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir, at: Date.now(), ...(edita?.extra && { extra: edita.extra }), ...(edita ? edita.cam && edita.reps === v.reps && { cam: edita.cam } : medida.current?.g.length === v.reps && { cam: medida.current }) }, marca = superaMarca(x.sesiones, s, carga), sube = edita ? null : ascenso(x, sesion, s, ej, sexoDe(x))
+    const s: Serie = { id: edita?.id ?? crypto.randomUUID(), ejercicioId: ej.id, itemId: item.id, orden: edita?.orden ?? (hechas.at(-1)?.orden ?? -1) + 1, kg: v.kg ?? 0, reps: v.reps, rir, at: Date.now(), ...(edita?.extra && { extra: edita.extra }), ...(edita ? edita.cam && edita.reps === v.reps && { cam: edita.cam } : medida.current?.g.length === v.reps && { cam: medida.current }) }, marca = superaMarca(x.sesiones, s, carga), sube = edita ? null : avanza(x, sesion, s, ej, hoy())
     if (!(await ponerSerie(d, x, sesion, s))) return
     if (!edita) medida.current = null
     const lectura=edita?'':lecturaSerie(s,pide,previa?.series[k],k+1>=item.series,!!semana?.descarga)
     const siguientePauta=seriesDe(item)[k+1]
     orientar(edita?'':lectura+(siguientePauta?' Siguiente: '+(siguientePauta.amrap?'AMRAP':siguientePauta.repMin+'–'+siguientePauta.repMax+' reps, RIR '+siguientePauta.rir+(siguientePauta.rirMax!==undefined?'–'+siguientePauta.rirMax:'')):'')+(tecnica(s.cam)?' Cámara, '+tecnica(s.cam):''))
     if(!edita&&!marca&&!sube&&k+1<item.series&&s.rir!==null&&!pide.amrap&&(s.rir<pide.rir||s.reps<pide.repMin))avisar('Live Coach: '+lectura)
-    if (sube) ponGloria([{ tipo: 'rango', a: sube, peso: pesoEn(x.dias, sesion.fecha) }]); else if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
+    if (sube) ponGloria([{ tipo: 'avance', a: sube }]); else if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
     if (!edita) { motor.destello(true); ponGolpe((q) => q + 1) }
     if (marca && !sube) avisar(marca.tipo === 'peso' ? `Tu mayor peso en ${ej.nombre}: ${num(s.kg, 2)} kg. Antes, ${num(marca.antes.kg, 2)} kg.` : `Nueva mejor marca en ${ej.nombre}: ${textoSerie(s, ej)}. Antes, ${textoSerie(marca.antes, ej)}.`)
     if (edita) { ponEdita(null); return }

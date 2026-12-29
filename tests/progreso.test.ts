@@ -5,9 +5,10 @@ import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import type { Ejercicio, Plantilla, Rutina, Serie } from '../src/dominio/tipos.ts'
 import { validar } from '../src/dominio/validar.ts'
 import { adn, formaDe, seSale } from '../src/progreso/adn.ts'
-import { aIgualCarga, alCerrar, carrera, cerradas, comparar, continuidad, CRITERIO, criterioDe, duelo, fantasma, historia, lecturas, marcador, paraGanar, resumen, seisSemanas } from '../src/progreso/calculo.ts'
+import { aIgualCarga, avanza, carrera, cerradas, comparar, continuidad, CRITERIO, criterioDe, duelo, fantasma, historia, lecturas, marcador, paraGanar, resumen, seisSemanas } from '../src/progreso/calculo.ts'
+import { alCerrar } from '../src/arena/cierre.ts'
 import { comoQue, tramoDe } from '../src/progreso/periodos.ts'
-import { ascenso, baremo, BANCA, CON_BAREMO, normaDe, perfil, pesoEn, rangoDe, RANGOS } from '../src/progreso/rangos.ts'
+import { baremo, BANCA, CON_BAREMO, normaDe, perfil, pesoEn, rangoDe, RANGOS } from '../src/progreso/rangos.ts'
 
 const EJ = new Map(EJERCICIOS.map((e) => [e.id, e])), banca = EJ.get('press-banca')!, dom = EJ.get('dominadas')!, HOY = '2026-03-30'
 let n = 0
@@ -30,7 +31,7 @@ describe('constancia', () => {
     const a = dia(HOY, [serie(100, 8)]), b = dia(HOY, Array.from({ length: 30 }, () => serie(100, 8))); expect(carrera(cerradas([a], HOY), HOY).xp).toBe(300); expect(carrera(cerradas([a, b], HOY), HOY).xp).toBe(300)
   })
   it('cerrar suma una vez, y corregir una sesión cerrada no suma', () => {
-    const a = dia('2026-03-23', [serie(95, 8)]), s = dia(HOY, [serie(100, 8)], { fin: null }), r = alCerrar(exp([a, s]), s, HOY)!; expect(r.xp).toBe(300); expect(r.trofeos.map((t) => t.nombre)).toEqual(['Dos seguidas', 'Club 100']); expect(alCerrar(exp([a, { ...s, fin: 9 }]), { ...s, fin: 9 }, HOY)).toBeNull()
+    const a = dia('2026-03-23', [serie(95, 8)]), s = dia(HOY, [serie(100, 8)], { fin: null }), x = (ss: S[]) => ({ ...exp(ss), id: 'c' + ++n, objetivos: [], revisiones: [], reconocimientos: [], vitrina: [], tareas: [] }) as unknown as Expediente, r = alCerrar(x([a, s]), EJ, s, HOY)!; expect(r.dias).toBe(2); expect(r.xp).toBeGreaterThan(0); expect(r.medallas.map((m) => m.nombre)).toContain('Club 100'); const c = { ...s, fin: 9 }; expect(alCerrar(x([a, c]), EJ, c, HOY)).toBeNull()
   })
   it('borrar la serie quita también el trofeo', () => { expect(carrera(cerradas([dia(HOY, [{ ...serie(200, 1), borrada: true }, serie(60, 8)])], HOY), HOY).trofeos.find((t) => t.id === 'Club 200')!.v).toBe(60) })
 })
@@ -48,11 +49,10 @@ describe('rangos', () => {
     const d = dia(HOY, [serie(20, 6, 1, 'dominadas')]); expect(rangoDe(exp([d]), dom, 'hombre')).toBeNull(); expect(rangoDe(exp([d], [{ fecha: HOY, peso: 80 }]), dom, 'hombre')!.kg).toBe(100)
   })
   it('sin elegir baremo no hay rango: no se supone', () => { expect(rangoDe(exp([dia(HOY, [serie(100, 5)])]), banca, null)).toBeNull(); expect(perfil(exp([dia(HOY, [serie(100, 5)])]), EJ, null).por).toEqual([]) })
-  it('el ascenso salta una vez, no el primer día, y no al repetir', () => {
-    const v = dia('2026-03-20', [serie(97.5, 5)]), nueva = serie(100, 5), s = dia(HOY, [nueva], { fin: null }), p = [{ fecha: HOY, peso: 85 }, { fecha: '2026-03-20', peso: 85 }]
-    expect(ascenso(exp([v, s], p), s, nueva, banca, 'hombre')).toMatchObject({ de: 1, a: 2, siguiente: 120 }); expect(ascenso(exp([s], p), s, nueva, banca, 'hombre')).toBeNull()
-    const otra = serie(102.5, 5), s2 = { ...s, series: { ...s.series, [otra.id]: otra } }; expect(ascenso(exp([v, s2], p), s2, otra, banca, 'hombre')).toBeNull()
-    const prim = dia(HOY, [serie(60, 8), nueva], { fin: null }); expect(ascenso(exp([prim], p), prim, nueva, banca, 'hombre')).toBeNull()
+  it('un escalón sobre el primer día salta una vez, no el primer día, y no al repetir', () => {
+    const v = dia('2026-03-20', [serie(80, 5)]), nueva = serie(100, 5), s = dia(HOY, [nueva], { fin: null })
+    const r = avanza(exp([v, s]), s, nueva, banca, HOY)!; expect(r.a).toBeGreaterThan(r.de); expect(r.pct).toBeGreaterThan(20); expect(avanza(exp([s]), s, nueva, banca, HOY)).toBeNull()
+    const otra = serie(101, 5), s2 = { ...s, series: { ...s.series, [otra.id]: otra } }; expect(avanza(exp([v, s2]), s2, otra, banca, HOY)).toBeNull()
   })
   it('el rango global pide tres patrones', () => {
     const p = [{ fecha: HOY, peso: 85 }], s = (ids: string[]) => exp([dia(HOY, ids.map((i) => serie(100, 8, 1, i)))], p); expect(perfil(s(['press-banca', 'sentadilla']), EJ, 'hombre').global).toBeNull(); expect(perfil(s(['press-banca', 'sentadilla', 'peso-muerto']), EJ, 'hombre').global).not.toBeNull()

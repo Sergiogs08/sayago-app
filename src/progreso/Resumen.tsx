@@ -7,18 +7,18 @@ import { Trazo } from '../ui/iconos.tsx'
 import { Dialogo, Segmento } from '../ui/piezas.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { carrera, cerradas, resumen } from './calculo.ts'
-import { acabada, laminaMarca, laminaRango, laminasDe, type Lamina } from './laminas.ts'
+import { acabada, laminaMarca, laminaAvance, laminasDe, type Lamina } from './laminas.ts'
 import { tramoDe, type Periodo } from './periodos.ts'
-import { perfil, type Ascenso } from './rangos.ts'
-import { sexoDe } from './sexo.ts'
+import { arena } from '../arena/estado.ts'
+import type { Avance } from './calculo.ts'
 import './progreso.css'
 
 /** Enseña la imagen acabada con sus botones. En iPhone el archivo tiene que estar hecho antes de tocar «Compartir», o el sistema no abre su hoja. */
-export function Postal({ que, cerrar }: { que: { tipo: 'rango'; a: Ascenso; peso: number | null } | ({ tipo: 'marca' } & { m: Parameters<typeof laminaMarca>[0] }); cerrar: () => void }) {
+export function Postal({ que, cerrar }: { que: { tipo: 'avance'; a: Avance } | ({ tipo: 'marca' } & { m: Parameters<typeof laminaMarca>[0] }); cerrar: () => void }) {
   const [l, pon] = useState<Lamina | null>(null), [mal, ponMal] = useState(false)
-  useEffect(() => { let v = true; (que.tipo === 'rango' ? laminaRango(que.a, que.peso) : laminaMarca(que.m)).then((q) => { if (v) pon(q) }).catch(() => { if (v) ponMal(true) }); return () => { v = false } }, []) // eslint-disable-line
+  useEffect(() => { let v = true; (que.tipo === 'avance' ? laminaAvance(que.a) : laminaMarca(que.m)).then((q) => { if (v) pon(q) }).catch(() => { if (v) ponMal(true) }); return () => { v = false } }, []) // eslint-disable-line
   const b = useImagen(l, 'sayago-marca')
-  return <Dialogo titulo={que.tipo === 'rango' ? 'Tu ascenso en una imagen' : 'Tu marca en una imagen'} cerrar={cerrar}>
+  return <Dialogo titulo={que.tipo === 'avance' ? 'Tu avance en una imagen' : 'Tu marca en una imagen'} cerrar={cerrar}>
     {mal ? <p className="error" role="alert">No se ha podido dibujar la imagen. Cierra y vuelve a intentarlo.</p> : b ? <img className="cartel" src={b.u} alt={l!.dice} /> : <div className="cartel espera" role="status"><span className="oculto">Dibujando</span></div>}
     <Botones b={b} /><p className="suave chica">Solo lleva lo que ves aquí: ni tu nombre, ni tu peso, ni tus medidas.</p>
   </Dialogo>
@@ -37,9 +37,9 @@ const DURA = 6.5
 const PER = [['semana', 'Semana'], ['mes', 'Mes'], ['ano', 'Año']] as const
 /** El resumen del periodo, en láminas que se pasan como una historia: tocar a los lados cambia, mantener para */
 export function Resumido({ de = 'mes', atras: a0 = 0, cerrar }: { de?: Periodo; atras?: number; cerrar: () => void }) {
-  const { d, x } = useSujeto(), ref = hoy(), [p, ponP] = useState<Periodo>(de), [atras, ponA] = useState(a0), tr = tramoDe(p, atras, ref), r = useMemo(() => resumen(x, d.ejercicios, tr.desde, tr.hasta), [x, d.ejercicios, tr.desde, tr.hasta]), primero = useMemo(() => cerradas(x.sesiones, ref)[0]?.fecha ?? ref, [x.sesiones, ref])
+  const { d, x } = useSujeto(), ref = hoy(), [p, ponP] = useState<Periodo>(de), [atras, ponA] = useState(a0), tr = tramoDe(p, atras, ref), ar = arena(x, d.ejercicios, ref), r = useMemo(() => { const q = resumen(x, d.ejercicios, tr.desde, tr.hasta); return q && { ...q, xp: Math.round(ar.gana.reduce((a, g) => g.f >= tr.desde && g.f <= tr.hasta ? a + g.xp : a, 0)) } }, [x, d.ejercicios, tr.desde, tr.hasta, ar]), primero = useMemo(() => cerradas(x.sesiones, ref)[0]?.fecha ?? ref, [x.sesiones, ref])
   const [ls, ponL] = useState<Lamina[] | null>(null), [i, ponI] = useState(0), [mal, ponMal] = useState(false), [fija, ponFija] = useState(motor.quieto), lz = useRef<HTMLCanvasElement>(null), barra = useRef<HTMLOListElement>(null), para = useRef(false)
-  useEffect(() => { ponL(null); ponI(0); ponMal(false); if (!r) return; let v = true; const ss = cerradas(x.sesiones, tr.hasta); laminasDe(r, p, tr.nombre, tr.corto, carrera(ss, tr.hasta, x.pausas), perfil(x, d.ejercicios, sexoDe(x))).then((q) => { if (v) ponL(q) }).catch(() => { if (v) ponMal(true) }); return () => { v = false } }, [r]) // eslint-disable-line
+  useEffect(() => { ponL(null); ponI(0); ponMal(false); if (!r) return; let v = true; const ss = cerradas(x.sesiones, tr.hasta); laminasDe(r, p, tr.nombre, tr.corto, { ...carrera(ss, tr.hasta, x.pausas), nivel: ar.nivelEn(tr.hasta), en: tr.hasta >= ref ? ar.en : 0 }).then((q) => { if (v) ponL(q) }).catch(() => { if (v) ponMal(true) }); return () => { v = false } }, [r]) // eslint-disable-line
   const l = ls?.[i] ?? null, b = useImagen(l, `sayago-${tr.nombre.toLowerCase().replace(/\s+/g, '-')}`), n = ls?.length ?? 0, va = (k: number) => { if (k < 0 || k >= n) return; sonar('muesca'); ponI(k) }
   useEffect(() => {
     const c = lz.current, g = c?.getContext('2d'); if (!l || !c || !g) return; let raf = 0, t = 0, antes = performance.now(); if (l.id === 'kilos' || l.id === 'rango') sonar('serie', i)
