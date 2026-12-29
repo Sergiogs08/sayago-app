@@ -56,11 +56,13 @@ Niveles, medallas, jefes, temporadas y colecciones **no se guardan**: se calcula
 
 La voz va dentro del registro, hasta 20 segundos. La base solo acepta un audio propio y un trazo de firma.
 
-### Migración pendiente de permiso
+### Migración, con permiso y sin aplicar
 
-`supabase/migrations/20261230000001_arena.sql`. **No está aplicada en la base real.** Hasta que se aplique, Arena se ve entera, pero el servidor rechaza dedicar medallas, validar técnica, terminar lecciones y guardar la decoración.
+`supabase/migrations/20261230000001_arena.sql`. **No está aplicada en la base real** (comprobado el 29/12/2026: allí la última es `escala`). Sergio autorizó ese día aplicarla **cuando las ramas estén integradas**, no antes. El permiso es para esta migración; la de Estudio necesita el suyo. Hasta que se aplique, Arena se ve entera, pero el servidor rechaza dedicar medallas, validar técnica, terminar lecciones y guardar la decoración.
 
-Solo añade: lee la lista de clases y `privado.aplicar` como estén y suma lo suyo. **Tiene que ir después de cualquier otra migración que las cambie**, como `20261229000001_estudio.sql` de `claude/nifty-rubin-jryvtq`. Si otra las reescribe más tarde, basta con repetirla. Si encuentra algo que no espera, se detiene sin cambiar nada. Probada sola y encima de la de Estudio.
+Solo añade: lee la lista de clases y `privado.aplicar` como estén y suma lo suyo. **Tiene que ir después de cualquier otra migración que las cambie**, como `20261229000001_estudio.sql` de `claude/nifty-rubin-jryvtq`. Si otra las reescribe más tarde, basta con repetirla. Si encuentra algo que no espera, se detiene sin cambiar nada. Probada sola, encima de la de Estudio y encima de las dos que hay en la rama integrada.
+
+`claude/optimistic-newton-pr3yp3` fusionó Arena en `3f2b459`, con la migración vieja `20261229000001_arena.sql`. Al traer lo último, esa se quita y queda esta en su lugar, después de `20261229000002_estudio.sql`. Si se conservan las tres, también funciona y el aviso de una medalla llega una sola vez.
 
 ## Diez ciclos de perfeccionamiento
 
@@ -109,11 +111,11 @@ Calculado con `git merge-tree`, sin fusionar nada, el 29/12/2026:
 | Rama | Archivos que chocan |
 | --- | --- |
 | `claude/awesome-shannon-q0fj7m` (`66f39fc`) y `claude/modest-allen-27bge7` (`66d66e7`) | `Hoy.tsx`, `analisis.ts`, `Editor.tsx`, `vite.config.ts` |
-| `claude/optimistic-newton-pr3yp3` (`4ee4c41`) | `Entreno.tsx`, `analisis.ts`, `Logros.tsx`, `Temporada.tsx`, `tests/e2e/progreso.mjs`, `vite.config.ts` |
+| `claude/optimistic-newton-pr3yp3` (`cc519b0`, ya con Arena hasta `3f2b459`) | `DECISIONES.md`, `Logros.tsx`, `Pasaporte.tsx` |
 | `claude/nifty-rubin-jryvtq` (`b77e0bf`) | `Entreno.tsx`, `Hoy.tsx`, `analisis.ts`, `operaciones.ts`, `pendientes.ts`, `Atleta.tsx`, `App.tsx` |
 
 - En `Hoy.tsx`, `Editor.tsx`, `pendientes.ts` y `Atleta.tsx` el choque no es de Arena: viene de `4fe215b`, la base de esta rama.
-- En `Logros.tsx` y `Temporada.tsx`, quedarse con esta versión: la otra conserva el reto entre personas.
+- En `Logros.tsx` y `Pasaporte.tsx`, vale el diseño de la rama integrada, que ya no tiene el reto. De aquí solo falta que el año y el alias midan al menos 44 px de alto y decir «medallas» en vez de «trofeos».
 - En `vite.config.ts` hacen falta las dos cosas: lo de la otra rama y la separación de `arena-3d`.
 - `aplicar` y la lista de clases: ver la migración, arriba.
 
@@ -122,7 +124,7 @@ Calculado con `git merge-tree`, sin fusionar nada, el 29/12/2026:
 | Qué | Resultado |
 | --- | --- |
 | `npx vitest run` sin servidor | 335 de 335 |
-| `tests/servidor.test.ts`, Supabase local, con la migración sola y encima de la de Estudio | 55 de 55 en ambos casos |
+| `tests/servidor.test.ts`, Supabase local, con la migración sola, encima de la de Estudio y encima de las dos integradas | 55 de 55 en los tres casos |
 | `npm run build` y `npm run build:pruebas` | Bien |
 | `arena.mjs`: 13 salas, uso, 3D y preparador, a 360, 390 y 1440 | Bien |
 | `progreso.mjs`, `publicada.mjs`, `caida.mjs`, `avisos.mjs`, `ayudas.mjs`, `escaner.mjs`, `nutricion.mjs` | Bien |
