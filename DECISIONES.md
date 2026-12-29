@@ -277,3 +277,13 @@ Decisión de Sergio, por encima de cualquier otra anterior sobre competición. D
 - **El peso corporal no se premia nunca**, ni como objetivo cumplido.
 - **Casi nada se guarda.** Solo lo que concede el preparador y lo que elige el atleta; lo demás se calcula de los registros.
 - **La migración solo añade.** No reescribe las funciones del servidor que comparten varias ramas.
+
+## Coaching Studio (29/12/2026)
+- **Una corrección no es un vídeo nuevo.** Son sucesos con su milisegundo, trazos y voz sobre el original. Pesa lo que la voz, se ve con toda la calidad y el original no se toca. Montar un vídeo en el móvil tardaría minutos y ocuparía el plan gratuito en semanas.
+- **Manda el reloj de la voz.** El vídeo se ajusta a ella y no al revés: un salto de imagen se perdona, una voz cortada no.
+- **Coordenadas de 0 a 10.000 sobre la imagen.** El mismo trazo cae en el mismo sitio en cualquier pantalla. El ángulo se mide sobre la proporción real de la imagen.
+- **Los estados se calculan.** Guardarlos obligaría a mantenerlos a la vez en dos móviles sin conexión.
+- **Las cifras de Cinema se congelan al prepararla.** Si la persona corrige un peso después, la revisión sigue enseñando lo que se comentó.
+- **Coach Intelligence no pone nota.** Cuenta lo hecho y lo que falta. Una nota inventada llevaría a corregir para el número.
+- **Con el permiso nuevo, los vídeos de un ejercicio van al expediente y no al chat.** En el chat se perdían entre mensajes.
+- **Live Session, de momento, solo diseñada**: sin repetidor de pago parte de las llamadas no conecta, y ese gasto lo decide Sergio.

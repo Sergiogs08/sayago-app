@@ -6,7 +6,8 @@ import { textoSerie } from '../dominio/analisis.ts'
 import { corta, hoy, sumar } from '../dominio/fechas.ts'
 import { casar, ENTERA, estadoEn, prepara } from '../dominio/pista.ts'
 import { porError } from '../dominio/oficio.ts'
-import { erroresDe, estadoCorreccion, evaluacionDe } from '../dominio/tecnica.ts'
+import { erroresDe, estadoCorreccion, evaluacionDe, revisada } from '../dominio/tecnica.ts'
+import { evaluar } from './acciones.ts'
 import type { Apunte, Correccion, Modo2, Toma } from '../dominio/tipos.ts'
 import { useMarco, useMedia, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
@@ -30,7 +31,7 @@ export function Estudio({ que }: { que: string }) {
 }
 
 function Mesa({ toma, previa, salir }: { toma: Toma & { id: string }; previa?: Correccion & { id: string }; salir: () => void; volver: string }) {
-  const { d, x } = useSujeto(), ej = d.ejercicios.get(toma.ejercicioId), nombre = x.ficha.nombre.split(' ')[0]!, ancho = useMedia('(min-width: 900px)')
+  const { d, x } = useSujeto(), { avisar } = useMarco(), ej = d.ejercicios.get(toma.ejercicioId), nombre = x.ficha.nombre.split(' ')[0]!, ancho = useMedia('(min-width: 900px)')
   // Si la serie responde a una corrección que no se ha dado por buena, la nueva continúa ese hilo
   const sigue = previa?.sigue ?? (toma.de && x.correcciones.some((c) => c.id === toma.de && estadoCorreccion(x, c) !== 'conseguida') ? toma.de : undefined)
   const [id] = useState(() => previa?.id ?? nuevoId()), [c, ponC] = useState<Correccion>(() => previa ?? { ejercicioId: toma.ejercicioId, tomaId: toma.id, titulo: '', texto: '', errores: [], figuras: [], apuntes: [], estado: 'borrador', creada: new Date().toISOString(), ...(sigue && { sigue }) }), ref = useRef(c); ref.current = c
@@ -79,12 +80,14 @@ function Mesa({ toma, previa, salir }: { toma: Toma & { id: string }; previa?: C
   useRueda(m, '.estudio .escenario')
 
   const kilos = toma.serie ? textoSerie(toma.serie, ej) : '', sinNada = !c.texto.trim() && !c.figuras.length && !c.apuntes.length && !c.narracion, muescas = [...c.apuntes.map((k) => ({ en: k.en, a: true })), ...c.figuras.filter((f) => f.dura >= 0).map((f) => ({ en: f.en, a: false }))], v = q?.vista.z ?? 1
+  // Sin nada anotado, lo único que cabe decir es que está bien: un toque y sale de la cola. En cuanto se anota algo, el botón pasa a enviar
+  const bien = !algo && !g && !sigue && !!toma.lista && !revisada(x, toma), darBien = async () => { if (await evaluar(d, x, { ejercicioId: toma.ejercicioId, tomaId: toma.id, veredicto: 'bien', notas: {}, texto: '' })) { avisar('Apuntado: serie vista, sin nada que corregir.'); salir() } }
   const datos = <Datos c={c} cambia={cambia} ejercicioId={toma.ejercicioId} nombre={nombre} toma={toma} irA={(en) => { q?.ir(en); if (!ancho) ponPanel(false) }} editar={(k) => ponApunta(k)} />
   return createPortal(<main className={'estudio' + (g ? ' en-rodaje' : '')} aria-label={`Corregir ${ej?.nombre ?? 'la serie'}`}>
     <header className="estudio-cab"><button type="button" className="icono" aria-label="Salir del estudio" onClick={() => g ? ponHoja('salir') : salir()}><Trazo n="cerrar" /></button><div className="crece"><h1>{ej?.nombre ?? 'Serie'}</h1><p className="suave chica recorta">{x.ficha.nombre}, {nombreToma(toma, kilos)}{toma.nota ? `. «${toma.nota}»` : ''}</p></div>
       {!ancho && <button type="button" className="boton chico" onClick={() => ponPanel(true)}>Notas{c.apuntes.length ? ` ${c.apuntes.length}` : ''}</button>}
       {ancho && <button type="button" className="icono" aria-label="Atajos de teclado" onClick={() => ponHoja('ayuda')}><Trazo n="teclado" /></button>}
-      <button type="button" className="boton chico principal" disabled={sinNada || !!g} onClick={() => ponHoja('enviar')}>Enviar</button></header>
+      {bien ? <button type="button" className="boton chico principal" onClick={() => void darBien()}>Está bien</button> : <button type="button" className="boton chico principal" disabled={sinNada || !!g} onClick={() => ponHoja('enviar')}>Enviar</button>}</header>
     <Utiles z={z} />
     <div className="estudio-centro">
       <Escenario a={a} b={c.con ? b : null} mesa={pon} etiqueta="Serie del atleta. Dibuja encima." data-util={z.util} {...z.dedos}>

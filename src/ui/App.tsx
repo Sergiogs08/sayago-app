@@ -35,8 +35,12 @@ import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const Arena = lazy(() => import('../arena/ui/Arena.tsx'))
-const PaginaCine = lazy(() => import('../estudio/Cine.tsx').then((m) => ({ default: m.PaginaCine })))
-const Tecnica = lazy(() => import('../estudio/Tecnica.tsx').then((m) => ({ default: m.Tecnica })))
+const traeCine = () => import('../estudio/Cine.tsx'), traeTecnica = () => import('../estudio/Tecnica.tsx')
+const PaginaCine = lazy(() => traeCine().then((m) => ({ default: m.PaginaCine })))
+const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
+/** Con la app ya quieta se adelanta el código del estudio: al tocar una corrección no hay pantalla en blanco */
+const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
+const Abriendo = () => <Lamina titulo="Abriendo"><p className="suave" role="status">Abriendo</p></Lamina>
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -138,6 +142,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
   const [premios, celebrar] = useState<Premio[]>([])
   const marco = useMemo<Marco>(() => ({ pref, avisar, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
+  useEffect(() => prep ? undefined : adelanta(), [prep])
   const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
@@ -160,9 +165,9 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
               {d.ampliado(yo) ? <Route path="/dia/:fecha?">{(p) => <MiDia fecha={p.fecha} />}</Route> : <Route path="/dia/:fecha?"><Redirect to="/permiso" replace /></Route>}
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
-              <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={p.que} /></Suspense>}</Route>
-              <Route path="/correccion/:id">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
-              <Route path="/cine/:id?">{(p) => p.id ? <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><PaginaCine id={p.id} /></Suspense> : <Redirect to="/revision" replace />}</Route>
+              <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Abriendo />}><Tecnica que={p.que} /></Suspense>}</Route>
+              <Route path="/correccion/:id">{(p) => <Suspense fallback={<Abriendo />}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
+              <Route path="/cine/:id?">{(p) => p.id ? <Suspense fallback={<Abriendo />}><PaginaCine id={p.id} /></Suspense> : <Redirect to="/revision" replace />}</Route>
               <Route path="/permiso">{d.tecnica(yo) ? <Redirect to={new URLSearchParams(location.search).get('para') === 'tecnica' ? '/tecnica' : '/dia'} replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
