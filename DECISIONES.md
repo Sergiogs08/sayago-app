@@ -262,3 +262,8 @@ Sergio pidió que el entrenador tuviera una cara concreta y elegida por él. Va 
 - **Primero en español.** El catálogo mezclaba nombres franceses y alemanes entre lo más usado. Ahora toma el nombre en español de cada ficha y une las formas de escribir una marca. 239.947 productos, con los suplementos que se compran por internet.
 - **589 alimentos básicos** (eran 149): platos caseros, cortes, verduras, bebidas y comida rápida. Frescos, de USDA; preparados, la mediana de los productos que se venden. Cómo se hace: `tools/alimentos/basicos.py`.
 - De las cadenas de comida rápida solo entra la carta de España o lo que aquí se llama igual. Faltan muchos platos porque nadie los ha subido.
+
+## SAYAGO Academy y Arena (29/12/2026)
+- **Academy es la última fase.** Enseñar pantallas que aún cambian obligaría a rehacer cada tutorial. Orden y condiciones: `ROADMAP.md`.
+- **Arena es solo individual, de forma permanente** (decisión de Sergio). Sin rankings, comparaciones entre asesorados, clasificaciones públicas, competición, retos colectivos ni presión social. Prevalece sobre cualquier documento anterior que hable de rankings opcionales, como `CONTINUIDAD_CLAUDE.md`.
+- **Aprender a usar la app no acredita técnica.** Los logros de Academy van en su propia categoría.
