@@ -117,7 +117,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
               <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={p.que} /></Suspense>}</Route>
               <Route path="/correccion/:id">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
-              <Route path="/permiso">{d.tecnica(yo) ? <Redirect to="/dia" replace /> : <Consentimiento ampliar />}</Route>
+              <Route path="/permiso">{d.tecnica(yo) ? <Redirect to={new URLSearchParams(location.search).get('para') === 'tecnica' ? '/tecnica' : '/dia'} replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
               <Route path="/mensajes"><Chat atletaId={yo} con="Tu preparador" /></Route>

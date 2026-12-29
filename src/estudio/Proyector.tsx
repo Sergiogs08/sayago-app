@@ -11,7 +11,9 @@ import { Reloj } from './mesa.ts'
  * Enseña una corrección. Con explicación, la voz lleva el vídeo, el aumento y los trazos. Sin ella, o al tocar «Explorar»,
  * el vídeo se recorre a mano y se para solo en cada apunte.
  */
-export function Proyector({ c, x, visto, muda }: { c: Correccion; x: Tecnico; /** ha llegado hasta el final */ visto?: () => void; /** solo para probarla mientras se prepara */ muda?: boolean }) {
+export function Proyector({ c: llega, x, visto, muda }: { c: Correccion; x: Tecnico; /** ha llegado hasta el final */ visto?: () => void; /** solo para probarla mientras se prepara */ muda?: boolean }) {
+  // Cada sincronización trae el registro como un objeto nuevo: si por dentro es el mismo, no se toca nada, o la voz se pararía sola a mitad
+  const clave = useMemo(() => JSON.stringify(llega), [llega]), c = useMemo(() => llega, [clave]) // eslint-disable-line
   const n = c.narracion, ta = x.tomas.find((t) => t.id === c.tomaId), tb = c.con ? x.tomas.find((t) => t.id === c.con) : undefined, a = useArchivo(ta && !ta.sinVideo ? ta.archivo.ruta : null), b = useArchivo(tb?.archivo.ruta), voz = useArchivo(n?.voz?.ruta)
   const { m, hay, pinta, pon } = useMesa(), [modo, ponModo] = useState<'guiada' | 'libre'>(n ? 'guiada' : 'libre'), pista = useMemo(() => n && prepara(n), [n]), medio = useRef<HTMLVideoElement>(null), rel = useRef<Reloj | null>(null), [vel, ponVel] = useState(1), [rit, ponRit] = useState(1), [aqui, ponAqui] = useState<string | null>(null), dicho = useRef(false), listo = !!a.url && (!n?.voz || !!voz.url || !!voz.error)
   const guiada = modo === 'guiada' && !!n
@@ -29,8 +31,8 @@ export function Proyector({ c, x, visto, muda }: { c: Correccion; x: Tecnico; /*
     if (q.dur && q.pos > q.dur * 0.92 && !dicho.current && !n) { dicho.current = true; visto?.() }
   })
   const q = m.current, r = rel.current, t = guiada ? r?.ahora() ?? 0 : (q?.pos ?? 0) * 1000, dur = guiada ? n!.dur : (q?.dur || ta?.archivo.dur || 0) * 1000, anda = guiada ? !!r?.marcha : !!q?.marcha
-  const alternar = () => { if (!q) return; if (guiada) { if (!r) return; if (r.marcha) { r.para(); q.para() } else void r.anda().then(() => { q.marcha = true; q.pide(); pinta() }).catch(() => pinta()) } else if (q.marcha) q.para(); else { q.ritmo = rit; ponAqui(null); q.anda() } pinta() }
-  const saltar = (ms: number) => { if (!q) return; if (guiada) { r!.ir(ms); q.pide() } else { q.ir(ms / 1000); antes.current = ms / 1000 } pinta() }
+  const alternar = () => { if (!q || !listo) return; const r = rel.current /* el de ahora, no el del último pintado: puede acabar de llegar la voz */; if (guiada) { if (!r) return; if (r.marcha) { r.para(); q.para() } else void r.anda().then(() => { q.marcha = true; q.pide(); pinta() }).catch(() => pinta()) } else if (q.marcha) q.para(); else { q.ritmo = rit; ponAqui(null); q.anda() } pinta() }
+  const saltar = (ms: number) => { if (!q) return; if (guiada) { rel.current?.ir(ms); q.pide() } else { q.ir(ms / 1000); antes.current = ms / 1000 } pinta() }
   const marcas = guiada ? c.figuras.filter((f) => f.t !== undefined).map((f) => f.t!) : [...c.apuntes.map((e) => e.en * 1000), ...c.figuras.filter((f) => f.dura >= 0).map((f) => f.en * 1000)], apunte = c.apuntes.find((e) => e.id === aqui)
   if (!ta || ta.sinVideo) return <div className="escenario vacio"><p>{ta ? `El vídeo del ${corta(ta.fecha)} se liberó para ahorrar espacio.` : 'Este vídeo se ha borrado.'} El texto de la corrección sigue debajo.</p></div>
   return <div className="proyector">
@@ -38,6 +40,7 @@ export function Proyector({ c, x, visto, muda }: { c: Correccion; x: Tecnico; /*
       {n?.voz && <video ref={medio} className={'cara' + (n.voz.imagen ? '' : ' solo-voz')} src={voz.url || undefined} playsInline preload="auto" hidden={!guiada} muted={muda} />}
       {!anda && listo && <span className="gran-play" aria-hidden="true"><Trazo n="ver" /></span>}
       {(q?.modo === 'lado' && tb) && <><span className="cartel-dia uno">{corta(ta.fecha)}</span><span className="cartel-dia dos">{corta(tb.fecha)}</span></>}
+      {a.url && !listo && <p className="apunte-aqui" role="status">Trayendo la voz</p>}
       {apunte && <p className="apunte-aqui" role="status">{apunte.texto}</p>}
     </Escenario>
     <div className="lleva">
@@ -47,7 +50,7 @@ export function Proyector({ c, x, visto, muda }: { c: Correccion; x: Tecnico; /*
     </div>
     <div className="fila entre mandos-lleva">
       {!guiada ? <div className="fila"><button type="button" className="boton chico" aria-label="Fotograma anterior" onClick={() => { q?.paso(-1); antes.current = q?.pos ?? 0 }}><Trazo n="atras" /></button><button type="button" className="boton chico" aria-label="Fotograma siguiente" onClick={() => { q?.paso(1); antes.current = q?.pos ?? 0 }}><Trazo n="delante" /></button><button type="button" className="boton chico num" aria-label={`Velocidad, ${rit}`} onClick={() => { const v = rit === 1 ? 0.5 : rit === 0.5 ? 0.25 : 1; ponRit(v); if (q) q.ritmo = v }}>{String(rit).replace('.', ',')}×</button></div>
-        : <button type="button" className="boton chico num" aria-label={`Velocidad de la explicación, ${vel}`} onClick={() => { const v = vel === 1 ? 1.25 : vel === 1.25 ? 1.5 : vel === 1.5 ? 0.75 : 1; ponVel(v); r?.velocidad(v); if (q) q.velo = v }}>{String(vel).replace('.', ',')}×</button>}
+        : <button type="button" className="boton chico num" aria-label={`Velocidad de la explicación, ${vel}`} onClick={() => { const v = vel === 1 ? 1.25 : vel === 1.25 ? 1.5 : vel === 1.5 ? 0.75 : 1; ponVel(v); rel.current?.velocidad(v); if (q) q.velo = v }}>{String(vel).replace('.', ',')}×</button>}
       {n && <button type="button" className="boton chico" onClick={() => ponModo(guiada ? 'libre' : 'guiada')}>{guiada ? 'Explorar el vídeo' : 'Volver a la explicación'}</button>}
     </div>
     {voz.error && <p className="error chica">La voz no está disponible: {voz.error}</p>}

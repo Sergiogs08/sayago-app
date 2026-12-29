@@ -25,7 +25,7 @@ export const Mini = ({ t, children }: { t: T; children?: React.ReactNode }) => <
 /** Technical Passport. `que`: nada, un ejercicio, `ver-<corrección>` o `validar-<corrección>` */
 export function Tecnica({ que }: { que?: string }) {
   const s = useSujeto(), { d, x, soyPreparador } = s
-  if (!d.tecnica(x.id) && !x.tomas.length) return <Lamina titulo="Técnica"><div className="pila"><h1>Técnica</h1>{soyPreparador ? <p className="suave">{x.ficha.nombre.split(' ')[0]} todavía no ha aceptado el permiso para guardar vídeos de técnica. Lo verá al entrar en su técnica o al ir a grabar.</p> : <><p>Graba una serie y tu preparador te la devuelve explicada, con su voz y dibujada encima. Para guardar esos vídeos hace falta que leas y aceptes el permiso ampliado.</p><Link href="/permiso" className="boton principal lleno">Leer y activar</Link></>}</div></Lamina>
+  if (!d.tecnica(x.id) && !x.tomas.length) return <Lamina titulo="Técnica"><div className="pila"><h1>Técnica</h1>{soyPreparador ? <p className="suave">{x.ficha.nombre.split(' ')[0]} todavía no ha aceptado el permiso para guardar vídeos de técnica. Lo verá al entrar en su técnica o al ir a grabar.</p> : <><p>Graba una serie y tu preparador te la devuelve explicada, con su voz y dibujada encima. Para guardar esos vídeos hace falta que leas y aceptes el permiso ampliado.</p><Link href="/permiso?para=tecnica" className="boton principal lleno">Leer y activar</Link></>}</div></Lamina>
   if (que?.startsWith('ver-')) return <Una key={que} id={que.slice(4)} />
   if (que?.startsWith('validar-')) return <Validar key={que} id={que.slice(8)} />
   return que ? <Ficha key={que} ejercicioId={que} /> : <Lista />

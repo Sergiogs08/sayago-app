@@ -57,8 +57,8 @@ export function hilo(x: Tecnico, c: Correccion & Id): (Correccion & Id)[] {
 
 // ——— Echo ———
 export const ecosDe = (x: Tecnico, ejercicioId: string, cuando?: Eco['cuando']) => x.ecos.filter((e) => e.activa && !!e.lista && e.ejercicioId === ejercicioId && (!cuando || e.cuando === cuando))
-/** La que toca al ir a hacer la serie `n` de `total` (la primera es la 1) */
-export function ecoDeSerie(x: Tecnico, ejercicioId: string, n: number, total: number) { const de = (c: Eco['cuando']) => ecosDe(x, ejercicioId, c).at(-1); return (n >= total && total > 1 ? de('ultima') : undefined) ?? (n <= 1 ? de('antes') : de('entre')) ?? null }
+/** La que toca al ir a hacer la serie `n` de `total` (la primera es la 1). La de empezar sigue a mano mientras no toque otra. */
+export function ecoDeSerie(x: Tecnico, ejercicioId: string, n: number, total: number) { const de = (c: Eco['cuando']) => ecosDe(x, ejercicioId, c).at(-1); return (n >= total && total > 1 ? de('ultima') : undefined) ?? (n <= 1 ? de('antes') : de('entre') ?? de('antes')) ?? null }
 
 // ——— Technical Passport ———
 export type EstadoPasaporte = 'por-validar' | 'por-corregir' | 'corrigiendo' | 'reevaluar' | 'conseguida' | 'vista' | 'borrador'

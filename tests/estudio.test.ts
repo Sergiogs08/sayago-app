@@ -64,7 +64,7 @@ describe('de la serie grabada a la corrección conseguida', () => {
   })
   test('Echo elige una sola indicación para cada serie', () => {
     const q = x({ ecos: [eco('a'), eco('e', { cuando: 'entre' }), eco('u', { cuando: 'ultima' }), eco('off', { activa: false }), eco('sin', { lista: undefined })] })
-    expect([1, 2, 3].map((n) => ecoDeSerie(q, 'sentadilla', n, 3)?.id)).toEqual(['a', 'e', 'u']); expect(ecoDeSerie(q, 'press', 1, 3) ?? null).toBeNull()
+    expect([1, 2, 3].map((n) => ecoDeSerie(q, 'sentadilla', n, 3)?.id)).toEqual(['a', 'e', 'u']); expect(ecoDeSerie(q, 'press', 1, 3) ?? null).toBeNull(); expect(ecoDeSerie(x({ ecos: [eco('a')] }), 'sentadilla', 2, 3)?.id).toBe('a')
   })
   test('el pasaporte junta primera, última y mejor, y avisa cuando toca repasar', () => {
     const q = x({ tomas: [toma('t1', 1), toma('t2', 5, { de: 'c1' })], correcciones: [corr('c1', 't1', 2)], evaluaciones: [eva('e0', 't1', '', 2, 'todavia', { k1: 1 }), eva('e1', 't2', 'c1', 6, 'conseguida', { k1: 3 })], pasaportes: new Map([['sentadilla', { ejercicioId: 'sentadilla', criterios: [{ id: 'k1', nombre: 'Profundidad' }], mejor: 't2', reevaluar: '2026-12-20' }]]) })
