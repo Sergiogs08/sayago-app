@@ -8,7 +8,7 @@ import { menos } from '../src/maniqui/mates.ts'
 import { leerCuerpo } from '../src/maniqui/motor.ts'
 import { aire, apoyo, Barra, Cambio, cara, CICLO, esfuerzo, familiaDe, momento, SUBIDAS, TRAMOS } from '../src/maniqui/vida.ts'
 
-const b = readFileSync('public/maniqui/atleta21.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
+const b = readFileSync('public/maniqui/atleta22.bin'), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))
 describe('la vida del atleta', () => {
   it('todas las repeticiones son iguales y ninguna va a tirones', () => {
     expect(TRAMOS.reduce((x: number, y) => x + y, 0)).toBeCloseTo(CICLO, 6)
@@ -26,8 +26,8 @@ describe('la vida del atleta', () => {
     expect(cara(1, 1).aprieta).toBeLessThanOrEqual(0.5); expect(esfuerzo(TRAMOS[0] / 2, true)).toBeLessThan(0.5); expect(esfuerzo(TRAMOS[0] + 0.2, true)).toBe(0)
   })
   it('la cara trae párpados y está tranquila: mira al frente y parpadea de vez en cuando', () => {
-    expect(c.mueca?.length).toBe(c.v * 12); let n = 0, dentro = false
-    for (let t = 0; t < 36; t += 1 / 60) { const q = cara(t); expect(q.aprieta).toBe(0); expect(q.mira).toEqual([0, 0]); const s = q.cierra > 0.8; if (s && !dentro) n++; dentro = s } expect(n).toBeGreaterThan(5); expect(n).toBeLessThan(14)
+    expect(c.mueca?.length).toBe(c.v * 16); let n = 0, dentro = false
+    for (let t = 0; t < 36; t += 1 / 60) { const q = cara(t); expect(q.aprieta).toBe(0); expect(q.sonrie).toBe(0); const s = q.cierra > 0.8; if (s && !dentro) n++; dentro = s } expect(n).toBeGreaterThan(5); expect(n).toBeLessThan(14); expect(cara(0, 0, 1).sonrie).toBeGreaterThan(0.5)
   })
   it('nada pega saltos de un fotograma a otro en ningún ejercicio', () => {
     const mal: string[] = []

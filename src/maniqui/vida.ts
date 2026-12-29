@@ -64,14 +64,16 @@ const t01 = (a: number, b: number, x: number) => { const t = Math.max(0, Math.mi
 const azar = (n: number) => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x) }
 /** Lo que se nota el esfuerzo en la cara: el entrecejo y la mandíbula, sin mueca */
 const APRIETA = 0.42
+/** Sonrisa de serie hecha: con la boca cerrada, sin exagerar */
+const SONRIE = 0.7
 /** Párpados en reposo */
 const PARPADO = 0
 /** Cuánto cuesta ahora mismo, de 0 a 1: lo más duro es la mitad de la subida; al bajar se controla */
 export function esfuerzo(t: number, baja: boolean): number { const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = ((t % CICLO) + CICLO) % CICLO; for (const f of orden) { if (r < TRAMOS[f]) return f % 2 ? 0 : Math.sin((r / TRAMOS[f]) * Math.PI) ** 2 * (f === 2 ? 1 : 0.35); r -= TRAMOS[f] } return 0 }
-/** La cara en el segundo `t`: al frente, con un parpadeo cada pocos segundos y un gesto contenido cuando aprieta */
-export function cara(t: number, duro = 0): Gesto {
+/** La cara en el segundo `t`: al frente, con un parpadeo cada pocos segundos y un gesto contenido cuando aprieta. `contento`: sonríe al acabar la serie */
+export function cara(t: number, duro = 0, contento = 0): Gesto {
   const n = Math.floor(t / 3.6), x = t - n * 3.6 - 0.4 - azar(n) * 2.6, p = x < 0 || x > 0.24 ? 0 : t01(0, 0.08, x) * t01(0.24, 0.11, x)
-  return { aprieta: APRIETA * Math.max(0, Math.min(1, duro)), cierra: PARPADO + (1 - PARPADO) * p, mira: [0, 0] }
+  return { aprieta: APRIETA * Math.max(0, Math.min(1, duro)), cierra: PARPADO + (1 - PARPADO) * p, sonrie: SONRIE * Math.max(0, Math.min(1, contento)) }
 }
 
 const PASO = 1 / 240, QUEDA = -0.0062, W = 16, Z = 0.55
