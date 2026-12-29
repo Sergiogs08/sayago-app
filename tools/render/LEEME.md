@@ -29,6 +29,7 @@ Un solo personaje en toda la app: el de los ejercicios y la estatua de los músc
 | `ajusta.py`, `registra.py`, `musculo.py` | El cuerpo de MHR en el reposo del motor, con las inserciones y el volumen de la escultura anatómica debajo de la piel |
 | `neutra.py AQ_origen AQ`, `talla.py` | Punto de partida de la cabeza: la media del modelo, simétrica, que no es de nadie. Encima se tallan mandíbula, pómulo y ceja y se pinta el pelo |
 | `escultura.py AQ AQ_origen` (usa `fisico.py` y `cincel.py`) | El físico: proporciones, masa por zonas, vientre y surco de cada músculo. Para otra figura de referencia, se cambia aquí el objetivo |
+| `gemelo.py m1.npz m1.npz` | Alisa el gemelo por detrás, donde la malla hacía un escalón |
 | (fuera del repositorio) | Desde la versión 19, la malla de MHR se envuelve sobre las dos esculturas citadas en `public/maniqui/LICENCIA.md` y su relieve se hornea en el atlas. Deja en `AQ` `m1_base.npz`, `t.npz`, `n_esc.npy`, `cav.npy`, `tono.npy` y `ti.npy`, que leen `arma.py` y `exporta.py` |
 | (fuera del repositorio) | Desde la versión 21, la cabeza se esculpe aparte y se une al cuello antes de hornear. El pelo son mechones de malla y los ojos, piezas sueltas con su párpado: llegan a `arma.py` y `exporta.py` en `mechones.npz`, y su trozo de atlas, en `parche.npz` |
 | `proporcion.py` | De `m1_base.npz` a `m1.npz`: ancho de hombros, cuello, cintura, brazos y cabeza, sin mover las articulaciones |
