@@ -13,7 +13,7 @@ await enCada('nutricion', async ({ p, foto }) => {
   await p.goto(URL_ + 'dieta'); await p.locator('.aro-dia').waitFor(); await foto('nutri-vacio')
   // Producto de supermercado, con una errata
   await boton(/^Añadir a /).first().click(); await p.getByLabel('Buscar alimento').fill('yogur griego hacndado'); await D.getByText(/Hacendado/).first().waitFor(); await foto('nutri-busca')
-  await D.locator('.selector .fila-boton').first().click(); await D.getByLabel('Cantidad').fill('150'); await foto('nutri-ficha'); const v = await cifra('dialog .cuenta-kcal'); assert.ok(v > 0); await boton('Apuntar', { exact: true }).last().click(); await D.waitFor({ state: 'detached' }); await p.waitForTimeout(700)
+  await D.locator('.selector .fila-boton').first().click(); await D.getByLabel('Cantidad').fill('150'); if (await boton('Son gramos').count()) { assert.ok(await boton('Apuntar', { exact: true }).last().isDisabled() || await cifra('dialog .cuenta-kcal') > 0); await boton('Son gramos').click() } await foto('nutri-ficha'); const v = await cifra('dialog .cuenta-kcal'); assert.ok(v > 0); await boton('Apuntar', { exact: true }).last().click(); await D.waitFor({ state: 'detached' }); await p.waitForTimeout(700)
   assert.equal(await cifra(), v, 'el total no es lo apuntado')
   // De la app, por unidades y de un toque
   await boton('Apuntar', { exact: true }).click(); await p.getByLabel('Buscar alimento').fill('huevo'); await D.locator('.selector .mando').first().click(); await boton(/^Listo, 1/).click(); const v2 = await cifra(); assert.ok(v2 > v, 'el toque rápido no suma')

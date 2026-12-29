@@ -122,7 +122,7 @@ void main(){ vec3 V=normalize(uOjo-vP), N=normalize(vN), Ng=N;
   float su=le<40.?(ruido(vR*26.)-.5)*(1.-smoothstep(40.,90.,le)):0., poro=piel*(1.-or)*(1.-smoothstep(16.,34.,le))*(1.-pelo);
   /* poros: la piel nunca es lisa, y eso rompe el brillo de plástico */ if(poro>.02) N=normalize(N+(vec3(ruido(vR*58.),ruido(vR*58.+9.),ruido(vR*58.+17.))-.5)*.030*poro);
   /* arcilla gris; en la cabeza, el mapa dice cuánto pelo hay y si es claro u oscuro. Los surcos se oscurecen, la cresta recoge la luz y las fibras apenas se insinúan */
-  float cres=smoothstep(.25,.95,ti)*smoothstep(.30,.95,vA.x), nv=max(0.,dot(N,V)); vec3 m=mix(mix(vec3(.030,.0302,.0335),vec3(.084,.0843,.091),cres),mix(vec3(.004,.004,.0042),vec3(.052,.050,.049),cres),pelo)*(1.+.75*cabe*smoothstep(.90,1.,ti)*(1.-pelo));
+  float cres=smoothstep(.25,.95,ti)*smoothstep(.30,.95,vA.x), nv=max(0.,dot(N,V)); vec3 m=mix(mix(vec3(.030,.0302,.0335),vec3(.084,.0843,.091),cres),mix(vec3(.004,.004,.0042),vec3(.050,.0503,.0545),cres),pelo)*(1.+.75*cabe*smoothstep(.90,1.,ti)*(1.-pelo));
   float rp=mix(mix(.54,.45,cres)+.02*cabe,.80,pelo)+(1.-smoothstep(12.,40.,le))*su*.08; { vec3 n1=dFdx(N), n2=dFdy(N); rp=sqrt(rp*rp+min(.30,.9*(dot(n1,n1)+dot(n2,n2)))); }
   /* el surco entre dos músculos, dibujado: así se lee cada uno aunque la figura mida tres dedos */ float surco=tq.b*(1.-tela)*(1.-cabe); m*=1.-.50*surco;
   vec3 c=mix(barniz(m,N,V,rp,.92*(1.-.7*pelo),s,a),metal(mix(vec3(.13,.137,.150),vec3(.34,.355,.385),cres),N,V,rp,s,a),.06*(1.-pelo))*(1.-.12*surco)+m*.30*max(0.,.5+.5*dot(Ng,uLz))*a*(1.-s*.6)+vec3(.40,.38,.37)*pow(1.-nv,3.)*.10*a*(1.-.85*pelo)+m*(.62*cara*(1.-pelo)+1.05*pelo)*mix(.7,1.,vA.x);

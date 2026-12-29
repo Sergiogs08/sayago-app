@@ -183,12 +183,12 @@ Se entrega como vistas de un travelín, no como escena en tiempo real, porque as
 
 ## Nutrición flexible junto a la dieta cerrada (26/12/2026)
 - **La modalidad es parte de la dieta**, no de la cuenta: se cambia con un borrador, se explica y se aprueba. La cerrada queda exactamente como estaba.
-- **El catálogo viaja con la app.** 213.427 productos vendidos en España de Open Food Facts, con licencia ODbL: se busca sin red, en milisegundos y sin contarle a nadie qué come el cliente.
+- **El catálogo viaja con la app.** 239.947 productos vendidos en España de Open Food Facts, con licencia ODbL: se busca sin red, en milisegundos y sin contarle a nadie qué come el cliente.
 - **Lo apuntado se congela con sus valores.** El historial no cambia aunque cambie el alimento.
 - **Lo que no se sabe no es cero.** Un macro sin dato se dice; un día sin apuntar no entra en las medias.
 
 ## El entrenador, en arcilla y muy marcado (26/12/2026)
-Un cuerpo de 1,75 m y 85 kg con cada músculo visible, envuelto sobre dos esculturas con licencia CC BY 4.0 (`public/maniqui/LICENCIA.md`). **La cabeza es genérica, por decisión de Sergio**: la media del modelo MHR, que no es de nadie, con las facciones algo talladas y el pelo rapado en el tono de la figura. No hay fotografías ni rasgos de ninguna persona en la app.
+Un cuerpo de 1,75 m y 85 kg con cada músculo visible, envuelto sobre dos esculturas con licencia CC BY 4.0 (`public/maniqui/LICENCIA.md`). La cabeza era genérica; desde el 27/12/2026 es un retrato esculpido (ver «La cabeza, esculpida»). No hay fotografías de ninguna persona en la app.
 
 **El pulgar cierra el agarre**: rodea la barra y apoya en ella, junto al índice. Está calculado por contacto, igual que los otros cuatro dedos. Una mancuerna cogida con las dos manos (goblet, pullover, extensión sobre la cabeza) no se agarra por el mango: descansa por la cabeza en las palmas y cuelga por su peso.
 
@@ -247,3 +247,18 @@ El 3D iba a tirones en un móvil real. Se midió qué costaba cada pasada del di
 - **La definición se ajusta sola (`src/ui/soltura.ts`).** En movimiento se pinta con los puntos que el móvil aguanta, y se recuerda para la próxima vez. Parado, siempre entero. Si bajar puntos no acelera nada (ahorro de batería a 30 por segundo), se devuelven.
 - **Sin cristal esmerilado** en barras y botones: desenfocar lo que hay detrás en cada fotograma es de lo más caro en un móvil. Barras opacas.
 - **Al publicar**, si la hoja de estilos o el programa faltan un momento, se vuelven a pedir solos (`public/tema.js`).
+
+## La cabeza, esculpida (27/12/2026)
+Sergio pidió que el entrenador tuviera una cara concreta y elegida por él. Va en el mismo gris de la escultura.
+- **Es geometría, no una foto pegada.** Contornos, facciones y surcos están en la malla y en el relieve. El pelo son mechones de malla; los ojos, piezas sueltas con párpado propio, para que pueda parpadear y apretar.
+- El pantalón cae recto desde la cadera: antes se abría como una falda.
+- El pelo y la espalda nuevos obligaron a separar un poco la barra en dominadas y press francés y a subir el cuerpo en dos ejercicios de suelo.
+- La malla pasa de 1,5 a 1,9 MB comprimida. Se descarga una vez.
+
+## Comer sin menú (27/12/2026)
+- **Día libre dentro de una dieta cerrada.** El preparador marca qué día va sin menú, con objetivo de calorías o sin él. Ese día el atleta ve su diario y apunta lo que elija; los demás siguen igual. No cuenta como dieta incumplida ni baja la media del plan. El menú que hubiera se guarda por si se vuelve atrás.
+- **Sin dieta también se apunta.** Hoy enseña lo que lleva y abre el buscador directamente, sin pasar por Dieta. Ya no se dice que falte un objetivo: no todo el mundo lo necesita.
+- **La primera vez no sale una lista vacía**: lo más corriente a esa hora y marcas para empezar.
+- **Primero en español.** El catálogo mezclaba nombres franceses y alemanes entre lo más usado. Ahora toma el nombre en español de cada ficha y une las formas de escribir una marca. 239.947 productos, con los suplementos que se compran por internet.
+- **589 alimentos básicos** (eran 149): platos caseros, cortes, verduras, bebidas y comida rápida. Frescos, de USDA; preparados, la mediana de los productos que se venden. Cómo se hace: `tools/alimentos/basicos.py`.
+- De las cadenas de comida rápida solo entra la carta de España o lo que aquí se llama igual. Faltan muchos platos porque nadie los ha subido.

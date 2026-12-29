@@ -60,6 +60,7 @@ bones=list(np.unique(np.r_[used,[ij['c_head']],np.unique(np.concatenate([q['hi']
 # --- gestos
 sv=B1['shape_vectors'][45:].astype(float); cie=(sv[12]+sv[13])*.80; apr=.75*(sv[0]+sv[1])+.55*(sv[4]+sv[5])+.55*(sv[28]+sv[29])+.40*(sv[60]+sv[61])+.22*(sv[40]+sv[41])+.5*(sv[62]+sv[63]+sv[64]+sv[65])+.25*(sv[6]+sv[7])
 cie,apr=[np.einsum('nij,nj->ni',ex.M0,q) for q in (cie,apr)]; ngA=normales(V+apr,F)-n; ngC=normales(V+cie,F)-n; LMy=np.load(AQ+'/ojos.npz')
+if os.path.exists(AQ+'/parche.npz') and 'ojos' in np.load(AQ+'/parche.npz'): cie=cie*0 # el párpado de verdad es la pieza; la malla de debajo no se mueve
 # --- hueco propio de cada punto
 def hueco(P_,N_,otras,k=40):
     r=np.random.default_rng(3); d=r.normal(size=(k,3)); d/=np.linalg.norm(d,axis=1,keepdims=True); o=np.zeros(len(P_))
@@ -74,7 +75,7 @@ Tc=BVHTree.FromPolygons(V.tolist(),F.tolist()); aoB=hueco(V,n,Tc); aoB=.5*aoB+.5
 VS=[];NS=[];HI=[];HW=[];TR=[];UVv=[];TRI=[];CAL=[];ID=[];WP=[];MX=[];BA=[];BX=[]; base=0; ge_i=[];ge_d=[]
 dentro=lambda x:np.clip(x,0,255)
 if os.path.exists(AQ+'/mechones.npz'): # pelo largo: mechones con volumen, pegados a la cabeza; su color sale de un punto del atlas que es todo pelo
-    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',v=z_['v'],n=z_['n'],f=z_['f'],uv=z_['uv'] if 'uv' in z_ else np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
+    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',**({k_:z_[k_] for k_ in ('cie','apr') if k_ in z_}),v=z_['v'],n=z_['n'],f=z_['f'],uv=z_['uv'] if 'uv' in z_ else np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
 for tipo in ('piel','tela','zapato','pelo'):
     if tipo not in PT: continue
     q=PT[tipo]; k=len(q['v']); v=q['v']; f=q['f']; nn=q['n'] if q['n'] is not None else normales(v,f); uv=q['uv'].copy(); T=np.zeros((k,4))
@@ -87,6 +88,8 @@ for tipo in ('piel','tela','zapato','pelo'):
     T[:,0]=dentro(ao*255); VS.append(v); NS.append(nn); o4=np.argsort(-q['hw'],1); hw=np.take_along_axis(q['hw'],o4,1); hi=np.take_along_axis(q['hi'],o4,1); hw=np.round(hw*255); hw[:,0]+=255-hw.sum(1); HI.append(mapa[np.where(hw>0,hi,bones[0])]); HW.append(hw); TR.append(T); UVv.append(uv); TRI.append(f+base); CAL.append(ca); ID.append(ve); WP.append(inf); MX.append(mz); 
     if tipo=='piel':
         do=q['ba'][:,0]; m=np.flatnonzero((np.linalg.norm(apr[do],axis=1)>.012)|(np.linalg.norm(cie[do],axis=1)>.012)); ge_i=m+base; ge_d=np.c_[apr[do[m]]/10,cie[do[m]]/10,ngA[do[m]]*127/127]
+    if tipo=='pelo' and 'cie' in q: # los párpados son una pieza: cierran sobre el globo y, al apretar, siguen a la piel y se entornan
+        ap=np.where(q['apr'][:,None]>=0,apr[np.maximum(q['apr'],0)],0)+.30*q['cie']; m=np.flatnonzero(q['apr']>=0); ge_i=np.r_[ge_i,m+base]; ge_d=np.vstack([ge_d,np.c_[ap[m]/10,q['cie'][m]/10,np.zeros((len(m),3))]])
     base+=k
 cat=np.concatenate; VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX=[cat(z) for z in (VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX)]
 VS=VS/10+[0,C['suelo'],0]; esc=np.abs(VS).max()*1.0001; print('puntos',len(VS),'caras',len(TRI)); assert len(VS)<65535
@@ -161,7 +164,7 @@ def surcos(q):
     _,l=cv2.distanceTransformWithLabels((~ll).astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); de=np.zeros(l.max()+1,'f4'); de[l[ll]]=r[ll]; return de[l]
 SU=surcos(m&63); SU=np.maximum(SU,np.clip(np.load(AQ+'/cav.npy')*1.3,0,1)*s(145,141,FTY)); TO=np.load(AQ+'/tono.npy'); SU=np.clip(np.where(FTY>150,TO,SU)*255,0,255).astype('u1'); Image.fromarray(SU).save(AQ+'/tex/surco.png')
 pt_=PT['tela']; ut_=pt_['uv'].copy(); ut_[:,1]=1-ut_[:,1]; cub=np.zeros(m.shape,'u1'); [cv2.fillConvexPoly(cub,np.round(ut_[c_]*2048-.5).astype('i4'),1) for c_ in pt_['f'] if np.ptp(ut_[c_],axis=0).max()<.05]; m[(cub>0)&np.isin(m&63,(30,31,32,33))]=64 # el cuádriceps se enciende desde donde acaba el pantalón, no a través de él
-m[:75,440:585][~ll[:75,440:585]]=0; Image.fromarray(m).save(DEST+f'/piel-m{VER}.webp',lossless=True,method=6); print('músculos',np.unique(m).size)
+m[:75,440:585][~ll[:75,440:585]]=0; m[:130,436:568][~ll[:130,436:568]]=0; Image.fromarray(m).save(DEST+f'/piel-m{VER}.webp',lossless=True,method=6); print('músculos',np.unique(m).size)
 f=cv2.remap(lee('piel-f'),mx,my,cv2.INTER_LINEAR); cu_f=s(147.5,151.5,TX[...,1]); f=(f*(1-cu_f)+128*cu_f).astype('u1'); # la cara no lleva fibras
 rf=np.random.default_rng(4).normal(size=4096); ru=lambda u:np.interp(u%4095,np.arange(4096),rf); TX_=TX; TX=TV; cT=TX[...,1]+.80*np.abs(TX[...,0])+.35*np.sin(np.abs(TX[...,0])*.5); fT=128+46*ru(cT*5.5+400)+26*ru(cT*13+900)+14*ru(np.abs(TX[...,0])*2+cT*4+1500); kT=s(-.1,.5,np.where(ll,dT,-9)); an=np.arctan2(TX[...,1]-133.6,19.5-np.abs(TX[...,0]))*13; ra=np.hypot(TX[...,1]-133.6,19.5-np.abs(TX[...,0])); fC=128+46*ru(an*5.5+700)+26*ru(an*13+300)+14*ru(ra*.5+an*4+2500); kC=s(-.1,.5,np.where(ll,dC,-9)); f=f*(1-kC)+fC*kC; ei=np.arctan2(TX[...,1]-138.5,20.5-np.abs(TX[...,0]))*11; fE=np.where(eK==13,128+46*ru(ei*5.5+1700)+26*ru(ei*13+1300),128+46*ru(eB*5.5+2700)+26*ru(eB*13+3300)); kE=s(-.1,.4,np.where(ll,eD,-9)); f=f*(1-kE)+fE*kE; f=np.clip(f*(1-kT)+fT*kT,0,255).astype('u1'); mun_=np.exp(-((np.abs(enTX(VT)[...,0])-65.6)/1.9)**2)*ll; f=(f*(1-mun_)+150*mun_).astype('u1'); guarda(f,'piel-f',72); TX=TX_
 # --- relieve: el horneado de la escultura, el vientre de cada músculo y el pelo tallado, todo como pendiente sobre la superficie
@@ -183,7 +186,11 @@ for q_ in (gx,gy):
     a_=q_.astype('f4'); lo_=np.clip((a_+1)*127.5,0,255).astype('u1'); me_=cv2.medianBlur(lo_,25).astype('f4')/127.5-1; rs.append((a_,me_))
 mal=zo_&((np.abs(rs[0][0]-rs[0][1])>.10)|(np.abs(rs[1][0]-rs[1][1])>.10)); mal=cv2.GaussianBlur(cv2.dilate(mal.astype('f4'),np.ones((7,7))),(0,0),2)*ll; gx,gy=[a_*(1-mal)+cv2.GaussianBlur(me_,(0,0),2)*mal for a_,me_ in rs]
 if os.path.exists(AQ+'/parche.npz'): # hebras de las greñas, en un hueco libre del atlas
-    y0_,x0_,h_,w_=np.load(AQ+'/parche.npz')['c']; z0=(slice(y0_-3,y0_+h_+3),slice(x0_-3,x0_+w_+3)) if y0_>=3 else (slice(0,y0_+h_+3),slice(x0_-3,x0_+w_+3)); no_=np.load(AQ+'/n_esc.npy')[z0]; gx[z0]=no_[...,0]/no_[...,2]; gy[z0]=0; t_[z0]=np.clip(np.load(AQ+'/ti.npy')[z0]*255,0,255); SU[z0]=255; gorro[z0]=0; kk[z0]=0
+    y0_,x0_,h_,w_=np.load(AQ+'/parche.npz')['c']; z0=(slice(y0_-3,y0_+h_+3),slice(x0_-3,x0_+w_+3)) if y0_>=3 else (slice(0,y0_+h_+3),slice(x0_-3,x0_+w_+3)); no_=np.load(AQ+'/n_esc.npy')[z0]; gx[z0]=no_[...,0]/no_[...,2]; gy[z0]=0; t_[z0]=np.clip(np.load(AQ+'/ti.npy')[z0]*255,0,255); oj_='ojos' in np.load(AQ+'/parche.npz'); gx[z0]*=(0 if oj_ else 1); SU[z0]=np.clip(TO[z0]*255,0,255) if oj_ else 255; gorro[z0]=0; kk[z0]=0
 gx,gy=gx*(1-mun_),gy*(1-mun_); SU=(SU*(1-mun_)+60*mun_).astype('u1') # en la muñeca se juntan dos islas del atlas: ahí el relieve se apaga por los dos lados y la unión no se ve
-nn_=np.dstack([gx,-gy,np.ones_like(gx)]); nn_/=np.linalg.norm(nn_,axis=-1,keepdims=True); Image.fromarray(np.clip(np.round((nn_*.5+.5)*255),0,255).astype('u1')).save(AQ+'/tex/n.png'); go_=np.where(FTY>150,np.clip(TO,0,1),0)*255; go_[:75,440:585]=np.where(ll[:75,440:585],go_[:75,440:585],255); Image.fromarray(go_.astype('u1')).save(AQ+'/tex/gorro.png'); guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',86); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',86); tt=np.where(gorro>.02,np.clip(205+HP*650,110,255),t_); Image.fromarray(np.where((FTY>150)|(SU==255),t_,200).astype('u1')).save(AQ+'/tex/claro.png'); guarda(np.dstack([np.where(gorro>.02,t_*(1-gorro)+tt*gorro,t_).astype('u1'),kk,SU]),'piel-t',90)
+nn_=np.dstack([gx,-gy,np.ones_like(gx)]); nn_/=np.linalg.norm(nn_,axis=-1,keepdims=True); Image.fromarray(np.clip(np.round((nn_*.5+.5)*255),0,255).astype('u1')).save(AQ+'/tex/n.png'); go_=np.where(FTY>150,np.clip(TO,0,1),0)*255; go_[:75,440:585]=np.where(ll[:75,440:585],go_[:75,440:585],255)
+if os.path.exists(AQ+'/parche.npz'): go_[z0]=SU[z0]
+Image.fromarray(go_.astype('u1')).save(AQ+'/tex/gorro.png'); guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',86); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',86); tt=np.where(gorro>.02,np.clip(205+HP*650,110,255),t_); cl_=np.where((FTY>150)|(SU==255),t_,200)
+if os.path.exists(AQ+'/parche.npz'): cl_[z0]=t_[z0]
+Image.fromarray(cl_.astype('u1')).save(AQ+'/tex/claro.png'); guarda(np.dstack([np.where(gorro>.02,t_*(1-gorro)+tt*gorro,t_).astype('u1'),kk,SU]),'piel-t',90)
 import shutil; shutil.copy(pub+'zapato15.webp',DEST+f'/zapato{VER}.webp')

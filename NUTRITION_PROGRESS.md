@@ -4,7 +4,7 @@ Leer esto antes de seguir. Máximo 100 líneas. Lo general está en `ESTADO.md`.
 
 ## Arquitectura
 - **Cálculo** (sin red ni React): `src/dominio/nutricion.ts` (raciones, unidades, crudo/cocido, recetas, objetivo del día, diario, habituales, media semanal) y `src/dominio/catalogo.ts` (índice, búsqueda con erratas y sinónimos, lectura de Open Food Facts).
-- **Catálogo**: `public/alimentos/1..5.txt`, 213.427 productos vendidos en España. El `1` son los 60.000 más usados; el resto, a petición. Lo busca un hilo aparte (`src/alimentos/obrero.ts`) y se guarda en el móvil. Se rehace con `tools/alimentos/catalogo.py`; al hacerlo, subir `CATALOGO` en `vite.config.ts`.
+- **Catálogo**: `public/alimentos/1..5.txt`, 239.947 productos vendidos en España. El `1` son los 70.000 más usados; el resto, a petición. Lo busca un hilo aparte (`src/alimentos/obrero.ts`) y se guarda en el móvil. Se rehace con `tools/alimentos/catalogo.py`; al hacerlo, subir `CATALOGO` en `vite.config.ts`.
 - **Persistencia**: la de toda la app (IndexedDB, cola con reintentos e identificadores, unión por campo en el servidor). Clases nuevas: `despensa` (alimentos, comidas, recetas y favoritos del atleta) y `excepcion` (objetivo de una fecha). Migración `20261226000002_nutricion.sql`, aplicada en la base real.
 - **Pantallas**: `src/atleta/Flexible.tsx` (diario), `src/atleta/Apuntar.tsx` (buscar y apuntar, también desde la dieta cerrada), `src/equipo/Editor.tsx` (modalidad y objetivos), `src/equipo/Comido.tsx` y `Menu.tsx` (lo que ve el preparador).
 
@@ -25,8 +25,9 @@ Leer esto antes de seguir. Máximo 100 líneas. Lo general está en `ESTADO.md`.
 - [x] **P3** «Contarlo» (texto o dictado del teclado, `dominio/dictado.ts`), foto de la tabla nutricional en el móvil (`alimentos/texto.ts`, Tesseract, dos lecturas; `dominio/etiqueta.ts`), «Completar lo que falta» (`dominio/completar.ts`: optimiza con pesos, cantidades realistas, alergias y lo que no come)
 
 ## Pruebas
+- `tests/e2e/libre.mjs`: día libre dentro de una dieta cerrada y alguien sin dieta.
 - `tests/nutricion.test.ts` (cálculo, historial, conversiones, recetas, búsqueda), `tests/servidor.test.ts` (permisos, unión, valores imposibles, aprobar sin comidas), `tests/e2e/nutricion.mjs` (recorrido completo en 360, 390 y 1440), `tests/ingesta.test.ts`, `tests/ayudas.test.ts`, `tests/e2e/escaner.mjs` (cámara falsa con un código torcido) y `tests/e2e/ayudas.mjs` (con la CSP publicada).
-- Medido aquí: índice de 60.000 productos, 190 ms una vez; cada búsqueda, de 3 a 32 ms.
+- Medido aquí: índice de 70.000 productos, 190 ms una vez; cada búsqueda, de 3 a 32 ms.
 
 ## Bloqueos
 - Reconocer platos por foto necesita un servicio de IA de pago y su clave. No se simulan.

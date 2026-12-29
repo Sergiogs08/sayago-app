@@ -74,7 +74,7 @@ def ropa(q, piel):
 def bronce(q, h):
     # arcilla gris satinada: el volumen lo cuenta la luz, no el brillo
     p = q.n('ShaderNodeBsdfPrincipled', _Metallic=0., _Coat_Weight=.0, _Coat_Roughness=.3); ao = q.op('MAXIMUM', q.rango(q.ao(.05, 1.3), .2, 1, .25, 1), q.op('MULTIPLY', q.op('SUBTRACT', 1, q.at('carne')), .8))
-    go = q.rango(q.tex('gorro'), .10, .72, 0, .985); no = q.op('SUBTRACT', 1, go); q.L(q.mez(go, q.mez(ao, (.030, .030, .033), (.128, .128, .138)), q.mez(q.rango(q.tex('claro'), .15, .95, 0, 1), (.009, .009, .0094), (.105, .101, .099))), p.inputs['Base Color']); q.L(q.op('ADD', q.rango(q.ruido(38, 4), .3, .75, .46, .56), q.op('MULTIPLY', go, .38)), p.inputs['Roughness']); q.L(q.op('ADD', .12, q.op('MULTIPLY', no, .38)), p.inputs['Specular IOR Level']); q.L(h, p.inputs['Normal']); return p
+    go = q.rango(q.tex('gorro'), .06, .95, 0, .985); no = q.op('SUBTRACT', 1, go); q.L(q.mez(go, q.mez(ao, (.030, .030, .033), (.128, .128, .138)), q.mez(q.rango(q.tex('claro'), .15, .95, 0, 1), (.009, .009, .0094), (.098, .098, .1055))), p.inputs['Base Color']); q.L(q.op('ADD', q.rango(q.ruido(38, 4), .3, .75, .46, .56), q.op('MULTIPLY', go, .38)), p.inputs['Roughness']); q.L(q.op('ADD', .12, q.op('MULTIPLY', no, .38)), p.inputs['Specular IOR Level']); q.L(h, p.inputs['Normal']); return p
 def grafito():
     q = Mat('grafito'); carne = q.rango(q.at('dentro'), .5, 1); h = q.op('ADD', q.op('MULTIPLY', q.op('MULTIPLY', fibras(q), carne), .32), q.op('MULTIPLY', q.ruido(420, 3), .08)); p = bronce(q, relieve(q, h, .42, .0016))
     q.L(ropa(q, p.outputs[0]), q.sal.inputs[0]); return q.m

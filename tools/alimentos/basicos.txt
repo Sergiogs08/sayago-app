@@ -1,0 +1,446 @@
+# id|Nombre|grupo|unidad|gramos|fuente   (u: nombre en USDA SR Legacy; o: patrón sobre etiquetas de productos vendidos en España; !patrón excluye)
+muslo-pollo|Muslo de pollo sin piel|proteína|||u:Chicken, broilers or fryers, dark meat, thigh, meat only, raw
+muslo-pollo-piel|Muslo de pollo con piel|proteína|||u:Chicken, broilers or fryers, thigh, meat and skin, raw
+alitas-crudas|Alitas de pollo|proteína|unidad|35|u:Chicken, broilers or fryers, wing, meat and skin, raw
+pollo-asado|Pollo asado|proteína|cuarto|200|u:Chicken, broilers or fryers, meat and skin, cooked, roasted
+pavo-picado|Carne picada de pavo|proteína|||u:Turkey, Ground, raw
+solomillo-ternera|Solomillo de ternera|proteína|filete|150|u:Beef, tenderloin, steak, separable lean only, trimmed to 1/8" fat, choice, raw
+entrecot|Entrecot de ternera|proteína|unidad|250|u?:^Beef, rib eye.*lean and fat.*raw
+costillas-cerdo|Costillas de cerdo|proteína|||u?:^Pork, fresh, spareribs.*raw
+solomillo-cerdo|Solomillo de cerdo|proteína|||u:Pork, fresh, loin, tenderloin, separable lean only, raw
+panceta|Panceta|grasa|||u?:^Pork, fresh, belly, raw
+bacon|Beicon|proteína|loncha|15|o:^(bacon|beicon)!pavo|veg|queso|patata|sabor|pizza
+cordero|Pierna de cordero|proteína|||u:Lamb, leg, shank half, separable lean and fat, trimmed to 1/8" fat, choice, raw
+pato|Pechuga de pato sin piel|proteína|||u:Duck, wild, breast, meat only, raw
+higado-pollo|Hígado de pollo|proteína|||u:Chicken, liver, all classes, raw
+higado-ternera|Hígado de ternera|proteína|||u?:^Beef, variety meats.*liver, raw
+trucha|Trucha|proteína|||u?:^Fish, trout, rainbow, farmed, raw
+lubina|Lubina|proteína|||u?:^Fish, sea bass, mixed species, raw
+rape|Rape|proteína|||u:Fish, monkfish, raw
+pez-espada|Pez espada|proteína|||u:Fish, swordfish, raw
+rodaballo|Rodaballo|proteína|||u:Fish, turbot, european, raw
+caballa|Caballa|proteína|||u?:^Fish, mackerel, Atlantic, raw
+atun-fresco|Atún fresco|proteína|||u?:^Fish, tuna, fresh, bluefin, raw
+bonito|Atún claro fresco|proteína|||u?:^Fish, tuna, fresh, yellowfin, raw
+boquerones|Boquerones frescos|proteína|||u?:^Fish, anchovy, european, raw
+sardina-fresca|Sardinas frescas|proteína|||u?:^Fish, herring, Atlantic, raw
+salmon-ahumado|Salmón ahumado|proteína|loncha|20|o:^salmon ahumado!pate|crema|queso|untar
+trucha-ahumada|Trucha ahumada|proteína|loncha|20|o:^trucha ahumada
+bacalao-ahumado|Bacalao ahumado|proteína|loncha|20|o:[70-140]^bacalao ahumado
+pulpo|Pulpo cocido|proteína|ración|150|o:pulpo cocido|patas? de pulpo
+calamar|Calamar|proteína|||u?:^Mollusks, squid.*raw
+almejas|Almejas|proteína|||u?:^Mollusks, clam, mixed species, raw
+berberechos|Berberechos al natural|proteína|lata|63|o:^berberechos
+mejillones-escabeche|Mejillones en escabeche|proteína|lata|69|o:mejillones.*escabeche
+anchoas|Anchoas en aceite|proteína|filete|4|o:anchoas.*aceite!oliva.*rellen|aceitun
+boquerones-vinagre|Boquerones en vinagre|proteína|||o:boquerones en vinagre
+caballa-lata|Caballa en aceite|proteína|lata|85|o:caballa.*aceite
+caballa-tomate|Caballa en tomate|proteína|lata|85|o:caballa.*tomate
+sardinas-tomate|Sardinas en tomate|proteína|lata|115|o:sardin.*tomate
+salmon-lata|Salmón al natural en lata|proteína|lata|110|o:salmon.*(natural|lata)!yogur|ahumado
+ventresca|Ventresca de atún en aceite|proteína|lata|80|o:[180-330]ventresca!natural
+gulas|Gulas|proteína|||o:^(la )?gulas?
+palitos-cangrejo|Palitos de cangrejo|proteína|palito|16|o:(palitos? de (cangrejo|surimi|mar)|^surimi)!sals
+varitas-merluza|Varitas de merluza|proteína|varita|28|o:varitas.*merluza
+chorizo|Chorizo|proteína|loncha|8|o:^chorizo!veg|pavo|pollo|patata|sabor
+salchichon|Salchichón|proteína|loncha|6|o:^salchichon!pavo
+fuet|Fuet|proteína|rodaja|5|o:^(fuet|espetec)!pavo|snack
+salami|Salami|proteína|loncha|8|o:^salami!pavo
+mortadela|Mortadela|proteína|loncha|20|o:^mortadela!pavo|pollo
+sobrasada|Sobrasada|grasa|cucharada|20|o:^sobras?sada
+cecina|Cecina|proteína|loncha|8|o:^cecina
+jamon-iberico|Jamón ibérico|proteína|loncha|10|o:^jamon.*iberico!patata|croqueta|sabor|pan
+paleta|Paleta curada|proteína|loncha|10|o:^paleta.*(iberica|curada|serrana|cebo|bellota)
+pollo-loncheado|Pechuga de pollo en lonchas|proteína|loncha|20|o:pechuga de pollo.*(loncha|cocida|asada|braseada)
+morcilla|Morcilla|proteína|unidad|100|o:[180-450]^morcilla
+butifarra|Butifarra|proteína|unidad|120|o:^butifarra!negra
+longaniza|Longaniza|proteína|unidad|100|o:[150-480]^longaniza
+salchichas|Salchichas tipo Frankfurt|proteína|unidad|40|o:(frankfurt|salchichas? (cocidas|viena))!pavo|pollo|queso|veg|tofu|pan
+salchichas-pavo|Salchichas de pavo o pollo|proteína|unidad|40|o:salchichas?.*(pavo|pollo)!queso|fresc
+salchichas-frescas|Salchichas frescas de pollo|proteína|unidad|40|o:[110-240]salchichas?.*fresc
+pate|Paté de cerdo|grasa|cucharada|20|o:[220-450]^pate!veg|salmon|atun|aceitun|garbanz|pimiento|tomate|lentej
+pate-atun|Paté de atún|proteína|cucharada|20|o:pate de atun
+lacon|Lacón cocido|proteína|loncha|25|o:^lacon
+albondigas|Albóndigas de carne|proteína|unidad|30|o:^albondigas!veg|salsa|pollo|garb|tomate
+albondigas-salsa|Albóndigas en salsa|otro|ración|250|o:albondigas.*(salsa|tomate|jardinera)!veg
+seitan|Seitán|proteína|||o:^seitan
+hamburguesa-vegetal|Hamburguesa vegetal|proteína|unidad|100|o:(hamburguesa|burger).*(veg|tofu|soja|lentej|garbanz|quinoa)
+hamburguesa-pavo|Hamburguesa de pavo sin pan|proteína|unidad|90|o:(hamburguesa|burger).*pavo
+edamame|Edamame|proteína|||o:[90-180]^edamame
+falafel|Falafel|otro|unidad|20|o:^falafel
+tofu-ahumado|Tofu ahumado|proteína|||o:^tofu ahumado
+huevo-frito|Huevo frito|proteína|huevo|50|u?:^Egg, whole, cooked, fried
+huevo-cocido|Huevo cocido|proteína|huevo|50|u?:^Egg, whole, cooked, hard-boiled
+yema|Yema de huevo|grasa|yema|17|u?:^Egg, yolk, raw, fresh
+arroz-cocido|Arroz blanco ya cocido|hidratos|plato|200|u:Rice, white, long-grain, regular, unenriched, cooked without salt
+arroz-basmati|Arroz basmati|hidratos|||o:[320-380]arroz basmati!vaso|microond|cocid|minuto|integral
+arroz-vaso|Arroz de vasito para microondas|hidratos|vasito|125|o:(arroz|basmati).*(vaso|vasito|microond|minuto)
+quinoa-vaso|Quinoa cocida de vasito|hidratos|vasito|125|o:quinoa.*(vaso|vasito|cocid|microond|minuto)
+pasta-cocida|Pasta ya cocida|hidratos|plato|200|u?:^Pasta, cooked, enriched, without added salt
+pasta-integral|Pasta integral|hidratos|||o:(macarron|espagueti|spaghetti|pasta|fusilli|penne|helices).*integral!cocid|salsa|ensalada
+pasta-lentejas|Pasta de lentejas|hidratos|||o:(pasta|macarron|penne|fusilli|spaghetti|espirales).*lentejas
+pasta-garbanzos|Pasta de garbanzos|hidratos|||o:(pasta|macarron|penne|fusilli|spaghetti|espirales).*garbanzos?
+pasta-rellena|Pasta fresca rellena|hidratos|plato|200|o:(tortellini|ravioli|tortelloni|girasoli|agnolotti)!salsa|lata|bolo
+fideos-arroz|Fideos de arroz|hidratos|||o:(fideos|noodles|tallarines) de arroz
+fideos-instantaneos|Fideos instantáneos|hidratos|paquete|85|o:[380-500](noodles|fideos).*(instant|sabor|pollo|ternera|curry|gambas)
+patata-cocida|Patata cocida|hidratos|unidad|150|u?:^Potatoes, boiled, cooked without skin, flesh, without salt
+patata-asada|Patata asada|hidratos|unidad|180|u?:^Potatoes, baked, flesh and skin, without salt
+pure-patata|Puré de patata|hidratos|ración|200|u?:^Potatoes, mashed, home-prepared, whole milk and butter added
+patatas-congeladas|Patatas para freír congeladas|hidratos|||o:patatas.*(prefrit|congelad|corte)
+patatas-gajo|Patatas gajo|hidratos|||o:[110-200]patatas?.*gajo
+yuca|Yuca|hidratos|||u?:^Cassava, raw
+bulgur|Bulgur|hidratos|||o:^bul?gh?ur
+mijo|Mijo|hidratos|||o:^mijo
+trigo-sarraceno|Trigo sarraceno|hidratos|||o:^(trigo sarraceno|alforfon)
+polenta|Polenta|hidratos|||o:^polenta
+harina-trigo|Harina de trigo|hidratos|cucharada|10|o:^harina de trigo!integral
+harina-integral|Harina integral|hidratos|cucharada|10|o:^harina.*integral
+harina-avena|Harina de avena|hidratos|cazo|30|o:^harina.*avena!sabor|chocolate|cookie|galleta|vainilla|brownie
+harina-avena-sabor|Harina de avena con sabor|hidratos|cazo|30|o:^harina.*avena.*(sabor|chocolate|cookie|galleta|vainilla|brownie)
+harina-almendra|Harina de almendra|grasa|cucharada|10|o:harina de almendra
+maicena|Harina de maíz fina|hidratos|cucharada|10|o:^(maizena|harina fina de maiz|almidon de maiz)
+pan-centeno|Pan de centeno|hidratos|rebanada|50|o:pan.*centeno!tosta|crujiente|biscote
+pan-hamburguesa|Pan de hamburguesa|hidratos|unidad|60|o:pan.*(hamburguesa|burger)
+pan-perrito|Pan de perrito|hidratos|unidad|50|o:pan.*(perrito|hot dog)
+pan-pita|Pan de pita|hidratos|unidad|60|o:pan.*pita
+pan-tostado|Pan tostado|hidratos|tostada|10|o:^pan tostado
+biscotes|Biscotes|hidratos|biscote|9|o:^biscotes?
+picos|Picos o regañás|hidratos|puñado|20|o:^(picos|reganas)
+colines|Colines|hidratos|unidad|5|o:^(colines|grisines|palitos de pan)
+fajitas-integrales|Tortilla de trigo integral|hidratos|tortilla|60|o:(tortillas?|wraps?).*integral!patata
+tortilla-maiz|Tortilla de maíz|hidratos|tortilla|25|o:[190-260]tortillas?.*maiz!chips|nacho|totopo
+tortitas-maiz|Tortitas de maíz|hidratos|tortita|8|o:tortitas de maiz!chocolate|sabor|queso
+tortitas-chocolate|Tortitas de arroz con chocolate|hidratos|tortita|15|o:tortitas.*(arroz|maiz).*chocolate
+masa-pizza|Masa de pizza|hidratos|base|230|o:(masa|base).*pizza
+hojaldre|Masa de hojaldre|hidratos|||o:(masa.*hojaldre|^hojaldre)
+granola|Granola|hidratos|ración|40|o:^granola
+cereales-chocolate|Cereales de chocolate|hidratos|bol|30|o:cereales.*choco
+cereales-miel|Cereales con miel|hidratos|bol|30|o:cereales.*miel
+cereales-integrales|Cereales integrales|hidratos|bol|30|o:(copos|cereales).*integral!choco|avena
+salvado-avena|Salvado de avena|hidratos|cucharada|10|o:salvado de avena
+salvado-trigo|Salvado de trigo|hidratos|cucharada|5|o:salvado de trigo
+gachas|Gachas instantáneas de avena|hidratos|||o:(porridge|gachas)
+habas|Habas|verdura|||o:[50-110]^(habas|habitas)!frit|aceite|jamon
+soja-germinada|Brotes de soja|verdura|||o:brotes.*soja
+hummus|Hummus|otro|cucharada|25|o:^hummus
+guacamole|Guacamole|grasa|cucharada|25|o:^guacamole
+frijoles|Frijoles refritos|hidratos|||o:[70-150]frijoles
+garbanzos-secos|Garbanzos secos|hidratos|||o:[310-400]^garbanzos?!cocid|frit|bote|tarro|crujient|tostad|natural
+lentejas-secas|Lentejas secas|hidratos|||o:[300-380]^lentejas?!cocid|bote|tarro|chorizo|verdura|riojana|estofad|guis|casera|natural|jardinera
+lechuga|Lechuga|verdura|||u:Lettuce, green leaf, raw
+rucula|Rúcula|verdura|||u?:^Arugula, raw
+canonigos|Canónigos|verdura|||u?:^Cornsalad, raw
+ensalada-bolsa|Mezcla de ensalada|verdura|bolsa|150|o:[10-35]^(ensalada|mezclum|brotes tiernos|mix ensalada)!atun|pollo|pasta|cesar|queso|china|rusa|cangrejo|arroz|garb|lentej|quinoa|legumb|campera|fruta|patata|alga|completa|salmon|col
+espinaca-cocida|Espinacas cocidas|verdura|||u?:^Spinach, cooked, boiled, drained, without salt
+acelgas|Acelgas|verdura|||u?:^Chard, swiss, raw
+col|Repollo|verdura|||u?:^Cabbage, raw
+lombarda|Lombarda cocida|verdura|||u?:^Cabbage, red, cooked
+kale|Kale|verdura|||u?:^Kale, raw
+coliflor|Coliflor cocida|verdura|||u:Cauliflower, cooked, boiled, drained, without salt
+coles-bruselas|Coles de Bruselas cocidas|verdura|||u:Brussels sprouts, cooked, boiled, drained, without salt
+esparragos|Espárragos verdes|verdura|||u?:^Asparagus, raw
+esparragos-blancos|Espárragos blancos en conserva|verdura|unidad|20|o:esparragos? blancos?
+alcachofas|Alcachofas|verdura|unidad|80|u?:^Artichokes, \(globe or french\), raw
+alcachofas-bote|Corazones de alcachofa en conserva|verdura|||o:alcachofas?!paella|crema|aceite|pizza|ensalada
+berenjena|Berenjena cocida|verdura|||u:Eggplant, cooked, boiled, drained, without salt
+puerro|Puerro|verdura|||u?:^Leeks.*raw
+ajo|Ajo|verdura|diente|4|o:[95-160]^ajos?( (seco|fresco|morado|blanco|pelado|tierno).*)?$|cabezas? de ajo
+apio|Apio|verdura|rama|40|u:Celery, cooked, boiled, drained, without salt
+remolacha|Remolacha cocida|verdura|||o:[25-60]remolacha!zumo|crema|hummus|azucar
+calabaza|Calabaza|verdura|||u?:^Pumpkin, raw
+rabanos|Rábanos|verdura|||u?:^Radishes, raw
+nabo|Nabo|verdura|||u?:^Turnips, raw
+setas|Setas|verdura|||u:Mushrooms, oyster, raw
+pimientos-asados|Pimientos asados|verdura|||o:pimientos?.*(asad|piquillo)!rellen|atun|bacalao
+pimientos-padron|Pimientos de Padrón|verdura|||u?:^Peppers, sweet, green, raw
+pisto|Pisto|verdura|ración|200|o:^pisto
+menestra|Menestra de verduras|verdura|||o:^menestra
+salteado-verduras|Salteado de verduras|verdura|||o:[25-100](salteado|wok).*(verdura|vegetal)
+parrillada|Parrillada de verduras|verdura|||o:parrillada.*verdura
+judias-cocidas|Judías verdes en conserva|verdura|||o:judias verdes!pat
+chucrut|Chucrut|verdura|||o:^(chucrut|choucroute|sauerkraut)
+kimchi|Kimchi|verdura|||o:[10-60]^kimchi
+pepinillos|Pepinillos|verdura|unidad|10|o:^pepinillos
+alga-nori|Alga nori|verdura|hoja|3|o:^alga nori|^nori$
+tomate-cherry|Tomate cherry|verdura|unidad|12|u?:^Tomatoes, red, ripe, raw, year
+tomate-seco|Tomates secos en aceite|verdura|||o:tomates? secos?!pesto|salsa|crema|pate
+crema-verduras|Crema de verduras|verdura|bol|250|o:crema de (verduras|calabacin|puerro|vegetales)
+crema-calabaza|Crema de calabaza|verdura|bol|250|o:crema de calabaza
+sopa-pollo|Sopa de pollo con fideos|otro|bol|250|o:[15-60]sopa.*(pollo|ave).*fideo
+caldo-pollo|Caldo de pollo|otro|taza|250|o:^caldo.*pollo!pastilla|cubo|paella|concentr|polvo|granul
+caldo-verduras|Caldo de verduras|otro|taza|250|o:[2-30]^caldo.*(verdura|vegetal)!pastilla|cubo|paella|concentr|polvo|granul
+limon|Limón|fruta|unidad|100|u?:^Lemons, raw, without peel
+lima|Lima|fruta|unidad|65|u?:^Limes, raw
+pomelo|Pomelo|fruta|medio|120|u?:^Grapefruit, raw, pink and red, all areas
+cerezas|Cerezas|fruta|unidad|8|u?:^Cherries, sweet, raw
+ciruela|Ciruela|fruta|unidad|65|u?:^Plums, raw
+albaricoque|Albaricoque|fruta|unidad|35|u?:^Apricots, raw
+nectarina|Nectarina|fruta|unidad|140|u?:^Nectarines, raw
+higos|Higos|fruta|unidad|50|u?:^Figs, raw
+granada|Granada|fruta|media|90|u?:^Pomegranates, raw
+papaya|Papaya|fruta|||u?:^Papayas, raw
+caqui|Caqui|fruta|unidad|170|u?:^Persimmons, japanese, raw
+chirimoya|Chirimoya|fruta|unidad|200|u?:^Cherimoya, raw
+nispero|Níspero|fruta|unidad|20|u?:^Loquats, raw
+arandanos|Arándanos|fruta|puñado|40|u?:^Blueberries, frozen, unsweetened
+frambuesas|Frambuesas|fruta|puñado|40|u:Raspberries, frozen, red, unsweetened
+moras|Moras|fruta|||u?:^Blackberries, raw
+maracuya|Maracuyá|fruta|unidad|18|u?:^Passion-fruit.*purple, raw
+coco|Coco fresco|grasa|trozo|30|u?:^Nuts, coconut meat, raw
+coco-rallado|Coco rallado|grasa|cucharada|8|o:^coco rallado
+lichi|Lichi|fruta|unidad|10|u?:^Litchis, raw
+pasas|Pasas|fruta|puñado|30|o:(^pasas|uvas pasas)!choco
+orejones|Orejones|fruta|unidad|8|o:^orejones
+ciruelas-pasas|Ciruelas pasas|fruta|unidad|9|o:[200-290]ciruelas? (pasa|seca)
+higos-secos|Higos secos|fruta|unidad|18|o:higos? secos?
+arandanos-secos|Arándanos secos|fruta|puñado|25|o:arandanos.*(seco|deshidrat)
+compota-manzana|Compota de manzana|fruta|tarrina|100|o:(compota|pure).*manzana!pera|platano|fresa
+pina-lata|Piña en su jugo|fruta|rodaja|35|o:pina.*jugo
+melocoton-almibar|Melocotón en almíbar|fruta|mitad|60|o:melocoton.*almibar
+macedonia|Macedonia|fruta|||o:^macedonia!verdura
+avellanas|Avellanas|grasa|puñado|25|o:^avellanas!choco|frit
+macadamia|Nueces de macadamia|grasa|puñado|25|u:Nuts, macadamia nuts, dry roasted, without salt added
+pecanas|Nueces pecanas|grasa|puñado|25|u?:^Nuts, pecans$
+nuez-brasil|Nueces de Brasil|grasa|unidad|5|u?:^Nuts, brazilnuts, dried
+pinones|Piñones|grasa|cucharada|10|u?:^Nuts, pine nuts, dried
+mix-frutos-secos|Mezcla de frutos secos|grasa|puñado|30|o:(coctel|mezcla|mix).*(frutos secos)
+almendras-tostadas|Almendras tostadas con sal|grasa|puñado|30|o:almendras?.*(tostad|frit)!choco|crema
+cacahuetes-fritos|Cacahuetes fritos con sal|grasa|puñado|30|o:cacahuetes?.*(frit|tostad).*!crema|miel|choco
+pipas|Pipas de girasol|grasa|puñado|25|o:^pipas!calabaza
+pipas-calabaza|Pipas de calabaza|grasa|cucharada|10|o:(pipas|semillas) de calabaza
+semillas-lino|Semillas de lino|grasa|cucharada|10|o:semillas? de lino
+sesamo|Sésamo|grasa|cucharada|9|o:^(sesamo|semillas de sesamo)
+semillas-girasol|Semillas de girasol|grasa|cucharada|10|o:[540-650]semillas de girasol
+tahini|Tahini|grasa|cucharada|15|o:tahi|tahin!hummus|galleta
+crema-almendra|Crema de almendra|grasa|cucharada|15|o:crema de almendras?!choco
+crema-anacardo|Crema de anacardos|grasa|cucharada|15|o:crema de anacardos?
+aceite-girasol|Aceite de girasol|grasa|cucharada|10|o:[800-900]aceite.*girasol!atun|sardin
+aceite-coco|Aceite de coco|grasa|cucharada|10|o:aceite.*coco
+margarina|Margarina|grasa|cucharadita|7|o:^margarina
+manteca|Manteca de cerdo|grasa|cucharada|12|o:manteca de cerdo
+nata-montar|Nata para montar|grasa|cucharada|15|o:nata.*montar
+nata-cocinar|Nata para cocinar|grasa|cucharada|15|o:nata.*cocinar
+leche-coco|Leche de coco para cocinar|grasa|cucharada|15|o:^leche de coco
+leche-sin-lactosa|Leche semidesnatada sin lactosa|lácteo|vaso|250|o:leche.*semi.*sin lactosa
+leche-proteinas|Leche con más proteína|lácteo|vaso|250|o:leche.*protein
+leche-condensada|Leche condensada|lácteo|cucharada|20|o:leche condensada!desnat
+leche-evaporada|Leche evaporada|lácteo|cucharada|15|o:leche evaporada
+leche-cabra|Leche de cabra|lácteo|vaso|250|o:leche.*cabra!queso|yogur
+bebida-almendra|Bebida de almendra|lácteo|vaso|250|o:(bebida|leche).*almendras?!choco|arroz|avena
+bebida-almendra-sin|Bebida de almendra sin azúcar|lácteo|vaso|250|o:(bebida|leche).*almendras?.*(sin azucar|0%)
+bebida-arroz|Bebida de arroz|lácteo|vaso|250|o:(bebida|leche).*arroz!con leche|choco
+bebida-coco|Bebida de coco|lácteo|vaso|250|o:bebida.*coco!choco
+batido-chocolate|Batido de chocolate|lácteo|unidad|200|o:^batido.*(choco|cacao)!protein|polvo
+batido-proteinas|Batido de proteínas listo para beber|lácteo|botella|330|o:[35-110]batido.*protein!polvo
+yogur-desnatado|Yogur desnatado natural|lácteo|yogur|125|o:yogur.*(desnatad|0%).*natural|yogur natural.*(desnatad|0%)
+yogur-azucarado|Yogur natural azucarado|lácteo|yogur|125|o:yogur.*azucarado
+yogur-sabores|Yogur de sabores|lácteo|yogur|125|o:yogur.*(sabor|fresa|macedonia|limon|platano)!griego|liquid|beb|0%|desnat|protein|soja
+yogur-frutas|Yogur con trozos de fruta|lácteo|yogur|125|o:yogur.*(frutas|trozos)
+yogur-liquido|Yogur líquido|lácteo|botella|180|o:yogur.*(liquido|beber|bebible)
+yogur-soja|Yogur de soja|lácteo|yogur|125|o:(yogur.*soja|soja.*yogur)
+kefir|Kéfir|lácteo|vaso|200|o:^kefir
+skyr|Skyr natural|lácteo|tarrina|150|o:skyr.*natural
+skyr-sabores|Skyr de sabores|lácteo|tarrina|150|o:skyr.*(vainilla|fresa|arandano|frambuesa|coco|melocoton|mango)
+cuajada|Cuajada|lácteo|unidad|125|o:^cuajada
+leche-fermentada|Leche fermentada para beber|lácteo|botellita|100|o:[25-100](actimel|casei|fermentad).*!queso|soja|kefir
+natillas|Natillas|lácteo|unidad|125|o:^natillas?!protein
+natillas-proteinas|Natillas o pudin de proteínas|lácteo|unidad|200|o:(natillas?|pudd?ing?|postre|mousse).*protein
+arroz-leche|Arroz con leche|lácteo|unidad|130|o:arroz con leche
+mousse-chocolate|Mousse de chocolate|lácteo|unidad|60|o:[130-300]mousse.*choco!protein
+petit|Petit suisse|lácteo|unidad|55|o:^petit( suisse| de| natural|s? fresa)!mini|beurre|galleta|ecolier
+gelatina|Gelatina|otro|unidad|100|o:[40-90]^gelatina!0%|polvo|hoja|sin azucar|neutra
+gelatina-0|Gelatina sin azúcar|otro|unidad|100|o:gelatina.*(0%|sin azucar|10 kcal|zero)
+queso-fresco|Queso fresco de Burgos|lácteo|tarrina|75|o:queso.*(fresco|burgos)!batido|0%|desnat|light|cabra|untar
+queso-fresco-0|Queso fresco desnatado|lácteo|tarrina|75|o:queso.*(fresco|burgos).*(0%|desnat|light)!batido
+queso-cottage|Queso cottage|lácteo|tarrina|200|o:cottage
+queso-crema|Queso crema para untar|lácteo|cucharada|20|o:queso.*(crema|untar)!light|0%|hierba|salmon|ajo
+queso-crema-light|Queso crema ligero|lácteo|cucharada|20|o:queso.*(crema|untar).*(light|ligero|0%)
+queso-semicurado|Queso semicurado|lácteo|cuña|30|o:queso.*semicurado
+queso-tierno|Queso tierno|lácteo|cuña|30|o:queso.*tierno
+queso-manchego|Queso manchego|lácteo|cuña|30|o:queso.*manchego
+queso-cabra|Rulo de cabra|lácteo|rodaja|20|o:(rulo.*cabra|cabra.*rulo)
+queso-azul|Queso azul|lácteo|trozo|25|o:queso.*(azul|roquefort|cabrales|gorgonzola)!salsa|crema|pizza
+queso-brie|Queso brie|lácteo|trozo|30|o:^(queso )?brie
+queso-camembert|Queso camembert|lácteo|trozo|30|o:^(queso )?camembert
+queso-feta|Queso feta|lácteo|trozo|30|o:feta!ensalada|pizza
+queso-parmesano|Parmesano|lácteo|cucharada|10|o:(parmesano|parmigiano|grana padano)!salsa|pesto
+queso-emmental|Queso emmental|lácteo|loncha|20|o:^(queso )?emment?h?al
+queso-gouda|Queso gouda|lácteo|loncha|20|o:^(queso )?gouda
+queso-cheddar|Queso cheddar|lácteo|loncha|20|o:^(queso )?cheddar!salsa|nacho
+queso-havarti|Queso havarti|lácteo|loncha|20|o:havarti!light
+queso-rallado|Queso rallado para fundir|lácteo|puñado|30|o:queso rallado|rallado.*(4 quesos|fundir|pizza)
+queso-ricotta|Ricotta|lácteo|cucharada|30|o:[120-200]^ricotta
+queso-mascarpone|Mascarpone|lácteo|cucharada|30|o:mascarpone
+burrata|Burrata|lácteo|unidad|125|o:^burrata
+mozzarella-light|Mozzarella ligera|lácteo|bola|125|o:mozzarella.*(light|ligera)
+quesitos|Quesitos|lácteo|quesito|16|o:[130-290](quesitos|porciones)!light|0%
+quesitos-light|Quesitos ligeros|lácteo|quesito|16|o:(quesitos|porciones).*(light|0%|desnat)
+halloumi|Halloumi|lácteo|loncha|30|o:hal?loumi
+provolone|Provolone|lácteo|loncha|25|o:provolone
+fabada|Fabada|otro|plato|400|o:^fabada
+callos|Callos|otro|plato|250|o:^callos
+judias-guiso|Judías guisadas con chorizo|otro|plato|400|o:(alubias|judias|judiones).*(chorizo|guis|estofad)
+potaje|Potaje de garbanzos|otro|plato|400|o:potaje|garbanzos.*(espinaca|bacalao|guis)
+lentejas-verduras|Lentejas con verduras|otro|plato|350|o:lentejas.*(verdura|hortaliza|jardinera|huerta)
+marmitako|Marmitako|otro|plato|400|o:marmitako
+estofado-ternera|Estofado de ternera|otro|plato|350|o:(estofado.*ternera|ternera.*(estofad|guisad|jardinera))
+carrilleras|Carrilleras en salsa|otro|ración|250|o:carriller
+pollo-chilindron|Pollo en salsa|otro|ración|250|o:pollo.*(chilindron|salsa|pepitoria|al ajillo)!pizza|pasta|arroz
+pollo-curry|Pollo al curry con arroz|otro|plato|350|o:pollo.*curry
+pollo-empanado|Filete de pollo empanado|otro|filete|120|o:(pollo.*empanad|empanad.*pollo|escalope.*pollo)!nugget
+san-jacobo|San Jacobo|otro|unidad|90|o:san jacobo|cordon bleu
+flamenquin|Flamenquín|otro|unidad|120|o:flamenquin
+canelones|Canelones de carne|otro|ración|300|o:canelon!placa|pasta para|atun|espinaca
+canelones-atun|Canelones de atún|otro|ración|300|o:canelon.*atun
+lasana-verduras|Lasaña de verduras|otro|ración|350|o:lasana.*(verdura|vegetal|espinaca)
+lasana-atun|Lasaña de atún|otro|ración|350|o:lasana.*atun
+fideua|Fideuá|otro|plato|350|o:^fideua (de|con|marinera|preparada)!pasta|kit|para|base|caldo|gallo
+arroz-negro|Arroz negro|otro|plato|300|o:[120-230]arroz negro!integral
+risotto|Risotto de setas|otro|plato|300|o:[90-200]risotto
+ensalada-pasta|Ensalada de pasta|otro|unidad|300|o:ensalada.*pasta
+ensalada-cesar|Ensalada César|otro|unidad|250|o:ensalada.*cesar
+ensalada-campera|Ensalada campera|otro|ración|250|o:ensalada.*campera
+ensalada-quinoa|Ensalada de quinoa|otro|ración|250|o:ensalada.*quinoa
+ensalada-cangrejo|Ensalada de cangrejo|otro|ración|150|o:ensalada.*cangrejo
+ensalada-col|Ensalada de col|otro|ración|150|o:(ensalada.*(col|americana)|coleslaw)!coliflor
+empanadillas|Empanadillas|otro|unidad|40|o:empanadillas?!oblea|masa
+gyozas|Gyozas|otro|unidad|20|o:gyoza
+pizza-margarita|Pizza margarita|otro|porción|120|o:pizza.*margar
+pizza-cuatro-quesos|Pizza cuatro quesos|otro|porción|120|o:pizza.*(4|cuatro) quesos
+pizza-atun|Pizza de atún|otro|porción|120|o:pizza.*atun
+pizza-pepperoni|Pizza de pepperoni|otro|porción|120|o:pizza.*pepp?eroni
+pizza-prosciutto|Pizza prosciutto|otro|porción|120|o:pizza.*prosciutto
+quiche|Quiche|otro|porción|150|o:quiche
+tortellini-carne|Pasta rellena de carne|otro|plato|200|o:(tortellini|ravioli|tortelloni).*(carne|bolo)
+pasta-pesto|Pasta al pesto|otro|plato|300|o:[120-260](pasta|tallarines|macarron|espagueti|fusilli|gnocchi|tagliatelle).*pesto
+macarrones-queso|Macarrones con queso|otro|plato|300|o:[130-260](mac.*cheese|macarrones.*queso)
+croquetas-jamon|Croquetas de jamón|otro|unidad|30|o:croquetas?.*jamon
+croquetas-pollo|Croquetas de pollo|otro|unidad|30|o:croquetas?.*pollo
+croquetas-bacalao|Croquetas de bacalao|otro|unidad|30|o:croquetas?.*bacalao
+bunuelos-bacalao|Buñuelos de bacalao|otro|unidad|20|o:bunuelos?.*bacalao
+aros-cebolla|Aros de cebolla|otro|unidad|20|o:[180-330]aros.*cebolla
+fingers-queso|Palitos de queso rebozado|otro|unidad|25|o:(fingers|palitos|sticks).*(queso|mozzarella)
+tequenos|Tequeños|otro|unidad|30|o:tequeno
+sandwich-pollo|Sándwich de pollo|otro|unidad|170|o:sandwich.*pollo
+sandwich-atun|Sándwich de atún y huevo|otro|unidad|170|o:sandwich.*atun
+sandwich-vegetal|Sándwich vegetal|otro|unidad|170|o:sandwich.*vegetal
+wrap-pollo|Wrap de pollo|otro|unidad|200|o:wrap.*pollo
+salsa-tomate|Tomate frito|otro|cucharada|20|o:tomate frito!sin azucar|0%|light
+salsa-bolonesa|Salsa boloñesa|otro|ración|100|o:(salsa|bolonesa|bolognese).*(bolon|bolog)
+salsa-carbonara|Salsa carbonara|otro|ración|100|o:salsa.*carbonara
+pesto|Pesto|grasa|cucharada|20|o:^(salsa )?pesto
+alioli|Alioli|grasa|cucharada|15|o:al+i ?oli!patata
+mayonesa-light|Mayonesa ligera|grasa|cucharada|15|o:(mayonesa|mahonesa|salsa fina).*(light|ligera)
+mostaza|Mostaza|otro|cucharadita|7|o:^mostaza( de)? dijon|^mostaza (original|suave|clasica|fuerte)|^mostaza$
+salsa-barbacoa|Salsa barbacoa|otro|cucharada|18|o:salsa.*(barbacoa|bbq|barbecue)
+salsa-soja|Salsa de soja|otro|cucharada|15|o:salsa.*(soja|soya)
+salsa-cesar|Salsa César|grasa|cucharada|15|o:salsa.*cesar
+salsa-rosa|Salsa rosa|grasa|cucharada|15|o:salsa.*(rosa|coctel)
+salsa-yogur|Salsa de yogur|grasa|cucharada|15|o:salsa.*yogur
+salsa-brava|Salsa brava|otro|cucharada|20|o:[50-250]salsa.*brava
+salsa-queso|Salsa de queso|grasa|cucharada|20|o:[100-300]salsa.*(queso|cheddar)
+sriracha|Salsa sriracha|otro|cucharadita|5|o:sriracha!mayo
+mexicana|Salsa mexicana|otro|cucharada|20|o:salsa.*(mexicana|taco)
+ketchup-0|Kétchup sin azúcar añadido|otro|cucharada|15|o:ketchup.*(zero|0%|sin azucar)
+vinagre-modena|Crema de vinagre de Módena|otro|cucharadita|6|o:(crema|reduccion).*(modena|balsam)
+bechamel|Bechamel|otro|cucharada|30|o:[80-180]bechamel!lasana|canelon
+magdalena|Magdalena|otro|unidad|35|o:^magdalenas?
+sobao|Sobao|otro|unidad|50|o:^sobaos?
+bizcocho|Bizcocho|otro|porción|60|o:^bizcocho!protein|sin azucar|borracho
+muffin|Muffin de chocolate|otro|unidad|80|o:^muffin.*choco
+ensaimada|Ensaimada|otro|unidad|60|o:^ensaimada
+palmera|Palmera de chocolate|otro|unidad|80|o:^palmera.*(choco|cacao)
+palmera-hojaldre|Palmera de hojaldre|otro|unidad|50|o:^palmeritas?!choco|cacao
+bollo-leche|Bollo de leche|otro|unidad|40|o:(bollos?|pan(ecillo)?s? de leche)!choco
+rosquilla|Rosquilla|otro|unidad|30|o:^rosquillas?
+torrija|Torrija|otro|unidad|100|o:^torrija
+berlina|Berlina rellena|otro|unidad|70|o:^berlina
+gofre|Gofre|otro|unidad|60|o:^(gofres?|waffles?)!protein
+crepe|Crepe|otro|unidad|40|o:[170-330]^crepes?
+galletas-maria|Galletas María|otro|galleta|6|o:galletas?.*maria!choco|0%|sin azucar
+galletas-integrales|Galletas integrales|otro|galleta|8|o:galletas?.*(integral|digestive)!choco
+galletas-avena|Galletas de avena|otro|galleta|14|o:galletas?.*avena
+galletas-rellenas|Galletas rellenas de crema|otro|galleta|12|o:galletas?.*(rellena|crema|sandwich)
+galletas-saladas|Galletas saladas|hidratos|galleta|4|o:(galletas? saladas?|crackers?)
+barquillo|Barquillos|otro|unidad|6|o:barquillos?
+barrita-cereales|Barrita de cereales|otro|barrita|25|o:barritas?.*cereales!protein
+barrita-chocolate|Barrita de cereales con chocolate|otro|barrita|25|o:barritas?.*choco!protein
+barrita-energetica|Barrita energética|otro|barrita|40|o:(barritas?.*energ|energy bar)
+tarta-manzana|Tarta de manzana|otro|porción|110|o:tarta.*manzana
+tarta-santiago|Tarta de Santiago|otro|porción|80|o:tarta.*(santiago|almendra)
+tiramisu|Tiramisú|otro|unidad|100|o:^(postre )?tiramisu( (clasico|tradicional|casero|con .*mascarpone.*))?$
+panna-cotta|Panna cotta|otro|unidad|100|o:^pan+a ?cot+a
+coulant|Coulant de chocolate|otro|unidad|90|o:(coulant|fondant).*!blanco
+crema-catalana|Crema catalana|otro|unidad|125|o:[120-260]^crema catalana!licor|helado|turron|yogur|chocolate
+helado-cono|Cono de helado|otro|unidad|70|o:[240-360](conos?|cornet)
+helado-bombon|Bombón helado|otro|unidad|60|o:(bombon helado|almendrado)
+helado-sandwich|Sándwich de helado|otro|unidad|60|o:sandwich.*(helado|nata)
+helado-proteinas|Helado de proteínas|otro|bola|60|o:helado.*protein
+sorbete|Sorbete|otro|bola|60|o:sorbete
+polo-hielo|Polo de hielo|otro|unidad|70|o:^polos?!pollo
+chocolate-negro-70|Chocolate negro 70 %|otro|onza|10|o:chocolate.*(70|72|74) ?%
+chocolate-blanco|Chocolate blanco|otro|onza|10|o:^chocolate blanco
+chocolate-almendras|Chocolate con almendras|otro|onza|12|o:chocolate.*almendras?
+chocolate-taza|Chocolate a la taza|otro|taza|200|o:chocolate.*taza.*
+cacao-soluble|Cacao soluble azucarado|otro|cucharada|10|o:cacao.*(soluble|instantaneo)!puro|desgras|0%|sin azucar
+caramelos|Caramelos|otro|unidad|4|o:^caramelos?!sin azucar
+chicle|Chicle sin azúcar|otro|unidad|1.4|o:chicles?.*sin azucar
+nubes|Nubes de azúcar|otro|unidad|6|o:(marshmallow|nubes|esponjitas)
+regaliz|Regaliz|otro|unidad|10|o:regaliz!infusion|te
+cheetos|Ganchitos de maíz con queso|otro|bolsa|35|o:(ganchitos|gusanitos|cheetos|aperitivo.*maiz)
+doritos|Triángulos de maíz|otro|bolsa|45|o:(nachos|tortilla chips|totopos)!salsa
+patatas-light|Patatas fritas ligeras|otro|bolsa|30|o:[400-500]patatas.*(light|ligeras|horno|menos grasa)!congel
+maiz-frito|Maíz frito|otro|puñado|25|o:maiz (frito|tostado)|kikos|quicos
+cortezas|Cortezas de cerdo|otro|bolsa|35|o:cortezas!trigo
+chips-verduras|Chips de verduras|otro|puñado|25|o:chips.*(verdura|vegetal|boniato|remolacha)
+chips-lentejas|Aperitivo de lentejas|otro|puñado|25|o:(chips|aperitivo|snack).*lentejas
+altramuces|Altramuces|proteína|puñado|40|o:(altramuces|chochos)
+miel|Miel de abeja|hidratos|cucharada|20|o:^miel!mostaza|cereal
+sirope-agave|Sirope de agave|hidratos|cucharada|15|o:(sirope|jarabe).*agave
+sirope-0|Sirope sin calorías|otro|cucharada|15|o:[0-60](sirope|syrup).*(0%|zero|sin azucar|sin calor)
+mermelada-0|Mermelada sin azúcar añadido|hidratos|cucharada|20|o:mermelada.*(sin azucar|0%|light)
+dulce-leche|Dulce de leche|otro|cucharada|20|o:dulce de leche!helado|galleta|yogur
+membrillo|Dulce de membrillo|otro|trozo|30|o:membrillo
+cafe-solo|Café solo|otro|taza|40|u?:^Beverages, coffee, brewed, espresso, restaurant-prepared$
+cafe-capuchino|Capuchino soluble|otro|sobre|15|o:[330-460](cappuccino|capuchino)!frio|leche
+cafe-frio|Café con leche frío envasado|otro|vaso|230|o:(caffe|cafe|coffee).*(latte|macchiato)!capsul|soluble|polvo
+horchata|Horchata|otro|vaso|250|o:^horchata!polvo
+tinto-verano|Tinto de verano|otro|vaso|250|o:tinto de verano!sin alcohol|0%|0,0
+sangria|Sangría|otro|vaso|250|o:[40-120]sangria!sin alcohol|0,0|zero
+sidra|Sidra|otro|vaso|200|u?:^Alcoholic beverage, wine, light
+clara|Clara con limón|otro|caña|250|o:[20-50](clara|radler|shandy)!huevo|pasteur|liquid
+ron|Ron, ginebra, whisky o vodka|otro|copa|50|=231,0,0,0
+vermut|Vermut|otro|copa|100|u?:^Alcoholic beverage, wine, dessert, sweet
+refresco-naranja|Refresco de naranja|otro|lata|330|o:refresco.*naranja!zero|0%|sin azucar|light
+refresco-limon|Refresco de limón|otro|lata|330|o:refresco.*lim(on|a)!zero|0%|sin azucar|light
+tonica|Tónica|otro|botellín|200|o:^(agua )?tonica!zero|0%|sin azucar|light
+gaseosa|Gaseosa|otro|vaso|250|o:^gaseosa
+te-frio|Té frío|otro|lata|330|o:[5-40](te frio|ice tea|nestea|te .*limon)!zero|0%|sin azucar|light|infus
+isotonica|Bebida isotónica|otro|botella|500|o:[12-40]isotonic!polvo|zero|0%|sin azucar|sales|tableta
+energetica-0|Bebida energética sin azúcar|otro|lata|500|o:(energy|energetica).*(zero|sin azucar|0%|sugar ?free)
+zumo-pina|Zumo de piña|otro|vaso|200|o:zumo.*pina!uva|coco|naranja|multi
+zumo-manzana|Zumo de manzana|otro|vaso|200|o:zumo.*manzana!pera|zanah|naranja|uva
+zumo-melocoton|Zumo o néctar de melocotón|otro|vaso|200|o:(zumo|nectar).*melocoton
+zumo-tomate|Zumo de tomate|otro|vaso|200|o:zumo.*tomate
+zumo-multifrutas|Zumo multifrutas|otro|vaso|200|o:(zumo|nectar|bebida).*(multifrut|multivit)
+smoothie|Smoothie de frutas|otro|botella|250|o:[40-80]smoothie!polvo|congel
+agua-coco|Agua de coco|otro|vaso|250|o:agua de coco
+kombucha|Kombucha|otro|botella|250|o:kombucha
+bebida-aloe|Bebida de aloe vera|otro|botella|500|o:aloe
+caseina|Caseína en polvo|proteína|cazo|30|o:caseina?|casein
+whey-iso|Proteína de suero aislada|proteína|cazo|30|o:(isolate|aislad|iso ?whey|isozero)!soja|vegan|guisante
+proteina-vegetal|Proteína vegetal en polvo|proteína|cazo|30|o:((vegan|vegetal).*protein|protein.*(vegan|vegetal|guisante|pea|soja))!barr|bebida|yogur|burger|pasta|leche
+proteina-huevo|Proteína de huevo en polvo|proteína|cazo|30|u?:^Egg, white, dried$
+ganador-peso|Ganador de peso|hidratos|cazo|50|o:(mass|gainer|ganador de peso)
+crema-arroz-sabor|Crema de arroz con sabor|hidratos|cazo|50|o:(crema de arroz|cream of rice).*(choco|sabor|vainilla|cookie|canela|galleta)
+gel-energetico|Gel energético|hidratos|gel|40|o:(gel|geles).*(energ|carb|cafeina|hydro|isotonic)|energy gel
+maltodextrina|Maltodextrina|hidratos|cazo|30|o:(maltodextrin|ciclodextrin|cyclodextrin|amilopectin)
+galleta-proteinas|Galleta de proteínas|otro|galleta|60|o:(galletas?|cookies?).*protein
+tortitas-proteinas|Tortitas de proteínas en polvo|proteína|ración|50|o:(pancakes?|tortitas?).*protein
+pan-proteinas|Pan proteico|hidratos|rebanada|50|o:pan.*protei
+pasta-proteinas|Pasta de legumbres|hidratos|||o:[310-400](pasta|fusilli|penne|macarron|espiral|spaghetti|plumas).*(lentej|garbanz|legumbre)
+cacahuete-polvo|Cacahuete en polvo|proteína|cucharada|10|o:(cacahuete|peanut).*(polvo|powder)
+wasabi|Guisantes con wasabi|otro|puñado|25|o:[380-500]wasabi!pasta|mayo
+tortilla-envasada|Tortilla de patata envasada|otro|porción|150|o:tortilla.*(patata|espanola)
+tortilla-francesa|Tortilla francesa|proteína|unidad|120|u?:^Egg, whole, cooked, omelet
+revuelto|Huevos revueltos|proteína|ración|120|u?:^Egg, whole, cooked, scrambled

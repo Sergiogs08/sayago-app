@@ -30,13 +30,14 @@ Un solo personaje en toda la app: el de los ejercicios y la estatua de los músc
 | `neutra.py AQ_origen AQ`, `talla.py` | Punto de partida de la cabeza: la media del modelo, simétrica, que no es de nadie. Encima se tallan mandíbula, pómulo y ceja y se pinta el pelo |
 | `escultura.py AQ AQ_origen` (usa `fisico.py` y `cincel.py`) | El físico: proporciones, masa por zonas, vientre y surco de cada músculo. Para otra figura de referencia, se cambia aquí el objetivo |
 | (fuera del repositorio) | Desde la versión 19, la malla de MHR se envuelve sobre las dos esculturas citadas en `public/maniqui/LICENCIA.md` y su relieve se hornea en el atlas. Deja en `AQ` `m1_base.npz`, `t.npz`, `n_esc.npy`, `cav.npy`, `tono.npy` y `ti.npy`, que leen `arma.py` y `exporta.py` |
+| (fuera del repositorio) | Desde la versión 21, la cabeza se esculpe aparte y se une al cuello antes de hornear. El pelo son mechones de malla y los ojos, piezas sueltas con su párpado: llegan a `arma.py` y `exporta.py` en `mechones.npz`, y su trozo de atlas, en `parche.npz` |
 | `proporcion.py` | De `m1_base.npz` a `m1.npz`: ancho de hombros, cuello, cintura, brazos y cabeza, sin mover las articulaciones |
 | `zonas.py` | Contorno de cada músculo sobre ese cuerpo: qué se enciende |
 | `hornea.py`, `correc.py`, `normal.py` | Atlas, qué músculo hay en cada punto, 24 correcciones por postura y relieve |
 | `arma.py` | Pantalón y zapatillas |
-| `exporta.py AQ salida 20` | Lo que descarga el móvil: `public/maniqui/atleta20.*` y `piel-*20.webp`. Aquí se da volumen al pecho y al dorsal, y se graba en el relieve el vientre de cada músculo |
+| `exporta.py AQ salida 21` | Lo que descarga el móvil: `public/maniqui/atleta21.*` y `piel-*21.webp`. Aquí se da volumen al pecho y al dorsal, y se graba en el relieve el vientre de cada músculo |
 | `postura.mts estatua carpeta 0` | Dónde queda cada punto de pie, con los brazos abiertos |
-| `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 12 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/9` | La estatua de los músculos: `m` la arcilla, `o` el músculo iluminado con sus fibras, `x` qué músculo hay en cada punto |
+| `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 12 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/10` | La estatua de los músculos: `m` la arcilla, `o` el músculo iluminado con sus fibras, `x` qué músculo hay en cada punto |
 
 `base/pulgar.json` es el pulgar del agarre y `base/mano-relajada.json`, la mano de la estatua, en giros por falange; los dos, calculados por contacto. `base/` guarda además la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
 
@@ -44,6 +45,6 @@ Comprobaciones en `tools/maniqui/`: `apoyos.mts` (dónde toca cada cojín), `cho
 
 Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/indice.ts`, la carpeta de `public/figura` y `FIGURA` en `src/escena/partes.ts`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
 
-Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto22 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
+Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto23 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
 
 El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

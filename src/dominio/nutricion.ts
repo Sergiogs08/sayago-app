@@ -1,5 +1,5 @@
-import type { Alimento, Despensa, Dieta, Extra, Meta, Modo, Parte, TipoDia, Valores } from './tipos.ts'
-import { comido, dietaEn, tipoEn, extrasDe, macrosDia, previstosDe, type Alimentos, type Expediente } from './analisis.ts'
+import type { Alimento, Despensa, Extra, Meta, Parte, TipoDia, Valores } from './tipos.ts'
+import { comido, dietaEn, modoDe, modoDia, tipoEn, extrasDe, macrosDia, previstosDe, type Alimentos, type Expediente } from './analisis.ts'
 import { sumar } from './fechas.ts'
 
 /* Motor de nutrición. Todo se calcula aquí, en el dispositivo y siempre igual: cuentas en centésimas enteras, sin arrastrar decimales.
@@ -38,7 +38,7 @@ export const coccion = (a: Pick<Alimento, 'nombre'> & { codigo?: string | undefi
 export interface Comestible extends Valores { clave: string; nombre: string; marca?: string; codigo?: string; alimentoId?: string; unidad?: { nombre: string; gramos: number }; ml?: boolean; sin?: ('p' | 'h' | 'g')[]; /** las calorías de la etiqueta no cuadran con sus macros */ duda?: boolean; origen: 'sayago' | 'catalogo' | 'propio' | 'receta' | 'comida'; /** comida guardada: se apunta entera */ partes?: Parte[]; /** factor de crudo a cocido */ coccion?: number }
 const resto = (v: Valores) => Object.fromEntries(RESTO.flatMap((k) => v[k] === undefined ? [] : [[k, v[k]]]))
 const val = (v: Valores): Valores => ({ kcal: v.kcal, p: v.p, h: v.h, g: v.g, ...resto(v) })
-export const deAlimento = (a: Alimento): Comestible => { const c = coccion(a); return { clave: 'a:' + a.id, nombre: a.nombre, alimentoId: a.id, ...(a.unidad && { unidad: a.unidad }), ...(/^(leche|bebida|zumo|cerveza|vino|refresco|agua)/i.test(a.nombre) && { ml: true }), ...(c && { coccion: c }), origen: a.propio ? 'propio' : 'sayago', ...val(a) } }
+export const deAlimento = (a: Alimento): Comestible => { const c = a.grupo === 'otro' ? null : coccion(a); return { clave: 'a:' + a.id, nombre: a.nombre, alimentoId: a.id, ...(a.unidad && { unidad: a.unidad }), ...(/^(leche|bebida|zumo|cerveza|vino|refresco|agua)/i.test(a.nombre) && { ml: true }), ...(c && { coccion: c }), origen: a.propio ? 'propio' : 'sayago', ...val(a) } }
 
 /** Lo que suma una lista de partes, y cuánto pesa */
 export const deParts = (ps: Parte[]) => ({ gramos: ps.reduce((a, q) => a + q.gramos, 0), ...total(ps.map((q) => ({ ...porcion(q, q.gramos), ...(q.sin && { sin: q.sin }) }))) })
@@ -69,7 +69,7 @@ export function deExtra(e: Extra, al: Alimentos): Comestible | null {
 }
 
 // ——— Objetivo del día ———
-export const modoDe = (d: Dieta | null | undefined): Modo => d?.modo ?? 'cerrada'
+export { modoDe, modoDia }
 export interface Objetivo { meta: Meta; /** de dónde sale: excepción, fecha suelta, día con o sin entreno, base, o la suma de una dieta cerrada */ de: 'excepcion' | 'fecha' | 'semana' | 'entreno' | 'descanso' | 'base' | 'dieta'; tipo: TipoDia | null; motivo?: string }
 /** Excepción del preparador > fecha prevista > día de la semana > entreno o descanso > base. El ejercicio hecho no suma comida por su cuenta. */
 export function objetivo(x: Expediente, f: string, al: Alimentos): Objetivo | null {
@@ -77,7 +77,8 @@ export function objetivo(x: Expediente, f: string, al: Alimentos): Objetivo | nu
   if (e) return { meta: e.meta, de: 'excepcion', tipo, motivo: e.motivo }
   if (!plan || !tipo) return null
   const de = tipo.fechas?.includes(f) ? 'fecha' : tipo.dias?.length ? 'semana' : tipo.cuando === 'siempre' ? 'base' : tipo.cuando
-  if (modoDe(plan.contenido) !== 'cerrada' && tipo.meta) return { meta: tipo.meta, de, tipo }
+  if (modoDia(plan.contenido, tipo) !== 'cerrada' && tipo.meta) return { meta: tipo.meta, de, tipo }
+  if (tipo.libre) return null
   const m = macrosDia(tipo, al); return m.kcal > 0 ? { meta: m, de: 'dieta', tipo } : null
 }
 /** Calorías que salen de unos macros. Solo para proponer un objetivo, nunca para corregir una etiqueta. */
@@ -85,9 +86,13 @@ export const deMacros = (m: Pick<Meta, 'p' | 'h' | 'g'>) => Math.round(m.p * 4 +
 
 // ——— Diario ———
 export const HUECOS = [['desayuno', 'Desayuno', '08:00'], ['comida', 'Comida', '14:00'], ['merienda', 'Merienda', '18:00'], ['cena', 'Cena', '21:00']] as const
+/** La comida que toca a esta hora: la última que ya ha empezado, o la primera del día. Se adelanta una hora: quien apunta a la una y media apunta la comida. */
+const luego = (h: string) => h >= '23:00' ? '23:59' : String(+h.slice(0, 2) + 1).padStart(2, '0') + h.slice(2)
+export const deAhora = (hs: Hueco[], ahora: string) => (hs.filter((h) => h.id && !h.puesta && h.hora <= luego(ahora)).at(-1) ?? hs.find((h) => h.id && !h.puesta))?.id
+export const horaYa = () => { const r = new Date(); return `${String(r.getHours()).padStart(2, '0')}:${String(r.getMinutes()).padStart(2, '0')}` }
 export interface Hueco { id: string; nombre: string; hora: string; /** comida puesta por el preparador: se marca, no se apunta */ puesta: boolean; hecha: boolean; extras: Extra[]; previstos: Extra[]; v: Valores }
 export function diario(x: Expediente, f: string, al: Alimentos) {
-  const { plan, total: t, valores, hay } = comido(x, f, al), dia = x.dias.find((q) => q.fecha === f), es = extrasDe(dia), ps = previstosDe(dia), modo = modoDe(dietaEn(x, f)?.contenido)
+  const { plan, total: t, valores, hay } = comido(x, f, al), dia = x.dias.find((q) => q.fecha === f), es = extrasDe(dia), ps = previstosDe(dia), modo = modoDia(dietaEn(x, f)?.contenido, plan)
   const base = plan?.comidas.length ? plan.comidas.map((c) => ({ id: c.id, nombre: c.nombre, hora: c.hora, puesta: modo !== 'flexible' && c.items.length > 0 })) : HUECOS.map(([id, nombre, hora]) => ({ id, nombre, hora, puesta: false }))
   const ids = new Set(base.map((c) => c.id)), deOtra = Object.entries(valores).filter(([c]) => !ids.has(c)).map(([, v]) => v), sueltos = deOtra.length > 0 || es.some((e) => !ids.has(e.comidaId ?? '')) || ps.some((e) => !ids.has(e.comidaId ?? ''))
   const huecos: Hueco[] = [...base, ...(sueltos ? [{ id: '', nombre: 'Otras cosas', hora: '', puesta: false }] : [])].map((c) => { const de = (e: Extra) => c.id ? e.comidaId === c.id : !ids.has(e.comidaId ?? ''), xs = es.filter(de), v = valores[c.id]; return { ...c, hecha: !!dia?.comidas[c.id], extras: xs, previstos: ps.filter(de), v: total([...(v ? [v] : []), ...(c.id ? [] : deOtra), ...xs]).v } })
@@ -96,6 +101,13 @@ export function diario(x: Expediente, f: string, al: Alimentos) {
 }
 
 // ——— Lo de siempre ———
+/** Para quien aún no ha apuntado nada: lo más corriente de cada comida, por la hora a la que cae */
+const CORRIENTE: [hasta: string, ids: string[]][] = [
+  ['11:30', ['cafe-leche', 'tostada-tomate', 'avena', 'platano', 'huevo', 'yogur-natural', 'galletas', 'zumo-naranja', 'cereales-maiz', 'croissant']],
+  ['16:30', ['pollo', 'm-arroz-cocido', 'm-pasta-cocida', 'ensalada', 'lentejas-guiso', 'macarrones-bolonesa', 'paella', 'pan-blanco', 'ternera', 'patatas-fritas', 'refresco-zero']],
+  ['19:59', ['platano', 'manzana', 'yogur-griego', 'sandwich-mixto', 'barrita-proteica', 'nueces', 'cafe-leche', 'tortitas', 'galletas', 'bocadillo-jamon']],
+  ['24:00', ['tortilla-patata', 'ensalada', 'merluza', 'salmon', 'huevo', 'pizza', 'pollo', 'gazpacho', 'pan-blanco', 'croquetas', 'yogur-natural']]]
+export const corriente = (hora: string, al: Alimentos): Comestible[] => (CORRIENTE.find(([h]) => (hora || '14:00') <= h) ?? CORRIENTE[1]!)[1].flatMap((id) => { const a = al.get(id); return a ? [deAlimento(a)] : [] })
 export interface Habitual { c: Comestible; gramos: number; medida?: string; /** cuántos días lo ha comido */ veces: number; ultimo: string }
 /** Lo que más repite en esa comida, con la cantidad de la última vez. Primero lo reciente y repetido. */
 export function habituales(x: Expediente, f: string, al: Alimentos, hueco?: string, n = 30): Habitual[] {

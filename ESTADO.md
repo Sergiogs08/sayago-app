@@ -8,14 +8,14 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.
 - **Atleta**: entreno con referencia, descanso, discos, aproximación y edición; cambiar un ejercicio por hoy porque está ocupado o porque molesta (y entonces avisa al preparador); dieta con equivalencias y comidas libres; diario, medidas, pliegues, fotos; revisión semanal; chat con vídeo; todo sin conexión.
-- **Nutrición flexible**: el preparador elige dieta cerrada, flexible o híbrida y pone objetivos por tipo de día; el atleta busca entre 213.427 productos, apunta, repite y copia, y ve lo que le queda. También escanea códigos de barras, guarda recetas, cuenta la comida con palabras, lee la tabla de una etiqueta con una foto y pide ideas para completar el día. El preparador ve la comida de todos en `/equipo/nutricion` y puede cambiar el objetivo de un día.
+- **Nutrición flexible**: el preparador elige dieta cerrada, flexible o híbrida y pone objetivos por tipo de día. En una dieta cerrada puede dejar días libres, y quien no tiene dieta también apunta. El atleta busca entre 239.947 productos y 589 alimentos básicos, apunta, repite y copia, y ve lo que le queda. También escanea códigos de barras, guarda recetas, cuenta la comida con palabras, lee la tabla de una etiqueta con una foto y pide ideas para completar el día. El preparador ve la comida de todos en `/equipo/nutricion` y puede cambiar el objetivo de un día.
 - **Pausas** (vacaciones, enfermedad, lesión): las apunta cualquiera de los dos. Los días parados no cuentan como fallo, callan avisos y, a la vuelta, el preparador puede retomar el bloque donde se quedó.
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **238 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
 ## Última entrega (26/12/2026)
 - [x] Nutrición flexible: modalidades, diario, catálogo real, escáner, recetas, panel del preparador, dictado, etiquetas y «Completar lo que falta»
-- [x] Entrenador nuevo de arcilla gris: proporciones de 1,75 m y 85 kg, muy definido, con cabeza genérica y pelo rapado. En los 238 ejercicios, sus fotos y los mapas musculares. El músculo que trabaja se enciende
+- [x] Entrenador nuevo de arcilla gris: proporciones de 1,75 m y 85 kg, muy definido, con cabeza esculpida y pelo de mechones. En los 238 ejercicios, sus fotos y los mapas musculares. El músculo que trabaja se enciende
 - [x] Movimiento con ritmo de persona: bajada frenada, arranque, punto de atasco y bloqueo suave
 - [x] Cambiar el peso: el atleta vuelve al apoyo y solo se mueven los discos que cambian, de uno en uno y con su cierre; en las pilas, el pasador sale y se clava en su placa
 - [x] Portada: sala de gimnasio en 3D con SAYAGO iluminado, sin personas. Imagen fija; faltan por trazar las vistas del movimiento de cámara
@@ -27,6 +27,10 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 - [x] Cuerpo reproporcionado (hombros 52 cm, cuello y cintura creíbles) en ejercicios, 238 fotos y estatua
 - [x] Músculo real iluminado: principal en naranja, el que ayuda en rojo oscuro. Fondo de estudio
 - [x] Titulares debajo de la figura, semana en siete columnas, datos de la sesión en una línea
+
+## Personaje y comida libre (27/12/2026)
+- [x] Cara esculpida, elegida por Sergio, en ejercicios, 238 fotos y estatua; parpadea y aprieta
+- [x] Día libre, apuntar sin dieta desde Hoy, y catálogo en español con más marcas
 
 ## Fluidez (27/12/2026)
 - [x] Mitad de trabajo por fotograma en ejercicios; la figura no se redibuja al desplazar
