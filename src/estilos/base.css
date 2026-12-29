@@ -494,3 +494,8 @@ dialog.ojo { --hoja: #13161a; --tinta: #f4f1ea; --media: #a3a9b1; --alza: #1c202
 .chica :is(select, input, textarea) { font-size: 16px; }
 /* Solo si de verdad tarda: al abrir en un momento no parpadea */
 .tarda { animation: tarda 0.3s 0.8s both; } @keyframes tarda { from { opacity: 0; } to { opacity: 1; } }
+
+/* ——— Lo que se despliega: siempre igual, en toda la app ——— */
+:where(summary:not(.enlace)) { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 640; } summary::-webkit-details-marker { display: none; } summary.enlace { list-style: none; cursor: pointer; }
+:where(summary:not(.enlace))::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid var(--media); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.25s; } :where(details[open]) > :where(summary:not(.enlace))::after { transform: rotate(225deg); margin-top: 6px; }
+details.tarjeta > summary { min-height: 26px; } details.tarjeta[open] > summary { margin-bottom: 14px; }

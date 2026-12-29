@@ -2,7 +2,7 @@
 .radar-filtros button{background:rgba(127,127,127,.09);border:1px solid transparent;border-radius:var(--r);min-height:76px;color:inherit;font-size:clamp(12px,3.35vw,15px);padding:4px 0}
 .radar-filtros strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
 .radar-filtros button[aria-pressed=true]{background:var(--accion);color:var(--sobre);font-weight:700}
-.radar-mas summary{padding:13px 10px;cursor:pointer;min-height:46px;font-weight:640;overflow-wrap:anywhere}
+.radar-mas summary{overflow-wrap:anywhere}
 .radar-mas a{min-height:48px}
 .accesos-ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 20px}
 .accesos-ficha .boton{padding:5px;font-size:14px;min-height:48px}
@@ -12,7 +12,7 @@
 .balance-coach :is(td,th){padding:9px 3px;text-align:right;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);overflow-wrap:anywhere}
 .balance-coach th:first-child{text-align:left;width:42%;font-weight:500}
 .balance-coach tr>:last-child{background:rgba(207,170,99,.12);font-weight:700}
-.balance-coach summary{padding:14px 0;cursor:pointer}
+
 .balance-coach p{overflow-wrap:anywhere;white-space:pre-line}
 .balance-coach .boton.chico{padding:5px 8px;min-height:44px}
 .sg-tabla{border-collapse:collapse;font-size:14px}

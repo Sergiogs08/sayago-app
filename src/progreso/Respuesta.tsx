@@ -6,16 +6,16 @@ import { useSujeto } from '../ui/contexto.tsx'
 import { respuesta, intervenciones } from './respuesta.ts'
 
 const campos = [
-  'Series/sem',
-  'Días/sem',
+  'Series por semana',
+  'Días por semana',
   'Carga registrada (kg)',
   'RIR',
   'Descanso pautado (s)',
   'Sueño (h)',
   'Peso (kg)',
   'Dieta cumplida (%)',
-  'Kcal anotadas/día',
-  'Proteína anotada (g/día)',
+  'Energía anotada (kcal al día)',
+  'Proteína anotada (g al día)',
 ]
 const prefijo = 'ADN · '
 export function Respuesta({ id }: { id: string }) {
@@ -61,7 +61,7 @@ export function Respuesta({ id }: { id: string }) {
         <p>Compara las semanas anteriores y posteriores al cambio del {corta(corte)}.</p>
         <div className="fila envuelve">
           <label className="campo">
-            Semanas por bloque
+            <span>Semanas antes y después</span>
             <select className="entrada" value={n} onChange={(ev) => semanas(Number(ev.target.value))}>
               {[2, 3, 4, 6, 8].map((v) => (
                 <option key={v}>{v}</option>
@@ -74,23 +74,23 @@ export function Respuesta({ id }: { id: string }) {
           Antes: del {corta(a.desde)} al {corta(a.hasta)}, {a.fechas} días entrenados
           <br />Después: del {corta(b.desde)} al {corta(b.hasta)}, {b.fechas} días entrenados
         </p>
-        <table className="num">
+        <table className="tabla antes-ahora num">
           <thead>
             <tr>
               <th scope="col">Media</th>
-              <th scope="col">A</th>
-              <th scope="col">B</th>
+              <th scope="col">Antes</th>
+              <th scope="col">Después</th>
             </tr>
           </thead>
           <tbody>
             {campos.map((c, i) => (
               <tr key={c}>
-                <th scope="row" style={{ textAlign: 'left' }}>
+                <th scope="row">
                   {c}
                 </th>
                 {[a, b].map((t) => (
-                  <td key={t.desde} style={{ textAlign: 'center' }}>
-                    {t.datos[i] == null ? '—' : num(t.datos[i]!, 1)}
+                  <td key={t.desde}>
+                    {t.datos[i] == null ? 'Sin datos' : num(t.datos[i]!, 1)}
                   </td>
                 ))}
               </tr>
@@ -138,7 +138,7 @@ export function Respuesta({ id }: { id: string }) {
           }}
         >
           <label className="campo">
-            Tipo de anotación
+            <span>Tipo de anotación</span>
             <select
               className="entrada"
               value={variable}
@@ -154,16 +154,16 @@ export function Respuesta({ id }: { id: string }) {
           </label>
           {variable !== 'Resultado' && (
             <>
-              <Fecha etiqueta="Inicio de la intervención" v={inicio} max={hoy()} alCambiar={cambiarInicio} />
+              <Fecha etiqueta="Cuándo empieza el cambio" v={inicio} max={hoy()} alCambiar={cambiarInicio} />
               {inicio && (
                 <small>
-                  Evaluar tras {n} semanas, desde el {corta(sumar(inicio, 7 * n))}. Registrar esta hipótesis no cambia la rutina.
+                  Evaluar tras {n} semanas, desde el {corta(sumar(inicio, 7 * n))}. Apuntarlo no cambia la rutina.
                 </small>
               )}
             </>
           )}
           <label className="campo">
-            {variable === 'Resultado' ? 'Resultado de la comparación seleccionada' : 'Hipótesis para ' + e.nombre}
+            <span>{variable === 'Resultado' ? 'Resultado de la comparación' : 'Qué esperas en ' + e.nombre.toLowerCase()}</span>
             <textarea
               className="entrada"
               maxLength={1500}
