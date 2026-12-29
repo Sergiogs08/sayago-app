@@ -87,12 +87,13 @@ function Dentro({ t, s }: { t: T; s: Sala }) {
   useRueda(m, '.estudio .escenario')
 
   // ——— Voz ———
-  const [h, ponH] = useState<Habla | null>(null), [, vozPinta] = useState(0), hablo = !!h?.abierto
+  const [h, ponH] = useState<Habla | null>(null), [, vozPinta] = useState(0), hablo = !!h?.abierto, clave = 'sayago-voz-' + d.usuario.id, [acepto, ponAcepto] = useState(() => sessionStorage.getItem(clave) === '1'), conVoz = acepto && o?.oye ? quien : ''
   useEffect(() => { const q = new Habla(s, !soyPreparador); q.alCambiar = () => vozPinta((n) => n + 1); ponH(q); return () => q.cierra() }, [s, soyPreparador])
   // La voz va por su lado: un corte breve de la sala no la tira
-  useEffect(() => { if (quien) { h?.otro(quien); return } const w = setTimeout(() => h?.otro(''), 4000); return () => clearTimeout(w) }, [h, quien])
-  useEffect(() => { s.entra(t.id, hablo) }, [s, t.id, hablo]); useEffect(() => () => { clearTimeout(cola.current.h); clearTimeout(suelto.current); clearTimeout(pun.current.h); s.sal() }, [s]) // eslint-disable-line
-  const hablar = async () => { ponPide(false); try { await h?.abre() } catch (e) { avisar((e as Error).message) } }
+  useEffect(() => { if (h) h.acepta = acepto; if (conVoz) { h?.otro(conVoz); return } const w = setTimeout(() => h?.otro(''), 4000); return () => clearTimeout(w) }, [h, conVoz, acepto])
+  const acepta = () => { sessionStorage.setItem(clave, '1'); if (h) h.acepta = true; ponAcepto(true) }
+  useEffect(() => { s.entra(t.id, hablo, acepto) }, [s, t.id, hablo, acepto]); useEffect(() => () => { clearTimeout(cola.current.h); clearTimeout(suelto.current); clearTimeout(pun.current.h); s.sal() }, [s]) // eslint-disable-line
+  const hablar = async () => { ponPide(false); acepta(); try { await h?.abre() } catch (e) { avisar((e as Error).message) } }
 
   // ——— Salir ———
   const vuelve = () => ir(`${base}/tecnica/${t.ejercicioId}`), salir = () => soyPreparador && fs.length ? ponSale(true) : vuelve()
@@ -122,15 +123,17 @@ function Dentro({ t, s }: { t: T; s: Sala }) {
     </div>
     <footer className="estudio-pie">
       {s.estado === 'dentro' && !aqui && (o ? <div className="tira-juntos"><p className="crece">{nom} está en otra serie.</p><Link href={`${base}/tecnica/juntos-${o.toma}`} className="boton chico principal">Ir a esa serie</Link></div> : <div className="tira-juntos"><p className="crece">{avisado ? 'Mensaje enviado. Cuando entre, veréis lo mismo.' : soyPreparador ? `${nom} no sabe que estás aquí.` : 'Tu preparador no sabe que estás aquí.'}</p>{!avisado && <button type="button" className="boton chico principal" onClick={() => { ponAv(true); void d.enviarMensaje(x.id, llamada) }}>Avisar por mensaje</button>}</div>)}
+      {aqui && o.micro && !acepto && <div className="tira-juntos" role="status"><p className="crece">{nom} quiere hablarte. Para conectaros, Google verá tu dirección de internet, no lo que habláis.</p><button type="button" className="boton chico principal" onClick={acepta}>Oír</button></div>}
+      {aqui && hablo && !o.oye && <p className="suave chica" role="status">Esperando a que {soyPreparador ? nom : 'tu preparador'} acepte oírte</p>}
       {h?.muda && <div className="tira-juntos"><p className="crece">{nom} te está hablando.</p><button type="button" className="boton chico principal" onClick={() => h.suena()}>Oír</button></div>}
       {aqui && (hablo || o.micro) && h?.estado === 'falla' && <div className="tira-juntos" role="alert"><p className="crece">La voz no conecta entre estas dos redes. Llamaos por teléfono: el vídeo y los dibujos siguen juntos aquí.</p><button type="button" className="boton chico" onClick={() => h.reintenta()}>Probar otra vez</button></div>}
-      {hablo && h?.estado === 'conectando' && <p className="suave chica" role="status">Conectando la voz</p>}
+      {hablo && !!o?.oye && h?.estado === 'conectando' && <p className="suave chica" role="status">Conectando la voz</p>}
       <div className="rail"><input type="range" className="linea-tiempo" aria-label="Momento del vídeo" min={0} max={dur || 1} step={0.001} value={Math.min(pos, dur || 1)} style={{ ['--p' as string]: dur ? pos / dur : 0 }} onChange={(e) => q?.ir(+e.target.value)} />{dur > 0 && <span className="muescas" aria-hidden="true">{fs.filter((f) => f.dura >= 0).map((f) => <i key={f.id} style={{ left: `${(f.en / dur) * 100}%` }} />)}</span>}</div>
       <div className="mandos"><span className="num reloj">{tiempo(pos, true)}<small> / {tiempo(dur)}</small></span>
         <div className="fila"><button type="button" className="util" aria-label="Fotograma anterior" onClick={() => q?.paso(-1)}><Trazo n="atras" /></button><button type="button" className="util grande" aria-label={anda ? 'Parar' : 'Reproducir'} disabled={!a.url} onClick={alternar}><Trazo n={anda ? 'pausa' : 'ver'} /></button><button type="button" className="util" aria-label="Fotograma siguiente" onClick={() => q?.paso(1)}><Trazo n="delante" /></button></div>
         <button type="button" className="util ancha num" aria-label={`Velocidad ${ritmo}. Cambiar`} onClick={() => ponRitmo(ritmo === 0.1 ? 2 : RITMOS[RITMOS.indexOf(ritmo as 1) - 1]!)}>{String(ritmo).replace('.', ',')}×</button></div>
     </footer>
-    {pideVoz && <Dialogo titulo="Hablar" cerrar={() => ponPide(false)}><p>Tu voz va directa y cifrada de tu aparato al suyo. No se graba ni se guarda.</p><p className="suave">Para conectarse, cada aparato conoce la dirección de internet del otro. Con auriculares se oye mejor.</p><button type="button" className="boton principal lleno" onClick={() => void hablar()}><Trazo n="micro" />Abrir el micrófono</button></Dialogo>}
+    {pideVoz && <Dialogo titulo="Hablar" cerrar={() => ponPide(false)}><p>Tu voz va directa y cifrada de tu aparato al suyo. No se graba ni se guarda.</p><p className="suave">Para conectaros, un servidor de Google ve la dirección de internet de los dos, y cada uno conoce la del otro. Google no oye lo que habláis.</p><button type="button" className="boton principal lleno" onClick={() => void hablar()}><Trazo n="micro" />Abrir el micrófono</button></Dialogo>}
     {sale && <Dialogo titulo="Lo que habéis dibujado" cerrar={() => ponSale(false)}><p>{fs.length === 1 ? 'Hay un trazo' : `Hay ${fs.length} trazos`} sobre esta serie. Puedes seguir en el estudio y enviárselo como corrección.</p><button type="button" className="boton principal lleno" onClick={() => void alEstudio()}>Seguir en el estudio</button><button type="button" className="boton lleno" onClick={vuelve}>Salir sin guardarlos</button></Dialogo>}
     {z.rotulo && <Escribir titulo="Texto sobre el vídeo" max={60} cerrar={() => z.ponRotulo(null)} hecho={(k) => { const r = z.rotulo!; z.poner(z.nueva('texto', [r.x, r.y], r.dos, k)); z.ponRotulo(null) }} />}
   </main>, document.body)

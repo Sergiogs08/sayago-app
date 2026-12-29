@@ -25,7 +25,7 @@ Viene de la rama `claude/nifty-rubin-jryvtq`. Cómo se integra, qué cambia y qu
 - [x] Pasaporte técnico, Echo dentro del entreno y ciclo completo hasta «conseguida»
 - [x] Coaching Cinema: revisión semanal narrada, por capítulos. Página Estudio con lo pendiente y lo conseguido
 - [x] Integrado con las demás ramas
-- [x] Ver una serie juntos a distancia, con dibujos y voz (fase 1 de `docs/LIVE_SESSION.md`). Falta aplicar su migración y elegir servidor para la voz
+- [x] Ver una serie juntos a distancia, con dibujos y voz (fase 1 de `docs/LIVE_SESSION.md`). Falta aplicar su migración y probarlo en dos redes distintas
 - [ ] Cámara en directo y citas: diseñadas en `docs/LIVE_SESSION.md`
 - [ ] Probar en un iPhone y un Android de verdad
 

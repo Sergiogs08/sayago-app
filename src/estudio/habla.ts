@@ -2,14 +2,14 @@
    Sin repetidor (cuesta dinero) hay redes en las que no conecta: entonces se dice, y el vídeo y los dibujos siguen por la sala. */
 import type { Sala } from './sala.ts'
 
-/** Servidor que dice a cada aparato por dónde se le puede llamar. Ve su dirección de red: por eso no se pone ninguno sin decidirlo. Sin él, la voz solo conecta en la misma red. */
+/** Servidor que dice a cada aparato por dónde se le puede llamar (`.env.production`). Ve su dirección de internet: por eso nadie llega a él sin haber aceptado la voz. */
 const STUN = import.meta.env.VITE_STUN?.trim()
 export type EstadoVoz = 'apagada' | 'conectando' | 'viva' | 'falla'
 export class Habla {
-  estado: EstadoVoz = 'apagada'; /** mi micrófono */ abierto = false; /** el navegador no deja sonar hasta que se toque la pantalla */ muda = false; alCambiar: () => void = () => {}
+  estado: EstadoVoz = 'apagada'; /** mi micrófono */ abierto = false; /** ha aceptado la voz: hasta entonces no se conecta con nadie, tampoco para escuchar */ acepta = false; /** el navegador no deja sonar hasta que se toque la pantalla */ muda = false; alCambiar: () => void = () => {}
   private pc: RTCPeerConnection | null = null; private con = ''; private ultimo = ''; /** cada vez que se rehace la conexión sube uno: lo que llega de una anterior se tira y los dos acaban en la misma */ private g = 0; private micro: MediaStreamTrack | null = null; private envia: RTCRtpSender | null = null; private ofrece = false; private ignora = false; private audio = new Audio(); private reloj = 0; private fuera: () => void; private cola: Promise<unknown> = Promise.resolve(); private probado = false; private sinVer: RTCIceCandidateInit[] = []
   /** `cede`: si los dos ofrecen a la vez, retira la suya */
-  constructor(private sala: Sala, private cede: boolean) { this.audio.autoplay = true; this.fuera = sala.oye('voz', (d) => { if (d.para !== sala.sesion) return; this.cola = this.cola.then(() => this.llega(d)).catch(() => this.pon('falla')) }) }
+  constructor(private sala: Sala, private cede: boolean) { this.audio.autoplay = true; this.fuera = sala.oye('voz', (d) => { if (d.para !== sala.sesion || !this.acepta) return; this.cola = this.cola.then(() => this.llega(d)).catch(() => this.pon('falla')) }) }
   private pon(e: EstadoVoz) { clearTimeout(this.reloj); if (e === 'conectando') this.reloj = window.setTimeout(() => this.pon('falla'), 15000); this.estado = e; this.alCambiar() }
   private di(d: Record<string, unknown>) { this.sala.di('voz', { ...d, para: this.con, g: this.g }) }
 
