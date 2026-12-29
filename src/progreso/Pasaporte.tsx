@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
+import {Dialogo} from '../ui/piezas.tsx'
 import type {Carrera} from './calculo.ts'
 
-export function Pasaporte({c}:{c:Carrera}){
+export function Pasaporte({c,cerrar}:{c:Carrera;cerrar:()=>void}){
  const [alias,setAlias]=useState(''),[detalle,setDetalle]=useState(false),[error,setError]=useState('')
  const [png,preparar]=useState<{descripcion:string,archivo:File}|null>(null)
  const listo=png?.descripcion===descripcionActual()
@@ -51,16 +52,13 @@ export function Pasaporte({c}:{c:Carrera}){
    }
   }catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))setError('No se pudo exportar. Vuelve a intentarlo.')}
  }
- return <details className="tarjeta">
-  <summary>Mi pasaporte deportivo</summary>
-  <div className="pila">
+ return <Dialogo titulo="Tu pasaporte deportivo" cerrar={cerrar}><div className="pila">
    <p className="suave chica">Solo se exporta la imagen que ves aquí. Tu perfil sigue siendo privado.</p>
    <label className="campo"><span>Nombre en la imagen</span><input maxLength={24} autoComplete="off" value={alias} placeholder="Atleta SAYAGO" onChange={e=>setAlias(e.target.value)}/></label>
-   <label><input type="checkbox" checked={detalle} onChange={e=>setDetalle(e.target.checked)}/> Incluir racha y puntos</label>
+   <label className="fila"><input type="checkbox" checked={detalle} onChange={e=>setDetalle(e.target.checked)}/> Incluir racha y puntos</label>
    <canvas ref={lienzo} width={1080} height={1350} role="img" aria-label={descripcion} style={{width:'100%',maxWidth:360,height:'auto',margin:'auto',borderRadius:16}}/>
-   <button disabled={!listo} className="boton" onClick={()=>guardar(false)}>Descargar imagen</button>
+   <button disabled={!listo} className="boton principal" onClick={()=>guardar(false)}>Descargar imagen</button>
    {typeof navigator.share==='function'&&<button disabled={!listo} className="boton" onClick={()=>guardar(true)}>Compartir imagen</button>}
    <span role="status">{error}</span>
-  </div>
- </details>
+  </div></Dialogo>
 }

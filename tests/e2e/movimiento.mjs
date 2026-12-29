@@ -18,7 +18,8 @@ const casos = {
     assert.equal(new URL(p.url()).pathname, '/hoy'); await limpia(p, 'tras cinco cambios seguidos'); await p.goBack(); await limpia(p, 'atrás'); assert.equal(new URL(p.url()).pathname, '/dieta'); return p
   },
   async entreno() {
-    const p = await abre('atleta'); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.telon').waitFor({ state: 'attached' }); await p.locator('.marcha').waitFor(); await limpia(p, 'el telón se abre y el entreno se ve')
+    const p = await abre('atleta'); await p.evaluate(() => { new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some((n) => n.className === 'telon'))) window.hubo = 1 }).observe(document.querySelector('.app'), { childList: true }) }) // dura un segundo: se anota, no se caza
+    await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.waitForFunction(() => window.hubo); await p.locator('.marcha').waitFor(); await limpia(p, 'el telón se abre y el entreno se ve')
     const uno = await p.locator('.cab h1').innerText(); await p.getByRole('button', { name: /siguiente/i }).first().click(); await limpia(p, 'cambio de ejercicio'); assert.notEqual(await p.locator('.cab h1').innerText(), uno); return p
   },
   async dialogo() {

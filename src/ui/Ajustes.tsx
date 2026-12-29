@@ -41,10 +41,10 @@ export function Ajustes() {
     <Lamina titulo="Ajustes" ancho={560}>
       <div className="pila ancha">
         <header><h1>{prep?'Ajustes':'Mi perfil'}</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
-        {!prep&&seccion===2&&<p>Usa el botón ? de cada pantalla para repasar su guía. En un ejercicio, abre Ayuda con las series para practicar el RIR.</p>}
+        {!prep&&seccion===2&&<p>El botón ? de cada pantalla abre su guía. La del entreno trae una práctica corta para acertar con el RIR.</p>}
         {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
         {!prep&&<nav className="sg-links" aria-label="Mi asesoría"><Link href="/mensajes">Mensajes</Link><Link href="/revision">Revisiones</Link><Link href="/revision/cambios">Mi plan</Link></nav>}
-        {!prep&&<div className="sg-links" role="group" aria-label="Apartados del perfil">{['Preferencias','Cuenta','Ayuda'].map((t,i)=><button type="button" className={'boton'+(seccion===i?' principal':'')} key={t} aria-pressed={i===seccion} onClick={()=>elegirSeccion(i)}>{t}</button>)}</div>}
+        {!prep && <Segmento nombre="Apartados del perfil" v={String(seccion) as '0' | '1' | '2'} op={[['0', 'Preferencias'], ['1', 'Cuenta'], ['2', 'Ayuda']]} alCambiar={(v) => elegirSeccion(+v)} />}
         {(prep||seccion===0)&&<><section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
         <section className="pila"><div className="fila entre"><div className="crece"><h2>Animaciones</h2><p className="suave chica">Giros de la figura y cambios de pantalla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
           <div className="fila entre"><div className="crece"><h2>Sonidos</h2><p className="suave chica">Botones, series, marcas y fin del descanso. En iPhone, el modo silencio también los calla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>

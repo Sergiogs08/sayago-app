@@ -1,81 +1,30 @@
 import { useState } from 'react'
 import { Link } from 'wouter'
-import { hoy, sumar, corta, diasEntre } from '../dominio/fechas.ts'
-import { semanaBloque } from '../dominio/bloque.ts'
+import { corta, diasEntre, hoy, sumar } from '../dominio/fechas.ts'
+import { rutinaSemana, semanaBloque } from '../dominio/bloque.ts'
 import { useSujeto } from '../ui/contexto.tsx'
+import { Dialogo } from '../ui/piezas.tsx'
 import type { Cerrada } from './calculo.ts'
 import { clasificacion, rival, temporada } from './arena.ts'
+/** El bloque semana a semana: lo hecho sobre lo que pedía, y las metas con sus días por delante */
 export function Temporada({ ss }: { ss: Cerrada[] }) {
-  const { x, base, soyPreparador } = useSujeto(),
-    r = x.rutina?.contenido,
-    f = hoy(),
-    b = r && semanaBloque(r, f)
-  const metas=x.objetivos.filter(o=>o.estado==='abierto'&&o.para).sort((a,b)=>a.para!.localeCompare(b.para!))
-  const [codigo, pon] = useState(''),
-    [acepta, aceptar] = useState(false)
-  const [otros, lista] = useState<number[]>([]),
-    [aviso, informa] = useState('')
-  const t = acepta ? temporada(x, ss, f) : null
-  const otro = t ? rival(codigo, t.fin) : null
+  const { x, base } = useSujeto(), r = x.rutina?.contenido, f = hoy(), b = r && semanaBloque(r, f), metas = x.objetivos.filter((o) => o.estado !== 'cerrado').sort((p, q) => (p.para ?? '9').localeCompare(q.para ?? '9'))
+  const semanas = r?.bloque?.semanas.map((q, k) => { const inicio = sumar(r.bloque!.inicio, k * 7), pide = rutinaSemana(r, k).dias.filter((d) => d.items.length).length; return { q, k, pide, hechos: Math.min(pide, new Set(ss.filter((s) => s.plan === x.rutina?.id && s.fecha >= inicio && s.fecha < sumar(inicio, 7) && s.completa).map((s) => s.dia)).size) } })
+  if (!r && !metas.length) return null
+  return <section className="pila temporada"><header><h2>{r?.nombre ?? 'Tus metas'}</h2>{b && <p className="suave">{b.antes ? 'Todavía no ha empezado' : b.despues ? 'Bloque terminado' : `Semana ${b.k + 1} de ${b.n}, ${(b.nombre || (b.descarga ? 'descarga' : 'entrenamiento')).toLowerCase()}`}</p>}</header>
+    {semanas && <ol className="temporada-semanas">{semanas.map(({ q, k, pide, hechos }) => { const esta = b && k === b.k && !b.antes && !b.despues; return <li key={k} className={esta ? 'esta' : undefined}><span className="temporada-dias" aria-hidden>{Array.from({ length: pide }, (_, d) => <i key={d} className={d < hechos ? 'si' : ''} />)}</span><span className="chica num"><span className="oculto">Semana {k + 1}{q.descarga ? ', descarga' : ''}{esta ? ', en curso' : ''}: </span>{b && !b.despues && (b.antes || k > b.k) ? `${pide} días` : `${hechos} de ${pide}`}</span></li> })}</ol>}
+    {metas.length > 0 && <ul className="lista">{metas.map((o) => { const n = o.para ? diasEntre(f, o.para) : null; return <li key={o.id} className="fila entre temporada-meta"><span className="crece">{o.titulo}</span><span className="suave num">{o.estado === 'logrado' ? 'Lograda' : n == null ? 'Sin fecha' : n < 0 ? `Era el ${corta(o.para!)}` : n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `Quedan ${n} días`}</span></li> })}</ul>}
+    <p className="fila envuelve" style={{ gap: '0 24px' }}><Link className="enlace" href={base + '/progreso'}>Récords</Link><Link className="enlace" href={base + '/progreso/historial'}>Historial de entrenos</Link></p>
+  </section>
+}
+
+/** Constancia frente a quien elijas, con un código que solo lleva fecha y puntos */
+export function RetoPrivado({ ss, cerrar }: { ss: Cerrada[]; cerrar: () => void }) {
+  const { x } = useSujeto(), f = hoy()
+  const [codigo, pon] = useState(''), [acepta, aceptar] = useState(false), [otros, lista] = useState<number[]>([]), [aviso, informa] = useState('')
+  const t = acepta ? temporada(x, ss, f) : null, otro = t ? rival(codigo, t.fin) : null
   return (
-    <section className="tarjeta pila">
-      <header>
-        <span className="suave chica">Tu carrera</span>
-        <h2>{r?.nombre ?? 'Trayectoria'}</h2>
-      </header>
-      {metas.length>0&&<details className="sg-pasos"><summary>Objetivos, {metas.length}</summary>
-       <ul>{metas.map(o=>{const n=diasEntre(f,o.para!);return <li key={o.id} className="sg-carrera"><strong>{n<0?'—':n}</strong><span>{o.titulo}<br/><small>{n<0?'Fecha superada':n===0?'Hoy':n===1?'Día restante':'Días restantes'}, {corta(o.para!)}</small></span></li>})}</ul></details>}
-      {b && r?.bloque && (
-        <>
-          <p>
-            {b.antes ? 'Próxima temporada' : b.despues ? 'Temporada cerrada' : 'Semana ' + (b.k + 1) + ' de ' + b.n} ·{' '}
-            {b.nombre || (b.descarga ? 'Descarga' : 'Entrenamiento')}
-          </p>
-          <div style={{ display: 'flex', gap: 4 }}>
-            {r.bloque.semanas.map((q, k) => {
-              const inicio = sumar(r.bloque!.inicio, k * 7)
-              const dias = new Set(
-                ss.filter((s) => s.plan === x.rutina?.id && s.fecha >= inicio && s.fecha < sumar(inicio, 7) && s.completa).map((s) => s.dia),
-              ).size
-              return (
-                <span
-                  key={k}
-                  role="img"
-                  aria-label={'Semana ' + (k + 1) + ', ' + dias + ' días completados'}
-                  style={{
-                    flex: 1,
-                    borderRadius: 6,
-                    height: 12,
-                    background: dias ? 'var(--fuego)' : '#8885',
-                    outline: k === b.k && !b.antes && !b.despues ? '2px solid currentColor' : 'none',
-                  }}
-                  title={q.nombre}
-                />
-              )
-            })}
-          </div>
-          <small>Oro indica semanas con algún día completado. El borde marca la semana actual.</small>
-        </>
-      )}
-      {x.objetivos
-        .filter((o) => o.estado !== 'cerrado')
-        .map((o) => (
-          <p key={o.id}>
-            {o.estado === 'logrado' ? '✓ Logrado' : 'Meta'}, {o.titulo}
-            {o.para ? ', ' + corta(o.para) : ''}
-          </p>
-        ))}
-      <div className="fila envuelve">
-        <Link className="boton" href={base + '/progreso'}>
-          Récords
-        </Link>
-        <Link className="boton" href={base + '/progreso/historial'}>
-          Historial
-        </Link>
-      </div>
-      {!soyPreparador && (
-        <details>
-          <summary>Reto privado de constancia</summary>
+    <Dialogo titulo="Reto privado de constancia" cerrar={cerrar}>
           <div className="pila junta">
             <p>
               Compara las cuatro últimas semanas cerradas con las cuatro anteriores. Hasta 80 puntos por cumplir tu rutina y 20 por mantener o
@@ -86,7 +35,7 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
               verificación externa.
             </p>
             <button
-              className="boton"
+              className={"boton lleno" + (acepta ? "" : " principal")}
               onClick={() => {
                 aceptar(!acepta)
                 pon('')
@@ -153,7 +102,7 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
                       {clasificacion(t.puntos, otros).map((q) => (
                         <li className="fila entre" key={q.i}>
                           <span>
-                            {q.puesto}. {q.i ? 'Rival ' + q.i : 'Tú'}, {q.puntos} pts
+                            {q.puesto}. {q.i ? 'Rival ' + q.i : 'Tú'}, {q.puntos} puntos
                           </span>
                           {q.i > 0 && (
                             <button
@@ -175,8 +124,6 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
                 </p>
               ))}
           </div>
-        </details>
-      )}
-    </section>
+    </Dialogo>
   )
 }
