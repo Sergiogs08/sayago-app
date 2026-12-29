@@ -17,7 +17,7 @@ await espera('workbox-precache', 100)
 await espera('maniqui-', 8); await espera('fotos-', 238)
 await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller); await c.setOffline(true); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor(); await p.getByRole('heading').first().waitFor()
 // el resumen se dibuja aunque nunca se haya visto con conexión
-await p.goto('http://localhost:4199/progreso'); await p.getByRole('button', { name: 'Logros' }).or(p.getByRole('tab', { name: 'Logros' })).first().click(); await p.getByRole('button', { name: /^Tu resumen/ }).click(); await p.getByText(/^1 de \d/).waitFor(); assert.equal(await p.getByRole('alert').count(), 0); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor()
+await p.goto('http://localhost:4199/arena/legacy'); await p.getByRole('button', { name: /^Tu resumen/ }).click(); await p.getByText(/^1 de \d/).waitFor(); assert.equal(await p.getByRole('alert').count(), 0); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor()
 // Y sin cobertura se entrena viendo la máquina
 await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.con-vivo .vivo[data-listo]').waitFor({ timeout: 40000 })
 assert.deepEqual(err, []); console.log('bien  compilación publicada: cabeceras, instalable y sin conexión'); await b.close(); s.close(); process.exit()
