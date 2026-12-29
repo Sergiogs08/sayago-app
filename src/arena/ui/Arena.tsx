@@ -49,7 +49,7 @@ function Inicio() {
         {parado && <p className="suave">Descansa. Nada se pierde, nada caduca y todo te espera donde lo dejaste.</p>}
         {hoyC.length > 0 && <ul className="contratos">{hoyC.map((c) => <Contrato key={c.id} c={c} />)}</ul>}
         {j && <Link href="/arena/boss" className="franja"><span className="fila entre"><b className="franja-t">{j.tipo.nombre}</b><span className="suave num">{FASES[j.fase]}</span></span><Placas j={j} /><span className="suave chica">{j.fase === 3 ? j.tipo.cae : `${j.de - j.rotas === 1 ? 'Queda una placa' : `Quedan ${j.de - j.rotas} placas`}. Cada semana cumplida rompe una.`}</span></Link>}
-        {t && cap && <Link href={'/arena/expeditions/' + t.t.id} className="franja"><span className="fila entre"><b className="franja-t">{cap.nombre}</b><span className="suave num">Capítulo {t.hechos + 1} de 5</span></span>{cap.van.map((q) => <span key={q.q.k} className="fila franja-m"><Barra pct={(q.v / q.q.n) * 100} /><span className="num chica">{q.v} de {q.q.n} {PIDE[q.q.k]}</span></span>)}</Link>}
+        {t && cap && <Link href={'/arena/expeditions/' + t.t.id} className="franja"><span className="fila entre"><b className="franja-t">{cap.nombre}</b><span className="suave num">Capítulo {t.hechos + 1} de 5</span></span>{cap.van.map((q) => <span key={q.q.k} className="fila franja-m"><Barra pct={(q.v / q.q.n) * 100} /><span className="num chica">{q.v} de {q.q.n} {pide(q.q.k, q.q.n)}</span></span>)}</Link>}
         {semC.length > 0 && <Link href="/arena/contracts" className="enlace">Contratos de la semana, {semC.filter((c) => c.f).length} de {semC.length}</Link>}
       </section>
       {prox && <section className="pila junta"><h2>Lo más cercano</h2><Link href="/arena/forge" className="fila-boton"><Medallon p={piezaDe(prox)} ya={false} t={72} /><span className="crece"><b>{prox.nombre}</b><br /><span className="suave chica">{mayus(enPalabras(prox))}. Llevas {llevas(prox)}.</span><Barra pct={(prox.v / prox.meta) * 100} /></span></Link></section>}
@@ -59,7 +59,8 @@ function Inicio() {
     </div>
   </Lamina>
 }
-export const PIDE: Record<string, string> = { dias: 'días entrenados', semanas: 'semanas cumplidas', revisiones: 'revisiones', lecciones: 'lecciones', noches: 'noches apuntadas', rir: 'sesiones con todo el RIR', fino: 'sesiones en su RIR' }
+const PIDE: Record<string, [string, string]> = { dias: ['día entrenado', 'días entrenados'], semanas: ['semana cumplida', 'semanas cumplidas'], revisiones: ['revisión', 'revisiones'], lecciones: ['lección', 'lecciones'], noches: ['noche apuntada', 'noches apuntadas'], rir: ['sesión con todo el RIR', 'sesiones con todo el RIR'], fino: ['sesión en su RIR', 'sesiones en su RIR'] }
+export const pide = (k: string, n: number) => PIDE[k]?.[n === 1 ? 0 : 1] ?? ''
 export function Contrato({ c }: { c: ReturnType<typeof useArena>['a']['contratos'][number] }) {
   const ya = !!c.f, dentro = <><span className="sello" aria-hidden="true">{ya && <Glifo n="visto" t={18} />}</span><span className="crece"><b>{c.titulo}</b><span className="suave chica">{ya ? `Cumplido. +${c.xp}` : c.detalle}</span>{!ya && c.n > 1 && <Barra pct={(c.v / c.n) * 100} />}</span>{!ya && c.n > 1 && <span className="num suave">{c.v} de {c.n}</span>}</>
   return <li data-ya={ya || undefined}>{c.ir && !ya ? <Link href={c.ir}>{dentro}</Link> : <div>{dentro}</div>}</li>

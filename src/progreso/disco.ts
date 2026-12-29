@@ -58,7 +58,7 @@ void main(){vec2 uv=(gl_FragCoord.xy*2.-uR)/min(uR.x,uR.y)*1.2;
       int m0=int(floor(uMetal)),m1=min(6,m0+1);float mk=fract(uMetal);vec3 met=mix(M[m0],M[m1],mk);float ro_=mix(R[m0],R[m1],mk);
       float grano=fbm(p.xy*9.+3.),fino=ru(vec2(atan(p.x,p.y)*60.,r*150.));
       n=normalize(n+vec3(ru(p.xy*70.)-.5,ru(p.yx*70.+9.)-.5,0)*mix(.22,.03,smoothstep(0.,2.,uMetal))*cara);
-      ro_+=(grano-.5)*.16+.05*fino;float hueco=uForma>.5?smoothstep(-.10,-.16,sil(p.xy))*(1.-rel):smoothstep(.115,.07,abs(p.z))*step(r,.8);met*=mix(1.,uForma>.5?.36:.42,hueco);ro_+=.12*hueco;met*=1.-.62*l*cara;float pul=rel*cara;met=mix(met,min(met*1.45+.10,vec3(1.)),pul);ro_=mix(ro_,ro_*.8+.03,pul);
+      ro_+=(grano-.5)*.16+.05*fino;float hueco=uForma>.5?smoothstep(-.10,-.16,sil(p.xy))*(1.-rel):smoothstep(.115,.07,abs(p.z))*step(r,.8);met*=mix(1.,uForma>.5?.36:.42,hueco);ro_+=.12*hueco;float inc=l*cara*step(.5,uForma);met*=1.-.62*(l*cara-inc);float pul=max(rel*cara,.75*inc);met=mix(met,min(met*1.45+.10,vec3(1.)),pul);ro_=mix(ro_,ro_*.8+.03,pul);
       vec3 rf=reflect(rd,n);float nv=max(0.,-dot(n,rd)),oc=clamp(mapa(p+n*.09)/.083,0.,1.)*.6+.4;
       vec3 F=met+(1.-met)*pow(1.-nv,5.)*(1.-ro_)*.8;vec3 rw=rf;rw.xz=rot(-uGiro)*rw.xz;vec3 nw=n;nw.xz=rot(-uGiro)*nw.xz;
       col=F*sala(rw,ro_)*oc+met*(.10+.30*pul)*(.5+.5*nw.y)*oc;
