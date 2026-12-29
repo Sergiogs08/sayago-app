@@ -12,9 +12,9 @@ Lo mantiene la sesión integradora. **Rama de integración: `claude/optimistic-n
 | `codex/sayago-coach-20261227` | Panel del preparador, negocio, planificación | `780aedc` | Completa. Función por función en `CODEX_INTEGRATION_AUDIT.md` |
 | `codex/sayago-revisiones-20261229` | Revisiones, decisiones, laboratorio, consultas | `341cffd` | Completa |
 | `claude/modest-allen-27bge7` | Plan de Academy y hoja de ruta | `66d66e7` | Completa. Solo documentos |
-| `claude/vibrant-dijkstra-0k9xcx` | SAYAGO Arena individual | `1dc10c9` | Completa. `docs/ARENA.md` |
-| `claude/nifty-rubin-jryvtq` | Coaching Studio y revisión en vídeo | `123a167` | Completa. `docs/COACHING_STUDIO.md` |
-| `claude/avatar-3d-v22` | Entrenador nuevo, estatua y 238 fotos | `9a209d6` | Completa. `AVATAR.md` |
+| `claude/vibrant-dijkstra-0k9xcx` | SAYAGO Arena individual | `99d4ca8` | Completa. `docs/ARENA.md` |
+| `claude/nifty-rubin-jryvtq` | Coaching Studio y revisión en vídeo | `497aefb` | Completa. `docs/COACHING_STUDIO.md` |
+| `claude/avatar-3d-v22` | Entrenador nuevo, estatua y 238 fotos | `bc518ac` | Completa. `AVATAR.md` |
 | `chatgpt/entrenador-3d` | Entrenador 3D anterior | Sin fusionar (2 commits) | Revisada. Recuperado a mano: limpiar filtros, biblioteca a dos columnas, titular sin 3D, cable tangente |
 | `chatgpt/progreso-sayago` | Rangos, vitrina, puntos | Sin fusionar (2) | Revisada. Sus ideas ya estaban en `src/progreso/`, con más cobertura |
 | `chatgpt/sayago-integrado` | Unión de las anteriores | Sin fusionar (6) | Revisada. Igual que la anterior |
@@ -43,6 +43,7 @@ Aplicadas el 29/12/2026 con permiso de Sergio, en este orden: `20261229120000_es
 
 - **Antes:** las funciones que tocan eran iguales a las del repositorio. Copia de todas las tablas de la app en el esquema `respaldo_20261229`, cerrado a la app (`supabase/reversion/20261229_copia.sql`).
 - **Después:** funciones, reglas y permisos iguales a los probados en local. 6 cuentas, 174 registros y 26 mensajes, sin una sola diferencia.
+- Arena sale dos veces en el historial de la base: la sesión de Arena la aplicó también, un minuto después. No cambió nada.
 - **Vuelta atrás**, ensayada en local y exacta: publicar de nuevo `66f39fc` y pasar `supabase/reversion/20261229_vuelta_atras.sql`. Se para si ya hay datos de las clases nuevas.
 - [ ] Borrar `respaldo_20261229` cuando la versión esté asentada, con permiso de Sergio: lleva datos de salud y no se borra sola al dar de baja a alguien.
 
@@ -75,6 +76,7 @@ Fallos encontrados y corregidos al integrar: Arena se quedaba en blanco mientras
 
 ## Qué falta
 
+- [ ] Publicar lo integrado después de `80fc33d`: avisos del micrófono y del vídeo en el Estudio (`497aefb`). Sin cambios en la base
 - [ ] Móviles de verdad: cámara, micrófono, avisos y fluidez del 3D
 - [x] Migraciones aplicadas y web publicada, con copia y conciliación
 - [ ] Resto de los diez ciclos por módulo y los recorridos globales (`ROADMAP.md`)

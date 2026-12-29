@@ -56,13 +56,13 @@ Niveles, medallas, jefes, temporadas y colecciones **no se guardan**: se calcula
 
 La voz va dentro del registro, hasta 20 segundos. La base solo acepta un audio propio y un trazo de firma.
 
-### Migración, con permiso y sin aplicar
+### Migración, aplicada
 
-`supabase/migrations/20261230000001_arena.sql`. **No está aplicada en la base real** (comprobado el 29/12/2026: allí la última es `escala`). Sergio autorizó ese día aplicarla **cuando las ramas estén integradas**, no antes. El permiso es para esta migración; la de Estudio necesita el suyo. Hasta que se aplique, Arena se ve entera, pero el servidor rechaza dedicar medallas, validar técnica, terminar lecciones y guardar la decoración.
+`supabase/migrations/20261230000001_arena.sql`. **Aplicada en la base real el 29/12/2026**, con permiso de Sergio, después de `20261229120000_estudio.sql`.
 
-Solo añade: lee la lista de clases y `privado.aplicar` como estén y suma lo suyo. **Tiene que ir después de cualquier otra migración que las cambie**, como `20261229000001_estudio.sql` de `claude/nifty-rubin-jryvtq`. Si otra las reescribe más tarde, basta con repetirla. Si encuentra algo que no espera, se detiene sin cambiar nada. Probada sola, encima de la de Estudio y encima de las dos que hay en la rama integrada.
+En el historial de la base sale dos veces, con el mismo texto: `20261229185630`, de la sesión que integra, y `20261229185729`, de esta. Las dos sesiones la aplicaron con un minuto de diferencia. La segunda no cambió nada: funciones, disparadores y lista de clases coinciden con los de la cadena probada en local, y siguen los 174 registros. No hace falta borrar esa entrada.
 
-`claude/optimistic-newton-pr3yp3` fusionó Arena en `3f2b459`, con la migración vieja `20261229000001_arena.sql`. Al traer lo último, esa se quita y queda esta en su lugar, después de `20261229000002_estudio.sql`. Si se conservan las tres, también funciona y el aviso de una medalla llega una sola vez.
+Solo añade: lee la lista de clases y `privado.aplicar` como estén y suma lo suyo. Si otra migración las reescribe más tarde, basta con repetirla. Si encuentra algo que no espera, se detiene sin cambiar nada. Probada sola, encima de la de Estudio y encima de las dos que hay en la rama integrada.
 
 ## Diez ciclos de perfeccionamiento
 
