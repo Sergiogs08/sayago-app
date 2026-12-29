@@ -247,4 +247,4 @@ Se compararon los diez sistemas de `chatgpt/sayago-integrado` con lo que había.
 - **Las cifras de Cinema se congelan al prepararla.** Si la persona corrige un peso después, la revisión sigue enseñando lo que se comentó.
 - **Coach Intelligence no pone nota.** Cuenta lo hecho y lo que falta. Una nota inventada llevaría a corregir para el número.
 - **Con el permiso nuevo, los vídeos de un ejercicio van al expediente y no al chat.** En el chat se perdían entre mensajes.
-- **Live Session, de momento, solo diseñada**: sin repetidor de pago parte de las llamadas no conecta, y ese gasto lo decide Sergio.
+- **Ver juntos lleva los dibujos por la sala y la voz por su cuenta.** Sin repetidor de pago habrá redes en las que la voz no conecte; así el vídeo y los trazos siguen a la vez. La cámara en directo espera a que Sergio decida ese gasto.

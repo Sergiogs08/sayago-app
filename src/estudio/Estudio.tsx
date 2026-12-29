@@ -6,8 +6,8 @@ import { textoSerie } from '../dominio/analisis.ts'
 import { corta, hoy, sumar } from '../dominio/fechas.ts'
 import { casar, ENTERA, estadoEn, prepara } from '../dominio/pista.ts'
 import { porError } from '../dominio/oficio.ts'
-import { erroresDe, estadoCorreccion, evaluacionDe, revisada } from '../dominio/tecnica.ts'
-import { evaluar } from './acciones.ts'
+import { erroresDe, evaluacionDe, revisada } from '../dominio/tecnica.ts'
+import { correccionNueva, evaluar } from './acciones.ts'
 import type { Apunte, Correccion, Modo2, Toma } from '../dominio/tipos.ts'
 import { useMarco, useMedia, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
@@ -32,9 +32,7 @@ export function Estudio({ que }: { que: string }) {
 
 function Mesa({ toma, previa, salir }: { toma: Toma & { id: string }; previa?: Correccion & { id: string }; salir: () => void; volver: string }) {
   const { d, x } = useSujeto(), { avisar } = useMarco(), ej = d.ejercicios.get(toma.ejercicioId), nombre = x.ficha.nombre.split(' ')[0]!, ancho = useMedia('(min-width: 900px)')
-  // Si la serie responde a una corrección que no se ha dado por buena, la nueva continúa ese hilo
-  const sigue = previa?.sigue ?? (toma.de && x.correcciones.some((c) => c.id === toma.de && estadoCorreccion(x, c) !== 'conseguida') ? toma.de : undefined)
-  const [id] = useState(() => previa?.id ?? nuevoId()), [c, ponC] = useState<Correccion>(() => previa ?? { ejercicioId: toma.ejercicioId, tomaId: toma.id, titulo: '', texto: '', errores: [], figuras: [], apuntes: [], estado: 'borrador', creada: new Date().toISOString(), ...(sigue && { sigue }) }), ref = useRef(c); ref.current = c
+  const [id] = useState(() => previa?.id ?? nuevoId()), [c, ponC] = useState<Correccion>(() => previa ?? correccionNueva(x, toma)), sigue = c.sigue, ref = useRef(c); ref.current = c
   const a = useArchivo(toma.archivo.ruta), otra = x.tomas.find((t) => t.id === c.con), b = useArchivo(otra?.archivo.ruta), { m, hay, pon, pinta } = useMesa()
   const [ritmo, ponRitmo] = useState<number>(1), [apunta, ponApunta] = useState<{ id?: string; en: number; texto: string } | null>(null)
   const [hoja, ponHoja] = useState<'' | 'ayuda' | 'comparar' | 'grabar' | 'ver' | 'enviar' | 'salir' | 'rehacer' | 'sincro'>(''), [panel, ponPanel] = useState(false)

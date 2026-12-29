@@ -18,7 +18,8 @@ En la rama `claude/nifty-rubin-jryvtq`. Cómo se integra, qué cambia y qué fal
 - [x] Estudio de corrección: voz, cámara, trazos, ángulos, dos vídeos a la vez y superpuestos, sin tocar el original
 - [x] Pasaporte técnico, Echo dentro del entreno y ciclo completo hasta «conseguida»
 - [x] Coaching Cinema: revisión semanal narrada, por capítulos. Página Estudio con lo pendiente y lo conseguido
-- [x] Arquitectura de las sesiones en directo: `docs/LIVE_SESSION.md`
+- [x] Ver una serie juntos a distancia, con dibujos y voz (fase 1 de `docs/LIVE_SESSION.md`). Falta aplicar su migración y elegir servidor para la voz
+- [ ] Cámara en directo y citas: diseñadas en `docs/LIVE_SESSION.md`
 - [ ] Integrar con las demás ramas, aplicar `20261229120000_estudio.sql` y publicar, en ese orden y con permiso de Sergio
 - [ ] Probar en un iPhone y un Android de verdad
 

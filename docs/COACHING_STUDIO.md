@@ -22,7 +22,7 @@ Lo prueba de punta a punta `tests/e2e/estudio.mjs`, con tres cuentas contra un S
 | **SAYAGO Echo** | Dentro del entreno | `src/estudio/Eco.tsx`, `Voz.tsx` |
 | **Coaching Cinema** | `/equipo/:id/revision`, `/cine/:id` | `src/estudio/Montaje.tsx`, `Cine.tsx`, `Plato.tsx`, `tablero.ts`, `src/dominio/cine.ts` |
 | **Coach Intelligence** | `/estudio` | `src/estudio/Oficio.tsx`, `src/dominio/oficio.ts` |
-| **Live Session** | Solo diseño | `docs/LIVE_SESSION.md` |
+| **Live Session** | Fase 1 hecha, «Ver juntos». El resto, en diseño | `docs/LIVE_SESSION.md` |
 
 **Director's Cut.** Velocidad de 0,1× a 2×, fotograma a fotograma, repetición de un tramo, zoom. Línea, flecha, círculo, punto, dibujo libre, texto y ángulo en dos dimensiones. Apuntes en un instante. Dos vídeos al lado o encima con transparencia; con dos puntos en común van a la vez y al mismo ritmo. Voz, y cámara si se quiere. Atajos de teclado (`?` los enseña).
 
@@ -44,7 +44,7 @@ Lo prueba de punta a punta `tests/e2e/estudio.mjs`, con tres cuentas contra un S
 
 ## Cómo se integra
 
-**1. La rama `claude/optimistic-newton-pr3yp3` ya tiene este trabajo hasta `123a167`.** Falta traer solo la segunda pasada: `src/estudio/{Escenario,Estudio,Montaje,Tecnica,taller}.tsx`, `src/estudio/grabadora.ts`, `bajar` en `src/datos/servidor.ts`, `src/estilos/estudio.css` y `tests/e2e/raro.mjs`. Sin migraciones ni dependencias nuevas. Los puntos 2 a 5 quedan como referencia: ya están resueltos allí.
+**1. La rama `claude/optimistic-newton-pr3yp3` ya tiene este trabajo hasta `123a167`.** Falta traer solo la segunda pasada: `src/estudio/{Escenario,Estudio,Montaje,Tecnica,taller}.tsx`, `src/estudio/grabadora.ts`, `bajar` en `src/datos/servidor.ts`, `src/estilos/estudio.css` y `tests/e2e/raro.mjs`. Después de eso llega «Ver juntos», con la migración `20261231000001_directo.sql`, que va detrás de la de Arena, y una línea en `src/ui/Chat.tsx`. Sin dependencias nuevas. Los puntos 2 a 5 quedan como referencia: ya están resueltos allí.
 
 **2. La migración es `20261229120000_estudio.sql`.**
 - Sustituye a `20261229000001_estudio.sql` y a su copia renombrada `20261229000002_estudio.sql`. **Hay que borrar esas dos**: si se aplican además de esta, falla.
@@ -153,4 +153,4 @@ Lo que salió en cada vuelta. «Bien»: se miró y no hizo falta tocar nada. «C
 - **Fotos de control en Cinema.** Vistas con imágenes de prueba, no con fotos reales.
 - **Espacio.** El plan gratuito da 1 GB en total. En `/estudio` se ve lo ocupado y se liberan los vídeos cerrados; se quedan la primera serie y la mejor.
 - **Los ángulos son en dos dimensiones.** Si la cámara no está de lado, el número engaña. La app lo trata como una ayuda, no como un dato clínico.
-- **Live Session** necesita decidir si se paga un repetidor.
+- **Live Session**: decidir qué servidor ayuda a conectar la voz y si se paga un repetidor. Detalle en `docs/LIVE_SESSION.md`.

@@ -1,6 +1,6 @@
 import { diasEntre } from './fechas.ts'
 import { MAX_PAUSA } from './pausas.ts'
-import type { Clase, Pausa } from './tipos.ts'
+import type { Clase, Figura, Pausa } from './tipos.ts'
 import { MUSCULOS } from './tipos.ts'
 import { Rechazo } from './operaciones.ts'
 
@@ -63,6 +63,8 @@ const ms = nro(0, 36e5), coord = nro(-20000, 30000), modo2 = uno('solo', 'lado',
 const figura = obj({ id: txt(40), tipo: uno('linea', 'flecha', 'circulo', 'punto', 'libre', 'angulo', 'texto'), c: nro(0, 5), g: nro(1, 3), p: lista(coord, 800), en: nro(0, 7200), dura: nro(-1, 7200), t: opc(ms), q: opc(ms), ms: opc(nro(0, 60000)), txt: opc(txt(120)), dos: opc(uno(true)), esc: opc(id) })
 const FORMA_EV: Record<string, V[]> = { v: [nro(0, 7200), nro(0, 4)], z: [nro(1, 8), coord, coord], m: [modo2, nro(0, 1), nro(-7200, 7200), nro(0.1, 10)], p: [coord, coord], e: [nro(0, 60)] }
 const evento: V = (x, r) => { const f = Array.isArray(x) ? FORMA_EV[x[0] as string] : undefined; return !f || (x as unknown[]).length !== f.length + 2 ? no(r, 'suceso no válido') : [(x as unknown[])[0], ms((x as unknown[])[1], r), ...f.map((v, i) => v((x as unknown[])[i + 2], r))] }
+/** Trazos que llegan en directo del otro aparato: el que venga roto se descarta y los demás se dibujan */
+export const trazosBuenos = (v: unknown): Figura[] => Array.isArray(v) ? v.slice(0, 400).flatMap((q) => { try { return [figura(q, 'trazo') as Figura] } catch { return [] } }) : []
 const narracion = obj({ dur: ms, voz: opc(archivo), ev: lista(evento, 6000) }), figuras = lista(figura, 400)
 const foto2 = obj({ ruta, fecha })
 const escena: V = (x, r) => {

@@ -510,6 +510,14 @@ describe('Coaching Studio', () => {
     const van = Number((await fetch(u, { method: 'HEAD', headers: cab })).headers.get('upload-offset')); expect(van).toBe(T); expect((await manda(u, van, todo.length)).status).toBe(204)
     expect(Buffer.from(await (await baja(coach, r)).data!.arrayBuffer()).equals(todo)).toBe(true); expect((await abre(ruta(pepe))).ok).toBe(false) // en la carpeta de otro, no
   }, 30000)
+  test('ver una serie juntos: a su sala entran ella y su preparador; nadie más, ni sin el permiso nuevo', async () => {
+    const entra = async (c: SupabaseClient, tema: string) => { const { data } = await c.auth.getSession(); await c.realtime.setAuth(data.session?.access_token ?? null); const k = c.channel(tema, { config: { private: true } }), oido: unknown[] = []; k.on('broadcast', { event: 'e' }, (m) => oido.push(m.payload)); const e = await new Promise<string>((ok) => { const h = setTimeout(() => ok('TARDE'), 6000); k.subscribe((q) => { if (q !== 'CLOSED') { clearTimeout(h); ok(q) } }) }); return { k, e, oido } }
+    const sala = 'directo:' + lola.id, l = await entra(lola.c, sala), k = await entra(coach.c, sala); expect([l.e, k.e]).toEqual(['SUBSCRIBED', 'SUBSCRIBED'])
+    for (const q of [pepe, otro]) { const x = await entra(q.c, sala); expect(x.e).toBe('CHANNEL_ERROR'); await q.c.removeChannel(x.k) }
+    const x = await entra(nuevo(), sala); expect(x.e).toBe('CHANNEL_ERROR'); const ajena = await entra(coach.c, 'directo:' + ana.id); expect(ajena.e).toBe('CHANNEL_ERROR'); await coach.c.removeChannel(ajena.k) // Ana sigue con el permiso de antes
+    await k.k.send({ type: 'broadcast', event: 'e', payload: { pos: 2.5 } }); expect(await espera(() => l.oido.length > 0)).toBe(true); expect(l.oido[0]).toMatchObject({ pos: 2.5 })
+    await lola.c.removeChannel(l.k); await coach.c.removeChannel(k.k)
+  }, 40000)
   test('lo que ocupa cada uno solo lo sabe su preparador', async () => { const u = await rpc(coach.c, 'uso_estudio'); expect(u[lola.id]).toBeGreaterThan(6e6); expect((await rpc(otro.c, 'uso_estudio'))[lola.id]).toBeUndefined(); await expect(rpc(lola.c, 'uso_estudio')).rejects.toThrow() })
   test('al retirar el permiso el preparador deja de verlo todo, y el atleta puede borrar lo suyo', async () => {
     const r = ruta(lola); await sube(lola, r); await sinc(lola, [toma('lo-t9', lola, r)]); await rpc(lola.c, 'retirar_consentimiento'); expect((await baja(coach, r)).error).toBeTruthy(); expect((await sinc(coach)).cambios.some((c: { id: string }) => c.id.startsWith('lo-'))).toBe(false)
