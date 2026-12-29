@@ -13,6 +13,15 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **238 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
+## Coaching Studio (29/12/2026, sin publicar)
+En la rama `claude/nifty-rubin-jryvtq`. Cómo se integra, qué cambia y qué falta: `docs/COACHING_STUDIO.md`.
+- [x] Estudio de corrección: voz, cámara, trazos, ángulos, dos vídeos a la vez y superpuestos, sin tocar el original
+- [x] Pasaporte técnico, Echo dentro del entreno y ciclo completo hasta «conseguida»
+- [x] Coaching Cinema: revisión semanal narrada, por capítulos. Página Estudio con lo pendiente y lo conseguido
+- [x] Arquitectura de las sesiones en directo: `docs/LIVE_SESSION.md`
+- [ ] Integrar con las demás ramas, aplicar `20261229120000_estudio.sql` y publicar, en ese orden y con permiso de Sergio
+- [ ] Probar en un iPhone y un Android de verdad
+
 ## Última entrega (26/12/2026)
 - [x] Nutrición flexible: modalidades, diario, catálogo real, escáner, recetas, panel del preparador, dictado, etiquetas y «Completar lo que falta»
 - [x] Entrenador nuevo de arcilla gris: proporciones de 1,75 m y 85 kg, muy definido, con cabeza genérica y pelo rapado. En los 238 ejercicios, sus fotos y los mapas musculares. El músculo que trabaja se enciende

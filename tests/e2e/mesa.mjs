@@ -6,6 +6,7 @@ const abre = async (p) => { await p.goto(U); await p.getByRole('button', { name:
 await enCada('mesa', async ({ p, movil, foto }) => {
   const b = (n, exact = true) => p.getByRole('button', { name: n, exact }), t = (k) => p.keyboard.press(k), quieto = () => p.waitForTimeout(140)
   await abre(p); const r = await p.locator('.escenario').boundingBox(), en = (x, y) => [r.x + r.width * x, r.y + r.height * y]
+  const verde = p.locator('.estudio-cab .principal'), ya = await verde.innerText()
   // Fotograma a fotograma: cada paso avanza lo mismo y se puede deshacer hacia atrás
   const p0 = await pos(p); await t('ArrowRight'); await quieto(); const p1 = await pos(p); await t('ArrowRight'); await quieto(); const p2 = await pos(p); assert.ok(p1 > p0 && Math.abs((p2 - p1) - (p1 - p0)) < 0.02, `pasos iguales: ${p0} ${p1} ${p2}`); await t('Shift+ArrowRight'); await quieto(); assert.ok(await pos(p) > p2 + (p1 - p0) * 6, 'diez de golpe'); await t('ArrowLeft'); await quieto(); const p3 = await pos(p)
   // A media velocidad avanza la mitad
@@ -17,6 +18,7 @@ await enCada('mesa', async ({ p, movil, foto }) => {
   // Herramientas: línea, ángulo con sus grados y texto; deshacer, rehacer y borrar el elegido
   const traza = async (a, z) => { await p.mouse.move(...en(...a)); await p.mouse.down(); await p.mouse.move(...en(...z), { steps: 6 }); await p.mouse.up() }, trazos = () => p.evaluate(() => document.querySelectorAll('.muescas i:not(.apunte)').length)
   await t('l'); await traza([0.4, 0.4], [0.6, 0.4]); await t('a'); for (const q of [[0.42, 0.5], [0.5, 0.6], [0.58, 0.5]]) await p.mouse.click(...en(...q)); await t('t'); await p.mouse.click(...en(0.45, 0.7)); await p.locator('dialog input').fill('Cadera'); await b('Guardar').or(b('Poner')).first().click(); await quieto(); assert.equal(await trazos(), 3); await foto('mesa-trazos')
+  assert.notEqual(ya, 'Está bien', 'una respuesta a otra corrección se valida, no se despacha'); assert.equal(await verde.innerText(), 'Enviar')
   await t('Control+z'); assert.equal(await trazos(), 2); await t('Control+Shift+z'); assert.equal(await trazos(), 3); await t('v'); await p.mouse.click(...en(0.5, 0.4)); await quieto(); await t('Delete'); assert.equal(await trazos(), 2, 'se borra el elegido')
   await t('m'); await p.locator('dialog textarea').fill('Aquí rompe la paralela'); await b('Guardar').click(); await p.locator('.muescas .apunte').waitFor({ state: 'attached' })
   // Comparar con la primera serie: dos puntos en común ajustan inicio y ritmo; encima, con transparencia
