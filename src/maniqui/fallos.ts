@@ -112,5 +112,5 @@ export const FALLOS: Record<string, Familia> = Object.fromEntries([
 export function conFallo(d: Demo, f: Familia, w: number, c: Reposo): Demo {
   if (w <= 0) return d
   const k2 = (k: number) => { if (!f.tramo) return k; const u = d.baja ? 1 - k : k, x = f.tramo[0] + (f.tramo[1] - f.tramo[0]) * u, y = u + (x - u) * w; return d.baja ? 1 - y : y }
-  return { ...d, postura: (k) => { const q = k2(k); return f.hace(d.postura(q), d.baja ? 1 - q : q, f.a * w, c) }, cosas: d.cosas && ((r, k) => d.cosas!(r, k2(k))) }
+  return { ...d, postura: (k) => { const q = k2(k); return f.hace(d.postura(q), d.baja ? 1 - q : q, f.a * w, c) }, cosas: d.cosas && ((r, k, cambia) => d.cosas!(r, k2(k), cambia)) }
 }

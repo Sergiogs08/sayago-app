@@ -32,29 +32,84 @@ const FAMILIAS: [Familia, RegExp][] = [
 ]
 /** null si el ejercicio no está en ninguna: así una prueba avisa al añadir uno nuevo */
 export const familiaDe = (id: string): Familia | null => FAMILIAS.find(([, r]) => r.test(id))?.[0] ?? null
-const guarda = new Map<string, (x: number) => number>(), subida = (id: string) => { let f = guarda.get(id); if (!f) guarda.set(id, f = SUBIDAS[familiaDe(id) ?? 'empuje']); return f }
-/** Coge aire al bajar y lo suelta al hacer fuerza: de -1 a 1 */
-export const aire = (t: number, baja: boolean) => { const b = TRAMOS[0] + TRAMOS[1], c = TRAMOS[2] + TRAMOS[3], r = t % CICLO, x = baja ? r : (r + b) % CICLO; return x < b ? -Math.cos((x / b) * Math.PI) : Math.cos(((x - b) / c) * Math.PI) }
-export function momento(t: number, baja: boolean, id = ''): { k: number; fase: 0 | 1 | 2 | 3 } {
-  // Si el ejercicio empieza arriba, primero baja; si empieza estirado, primero sube
-  const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = t % CICLO
-  for (const f of orden) { if (r < TRAMOS[f]) { const x = (f === 2 ? subida(id) : frena)(r / TRAMOS[f]); return { fase: f, k: f === 0 ? (baja ? x : 1 - x) : f === 2 ? (baja ? 1 - x : x) : f === 1 ? (baja ? 1 : 0) : baja ? 0 : 1 } } r -= TRAMOS[f] }
-  return { k: 0, fase: orden[0] }
+type Tramos = readonly [number, number, number, number]
+type Fase = 0 | 1 | 2 | 3
+export const esPaseo = (id: string) => id === 'paseo-granjero' || id === 'paseo-maleta'
+const ritmos = new Map<string, Tramos>()
+function asigna(ids: string, tiempos: Tramos) {
+  for (const id of ids.split(' ')) ritmos.set(id, tiempos)
+}
+// Segundos a velocidad normal. Mantener el tiempo de las indicaciones de la ficha.
+asigna('press-banca-pausa gemelo-pie gemelo-prensa', [2.1, 1, 1.5, 0.4])
+asigna('hip-thrust hip-thrust-maquina hip-thrust-multipower encogimientos encogimientos-barra encogimientos-maquina serrato-polea aperturas-polea remo-polea-ancho superman curl-scott-manc gemelo-una gemelo-burro extension-cadera-maquina', [2.15, 0.35, 1.5, 1])
+asigna('press-pallof puente-gluteo perro-pajaro', [1.5, 0.2, 1.3, 2])
+asigna('extension-cuad extension-cuad-una', [3, 0.45, 1.55, 1])
+asigna('curl-femoral-sentado curl-femoral-pie curl-femoral-tumbado-una curl-polea curl-ez curl-inverso lumbar-maquina', [3, 0.25, 1.35, 0.4])
+asigna('elevacion-lateral elevacion-piernas pajaros-manc elevacion-frontal press-plano-maquina', [2, 0.5, 1.75, 0.75])
+asigna('zancadas zancada-inversa', [2.2, 0.25, 2.2, 0.35])
+asigna('swing', [1.3, 0, 1.2, 0])
+
+// El riel, los planos y el cambio de lado usan unidades de cinco por repetición.
+// Un ciclo contiene dos balanceos o tres pares de pasos para no cortar la marcha.
+export const escalaTiempo = (id: string) => id === 'extension-cuad' || id === 'extension-cuad-una' ? CICLO / 6 : 1
+function faseEn(t: number, baja: boolean, id: string): { fase: Fase; x: number } {
+  const tiempos = ritmos.get(id) ?? TRAMOS
+  const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const
+  let r = (t % CICLO) / escalaTiempo(id)
+  if (id === 'swing') r %= CICLO / 2
+  for (const fase of orden) {
+    if (r < tiempos[fase]) return { fase, x: r / tiempos[fase] }
+    r -= tiempos[fase]
+  }
+  return { fase: orden[0], x: 0 }
+}
+
+/** La respiración sigue el esfuerzo. En las pausas el tórax se mantiene estable. */
+export function aire(t: number, baja: boolean, id = '') {
+  if (esPaseo(id) || id === 'swing') return -Math.cos(2 * Math.PI * t / CICLO)
+  const { fase, x } = faseEn(t, baja, id)
+  return fase === 0 ? -Math.cos(Math.PI * x) : fase === 2 ? Math.cos(Math.PI * x) : fase === 1 ? 1 : -1
+}
+
+const bajadas: Record<Familia, (x: number) => number> = {
+  empuje: frena,
+  rodilla: camino(x => sube(0, 0.29, x) * sube(1, 0.61, x)),
+  cadera: camino(x => sube(0, 0.36, x) * sube(1, 0.64, x)),
+  traccion: camino(x => sube(0, 0.32, x) * sube(1, 0.69, x)),
+  aislado: camino(x => sube(0, 0.31, x) * sube(1, 0.69, x)),
+  lanzado: x => 0.5 - 0.5 * Math.cos(Math.PI * x),
+}
+const familias = new Map<string, Familia>()
+export function momento(t: number, baja: boolean, id = ''): { k: number; fase: Fase } {
+  if (esPaseo(id)) return { k: (t * 3 / CICLO) % 1, fase: 2 }
+  const { fase, x } = faseEn(t, baja, id)
+  if (fase === 1) return { fase, k: baja ? 1 : 0 }
+  if (fase === 3) return { fase, k: baja ? 0 : 1 }
+  let familia = familias.get(id)
+  if (!familia) { familia = familiaDe(id) ?? 'empuje'; familias.set(id, familia) }
+  const avance = (fase === 2 ? SUBIDAS : bajadas)[familia](x)
+  return { fase, k: (fase === 0) === baja ? avance : 1 - avance }
 }
 
 /** Dónde está la carga apoyada: con pila de placas, abajo; si no, en la salida. Ahí se cambia el peso */
-export const apoyo = (baja: boolean, pila: boolean) => pila && baja ? { k: 1, t: TRAMOS[0] + TRAMOS[1] / 2 } : { k: 0, t: 0 }
+export function apoyo(baja: boolean, pila: boolean, id = '') {
+  const tramos = ritmos.get(id) ?? TRAMOS
+  return pila && baja ? { k: 1, t: (tramos[0] + tramos[1] / 2) * escalaTiempo(id) } : { k: 0, t: 0 }
+}
 /** Cambiar el peso: el atleta vuelve a la posición de apoyo, se cambian los discos o el pasador y sigue. Si llegan varios cambios seguidos, va directo al último */
 export class Cambio {
   kg: number; antes: number; private quiere: number; entra = 1; /** de 0 a 1, cuánto se ha parado */ para = 0
   constructor(kg: number) { this.kg = this.antes = this.quiere = kg }
-  get anda() { return this.entra < 1 || this.kg !== this.quiere }
+  get anda() { return this.para > 0 || this.entra < 1 || this.kg !== this.quiere }
   pide(kg: number, ya = false) { this.quiere = kg; if (ya) { this.kg = this.antes = kg; this.entra = 1; this.para = 0 } }
   /** Devuelve si acaba de terminar */
-  paso(dt: number): boolean {
-    if (!this.anda) return false; if (this.para < 1) { this.para = Math.min(1, this.para + dt / 0.28); return false }
+  paso(dt: number, distancia = 0): boolean {
+    if (!this.anda) return false
+    if (this.entra === 1 && this.kg === this.quiere) { this.para = Math.max(0, this.para - dt / 0.4); return false }
+    if (this.para < 1) { this.para = Math.min(1, this.para + dt / (0.28 + 0.78 * distancia)); return false }
     if (this.entra >= 1) { this.antes = this.kg; this.kg = this.quiere; this.entra = 0 } else this.entra = Math.min(1, this.entra + (dt / 1.15) * (this.kg === this.quiere ? 1 : 2.6))
-    if (this.anda) return false; this.para = 0; return true
+    if (this.entra < 1 || this.kg !== this.quiere) return false
+    this.para = 0; return true
   }
   /** El punto del recorrido, llevado hacia el apoyo */
   en(k: number, apoyo: number) { const p = this.para; return k + (apoyo - k) * p * p * (3 - 2 * p) }
@@ -69,7 +124,11 @@ const SONRIE = 0.7
 /** Párpados en reposo */
 const PARPADO = 0
 /** Cuánto cuesta ahora mismo, de 0 a 1: lo más duro es la mitad de la subida; al bajar se controla */
-export function esfuerzo(t: number, baja: boolean): number { const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = ((t % CICLO) + CICLO) % CICLO; for (const f of orden) { if (r < TRAMOS[f]) return f % 2 ? 0 : Math.sin((r / TRAMOS[f]) * Math.PI) ** 2 * (f === 2 ? 1 : 0.35); r -= TRAMOS[f] } return 0 }
+export function esfuerzo(t: number, baja: boolean, id = ''): number {
+  if (esPaseo(id)) return 0.25
+  const { fase, x } = faseEn(t, baja, id)
+  return fase % 2 ? 0 : Math.sin(x * Math.PI) ** 2 * (fase === 2 ? 1 : 0.35)
+}
 /** La cara en el segundo `t`: al frente, con un parpadeo cada pocos segundos y un gesto contenido cuando aprieta. `contento`: sonríe al acabar la serie */
 export function cara(t: number, duro = 0, contento = 0): Gesto {
   const n = Math.floor(t / 3.6), x = t - n * 3.6 - 0.4 - azar(n) * 2.6, p = x < 0 || x > 0.24 ? 0 : t01(0, 0.08, x) * t01(0.24, 0.11, x)
@@ -88,4 +147,14 @@ export class Barra {
     for (let k = Math.max(1, Math.min(16, Math.round(dt / PASO))); k > 0; k--) { this.vb += (W * W * (queda - this.b) - 2 * Z * W * this.vb - 0.05 * peso * this.ay) * PASO; this.b += this.vb * PASO }
     return this.b = Math.max(-0.014, Math.min(0.005, this.b))
   }
+}
+
+/** En el apoyo común se funden los dos lados, sin un destello al cambiar de pierna. */
+export function luzDeLado(lados: Float32Array[], otro: boolean, t: number, alterna: boolean) {
+  const actual = lados[otro ? 1 : 0]!
+  if (!alterna) return actual
+  const r = t % CICLO, borde = Math.min(r, CICLO - r)
+  if (borde >= 0.22) return actual
+  const opuesto = lados[otro ? 0 : 1]!, mezcla = sube(-0.22, 0.22, borde)
+  return actual.map((v, i) => v * mezcla + opuesto[i]! * (1 - mezcla))
 }
