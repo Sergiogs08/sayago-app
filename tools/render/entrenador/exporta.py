@@ -76,7 +76,7 @@ Tc=BVHTree.FromPolygons(V.tolist(),F.tolist()); aoB=hueco(V,n,Tc); aoB=.5*aoB+.5
 VS=[];NS=[];HI=[];HW=[];TR=[];UVv=[];TRI=[];CAL=[];ID=[];WP=[];MX=[];BA=[];BX=[]; base=0; ge_i=[];ge_d=[]
 dentro=lambda x:np.clip(x,0,255)
 if os.path.exists(AQ+'/mechones.npz'): # pelo largo: mechones con volumen, pegados a la cabeza; su color sale de un punto del atlas que es todo pelo
-    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',**({k_:z_[k_] for k_ in ('cie','apr') if k_ in z_}),v=z_['v'],n=z_['n'],f=z_['f'],uv=z_['uv'] if 'uv' in z_ else np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
+    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',**({k_:z_[k_] for k_ in ('cie','apr','glo') if k_ in z_}),v=z_['v'],n=z_['n'],f=z_['f'],uv=z_['uv'] if 'uv' in z_ else np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
 for tipo in ('piel','tela','zapato','pelo'):
     if tipo not in PT: continue
     q=PT[tipo]; k=len(q['v']); v=q['v']; f=q['f']; nn=q['n'] if q['n'] is not None else normales(v,f); uv=q['uv'].copy(); T=np.zeros((k,4))
@@ -90,7 +90,13 @@ for tipo in ('piel','tela','zapato','pelo'):
     if tipo=='piel':
         do=q['ba'][:,0]; m=np.flatnonzero((np.linalg.norm(apr[do],axis=1)>.012)|(np.linalg.norm(cie[do],axis=1)>.012)|(np.linalg.norm(son[do],axis=1)>.012)); ge_i=m+base; ge_d=np.c_[apr[do[m]]/10,cie[do[m]]/10,son[do[m]]/10,ngA[do[m]],ngS[do[m]]]
     if tipo=='pelo' and 'cie' in q: # los párpados son una pieza: cierran sobre el globo y, al apretar, siguen a la piel y se entornan
-        ap=np.where(q['apr'][:,None]>=0,apr[np.maximum(q['apr'],0)],0)+.30*q['cie']; m=np.flatnonzero(q['apr']>=0); ge_i=np.r_[ge_i,m+base]; so=np.where(q['apr'][:,None]>=0,son[np.maximum(q['apr'],0)],0)+.16*q['cie']; ge_d=np.vstack([ge_d,np.c_[ap[m]/10,q['cie'][m]/10,so[m]/10,np.zeros((len(m),6))]])
+        # cada punto sigue la media suave de la piel que tiene cerca (con un solo vecino, el párpado iba a saltos) y nunca entra en el globo
+        m=np.flatnonzero(q['apr']>=0); dk,ik=cKDTree(V).query(q['v'][m],24); wk=np.exp(-(dk/.35)**2)+1e-6; wk/=wk.sum(1,keepdims=True); med=lambda a_:(lambda o_:(o_.__setitem__(m,np.einsum('nk,nkj->nj',wk,a_[ik])),o_)[1])(np.zeros_like(q['cie']))
+        def fuera(d_,c_):
+            g_=q.get('glo'); p_=q['v']+d_+c_*q['cie']; 
+            if g_ is None: return d_
+            e_=p_-g_[:,:3]; l_=np.linalg.norm(e_,axis=1); k_=(g_[:,3]>0)&(l_<g_[:,3]+.06); d_[k_]+=(e_/l_[:,None]*(g_[:,3]+.06-l_)[:,None])[k_]; return d_
+        ap=fuera(med(apr)+.30*q['cie'],.16); ge_i=np.r_[ge_i,m+base]; so=fuera(med(son)+.16*q['cie'],.16); ge_d=np.vstack([ge_d,np.c_[ap[m]/10,q['cie'][m]/10,so[m]/10,np.zeros((len(m),6))]])
     base+=k
 cat=np.concatenate; VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX=[cat(z) for z in (VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX)]
 VS=VS/10+[0,C['suelo'],0]; esc=np.abs(VS).max()*1.0001; print('puntos',len(VS),'caras',len(TRI)); assert len(VS)<65535
@@ -205,7 +211,7 @@ gx,gy=gx*(1-mun_),gy*(1-mun_); SU=(SU*(1-mun_)+60*mun_).astype('u1') # en la mu�
 # el relieve de detrás de la oreja traía una arruga de la malla de partida, y el del gemelo, un corte de lado a lado: se aplanan
 x_,y_,z_=np.abs(TX[...,0]),TX[...,1],TX[...,2]; pl_=.92*s(4.0,5.0,x_)*s(2.2,1.3,z_-.13*(y_-163))*s(154,157,y_)*s(170,167,y_)*ll; ge_=s(1.0,-1.5,z_)*s(23,27,y_)*s(45,39,y_)*ll; gx=gx*(1-pl_)*(1-.50*ge_); gy=gy*(1-pl_)*(1-.72*ge_)
 nn_=np.dstack([gx,-gy,np.ones_like(gx)]); nn_/=np.linalg.norm(nn_,axis=-1,keepdims=True); Image.fromarray(np.clip(np.round((nn_*.5+.5)*255),0,255).astype('u1')).save(AQ+'/tex/n.png'); go_=np.where(FTY>150,np.clip(TO,0,1),0)*255; go_[:75,440:585]=np.where(ll[:75,440:585],go_[:75,440:585],255)
-if os.path.exists(AQ+'/parche.npz'): go_[z0]=SU[z0]
+if os.path.exists(AQ+'/parche.npz'): go_[z0]=SU[z0]; go_[4:66,440:538]=np.clip((go_[4:66,440:538].astype('f4')-100)*255/155,0,255) # el blanco del ojo, tan claro como la piel
 Image.fromarray(go_.astype('u1')).save(AQ+'/tex/gorro.png'); guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',86); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',86); t_=np.where(un_>0,t_*(1-un_)+np.maximum(t_,232)*un_,t_); tt=np.where(gorro>.02,np.clip(205+HP*650,110,255),t_); cl_=np.where((FTY>150)|(SU==255),t_,200)
 tir_=np.clip(np.load(AQ+'/ti.npy')*255,0,255); cl_=np.where((FTY>153)&(SU<255)|((FTY>153)&(un_==0)),tir_,cl_) # la estatua lee la claridad tal cual, sin la corrección del móvil
 if os.path.exists(AQ+'/parche.npz'): cl_[z0]=tir_[z0]
