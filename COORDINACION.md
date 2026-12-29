@@ -1,6 +1,6 @@
 # Coordinación entre sesiones
 
-Lo mantiene la sesión integradora. **Rama de integración: `claude/optimistic-newton-pr3yp3`.** Publicada el 29/12/2026 con permiso de Sergio: la web sale de `claude/awesome-shannon-q0fj7m`, que avanzó hasta `80fc33d` sin forzar.
+Lo mantiene la sesión integradora. **Rama de integración: `claude/optimistic-newton-pr3yp3`.** Publicada el 29/12/2026 con permiso de Sergio: la web sale de `claude/awesome-shannon-q0fj7m`, que avanzó sin forzar hasta `80fc33d` y después hasta `010c325` (avisos de micrófono y vídeo del Estudio).
 
 Última revisión de todas las ramas: 29/12/2026.
 
@@ -76,7 +76,6 @@ Fallos encontrados y corregidos al integrar: Arena se quedaba en blanco mientras
 
 ## Qué falta
 
-- [ ] Publicar lo integrado después de `80fc33d`: avisos del micrófono y del vídeo en el Estudio (`497aefb`). Sin cambios en la base
 - [ ] Móviles de verdad: cámara, micrófono, avisos y fluidez del 3D
 - [x] Migraciones aplicadas y web publicada, con copia y conciliación
 - [ ] Resto de los diez ciclos por módulo y los recorridos globales (`ROADMAP.md`)
