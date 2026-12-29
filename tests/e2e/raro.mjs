@@ -1,0 +1,21 @@
+/* Lo que se tuerce en el estudio: sin permiso de micrófono, el micrófono que se corta, una llamada a mitad, un vídeo que no llega o no se puede abrir, y enlaces a cosas que ya no están.
+   Uso: npx vite & node tests/e2e/raro.mjs */
+import { createRequire } from 'node:module'; import assert from 'node:assert/strict'
+const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/', b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }); let mal = 0
+const abre = async (rol, antes) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce', locale: 'es-ES', timezoneId: 'Europe/Madrid' }); await c.addInitScript(() => { localStorage.setItem('sayago-preferencias', JSON.stringify({ tres: 'no' })); const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async (q) => { if (window.sinPermiso) throw new DOMException('no', 'NotAllowedError'); return (window.flujo = await g(q)) } }); await antes?.(c); const p = await c.newPage(); p.setDefaultTimeout(15000); p.err = []; p.on('pageerror', (e) => p.err.push(e.message)); await p.goto(U); await p.getByRole('button', { name: rol }).click(); await p.locator('.nav').waitFor(); return p }
+const caso = async (n, f) => { let p; try { p = await f(); assert.deepEqual(p.err, []); console.log('bien ', n) } catch (e) { mal++; console.log('MAL  ', n, e.message.slice(0, 400)) } await p?.context().close() }
+const SERIE = U + 'equipo/a08/estudio/a08-tm5', graba = async (p) => { await p.goto(SERIE); await p.waitForFunction(() => document.querySelector('.escenario video')?.readyState >= 2); await p.getByRole('button', { name: 'Grabar' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Empezar' }).click() }, pasa = async (p) => { await p.locator('.en-vivo').waitFor(); await p.waitForTimeout(1500) }
+const conVideo = (f) => (c) => c.route((u) => /\.webm/.test(u.pathname) && !/import/.test(u.search), f), lee = (rol, ruta, texto, antes) => async () => { const p = await abre(rol, antes); await p.goto(U + ruta); await p.getByText(texto).first().waitFor(); return p }
+await Promise.all([
+  caso('sin permiso de micrófono lo dice y deja seguir', async () => { const p = await abre(/preparador/i, (c) => c.addInitScript(() => { window.sinPermiso = true })); await graba(p); await p.getByText('Permite el micrófono a SAYAGO').waitFor(); assert.equal(await p.locator('.en-vivo').count(), 0); return p }),
+  caso('si el micrófono se corta, se queda lo grabado', async () => { const p = await abre(/preparador/i); await graba(p); await pasa(p); await p.evaluate(() => window.flujo.getTracks().forEach((t) => { t.stop(); t.dispatchEvent(new Event('ended')) })); await p.getByText('El micrófono se ha cortado').waitFor(); await p.getByRole('heading', { name: 'Así lo verá' }).waitFor(); return p }),
+  caso('una llamada pausa la explicación y se puede seguir', async () => { const p = await abre(/preparador/i), t = () => p.locator('.en-vivo b').innerText(); await graba(p); await pasa(p); await p.evaluate(() => window.flujo.getAudioTracks()[0].dispatchEvent(new Event('mute'))); await p.getByText('Otra app está usando el micrófono').waitFor(); const a = await t(); await p.waitForTimeout(1300); assert.equal(await t(), a, 'el tiempo no corre'); await p.getByRole('button', { name: 'Seguir', exact: true }).click(); await p.waitForTimeout(1500); assert.notEqual(await t(), a); return p }),
+])
+await Promise.all([
+  caso('un vídeo que no llega se puede volver a pedir', lee(/preparador/i, 'equipo/a08/estudio/a08-tm5', 'Volver a probar', conVideo((r) => r.abort()))),
+  caso('un vídeo que no se puede abrir no deja la pantalla en negro', lee(/preparador/i, 'equipo/a08/estudio/a08-tm5', 'no puede abrir el vídeo', conVideo((r) => r.fulfill({ status: 200, contentType: 'video/webm', body: Buffer.alloc(5000, 7) })))),
+  caso('una serie que ya no está', lee(/preparador/i, 'equipo/a08/estudio/nada', 'Este vídeo ya no está')),
+  caso('una corrección que ya no está', lee(/atleta/i, 'correccion/nada', 'Esta corrección ya no está')),
+  caso('una revisión que ya no está', lee(/atleta/i, 'cine/nada', 'Esta revisión ya no está')),
+])
+await b.close(); process.exit(mal ? 1 : 0)

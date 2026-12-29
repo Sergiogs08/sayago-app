@@ -144,10 +144,14 @@ export async function subirPorPartes(ruta: string, b: Blob, avance: (k: number) 
 }
 /** Trae el archivo entero, con aviso de avance: una vez aquí se ve sin conexión y se recorre fotograma a fotograma sin esperas */
 export async function bajar(ruta: string, avance: (k: number) => void, almacen: Cajon = 'tecnica'): Promise<Blob> {
-  const r = await fetch(await urlEnvio(ruta, almacen)); if (!r.ok || !r.body) throw new Error('No se ha podido descargar el archivo.')
-  const total = Number(r.headers.get('content-length')) || 0, l = r.body.getReader(), t: BlobPart[] = []; let van = 0
-  for (;;) { const { done, value } = await l.read(); if (done) break; t.push(value); van += value.length; if (total) avance(Math.min(1, van / total)) }
-  return new Blob(t, { type: r.headers.get('content-type')?.split(';')[0] || 'video/mp4' })
+  // Si en medio minuto no llega nada, se da por cortada: con cobertura mala la descarga puede quedarse abierta para siempre
+  const corta = new AbortController(), aviso = () => setTimeout(() => corta.abort(), 30_000); let h = aviso()
+  try {
+    const r = await fetch(await urlEnvio(ruta, almacen), { signal: corta.signal }); if (!r.ok || !r.body) throw new Error('No se ha podido descargar el archivo.')
+    const total = Number(r.headers.get('content-length')) || 0, l = r.body.getReader(), t: BlobPart[] = []; let van = 0
+    for (;;) { const { done, value } = await l.read(); clearTimeout(h); if (done) break; h = aviso(); t.push(value); van += value.length; if (total) avance(Math.min(1, van / total)) }
+    return new Blob(t, { type: r.headers.get('content-type')?.split(';')[0] || 'video/mp4' })
+  } catch (e) { if (corta.signal.aborted) throw new Error('La descarga se ha quedado parada. Inténtalo con mejor cobertura.'); throw e } finally { clearTimeout(h) }
 }
 /** Pasa un vídeo del chat, que caduca, a la carpeta de técnica. Lo copia el propio servidor: no se descarga ni se vuelve a subir. */
 export async function guardarDelChat(de: string, a: string) { const { error } = await (await servidor()).storage.from('envios').copy(de, a, { destinationBucket: 'tecnica' }); if (error) throw error }

@@ -121,13 +121,15 @@ export function useGuardado<T>(v: T, algo: boolean, guardar: (v: T) => unknown) 
 }
 
 /** Grabar una explicación: la voz (y la cámara) por un lado y, por otro, todo lo que se hace mientras se habla */
-export function useExplicacion(atletaId: string, o: { /** deja apuntado cómo está todo al empezar */ alEmpezar: (k: Anotador, g: Grabacion) => void; /** apunta cómo ha quedado */ apunta: () => void; para: () => void; alAcabar: () => void }) {
+export function useExplicacion(atletaId: string, o: { /** deja apuntado cómo está todo al empezar */ alEmpezar: (k: Anotador, g: Grabacion) => void; /** apunta cómo ha quedado */ apunta: () => void; para: () => void; alAcabar: () => void; /** el micrófono se ha perdido: se cierra con lo que haya */ cortada: () => void }) {
   const d = useDatos(), { avisar } = useMarco(), [g, ponG] = useState<Grabacion | null>(null), an = useRef<Anotador | null>(null), [imagen, ponImagen] = useState(false), [pausada, ponPausada] = useState(false), empezando = useRef(false); useDespierta(!!g)
   useEffect(() => () => { if (g) g.tirar() }, [g])
+  const pausar = () => { if (!g) return; if (pausada) { g.seguir(); ponPausada(false); o.apunta() } else { o.para(); o.apunta(); g.pausar(); ponPausada(true) } }
+  if (g) g.alCortarse = (fin) => { if (fin) { avisar('El micrófono se ha cortado. Tienes lo grabado hasta ahí.'); o.cortada() } else if (!pausada) { pausar(); avisar('Otra app está usando el micrófono. Pulsa Seguir cuando quede libre.') } }
   return {
     g, an, imagen, ponImagen, pausada,
     empezar: async () => { if (empezando.current) return; empezando.current = true; try { const n = await grabar(imagen), k = new Anotador(n.ahora); an.current = k; o.alEmpezar(k, n); ponPausada(false); ponG(n) } catch (e) { avisar((e as Error).message) } finally { empezando.current = false } },
-    pausar: () => { if (!g) return; if (pausada) { g.seguir(); ponPausada(false); o.apunta() } else { o.para(); o.apunta(); g.pausar(); ponPausada(true) } },
+    pausar,
     acabar: async (): Promise<Narracion | null> => {
       if (!g) return null; o.para(); o.apunta(); o.alAcabar(); const k = an.current!; an.current = null; const { blob, dur } = await g.parar(); ponG(null)
       if (dur < 700) { avisar('Ha durado muy poco. Prueba otra vez.'); return null }

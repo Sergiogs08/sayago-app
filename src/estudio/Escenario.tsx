@@ -21,12 +21,14 @@ export type Carga = ReturnType<typeof useArchivo>
 export function Escenario({ a, b, mesa, etiqueta, children, ...p }: { a: Carga; b?: Carga | null; mesa: (m: Mesa | null) => void; etiqueta: string; children?: ReactNode } & Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>) {
   const caja = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLCanvasElement>(null), va = useRef<HTMLVideoElement>(null), vb = useRef<HTMLVideoElement>(null)
   useLayoutEffect(() => { const m = new Mesa(caja.current!, lienzo.current!, va.current!, vb.current!); mesa(m); return () => { mesa(null); m.destruir() } }, []) // eslint-disable-line
-  const falta = a.error || (!a.url && 'carga'), video = { muted: true, playsInline: true, preload: 'auto', disableRemotePlayback: true, 'aria-hidden': true } as const
+  // Un formato que este aparato no conoce no da error al descargar: solo al abrirlo
+  const [roto, ponRoto] = useState(''), malo = !!a.url && roto === a.url, malo2 = !!b?.url && roto === b.url
+  const falta = a.error || malo || (!a.url && 'carga'), video = { muted: true, playsInline: true, preload: 'auto', disableRemotePlayback: true, 'aria-hidden': true } as const
   return <div className="escenario" ref={caja} {...p}>
-    <video ref={va} src={a.url || undefined} {...video} /><video ref={vb} src={b?.url || undefined} {...video} />
+    <video ref={va} src={a.url || undefined} onError={() => { if (a.url) ponRoto(a.url) }} {...video} /><video ref={vb} src={b?.url || undefined} onError={() => { if (b?.url) ponRoto(b.url) }} {...video} />
     <canvas ref={lienzo} role="img" aria-label={etiqueta} />
-    {falta && <div className="espera-video" role="status">{a.error ? <><p>{a.error}</p><button type="button" className="boton chico" onClick={a.reintentar}>Volver a probar</button></> : <><span className="barra"><i style={{ width: '100%', transform: `scaleX(${Math.max(0.04, a.k)})` }} /></span><p className="suave chica">Trayendo el vídeo</p></>}</div>}
-    {b?.error && <p className="nota-video" role="alert">Segundo vídeo: {b.error}</p>}
+    {falta && <div className="espera-video" role="status">{malo ? <p>Este aparato no puede abrir el vídeo. Prueba con otro navegador o con el móvil.</p> : a.error ? <><p>{a.error}</p><button type="button" className="boton chico" onClick={a.reintentar}>Volver a probar</button></> : <><span className="barra"><i style={{ width: '100%', transform: `scaleX(${Math.max(0.04, a.k)})` }} /></span><p className="suave chica">Trayendo el vídeo</p></>}</div>}
+    {(b?.error || malo2) && <p className="nota-video" role="alert">Segundo vídeo: {b?.error || 'este aparato no puede abrirlo.'}</p>}
     {children}
   </div>
 }
