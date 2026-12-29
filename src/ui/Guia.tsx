@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Dialogo } from './piezas.tsx'
 
 const pasos: Record<string, string[]> = {
-  seguimientoAtleta:['Toca el peso medio para consultar su evolución. En Mi día puedes registrar peso, agua, pasos y sensaciones.','En Medidas y fotos puedes comparar controles. En Revisiones encontrarás las respuestas de tu preparador.'],
+  seguimientoAtleta:['Aquí ves tus semanas una detrás de otra. Señala una curva para leer cada valor y elige cuántas semanas miras.', 'Arriba tienes el resto: fuerza, peso, músculos, medidas y la revisión, con las respuestas de tu preparador.'],
   registro: [
     'Más abajo está Tu máquina: guarda asiento, agarre y una foto en este dispositivo. Otros días abre las sesiones anteriores sin salir del ejercicio.',
     'Introduce la carga y las repeticiones de la serie que acabas de hacer. En ejercicios con ayuda anota la asistencia, en ejercicios con lastre solo el peso añadido.',
@@ -27,7 +27,7 @@ const pasos: Record<string, string[]> = {
   peso: ['Toca un punto para ver el dato del día. Sigue la tendencia y evita sacar conclusiones de una sola medición.'],
   hoy: [
     'Empieza por la portada. Toca Empezar o retoma la sesión que dejaste abierta. En descanso no tienes que recuperar series.',
-    'Debajo tienes tus registros, tareas y mensajes. Live Coach es automático. Tus conversaciones están en Mensajes.',
+    'Debajo está lo que te espera, lo que toca anotar hoy y tu semana. Toca un día para ver su sesión, o un ejercicio de hoy para empezar por él.',
   ],
   entreno: [
     'Elige el día de rutina y abre el ejercicio. Consulta la pauta y la última sesión antes de elegir la carga.',
@@ -52,7 +52,7 @@ const pasos: Record<string, string[]> = {
     'Usa centímetros para perímetros y milímetros para pliegues. Omite las medidas que no hayas tomado.',
   ],
   progreso: [
-    'En Fuerza elige ejercicio y toca la curva para ver cada marca. Sesiones abre el historial de cargas.',
+    'En Fuerza elige ejercicio y toca la curva para ver cada marca. Las sesiones completas están en Entreno.',
     'Compara periodos de duración similar. Revisa carga y RIR antes de interpretar una subida.',
   ],
   logros: [
@@ -67,11 +67,11 @@ const pasos: Record<string, string[]> = {
   planificar: ['Cada línea es un cliente: hasta dónde llega su rutina, cuándo descarga y cuándo termina la dieta. Tócala para abrir su plan.', 'Los vídeos sin corregir salen debajo. Si contestas al cliente en su conversación, el vídeo pasa solo a corregido.'],
   perfil: ['Cada frase resume lo que se ve en sus registros. Ábrela para saber con cuántos datos cuenta y qué puede engañar.', 'En el laboratorio comparas opciones sobre su plan. Si anotas una prueba, el Radar te avisa el día que toca decidir. Nada de esto cambia su plan.'],
   negocio: ['Apunta con cada cliente cuánto paga y cada cuánto. Las cuotas que tocan y la previsión salen de ahí.', 'Marca una cuota como cobrada solo cuando hayas recibido el dinero. La app no cobra ni avisa a nadie.'],
-  clientes: ['Busca por nombre o apellido y abre la ficha para ver su plan, su progreso y sus revisiones.', 'Invitar cliente genera un enlace individual. Las cuentas sin permiso aparecen por separado.'],
+  clientes: ['Busca por nombre, o toca una columna para ordenar: por lo que le pasa, por su último entreno o por cuánto cumple. Abre la ficha para ver su plan y su progreso.', 'Invitar cliente genera un enlace individual. Las cuentas sin permiso aparecen por separado.'],
   equipo: [
     'Arriba está quien te espera, de lo más urgente a lo que puede esperar. En pantalla grande, al elegir a alguien ves su análisis al lado.',
     'Puedes preguntar por tu equipo con frases normales, como «quién duerme menos de seis horas». Responde con los datos registrados y enlaza a cada ficha.',
-    'Con teclado: J y K para moverte, E para apartar, F para concentrarte en una persona y / para preguntar.',
+    'Con teclado: J y K para moverte, E para atenderla, F para concentrarte en una persona y / para preguntar.',
   ],
   mensajes: ['Abre la conversación y revisa el destinatario. Comprueba el estado del envío antes de repetirlo.'],
   ajustes: ['En App en tu móvil selecciona tu sistema para ver los pasos de instalación. Cierra sesión si compartes dispositivo.'],

@@ -8,7 +8,7 @@ import { libres } from '../dominio/notas.ts'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
-import { adherencia, adherenciaDieta, ritmoPeso, signo } from '../dominio/analisis.ts'
+import { adherencia, adherenciaDieta, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hace, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { Objetivos, Progreso } from '../atleta/Progreso.tsx'
 import { Cuerpo } from '../atleta/Cuerpo.tsx'
@@ -18,8 +18,11 @@ import { Sujeto, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { motor } from '../escena/motor.ts'
 import { useRiel } from '../ui/movimiento.ts'
+import { origen } from '../ui/origen.ts'
+import { Vistas } from '../ui/Vistas.tsx'
+import { semanaBloque } from '../dominio/bloque.ts'
 import { SuPausa } from '../ui/Pausa.tsx'
-import { Dialogo, Dato, Lamina } from '../ui/piezas.tsx'
+import { Dato, Lamina } from '../ui/piezas.tsx'
 import { nuevoId } from '../datos/almacen.ts'
 import { EditorPlan } from './Editor.tsx'
 import { Respuestas } from './Respuestas.tsx'
@@ -32,29 +35,40 @@ import { Estudio } from '../estudio/Estudio.tsx'
 import { PaginaCine } from '../estudio/Cine.tsx'
 import { Montaje } from '../estudio/Montaje.tsx'
 
-const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['perfil', 'Perfil'], ['revision', 'Revisiones'], ['tecnica', 'Técnica'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
+/** Los apartados de una persona, en el orden en que ella los ve en su app. Debajo de cada uno, sus vistas. */
+const GRUPOS: readonly { t: string; op: readonly (readonly [string, string])[] }[] = [
+  { t: 'Resumen', op: [['', 'Situación'], ['perfil', 'Cómo responde']] },
+  { t: 'Entreno', op: [['rutina', 'Rutina'], ['progreso/historial', 'Sesiones'], ['tecnica', 'Técnica'], ['cuerpo', 'Músculos']] },
+  { t: 'Nutrición', op: [['dieta', 'Dieta']] },
+  { t: 'Progreso', op: [['seguimiento', 'Seguimiento'], ['progreso', 'Fuerza'], ['progreso/peso', 'Peso'], ['progreso/comparar', 'Comparar'], ['progreso/logros', 'Arena']] },
+  { t: 'Revisiones', op: [['revision', 'Revisiones']] },
+  { t: 'Mensajes', op: [['mensajes', 'Mensajes']] },
+  { t: 'Ficha', op: [['ficha', 'Datos'], ['tareas', 'Tareas y objetivos']] },
+]
 
 export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: string }) {
-  const [menu, mostrar] = useState(false)
-  const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, tira = useRiel<HTMLElement>(que), sin = d.noLeidos(id)
-  useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollTo({ left: a.offsetLeft - (t.clientWidth - a.clientWidth) / 2, behavior: motor.quieto || !t.scrollLeft ? 'auto' : 'smooth' }) }, [que])
-  if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al equipo</Link></Lamina>
+  const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, entera = que === 'progreso' && ['historial', 'peso', 'comparar', 'logros'].includes(sub ?? '') ? `progreso/${sub}` : que === 'cine' ? 'revision' : que, grupo = GRUPOS.find((g) => g.op.some(([k]) => k === entera)) ?? GRUPOS[0]!, tira = useRiel<HTMLElement>(grupo.t), vuelta = origen(), sin = d.noLeidos(id)
+  useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollTo({ left: a.offsetLeft - (t.clientWidth - a.clientWidth) / 2, behavior: motor.quieto || !t.scrollLeft ? 'auto' : 'smooth' }) }, [grupo.t]) // eslint-disable-line
+  if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al Radar</Link></Lamina>
   const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length, tec = porCorregir(x).length + x.correcciones.filter((c) => estadoCorreccion(x, c) === 'por-validar').length
   if (que === 'estudio' && sub) return <Sujeto id={id}><Estudio key={sub} que={sub} /></Sujeto>
   const guion = que === 'cine' ? x.cines.find((c) => c.id === sub && c.estado === 'borrador') : undefined
   if (guion && d.tecnica(id)) return <Sujeto id={id}><Montaje key={guion.id} c={guion} /></Sujeto>
   return (
     <Sujeto id={id}>
-      <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1 className="crece recorta">{x.ficha.nombre}</h1><button type="button" className="enlace acceso-ficha solo-movil" onClick={()=>mostrar(true)}>Apartados</button></div>
-        {menu && <Dialogo titulo={x.ficha.nombre} cerrar={()=>mostrar(false)}>
-          {([['Atención',['','revision','mensajes','tareas']],['Plan',['rutina','dieta','tecnica']],['Evolución y datos',['seguimiento','progreso','cuerpo','perfil','ficha']]] as const).map(([titulo,claves])=><section key={titulo}>
-            <h2>{titulo}</h2><div className="accesos-ficha">{PEST.filter(([k])=>claves.some(v=>v===k)).map(([k,t])=><Link className="boton" key={k} href={k?base+'/'+k:base} onClick={()=>mostrar(false)}>{t}{k==='tecnica'&&tec>0?', '+tec:k==='revision'&&por>0?', '+por:k==='mensajes'&&sin>0?', '+sin:''}</Link>)}</div>
-          </section>)}
-        </Dialogo>}
-        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k || (k === 'revision' && que === 'cine') ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'tecnica' && tec > 0 && <b className="cuenta">{tec}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
+      <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href={vuelta.ir} className="icono" aria-label={`Volver a ${vuelta.t}`}><Trazo n="atras" /></Link><h1 className="crece recorta">{x.ficha.nombre}</h1><p className="suave chica solo-ancho">{enQueAnda(x)}</p></div>
+        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{GRUPOS.map((g) => { const n = g.t === 'Mensajes' ? sin : g.t === 'Entreno' ? tec : g.t === 'Revisiones' ? por : 0; return <Link key={g.t} href={hacia(base, g.op[0]![0])} aria-current={g === grupo ? 'page' : undefined}>{g.t}{n > 0 && <b className="cuenta">{n}</b>}</Link> })}</nav>
+        {grupo.op.length > 1 && <Vistas key={grupo.t} nombre={`Vistas de ${grupo.t}`} v={hacia(base, entera)} op={grupo.op.map(([k, t]) => ({ ir: hacia(base, k), t, n: k === 'tecnica' ? tec : 0 }))} />}</section>
       {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'revision' ? <Revision que={sub} /> : que === 'cine' ? sub ? <PaginaCine id={sub} /> : <Revision /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
+}
+
+const hacia = (base: string, k: string) => k ? `${base}/${k}` : base
+/** En qué punto está, en una línea: fase, semana del bloque y último entreno */
+function enQueAnda(x: Expediente) {
+  const w = x.rutina && semanaBloque(x.rutina.contenido, hoy()), u = x.sesiones.filter((s) => s.fin).at(-1)
+  return [x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1), w && !w.antes && !w.despues ? `semana ${w.k + 1} de ${w.n}` : '', u ? `entrenó ${hace(u.fecha)}` : 'sin entrenos todavía'].filter(Boolean).join(', ')
 }
 
 function Resumen() {

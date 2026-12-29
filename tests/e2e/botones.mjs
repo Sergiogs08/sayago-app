@@ -29,7 +29,7 @@ const recorre = async (nav, rol, r) => {
       try {
         if (tipo === 'SELECT') { const o = await x.locator('option').count(); await x.selectOption({ index: o - 1 }, { timeout: 1500 }) } else if (tipo === 'INPUT' || tipo === 'TEXTAREA') await x.click({ timeout: 1500 }); else await x.click({ timeout: 1500 })
       } catch (e) { apunta(donde, `no se puede pulsar: ${donde}: ${String(e.message).match(/intercepts|outside|not stable|detached/)?.[0] ?? 'tiempo'}`) }
-      await p.waitForTimeout(90); await mira(); await ve()
+      await p.waitForTimeout(90); /* una pantalla que se carga aparte dice «Abriendo» un momento: vacía solo es si se queda así */ await p.waitForFunction(() => document.body.innerText.replace(/\s/g, '').length >= 60, null, { timeout: 4000 }).catch(() => {}); await mira(); await ve()
     }
   } catch (e) { apunta(donde, `se corta en ${donde}: ${e.message.slice(0, 160)}`) }
   await ctx.close().catch(() => {})

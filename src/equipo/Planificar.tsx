@@ -16,7 +16,7 @@ export function Planificar() {
   const d = useDatos(), ref = hoy(), xs = d.atletas
   const borradores = xs.flatMap((x) => x.planes.filter((p) => p.estado === 'borrador').map((p) => ({ x, p }))), altas = xs.filter((x) => !x.rutina && !x.dieta), objetivos = xs.flatMap((x) => x.objetivos.flatMap((o) => o.estado === 'abierto' && o.para ? [{ x, o, n: diasEntre(ref, o.para) }] : [])).sort((a, b) => a.n - b.n)
   return <Lamina titulo="Planificar" ancho={1320}><div className="pila ancha">
-    <header className="fila entre envuelve"><h1>Planificar</h1><nav className="fila envuelve" aria-label="Recursos"><Link className="boton chico" href="/biblioteca">Ejercicios</Link><Link className="boton chico" href="/equipo/nutricion">Nutrición del equipo</Link><Link className="boton chico solo-movil" href="/estudio">Estudio de técnica</Link><Link className="boton chico" href="/planificar/intervenciones">Cambios y resultados</Link></nav></header>
+    <header><h1>Planificar</h1></header>
     {xs.length ? <Mapa xs={xs} /> : <p className="suave">Cuando tengas clientes, aquí verás cuándo termina el plan de cada uno.</p>}
     <div className="rev neg"><div className="pila ancha"><Series xs={xs} /><Videos /></div>
       <aside className="pila ancha">

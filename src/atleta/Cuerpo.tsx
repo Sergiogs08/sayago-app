@@ -9,12 +9,12 @@ import { enSemana, NIVELES, nivelVolumen, progresoMusculo, semanaDe, signo, text
 import { hoy, num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Musculo } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
-import { Lamina, Segmento } from '../ui/piezas.tsx'
+import { Lamina } from '../ui/piezas.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { SeisSemanas } from '../progreso/SeisSemanas.tsx'
 
 export function Cuerpo({ m }: { m?: string }) {
-  const { d, x, base, soyPreparador } = useSujeto(), [, ir] = useLocation(), oro = oroSemana(x, d.ejercicios, hoy()), l = semanaDe(hoy()), sel = m && m in MUSCULOS ? (m as Musculo) : null, [toque, ponParte] = useState<Parte | null>(null), parte = sel && toque && PARTES[toque].de === sel ? toque : null
+  const { d, x, base } = useSujeto(), [, ir] = useLocation(), oro = oroSemana(x, d.ejercicios, hoy()), l = semanaDe(hoy()), sel = m && m in MUSCULOS ? (m as Musculo) : null, [toque, ponParte] = useState<Parte | null>(null), parte = sel && toque && PARTES[toque].de === sel ? toque : null
   // tocar la estatua lleva al músculo; ya dentro, enseña la porción que hay bajo el dedo
   const tocar = (q: Musculo, p: Parte) => { ponParte(q === sel && p !== parte ? p : null); if (q !== sel) ir(`${base}/cuerpo/${q}`) }
   const v = volumenHecho(enSemana(x.sesiones, l), d.ejercicios), pv = x.rutina && volumenPrevisto(rutinaEn(x.rutina.contenido, l), d.ejercicios), nivel = (q: Musculo) => nivelVolumen(v[q], x.ficha.volumen[q])
@@ -37,7 +37,6 @@ export function Cuerpo({ m }: { m?: string }) {
   return (
     <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro }} alto={84} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<header><h1 className="medio">Volumen de la semana</h1><p className="linea-datos num"><span><b>{dorados(oro)}</b> de {IDS_MUSCULO.length} músculos con su trabajo hecho</span></p><p className="suave">Toca uno para verlo.</p></header>}>
       <div className="pila ancha">
-        {!soyPreparador && d.ampliado(x.id) && <Segmento nombre="Qué ver" v="cuerpo" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'medidas') ir('/medidas') }} />}
         <Grafico que="volumen" />
         {reg.map((g) => <section key={g}><h2>{g}</h2><ul className="lista">{IDS_MUSCULO.filter((q) => MUSCULOS[q].region === g).map((q) => { const o = x.ficha.volumen[q], tope = Math.max(o?.[1] ?? 0, v[q], 1) * 1.15; return (
           <li key={q}><Link href={`${base}/cuerpo/${q}`} className="fila-boton musculo"><span className="crece">{MUSCULOS[q].nombre}</span><span className="rango" aria-hidden="true">{o && <i className="obj" style={{ left: `${(o[0] / tope) * 100}%`, right: `${100 - (o[1] / tope) * 100}%` }} />}<i className="val" style={{ width: `${(v[q] / tope) * 100}%` }} /></span><span className="num fijo">{n1(v[q])}{o && <span className="suave"> / {o[0]}–{o[1]}</span>}</span></Link></li>) })}</ul></section>)}

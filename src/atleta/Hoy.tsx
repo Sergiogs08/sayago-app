@@ -1,15 +1,14 @@
 import { tramo } from '../dominio/jornada.ts'
-import { SalaHoy } from './SalaHoy.tsx'
 import { AvisoResumen } from '../progreso/AvisoResumen.tsx'
-import { useEffect, useMemo } from 'react'
-import { diario, modoDia } from '../dominio/nutricion.ts'
+import { Children, useEffect, useMemo, type ReactNode } from 'react'
+import { modoDia } from '../dominio/nutricion.ts'
 import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
-import { propuesta, ultimaVez, dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
+import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
 import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
-import { IDS_MUSCULO, MUSCULOS, type Rutina, type Tarea } from '../dominio/tipos.ts'
+import { IDS_MUSCULO, type Rutina, type Sesion, type Tarea } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
@@ -23,17 +22,23 @@ import { enPausa, MOTIVOS } from '../dominio/pausas.ts'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { useState, useRef } from 'react'
 import { Trazo } from '../ui/iconos.tsx'
-import { FotoEj } from '../ui/FotoEj.tsx'
 import { Dialogo, Lamina } from '../ui/piezas.tsx'
 import { guardarDia, empezar, enCurso } from './acciones.ts'
 import { Primeros, pasosPrimeros } from './Primeros.tsx'
 import { Come } from './Come.tsx'
-import { Pasos, Peso, Cifra, TocaControl } from './MiDia.tsx'
+import { Pasos, Peso, Cifra } from './MiDia.tsx'
+import { cuando } from './Medidas.tsx'
+import { proximoControl } from '../dominio/seguimiento.ts'
 import { correccionesDe } from '../dominio/tecnica.ts'
 import { minutos, sinVer } from '../dominio/cine.ts'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
 const FREC = { una: '', diaria: 'Cada día', semanal: 'Cada semana' }
+
+interface Fila { t: string; q: string; /** null: sin anotar */ v: string | null; que?: string; di?: string; no?: boolean; hace?: () => void }
+/** Lo que le espera, de una en una y con el mismo aspecto venga de donde venga */
+const Aviso = ({ ir, t, q, mini }: { ir: string; t: string; q: string; mini?: string | undefined }) => <li><Link href={ir} className="fila-boton">{mini && <span className="mini-toma"><img src={mini} alt="" /></span>}<span className="crece"><b>{t}</b><br /><span className="suave chica">{q}</span></span><Trazo n="delante" /></Link></li>
+const Espera = ({ children }: { children: ReactNode }) => Children.toArray(children).length ? <section className="pila junta"><h2>Te espera</h2><ul className="lista espera-hoy">{children}</ul></section> : null
 
 export function Hoy() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), f = hoy()
@@ -55,78 +60,63 @@ export function Hoy() {
   const completada=hecha??x.sesiones.findLast(s=>s.fecha===f&&s.fin)
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
+  // lo que se anota hoy, en una sola lista: por la mañana manda cómo se ha dormido y el peso; después, la comida y el agua
+  const amp = d.ampliado(x.id), control = proximoControl(x, f), metas = x.ficha.metas, hechas = comidas?.comidas.filter((q) => dd?.comidas[q.id]).length ?? 0, anota = (c: 'Peso' | 'Pasos' | 'Sueño') => ({ que: 'Anotar', hace: () => abrirCampo(c) })
+  const deCama: Fila[] = [...(amp ? [{ t: 'Sueño', q: metas?.sueno ? `Objetivo, ${num(metas.sueno)} h` : 'Horas dormidas', v: dd?.sueno == null ? null : `${num(dd.sueno)} h`, ...anota('Sueño') }] : []), { t: 'Peso', q: 'En ayunas', v: dd?.peso ? `${num(dd.peso, 2)} kg` : null, ...anota('Peso') }]
+  const deDia: Fila[] = [...(come || !comidas?.comidas.length ? [] : [sig ? { t: sig.nombre, q: `${sig.hora}, ${num(macros(sig.items, d.alimentos).kcal, 0)} kcal, ${num(macros(sig.items, d.alimentos).p, 0)} g de proteína`, v: null, que: 'Hecha', di: `${sig.nombre}: comida hecha`, hace: () => void guardarDia(d, x, f, { comida: [sig.id, true] }) } : { t: 'Comidas', q: 'Todas las del plan', v: `${hechas} de ${comidas.comidas.length}` }]),
+    ...(amp ? [{ t: 'Agua', q: metas?.agua ? `Objetivo, ${num(metas.agua, 1)} l` : 'Lo que llevas hoy', v: `${num(dd?.agua ?? 0, 2)} l`, que: '+ 250 ml', di: 'Beber 250 ml de agua', no: (dd?.agua ?? 0) >= 15, hace: () => void agua() }] : []), { t: 'Pasos', q: 'Los que marca tu móvil', v: dd?.pasos == null ? null : num(dd.pasos, 0), ...anota('Pasos') }]
+  const filas = hora < 12 ? [...deCama, ...deDia] : [...deDia, ...deCama]
   const parado = r ? enPausa(x, f) : null
-  // la propuesta de carga, ya antes de empezar: solo con la sesión por hacer
-  const consejo = (i: Rutina['dias'][number]['items'][number]) => { const e = ej.get(i.ejercicioId); return e && dia && !parado && !hecha && !abierta && !sem?.despues ? propuesta(i, e, ultimaVez(x.sesiones.filter((s) => s.fin && s.fecha < f), e.id), 0, { descarga: sem?.descarga }).texto : '' }
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
   // La estatua enseña el día: en oro lo que toca. Si se descansa, lo que ya se ha trabajado esta semana. Sin rutina todavía, se dora con cada cosa que deja hecha.
   const ps = r ? null : pasosPrimeros(d, x), van = ps ? ps.filter((q) => q.hecho).length / ps.length : 0, sigue = ps?.[0]!.hecho === false ? ps[0]! : null
   const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 0.3 + 0.7 * van }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); const q = poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.3); return { ...q, alto: q.bajo ? 2.1 : q.alto, oro } }, [r, dia, x, ej, f, van])
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
   return (
-    <><SalaHoy /><Lamina titulo="Hoy" ancho={1080} pose={pose} alto={57} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
-          <header className="sg-sesion"><p className="suave">{abierta?'En curso':hecha?'Sesión terminada':DIAS[(aFecha(f).getDay()+6)%7]}, {corta(f)}</p><h1>{abierta?.nombre??(parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
-            {!parado && dia ? <><p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p>{sem && <p className="suave">{tituloSemana(r!, sem.k)}</p>}</>
-              : <p className="suave">{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p>}</header>
+    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={57} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
+          <header className="sg-sesion"><h1>{abierta?.nombre??(parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
+            {!parado && dia ? <><p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p><p className="suave">{abierta?'En curso':hecha?'Sesión terminada':DIAS[(aFecha(f).getDay()+6)%7]}, {corta(f)}{sem && !parado && dia ? `. ${tituloSemana(r!, sem.k)}` : ''}</p></>
+              : <p className="suave">{r ? `${DIAS[(aFecha(f).getDay() + 6) % 7]}, ${corta(f)}. ` : ''}{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p>}</header>
           {(dia||abierta) && <button type="button" className={'boton lleno' + (parado && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
-      {r&&<Semana r={r} f={f}/>}
-      <div className="sg-panel">
-        <div className="fila entre"><h2>{tramo(hora,!!abierta,!!completada,!!dia&&!parado&&!sem?.despues&&dia.items.length>0)}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro</Link></div>
-        {abierta?<p>{series(abierta).length} series guardadas en {abierta.nombre}</p>:completada?<Link className="sg-review" href={'/progreso/historial?sesion='+encodeURIComponent(completada.id)}>{completada.nombre}, {series(completada).length} series. Ver la sesión</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar</Link>:null}
-        <div className="sg-grid">
-          <Link href="/dieta"><span>Nutrición</span><strong>{come?num(diario(x,f,d.alimentos).v.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' de '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
-          {d.ampliado(x.id)?<button type="button" disabled={(dd?.agua??0)>=15} onClick={()=>void agua()}><span>Agua, suma 250 ml</span><strong aria-live="polite">{num(dd?.agua??0,2)} L</strong></button>:<Link href="/permiso"><span>Agua y sueño</span><strong>Activar</strong></Link>}
-          <button type="button" onClick={()=>abrirCampo('Pasos')}><span>Pasos</span><strong>{dd?.pasos==null?'Anotar':num(dd.pasos,0)}</strong></button>
-          <button type="button" onClick={()=>abrirCampo('Peso')}><span>Peso</span><strong>{dd?.peso?num(dd.peso,2)+' kg':'Anotar'}</strong></button>
-        </div>
+        {!r && <Primeros />}
+        <Espera>
+          {pend && <Aviso ir="/revision/enviar" t="Envía tu revisión semanal" q={`La de la semana del ${corta(pend)}. Tardas un minuto.`} />}
+          {sin > 0 && <Aviso ir="/mensajes" t="Tu preparador te ha escrito" q={sin === 1 ? 'Un mensaje sin leer.' : `${sin} mensajes sin leer.`} />}
+          {cine && <Aviso ir={`/cine/${cine.id}`} t={cine.titulo} q={cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}.` : 'Tu preparador te ha montado la revisión.'} />}
+          {corr.map(({ c, e, t }) => <Aviso key={c.id} ir={`/correccion/${c.id}`} mini={t?.mini} t={e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo} q={e === 'enviada' ? 'Corrección nueva de tu preparador.' : e === 'conseguida' ? 'Tu preparador la da por buena.' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez.' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}.` : 'Grábalo la próxima vez que lo hagas.'} />)}
+          {amp && control && control.faltan <= 7 && <Aviso ir="/medidas/nueva" t={control.semana ? `Control de medidas, semana ${control.semana}` : 'Toma tus medidas de partida'} q={cuando(control)} />}
+          {cambio && cambio.id !== x.siguiente?.id && <Aviso ir="/revision/cambios" t={`Tu ${cambio.tipo} ha cambiado`} q={cambio.motivo} />}
+          {x.siguiente && <Aviso ir="/entreno" t={`Tu próximo bloque empieza el ${corta(x.siguiente.contenido.bloque!.inicio)}`} q={`${x.siguiente.contenido.nombre}. Hasta entonces sigues con el de ahora.`} />}
+        </Espera>
+        <section className="pila junta"><div className="fila entre"><h2>{tramo(hora, !!abierta, !!completada)}</h2><Link className="enlace" href={amp ? '/dia' : '/permiso'}>{amp ? 'Todo el día' : 'Activar sueño y agua'}</Link></div>
+          {come && <Come f={f} />}
+          <ul className="lista del-dia">{filas.map((q) => <li key={q.t} data-hecho={q.v !== null || undefined}><span className="crece"><b>{q.t}</b><span className="suave chica num">{q.q}</span></span>{q.v !== null && <strong className="num">{q.v}</strong>}{q.que && <button type="button" className="boton chico" id={q.t === 'Peso' ? 'peso-hoy' : undefined} aria-label={q.di ?? `${q.que}: ${q.t.toLowerCase()}`} disabled={q.no} onClick={q.hace}>{q.que}</button>}</li>)}</ul></section>
+        {r && <Semana r={r} f={f} ses={ses} comenzar={(id) => void comenzar(id)} />}
+        {tareas.length > 0 && <section><h2>Tareas</h2><ul className="lista">{tareas.map((t) => <li key={t.id} className="fila" style={{ padding: '13px 0' }}><button type="button" className="casilla" role="checkbox" aria-checked={t.hecha} aria-label={t.titulo} onClick={() => void marcarTarea(d, x, t, !t.hecha)} /><div className="crece"><b>{t.titulo}</b>{(t.detalle || t.para || FREC[t.repetir]) && <p className="suave chica">{[t.detalle?.trim().replace(/\.$/, ''), FREC[t.repetir], t.para && `Para el ${corta(t.para)}`].filter(Boolean).join('. ')}</p>}</div></li>)}</ul></section>}
+        <Pedidos />
+        {r && !dia && !parado && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
+        {r && <MiPausa />}
+        <AvisoResumen /><AvisoInstalar /><ProponerAvisos />
       </div>
       {campo&&<Dialogo titulo={campo} cerrar={()=>abrirCampo(null)}>{campo==='Sueño'?<Cifra fecha={f} k="sueno" paso={0.5} parte={x.ficha.metas?.sueno??7.5} titulo="Sueño" ayuda="Horas de descanso" dec={1} max={24}/>:campo==='Peso'?<Peso fecha={f}/>:<Pasos fecha={f}/>}</Dialogo>}
-      {pend&&<Link className="sg-review" href="/revision/enviar">Enviar la revisión semanal</Link>}
-      {d.ampliado(x.id)&&<TocaControl fecha={f}/>}
-      <div className="dos par">
-        {r && <section className="pila">
-          {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
-          {dia && <><header><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2>{!hecha && !parado && <p className="suave chica">Con una propuesta de carga según tu última vez. Manda lo que te pida tu preparador.</p>}</header><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><FotoEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span>{consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
-        </section>}
-        <div className="pila ancha">
-          {!r && <><Primeros /><ProponerAvisos /></>}
-          {(corr.length > 0 || cine || sin > 0 || cambio || x.siguiente) && <section className="pila junta">
-            {cine && <Link href={`/cine/${cine.id}`} className="tarjeta fila aviso-tecnica" style={{ textDecoration: 'none' }}><Trazo n="claqueta" /><span className="crece"><b>{cine.titulo}</b><br /><span className="suave chica">{cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}` : 'Tu preparador te ha montado la revisión'}</span></span></Link>}
-            {corr.map(({ c, e, t }) => <Link key={c.id} href={`/correccion/${c.id}`} className="tarjeta fila aviso-tecnica" style={{ textDecoration: 'none' }}>{t?.mini ? <span className="mini-toma"><img src={t.mini} alt="" /><Trazo n="ver" /></span> : <Trazo n="ver" />}<span className="crece"><b>{e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo}</b><br /><span className="suave chica">{e === 'enviada' ? 'Corrección nueva de tu preparador' : e === 'conseguida' ? 'Tu preparador la da por buena' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}` : 'Grábalo la próxima vez que lo hagas'}</span></span></Link>)}
-            {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
-            {x.siguiente && <Link href="/entreno" className="tarjeta" style={{ textDecoration: 'none' }}><b>Tu próximo bloque empieza el {corta(x.siguiente.contenido.bloque!.inicio)}</b><br /><span className="suave chica">{x.siguiente.contenido.nombre}. Hasta entonces sigues con el de ahora.</span></Link>}
-            {cambio && cambio.id !== x.siguiente?.id && <Link href="/revision/cambios" className="tarjeta" style={{ textDecoration: 'none' }}><b>Tu {cambio.tipo} ha cambiado</b><br /><span className="suave chica">{cambio.motivo}</span></Link>}
-          </section>}
-          {tareas.length > 0 && <section><h2>Tareas</h2><ul className="lista">{tareas.map((t) => <li key={t.id} className="fila" style={{ padding: '13px 0' }}><button type="button" className="casilla" role="checkbox" aria-checked={t.hecha} aria-label={t.titulo} onClick={() => void marcarTarea(d, x, t, !t.hecha)} /><div className="crece"><b>{t.titulo}</b>{(t.detalle || t.para || FREC[t.repetir]) && <p className="suave chica">{[t.detalle?.trim().replace(/\.$/, ''), FREC[t.repetir], t.para && `Para el ${corta(t.para)}`].filter(Boolean).join('. ')}</p>}</div></li>)}</ul></section>}
-          {come && <Come f={f} />}
-          <Pedidos />
-          {sig && <section className="fila entre"><div className="crece"><h2>{sig.nombre}, a las {sig.hora}</h2><p className="suave num chica">{num(macros(sig.items, d.alimentos).kcal, 0)} kcal, {num(macros(sig.items, d.alimentos).p, 0)} g de proteína</p></div><div className="fila envuelve"><Link href="/dieta" className="boton chico">Ver</Link><button type="button" className="boton chico" onClick={()=>void guardarDia(d,x,f,{comida:[sig.id,true]})}>Comida hecha</button></div></section>}
-          {r && <MiPausa />}
-        </div>
-        <AvisoResumen /><AvisoInstalar />{r && <ProponerAvisos />}
-      </div>
-      </div>
-    </Lamina></>
+    </Lamina>
   )
 }
-/** La semana en siete figuras: las de los días entrenados quedan en oro */
-function Semana({ r, f }: { r: Rutina; f: string }) {
-  const { d, x } = useSujeto(), l = semanaDe(f)
+/** La semana y, debajo, lo que hay en el día elegido: de entrada, hoy */
+function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Sesion | undefined; comenzar: (item: string) => void }) {
+  const { d, x } = useSujeto(), l = semanaDe(f), [fecha, ver] = useState(f)
   const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(rutinaVigente(x, q) ?? r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
-  const [indice,seleccionar]=useState<number|null>(null)
-  const elegido=indice===null?null:dias[indice]
-  return <section className="sg-semana">
-    <div className="fila entre"><h2>Tu semana</h2><span className="chica suave">{van} de {Math.max(tocan, van)} entrenos</span></div>
-    <div className="sg-cal">{dias.map(({q,plan,ses},i)=><button type="button" key={q} aria-current={q===f?'date':undefined} aria-pressed={i===indice} onClick={()=>seleccionar(i===indice?null:i)}>
+  const { plan, ses, q: dia } = dias.find((q) => q.q === fecha) ?? dias.find((q) => q.q === f)!, esHoy = dia === f, va = esHoy ? hoyVa : undefined
+  return <section className="pila junta">
+    <div className="fila entre"><h2>Tu semana</h2><span className="chica suave num">{van} de {Math.max(tocan, van)} entrenos</span></div>
+    <div className="sg-cal">{dias.map(({q,plan,ses},i)=><button type="button" key={q} aria-current={q===f?'date':undefined} aria-pressed={q===dia} onClick={()=>ver(q)}>
       <span className="oculto">{corta(q)}, {ses?'entrenado, '+ses.nombre:plan?.nombre??'descanso'}. </span><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small><b>{Number(q.slice(-2))}</b><i className={ses ? 'hecho' : plan ? 'plan' : ''} />
     </button>)}</div>
-    {elegido&&<div className="sg-dia" aria-live="polite">
-      <b>{elegido.ses?.nombre??elegido.plan?.nombre??'Descanso'}, {corta(elegido.q)}</b>
-      {elegido.ses?<Link className="enlace" href={'/progreso/historial?sesion='+encodeURIComponent(elegido.ses.id)}>Ver {series(elegido.ses).length} series</Link>:elegido.plan?<><p className="suave chica">{[...new Set(elegido.plan.items.flatMap(i=>d.ejercicios.get(i.ejercicioId)?.primarios??[]))].map(m=>MUSCULOS[m].nombre).join(', ')}</p>
-      {elegido.plan.items.map(i=><p key={i.id} className="chica">{d.ejercicios.get(i.ejercicioId)?.nombre}, {resumenItem(i)}</p>)}</>:<p className="suave">Sin sesión programada.</p>}
-    </div>}
+    <div aria-live="polite"><div className="fila entre"><h3>{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</h3>{ses ? <Link className="enlace" href={'/progreso/historial?sesion=' + encodeURIComponent(ses.id)}>Ver {series(ses).length} series</Link> : <span className="suave chica">{esHoy ? 'Hoy' : corta(dia)}</span>}</div>
+      {plan && !(ses && !esHoy) ? <ol className="lista ejes">{plan.items.map((i) => { const n = va ? series(va).filter((s) => s.itemId === i.id).length : 0, dice = <><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}</span><span className="suave num chica fijo">{va ? `${n} de ${i.series}` : resumenItem(i)}</span></>; return <li key={i.id}>{esHoy ? <button type="button" data-hecho={n >= i.series || undefined} onClick={() => comenzar(i.id)}>{dice}</button> : <div>{dice}</div>}</li> })}</ol>
+        : !ses && <p className="suave">Sin sesión programada.</p>}</div>
   </section>
 }

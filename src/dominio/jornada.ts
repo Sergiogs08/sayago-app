@@ -10,9 +10,9 @@ export function cola(clientes:Perfil[]) {
   }))).sort((a,b)=>Number(b.aviso)-Number(a.aviso)||a.fecha.localeCompare(b.fecha)||a.enlace.localeCompare(b.enlace))
 }
 
-export function tramo(hora:number, abierta:boolean, hecha:boolean, pendiente:boolean){
-  if(abierta)return 'En entrenamiento'
-  if(hecha)return 'Después del entreno'
-  if(hora>=20)return pendiente?'Entreno pendiente':'Cierre del día'
-  return hora<12?'Esta mañana':'Tu tarde'
+/** Cómo se llama el momento del día en su pantalla de Hoy */
+export function tramo(hora: number, abierta: boolean, hecha: boolean) {
+  if (abierta) return 'Mientras entrenas'
+  if (hecha) return 'Después de entrenar'
+  return hora >= 20 ? 'Antes de acostarte' : hora < 12 ? 'Esta mañana' : 'Esta tarde'
 }

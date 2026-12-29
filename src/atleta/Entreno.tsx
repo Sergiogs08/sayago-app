@@ -8,6 +8,7 @@ import { cargaDe, fuerzaDe, kilosDe, mejorMarca, pesoRaro, planDeHoy, propuesta,
 import { itemEn, objetivoSerie, papel, resumenItem, rutinaEn, rutinaSemana, semanaBloque, seriesDe, TECNICAS, type Donde, type ItemSemana } from '../dominio/bloque.ts'
 import { Semanas } from '../ui/Bloque.tsx'
 import { explica } from '../dominio/carga.ts'
+import { enPausa } from '../dominio/pausas.ts'
 import { DIAS, hace, hoy, num } from '../dominio/fechas.ts'
 import type { Ejercicio, Rutina, Serie, Sesion } from '../dominio/tipos.ts'
 import { IDS_MUSCULO, MUSCULOS } from '../dominio/tipos.ts'
@@ -42,6 +43,8 @@ export function Entreno() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), de = entera && planDeHoy(entera, hoy()), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
   const [ab, ponAb] = useState<string | null>(de?.id ?? r?.dias[0]?.id ?? null)
   if (!r || !entera) return <Lamina titulo="Entreno" alto={70} pose={{ giro: 202, y: 0.93, alto: 1.3 }} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
+  // cuánto pesar, ya antes de empezar: según su última vez y solo con la sesión de hoy por hacer
+  const hecha = x.sesiones.some((s) => s.fecha === hoy() && s.fin && s.diaId === de?.id), consejo = (i: ItemSemana) => { const e = d.ejercicios.get(i.ejercicioId); return e && !hecha && !abierta && !aqui?.despues && !enPausa(x, hoy()) ? propuesta(i, e, ultimaVez(x.sesiones.filter((s) => s.fin && s.fecha < hoy()), e.id), 0, { descarga: !!aqui?.descarga }).texto : '' }
   const iniciar = async (id: string) => { const n = abierta?.id ?? await empezar(d, x, r.dias.find((q) => q.id === id)!); if (n) ir('/entreno/' + n) }
   const ver = r.dias.find((q) => q.id === ab), oro = ver ? oroDe(ver.items, d.ejercicios) : {}
   return (
@@ -49,13 +52,12 @@ export function Entreno() {
         <header><h1>{aqui ? `Semana ${k + 1}` : 'Entreno'}</h1><p className="linea-datos"><b>{r.nombre}</b></p>{r.notas && <p className="suave">{r.notas}</p>}</header>
         {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>}</>}>
       <div className="pila ancha">
-        <nav className="sg-links" aria-label="Mi entrenamiento"><Link href="/hoy">Hoy</Link><button type="button" className="boton" onClick={()=>{ponK(aqui?.k??0);ponAb(de?.id??r.dias[0]?.id??null);document.getElementById('rutina-sg')?.scrollIntoView({block:'start'})}}>Mi rutina</button><Link href="/progreso/historial">Historial</Link></nav>
-        <div id="rutina-sg"><Semanas r={entera} k={k} pon={ponK} hoy={aqui} /></div>
+        <Semanas r={entera} k={k} pon={ponK} hoy={aqui} />
         <ul className="lista">{r.dias.map((q) => (
           <li key={q.id}>
             <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><Mini oro={oroDe(q.items, d.ejercicios)} /><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === de?.id && !otra && <span className="pastilla oro">Hoy</span>}</button>
             {ab === q.id && <div className="pila detalle">
-              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre">{ej && <BotonVideo ej={ej} foto />}<span className="crece"><b>{ej?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span>{i.video && !otra && <BotonPedido item={i} redondo />}</li> })}</ol>
+              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre">{ej && <BotonVideo ej={ej} foto />}<span className="crece"><b>{ej?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span>{q.id === de?.id && !otra && consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{i.video && !otra && <BotonPedido item={i} redondo />}</li> })}</ol>
               {!abierta && !otra && q.items.length > 0 && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
             </div>}
           </li>))}</ul>

@@ -8,7 +8,7 @@ import { poseMusculo } from '../escena/Escena.tsx'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Comparador, TresFotos } from '../ui/Fotos.tsx'
-import { Confirmar, Fecha, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
+import { Confirmar, Fecha, Lamina, Numero } from '../ui/piezas.tsx'
 import { Curva } from '../ui/Heroe.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { guardarMedida, idMedida } from './acciones.ts'
@@ -23,12 +23,12 @@ const zonaDe = (id: string) => ZONA[id.replace(/-[di]$/, '')] ?? [musculoDe(id)]
 export const cuando = (c: NonNullable<ReturnType<typeof proximoControl>>) => c.faltan > 1 ? `${c.semana ? `Siguiente control, semana ${c.semana}: ` : 'Primer control: '}${larga(c.prevista)}, dentro de ${c.faltan} días.` : c.faltan === 1 ? 'Mañana toca control.' : c.faltan === 0 ? 'Hoy toca control.' : `El control de la semana ${c.semana} era el ${corta(c.prevista)}.`
 
 export function Medidas({ que }: { que?: string }) {
-  const { x } = useSujeto(), [, ir] = useLocation(), c = proximoControl(x), [sel, ponSel] = useState<string>('cintura')
+  const { x } = useSujeto(), c = proximoControl(x), [sel, ponSel] = useState<string>('cintura')
   if (que) return <Tomar key={que} que={que} />
   const q = cambioDe(x, sel), p = PUNTO.get(sel)!, oro = Object.fromEntries(zonaDe(sel).map((m) => [m, 1]))
   return <Lamina titulo="Medidas" alto={84} pose={x.medidas.length ? { giro: 0, y: 0.6, alto: 2.08, oro, anclas: true } : { ...poseMusculo('abdomen'), oro }} etiqueta="Tu cuerpo con lo que mide cada zona. Debajo está todo en una lista." sobre={<Cinta sel={sel} ponSel={ponSel} />}
     portada={<><header><h1 className={q ? 'menor fila entre' : 'menor'}>{q ? <><span>{p.nombre}</span><span className="num fijo">{num(q.ultima.v)} <small className="suave">{p.u}</small></span></> : 'Tus medidas'}</h1><p className="suave">{q && <>{q.cambio === null ? '' : `${Math.abs(q.cambio) < 0.05 ? 'Igual que' : `${signo(q.cambio)} ${p.u} desde`} el ${corta(q.primera.fecha)}. `}</>}{c && (c.faltan > 1 ? `Siguiente control en ${c.faltan} días.` : cuando(c))}</p></header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
-    <div className="pila ancha"><Segmento nombre="Qué ver" v="medidas" op={[['cuerpo', 'Volumen'], ['medidas', 'Medidas']]} alCambiar={(v) => { if (v === 'cuerpo') ir('/cuerpo') }} /><Evolucion sel={sel} ponSel={ponSel} /></div>
+    <div className="pila ancha"><Evolucion sel={sel} ponSel={ponSel} /></div>
   </Lamina>
 }
 /** Dónde abraza la cinta cada zona, en metros sobre la estatua de frente, y a qué lado se cuelga su cifra */

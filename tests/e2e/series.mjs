@@ -41,6 +41,6 @@ await enCada('series', async ({ p, foto }) => {
   await p.getByRole('button', { name: 'Ejercicio siguiente' }).click(); await p.getByText(/^2 de/).waitFor()
   // Terminar y comprobar que queda tras recargar
   await p.getByRole('button', { name: 'Terminar entreno' }).click(); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
-  await p.reload(); await p.getByRole('link', { name: 'Progreso', exact: true }).click(); await p.getByRole('link', { name: /^Historial/ }).click(); await p.getByText('esfuerzo 8').first().waitFor()
+  await p.reload(); await p.getByRole('link', { name: 'Entreno', exact: true }).click(); await p.locator('.vistas').getByRole('link', { name: 'Sesiones' }).click(); await p.getByText('esfuerzo 8').first().waitFor()
 }, { tres: false })
 await fin()

@@ -22,17 +22,18 @@ export function Revision({ que }: { que?: string }) {
   if (que === 'cambios') return <Cambios />
   if (enviando && pend) return <Enviar key={pend} semana={pend} previa={undefined} />
   if (rev) return soyPreparador ? <Suspense fallback={<Lamina titulo="Revisión"><p className="suave">Reuniendo sus datos</p></Lamina>}><RevisionCoach key={rev.id} rev={rev} /></Suspense> : <Una key={rev.id} rev={rev} />
+  const hay = <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>, nada = !x.revisiones.length && <p className="suave">Todavía no hay ninguna revisión enviada.</p>
+  if (soyPreparador) return <Lamina titulo="Revisiones" ancho={1240}><div className="pila ancha"><header className="cab-pagina"><div><h1>Revisiones</h1><p className="suave">{pend ? `Falta la de la semana del ${corta(pend)}.` : 'Una por semana, con tu respuesta.'}</p></div><div className="acciones-pagina"><Link href={base + '/revision/cambios'} className="boton">Cambios del plan</Link></div></header>
+    <div className="dos par"><section>{hay}{nada}</section><Suspense><EnVideo /></Suspense></div></div></Lamina>
   return (
-    <Lamina titulo="Revisión" alto={66} etiqueta="Figura con lo entrenado esta semana resaltado" pose={{ giro: 202, y: 1.06, alto: 1.2, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={<>
-        <header><h1>Revisión semanal</h1><p className="suave">{soyPreparador ? 'Una por semana, con tu respuesta.' : 'Cuéntale a tu preparador cómo ha ido. Tardas un minuto.'}</p></header>
-        {pend && !soyPreparador && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}
+    <Lamina titulo="Revisión" alto={56} etiqueta="Figura con lo entrenado esta semana resaltado" pose={{ giro: 202, y: 1.06, alto: 1.2, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={<>
+        <header><h1>Revisión semanal</h1><p className="suave">Cuéntale a tu preparador cómo ha ido. Tardas un minuto.</p></header>
+        {pend && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}
       </>}>
       <div className="pila ancha">
-        {pend && soyPreparador && <p>Falta la de la semana del {corta(pend)}.</p>}
-        {(soyPreparador || x.cines.length > 0) && <Suspense><EnVideo /></Suspense>}
+        {x.cines.length > 0 && <Suspense><EnVideo /></Suspense>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
-        <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>
-        {!x.revisiones.length && <p className="suave">Todavía no hay ninguna revisión enviada.</p>}
+        {hay}{nada}
       </div>
     </Lamina>
   )

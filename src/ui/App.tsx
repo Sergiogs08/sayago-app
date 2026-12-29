@@ -22,6 +22,8 @@ import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
 import { Red } from './Red.tsx'
+import { Vistas, vistasDe } from './Vistas.tsx'
+import { recuerda } from './origen.ts'
 import { PaginaPrivacidad } from './Privacidad.tsx'
 import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
@@ -113,22 +115,23 @@ function Raiz() {
 }
 
 type Destino = readonly [string, string, Icono_]
-const ATLETA: Destino[] = [['/hoy','Inicio','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
-function activa(ruta:string,r:string){
- if(ruta==='/biblioteca'||ruta==='/equipo/nutricion')return r==='/planificar'
- if(/^\/equipo\/[^/]+\/estudio/.test(ruta))return r==='/estudio'
- if(ruta.startsWith('/equipo/'))return r==='/clientes'
- if(ruta==='/progreso/logros'||ruta==='/arena'||ruta.startsWith('/arena/'))return r==='/arena'
- if(/^\/(dia|cuerpo|medidas|revision|cine|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
- if(/^\/(tecnica|correccion)(\/|$)/.test(ruta))return r==='/entreno'
- return ruta===r||ruta.startsWith(r+'/')||(r==='/hoy'&&ruta==='/cuestionario')
+const ATLETA: Destino[] = [['/hoy','Hoy','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
+function activa(ruta: string, r: string, prep: boolean) {
+  const v = vistasDe(ruta, prep); if (v) return r === (ruta === '/estudio' && innerWidth >= 900 ? ruta : v.de)
+  if (/^\/equipo\/[^/]+\/estudio/.test(ruta)) return r === '/estudio'
+  if (ruta.startsWith('/equipo/')) return r === '/clientes'
+  if (ruta === '/progreso/logros' || ruta.startsWith('/arena')) return r === '/arena'
+  if (/^\/(dia|cuestionario)(\/|$)/.test(ruta)) return r === '/hoy'
+  if (/^\/(cuerpo|medidas|revision|cine|permiso)(\/|$)/.test(ruta)) return r === '/seguimiento'
+  if (/^\/(tecnica|correccion)(\/|$)/.test(ruta)) return r === '/entreno'
+  return ruta === r || ruta.startsWith(r + '/')
 }
-const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','biblioteca'], ['/estudio','Estudio','estudio'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','progreso']]
+const PREP: Destino[] = [['/equipo', 'Radar', 'radar'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','planificar'], ['/estudio','Estudio','estudio'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','negocio']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
   const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador', esperan = new Set(d.pendientesMios.map((p) => p.atletaId)).size
-  const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja() }, [ruta])
+  const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja(); if (prep) recuerda(ruta) }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => void salir(false) }) }, [almacen, avisar, salir])
@@ -145,11 +148,12 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => prep ? undefined : adelanta(), [prep])
   const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
-  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta)
+  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta), vistas = lista ? vistasDe(ruta, prep) : null
   return (
     <CtxMarco value={marco}>
-      <div ref={caja} className={'app' + (pref.movimiento === 'no' ? ' quieto' : '')} data-marcha={enMarcha ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
+      <div ref={caja} className={'app' + (pref.movimiento === 'no' ? ' quieto' : '')} data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
         {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
+        {vistas && <Vistas key={vistas.de} {...vistas} />}
         <Red ruta={ruta}>{!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
           <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Preparador /></Suspense>
         ) : (
@@ -177,7 +181,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta,r) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>
@@ -192,9 +196,9 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
   return (
     <header className="cabecera-app">
       <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
-      <span className="estado" role="status"><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
+      <span className="estado" role="status" data-bien={d.conexion === 'al-dia' && !d.pendientes || undefined}><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
       <Guia automatico={prep?ruta==='/equipo':ruta==='/hoy'} key={ruta} ruta={ruta} id={d.usuario.id} />
-      {prep && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
+      {prep && ruta !== '/equipo' && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
       {prep&&<Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.slice(0,1).toUpperCase()}</span></Link>}
       {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.trim().slice(0,1).toUpperCase()||'S'}</span></Link></>}
     </header>

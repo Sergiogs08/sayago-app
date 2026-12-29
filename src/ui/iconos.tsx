@@ -11,6 +11,9 @@ const DIBUJOS = {
   ajustes: '<circle class="r" cx="9" cy="7" r="2.700"/><circle class="r" cx="15" cy="17" r="2.700"/><path class="t" d="M3 7h3.300M11.700 7H21M3 17h9.300M17.700 17H21"/><circle class="t" cx="9" cy="7" r="2.700"/><circle class="t" cx="15" cy="17" r="2.700"/>',
   equipo: '<path class="r" d="M3 19.500c0-3.400 2.300-5.700 5.700-5.700s5.700 2.300 5.700 5.700Z"/><circle class="r" cx="8.700" cy="8" r="3.300"/><path class="t" d="M3 19.500c0-3.400 2.300-5.700 5.700-5.700s5.700 2.300 5.700 5.700ZM17 19.500h4c0-3.100-1.700-5.200-4.400-5.600M15 5.200a3 3 0 0 1 0 5.700"/><circle class="t" cx="8.700" cy="8" r="3.300"/>',
   estudio: '<path class="r" d="M4 6h16v12H4Z"/><path class="t" d="M4 6h16v12H4ZM10.200 9.300l4.600 2.700-4.600 2.700Z"/>',
+  radar: '<path class="r" d="M12 12V3.500A8.500 8.500 0 0 1 20.500 12Z"/><circle class="t" cx="12" cy="12" r="8.500"/><path class="t" d="M12 7.700A4.300 4.300 0 1 0 16.300 12M12 12l6-6"/>',
+  planificar: '<path class="r" d="M4 6.500h16V10H4Z"/><path class="t" d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v12a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-12A1.500 1.500 0 0 1 5.500 5ZM4 9.700h16M8.300 3v3.500M15.700 3v3.500M7.500 13.300h5M10.500 16.500h6"/>',
+  negocio: '<circle class="r" cx="12" cy="12" r="8.500"/><circle class="t" cx="12" cy="12" r="8.500"/><path class="t" d="M15.300 8.700a4.300 4.300 0 1 0 0 6.600M7.200 10.900h5.300M7.200 13.200h4.500"/>',
   biblioteca: '<path class="r" d="M4 5.500c3-.9 5.700-.6 8 1v13c-2.300-1.600-5-1.900-8-1Z"/><path class="t" d="M4 5.500c3-.9 5.700-.6 8 1 2.300-1.600 5-1.900 8-1v13c-3-.9-5.700-.6-8 1-2.300-1.600-5-1.900-8-1ZM12 6.500v13"/>',
 } as const
 export type Icono_ = keyof typeof DIBUJOS

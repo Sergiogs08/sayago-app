@@ -163,7 +163,7 @@ class Motor {
   }
   quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); this.despierta() }
   /** La estatua se funde antes de llegar a la cabecera, para que se lea */
-  private techoY = 0; private mideTecho() { const s = document.querySelector('.sujeto'), c = innerWidth < 900 && !document.querySelector('.marcha') ? document.querySelector('.cabecera-app') : null; this.techoY = (s ?? c)?.getBoundingClientRect().bottom ?? 0 }
+  private techoY = 0; private mideTecho() { const s = document.querySelector('.sujeto, .app > .vistas'), c = innerWidth < 900 && !document.querySelector('.marcha') ? document.querySelector('.cabecera-app') : null; this.techoY = (s?.getBoundingClientRect().height ? s : c)?.getBoundingClientRect().bottom ?? 0 }
   private apunta(p: Pose, nuevo: boolean) {
     this.mideTecho(); this.sucio = true
     if (nuevo && !this.primera) this.viaja = true

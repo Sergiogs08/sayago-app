@@ -1,13 +1,14 @@
 import { normalizar, señalesUnicas } from './radar.ts'
 import './radar.css'
+import './clientes.css'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { explicar, llamar, servidor } from '../datos/servidor.ts'
-import { avisos, enSemana, semanaDe, type Expediente } from '../dominio/analisis.ts'
-import { hoy, hace } from '../dominio/fechas.ts'
+import { adherencia, avisos, enSemana, ritmoPeso, semanaDe, signo, type Expediente } from '../dominio/analisis.ts'
+import { finBloque } from '../dominio/bloque.ts'
+import { corta, hoy, hace, sumar } from '../dominio/fechas.ts'
 import { Mini } from '../escena/Escena.tsx'
-import { IDS_MUSCULO } from '../dominio/tipos.ts'
 import { oroSemana } from '../escena/oro.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
@@ -22,30 +23,37 @@ export function Equipo() {
   useEffect(() => { if (!real) return; let v = true; void servidor().then((c) => c.from('invitaciones').select('id,nombre,caduca,usada').is('usada', null).order('creada', { ascending: false })).then(({ data }) => { if (v && data) ponInvs(data as Invitacion[]) }, () => {}); return () => { v = false } }, [real, n, d.clientes.length])
   const ps = d.pendientesMios
   const suyos = (id: string) => ps.filter(p => p.atletaId === id)
-  const xs = d.atletas.map(x => ({x,a:señalesUnicas(avisos(x,d.ejercicios,ref),suyos(x.id))}))
-  const lista = xs.filter(({x})=>normalizar(x.ficha.nombre).includes(normalizar(buscar))).sort((a,b)=>a.x.ficha.nombre.localeCompare(b.x.ficha.nombre,'es'))
+  const [orden, ordenar] = useState<Orden>('nombre')
+  const xs = d.atletas.map((x) => { const p = suyos(x.id)[0], a = señalesUnicas(avisos(x, d.ejercicios, ref), suyos(x.id))[0]; return fila(x, p?.que ?? a?.titulo ?? '', p ? 1000 + p.urgencia : a ? 1 : 0, d.noLeidos(x.id), ref) })
+  const lista = xs.filter(({x})=>normalizar(x.ficha.nombre).includes(normalizar(buscar))).sort((a, b) => COMPARA[orden](a, b) || a.x.ficha.nombre.localeCompare(b.x.ficha.nombre, 'es'))
   const [resp, ponResp] = useResponsable(d.modo)
   const espera = d.clientes.filter((c) => !c.consiente), entrenan = xs.filter((q) => enSemana(q.x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
   const anular = async (i: Invitacion) => { try { await llamar('anular_invitacion', { invitacion: i.id }); otra(n + 1); avisar('Invitación anulada.') } catch (e) { avisar(explicar(e)) } }
-  const cab = <header className="fila entre envuelve"><div><h1>{xs.length ? 'Clientes' : espera.length || invs.length ? 'Esperando a tus clientes' : 'Tu equipo empieza aquí'}</h1><p className="suave">{xs.length ? `${xs.length} ${xs.length === 1 ? 'atleta' : 'atletas'}. ${!entrenan ? 'Nadie ha entrenado todavía' : `${entrenan} ya ${entrenan === 1 ? 'ha entrenado' : 'han entrenado'}`} esta semana.` : espera.length || invs.length ? 'En cuanto entren y den su permiso, podrás prepararles la rutina y la dieta.' : 'Invita a tu primer cliente: recibirá un enlace para crear su cuenta.'}</p></div><button type="button" className="boton" onClick={() => ponI(true)}>Invitar cliente</button></header>
-  // La estatua del equipo: la media de lo que cada atleta lleva entrenado esta semana. Sin atletas todavía, entera de oro.
-  const oros = xs.map(({ x }) => oroSemana(x, d.ejercicios, ref)), oro = Object.fromEntries(IDS_MUSCULO.map((m) => [m, Math.round(oros.reduce((s, o) => s + (o[m] ?? 0), 0) / (oros.length || 1) * 100) / 100]))
-  return (
-    <Lamina titulo="Clientes" ancho={1180} alto={xs.length ? 32 : 66} pose={xs.length ? { giro: 22, y: 1.04, alto: 1.24, oro } : { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta={xs.length ? 'Lo que ha entrenado tu equipo esta semana, resaltado' : 'Figura'} portada={cab}>
-      <div className="pila ancha">
-                  {!!xs.length && <><label className="campo"><span>Buscar cliente</span><input type="search" value={buscar} onChange={e=>filtrar(e.target.value)} placeholder="Nombre o apellido"/></label>
-          {!lista.length && <p role="status">Ningún cliente coincide.</p>}
-          <ul className="lista">{lista.map(({x,a})=><Uno key={x.id} x={x} sin={d.noLeidos(x.id)} falta={[suyos(x.id)[0]?.que || a[0]?.titulo || 'Al día']}/>)}</ul></>}
+  const cab = <header className="cab-pagina"><div><h1>{xs.length ? 'Clientes' : espera.length || invs.length ? 'Esperando a tus clientes' : 'Tu equipo empieza aquí'}</h1><p className="suave">{xs.length ? `${xs.length} ${xs.length === 1 ? 'atleta' : 'atletas'}. ${!entrenan ? 'Nadie ha entrenado todavía' : `${entrenan} ya ${entrenan === 1 ? 'ha entrenado' : 'han entrenado'}`} esta semana.` : espera.length || invs.length ? 'En cuanto entren y den su permiso, podrás prepararles la rutina y la dieta.' : 'Invita a tu primer cliente: recibirá un enlace para crear su cuenta.'}</p></div><div className="acciones-pagina"><button type="button" className="boton" onClick={() => ponI(true)}>Invitar cliente</button></div></header>
+  const vacio = !xs.length, dentro = <div className="pila ancha">
+      {!vacio && cab}
+      {!vacio && <section className="pila" aria-label="Clientes"><label className="campo busca-cliente"><span>Buscar cliente</span><input type="search" value={buscar} onChange={e=>filtrar(e.target.value)} placeholder="Nombre o apellido"/></label>
+          {!lista.length ? <p role="status">Ningún cliente coincide.</p> : <div className="clientes"><div className="cli-fila cli-cab" role="group" aria-label="Ordenar">{COLS.map(([k, tx]) => <button key={k} type="button" data-k={k} aria-pressed={orden === k} onClick={() => ordenar(k)}>{tx}</button>)}</div>
+            <ul>{lista.map((q) => <Uno key={q.x.id} f={q} />)}</ul></div>}</section>}
           {(espera.length > 0 || invs.length > 0) && <section><h2>Por entrar</h2><ul className="lista">
             {espera.map((c) => <li key={c.id} className="fila-boton"><span className="crece"><b>{c.nombre}</b><br /><span className="suave chica">Tiene cuenta, pero no ha dado su permiso o lo ha retirado. No puedes ver sus datos.</span></span></li>)}
             {invs.map((i) => { const cad = i.caduca < new Date().toISOString(); return <li key={i.id} className="fila-boton"><span className="crece"><b>{i.nombre}</b><br /><span className="suave chica">{cad ? 'Invitación caducada' : `Invitación válida hasta el ${new Date(i.caduca).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`}</span></span><button type="button" className="boton chico" onClick={() => void anular(i)}>{cad ? 'Quitar' : 'Anular'}</button></li> })}
           </ul></section>}
-      </div>
-      {invita && resp === null && d.modo === 'servidor' ? <Dialogo titulo="Antes de invitar" cerrar={() => ponI(false)}><p>Tus clientes tienen que saber quién responde de sus datos. Rellénalo una vez; lo puedes cambiar en Ajustes.</p><FormResponsable r={null} listo={ponResp} /></Dialogo> : invita && <Invitar cerrar={() => { ponI(false); otra(n + 1) }} />}
-    </Lamina>
-  )
+      </div>, dialogos = <>{invita && resp === null && d.modo === 'servidor' ? <Dialogo titulo="Antes de invitar" cerrar={() => ponI(false)}><p>Tus clientes tienen que saber quién responde de sus datos. Rellénalo una vez; lo puedes cambiar en Ajustes.</p><FormResponsable r={null} listo={ponResp} /></Dialogo> : invita && <Invitar cerrar={() => { ponI(false); otra(n + 1) }} />}</>
+  return vacio ? <Lamina titulo="Clientes" ancho={1180} alto={66} pose={{ giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta="Figura" portada={cab}>{dentro}{dialogos}</Lamina> : <Lamina titulo="Clientes" ancho={1520}>{dentro}{dialogos}</Lamina>
 }
-const Uno = ({ x, sin, falta }: { x: Expediente; sin: number; falta?: string[] }) => { const d = useDatos(), u = x.sesiones.filter((s) => s.fin).at(-1); return <li><Link href={`/equipo/${x.id}`} className="fila-boton"><Mini oro={oroSemana(x, d.ejercicios, hoy())} /><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{mayus(x.ficha.fase)}. {u ? `Entrenó ${hace(u.fecha)}` : 'Aún no ha entrenado'}</span>{falta && <><br /><span className="chica">{falta.join('. ')}.</span></>}</span>{sin > 0 && <b className="cuenta">{sin}</b>}</Link></li> }
+type Orden = 'atender' | 'nombre' | 'entreno' | 'cumple' | 'peso' | 'plan'
+const COLS: readonly [Orden, string][] = [['nombre', 'Nombre'], ['atender', 'Qué le pasa'], ['entreno', 'Último entreno'], ['cumple', 'Cumple'], ['peso', 'Peso por semana'], ['plan', 'Fin de rutina']]
+interface FilaCliente { x: Expediente; sin: number; que: string; peso: number; ult: string; pct: number | null; ritmo: number | null; fin: string | null; urge: boolean }
+const fila = (x: Expediente, que: string, peso: number, sin: number, ref: string): FilaCliente => { const r = x.rutina, fin = r?.hasta ?? (r && finBloque(r.contenido)) ?? null
+  return { x, sin, que, peso, ult: x.sesiones.filter((s) => s.fin).at(-1)?.fecha ?? '', pct: adherencia(x, ref)?.pct ?? null, ritmo: ritmoPeso(x, ref)?.pct ?? null, fin, urge: !r || (!!fin && fin <= sumar(ref, 7) && !x.siguiente) } }
+/** De menos a más lo que pide atención; sin dato, al final */
+const COMPARA: Record<Orden, (a: FilaCliente, b: FilaCliente) => number> = { nombre: () => 0, atender: (a, b) => b.peso - a.peso, entreno: (a, b) => a.ult.localeCompare(b.ult), cumple: (a, b) => (a.pct ?? 999) - (b.pct ?? 999), peso: (a, b) => (a.ritmo ?? 999) - (b.ritmo ?? 999), plan: (a, b) => (a.x.rutina ? a.fin ?? '9' : '0').localeCompare(b.x.rutina ? b.fin ?? '9' : '0') }
+function Uno({ f: { x, sin, que, ult, pct, ritmo, fin, urge } }: { f: FilaCliente }) {
+  const d = useDatos(), ref = hoy()
+  return <li><Link href={`/equipo/${x.id}`} className="cli-fila"><span className="cli-quien"><Mini oro={oroSemana(x, d.ejercicios, ref)} /><span><b>{x.ficha.nombre}</b><span className="suave chica">{mayus(x.ficha.fase)}</span></span>{sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</span>
+    <span className="cli-que">{que || <span className="suave">Al día</span>}</span><span className="num" data-t="Entrenó">{ult ? hace(ult, ref) : <span className="suave">Todavía no</span>}</span><span className="num" data-t="Cumple">{pct === null ? <span className="suave">–</span> : `${pct} %`}</span><span className="num" data-t="Peso">{ritmo === null ? <span className="suave">–</span> : `${signo(ritmo, 1)} %`}</span><span className="num" data-t="Rutina">{!x.rutina ? <span className="oro">Sin rutina</span> : fin ? <span className={urge ? 'oro' : undefined}>{corta(fin)}</span> : <span className="suave">Sin fecha</span>}</span></Link></li>
+}
 
 export const FASES = ['volumen', 'definición', 'mantenimiento', 'preparación', 'aprendizaje'] as const, NIVELES_ = ['principiante', 'intermedio', 'avanzado', 'competición'] as const
 export const mayus = (s: string) => s[0]!.toUpperCase() + s.slice(1)
