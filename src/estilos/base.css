@@ -493,3 +493,5 @@ dialog.ojo { --hoja: #13161a; --tinta: #f4f1ea; --media: #a3a9b1; --alza: #1c202
 /* La ficha abierta en pantalla ancha: la figura a un lado y cómo se hace al otro */
 @media (min-width: 800px) { .galeria > li.abierto { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 0 34px; align-items: start; } .galeria > li.abierto > :first-child { grid-row: 1 / 9; } .galeria > li.abierto > :not(:first-child) { grid-column: 2; } .galeria > li.abierto .galeria-pie b { font-size: 26px; } }
 .chica :is(select, input, textarea) { font-size: 16px; }
+/* Solo si de verdad tarda: al abrir en un momento no parpadea */
+.tarda { animation: tarda 0.3s 0.8s both; } @keyframes tarda { from { opacity: 0; } to { opacity: 1; } }

@@ -17,7 +17,7 @@ try {
   if (process.env.FOTOS) await p.screenshot({ path: process.env.FOTOS + '/version.png' })
   await p.getByRole('button', { name: 'Actualizar', exact: true }).click(); await p.waitForFunction(() => document.documentElement.dataset.v === '2'); await p.getByText('Antes de actualizar').waitFor(); await p.waitForTimeout(2500); assert.equal(await aviso.count(), 0, 'sigue avisando'); assert.equal(await version(), '2')
   // con un entreno en marcha espera a que acabe
-  await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.nav').waitFor({ state: 'detached' }); v = 3; await p.evaluate(() => { sale(); vuelve(10) }); await p.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting); await p.waitForTimeout(2200); assert.equal(await aviso.count(), 0, 'avisa a mitad de un entreno')
+  await p.getByRole('link', { name: 'Inicio', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.nav').waitFor({ state: 'detached' }); v = 3; await p.evaluate(() => { sale(); vuelve(10) }); await p.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting); await p.waitForTimeout(2200); assert.equal(await aviso.count(), 0, 'avisa a mitad de un entreno')
   await p.goBack(); await p.locator('.nav').waitFor(); await aviso.waitFor()
   assert.deepEqual(err, []); console.log('bien  las actualizaciones llegan a quien ya la tiene instalada')
 } catch (e) { process.exitCode = 1; console.log('MAL   ' + String(e.stack).slice(0, 700)) }

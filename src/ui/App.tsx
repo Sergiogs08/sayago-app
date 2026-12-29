@@ -63,13 +63,18 @@ function Raiz() {
         return
       }
       if (localStorage.getItem('sayago-salida') || !configurado || !localStorage.getItem('sayago-sesion')) return
+      // Si la sesión guardada es de quien usó la app aquí, se abre ya con lo del móvil: renovar el acceso puede tardar medio minuto sin cobertura.
+      // Permisos y caducidad los sigue decidiendo el servidor al sincronizar.
+      let dueno: string | undefined
+      try { dueno = (JSON.parse(localStorage.getItem('sayago-sesion')!) as { user?: { id?: string } }).user?.id } catch { /* dañada: decide el servidor */ }
+      if (dueno && a?.modo === 'servidor' && a.usuario?.id === dueno && (a.usuario.rol === 'preparador' || a.usuario.atletaId === dueno)) return abrir(a)
       const { data, error } = await (await servidor()).auth.getSession()
       if (error) {
         if (error.status === 400 || error.status === 401 || error.status === 403) return
         throw error
       }
       if (!data.session) return
-      const usuario = a?.modo === 'servidor' && a.usuario?.id === data.session.user.id ? a.usuario : await quienSoy()
+      const usuario = await quienSoy()
       if (usuario.id !== data.session.user.id || (usuario.rol === 'atleta' && usuario.atletaId !== usuario.id)) throw new Error('Perfil incoherente')
       const actual = await (await servidor()).auth.getSession()
       if (actual.data.session?.user.id === usuario.id && !localStorage.getItem('sayago-salida')) await abrir({ modo: 'servidor', usuario })
@@ -92,7 +97,7 @@ function Raiz() {
     addEventListener('storage', f); document.addEventListener('visibilitychange', f); return () => { removeEventListener('storage', f); document.removeEventListener('visibilitychange', f) }
   }, [almacen])
   if (lugar === '/privacidad') return <PaginaPrivacidad />
-  if (!listo) return null
+  if (!listo) return <Lamina titulo="Cargando"><p role="status" className="suave tarda">Abriendo tu sesión</p></Lamina>
   if (fallo) return <Lamina titulo="Recuperar acceso"><h1>No se pudo abrir la sesión</h1><p>Comprueba la conexión y el espacio disponible. Conservamos los registros pendientes.</p><button className="boton principal" onClick={() => location.reload()}>Reintentar</button><button className="boton" onClick={() => errorLocal(false)}>Volver al acceso</button></Lamina>
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
   if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
