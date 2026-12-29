@@ -13,7 +13,7 @@ import type { Ejercicios } from './analisis.ts'
 import type { Mensaje } from './tipos.ts'
 
 export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
-export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string }
+export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string; /** qué lo provoca: apartado esto, si pasa otra cosa vuelve a salir */ huella: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
 const DIA = 864e5, dias = (n: number) => n === 1 ? '1 día' : `${n} días`
@@ -25,7 +25,7 @@ const DIA = 864e5, dias = (n: number) => n === 1 ? '1 día' : `${n} días`
 export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensaje[], yo: string, ahora = new Date(), ejercicios?: Ejercicios): Pendiente[] {
   const ref = iso(ahora), ps: Pendiente[] = [], ej = (id: string) => (ejercicios?.get(id)?.nombre ?? 'Un ejercicio')
   for (const x of xs) {
-    const base = `/equipo/${x.id}`, quien = x.ficha.nombre, add = (clase: ClasePendiente, clave: string, urgencia: number, que: string, detalle: string, ir: string) => ps.push({ id: `${x.id}:${clase}:${clave}`, atletaId: x.id, clase, urgencia, quien, que, detalle, ir: base + ir })
+    const base = `/equipo/${x.id}`, quien = x.ficha.nombre, add = (clase: ClasePendiente, clave: string, urgencia: number, que: string, detalle: string, ir: string, huella = clave) => ps.push({ id: `${x.id}:${clase}:${clave}`, atletaId: x.id, clase, urgencia, quien, que, detalle, ir: base + ir, huella })
     for (const r of x.revisiones) if (!x.respuestas.has(r.id)) {
       const e = iso(new Date(r.enviada)), mol = molestia(r.molestias)
       add('revision', r.id, 65 + Math.min(25, Math.max(0, diasEntre(e, ref)) * 5) + (mol ? 25 : 0), mol ? 'Revisión con molestias' : 'Revisión sin responder', `${mol ? `«${mol.slice(0, 90).replace(/[.,;:]+$/, '')}». ` : ''}La envió ${hace(e, ref)}.`, `/revision/${r.semana}`)
@@ -57,8 +57,8 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     for (const p of pruebas(x.notas)) if (!p.decision && finPrueba(p) <= ref) add('reevaluar', p.id, 58 + Math.min(20, diasEntre(finPrueba(p), ref) * 2), 'Prueba terminada: toca decidir', p.que, '/perfil')
     const debe = cuotas([x]).filter((q) => !q.anulada && !q.cobro && q.vence < ref)
     const falta = [...debe, ...sinApuntar([x], sumar(ref, -92), sumar(ref, -1))].sort((a, b) => a.vence.localeCompare(b.vence))
-    if (falta.length) ps.push({ id: `${x.id}:cobro:`, atletaId: x.id, clase: 'cobro', urgencia: 34, quien, que: debe.length ? 'Pago vencido' : 'Pago sin apuntar', detalle: `${num(falta.reduce((a, q) => a + q.centimos, 0) / 100, 2)} € desde el ${corta(falta[0]!.vence)}.`, ir: '/negocio' })
-    if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes')
+    if (falta.length) ps.push({ id: `${x.id}:cobro:`, atletaId: x.id, clase: 'cobro', urgencia: 34, quien, que: debe.length ? 'Pago vencido' : 'Pago sin apuntar', detalle: `${num(falta.reduce((a, q) => a + q.centimos, 0) / 100, 2)} € desde el ${corta(falta[0]!.vence)}.`, ir: '/negocio', huella: `${falta.at(-1)!.vence}-${falta.length}` })
+    if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes', sin.at(-1)!.id)
     const lleva = x.ficha.servicio ?? 'completo'
     for (const tipo of ['rutina', 'dieta'] as const) {
       const b = x.planes.findLast((p) => p.tipo === tipo && p.estado === 'borrador'), act = tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, toca = lleva === 'completo' || (lleva === 'entreno') === (tipo === 'rutina')
@@ -73,8 +73,22 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     if (desde) {
       const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => anotado(q) > 0 || Object.values(q.comidas).some(Boolean) || Object.keys(q.extras ?? {}).length)?.fecha, desde, x.pausas.findLast((p) => p.hasta < ref)?.hasta].filter((q): q is string => !!q).sort().at(-1)!
       const n = diasEntre(ult, ref), escrito = ms.findLast((m) => m.autorId === yo)
-      if (n >= SILENCIO && !parado && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes')
+      if (n >= SILENCIO && !parado && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes', ult)
     }
   }
   return ps.sort((a, b) => b.urgencia - a.urgencia || a.quien.localeCompare(b.quien) || a.id.localeCompare(b.id))
+}
+
+/** Con qué clave se guarda lo apartado. Va en una clase que el servidor no enseña al cliente. */
+export const claveAparte = (p: Pick<Pendiente, 'clase' | 'huella'>) => `rad:${p.clase}:${p.huella}`.slice(0, 80)
+/** Sin fecha de vuelta: descartado */
+export const NUNCA = '9999-12-31'
+/** Descartar no vale para todo: sin plan no se queda nadie por un toque de más, solo se pospone */
+export const descartable = (p: Pick<Pendiente, 'clase'>) => p.clase !== 'sin-plan'
+export interface Aparte { p: Pendiente; hasta: string }
+/** Separa lo que espera de lo que el preparador ha apartado. Lo apartado sigue a la vista en su lista y vuelve solo al llegar su día. */
+export function separar(ps: Pendiente[], xs: Pick<Expediente, 'id' | 'aplazadas'>[], ref: string): { vivos: Pendiente[]; aparte: Aparte[] } {
+  const de = new Map(xs.map((x) => [x.id, new Map(x.aplazadas.map((a) => [a.clave, a.hasta]))])), vivos: Pendiente[] = [], aparte: Aparte[] = []
+  for (const p of ps) { const h = de.get(p.atletaId)?.get(claveAparte(p)); if (h && h >= ref) aparte.push({ p, hasta: h }); else vivos.push(p) }
+  return { vivos, aparte }
 }

@@ -6,7 +6,7 @@ import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.
 import { validar } from '../dominio/validar.ts'
 import { DESDE } from '../dominio/consentimiento.ts'
 import { bajar, esCorte, guardarDelChat, llamar, quitarEnvios, servidor, subirEnvio, subirPorPartes, urlEnvio } from './servidor.ts'
-import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
+import { pendientes, separar, type Aparte, type Pendiente } from '../dominio/pendientes.ts'
 import { hoy, iso } from '../dominio/fechas.ts'
 import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Plantilla, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
@@ -474,7 +474,10 @@ export class Almacen {
   charla(id: string): Mensaje[] { return this.memo('m:' + id, () => [...this.mensajes.values()].filter((m) => m.atletaId === id).sort((a, b) => a.creado.localeCompare(b.creado))) }
   noLeidos(id?: string): number { return this.memo('nl:' + id, () => [...this.mensajes.values()].filter((m) => (!id || m.atletaId === id) && m.autorId !== this.usuario.id && !m.leido).length) }
   /** Lo que espera al preparador. Se recalcula con cada cambio. */
-  get pendientesMios(): Pendiente[] { return this.memo('pm', () => this.usuario.rol === 'preparador' ? pendientes(this.atletas, (id) => this.charla(id), this.usuario.id, new Date(), this.ejercicios) : []) }
+  private get repartidos() { return this.memo('pm', () => this.usuario.rol === 'preparador' ? separar(pendientes(this.atletas, (id) => this.charla(id), this.usuario.id, new Date(), this.ejercicios), this.atletas, hoy()) : { vivos: [], aparte: [] }) }
+  get pendientesMios(): Pendiente[] { return this.repartidos.vivos }
+  /** Lo pospuesto y lo descartado que seguiría esperando */
+  get apartados(): Aparte[] { return this.repartidos.aparte }
   get atletas(): Expediente[] { return this.memo('at', () => [...this.de.keys()].flatMap((id) => { const x = id ? this.expediente(id) : null; return x?.ficha.activo ? [x] : [] })) }
 }
 
