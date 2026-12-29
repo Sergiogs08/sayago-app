@@ -90,7 +90,8 @@ Pasadas el 29/12/2026 en local, con Supabase en contenedores y Chromium.
 | `mesa.mjs`, Director's Cut a fondo | Bien a 360, 390 y 1440, y apaisado |
 | `cine.mjs`, Cinema e Intelligence | Bien a 360, 390 y 1440 |
 | `raro.mjs`, ocho imprevistos | Bien a 390 |
-| `asesoria.mjs`, asesoría completa | Bien, antes de la segunda pasada |
+| `juntos.mjs`, ver juntos con dos cuentas | Bien 390/360 y 1440/390 |
+| `asesoria.mjs`, asesoría completa | Bien |
 | `avisos.mjs`, `fallos.mjs`, `caida.mjs`, `version.mjs` | Bien |
 | `turno`, `medidas`, `nutricion` | Bien a 360, 390 y 1440 |
 | `series`, `pausas` | Bien a 390 |
