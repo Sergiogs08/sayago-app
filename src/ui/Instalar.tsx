@@ -10,7 +10,7 @@ const PASOS: Record<Sistema, string[]> = {
 const NOMBRES = [['ios', 'iPhone'], ['android', 'Android'], ['ordenador', 'Ordenador']] as const
 export function Pasos({ cerrar }: { cerrar: () => void }) {
   const [s, pon] = useState<Sistema>(sistema)
-  return <Dialogo titulo="Instalar SAYAGO" cerrar={cerrar}><Segmento nombre="Sistema" v={s} op={NOMBRES} alCambiar={pon} /><ol className="guia">{PASOS[s].map((p) => <li key={p}>{p}</li>)}</ol></Dialogo>
+  return <Dialogo titulo="Instalar SAYAGO" cerrar={cerrar}><Segmento nombre="Sistema" v={s} op={NOMBRES} alCambiar={pon} />{s!=='ordenador'&&<div className="tarjeta fila entre" aria-hidden="true"><strong>{s==='ios'?'↑ Compartir':'⋮ Menú'}</strong><span>→</span><strong>{s==='ios'?'⊞ Añadir':'↓ Instalar'}</strong></div>}<ol className="guia">{PASOS[s].map((p) => <li key={p}>{p}</li>)}</ol></Dialogo>
 }
 const useInstalar = () => { const hay = useSyncExternalStore(alCambiar, hayPropuesta), [ve, pon] = useState(false); return { hay, ve, pon, pulsar: async () => { if (!hay || !(await proponer())) pon(!hay) } } }
 /** Sección de Ajustes */

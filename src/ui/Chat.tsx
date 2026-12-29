@@ -24,9 +24,9 @@ function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
     {a.mini && <img src={a.mini} alt="" />}{a.tipo === 'video' && k === undefined && <i><Trazo n="ver" /></i>}{k !== undefined && <span className="subida" style={{ ['--k' as string]: k }}>{Math.round(k * 100)} %</span>}{a.dur ? <span className="dur">{reloj(a.dur)}</span> : null}</button>
 }
 
-export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
+export function Chat({ atletaId, con, volver, dentro, videoInicial }: { videoInicial?:string; atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
   const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), [t, pon] = useState(''), fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
-  const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
+  const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(()=>ms.find(m=>m.id===videoInicial&&m.adjunto?.tipo==='video'&&!m.adjunto.borrado)??null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
   const voz = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [seg, ponSeg] = useState<number | null>(null)
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible' && sin) void d.marcarLeidos(atletaId) }; f(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [sin, atletaId, d])
   useLayoutEffect(() => { fin.current?.scrollIntoView({ block: 'end' }) }, [ms.length])
@@ -36,6 +36,7 @@ export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con:
   const hablar = async () => { try { voz.current = await grabarVoz(); ponSeg(0) } catch (e) { avisar((e as Error).message) } }
   const parar = async (manda: boolean) => { const v = voz.current; voz.current = null; ponSeg(null); if (!v) return; if (!manda) return v.tirar(); const { blob, dur } = await v.parar(); if (dur < 1) return avisar('Demasiado corta. Pulsa, habla y envía.'); await d.enviarAdjunto(atletaId, '', blob, { tipo: 'audio', dur: Math.round(dur) }) }
   const movil = !useMedia('(min-width: 900px)'), x = d.expediente(atletaId), yo = d.usuario.id
+  const audios=ms.filter(m=>m.autorId!==yo&&m.adjunto?.tipo==='audio'&&!m.adjunto.borrado).reverse()
   const opciones: Marca[] = x ? pedidos(x, ms, hoy()).filter((p) => !p.enviado).concat(pedidos(x, ms, hoy()).filter((p) => p.enviado)).map((p) => ({ ejercicioId: p.item.ejercicioId, itemId: p.item.id, titulo: d.ejercicios.get(p.item.ejercicioId)?.nombre ?? '' })) : []
   return (
     <Lamina titulo={`Conversación con ${con}`} pie={
@@ -49,9 +50,17 @@ export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con:
       </form>}>
       <div className="pila">
         <header>{volver && <Link href={volver} className="enlace">Volver</Link>}<h1 className={dentro ? 'oculto' : ''}>{con}</h1></header>
+        {!!audios.length&&<details className="tarjeta">
+          <summary>Notas de voz de {con} ({audios.length})</summary>
+          <div className="pila">{audios.map(m=><button type="button" className="boton" key={m.id} onClick={()=>{
+            const audio=document.getElementById('voz-'+m.id)?.querySelector('audio')
+            if(!audio)return avisar('El audio no está disponible.')
+            audio.scrollIntoView({block:'center'});audio.focus()
+          }}>{dia(m.creado)} · {new Date(m.creado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})} · Ir al audio</button>)}</div>
+        </details>}
         {!ms.length && <p className="suave">Todavía no hay mensajes. Solo vosotros dos podéis leer esta conversación. Los vídeos, fotos y audios se borran solos a los 60 días.</p>}
         <ol className="charla" aria-live="polite">{ms.map((m, i) => { const mio = m.autorId === yo, f = dia(m.creado), a = m.adjunto; return (
-          <li key={m.id} className={(mio ? 'mio' : '') + (a && a.tipo !== 'audio' && !a.borrado ? ' con-archivo' : '')}>{(!i || dia(ms[i - 1]!.creado) !== f) && <p className="suave dia">{f}</p>}<div>
+          <li id={a?.tipo==='audio'?'voz-'+m.id:undefined} key={m.id} className={(mio ? 'mio' : '') + (a && a.tipo !== 'audio' && !a.borrado ? ' con-archivo' : '')}>{(!i || dia(ms[i - 1]!.creado) !== f) && <p className="suave dia">{f}</p>}<div>
             {a && <Archivo m={m} abrir={() => ponVe(m)} />}{a?.titulo && <p className="titulo-envio"><b>{a.titulo}</b>{a.detalle && <small>{a.detalle}</small>}</p>}{m.texto && <p>{m.texto}</p>}
             {m.fallo && <p className="fallo">{m.fallo} <button type="button" className="en-linea" onClick={() => void d.reintentar(m.id)}>Reintentar</button> <button type="button" className="en-linea" onClick={() => void d.quitarSinEnviar(m.id)}>Quitar</button></p>}
             <span>{hora(m.creado)}{mio && (m.fallo ? ', no enviado' : m.pendiente ? d.subidas.has(m.id) ? ', subiendo' : ', sin enviar' : m.leido ? ', leído' : ', enviado')}</span></div></li>) })}</ol>

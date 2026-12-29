@@ -1,3 +1,4 @@
+import {DespensaPlan} from './DespensaPlan.tsx'
 import { useState } from 'react'
 import { comido, dietaDe, dietaEn, extrasDe, macros, macrosDia, planDeHoy, rutinaVigente, tipoEn } from '../dominio/analisis.ts'
 import { aOjo } from '../dominio/compra.ts'
@@ -49,6 +50,8 @@ export function Dieta() {
         <header className="pila">
           <dl className="macros">{MAC.map(([k, t]) => <div key={k}><dt>{t}</dt><dd className="num">{num(lleva[k], 0)} <small>/ {num(total[k], 0)} g</small></dd><Barra pct={total[k] ? (lleva[k] / total[k]) * 100 : 0} /></div>)}</dl>
           {tira}
+          {!soyPreparador&&vista==="dia"&&<DespensaPlan key={f} comidas={cs.filter(c=>!hechas[c.id])}/>}
+          {puede&&<button type="button" className="boton" onClick={()=>ponAp({})}>Buscar alimentos y recetas</button>}
           <Segmento nombre="Vista" v={vista} op={[['dia', 'El día'], ['semana', 'La semana'], ...(soyPreparador ? [] : [['compra', 'La compra'] as ['compra', string]])]} alCambiar={ponV} />
         </header>
         {vista === 'dia' ? <>

@@ -1,5 +1,6 @@
 /** Iconos propios en caja de 24: masa (r) y trazo (t). Los seis primeros son los del panel aprobado. */
 const DIBUJOS = {
+  arena: '<path class="r" d="M7 3h10v6a5 5 0 0 1-10 0Z"/><path class="t" d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-5 1h10"/>',
   hoy: '<path class="r" d="M5.500 16.500a6.500 6.500 0 0 1 13 0Z"/><path class="t" d="M5.500 16.500a6.500 6.500 0 0 1 13 0M2.500 16.500h19M7 20h10M12 4.200v2.300M4.900 8.200l1.500 1.500M19.100 8.200l-1.500 1.500"/>',
   entreno: '<rect class="r" x="5.700" y="4.800" width="3.600" height="14.400" rx="1.300"/><rect class="r" x="14.700" y="4.800" width="3.600" height="14.400" rx="1.300"/><rect class="t" x="5.700" y="4.800" width="3.600" height="14.400" rx="1.300"/><rect class="t" x="14.700" y="4.800" width="3.600" height="14.400" rx="1.300"/><path class="t" d="M9.300 12h5.400M5.700 8H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1.700M18.300 8H20a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1.700M1.200 12H3M21 12h1.800"/>',
   dieta: '<path class="r" d="M3 11.500h18c0 4-2.300 7-5.600 8.300H8.600C5.300 18.500 3 15.500 3 11.500Z"/><path class="t" d="M3 11.500h18c0 4-2.300 7-5.600 8.300H8.600C5.300 18.500 3 15.500 3 11.500ZM12 8.700c0-3.100 1.900-5 5.200-5.200 0 3.300-2 5.200-5.200 5.200ZM11.500 8.700c-.3-1.900-1.500-3-3.600-3.200"/>',

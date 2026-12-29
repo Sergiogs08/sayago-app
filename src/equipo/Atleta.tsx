@@ -1,3 +1,8 @@
+import {PerfilDeportivo} from '../atleta/PerfilDeportivo.tsx'
+import {Laboratorio} from './Laboratorio.tsx'
+import {prefijo} from './cuotas.ts'
+import {Historia} from './Planificar.tsx'
+import { Balance } from './Balance.tsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -13,7 +18,7 @@ import { motor } from '../escena/motor.ts'
 import { oroSemana } from '../escena/oro.ts'
 import { useRiel } from '../ui/movimiento.ts'
 import { SuPausa } from '../ui/Pausa.tsx'
-import { Dato, Lamina } from '../ui/piezas.tsx'
+import { Dialogo, Dato, Lamina } from '../ui/piezas.tsx'
 import { nuevoId } from '../datos/almacen.ts'
 import { EditorPlan } from './Editor.tsx'
 import { Respuestas } from './Respuestas.tsx'
@@ -25,15 +30,21 @@ import { Tareas } from './Tareas.tsx'
 const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['revision', 'Revisiones'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
 
 export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: string }) {
+  const [menu, mostrar] = useState(false)
   const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, tira = useRiel<HTMLElement>(que), sin = d.noLeidos(id)
   useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollTo({ left: a.offsetLeft - (t.clientWidth - a.clientWidth) / 2, behavior: motor.quieto || !t.scrollLeft ? 'auto' : 'smooth' }) }, [que])
   if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al equipo</Link></Lamina>
   const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length
   return (
     <Sujeto id={id}>
-      <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1>{x.ficha.nombre}</h1></div>
+      <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1 className="crece recorta">{x.ficha.nombre}</h1><button type="button" className="enlace acceso-ficha" onClick={()=>mostrar(true)}>Apartados</button></div>
+        {menu && <Dialogo titulo={x.ficha.nombre} cerrar={()=>mostrar(false)}>
+          {([['Atención',['','revision','mensajes','tareas']],['Plan',['rutina','dieta']],['Evolución y datos',['seguimiento','progreso','cuerpo','ficha']]] as const).map(([titulo,claves])=><section key={titulo}>
+            <h2>{titulo}</h2><div className="accesos-ficha">{PEST.filter(([k])=>claves.some(v=>v===k)).map(([k,t])=><Link className="boton" key={k} href={k?base+'/'+k:base} onClick={()=>mostrar(false)}>{t}{k==='revision'&&por>0?' · '+por:k==='mensajes'&&sin>0?' · '+sin:''}</Link>)}</div>
+          </section>)}
+        </Dialogo>}
         <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }
@@ -42,11 +53,11 @@ function Resumen() {
   const { d, x, base } = useSujeto(), ref = hoy(), { avisar } = useMarco(), as = avisos(x, d.ejercicios, ref), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter((s) => s.fin).at(-1)
   const [nota, ponN] = useState(''), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto')
   return (
-    <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1120} alto={34} etiqueta={`Lo que ha entrenado ${x.ficha.nombre} esta semana, resaltados`} pose={{ giro: 22, y: 1.0, alto: 1.0, oro: oroSemana(x, d.ejercicios, ref) }} portada={<header><h1 className="medio">{as.length ? 'Qué necesita' : 'Va según lo previsto'}</h1>{!as.length && <p className="suave">Ningún aviso. Entrena, cumple y avanza al ritmo marcado.</p>}</header>}>
+    <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1120} alto={34} etiqueta={`Lo que ha entrenado ${x.ficha.nombre} esta semana, resaltados`} pose={{ giro: 22, y: 1.0, alto: 1.0, oro: oroSemana(x, d.ejercicios, ref) }} portada={<header><h1 className="medio">{as.length ? 'Qué necesita' : 'Resumen del cliente'}</h1>{!as.length && <p className="suave">Sin avisos activos.</p>}</header>}>
       <div className="dos par">
         <div className="pila ancha">
-          {as.length > 0 && <section className="pila">{ <ul className="lista">{as.map((a) => <li key={a.clave} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul>}</section>}
-          <SuPausa />
+          {as.length > 0 && <section className="pila">{ <ul className="lista">{as.map((a) => <li key={a.clave+a.titulo} className="pila junta" style={{ padding: '14px 0' }}><div><h2>{a.titulo}</h2><p className="suave">{a.detalle}</p></div><div className="fila"><Link href={`${base}/${RUTA[a.ir]}`} className="boton chico">{a.ir === 'rutina' || a.ir === 'dieta' ? 'Revisar el plan' : a.ir === 'revisiones' ? 'Abrir revisión' : 'Ver datos'}</Link><button type="button" className="enlace" onClick={() => { void d.guardar('aplazada', `${x.id}:apl:${a.clave}`, x.id, { clave: a.clave, hasta: sumar(ref, 7) }).then((ok) => { if (ok) avisar('Aplazado una semana.') }) }}>Aplazar una semana</button></div></li>)}</ul>}</section>}
+          <SuPausa /><Laboratorio/><PerfilDeportivo/><Balance /><Historia/>
           <Respuestas />
           {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
         </div>
@@ -58,7 +69,7 @@ function Resumen() {
           {objs.length > 0 && <Objetivos x={x} objs={objs} />}
           <section className="pila"><header><h2>Notas privadas</h2><p className="suave chica">Solo las ves tú.</p></header>
             <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>
-            {x.notas.length > 0 && <ul className="lista">{x.notas.map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
+            {x.notas.some(n=>!n.id.startsWith(prefijo)) && <ul className="lista">{x.notas.filter(n=>!n.id.startsWith(prefijo)).map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
           </section>
         </div>
       </div>

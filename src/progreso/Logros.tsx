@@ -1,3 +1,5 @@
+import { Pasaporte } from './Pasaporte.tsx'
+import { Temporada } from './Temporada.tsx'
 import { useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { textoSerie } from '../dominio/analisis.ts'
@@ -30,14 +32,17 @@ function Trofeos({ ts }: { ts: Trofeo[] }) {
 export function Logros() {
   const { d, x, base, soyPreparador } = useSujeto(), { ss, c } = useCarrera(), ref = hoy(), s = useSexo(x), p = useMemo(() => perfil(x, d.ejercicios, s), [x, d.ejercicios, s]), [wrap, ponW] = useState(false)
   const r = x.rutina?.contenido, blo = r && semanaBloque(r, ref), dias = r && !blo?.antes && !blo?.despues && (!x.rutina!.hasta || x.rutina!.hasta >= ref) ? rutinaEn(r, ref).dias.filter((q) => q.items.length) : [], re = reto(x, dias, ss, ref), parado = enPausa(x, ref), sin = (Object.keys(PATRONES) as Patron[]).filter((q) => !p.por.some((z) => z.patron === q))
-  if (!ss.length) return <p className="suave">{soyPreparador ? 'Todavía no ha terminado ningún entreno.' : 'Termina tu primer entreno y aquí aparecerán tu nivel, tus rangos y tus trofeos.'}</p>
+  if (!ss.length) return <><Temporada ss={ss} /><p className="suave">{soyPreparador ? 'Todavía no ha terminado ningún entreno.' : 'Termina tu primer entreno y aquí aparecerán tu nivel, tus rangos y tus trofeos.'}</p></>
   return <>
+    <Temporada ss={ss} />
+    {!soyPreparador && <Pasaporte c={c}/>}
+    <Anuario key={x.id} ss={ss} c={c} base={base}/>
     {!soyPreparador && <button type="button" className="abre-historia" data-son="abre" onClick={() => ponW(true)}><span><b>Tu resumen</b><span className="suave chica">La semana, el mes o el año, para ver y compartir</span></span><i aria-hidden /></button>}
     {soyPreparador && <CoachDna />}
     <section className="pila"><div className="fila entre"><h2>Nivel {c.nivel}</h2><span className="suave num">{num(c.en, 0)} de {num(PUNTOS.nivel, 0)} puntos</span></div><Barra pct={(c.en / PUNTOS.nivel) * 100} />
       <dl className="tres"><div><dt>Racha</dt><dd>{c.racha}<small> sem.</small></dd></div><div><dt>Mejor racha</dt><dd>{c.mejorRacha}<small> sem.</small></dd></div><div><dt>Días entrenados</dt><dd>{num(c.dias, 0)}</dd></div></dl>
       {re && <div className="pila junta"><div className="fila entre"><h3>Reto de la semana</h3><span className="num">{re.hechos} de {re.de}</span></div><span className="pasos ancho" aria-hidden>{Array.from({ length: re.de }, (_, i) => <i key={i} className={i < re.hechos ? 'si' : ''} />)}</span><p className="suave chica">{re.hechos >= re.de ? 'Rutina completa. Ahora toca descansar.' : 'Cada día de la rutina cuenta una vez, con todas sus series.'}</p></div>}
-      <p className="suave chica">{parado ? 'En pausa. Las semanas enteras de pausa no rompen la racha.' : `${PUNTOS.dia} puntos por día entrenado y ${PUNTOS.semana} por semana activa. Hacer más series no da más puntos.`}</p></section>
+      <p className="suave chica">{parado ? 'En pausa. Las semanas enteras de pausa no rompen la racha.' : `${PUNTOS.dia} puntos por día entrenado y ${PUNTOS.semana} por semana activa. Desde el 28/12/2026, repetir un día de la rutina en la misma semana no suma puntos extra.`}</p></section>
     <section className="pila"><header><h2>Rangos</h2>{s && <p className="suave chica">{soyPreparador ? 'Su' : 'Tu'} mejor ejercicio de cada patrón. Un mismo rango cuesta lo mismo en todos.</p>}</header>
       {!s ? <EligeBaremo /> : p.por.length ? <ul className="patrones">{p.por.map(({ patron, e, r }) => <li key={patron}><Link href={`${base}/progreso/${e.id}`} className="fila-boton"><Emblema i={r.i} /><span className="crece"><span className="suave chica">{PATRONES[patron]}</span><b>{r.nombre}</b><span className="chica num">{e.nombre}, {textoSerie(r.serie, e)}</span><Barra pct={r.k * 100} /></span></Link></li>)}</ul> : <p className="suave">Todavía no hay ninguna serie en ejercicios con baremo: barra, mancuernas, dominadas o fondos.</p>}
       {s && p.por.length > 0 && sin.length > 0 && <p className="suave chica">Sin medir: {sin.map((q) => PATRONES[q].toLowerCase()).join(', ')}.</p>}
@@ -45,4 +50,29 @@ export function Logros() {
     <Trofeos ts={c.trofeos} />
     {wrap && <Resumido cerrar={() => ponW(false)} />}
   </>
+}
+
+function Anuario({ss,c,base}:ReturnType<typeof useCarrera>&{base:string}){
+ const anos=[...new Set(ss.map(s=>s.fecha.slice(0,4)))].sort().reverse()
+ const [elegido,elegir]=useState(''),ano=anos.includes(elegido)?elegido:anos[0]!
+ const [mes,abrir]=useState('')
+ const meses=Array.from({length:12},(_,i)=>{
+  const clave=ano+'-'+String(i+1).padStart(2,'0')
+  const sesiones=ss.filter(s=>s.fecha.startsWith(clave))
+  return {clave,sesiones,nombre:new Date(+ano,i,1).toLocaleString('es',{month:'short'})}
+ })
+ const max=Math.max(1,...meses.map(m=>m.sesiones.length))
+ const actual=meses.find(m=>m.clave===mes)
+ return <details className="tarjeta"><summary>Mi año en sesiones · {ano}</summary>
+  <div className="pila"><label>Año <select value={ano} onChange={e=>{elegir(e.target.value);abrir('')}}>{anos.map(a=><option key={a}>{a}</option>)}</select></label>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:4}}>
+   {meses.map(({clave,nombre,sesiones})=><button key={clave} disabled={!sesiones.length} aria-pressed={mes===clave} onClick={()=>abrir(clave)}
+    style={{padding:'6px 0',borderRadius:9,outline:mes===clave?'2px solid currentColor':undefined}}>
+    {sesiones.length}<span style={{display:'block',margin:'4px auto',width:10,height:Math.round(48*sesiones.length/max),background:'#deac56'}}/>{nombre}
+   </button>)}</div>
+   {actual?<><b>{actual.nombre} · {actual.sesiones.length} sesiones</b>
+    {c.trofeos.filter(t=>t.fecha?.startsWith(mes)).map(t=><p key={t.id}>★ {t.nombre}</p>)}
+    {actual.sesiones.map(s=><Link className="fila-boton" href={base+'/progreso/historial?sesion='+encodeURIComponent(s.id)} key={s.id}>{s.traida?'Importada · semana de ':''}{s.fecha} · {s.filas.length} series →</Link>)}</>:<p className="suave chica">Elige un mes para consultar las sesiones y los trofeos.</p>}
+  </div>
+ </details>
 }

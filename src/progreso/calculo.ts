@@ -38,8 +38,19 @@ const TROFEOS: [string, Familia, 0 | 1 | 2, number][] = [
 export const UNIDAD: Record<Familia, string> = { dias: 'días entrenados', racha: 'semanas seguidas', banca: 'kg en press banca' }
 export interface Carrera { racha: number; mejorRacha: number; dias: number; semanas: number; xp: number; nivel: number; /** puntos dentro del nivel */ en: number; trofeos: Trofeo[] }
 /** 100 puntos por día entrenado y 200 por semana con al menos un entreno. No dan más por hacer más series: premiar el exceso sería premiar una lesión. */
+/** Conserva los puntos históricos. Desde el siguiente lunes solo puntúa una vez cada día de rutina por semana. */
+export function puntosDias(ss:Cerrada[],desde=''){
+  const sesiones=new Set<string>(),fechas=new Set<string>()
+  for(const s of ss){
+    const clave=JSON.stringify([lunes(s.fecha),s.plan,s.dia])
+    if(s.fecha>='2026-12-28'&&s.dia&&sesiones.has(clave))continue
+    sesiones.add(clave)
+    if(s.fecha>=desde)fechas.add(s.fecha)
+  }
+  return fechas.size*PUNTOS.dia
+}
 export function carrera(ss: Cerrada[], ref: string, pausas: readonly Pick<Pausa, 'desde' | 'hasta'>[] = []): Carrera {
-  const fechas = [...new Set(ss.map((s) => s.fecha))], semanas = new Set(fechas.map(lunes)), { racha, mejor } = continuidad(semanas, ref, pausas), xp = fechas.length * PUNTOS.dia + semanas.size * PUNTOS.semana
+  const fechas = [...new Set(ss.map((s) => s.fecha))], semanas = new Set(fechas.map(lunes)), { racha, mejor } = continuidad(semanas, ref, pausas), xp = puntosDias(ss) + semanas.size * PUNTOS.semana
   let banca = 0; const cuando: Record<string, string> = {}
   for (const s of ss) for (const q of s.filas) if (q.ejercicioId === 'press-banca' && q.kg > banca) { for (const [n, f, , m] of TROFEOS) if (f === 'banca' && banca < m && q.kg >= m) cuando[n] = s.fecha; banca = q.kg }
   const orden = [...semanas].sort(), logra = (f: Familia, m: number, n: string) => f === 'dias' ? fechas[m - 1] ?? null : f === 'banca' ? cuando[n] ?? null : mejor < m ? null : orden.find((q) => continuidad(new Set(orden.filter((w) => w <= q)), q, pausas).mejor >= m) ?? null
@@ -171,7 +182,7 @@ export function resumen(x: Expediente, ej: Ejercicios, desde: string, hasta: str
   const largo = Math.round((+new Date(hasta + 'T12:00') - +new Date(desde + 'T12:00')) / 864e5) + 1, pa = sumar(desde, -largo), pb = sumar(desde, -1), previas = todas.filter((s) => s.fecha >= pa && s.fecha <= pb), porDia = dias.map((f) => ({ fecha: f, kilos: kilosDe(ss.filter((s) => s.fecha === f).flatMap((s) => s.filas), ej) }))
   return {
     desde, hasta, sesiones: ss.length, dias, series: filas.length, reps: filas.reduce((a, q) => a + q.reps + (q.extra ?? 0), 0), kilos: kilosDe(filas, ej), ejercicios: ids.length, musculos, oro: Object.fromEntries(musculos.map(([m, n]) => [m, Math.max(0.35, n / alto)])),
-    records: records.sort((a, b) => b.s.kg - a.s.kg), sube, pesada, gorda: porDia.reduce<Resumen['gorda']>((a, b) => !a || b.kilos > a.kilos ? b : a, null), semanas, racha: carrera(todas, hasta, x.pausas).racha, xp: dias.length * PUNTOS.dia + semanas * PUNTOS.semana,
+    records: records.sort((a, b) => b.s.kg - a.s.kg), sube, pesada, gorda: porDia.reduce<Resumen['gorda']>((a, b) => !a || b.kilos > a.kilos ? b : a, null), semanas, racha: carrera(todas, hasta, x.pausas).racha, xp: puntosDias(todas,desde) + semanas * PUNTOS.semana,
     antes: previas.length ? { dias: new Set(previas.map((s) => s.fecha)).size, series: previas.reduce((a, s) => a + s.filas.length, 0), kilos: kilosDe(previas.flatMap((s) => s.filas), ej) } : null,
   }
 }

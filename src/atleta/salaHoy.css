@@ -1,0 +1,15 @@
+.sala-hoy {position:absolute;inset:0 0 12%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%,#000 67%,transparent);color:#333c42;opacity:.29}
+[data-tema=oscuro] .sala-hoy{color:#8b8985;opacity:.43}
+.lateral-sg {position:absolute;inset:0;perspective:480px;perspective-origin:50% 45%}
+.rack-sg {position:absolute;top:11%;bottom:23%;left:2%;width:clamp(20px,7vw,72px);border-inline:5px solid currentColor;border-top:8px solid currentColor;background:radial-gradient(circle,currentColor 1.5px,transparent 2px) center top / 8px 14px repeat-y;box-shadow:-6px 0 0 #1115}
+.rack-sg span{display:block;writing-mode:vertical-rl;letter-spacing:.18em;font:900 11px/1 Archivo,sans-serif;margin:12px auto;background:var(--fondo-2);padding:4px}
+.rack-sg i{position:absolute;width:175%;max-width:11svh;aspect-ratio:1;right:15%;border-radius:50%;background:radial-gradient(circle,#aaa 6%,#111 7% 13%,#494949 14% 20%,#242424 22% 55%,#666 57%,#151515 60%);box-shadow:4px 1px 0 #111}
+.suelo-sg,.luces-sg{position:absolute;inset:74% -40% -30%;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 78px),repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 78px);transform:perspective(240px) rotateX(68deg);transform-origin:center top;opacity:.4}
+.luces-sg{inset:-25% -30% 78%;transform:perspective(220px) rotateX(-58deg);transform-origin:center bottom;background:repeating-linear-gradient(90deg,transparent 0 12%,#e1ab60 12% 13%,transparent 13% 25%);filter:drop-shadow(0 0 8px #f49b4c)}
+@media(min-width:1000px){.sala-hoy{right:46%;bottom:0}}
+@media(forced-colors:active){.sala-hoy{display:none}}
+.sala-hoy{isolation:isolate;bottom:40%;mask-image:linear-gradient(transparent,#000 15%,#000 60%,transparent 93%)}
+.muro-sg{position:absolute;inset:23% 0 auto;text-align:center;letter-spacing:-.055em;font:950 min(21vw,16svh)/1 Archivo,sans-serif;letter-spacing:-.055em;color:transparent;-webkit-text-stroke:1px currentColor;-webkit-text-stroke-color:var(--tinta);opacity:.28;transform:scaleX(.91)}
+.anillo-sg{position:absolute;left:8%;top:9%;width:84%;height:19%;border-radius:50%;border:2px solid #d5ab60;box-shadow:0 0 20px #e6a43970,inset 0 0 22px #d5ab6044}
+.lateral-sg{transform-style:preserve-3d}
+@media(min-width:900px){.sala-hoy{right:46%;bottom:0}.muro-sg{font-size:10vw}}

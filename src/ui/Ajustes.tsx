@@ -1,3 +1,4 @@
+import { Link } from 'wouter'
 import { useEffect, useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import { cambiarClave, claveCorta, explicar, llamar, miraClave, vaciarEnvios, olvidarSesion } from '../datos/servidor.ts'
@@ -27,6 +28,7 @@ function FormClave({ listo }: { listo: () => void }) {
 
 export function Ajustes() {
   const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
+  const [seccion,elegirSeccion]=useState(0)
   const [facil, ponFacil] = useState(() => !demo && claveCorta()); useEffect(() => { if (!demo) void miraClave().then(ponFacil, () => {}) }, [demo])
   const [pide, ponPide] = useState<'salir' | 'retirar' | 'borrar' | null>(null), [ocupado, ponO] = useState(''), fichero = useRef<HTMLInputElement>(null)
   const [copia, ponCopia] = useState(() => localStorage.getItem(COPIA)), [porRestaurar, ponR] = useState<{ nombre: string; datos: unknown } | null>(null)
@@ -38,17 +40,24 @@ export function Ajustes() {
   return (
     <Lamina titulo="Ajustes" ancho={560}>
       <div className="pila ancha">
-        <header><h1>Ajustes</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
-        <section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
+        <header><h1>{prep?'Ajustes':'Mi perfil'}</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
+        {!prep&&seccion===2&&<p>Usa el botón ? de cada pantalla para repasar su guía. En un ejercicio, abre Ayuda con las series para practicar el RIR.</p>}
+        {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
+        {!prep&&<nav className="sg-links" aria-label="Mi asesoría"><Link href="/mensajes">Mensajes</Link><Link href="/revision">Revisiones</Link><Link href="/revision/cambios">Mi plan</Link></nav>}
+        {!prep&&<div className="sg-links" role="group" aria-label="Apartados del perfil">{['Preferencias','Cuenta','Ayuda'].map((t,i)=><button type="button" className={'boton'+(seccion===i?' principal':'')} key={t} aria-pressed={i===seccion} onClick={()=>elegirSeccion(i)}>{t}</button>)}</div>}
+        {(prep||seccion===0)&&<><section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
         <section className="pila"><div className="fila entre"><div className="crece"><h2>Animaciones</h2><p className="suave chica">Giros de la figura y cambios de pantalla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
           <div className="fila entre"><div className="crece"><h2>Sonidos</h2><p className="suave chica">Botones, series, marcas y fin del descanso. En iPhone, el modo silencio también los calla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
         <SeccionAvisos />
-        <SeccionInstalar />
+        </>}
+        {(prep||seccion===2)&&<SeccionInstalar />}
+        {(prep||seccion===1||facil)&&<>
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
         {!demo && <section className="pila"><h2>Contraseña</h2>{facil && <p className="suave">La tuya es provisional y fácil de adivinar. Cámbiala cuando puedas: aquí guardas datos de salud.</p>}{clave ? <FormClave listo={() => { ponClave(false); ponFacil(false); avisar('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.') }} />
           : <button type="button" className="boton lleno" onClick={() => ponClave(true)}>Cambiar contraseña</button>}</section>}
-        <section className="pila" id="responsable"><h2>Protección de datos</h2>
+        </>}
+        {(prep||seccion===1)&&<><section className="pila" id="responsable"><h2>Protección de datos</h2>
           {prep && !edita && resp === null && <p>Rellena quién responde de los datos. Lo verán tus clientes antes de dar su permiso, y sin esto no puedes invitarlos.</p>}
           {resp && !edita && <div className="suave">Responsable: <Quien r={resp} /></div>}
           {prep && !demo && (edita || resp === null) && <FormResponsable r={resp} listo={(x) => { ponResp(x); ponEdita(false); avisar('Responsable guardado.') }} />}
@@ -62,7 +71,8 @@ export function Ajustes() {
           <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void hacer('exportar', async () => descargar(`sayago-mis-datos-${hoy()}.json`, await llamar('exportar_cliente', { atleta: d.usuario.id })))}>{ocupado === 'exportar' ? 'Preparando el archivo' : 'Descargar mis datos'}</button>
           <button type="button" className="boton lleno" onClick={() => ponPide('retirar')}>Retirar mi permiso</button>
           <button type="button" className="boton lleno peligro" onClick={() => ponPide('borrar')}>Borrar mi cuenta y mis datos</button></section>}
-        <section className="pila junta"><h2>Créditos</h2><p className="suave chica">El entrenador está modelado para SAYAGO sobre el cuerpo articulado MHR (© Meta Platforms, Apache 2.0). Su anatomía parte de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Las obras derivadas se comparten con la misma licencia.</p><p className="suave chica">Los productos de supermercado vienen de <a className="en-linea" href="https://es.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, con licencia <a className="en-linea" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a>. Los escribe su comunidad y pueden tener errores. El código de barras se lee con zxing-cpp (Apache 2.0) y zxing-wasm (MIT); las etiquetas, con Tesseract (Apache 2.0). Los dos funcionan dentro de tu móvil.</p></section>
+        </>}
+        {(prep||seccion===2)&&<section className="pila junta"><h2>Créditos</h2><p className="suave chica">El entrenador está modelado para SAYAGO sobre el cuerpo articulado MHR (© Meta Platforms, Apache 2.0). Su anatomía parte de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Las obras derivadas se comparten con la misma licencia.</p><p className="suave chica">Los productos de supermercado vienen de <a className="en-linea" href="https://es.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, con licencia <a className="en-linea" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a>. Los escribe su comunidad y pueden tener errores. El código de barras se lee con zxing-cpp (Apache 2.0) y zxing-wasm (MIT); las etiquetas, con Tesseract (Apache 2.0). Los dos funcionan dentro de tu móvil.</p></section>}
         <button type="button" className="boton lleno" disabled={ocupado === 'salir'} onClick={() => demo || !d.pendientes ? (ponO('salir'), void salir()) : ponPide('salir')}>{ocupado === 'salir' ? 'Cerrando sesión' : demo ? 'Salir de la demostración' : 'Cerrar sesión'}</button>
       </div>
       {pide === 'salir' && <Confirmar titulo="Hay cambios sin enviar" texto={`Si sales ahora se pierden ${d.pendientes} cambios que aún no han llegado al servidor.`} boton="Salir y perderlos" hacer={() => salir()} cerrar={() => ponPide(null)} />}

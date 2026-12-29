@@ -128,6 +128,24 @@ export class Almacen {
     this.cerrar(); await fin
   }
 
+  async maquina(ej:string, valor?:{lugar:string;asiento:string;agarre:string;nota:string;foto?:Blob}|null){
+    const key='maquina:'+this.usuario.id+':'+ej
+    const t=this.db.transaction('meta',valor===undefined?'readonly':'readwrite'), store=t.objectStore('meta')
+    if(valor===undefined)return pedir<{lugar:string;asiento:string;agarre:string;nota:string;foto?:Blob}|undefined>(store.get(key))
+    const fin=hecho(t)
+    if(valor===null)store.delete(key)
+    else store.put(valor,key)
+    await fin
+  }
+  async borradorRevision(semana:string, contenido?:string|null):Promise<string|undefined>{
+    const clave='revision:'+this.usuario.id+':'+semana
+    const t=this.db.transaction('meta',contenido===undefined?'readonly':'readwrite'), store=t.objectStore('meta')
+    if(contenido===undefined)return pedir(store.get(clave))
+    const fin=hecho(t)
+    if(contenido===null)store.delete(clave)
+    else store.put(contenido,clave)
+    await fin
+  }
   suscribir = (f: () => void) => { this.oyentes.add(f); return () => { this.oyentes.delete(f) } }
   private emitir() { this.version++; this.cache.clear(); this.oyentes.forEach((f) => f()) }
 

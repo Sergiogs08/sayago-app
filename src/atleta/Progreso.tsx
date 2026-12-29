@@ -1,3 +1,5 @@
+
+import { Respuesta } from '../progreso/Respuesta.tsx'
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { avance, cargaDe, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo, textoSerie } from '../dominio/analisis.ts'
@@ -14,7 +16,7 @@ import { CabeceraLogros, Logros } from '../progreso/Logros.tsx'
 import { Barra, Fecha, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 
 type Vista = 'fuerza' | 'logros' | 'peso' | 'comparar' | 'historial'
-const VISTAS = [['fuerza', 'Fuerza'], ['logros', 'Logros'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
+const VISTAS = [['fuerza', 'Fuerza'], ['logros', 'Arena'], ['peso', 'Peso'], ['comparar', 'Comparar'], ['historial', 'Sesiones']] as const
 
 export function Progreso({ que }: { que?: string }) {
   const { d, x, base } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'logros' || que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
@@ -38,11 +40,13 @@ export function Progreso({ que }: { que?: string }) {
         <p className="heroe-pie num"><b className={dif > 0.05 && vista === 'fuerza' ? 'oro' : undefined}>{Math.abs(dif) < 0.05 ? 'Igual' : `${signo(dif, porReps ? 0 : 1)} ${u}`}</b> {k === 0 ? 'Tu primer registro' : `desde el ${corta(ps[0]!.fecha)}`}{vista === 'fuerza' && !porReps ? `. Máximo ${mitad((e) => e.fiable) ? 'estimado' : 'orientativo'}${cargaDe(x, ej).de(0) ? ', contando tu cuerpo' : ''}` : vista === 'peso' ? '. Media de siete días' : ''}</p>
         <Curva ps={ps} sel={k!} elegir={ponSel} nombre={vista === 'peso' ? 'peso' : ej?.nombre ?? ''} unidad={u} suave={medias} marcas={vista === 'fuerza'} /></>}
       {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha).split(',')[0]}, {corta(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
-      <Segmento nombre="Qué ver" ceñido v={vista} op={VISTAS} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />
+      {!base&&vista!=='logros'&&<nav className="sg-links" aria-label="Seguimiento"><Link href="/seguimiento">← Resumen semanal</Link></nav>}
+      {(base||vista!=='logros')&&<Segmento nombre="Qué ver" ceñido v={vista} op={base?VISTAS:VISTAS.filter(([k])=>k!=='logros')} alCambiar={(v) => { ponSel(null); ir(`${base}/progreso${v === 'fuerza' ? '' : '/' + v}`) }} />}
       {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva && vista !== 'logros'}>
       <div className="pila ancha">
         {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
         {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}
+        {vista === 'fuerza' && ej && base && <Respuesta key={x.id + ej.id} id={ej.id} />}
         {vista === 'logros' && <Logros />}
         {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); scrollTo({ top: 0, behavior: 'smooth' }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
@@ -82,9 +86,13 @@ function Comparar({ x }: { x: Expediente }) {
   </section>
 }
 function Historial({ x }: { x: Expediente }) {
-  const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(null), [n, ponN] = useState(20), ss = [...x.sesiones].reverse()
+  const destino=new URLSearchParams(location.search).get('sesion')
+  const ss=[...x.sesiones].reverse()
+  const [inicial]=useState(()=>ss.find(s=>s.id===destino)?.id??null)
+  if(inicial)ss.sort((a,b)=>Number(b.id===inicial)-Number(a.id===inicial))
+  const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(inicial), [n, ponN] = useState(20)
   return <section className="pila">{!ss.length && <p className="suave">Todavía no hay ninguna.</p>}
-    <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = Map.groupBy ? Map.groupBy(q, (y) => y.ejercicioId) : new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
+    <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
       <li key={s.id}><button type="button" className="fila-boton" aria-expanded={ab === s.id} onClick={() => abrir(ab === s.id ? null : s.id)}><Mini oro={oroSesion(q, d.ejercicios)} /><span className="crece"><h2>{s.nombre}</h2><span className="suave num">{dia(s.fecha)}</span></span><span className="num fijo">{q.length} de {s.previstas}<br /><span className="suave">{s.fin ? s.esfuerzo ? `esfuerzo ${s.esfuerzo}` : 'terminada' : 'sin terminar'}</span></span></button>
         {ab === s.id && <div className="pila detalle"><dl className="pila junta">{[...por].map(([id, y]) => <div key={id}><dt>{d.ejercicios.get(id)?.nombre}</dt><dd className="num suave">{y.map((z) => `${num(z.kg, 2)} × ${z.reps}${z.rir !== null ? ` (${z.rir})` : ''}`).join(',  ')}</dd></div>)}</dl>{!soyPreparador && <Link href={'/entreno/' + s.id} className="boton chico">Corregir esta sesión</Link>}</div>}</li>) })}</ul>
     {ss.length > n && <button type="button" className="boton lleno" onClick={() => ponN(n + 20)}>Ver más sesiones</button>}
