@@ -17,7 +17,7 @@
   .portico .frontis { position: fixed; inset: 0; height: 100%; } .frontis img { object-position: 0 40%; }
   .frontis::after { background: linear-gradient(90deg, transparent 34%, rgb(8 9 11 / 0.86) 68%, #08090b 86%), linear-gradient(transparent 62%, rgb(8 9 11 / 0.7)); }
   .portico-dentro { min-height: 100dvh; justify-content: center; gap: 34px; padding: 48px clamp(48px, 7vw, 132px) 48px 0; } .portico-dentro > * { max-width: 420px; margin: 0 0 0 auto; }
-  .rotulo { font-size: 82px; } .portico h1 { font-size: 30px; } .portico-dentro > .rotulo { margin-right: -0.03em; }
+  .rotulo { font-size: 79px; } .portico h1 { font-size: 30px; } .portico-dentro > .rotulo { translate: -0.07em 0; }
 }
 .quieto .frontis img { transition: none; }
 @media (prefers-reduced-motion: reduce) { .frontis img { transition: none; } }
