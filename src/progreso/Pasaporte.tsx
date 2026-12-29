@@ -64,8 +64,8 @@ export function Pasaporte({c}:{c:Carrera}){
   <summary>Mi pasaporte deportivo</summary>
   <div className="pila">
    <p className="suave chica">Solo se exporta la imagen que ves aquí. Tu perfil sigue siendo privado.</p>
-   <label>Alias opcional<input maxLength={24} autoComplete="off" value={alias} placeholder="Atleta SAYAGO" onChange={e=>setAlias(e.target.value)}/></label>
-   <label><input type="checkbox" checked={detalle} onChange={e=>setDetalle(e.target.checked)}/> Incluir mejor racha y XP</label>
+   <label className="campo"><span>Alias, si quieres</span><input maxLength={24} autoComplete="off" value={alias} placeholder="Atleta SAYAGO" onChange={e=>setAlias(e.target.value)}/></label>
+   <label className="fila"><input type="checkbox" className="casilla" checked={detalle} onChange={e=>setDetalle(e.target.checked)}/><span>Incluir mejor racha y XP</span></label>
    <canvas ref={lienzo} width={1080} height={1350} role="img" aria-label={descripcion} style={{width:'100%',maxWidth:360,height:'auto',margin:'auto',borderRadius:16}}/>
    <button disabled={!listo} className="boton" onClick={()=>guardar(false)}>Descargar PNG</button>
    {typeof navigator.share==='function'&&<button disabled={!listo} className="boton" onClick={()=>guardar(true)}>Compartir imagen</button>}

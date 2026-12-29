@@ -238,3 +238,13 @@ Se compararon los diez sistemas de `chatgpt/sayago-integrado` con lo que había.
 - **Fuera la palabra gigante detrás de la cabeza.** Competía con la figura y se cortaba. El titular va debajo, legible, con los datos de la sesión en una línea.
 - **La semana son siete columnas iguales**, con los días libres vacíos y el de hoy marcado.
 - «Pendiente de mí» conserva su titular y su disposición: está aprobado. Solo cambia la estatua, que es la misma en toda la app.
+
+## Arena es de una sola persona (29/12/2026)
+Decisión de Sergio, por encima de cualquier otra anterior sobre competición. Detalle en `docs/ARENA.md`.
+- **Nadie se compara con nadie.** Fuera retos, códigos, clasificaciones y rangos frente a otras personas. El único rival es el propio historial.
+- **El baremo de fuerza lo ve solo quien programa**, como referencia técnica. El atleta se mide contra su primer día.
+- **Los puntos salen del plan cumplido, no de lo que se entrena.** Dos días o cinco valen lo mismo y lo que sobra no suma.
+- **Descansar, lesionarse o parar no resta.** Nada caduca y nada se quita.
+- **El peso corporal no se premia nunca**, ni como objetivo cumplido.
+- **Casi nada se guarda.** Solo lo que concede el preparador y lo que elige el atleta; lo demás se calcula de los registros.
+- **La migración solo añade.** No reescribe las funciones del servidor que comparten varias ramas.

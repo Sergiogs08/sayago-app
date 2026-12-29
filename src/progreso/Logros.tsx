@@ -46,7 +46,7 @@ export function Anuario({ss,c,base}:Pick<ReturnType<typeof useCarrera>,'ss'|'c'>
  const max=Math.max(1,...meses.map(m=>m.sesiones.length))
  const actual=meses.find(m=>m.clave===mes)
  return <details className="tarjeta"><summary>Mi año en sesiones · {ano}</summary>
-  <div className="pila"><label>Año <select value={ano} onChange={e=>{elegir(e.target.value);abrir('')}}>{anos.map(a=><option key={a}>{a}</option>)}</select></label>
+  <div className="pila"><label className="campo"><span>Año</span><select value={ano} onChange={e=>{elegir(e.target.value);abrir('')}}>{anos.map(a=><option key={a}>{a}</option>)}</select></label>
    <div style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:4}}>
    {meses.map(({clave,nombre,sesiones})=><button key={clave} disabled={!sesiones.length} aria-pressed={mes===clave} onClick={()=>abrir(clave)}
     style={{padding:'6px 0',borderRadius:9,outline:mes===clave?'2px solid currentColor':undefined}}>
@@ -54,7 +54,7 @@ export function Anuario({ss,c,base}:Pick<ReturnType<typeof useCarrera>,'ss'|'c'>
    </button>)}</div>
    {actual?<><b>{actual.nombre} · {actual.sesiones.length} sesiones</b>
     {c.trofeos.filter(t=>t.fecha?.startsWith(mes)).map(t=><p key={t.id}>★ {t.nombre}</p>)}
-    {actual.sesiones.map(s=><Link className="fila-boton" href={base+'/progreso/historial?sesion='+encodeURIComponent(s.id)} key={s.id}>{s.traida?'Importada · semana de ':''}{s.fecha} · {s.filas.length} series →</Link>)}</>:<p className="suave chica">Elige un mes para consultar las sesiones y los trofeos.</p>}
+    {actual.sesiones.map(s=><Link className="fila-boton" href={base+'/progreso/historial?sesion='+encodeURIComponent(s.id)} key={s.id}>{s.traida?'Importada · semana de ':''}{s.fecha} · {s.filas.length} series →</Link>)}</>:<p className="suave chica">Elige un mes para consultar las sesiones y las medallas.</p>}
   </div>
  </details>
 }
