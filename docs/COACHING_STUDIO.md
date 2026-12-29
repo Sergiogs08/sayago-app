@@ -80,7 +80,27 @@ Cambiados: `src/atleta/{Entreno,Hoy,Revision,Tecnica}.tsx`, `src/datos/{almacen,
 
 ## Pruebas
 
-@@PRUEBAS@@
+Pasadas el 29/12/2026 en local, con Supabase en contenedores y Chromium.
+
+| Qué | Resultado |
+| --- | --- |
+| `tsc` y compilación de producción | Limpias. Los vídeos de demostración no entran |
+| `npx vitest run` | 352 de 352, 64 de permisos contra la base local |
+| `estudio.mjs`, tres cuentas de verdad | Bien a 390/360 y 1440/390 |
+| `mesa.mjs`, Director's Cut a fondo | Bien a 360, 390 y 1440, y apaisado |
+| `cine.mjs`, Cinema e Intelligence | Bien a 360, 390 y 1440 |
+| `asesoria.mjs`, asesoría completa | Bien |
+| `avisos.mjs`, `fallos.mjs`, `caida.mjs`, `version.mjs` | Bien |
+| `turno`, `medidas`, `nutricion` | Bien a 360, 390 y 1440 |
+| `series`, `pausas` | Bien a 390 |
+| `copiloto`, `ayudas`, `escaner`, `camara`, `movimiento` | Bien |
+| `botones.mjs` a 390 | 1.112 mandos sin error (antes de añadir «Está bien») |
+| `moviles.mjs` | Bien en cuatro móviles emulados |
+| `contraste.mjs` | Mínimo 4,84 en claro y 5,12 en oscuro |
+| `gimnasio.mjs`, `progreso.mjs` | **Fallan** al esperar la celebración (`dialog.gloria`). Fallan igual en `7344c87`, sin este trabajo |
+| `publicada.mjs` | No se ha pasado: es para la web publicada |
+
+`gimnasio` y `ayudas` necesitan la versión de pruebas servida: `npm run build:pruebas` y `npx vite preview --outDir dist-pruebas --host 127.0.0.1 --port 4188`.
 
 ## Diez vueltas por módulo
 
