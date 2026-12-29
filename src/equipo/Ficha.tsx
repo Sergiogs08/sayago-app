@@ -18,6 +18,7 @@ export function Ficha() {
   return (
     <Lamina titulo={`Ficha de ${x.ficha.nombre}`} pie={cambio ? <div className="fila"><button type="button" className="boton crece" onClick={() => pon(x.ficha)}>Descartar</button><button type="button" className="boton principal chico crece" disabled={!f.nombre.trim() || !rit} onClick={() => void d.guardar('atleta', x.id, x.id, { ...f, nombre: f.nombre.trim() }).then((ok) => { if (ok) avisar('Ficha guardada.') })}>Guardar ficha</button></div> : undefined}>
       <div className="pila ancha">
+        <h1>Ficha</h1>
         <section className="rejilla">
           <label className="campo toda"><span>Nombre</span><input value={f.nombre} maxLength={80} onChange={(e) => p({ nombre: e.target.value })} /></label>
           <label className="campo"><span>Fase</span><select value={f.fase} onChange={(e) => p({ fase: e.target.value as Atleta['fase'] })}>{FASES.map((q) => <option key={q} value={q}>{mayus(q)}</option>)}</select></label>

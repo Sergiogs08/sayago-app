@@ -30,7 +30,7 @@
 .nav .cuenta { left: calc(50% + 8px); top: 4px; }
 
 /* la ficha de un cliente: quién es y en qué punto está, siempre a la vista */
-.sujeto-nombre { min-height: 46px; } .sujeto-nombre h1.crece { flex: 0 1 auto; } .sujeto-nombre > .suave { min-width: 0; margin-left: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sujeto-nombre { min-height: 46px; } .sujeto-nombre .nombre { flex: 0 1 auto; } .sujeto-nombre > .suave { min-width: 0; margin-left: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (min-width: 900px) {
   :root { --cab: 74px; } .app[data-vistas] { --cab: 122px; }

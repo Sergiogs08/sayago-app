@@ -1,0 +1,24 @@
+/* Todas las pantallas en los ocho anchos: nada se sale, todo control tiene nombre y tamaño para el dedo, y cada página tiene un título */
+import { createRequire } from 'node:module'
+const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/'
+const ANCHOS = (process.env.ANCHOS ?? '320,375,390,430,768,1024,1440,1920').split(',').map(Number)
+const RUTAS = { atleta: ['hoy', 'entreno', 'progreso/historial', 'tecnica', 'dieta', 'seguimiento', 'progreso', 'progreso/peso', 'cuerpo', 'medidas', 'medidas/nueva', 'revision', 'revision/enviar', 'dia', 'arena', 'mensajes', 'ajustes', 'cuestionario'],
+  preparador: ['equipo', 'clientes', 'planificar', 'planificar/intervenciones', 'equipo/nutricion', 'biblioteca', 'estudio', 'mensajes', 'negocio', 'ajustes', 'equipo/a01', 'equipo/a01/perfil', 'equipo/a01/rutina', 'equipo/a01/dieta', 'equipo/a01/progreso', 'equipo/a01/seguimiento', 'equipo/a01/seguimiento/medidas', 'equipo/a01/revision', 'equipo/a01/ficha', 'equipo/a04/revision', 'equipo/a08/tecnica'] }
+const nav = await chromium.launch(), cola = ANCHOS.flatMap((w) => Object.keys(RUTAS).map((rol) => [w, rol])), males = new Map()
+const mira = (dedo) => {
+  const v = document.documentElement, m = [], hojas = document.querySelectorAll('main'), ve = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) }, dice = (e) => (e.getAttribute('aria-label') || e.textContent || e.className || e.tagName).trim().slice(0, 40)
+  if (v.scrollWidth > innerWidth + 1) m.push(['la página se desplaza a lo ancho', v.scrollWidth])
+  if (hojas.length !== 1) m.push(['no hay una sola hoja', hojas.length]); if (document.querySelectorAll('h1').length !== 1) m.push(['títulos h1', document.querySelectorAll('h1').length])
+  // lo que tiene desplazamiento propio (tiras, tablas) puede salirse de la pantalla
+  const enTira = (e) => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(q).overflowX) && q.matches(':not(.cuerpo-hoja, main, body, html, .app)')) return true; return false }
+  for (const e of document.querySelectorAll('main :is(h1, h2, h3, p, a, button, input, select, textarea, td, th, li, label, b, span)')) { if (!ve(e) || enTira(e) || e.closest('.oculto, .hueco, svg')) continue; const b = e.getBoundingClientRect(); if (b.right > innerWidth + 1 || b.left < -1) m.push(['se sale', dice(e)]) }
+  for (const e of document.querySelectorAll(':is(button, a[href], input, select, textarea, [role=button])')) { if (!ve(e) || e.closest('.oculto')) continue
+    const nombre = e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.textContent.trim() || e.title || [...(e.labels ?? [])].map((q) => q.textContent.trim()).join('') || e.querySelector('img[alt]:not([alt=""])')?.alt; if (!nombre && e.type !== 'hidden') m.push(['sin nombre', e.outerHTML.slice(0, 90)])
+    if (dedo) { const c = e.matches('input[type=checkbox], input[type=radio], input[type=range]') ? (e.labels?.[0] ?? e) : e, b = c.getBoundingClientRect(), a = getComputedStyle(c, '::after'), extra = a.content !== 'none' && a.position === 'absolute' ? Math.max(0, -parseFloat(a.top) || 0) * 2 : 0; if (getComputedStyle(e).display !== 'inline' && Math.min(b.width, b.height + extra) < 30) m.push(['pequeño para el dedo', `${dice(e)} ${Math.round(b.width)}×${Math.round(b.height)}`]) } }
+  return m
+}
+await Promise.all([0, 1, 2].map(async () => { for (let q; (q = cola.shift());) { const [w, rol] = q, c = await nav.newContext({ viewport: { width: w, height: w < 900 ? 844 : 900 }, hasTouch: w < 900, isMobile: w < 900, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(20000)
+  const mal = (r, t, x) => { const k = `${rol}/${r}: ${t}: ${x}`; males.set(k, [...(males.get(k) ?? []), w]) }; let r = ''; p.on('pageerror', (e) => mal(r, 'error', e.message)); await c.addInitScript(() => localStorage.setItem('sayago-preferencias', JSON.stringify({ tres: 'no' })))
+  try { await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); for (r of RUTAS[rol]) { await p.evaluate((x) => { history.pushState({}, '', '/' + x); dispatchEvent(new PopStateEvent('popstate')) }, r); await p.locator('h1').first().waitFor({ state: 'attached' }); await p.waitForTimeout(200); for (const [t, x] of await p.evaluate(mira, w < 900)) mal(r, t, x) } } catch (e) { mal(r, 'no abre', String(e.message).slice(0, 120)) }
+  await c.close() } }))
+await nav.close(); for (const [k, ws] of males) console.log(`MAL   ${k}  [${[...new Set(ws)].join(', ')}]`); console.log(males.size ? `${males.size} fallos` : `bien  ${Object.values(RUTAS).flat().length} pantallas en ${ANCHOS.length} anchos`); if (males.size) process.exitCode = 1

@@ -53,7 +53,7 @@ export function Chat({ atletaId, con, volver, dentro, junto, videoInicial }: { /
           {t.trim() ? <button className="boton principal">Enviar</button> : <button type="button" className="boton redondo" aria-label="Grabar nota de voz" onClick={() => void hablar()}><Trazo n="micro" /></button>}</>}
       </form>}>
       <div className="pila">
-        <header>{volver && <Link href={volver} className="enlace">Volver</Link>}{junto ? <div className="fila entre"><h1>{con}</h1>{junto}</div> : <h1 className={dentro ? 'oculto' : ''}>{con}</h1>}</header>
+        <header>{volver && <Link href={volver} className="enlace">Volver</Link>}{junto ? <div className="fila entre"><h2>{con}</h2>{junto}</div> : <h1 className={dentro ? 'oculto' : ''}>{con}</h1>}</header>
         {d.modo === 'servidor' && <Suspense fallback={null}><Esperan atletaId={atletaId} base={yo === atletaId ? '' : `/equipo/${atletaId}`} /></Suspense>}
         {!!audios.length&&<details className="tarjeta">
           <summary>Notas de voz de {con} ({audios.length})</summary>
