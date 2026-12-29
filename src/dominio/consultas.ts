@@ -7,7 +7,7 @@ import { corta, diasEntre, hace, lunes, num, sumar } from './fechas.ts'
 import { informe, nombreM, volumenFuera } from './informe.ts'
 import { molestia } from './molestia.ts'
 import { enPausa } from './pausas.ts'
-import { IDS_MUSCULO, MUSCULOS, type Musculo } from './tipos.ts'
+import { type Musculo } from './tipos.ts'
 
 /* Preguntas al equipo en español corriente. No hay ningún modelo detrás: se reconocen palabras, se calcula con los datos que ya están en el
    dispositivo y se dice con qué criterio. Lo que no se entiende se dice; nunca se rellena. */
@@ -90,5 +90,3 @@ export function preguntar(texto: string, c: Contexto): Respuesta {
   if (quien.length) return { ok: true, r: { titulo: y(quien.map(nombre)), criterio: 'Lectura completa de sus datos, con el periodo de cada una.', vacio: 'Todavía no hay datos suficientes.', sin: [], filas: quien.flatMap((x) => { const f = informe(x, c.ej, c.al, c.ref); return f.senales.map((s): Fila => ({ id: x.id + s.id, cliente: quien.length > 1 ? nombre(x) : s.titulo, texto: quien.length > 1 ? s.titulo : s.periodo, detalle: s.detalle, ir: enlace(x, s.ir === 'revisiones' ? 'revision' : s.ir === 'historial' ? 'progreso/historial' : s.ir) })) }) } }
   return { ok: false, texto: 'No sé responder a eso con seguridad. Prueba con una de estas preguntas o nombra a un cliente.' }
 }
-/** Músculos que entiende, para explicarlo */
-export const zonasQueEntiende = () => [...new Set(IDS_MUSCULO.map((m) => MUSCULOS[m].region))]

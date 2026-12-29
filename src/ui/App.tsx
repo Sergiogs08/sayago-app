@@ -117,7 +117,7 @@ const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','e
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
-  const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador'
+  const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador', esperan = new Set(d.pendientesMios.map((p) => p.atletaId)).size
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja() }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
@@ -163,7 +163,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={activa(ruta,r) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={activa(ruta,r) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>

@@ -15,7 +15,6 @@
 .balance-coach summary{padding:14px 0;cursor:pointer}
 .balance-coach p{overflow-wrap:anywhere;white-space:pre-line}
 .balance-coach .boton.chico{padding:5px 8px;min-height:44px}
-.medidor-plan{display:block;width:100%;height:12px;accent-color:var(--oro)}
 .sg-tabla{border-collapse:collapse;font-size:14px}
 .sg-tabla th,.sg-tabla td{border:1px solid #8886;padding:6px;min-width:132px}
 .sg-tabla button,.sg-tabla select{color:inherit;min-height:44px;width:100%;border-radius:8px}
@@ -29,3 +28,4 @@
 .sg-estudio a{text-decoration:underline;text-underline-offset:4px}
 .sg-estudio tr:focus-within,.sg-estudio tr:hover{background:#ffffff0c}
 }
+.dieta-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; } .dieta-semana li { display: grid; grid-template-rows: 22px 84px auto auto; align-items: end; justify-items: center; gap: 4px; min-width: 0; font-size: 13px; color: var(--media); } .dieta-semana b { color: var(--tinta); font-size: 15px; } .dieta-semana i { width: min(44px, 74%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--fuego); } .dieta-semana .recorta { max-width: 100%; }

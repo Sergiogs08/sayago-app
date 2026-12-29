@@ -1,7 +1,8 @@
 import {Tabla} from './Tabla.tsx'
 import {Energia} from './Energia.tsx'
 import {Lote} from './Lote.tsx'
-import {BloqueCompleto,SemanaDieta} from './Planificacion.tsx'
+import {SemanaDieta} from './Planificacion.tsx'
+import {mapa} from './planificacion.ts'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'wouter'
 import { nuevoId } from '../datos/almacen.ts'
@@ -108,8 +109,8 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
         <div className="pila ancha">
           <header className="pila"><p className="suave">Borrador. {n1} {act ? `sigue viendo la versión ${act.version}` : 'todavía no ve nada'}.</p>
             <label className="campo"><span>Nombre</span><input value={c.nombre} maxLength={80} onChange={(e) => ponC({ ...c, nombre: e.target.value })} /></label></header>
-          <div className="fila"><button type="button" className="boton crece" disabled={!atras.current.length||ocupado} onClick={()=>mover(true)}>Deshacer</button><button type="button" className="boton crece" disabled={!delante.current.length||ocupado} onClick={()=>mover(false)}>Rehacer</button></div>
-          {plan.tipo==='rutina'?<BloqueCompleto r={c as Rutina} pon={ponSem}/>:<SemanaDieta c={c as Dieta}/>}
+          <div className="fila"><button type="button" className="boton chico" disabled={!atras.current.length||ocupado} onClick={()=>mover(true)}>Deshacer</button><button type="button" className="boton chico" disabled={!delante.current.length||ocupado} onClick={()=>mover(false)}>Rehacer</button></div>
+          {plan.tipo === 'dieta' && <SemanaDieta c={c as Dieta} />}
           {plan.tipo === 'rutina' ? <Rutina_ c={c as Rutina} pon={ponC} k={Math.min(sem, semanasDe(c as Rutina) - 1)} ponK={ponSem} ponHasta={ponH} /> : <Dieta_ c={c as Dieta} pon={ponC} />}
           <label className="campo"><span>Indicaciones generales</span><textarea value={c.notas ?? ''} maxLength={2000} onChange={(e) => ponC({ ...c, notas: e.target.value || undefined })} /></label>
         </div>
@@ -151,7 +152,7 @@ function Bloque({ c, pon, k, ponK, sigue, ponSigue, ponHasta }: { c: Rutina; pon
   const ps = (q: Partial<SemanaBloque>) => pon({ ...c, bloque: { ...b!, semanas: b!.semanas.map((s, i) => i === k ? { ...s, ...q } : s) } })
   if (!b) return <button type="button" className="boton lleno" onClick={() => { fija(6, hoy(), true); ponK(0); abrir(true) }}>Planificar por semanas</button>
   return <div className="pila">
-    <Semanas r={c} k={k} pon={ponK} hoy={semanaBloque(c, hoy())} />
+    <Semanas r={c} k={k} pon={ponK} hoy={semanaBloque(c, hoy())} rir={mapa(c).map((f) => f.rango)} />
     <div className="pila junta"><span className="suave chica" id="alcance">Lo que cambies en series, repeticiones, RIR y técnicas vale para</span><div className="segmento" role="group" aria-labelledby="alcance" ref={riel}><i className="corre" aria-hidden="true" /><button type="button" aria-pressed={!sigue || k === n - 1} onClick={() => ponSigue(false)}>Solo la semana {k + 1}</button><button type="button" aria-pressed={sigue && k < n - 1} disabled={k === n - 1} onClick={() => ponSigue(true)}>De aquí en adelante</button></div>{sigue && baja && k < n - 1 && <span className="suave chica">La descarga no se toca.</span>}</div>
     <button type="button" className="enlace" style={{ justifySelf: 'start' }} aria-expanded={abierto} onClick={() => abrir(!abierto)}>{abierto ? 'Cerrar los ajustes del bloque' : 'Ajustar el bloque'}</button>
     {abierto && <div className="pila detalle">

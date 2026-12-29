@@ -25,7 +25,7 @@ export function agenda(xs:Expediente[],hoy:string,offset:number){
   const fecha=sumar(inicio,(x.ficha.diaRevision??7)-1)
   if(rev)add(fecha,x.respuestas.has(rev.id)?'Revisión respondida':'Responder revisión','revision/'+inicio)
   else if(revisionPendiente(x,fecha))add(fecha,fecha<hoy?'Sin recibir':'Revisión prevista','revision')
-  for(const o of x.objetivos??[])if(o.estado==='abierto'&&o.para)add(o.para,'Objetivo · '+o.titulo,'tareas')
+  for(const o of x.objetivos??[])if(o.estado==='abierto'&&o.para)add(o.para,'Objetivo: '+o.titulo,'tareas')
   add(x.rutina?.hasta,'Fin de rutina','rutina')
   add(x.siguiente?.contenido.bloque?.inicio,'Inicio del bloque','rutina')
   add(x.dieta?.hasta,'Fin de dieta','dieta')

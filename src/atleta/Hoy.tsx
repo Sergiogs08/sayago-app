@@ -27,7 +27,7 @@ import { Dialogo, Lamina } from '../ui/piezas.tsx'
 import { guardarDia, empezar, enCurso } from './acciones.ts'
 import { Primeros, pasosPrimeros } from './Primeros.tsx'
 import { Come } from './Come.tsx'
-import { Pasos, Peso, Cifra } from './MiDia.tsx'
+import { Pasos, Peso, Cifra, TocaControl } from './MiDia.tsx'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
 const FREC = { una: '', diaria: 'Cada día', semanal: 'Cada semana' }
@@ -82,6 +82,7 @@ export function Hoy() {
       </div>
       {campo&&<Dialogo titulo={campo} cerrar={()=>abrirCampo(null)}>{campo==='Sueño'?<Cifra fecha={f} k="sueno" paso={0.5} parte={x.ficha.metas?.sueno??7.5} titulo="Sueño" ayuda="Horas de descanso" dec={1} max={24}/>:campo==='Peso'?<Peso fecha={f}/>:<Pasos fecha={f}/>}</Dialogo>}
       {pend&&<Link className="sg-review" href="/revision/enviar">Enviar la revisión semanal</Link>}
+      {d.ampliado(x.id)&&<TocaControl fecha={f}/>}
       <div className="dos par">
         {r && <section className="pila">
           {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
