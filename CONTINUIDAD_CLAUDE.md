@@ -15,9 +15,12 @@ Claude, integra esta rama completa en tu versión de trabajo, conserva los avanc
 - Hoy distingue entrenos nocturnos, pausas y sesiones terminadas. Ver sesión incluye su ID. Aún falta una preferencia de horarios por día y turno.
 - Negocio distingue deuda vencida global de pendientes del mes. El almacenamiento sigue usando notas cuota-v1-. Esta entrega no cambia la base de datos.
 
+- Planificar añade filtro y estado por vídeo (por revisar, solicitada otra serie, corregido). Se guarda localmente por cuenta, atleta y mensaje. No almacena vídeo ni texto adicional. Borrar almacenamiento reinicia los estados. Validar varios navegadores y añadir persistencia privada con eliminación al retirar el vídeo o revocar acceso.
+- Negocio permite descargar la selección filtrada en CSV con estado, importes decimales y protección frente a fórmulas. Validar descarga en Safari y apertura en Excel español.
+
 ## Pruebas y criterios de aceptación
 
-Se comprobó sintaxis TS/TSX de los cambios, tipos estrictos de jornada.ts y dos pruebas de lógica con Node adaptando el import de Vitest. Falta ejecutar la suite real, build y UI. La caché local de dependencias no permitió instalar Vitest completo.
+Se comprobó sintaxis TS/TSX de los cambios, tipos estrictos de jornada.ts y movimientos.ts y tres pruebas de lógica con Node adaptando el import de Vitest. Falta ejecutar la suite real, build y UI. La caché local de dependencias no permitió instalar Vitest completo.
 
 - Con datos ficticios prueba cero clientes, dos semanas del mismo cliente, molestias en blanco, una respuesta previamente guardada y una respuesta concurrente. La cola debe avanzar sin mezclar borradores. Repite al perder conexión y restaurarla. Verifica la llegada al atleta y ausencia de duplicados.
 - A las 22 h prueba descanso, pausa, sesión pendiente, abierta y terminada. Con dos sesiones el mismo día verifica el ID del enlace. En iOS y Android valida instalación, recepción push, cámara, guardado y recuperación tras cierre.
@@ -27,8 +30,8 @@ Se comprobó sintaxis TS/TSX de los cambios, tipos estrictos de jornada.ts y dos
 ## Trabajo pendiente por prioridad
 
 1. Fiabilidad. Validar sincronización, recuperación, permisos y restauración. Medir carga, errores y consumo 3D. Revisar la interfaz desplegada a 375, 430 y 1440 px, teclado, contraste y modo oscuro.
-2. Preparador. Unificar Radar y jornada sin acciones duplicadas. Añadir seguimiento de decisiones con motivo, fecha de reevaluación, resultado y vínculo a la versión del plan. Bandeja de vídeo con estados, comentario por segundo y última corrección en Entreno. Avisos configurables y agrupados.
+2. Preparador. Unificar Radar y jornada sin acciones duplicadas. Añadir seguimiento de decisiones con motivo, fecha de reevaluación, resultado y vínculo a la versión del plan. Sincronización de la bandeja de vídeo, comentario por segundo y última corrección en Entreno. Avisos configurables y agrupados.
 3. Planificación. Edición masiva de semanas, RIR y descargas, recuento directo e indirecto separado, comparación de versiones y vista del atleta. Nutrición con alimentos bloqueados, sustituciones autorizadas y diferencias de macros antes de aprobar. Verifica primero qué cubren los editores actuales.
-4. Negocio. Tabla privada de cuotas y pagos con migración idempotente, conciliación por ID e importes, copia y reversión. Recurrencia, renovaciones y exportación. No borrar notas antiguas hasta verificar la migración.
+4. Negocio. Tabla privada de cuotas y pagos con migración idempotente, conciliación por ID e importes, copia y reversión. Recurrencia, renovaciones y conciliación de exportaciones. No borrar notas antiguas hasta verificar la migración.
 5. Atleta. Medir toques por serie, mejorar registro rápido y recuperación offline, horarios personales, compra semanal, fotos comparables y mensajes vinculados. Evolucionar Arena, pasaporte y 3D después de validar los recorridos diarios. No inferir crecimiento o recuperación de un músculo a partir de series.
 6. Entrega a Sergio. Resume por commit lo integrado, pruebas reales, defectos pendientes, capturas de ambos perfiles y reversión. Distingue código, despliegue y verificación real.

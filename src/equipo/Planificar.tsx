@@ -9,6 +9,29 @@ export function Planificar(){
  const d=useDatos(),[id,elegir]=useState(''),x=d.atletas.find(q=>q.id===id)
  const xs=x?[x]:d.atletas
  const videos=xs.flatMap(q=>d.charla(q.id).filter(m=>m.autorId!==d.usuario.id&&m.adjunto?.tipo==='video'&&!m.adjunto.borrado).map(m=>({m,q}))).sort((a,b)=>b.m.creado.localeCompare(a.m.creado))
+ const [estadoVideo,filtrarVideos]=useState('Todos')
+ const [errorVideo,error]=useState('')
+ const [,refrescar]=useState(0)
+ const claveVideo=(cliente:string,mensaje:string)=>'sayago:video:'+d.usuario.id+':'+cliente+':'+mensaje
+ function estado(clave:string){
+   try{
+     const dato=localStorage.getItem(clave)
+     return dato==='Corregido'||dato==='Solicitada otra serie'?dato:'Por revisar'
+   }catch{return 'Sin acceso'}
+ }
+ function cambiar(clave:string,valor:string){
+   try{
+     if(valor==='Por revisar')localStorage.removeItem(clave)
+     else localStorage.setItem(clave,valor)
+     error('')
+     refrescar(n=>n+1)
+   }catch{error('No se pudo guardar el estado en este dispositivo.')}
+ }
+ const bandeja=videos.map(({q,m})=>{
+   const clave=claveVideo(q.id,m.id)
+   return {q,m,clave,valor:estado(clave)}
+ })
+ const visibles=bandeja.filter(v=>estadoVideo==='Todos'||v.valor===estadoVideo)
  const objetivos=xs.flatMap(q=>q.objetivos.flatMap(o=>o.estado==='abierto'&&o.para?[{q,o,fecha:o.para,n:diasEntre(hoy(),o.para)}]:[])).sort((a,b)=>a.n-b.n)
  const altas=xs.filter(q=>!q.rutina&&!q.dieta)
  const borradores=xs.flatMap(q=>q.planes.filter(p=>p.estado==='borrador').map(p=>({p,q})))
@@ -25,8 +48,20 @@ export function Planificar(){
  <section><h2>Borradores · {borradores.length}</h2>
  {!borradores.length&&<p>No hay planes a medio editar.</p>}
  <ul className="lista">{borradores.map(({p,q})=><li key={p.id}><Link className="fila-boton" href={'/equipo/'+q.id+'/'+p.tipo}><span><b>{q.ficha.nombre}</b><br/>{p.tipo} · {p.contenido.nombre}</span></Link></li>)}</ul></section>
- <details className="radar-mas tarjeta"><summary>Vídeos recibidos · {videos.length}</summary>
- <ul className="lista">{videos.map(({q,m})=><li key={m.id}><Link className="fila-boton" href={'/equipo/'+q.id+'/mensajes/'+encodeURIComponent(m.id)}><span><b>{q.ficha.nombre}</b><br/>{m.adjunto?.titulo||'Vídeo'} · {corta(iso(new Date(m.creado)))}</span></Link></li>)}</ul></details>
+ <details className="radar-mas tarjeta"><summary>Correcciones de vídeo · {bandeja.filter(v=>v.valor==='Por revisar').length} por revisar</summary>
+ <p className="suave chica">Los estados se guardan solo en este navegador. Cambiarlos no envía mensajes. Abre el vídeo para responder desde el chat.</p>
+ {errorVideo&&<p role="alert">{errorVideo}</p>}
+ <label className="campo"><span>Mostrar vídeos</span>
+ <select value={estadoVideo} onChange={e=>filtrarVideos(e.target.value)}>
+ {['Todos','Por revisar','Solicitada otra serie','Corregido'].map(t=><option key={t} value={t}>{t} · {t==='Todos'?bandeja.length:bandeja.filter(v=>v.valor===t).length}</option>)}
+ </select></label>
+ {!visibles.length&&<p role="status">No hay vídeos en esta selección.</p>}
+ <ul className="lista">{visibles.map(({q,m,clave,valor})=><li key={m.id} className="pila">
+ <Link className="fila-boton" href={'/equipo/'+q.id+'/mensajes/'+encodeURIComponent(m.id)}><span><b>{q.ficha.nombre}</b><br/>{m.adjunto?.titulo||'Vídeo'} · {corta(iso(new Date(m.creado)))}</span></Link>
+ {valor==='Sin acceso'?<p role="alert">Almacenamiento local bloqueado.</p>:<label className="campo"><span>Estado de la corrección</span>
+ <select value={valor} onChange={e=>cambiar(clave,e.target.value)}>
+ {['Por revisar','Solicitada otra serie','Corregido'].map(t=><option key={t}>{t}</option>)}
+ </select></label>}</li>)}</ul></details>
  </div></Lamina>
 }
 export function Historia(){

@@ -1,3 +1,4 @@
+import { descargarMovimientos } from './movimientos.ts'
 import {useRef,useState} from 'react'
 import {useDatos,nuevoId} from '../datos/almacen.ts'
 import {hoy,iso,aFecha} from '../dominio/fechas.ts'
@@ -25,6 +26,9 @@ export function Negocio(){
  <details className="radar-mas tarjeta"><summary>Cobros de los últimos seis meses</summary>
  {meses.map(({m,v})=><button type="button" className="fila-boton lleno" key={m} onClick={()=>{ver(m);filtrar('mes')}}><span className="crece"><span className="fila entre"><b>{m}</b>{euros(v)}</span><meter className="medidor-plan" aria-label="Cobrado" value={v} max={Math.max(1,...meses.map(a=>a.v))}/></span></button>)}</details>
  <label className="campo"><span>Movimientos</span><select value={filtro} onChange={e=>filtrar(e.target.value)}><option value="mes">Cobros y vencimientos del mes</option><option value="todos">Todos los pendientes</option><option value="tarde">Vencidos de todos los meses · {euros(total.vencido)}</option></select></label>
+ {!!lista.length&&<details className="tarjeta"><summary>Exportar selección · {lista.length}</summary>
+ <p className="chica">El archivo incluye nombres y datos de pago. Guárdalo en un dispositivo privado.</p>
+ <button type="button" className="boton lleno" onClick={()=>descargarMovimientos(lista,fecha)}>Descargar CSV</button></details>}
  {!lista.length&&<p>Sin movimientos para esta selección.</p>}
  <ul className="lista">{lista.map(v=><li key={v.id}><button className="fila-boton lleno" onClick={()=>iniciar(v.id)}><span className="crece"><b>{v.nombre}</b><br/>{v.concepto}<br/><small>{v.anulada?'Anulada':v.cobro?'Cobrado '+v.cobro:(v.vence<fecha?'Vencida ':'Vence ')+v.vence}</small></span>{euros(v.centimos)}</button></li>)}</ul>
  {id&&(q||id==='nuevo'||rapido)&&<Dialogo titulo={rapido?'Registrar pago':q?'Editar cuota':'Registrar cuota'} cerrar={()=>abrir('')}><form className="pila" onSubmit={async e=>{
