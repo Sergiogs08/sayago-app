@@ -26,25 +26,29 @@ import { Respuestas } from './Respuestas.tsx'
 import { Ficha } from './Ficha.tsx'
 import { Seguimiento } from './Seguimiento.tsx'
 import { Tareas } from './Tareas.tsx'
+import { porCorregir, estadoCorreccion } from '../dominio/tecnica.ts'
+import { Tecnica } from '../estudio/Tecnica.tsx'
+import { Estudio } from '../estudio/Estudio.tsx'
 
-const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['perfil', 'Perfil'], ['revision', 'Revisiones'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
+const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['perfil', 'Perfil'], ['revision', 'Revisiones'], ['tecnica', 'Técnica'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
 
 export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: string }) {
   const [menu, mostrar] = useState(false)
   const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, tira = useRiel<HTMLElement>(que), sin = d.noLeidos(id)
   useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollTo({ left: a.offsetLeft - (t.clientWidth - a.clientWidth) / 2, behavior: motor.quieto || !t.scrollLeft ? 'auto' : 'smooth' }) }, [que])
   if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al equipo</Link></Lamina>
-  const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length
+  const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length, tec = porCorregir(x).length + x.correcciones.filter((c) => estadoCorreccion(x, c) === 'por-validar').length
+  if (que === 'estudio' && sub) return <Sujeto id={id}><Estudio key={sub} que={sub} /></Sujeto>
   return (
     <Sujeto id={id}>
       <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1 className="crece recorta">{x.ficha.nombre}</h1><button type="button" className="enlace acceso-ficha solo-movil" onClick={()=>mostrar(true)}>Apartados</button></div>
         {menu && <Dialogo titulo={x.ficha.nombre} cerrar={()=>mostrar(false)}>
-          {([['Atención',['','revision','mensajes','tareas']],['Plan',['rutina','dieta']],['Evolución y datos',['seguimiento','progreso','cuerpo','perfil','ficha']]] as const).map(([titulo,claves])=><section key={titulo}>
-            <h2>{titulo}</h2><div className="accesos-ficha">{PEST.filter(([k])=>claves.some(v=>v===k)).map(([k,t])=><Link className="boton" key={k} href={k?base+'/'+k:base} onClick={()=>mostrar(false)}>{t}{k==='revision'&&por>0?', '+por:k==='mensajes'&&sin>0?', '+sin:''}</Link>)}</div>
+          {([['Atención',['','revision','mensajes','tareas']],['Plan',['rutina','dieta','tecnica']],['Evolución y datos',['seguimiento','progreso','cuerpo','perfil','ficha']]] as const).map(([titulo,claves])=><section key={titulo}>
+            <h2>{titulo}</h2><div className="accesos-ficha">{PEST.filter(([k])=>claves.some(v=>v===k)).map(([k,t])=><Link className="boton" key={k} href={k?base+'/'+k:base} onClick={()=>mostrar(false)}>{t}{k==='tecnica'&&tec>0?', '+tec:k==='revision'&&por>0?', '+por:k==='mensajes'&&sin>0?', '+sin:''}</Link>)}</div>
           </section>)}
         </Dialogo>}
-        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'revision' ? <Revision que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'tecnica' && tec > 0 && <b className="cuenta">{tec}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'revision' ? <Revision que={sub} /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }

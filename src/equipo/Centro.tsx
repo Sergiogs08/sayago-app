@@ -16,7 +16,7 @@ import { cuentas, GRUPOS, turnos, type Grupo, type Turno } from './centro.ts'
 import { Consulta } from './Consulta.tsx'
 import './centro.css'
 
-const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago' }
+const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago', validar: 'Validar lo que ha grabado', tecnica: 'Corregir la serie', duda: 'Resolver su duda', repasar: 'Ver su técnica', 'sin-grabar': 'Ver la corrección' }
 const TONO = { alerta: 'alerta', revisar: 'mira', bien: 'bien', 'sin-datos': 'falta' } as const
 interface Vista { g: Grupo; id: string; q: string; ocultos: string[] }
 const CLAVE = 'sayago-centro', BASE: Vista = { g: 'todo', id: '', q: '', ocultos: [] }
@@ -49,7 +49,7 @@ export function Centro() {
       <Consulta q={v.q} pon={(q) => cambia({ q })} />
       <div className="centro-filtros" role="group" aria-label="Filtrar la cola">{GRUPOS.filter(([k]) => k === 'todo' || n[k] > 0).map(([k, tx]) => <button key={k} type="button" aria-pressed={g === k} onClick={() => cambia({ g: k, id: '' })}><b className="num">{n[k]}</b>{tx}</button>)}</div></>}
     {ts.length ? <div className="centro-cuerpo">
-      {!solo && <section ref={cola} className="centro-cola" aria-label="Pendiente de mí"><ul className="pendientes">{ts.map((q) => <Uno key={q.id} t={q} ya={ancho && q.id === t?.id} elige={ancho && q.id !== t?.id ? () => cambia({ id: q.id }) : undefined} />)}</ul></section>}
+      {!solo && <section ref={cola} className="centro-cola" aria-label="Pendiente de mí"><ul className="pendientes">{ts.map((q) => <Uno key={q.id} t={q} ancho={ancho} ya={ancho && q.id === t?.id} elige={ancho && q.id !== t?.id ? () => cambia({ id: q.id }) : undefined} />)}</ul></section>}
       {(ancho || solo) && t && <Panel key={t.id} t={t} solo={solo} pos={`${i + 1} de ${ts.length}`} concentrar={() => concentrar(!solo)} antes={i > 0 ? () => mueve(-1) : undefined} despues={i < ts.length - 1 ? () => mueve(1) : undefined} />}
     </div> : <p role="status" className="grande">Sin tareas pendientes. Ninguna señal que mirar.</p>}
     {!solo && <>{ve('calendario') && <Calendario />}
@@ -58,10 +58,11 @@ export function Centro() {
   </div></Lamina>
 }
 
-function Uno({ t, ya, elige }: { t: Turno; ya: boolean; elige?: (() => void) | undefined }) {
-  const [p, ...resto] = t.ps, s = t.f.senales.find((q) => q.tono === 'alerta') ?? t.f.senales[0]
+function Uno({ t, ya, ancho, elige }: { t: Turno; ya: boolean; ancho: boolean; elige?: (() => void) | undefined }) {
+  const [abre, pon] = useState(false), [p, ...resto] = t.ps, que = resto.map((q) => q.que).join('. '), s = t.f.senales.find((q) => q.tono === 'alerta') ?? t.f.senales[0]
   return <li data-id={t.id} data-clase={p?.clase ?? 'senal'}><Link href={p?.ir ?? `/equipo/${t.id}`} aria-current={ya || undefined} onClick={(e) => { if (elige && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); elige() } }}>
-    <Marca t={TONO[t.f.estado]} /><span><b>{t.x.ficha.nombre}</b><span>{p?.que ?? s?.titulo}</span><span className="suave chica recorta">{p?.detalle ?? s?.detalle}</span></span>{resto.length > 0 && <span className="suave chica fijo" title={resto.map((q) => q.que).join('. ')}>y {resto.length} más</span>}</Link></li>
+    <Marca t={TONO[t.f.estado]} /><span><b>{t.x.ficha.nombre}</b><span>{p?.que ?? s?.titulo}</span><span className="suave chica recorta">{p?.detalle ?? s?.detalle}</span></span>{ancho && resto.length > 0 && <span className="suave chica fijo" title={que}>y {resto.length} más</span>}</Link>
+    {/* con el análisis al lado, el resto se ve allí; en el móvil se abre aquí mismo */ !ancho && resto.length > 0 && <><button type="button" className="enlace chica fijo" title={que} aria-expanded={abre} aria-label={`${abre ? 'Ocultar' : 'Ver'} ${resto.length} más de ${t.x.ficha.nombre}`} onClick={() => pon(!abre)}>{abre ? 'Menos' : `y ${resto.length} más`}</button>{abre && <ul className="resto">{resto.map((q) => <li key={q.id}><Link href={q.ir}><span><b>{q.que}</b><span className="suave chica">{q.detalle}</span></span></Link></li>)}</ul>}</>}</li>
 }
 
 function Panel({ t, pos, solo, concentrar, antes, despues }: { t: Turno; pos: string; solo: boolean; concentrar: () => void; antes?: (() => void) | undefined; despues?: (() => void) | undefined }) {

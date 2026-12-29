@@ -18,7 +18,7 @@ export function Siguiente() {
   return <div className="siguiente" role="status">{p ? <><Link href={p.ir} className="fila-boton"><span className="crece"><span className="suave chica">{ps.length === 1 ? 'Solo queda uno' : `Quedan ${ps.length}. El siguiente`}</span><br /><b>{p.quien}.</b> {p.que}</span><Trazo n="delante" /></Link></> : <Link href="/equipo" className="fila-boton"><span className="crece"><b>Todo resuelto.</b><br /><span className="suave chica">Nadie está esperando nada de ti.</span></span><Trazo n="delante" /></Link>}</div>
 }
 
-const SITIOS: [string, string, string][] = [['', 'Resumen', 'resumen ficha'], ['/rutina', 'Rutina', 'rutina entreno plan'], ['/dieta', 'Dieta', 'dieta comida plan'], ['/progreso', 'Progreso', 'progreso fuerza marcas'], ['/seguimiento', 'Seguimiento', 'seguimiento peso agua medidas'], ['/revision', 'Revisión', 'revision semana'], ['/mensajes', 'Mensajes', 'mensajes chat']]
+const SITIOS: [string, string, string][] = [['', 'Resumen', 'resumen ficha'], ['/rutina', 'Rutina', 'rutina entreno plan'], ['/dieta', 'Dieta', 'dieta comida plan'], ['/progreso', 'Progreso', 'progreso fuerza marcas'], ['/seguimiento', 'Seguimiento', 'seguimiento peso agua medidas'], ['/revision', 'Revisión', 'revision semana'], ['/tecnica', 'Técnica', 'tecnica videos correcciones'], ['/mensajes', 'Mensajes', 'mensajes chat']]
 type Hallado = { id: string; ir: string; t: string; s: string; foto?: string }
 /** Ir a cualquier sitio escribiendo: «lucia dieta», «prensa». Se abre con Ctrl K o ⌘ K, o con la lupa de arriba en el móvil */
 export function Buscador() {

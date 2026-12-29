@@ -11,7 +11,7 @@
   font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; font-size: 16px; line-height: 1.45; font-variant-numeric: lining-nums; color: var(--tinta); background: var(--fondo); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
 }
 /* los vídeos se ven siempre a oscuras, también con la app en claro */
-:root[data-tema='oscuro'], .cine, .acceso {
+:root[data-tema='oscuro'], .cine, .acceso, .estudio {
   color-scheme: dark; color: var(--tinta);
   --tinta: #f4f1ea; --media: #9ba1aa; --media-2: #b4b9c0; --fondo: #0b0d10; --fondo-2: #0b0d10; --hoja: #13161a; --alza: #1c2025; --linea: rgb(228 234 244 / 0.11); --hundido: #15181c; --elegido: #2b3037; --borde: transparent;
   --oro: #ffa24a; --o1: #ffc27a; --o2: #f5822a; --o3: #a8480f; --bien: #8ed8ac; --mal: #ff9e88; --velo: rgb(4 5 7 / 0.72);

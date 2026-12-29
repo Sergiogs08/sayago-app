@@ -1,6 +1,9 @@
 /** Prepara vídeos y fotos en el propio móvil antes de enviarlos: menos espera, menos datos y formato que se ve en todas partes. */
 export const MAX_SEG = 90, MAX_BYTES = 50 * 1024 * 1024
-const LADO = 1280, FORMATOS = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+/** Cuánto se comprime un vídeo antes de salir. «Original» lo manda como está, si cabe. */
+export type Calidad = 'ahorro' | 'normal' | 'alta' | 'original'
+export const CALIDADES: Record<Exclude<Calidad, 'original'>, { lado: number; bits: number }> = { ahorro: { lado: 854, bits: 1_200_000 }, normal: { lado: 1280, bits: 2_400_000 }, alta: { lado: 1920, bits: 5_000_000 } }
+const FORMATOS = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
 export interface Medio { blob: Blob; mini: string; ancho: number; alto: number; dur?: number }
 
 const espera = (v: HTMLVideoElement, e: string, ms = 12000) => new Promise<void>((ok, no) => { const h = setTimeout(() => no(new Error('No se ha podido leer el vídeo.')), ms); v.addEventListener(e, () => { clearTimeout(h); ok() }, { once: true }); v.addEventListener('error', () => { clearTimeout(h); no(new Error('Este vídeo no se puede leer. Prueba con otro.')) }, { once: true }) })
@@ -30,19 +33,21 @@ export async function comprimirFoto(f: Blob): Promise<Medio> {
 }
 
 /** Recorta y comprime reproduciendo el vídeo una vez, así que tarda lo que dura. Si el móvil no sabe hacerlo, va el original. */
-export async function comprimirVideo(f: Blob, desde: number, hasta: number, avance: (k: number) => void, corta: AbortSignal): Promise<Medio> {
+export async function comprimirVideo(f: Blob, desde: number, hasta: number, avance: (k: number) => void, corta: AbortSignal, calidad: Calidad = 'normal'): Promise<Medio> {
   const { v, dur, cerrar } = await abrirVideo(f)
   try {
     await ir(v, Math.min(dur - 0.05, (desde + hasta) / 2)); const w = v.videoWidth, h = v.videoHeight, mini = miniatura(v, w, h), entero = desde < 0.15 && hasta > dur - 0.15
-    if (entero && f.type === 'video/mp4' && f.size < 6e6) return { blob: f, mini, ancho: w, alto: h, dur }
+    const q = CALIDADES[calidad === 'original' ? 'alta' : calidad]
+    // sin recortar y ya ligero, o si se pide el original y cabe: no se vuelve a comprimir
+    if (entero && (calidad === 'original' ? f.size <= MAX_BYTES : f.type === 'video/mp4' && f.size < Math.min(6e6, (q.bits / 8) * dur * 1.3))) return { blob: f, mini, ancho: w, alto: h, dur }
     const original = () => { if (f.size > MAX_BYTES) throw new Error('El vídeo pesa más de 50 MB y este móvil no puede comprimirlo. Grábalo más corto o en 720p.'); return { blob: f, mini, ancho: w, alto: h, dur } }
     const tipo = typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream ? undefined : FORMATOS.find((t) => MediaRecorder.isTypeSupported(t))
     if (!tipo) return original()
     await ir(v, desde)
-    const { c, x } = pintar(v, w, h, LADO), flujo = c.captureStream(30)
+    const { c, x } = pintar(v, w, h, q.lado), flujo = c.captureStream(30)
     let ac: AudioContext | null = null
     try { ac = new AudioContext(); await Promise.race([ac.resume(), new Promise((r) => setTimeout(r, 400))]); if (ac.state === 'running') { const s = ac.createMediaStreamDestination(); ac.createMediaElementSource(v).connect(s); flujo.addTrack(s.stream.getAudioTracks()[0]!); v.muted = false } } catch { v.muted = true }
-    const g = new MediaRecorder(flujo, { mimeType: tipo, videoBitsPerSecond: 2_400_000, audioBitsPerSecond: 64_000 }), trozos: Blob[] = []
+    const g = new MediaRecorder(flujo, { mimeType: tipo, videoBitsPerSecond: q.bits, audioBitsPerSecond: 64_000 }), trozos: Blob[] = []
     g.ondataavailable = (e) => { if (e.data.size) trozos.push(e.data) }
     const fin = new Promise<void>((ok, no) => { g.onstop = () => ok(); g.onerror = () => no(new Error('grabador')) })
     let vivo = true, visto = Date.now(), ult = -1

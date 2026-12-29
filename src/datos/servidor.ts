@@ -86,8 +86,9 @@ export async function subirVideo(yo: string, ejercicioId: string, f: File) {
 export async function urlVideo(ruta: string) { const { data, error } = await (await servidor()).storage.from('videos').createSignedUrl(ruta, 3600); if (error) throw error; return data.signedUrl }
 
 // ——— Vídeos, fotos y notas de voz del chat ———
+export type Cajon = 'envios' | 'fotos' | 'tecnica'
 /** Sube con aviso de avance. Repetirlo tras un corte no duplica: si ya estaba, vale. */
-export async function subirEnvio(ruta: string, b: Blob, avance: (k: number) => void, almacen: 'envios' | 'fotos' = 'envios') {
+export async function subirEnvio(ruta: string, b: Blob, avance: (k: number) => void, almacen: Cajon = 'envios') {
   const { data: { session } } = await (await servidor()).auth.getSession()
   await new Promise<void>((ok, no) => {
     const x = new XMLHttpRequest(); x.open('POST', `${DIR}/storage/v1/object/${almacen}/${ruta}`)
@@ -97,14 +98,57 @@ export async function subirEnvio(ruta: string, b: Blob, avance: (k: number) => v
     x.onerror = x.ontimeout = () => no(new Error('network')); x.send(b)
   })
 }
-export async function urlEnvio(ruta: string, almacen: 'envios' | 'fotos' = 'envios') { const { data, error } = await (await servidor()).storage.from(almacen).createSignedUrl(ruta, 3600); if (error) throw error; return data.signedUrl }
-export async function quitarEnvios(rutas: string[], almacen: 'envios' | 'fotos' = 'envios') { const { error } = await (await servidor()).storage.from(almacen).remove(rutas); if (error) throw error }
+export async function urlEnvio(ruta: string, almacen: Cajon = 'envios') { const { data, error } = await (await servidor()).storage.from(almacen).createSignedUrl(ruta, 3600); if (error) throw error; return data.signedUrl }
+export async function quitarEnvios(rutas: string[], almacen: Cajon = 'envios') { const { error } = await (await servidor()).storage.from(almacen).remove(rutas); if (error) throw error }
 /** Todos los archivos de un cliente: antes de borrar su cuenta o al retirar el permiso */
 export async function vaciarEnvios(atletaId: string) {
-  for (const almacen of ['envios', 'fotos'] as const) await vaciarCarpeta(almacen, atletaId)
+  for (const almacen of ['envios', 'fotos', 'tecnica'] as const) await vaciarCarpeta(almacen, atletaId)
 }
 async function vaciarCarpeta(almacen: string, atletaId: string) {
   const s = (await servidor()).storage.from(almacen)
   for (;;) { const { data, error } = await s.list(atletaId, { limit: 100 }); if (error) throw error; if (!data.length) return; const q = await s.remove(data.map((f) => `${atletaId}/${f.name}`)); if (q.error) throw q.error; if (!q.data.length) throw new Error('No se han podido borrar las fotos y los vídeos. Inténtalo de nuevo.') }
 }
+// ——— Coaching Studio: subidas que se retoman donde se cortaron ———
+/** Lo que admite el servidor en cada trozo (protocolo TUS): todos iguales menos el último */
+export const TROZO = 6 * 1024 * 1024
+class Definitivo extends Error {}
+const b64 = (t: string) => btoa(unescape(encodeURIComponent(t)))
+/** Manda un trozo con aviso de avance. Devuelve hasta dónde ha llegado el servidor. */
+const mandar = (url: string, cab: Record<string, string>, b: Blob, desde: number, total: number, avance: (k: number) => void, corta?: AbortSignal) => new Promise<number>((ok, no) => {
+  const x = new XMLHttpRequest(); x.open('PATCH', url); for (const [k, v] of Object.entries(cab)) x.setRequestHeader(k, v)
+  x.setRequestHeader('upload-offset', String(desde)); x.setRequestHeader('content-type', 'application/offset+octet-stream')
+  x.upload.onprogress = (e) => avance((desde + e.loaded) / total)
+  x.onload = () => { if (x.status === 204 || x.status === 200) ok(Number(x.getResponseHeader('upload-offset'))); else no(x.status === 404 || x.status === 410 ? new Error('caducada') : x.status === 409 || x.status >= 500 ? new Error('network') : new Definitivo('El servidor no ha aceptado el archivo.')) }
+  x.onerror = x.ontimeout = () => no(new Error('network')); x.onabort = () => no(new DOMException('', 'AbortError')); corta?.addEventListener('abort', () => x.abort()); x.send(b)
+})
+/**
+ * Sube un archivo grande por trozos. `recordar` guarda en el dispositivo por dónde va: tras un corte, o al volver a abrir la app, sigue desde ahí
+ * y no desde el principio. Lo pequeño va de una vez, que es más rápido.
+ */
+export async function subirPorPartes(ruta: string, b: Blob, avance: (k: number) => void, seguir: { url?: string; recordar: (url?: string) => Promise<void> }, trozo = TROZO) {
+  if (b.size <= trozo) return subirEnvio(ruta, b, avance, 'tecnica')
+  const { data: { session } } = await (await servidor()).auth.getSession(), cab = { authorization: `Bearer ${session?.access_token}`, apikey: CLAVE!, 'tus-resumable': '1.0.0' }
+  let url = seguir.url, van = 0
+  if (url) { const r = await fetch(url, { method: 'HEAD', headers: cab }); if (r.ok) van = Number(r.headers.get('upload-offset') ?? 0); else if (r.status >= 500) throw new Error('network'); else { url = undefined; await seguir.recordar() } }
+  if (!url) {
+    const r = await fetch(`${DIR}/storage/v1/upload/resumable`, { method: 'POST', headers: { ...cab, 'upload-length': String(b.size), 'x-upsert': 'false', 'upload-metadata': `bucketName ${b64('tecnica')},objectName ${b64(ruta)},contentType ${b64(b.type.split(';')[0]!)},cacheControl ${b64('31536000')}` } })
+    if (r.status === 409 || (r.status === 400 && /exists|duplicate/i.test(await r.clone().text()))) return // ya estaba entero
+    if (!r.ok) throw r.status >= 500 ? new Error('network') : new Error(r.status === 413 ? 'El archivo pesa demasiado.' : 'El servidor no ha aceptado el archivo.')
+    url = new URL(r.headers.get('location')!, DIR).href; await seguir.recordar(url)
+  }
+  while (van < b.size) {
+    try { van = await mandar(url, cab, b.slice(van, van + trozo), van, b.size, avance) }
+    catch (e) { if ((e as Error).message === 'caducada') { await seguir.recordar(); throw new Error('network') } if (e instanceof Definitivo) await seguir.recordar(); throw e }
+  }
+  avance(1); await seguir.recordar()
+}
+/** Trae el archivo entero, con aviso de avance: una vez aquí se ve sin conexión y se recorre fotograma a fotograma sin esperas */
+export async function bajar(ruta: string, avance: (k: number) => void, almacen: Cajon = 'tecnica'): Promise<Blob> {
+  const r = await fetch(await urlEnvio(ruta, almacen)); if (!r.ok || !r.body) throw new Error('No se ha podido descargar el archivo.')
+  const total = Number(r.headers.get('content-length')) || 0, l = r.body.getReader(), t: BlobPart[] = []; let van = 0
+  for (;;) { const { done, value } = await l.read(); if (done) break; t.push(value); van += value.length; if (total) avance(Math.min(1, van / total)) }
+  return new Blob(t, { type: r.headers.get('content-type')?.split(';')[0] || 'video/mp4' })
+}
+/** Pasa un vídeo del chat, que caduca, a la carpeta de técnica. Lo copia el propio servidor: no se descarga ni se vuelve a subir. */
+export async function guardarDelChat(de: string, a: string) { const { error } = await (await servidor()).storage.from('envios').copy(de, a, { destinationBucket: 'tecnica' }); if (error) throw error }
 export async function borrarVideo(ruta: string) { await (await servidor()).storage.from('videos').remove([ruta]) }

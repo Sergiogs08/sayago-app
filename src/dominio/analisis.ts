@@ -1,5 +1,5 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores, Vitrina } from './tipos.ts'
+import type { Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { molestia } from './molestia.ts'
@@ -17,6 +17,8 @@ export interface Expediente {
   medidas: (Medida & { id: string })[]; /** cuestionario de entrada, también a medias */ inicial: Inicial | null
   /** vacaciones, bajas y viajes, por fecha */ pausas: (Pausa & { id: string })[]
   /** medallas y validaciones de su preparador, por fecha */ reconocimientos: (Reconocimiento & { id: string })[]; /** lo que el atleta elige y aprende en Arena */ vitrina: (Vitrina & { id: string })[]
+  /** Coaching Studio, de antiguo a reciente */ tomas: (Toma & { id: string })[]; correcciones: (Correccion & { id: string })[]; evaluaciones: (Evaluacion & { id: string })[]; ecos: (Eco & { id: string })[]; cines: (Cine & { id: string })[]
+  /** por lo que se ha visto */ acuses: Map<string, Acuse>; /** por ejercicio */ pasaportes: Map<string, Pasaporte & { id: string }>
 }
 export type Ejercicios = Map<string, Ejercicio>
 export type Alimentos = Map<string, Alimento>
@@ -44,6 +46,9 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
     reconocimientos: sacar<Reconocimiento>('reconocimiento').sort((a, b) => a.fecha.localeCompare(b.fecha)), vitrina: sacar<Vitrina>('vitrina'),
     pausas: sacar<Pausa>('pausa').sort((a, b) => a.desde.localeCompare(b.desde)),
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
+    tomas: sacar<Toma>('toma').sort((a, b) => a.creada.localeCompare(b.creada)), correcciones: sacar<Correccion>('correccion').sort((a, b) => a.creada.localeCompare(b.creada)), evaluaciones: sacar<Evaluacion>('evaluacion').sort((a, b) => a.at.localeCompare(b.at)),
+    ecos: sacar<Eco>('eco').sort((a, b) => a.creada.localeCompare(b.creada)), cines: sacar<Cine>('cine').sort((a, b) => a.semana.localeCompare(b.semana) || a.creada.localeCompare(b.creada)),
+    acuses: new Map(sacar<Acuse>('acuse').map((a) => [a.sobre, a])), pasaportes: new Map(sacar<Pasaporte>('pasaporte').map((p) => [p.ejercicioId, p])),
     objetivos: sacar<Objetivo>('objetivo').sort((a, b) => a.creado.localeCompare(b.creado)), notas: sacar<Nota>('nota').sort((a, b) => b.at.localeCompare(a.at)),
   }
 }

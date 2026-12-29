@@ -5,6 +5,7 @@ import type { Expediente } from '../dominio/analisis.ts'
 import { finBloque, semanaBloque } from '../dominio/bloque.ts'
 import { corta, diasEntre, hace, hoy, iso, lunes, sumar } from '../dominio/fechas.ts'
 import { ESTADOS_VIDEO, VIDEO, videosDe, type EstadoVideo } from '../dominio/notas.ts'
+import { porMirar } from '../dominio/tecnica.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { Lamina, Segmento } from '../ui/piezas.tsx'
 import './planificar.css'
@@ -17,7 +18,7 @@ export function Planificar() {
   return <Lamina titulo="Planificar" ancho={1320}><div className="pila ancha">
     <header className="fila entre envuelve"><h1>Planificar</h1><nav className="fila envuelve" aria-label="Recursos"><Link className="boton chico" href="/biblioteca">Ejercicios</Link><Link className="boton chico" href="/equipo/nutricion">Nutrición del equipo</Link><Link className="boton chico" href="/planificar/intervenciones">Cambios y resultados</Link></nav></header>
     {xs.length ? <Mapa xs={xs} /> : <p className="suave">Cuando tengas clientes, aquí verás cuándo termina el plan de cada uno.</p>}
-    <div className="rev neg"><Videos />
+    <div className="rev neg"><div className="pila ancha"><Series xs={xs} /><Videos /></div>
       <aside className="pila ancha">
         {borradores.length > 0 && <section className="pila junta"><h2>Borradores</h2><ul className="lista">{borradores.map(({ x, p }) => <li key={p.id}><Link className="fila-boton" href={`/equipo/${x.id}/${p.tipo}`}><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{p.tipo === 'rutina' ? 'Rutina' : 'Dieta'} empezada {hace(iso(new Date(p.creado)), ref)}</span></span></Link></li>)}</ul></section>}
         {altas.length > 0 && <section className="pila junta"><h2>Sin ningún plan</h2><ul className="lista">{altas.map((x) => <li key={x.id}><Link className="fila-boton" href={`/equipo/${x.id}`}><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{x.inicial?.enviada ? 'Ya ha respondido el cuestionario' : 'Falta su cuestionario'}</span></span></Link></li>)}</ul></section>}
@@ -37,15 +38,21 @@ function Mapa({ xs }: { xs: Expediente[] }) {
           {sig?.contenido.bloque && sig.contenido.bloque.inicio < fin && <i className="tramo sig" style={{ left: `${pos(sig.contenido.bloque.inicio)}%`, width: `${pos(sumar(finBloque(sig.contenido)!, 1)) - pos(sig.contenido.bloque.inicio)}%` }} />}
           {dieta && dieta >= l0 && dieta < fin && <i className="fin-dieta" title={`Fin de dieta el ${corta(dieta)}`} style={{ left: `${pos(dieta)}%` }} />}</div></Link> })}</div></section>
 }
+/** Series que han llegado al estudio y nadie ha mirado todavía */
+function Series({ xs }: { xs: Expediente[] }) {
+  const d = useDatos(), ref = hoy(), ts = xs.flatMap((x) => porMirar(x).map((q) => ({ ...q, x }))).sort((a, b) => a.t.creada.localeCompare(b.t.creada))
+  if (!ts.length) return null
+  return <section className="pila junta"><h2>Series por corregir</h2><ul className="lista">{ts.map(({ x, t, que, ir }) => <li key={t.id}><Link className="fila-boton" href={ir}>{t.mini && <span className="mini-toma"><img src={t.mini} alt="" /></span>}<span className="crece"><b>{x.ficha.nombre}</b><br />{d.ejercicios.get(t.ejercicioId)?.nombre}<br /><span className="suave chica">{que === 'validar' ? 'Ha vuelto a grabarlo ' : 'Llegó '}{hace(t.fecha, ref)}</span></span></Link></li>)}</ul></section>
+}
 type Ver = EstadoVideo | 'todos'
-/** Vídeos de técnica de todo el equipo. El estado va en las notas privadas, así que es el mismo en todos los dispositivos. */
+/** Vídeos que han llegado por mensaje. El estado va en las notas privadas, así que es el mismo en todos los dispositivos. */
 function Videos() {
   const d = useDatos(), { avisar } = useMarco(), ref = hoy(), [ver, pon] = useState<Ver>('pendiente'), yo = d.usuario.id
   const vs = d.atletas.flatMap((x) => videosDe(x, d.charla(x.id), yo).map((v) => ({ ...v, x }))).sort((a, b) => a.m.creado.localeCompare(b.m.creado)), lista = ver === 'todos' ? [...vs].reverse() : vs.filter((v) => v.estado === ver), poner = (x: Expediente, id: string, e: EstadoVideo) => d.guardar('nota', VIDEO + id, x.id, { texto: e, at: new Date().toISOString() })
   // antes el estado se guardaba solo en este navegador: se pasa a la cuenta la primera vez y se borra de aquí
   useEffect(() => { void (async () => { try { for (const v of vs) { const k = `sayago:video:${yo}:${v.x.id}:${v.m.id}`, q = localStorage.getItem(k); if (!q) continue; if (v.x.notas.some((n) => n.id === VIDEO + v.m.id) || await poner(v.x, v.m.id, q === 'Corregido' ? 'corregido' : 'otra')) localStorage.removeItem(k) } } catch { /* sin almacenamiento local no hay nada que pasar */ } })() }, [vs.length]) // eslint-disable-line
   const marca = async (x: Expediente, id: string, e: EstadoVideo, antes: EstadoVideo) => { if (await poner(x, id, e)) avisar(`${ESTADOS_VIDEO[e]}.`, { texto: 'Deshacer', hacer: () => void poner(x, id, antes) }) }
-  return <section className="pila"><h2>Vídeos de técnica</h2><Segmento nombre="Vídeos" v={ver} op={[['pendiente', 'Por ver'], ['otra', 'Repetir'], ['corregido', 'Corregidos'], ['todos', 'Todos']]} alCambiar={pon} />
+  return <section className="pila"><h2>Vídeos del chat</h2><Segmento nombre="Vídeos" v={ver} op={[['pendiente', 'Por ver'], ['otra', 'Repetir'], ['corregido', 'Corregidos'], ['todos', 'Todos']]} alCambiar={pon} />
     {lista.length ? <ul className="lista">{lista.slice(0, 40).map((v) => <li key={v.m.id} className="video-fila"><Link className="fila-boton" href={`/equipo/${v.x.id}/mensajes/${encodeURIComponent(v.m.id)}`}><span className="crece"><b>{v.x.ficha.nombre}</b><br />{v.titulo}<br /><span className="suave chica">{hace(iso(new Date(v.m.creado)), ref).replace(/^./, (c) => c.toUpperCase())}{ver === 'todos' ? `. ${ESTADOS_VIDEO[v.estado]}` : ''}</span></span></Link>
       <div className="fila">{v.estado !== 'corregido' && <button type="button" className="boton chico" onClick={() => void marca(v.x, v.m.id, 'corregido', v.estado)}>Corregido</button>}{v.estado === 'pendiente' && <button type="button" className="boton chico" onClick={() => void marca(v.x, v.m.id, 'otra', v.estado)}>Pedida otra</button>}{v.estado === 'corregido' && <button type="button" className="enlace" onClick={() => void marca(v.x, v.m.id, 'pendiente', v.estado)}>Volver a abrir</button>}</div></li>)}</ul>
       : <p className="suave">{ver === 'pendiente' ? vs.length ? 'Todos corregidos.' : 'Cuando un cliente te mande un vídeo de una serie, aparecerá aquí.' : 'Ninguno.'}</p>}

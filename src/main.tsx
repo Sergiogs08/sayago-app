@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/archivo/wdth.css'
 import './estilos/base.css'
+import './estilos/estudio.css'
 import { vigilaVersion } from './ui/version.ts'
 import { instalada, sistema } from './ui/instalar.ts'
 import { App } from './ui/App.tsx'

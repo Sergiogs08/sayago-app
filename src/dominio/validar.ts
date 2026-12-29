@@ -63,15 +63,38 @@ export const MAX_AUDIO = 420_000
 const voz: V = (x, r) => typeof x === 'string' && x.length <= MAX_AUDIO && /^data:audio\/(mp4|webm|ogg|mpeg)(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+/=]+$/.test(x) ? x : no(r, 'nota de voz no válida')
 const clave: V = (x, r) => typeof x === 'string' && /^[\w:-]{1,60}$/.test(x) ? x : no(r, 'clave no válida')
 const nota5 = nro(1, 5), nota10 = nro(0, 10)
+// ——— Coaching Studio ———
+const guardado: V = (x, r) => typeof x === 'string' && /^[\w-]{1,40}\/[0-9a-f-]{36}\.(mp4|mov|webm|m4a|weba)$/.test(x) ? x : no(r, 'archivo no válido')
+const archivo = obj({ ruta: guardado, dur: opc(nro(0, 7200)), ancho: opc(nro(0, 8000)), alto: opc(nro(0, 8000)), bytes: opc(nro(0, 1e9)), imagen: opc(uno(true)) })
+const ms = nro(0, 36e5), coord = nro(-20000, 30000), modo2 = uno('solo', 'lado', 'capa')
+const figura = obj({ id: txt(40), tipo: uno('linea', 'flecha', 'circulo', 'punto', 'libre', 'angulo', 'texto'), c: nro(0, 5), g: nro(1, 3), p: lista(coord, 800), en: nro(0, 7200), dura: nro(-1, 7200), t: opc(ms), q: opc(ms), ms: opc(nro(0, 60000)), txt: opc(txt(120)), dos: opc(uno(true)), esc: opc(id) })
+const FORMA_EV: Record<string, V[]> = { v: [nro(0, 7200), nro(0, 4)], z: [nro(1, 8), coord, coord], m: [modo2, nro(0, 1), nro(-7200, 7200), nro(0.1, 10)], p: [coord, coord], e: [nro(0, 60)] }
+const evento: V = (x, r) => { const f = Array.isArray(x) ? FORMA_EV[x[0] as string] : undefined; return !f || (x as unknown[]).length !== f.length + 2 ? no(r, 'suceso no válido') : [(x as unknown[])[0], ms((x as unknown[])[1], r), ...f.map((v, i) => v((x as unknown[])[i + 2], r))] }
+const narracion = obj({ dur: ms, voz: opc(archivo), ev: lista(evento, 6000) }), figuras = lista(figura, 400)
+const foto2 = obj({ ruta, fecha })
+const escena: V = (x, r) => {
+  const b = obj({ id, titulo: txt(80), tipo: uno('portada', 'cifras', 'grafica', 'fotos', 'video', 'texto') })(x, r) as { tipo: string }
+  return { ...b, ...(obj(b.tipo === 'portada' ? { texto: opc(txt(300)) } : b.tipo === 'cifras' ? { datos: lista(obj({ t: txt(40), v: txt(20), u: opc(txt(12)), antes: opc(txt(30)) }), 8) }
+    : b.tipo === 'grafica' ? { forma: uno('linea', 'barras'), u: txt(12), puntos: lista(obj({ e: txt(16), v: nro(-1e6, 1e7) }), 120), texto: opc(txt(200)) } : b.tipo === 'fotos' ? { a: foto2, b: foto2 }
+    : b.tipo === 'video' ? { tomaId: id, con: opc(id) } : { puntos: lista(txt(200), 6) })(x, r) as object) }
+}
 
 const ESQUEMAS: Record<Clase, V> = {
+  toma: obj({ ejercicioId: id, archivo, mini: opc(txt(16000)), fps: opc(nro(1, 480)), angulo: opc(uno('lado', 'frente', 'detras', 'diagonal')), fecha, creada: instante, serie: opc(obj({ kg: nro(0, 1000), reps: nro(0, 200), rir: opc(nro(0, 10)) })), sesionId: opc(id), itemId: opc(id), nota: opc(txt(500)), de: opc(id), lista: opc(instante), sinVideo: opc(instante) }),
+  correccion: obj({ ejercicioId: id, tomaId: id, con: opc(id), modo: opc(modo2), desfase: opc(nro(-7200, 7200)), compas: opc(nro(0.1, 10)), opacidad: opc(nro(0, 1)), titulo: txt(80), texto: txt(1500), errores: lista(txt(60), 8), figuras, apuntes: lista(obj({ id: txt(40), en: nro(0, 7200), texto: txt(300) }), 40), narracion: opc(narracion), sigue: opc(id), estado: uno('borrador', 'enviada', 'cerrada'), creada: instante, enviada: opc(instante), para: opc(fecha), lista: opc(instante) }),
+  acuse: obj({ sobre: id, tipo: uno('correccion', 'eco', 'cine'), primera: instante, ultima: instante, veces: nro(0, 1e5), respuesta: opc(uno('entendida', 'duda')), texto: opc(txt(500)), at: opc(instante) }),
+  evaluacion: obj({ ejercicioId: id, tomaId: id, correccionId: opc(id), veredicto: uno('conseguida', 'casi', 'todavia', 'bien'), notas: mapa(uno(1, 2, 3), 12), texto: txt(1500), at: instante }),
+  pasaporte: obj({ ejercicioId: id, criterios: lista(obj({ id: txt(40), nombre: txt(60) }), 8), mejor: opc(id), reevaluar: opc(fecha) }),
+  eco: obj({ ejercicioId: id, texto: txt(300), voz: opc(archivo), cuando: uno('antes', 'entre', 'ultima'), correccionId: opc(id), activa: bool, creada: instante, lista: opc(instante) }),
+  cine: obj({ titulo: txt(80), semana: fecha, escenas: lista(escena, 16), figuras, narracion: opc(narracion), estado: uno('borrador', 'enviada'), creada: instante, enviada: opc(instante), lista: opc(instante) }),
   inicial: obj({
     meta: opc(txt(300)), para: opc(fecha), experiencia: opc(uno('nada', 'menos1', 'de1a3', 'mas3')), dias: opc(lista(nro(1, 7), 7)), minutos: opc(nro(10, 300)), lugar: opc(uno('gimnasio', 'casa', 'ambos')), material: opc(txt(500)), gusta: opc(txt(500)), evita: opc(txt(500)),
     lesiones: opc(txt(500)), salud: opc(txt(450)), comidas: opc(nro(1, 8)), horario: opc(uno('mañana', 'mediodía', 'tarde', 'noche')), alergias: opc(txt(500)), noCome: opc(txt(500)), trabajo: opc(uno('sentado', 'de pie', 'físico')), sueno: opc(nro(0, 24)), alturaCm: opc(nro(100, 230)), nacimiento: opc(nro(1920, 2020)), sexo: opc(uno('hombre', 'mujer')), mas: opc(txt(1000)), enviada: opc(instante),
   }),
   plantilla: (x, r) => {
-    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
+    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio', 'indicacion') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
     if (b.tipo === 'criterio') return { ...b, criterio: obj({ sesiones: uno(3, 4, 5), caida: uno(1, 2, 3), rir: uno(0, 1, 2) })(o.criterio, 'criterio'), ...(o.para !== undefined && { para: obj({ atletaId: id, ejercicioId: opc(id) })(o.para, 'para') }) }
+    if (b.tipo === 'indicacion') return { ...b, ...(obj({ texto: txt(300), voz: opc(archivo), ejercicioId: opc(id), error: opc(txt(60)) })(o, r) as object) }
     return b.tipo === 'mensaje' ? { ...b, texto: txt(2000)(o.texto, 'texto') } : { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)(o.contenido, 'contenido') }
   },
   atleta: obj({

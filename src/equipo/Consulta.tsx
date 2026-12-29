@@ -5,6 +5,7 @@ import { preguntar, TEMAS, type Contexto, type Respuesta } from '../dominio/cons
 import { cuotas } from '../dominio/cuotas.ts'
 import { hoy, iso } from '../dominio/fechas.ts'
 import { videosDe } from '../dominio/notas.ts'
+import { porMirar } from '../dominio/tecnica.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import './consulta.css'
 
@@ -12,7 +13,7 @@ export function useConsulta(): (q: string) => Respuesta {
   const d = useDatos(), ref = hoy()
   const c: Contexto = {
     xs: d.atletas, ej: d.ejercicios, al: d.alimentos, ref,
-    videos: (id) => videosDe(d.expediente(id)!, d.charla(id), d.usuario.id).filter((v) => v.estado !== 'corregido').map((v) => ({ titulo: v.titulo + (v.estado === 'otra' ? ' (pedida otra serie)' : ''), fecha: iso(new Date(v.m.creado)), ir: `/equipo/${id}/mensajes/${encodeURIComponent(v.m.id)}` })),
+    videos: (id) => [...porMirar(d.expediente(id)!).map(({ t, que, ir }) => ({ titulo: (d.ejercicios.get(t.ejercicioId)?.nombre ?? 'Una serie') + (que === 'validar' ? ' (ha vuelto a grabarlo)' : ''), fecha: t.fecha, ir })), ...videosDe(d.expediente(id)!, d.charla(id), d.usuario.id).filter((v) => v.estado !== 'corregido').map((v) => ({ titulo: v.titulo + (v.estado === 'otra' ? ' (pedida otra serie)' : ''), fecha: iso(new Date(v.m.creado)), ir: `/equipo/${id}/mensajes/${encodeURIComponent(v.m.id)}` }))],
     debe: (id) => cuotas([d.expediente(id)!]).reduce((a, q) => a + (!q.anulada && !q.cobro && q.vence < ref ? q.centimos : 0), 0),
   }
   return (q) => preguntar(q, c)

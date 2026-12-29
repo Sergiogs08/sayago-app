@@ -34,6 +34,7 @@ import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const Arena = lazy(() => import('../arena/ui/Arena.tsx'))
+const Tecnica = lazy(() => import('../estudio/Tecnica.tsx').then((m) => ({ default: m.Tecnica })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -50,7 +51,7 @@ export function App() {
 function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
-    const s = await Almacen.abrir(a.modo, a.usuario, __DEMO__ && a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
+    const m = __DEMO__ && a.modo === 'demo' ? await import('../datos/demo.ts') : undefined, s = await Almacen.abrir(a.modo, a.usuario, m?.datosDemo, m?.MUESTRAS)
     localStorage.setItem(ACCESO, JSON.stringify(a)); localStorage.removeItem('sayago-salida'); fijarAlmacen(s); ponAlmacen(s)
   }, [])
   const [fallo, errorLocal] = useState(false)
@@ -60,7 +61,7 @@ function Raiz() {
       try { a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') } catch { /* recuperar con la sesión */ }
       if (a?.modo === 'demo') {
         if (__DEMO__) return abrir(a)
-        localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2')
+        localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2'); indexedDB.deleteDatabase('sayago-demo-3')
         return
       }
       if (localStorage.getItem('sayago-salida') || !configurado || !localStorage.getItem('sayago-sesion')) return
@@ -112,6 +113,7 @@ function activa(ruta:string,r:string){
  if(ruta.startsWith('/equipo/'))return r==='/clientes'
  if(ruta==='/progreso/logros'||ruta==='/arena'||ruta.startsWith('/arena/'))return r==='/arena'
  if(/^\/(dia|cuerpo|medidas|revision|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
+ if(/^\/(tecnica|correccion)(\/|$)/.test(ruta))return r==='/entreno'
  return ruta===r||ruta.startsWith(r+'/')||(r==='/hoy'&&ruta==='/cuestionario')
 }
 const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','biblioteca'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','progreso']]
@@ -155,7 +157,9 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
               {d.ampliado(yo) ? <Route path="/dia/:fecha?">{(p) => <MiDia fecha={p.fecha} />}</Route> : <Route path="/dia/:fecha?"><Redirect to="/permiso" replace /></Route>}
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
-              <Route path="/permiso">{d.ampliado(yo) ? <Redirect to="/dia" replace /> : <Consentimiento ampliar />}</Route>
+              <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={p.que} /></Suspense>}</Route>
+              <Route path="/correccion/:id">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
+              <Route path="/permiso">{d.tecnica(yo) ? <Redirect to={new URLSearchParams(location.search).get('para') === 'tecnica' ? '/tecnica' : '/dia'} replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
               <Route path="/mensajes"><Chat atletaId={yo} con="Tu preparador" /></Route>

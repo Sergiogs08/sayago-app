@@ -3,8 +3,8 @@ import type { Alimentos, Ejercicios, Expediente } from '../dominio/analisis.ts'
 import type { ClasePendiente, Pendiente } from '../dominio/pendientes.ts'
 
 export type Grupo = 'todo' | 'revisiones' | 'mensajes' | 'videos' | 'planes' | 'seguir' | 'senales' | 'cobros'
-export const GRUPOS: [Grupo, string][] = [['todo', 'Todo'], ['revisiones', 'Revisiones'], ['mensajes', 'Mensajes'], ['videos', 'Vídeos'], ['planes', 'Planes'], ['seguir', 'Seguimiento'], ['senales', 'Señales'], ['cobros', 'Cobros']]
-const DE: Record<ClasePendiente, Grupo> = { revision: 'revisiones', mensajes: 'mensajes', video: 'videos', borrador: 'planes', 'sin-plan': 'planes', caduca: 'planes', cuestionario: 'planes', 'sin-registrar': 'seguir', medidas: 'seguir', pausa: 'seguir', vuelta: 'seguir', reevaluar: 'seguir', cobro: 'cobros' }
+export const GRUPOS: [Grupo, string][] = [['todo', 'Todo'], ['revisiones', 'Revisiones'], ['mensajes', 'Mensajes'], ['videos', 'Técnica'], ['planes', 'Planes'], ['seguir', 'Seguimiento'], ['senales', 'Señales'], ['cobros', 'Cobros']]
+const DE: Record<ClasePendiente, Grupo> = { revision: 'revisiones', mensajes: 'mensajes', video: 'videos', borrador: 'planes', 'sin-plan': 'planes', caduca: 'planes', cuestionario: 'planes', 'sin-registrar': 'seguir', medidas: 'seguir', pausa: 'seguir', vuelta: 'seguir', reevaluar: 'seguir', cobro: 'cobros', validar: 'videos', tecnica: 'videos', duda: 'videos', repasar: 'videos', 'sin-grabar': 'videos' }
 /** Una línea por persona: lo más urgente delante y el resto detrás */
 export interface Turno { id: string; x: Expediente; f: Informe; ps: Pendiente[] }
 

@@ -137,7 +137,36 @@ export interface Inicial {
 /** Coach DNA: con cuántas sesiones, qué caída y qué esfuerzo un preparador quiere que se le avise */
 export interface Criterio { /** sesiones seguidas que se miran */ sesiones: 3 | 4 | 5; /** repeticiones de menos con el mismo peso */ caida: 1 | 2 | 3; /** RIR igual o por debajo de este en todas */ rir: 0 | 1 | 2 }
 /** Trabajo del preparador para usar con cualquiera: planes enteros y respuestas escritas. Los clientes no la ven. */
-export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } })
+export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } } | { tipo: 'indicacion'; /** la voz vive en la carpeta del preparador y vale para todos sus clientes */ texto: string; voz?: Archivo; ejercicioId?: string; error?: string })
+
+// ——— Coaching Studio ———
+/** Archivo privado del estudio. Nunca se reescribe: lo que se dibuja o se dice encima va aparte. */
+export interface Archivo { ruta: string; /** segundos */ dur?: number; ancho?: number; alto?: number; bytes?: number; /** la voz viene con la imagen del preparador */ imagen?: boolean }
+export type Angulo = 'lado' | 'frente' | 'detras' | 'diagonal'
+/** Una serie grabada para mirar la técnica */
+export interface Toma { ejercicioId: string; archivo: Archivo; mini?: string; fps?: number; angulo?: Angulo; fecha: string; creada: string; serie?: { kg: number; reps: number; rir?: number | null }; sesionId?: string; itemId?: string; nota?: string; /** corrección a la que responde */ de?: string; /** el archivo ya ha llegado al servidor */ lista?: string; /** se liberó el archivo y queda la ficha */ sinVideo?: string }
+export type TipoFigura = 'linea' | 'flecha' | 'circulo' | 'punto' | 'libre' | 'angulo' | 'texto'
+/** Trazo sobre el vídeo. Coordenadas de 0 a 10.000 respecto a la imagen: valen para cualquier pantalla. */
+export interface Figura { id: string; tipo: TipoFigura; c: number; g: number; p: number[]; /** segundo del vídeo en que se dibujó */ en: number; /** segundos que se queda; -1, todo el vídeo */ dura: number; /** milisegundo de la explicación en que aparece y en que se quita */ t?: number; q?: number; /** lo que se tardó en trazarla */ ms?: number; txt?: string; /** va sobre el segundo vídeo */ dos?: true; /** escena de la revisión en que está */ esc?: string }
+export type Modo2 = 'solo' | 'lado' | 'capa'
+/** v: vídeo en `pos` a `ritmo` (0, parado) · z: aumento y centro · m: comparación, transparencia y desfase del segundo · p: puntero (x negativa, oculto) · e: escena */
+export type Evento = ['v', number, number, number] | ['z', number, number, number, number] | ['m', number, Modo2, number, number, number] | ['p', number, number, number] | ['e', number, number]
+/** Explicación grabada: la voz manda y todo lo demás se rehace a partir de los sucesos, sin volver a crear el vídeo */
+export interface Narracion { /** milisegundos */ dur: number; voz?: Archivo; ev: Evento[] }
+export interface Apunte { id: string; /** segundo del vídeo */ en: number; texto: string }
+export interface Correccion { ejercicioId: string; tomaId: string; /** segunda toma con la que se compara */ con?: string; modo?: Modo2; /** segundos que se adelanta la segunda y cuánto más deprisa va */ desfase?: number; compas?: number; opacidad?: number; titulo: string; texto: string; errores: string[]; figuras: Figura[]; apuntes: Apunte[]; narracion?: Narracion; /** corrección anterior a la que da continuidad */ sigue?: string; estado: 'borrador' | 'enviada' | 'cerrada'; creada: string; enviada?: string; /** para cuándo se le pide la nueva grabación */ para?: string; lista?: string }
+/** Lo que el atleta hace con lo que recibe: verlo, entenderlo o preguntar */
+export interface Acuse { sobre: string; tipo: 'correccion' | 'eco' | 'cine'; primera: string; ultima: string; veces: number; respuesta?: 'entendida' | 'duda'; texto?: string; at?: string }
+export type Veredicto = 'conseguida' | 'casi' | 'todavia' | 'bien'
+export interface Evaluacion { ejercicioId: string; tomaId: string; correccionId?: string; veredicto: Veredicto; /** criterio → 1 todavía no, 2 a veces, 3 siempre */ notas: Record<string, number>; texto: string; at: string }
+export interface Pasaporte { ejercicioId: string; criterios: { id: string; nombre: string }[]; mejor?: string; reevaluar?: string }
+export type Cuando = 'antes' | 'entre' | 'ultima'
+/** Indicación que vuelve a sonar cada vez que toca el ejercicio */
+export interface Eco { ejercicioId: string; texto: string; voz?: Archivo; cuando: Cuando; correccionId?: string; activa: boolean; creada: string; lista?: string }
+export interface Cifra { t: string; v: string; u?: string; antes?: string }
+export type Escena = { id: string; titulo: string } & ({ tipo: 'portada'; texto?: string } | { tipo: 'cifras'; datos: Cifra[] } | { tipo: 'grafica'; forma: 'linea' | 'barras'; u: string; puntos: { e: string; v: number }[]; texto?: string } | { tipo: 'fotos'; a: { ruta: string; fecha: string }; b: { ruta: string; fecha: string } } | { tipo: 'video'; tomaId: string; con?: string } | { tipo: 'texto'; puntos: string[] })
+/** Revisión semanal narrada. Las cifras se congelan al prepararla: enseña lo que había ese día. */
+export interface Cine { titulo: string; semana: string; escenas: Escena[]; figuras: Figura[]; narracion?: Narracion; estado: 'borrador' | 'enviada'; creada: string; enviada?: string; lista?: string }
 
 /** Lo que concede el preparador a una sola persona: una medalla firmada o el visto bueno a una habilidad técnica. Nadie más lo ve. */
 export type Reconocimiento =
@@ -149,6 +178,7 @@ export type Vitrina =
   | { tipo: 'leccion'; leccion: string; fecha: string }
 
 export interface Contenidos {
+  toma: Toma; correccion: Correccion; acuse: Acuse; evaluacion: Evaluacion; pasaporte: Pasaporte; eco: Eco; cine: Cine
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
   tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa; despensa: Despensa; excepcion: Excepcion; reconocimiento: Reconocimiento; vitrina: Vitrina

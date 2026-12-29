@@ -4,10 +4,14 @@ import { DECISION, PLAN_COBRO, PRUEBA } from '../dominio/notas.ts'
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { dietaDe, diferencias } from '../dominio/analisis.ts'
 import { diaSemana, hoy, lunes, sumar, num } from '../dominio/fechas.ts'
-import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, PautaSemana, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea } from '../dominio/tipos.ts'
+import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, PautaSemana, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea, Figura, Toma } from '../dominio/tipos.ts'
 
 /** Datos inventados. Ninguna persona, medida o historia es real. */
 import { PREPARADOR } from './demo-ids.ts'
+import { MINI1, MINI2, MINI3 } from './demo-video/minis.ts'
+import corta1 from './demo-video/sentadilla-corta.webm?url'
+import honda from './demo-video/sentadilla-entera.webm?url'
+import press from './demo-video/press.webm?url'
 import { conSemanas, pautaDescarga, sinBloque } from '../dominio/bloque.ts'
 const EJ = new Map(EJERCICIOS.map((e) => [e.id, e])), AL = new Map(ALIMENTOS.map((a) => [a.id, a]))
 const azar = (s: number) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
@@ -81,6 +85,8 @@ interface Perfil { id: string; n: string; kg: number; fuerza: number; nivel: Atl
 
 /** Días que le quedan a la rutina de algunos atletas */
 const CADUCA: Record<string, number> = { a01: 24, a06: 5, a11: -2 }
+/** Series de muestra: el modelo en 3D de la app, sin ninguna persona real */
+export const MUESTRAS: Record<string, string> = { 'a01/muestra-1.webm': corta1, 'a01/muestra-2.webm': honda, 'a01/muestra-3.webm': press, 'a04/muestra-4.webm': press, 'a08/muestra-5.webm': honda, 'a08/muestra-6.webm': corta1 }
 export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensaje[] } {
   const mensajes: Mensaje[] = []
   const w = (o: number) => ((diaSemana(ref) - 1 + o) % 7) + 1
@@ -100,7 +106,7 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
   ]
   const out: Registro[] = []
   const ts = (f: string, h: number, m = 0) => new Date(`${f}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`).getTime()
-  const poner = <K extends Clase>(clase: K, id: string, atletaId: string, datos: Contenidos[K], at: number, autor: string) => { out.push({ clase, id, atletaId, datos, at, autor }) }
+  const poner = <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K], at: number, autor: string) => { out.push({ clase, id, atletaId, datos, at, autor }) }
 
   P.forEach((p, n) => {
     const r = azar(101 + n * 77), alta = sumar(lunes(ref), -7 * p.sem), rut = p.rutina(p.dias), die = p.id === 'a01' ? menuSemanal(p.kg, p.kcal, p.dias) : dieta(p.kg, p.kcal), rx = azar(900 + n), ry = azar(5000 + n), litros = Math.round(p.kg * 0.4) / 10
@@ -215,5 +221,29 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
     }
     if (p.id === 'a02') { valida('tec:sentadilla', 21, 'Profundidad estable en las cuatro series.'); lee('rir') }
   })
+  estudioDemo(ref, ts, poner)
   return { registros: out, mensajes }
+}
+/** Coaching Studio en marcha: un ciclo a medias en Marcos, otro cerrado en Elena y una serie sin mirar en Carmen */
+function estudioDemo(ref: string, ts: (f: string, h: number, m?: number) => number, poner: <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K], at: number, autor: string) => void) {
+  const en = (d: number, h: number, m = 0) => new Date(ts(sumar(ref, d), h, m)).toISOString(), at = (d: number, h: number, m = 0) => ts(sumar(ref, d), h, m)
+  const toma = (a: string, n: number, d: number, ejercicioId: string, mini: string, mas: Partial<Toma>) => poner('toma', `${a}-tm${n}`, a, { ejercicioId, archivo: { ruta: `${a}/muestra-${n}.webm`, dur: 8, ancho: 360, alto: 640 }, mini, angulo: 'diagonal', fecha: sumar(ref, d), creada: en(d, 19), lista: en(d, 19, 2), ...mas }, at(d, 19), a)
+  const lineas = (y: number): Figura[] => [{ id: 'f1', tipo: 'linea', c: 0, g: 2, p: [1200, y, 7600, y], en: 3, dura: 2 }, { id: 'f2', tipo: 'flecha', c: 1, g: 2, p: [6900, 4600, 6900, y - 200], en: 3, dura: 2 }]
+  // Marcos: corregido, le falta volver a grabar; y una serie de press recién llegada
+  toma('a01', 1, -6, 'sentadilla', MINI1, { serie: { kg: 100, reps: 6, rir: 2 }, nota: '¿Bajo lo suficiente?' })
+  toma('a01', 3, -1, 'press-banca', MINI3, { serie: { kg: 72.5, reps: 7, rir: 1 } })
+  poner('correccion', 'a01-co1', 'a01', { ejercicioId: 'sentadilla', tomaId: 'a01-tm1', titulo: 'Un palmo más abajo', texto: 'Te quedas corto. Baja hasta que la cadera pase la rodilla y sube desde ahí, sin rebotar.', errores: ['Poca profundidad'], figuras: lineas(6300), apuntes: [{ id: 'p1', en: 1.2, texto: 'Aquí ya frenas la bajada.' }, { id: 'p2', en: 3, texto: 'La cadera tiene que llegar a esta línea.' }], estado: 'enviada', creada: en(-5, 9), enviada: en(-5, 9, 20), para: sumar(ref, 2), lista: en(-5, 9, 20) }, at(-5, 9, 20), PREPARADOR)
+  poner('eco', 'a01-ec1', 'a01', { ejercicioId: 'sentadilla', texto: 'Baja un palmo más y sube sin rebotar.', cuando: 'antes', correccionId: 'a01-co1', activa: true, creada: en(-5, 9, 20), lista: en(-5, 9, 20) }, at(-5, 9, 20), PREPARADOR)
+  poner('acuse', 'ac-a01-co1', 'a01', { sobre: 'a01-co1', tipo: 'correccion', primera: en(-5, 13), ultima: en(-4, 18), veces: 2, respuesta: 'entendida', at: en(-5, 13, 2) }, at(-4, 18), 'a01')
+  // Carmen: la primera que manda, sin mirar
+  toma('a04', 4, -1, 'press-banca', MINI3, { serie: { kg: 25, reps: 9, rir: 3 }, nota: 'No sé si toco bien el pecho.' })
+  // Elena: dos vueltas y conseguida
+  toma('a08', 6, -34, 'sentadilla', MINI1, { serie: { kg: 47.5, reps: 8, rir: 2 } })
+  toma('a08', 5, -20, 'sentadilla', MINI2, { serie: { kg: 47.5, reps: 8, rir: 2 }, de: 'a08-co1', nota: 'Esta vez he bajado más.' })
+  poner('correccion', 'a08-co1', 'a08', { ejercicioId: 'sentadilla', tomaId: 'a08-tm6', titulo: 'Baja hasta el final', texto: 'Mismo peso, pero llega abajo. Prefiero dos repeticiones menos y enteras.', errores: ['Poca profundidad'], figuras: lineas(6300), apuntes: [], estado: 'enviada', creada: en(-33, 10), enviada: en(-33, 10, 15), lista: en(-33, 10, 15) }, at(-33, 10, 15), PREPARADOR)
+  poner('acuse', 'ac-a08-co1', 'a08', { sobre: 'a08-co1', tipo: 'correccion', primera: en(-33, 14), ultima: en(-19, 11), veces: 3 }, at(-19, 11), 'a08')
+  poner('pasaporte', 'a08:pas:sentadilla', 'a08', { ejercicioId: 'sentadilla', criterios: [{ id: 'k1', nombre: 'Profundidad' }, { id: 'k2', nombre: 'Rodillas en línea con el pie' }], mejor: 'a08-tm5', reevaluar: sumar(ref, 22) }, at(-20, 21), PREPARADOR)
+  poner('evaluacion', 'a08-ev1', 'a08', { ejercicioId: 'sentadilla', tomaId: 'a08-tm5', correccionId: 'a08-co1', veredicto: 'conseguida', notas: { k1: 3, k2: 2 }, texto: 'Ahora sí. Sube peso con calma y no pierdas esto.', at: en(-20, 21) }, at(-20, 21), PREPARADOR)
+  poner('plantilla', 'ind-1', null, { tipo: 'indicacion', nombre: 'Baja un palmo más', creada: sumar(ref, -40), texto: 'Baja un palmo más y sube sin rebotar.', ejercicioId: 'sentadilla', error: 'Poca profundidad' }, at(-40, 10), PREPARADOR)
+  poner('plantilla', 'ind-2', null, { tipo: 'indicacion', nombre: 'Hombros atrás', creada: sumar(ref, -30), texto: 'Hombros atrás y abajo antes de sacar la barra.', ejercicioId: 'press-banca', error: 'Hombros adelantados' }, at(-30, 10), PREPARADOR)
 }
