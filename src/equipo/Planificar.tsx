@@ -4,7 +4,7 @@ import {useDatos} from '../datos/almacen.ts'
 import {useSujeto} from '../ui/contexto.tsx'
 import {Lamina} from '../ui/piezas.tsx'
 import {iso,corta,hoy,diasEntre} from '../dominio/fechas.ts'
-import {prefijo} from './cuotas.ts'
+import {prefijo} from '../dominio/cuotas.ts'
 export function Planificar(){
  const d=useDatos(),[id,elegir]=useState(''),x=d.atletas.find(q=>q.id===id)
  const xs=x?[x]:d.atletas

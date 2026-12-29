@@ -3,7 +3,7 @@ import {useRef,useState} from 'react'
 import {useDatos,nuevoId} from '../datos/almacen.ts'
 import {hoy,iso,aFecha} from '../dominio/fechas.ts'
 import {Lamina,Dialogo} from '../ui/piezas.tsx'
-import {cuotas,prefijo,resumen,type Cuota} from './cuotas.ts'
+import {cuotas,prefijo,resumen,type Cuota} from '../dominio/cuotas.ts'
 const euros=(n:number)=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 export function Negocio(){
  const d=useDatos(),fecha=hoy(), [mes,ver]=useState(fecha.slice(0,7)),[filtro,filtrar]=useState('mes')

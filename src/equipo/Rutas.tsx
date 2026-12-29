@@ -5,17 +5,21 @@ import { Redirect, Route, Switch } from 'wouter'
 import { Ajustes } from '../ui/Ajustes.tsx'
 import { Atleta } from './Atleta.tsx'
 import { Biblioteca } from './Biblioteca.tsx'
+import { Centro } from './Centro.tsx'
+import { useDatos } from '../datos/almacen.ts'
 import { Equipo } from './Equipo.tsx'
 import { Mensajes } from './Mensajes.tsx'
 import { Buscador, Siguiente } from './Turno.tsx'
 
+/** Sin clientes todavía no hay nada que organizar: se empieza por invitar */
+const Inicio = () => useDatos().atletas.length ? <Centro /> : <Equipo />
 /** Todo lo del preparador, en su propio trozo: el cliente no se lo descarga */
 export default function Rutas() {
   return (
     <><Switch>
-      <Route path="/equipo"><Equipo /></Route>
+      <Route path="/equipo"><Inicio /></Route>
       <Route path="/planificar"><Planificar/></Route><Route path="/negocio"><Negocio/></Route>
-      <Route path="/clientes"><Equipo clientes /></Route>
+      <Route path="/clientes"><Equipo /></Route>
       <Route path="/equipo/nutricion"><Nutricion /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
       <Route path="/mensajes"><Mensajes /></Route>

@@ -47,7 +47,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
 }
 
 /** Guarda lo calculado mientras no cambie la ficha: el almacén crea una nueva con cada cambio de esa persona */
-function porFicha<T>(f: (x: Expediente, ej: Ejercicios, ref: string) => T) {
+export function porFicha<T>(f: (x: Expediente, ej: Ejercicios, ref: string) => T) {
   const m = new WeakMap<Expediente, { ej: Ejercicios; ref: string; v: T }>()
   return (x: Expediente, ej: Ejercicios, ref: string): T => { const h = m.get(x); if (h?.ej === ej && h.ref === ref) return h.v; const v = f(x, ej, ref); m.set(x, { ej, ref, v }); return v }
 }

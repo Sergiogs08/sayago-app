@@ -1,5 +1,5 @@
 import {test,expect} from 'vitest'
-import {resumen} from '../src/equipo/cuotas.ts'
+import {resumen} from '../src/dominio/cuotas.ts'
 import {puedeVer} from '../src/dominio/operaciones.ts'
 const base={concepto:'A',centimos:5599,cobro:'',vence:'2026-12-01',anulada:false}
 test('separa fechas, vencimientos y anulaciones sin redondear euros',()=>{

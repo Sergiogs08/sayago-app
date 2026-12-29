@@ -1,6 +1,6 @@
 import {PerfilDeportivo} from '../atleta/PerfilDeportivo.tsx'
 import {Laboratorio} from './Laboratorio.tsx'
-import {prefijo} from './cuotas.ts'
+import { libres } from '../dominio/notas.ts'
 import {Historia} from './Planificar.tsx'
 import { Balance } from './Balance.tsx'
 import { useEffect, useState } from 'react'
@@ -67,9 +67,9 @@ function Resumen() {
           </dl>
           <section><h2>{x.ficha.objetivo || 'Sin objetivo escrito'}</h2><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p>{x.ficha.limitaciones && <p>{x.ficha.limitaciones}</p>}</section>
           {objs.length > 0 && <Objetivos x={x} objs={objs} />}
-          <section className="pila"><header><h2>Notas privadas</h2><p className="suave chica">Solo las ves tú.</p></header>
+          <section className="pila"><header><h2>Notas privadas</h2><p className="suave chica">No aparecen en su app. Si pide una copia de sus datos, van incluidas.</p></header>
             <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>
-            {x.notas.some(n=>!n.id.startsWith(prefijo)) && <ul className="lista">{x.notas.filter(n=>!n.id.startsWith(prefijo)).map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
+            {libres(x).length > 0 && <ul className="lista">{libres(x).map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
           </section>
         </div>
       </div>

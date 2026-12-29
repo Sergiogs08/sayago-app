@@ -1,5 +1,6 @@
-import type {Expediente} from '../dominio/analisis.ts'
-export const prefijo='cuota-v1-'
+import type {Expediente} from './analisis.ts'
+import {CUOTA as prefijo} from './notas.ts'
+export {CUOTA as prefijo} from './notas.ts'
 export type Cuota={centimos:number;vence:string;cobro:string;concepto:string;anulada:boolean}
 export function cuotas(xs:Expediente[]){
  return xs.flatMap(x=>x.notas.flatMap(n=>{

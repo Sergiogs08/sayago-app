@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import { pesoRaro, type Expediente } from '../src/dominio/analisis.ts'
+import { redactar } from '../src/dominio/decisiones.ts'
 import { pendientes } from '../src/dominio/pendientes.ts'
 import type { Mensaje, Plan, Sesion } from '../src/dominio/tipos.ts'
 
 const AHORA = new Date('2026-12-23T12:00:00'), YO = 'prep'
 const plan = (o: Partial<Plan> = {}) => ({ id: 'p' + JSON.stringify(o).length, tipo: 'rutina', estado: 'activo', version: 1, motivo: '', contenido: { nombre: '', dias: [] }, basadoEn: null, creado: '2026-12-01T10:00:00Z', aprobado: '2026-12-01T10:00:00Z', ...o }) as Plan & { id: string }
 /** Atleta al día: con rutina y dieta, y registro de hoy */
-const atleta = (id: string, o: Record<string, unknown> = {}) => ({ id, ficha: { nombre: id, alta: '2026-11-01' }, planes: [], revisiones: [], respuestas: new Map(), sesiones: [], medidas: [], pausas: [], aplazadas: [], dias: [{ fecha: '2026-12-23', peso: 80, comidas: {}, m: {} }], rutina: plan(), dieta: plan({ tipo: 'dieta' }), ...o }) as unknown as Expediente
+const atleta = (id: string, o: Record<string, unknown> = {}) => ({ id, ficha: { nombre: id, alta: '2026-11-01' }, planes: [], revisiones: [], respuestas: new Map(), sesiones: [], medidas: [], pausas: [], notas: [], aplazadas: [], dias: [{ fecha: '2026-12-23', peso: 80, comidas: {}, m: {} }], rutina: plan(), dieta: plan({ tipo: 'dieta' }), ...o }) as unknown as Expediente
 const ver = (xs: Expediente[], ms: Partial<Mensaje>[] = []) => pendientes(xs, (id) => ms.filter((m) => m.atletaId === id) as Mensaje[], YO, AHORA)
 const rev = (id: string, enviada: string, molestias = '') => ({ id, semana: '2026-12-14', enviada, molestias })
 const msg = (autorId: string, creado: string, leido: string | null = null) => ({ id: creado, atletaId: 'Ana', autorId, texto: 'Hola', creado, leido })
@@ -60,4 +61,15 @@ test('peso fuera de lo habitual: pregunta con 300 si haces 72,5, no con una subi
   const s = (kgs: number[]) => ({ fecha: '2026-12-20', series: Object.fromEntries(kgs.map((kg, i) => [i, { id: String(i), ejercicioId: 'pb', itemId: 'i', orden: i, kg, reps: 8, rir: 2, at: i }])) }) as unknown as Sesion, h = [s([70, 72.5, 72.5])]
   expect(pesoRaro(h, 'pb', 300)).toEqual([70, 72.5]); expect(pesoRaro(h, 'pb', 7)).toEqual([70, 72.5]); expect(pesoRaro(h, 'pb', 80)).toBeNull(); expect(pesoRaro(h, 'pb', 40)).toBeNull(); expect(pesoRaro(h, 'pb', 0)).toBeNull()
   expect(pesoRaro([s([6])], 'pb', 10, 2)).toBeNull(); expect(pesoRaro([], 'pb', 60)).toBeNull(); expect(pesoRaro([], 'pb', 300)).toEqual([])
+})
+
+test('un vídeo cuenta una vez, se va al contestar y vuelve si se pide otra serie; lo que se marca a mano manda', () => {
+  const v: Partial<Mensaje> = { ...msg('Ana', '2026-12-20T10:00:00Z'), adjunto: { tipo: 'video' as const, ruta: 'r', titulo: 'Press banca' } }, de = (ms: Partial<Mensaje>[], notas: { id: string; texto: string; at: string }[] = []) => ver([atleta('Ana', { notas })], ms).map((p) => p.clase)
+  expect(de([v])).toEqual(['video']); expect(de([v, { ...msg('Ana', '2026-12-20T11:00:00Z'), id: 'otro' }])).toEqual(expect.arrayContaining(['video', 'mensajes']))
+  expect(de([v, { ...msg(YO, '2026-12-20T12:00:00Z'), id: 'mio', leido: 'x' }])).toEqual(['mensajes']) // corregido, pero sigue sin abrir
+  expect(de([{ ...v, leido: 'x' }], [{ id: 'video-v1-' + v.id, texto: 'corregido', at: '' }])).toEqual([])
+})
+test('una decisión vencida y una cuota sin cobrar también esperan', () => {
+  const notas = [{ id: 'decision-v1-1', at: '', texto: redactar({ semana: '2026-12-07', fecha: '2026-12-20', accion: 'Mantener', motivo: 'Ver el peso', planes: 'dieta v2', resultado: '' }) }, { id: 'cuota-v1-1', at: '', texto: JSON.stringify({ centimos: 9000, vence: '2026-12-01', cobro: '', concepto: 'Mes', anulada: false }) }]
+  expect(ver([atleta('Ana', { notas })]).map((p) => p.clase)).toEqual(['reevaluar', 'cobro'])
 })

@@ -1,12 +1,15 @@
 import type { Expediente } from './analisis.ts'
-import { corta, diasEntre, hace, iso } from './fechas.ts'
+import { corta, diasEntre, hace, iso, num } from './fechas.ts'
 import { enPausa, MOTIVOS, reciente, semanasPerdidas, tramo } from './pausas.ts'
+import { cuotas } from './cuotas.ts'
+import { decisiones } from './decisiones.ts'
+import { videosDe } from './notas.ts'
 import { molestia } from './molestia.ts'
 import { resumenMensaje } from './envios.ts'
 import { anotado } from './seguimiento.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta'
+export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -32,7 +35,12 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     for (const p of x.pausas) if (p.hasta >= ref && !vista('pausa:' + p.id)) add('pausa', p.id, p.motivo === 'lesion' ? 88 : p.motivo === 'enfermedad' ? 70 : 50, p.motivo === 'lesion' ? 'Avisa de una lesión' : p.motivo === 'enfermedad' ? 'Avisa de una enfermedad' : 'Avisa de una pausa', `${MOTIVOS[p.motivo].estado} ${tramo(p)}.${p.nota ? ` «${p.nota.slice(0, 90)}»` : ''}`, '')
     const v = reciente(x, ref)
     if (v && !vista('vuelta:' + v.id)) { const n = semanasPerdidas(x, v); add('vuelta', v.id, 74, `Vuelve ${MOTIVOS[v.motivo].de}`, n ? `Su bloque ha seguido contando ${n === 1 ? 'una semana' : `${n} semanas`}. Decide por dónde sigue.` : 'Decide por dónde sigue.', '') }
-    const parado = enPausa(x, ref), ms = charla(x.id), sin = ms.filter((m) => m.autorId !== yo && !m.leido)
+    const parado = enPausa(x, ref), ms = charla(x.id), vs = videosDe(x, ms, yo).filter((v) => v.estado === 'pendiente'), deVideo = new Set(vs.map((v) => v.m.id)), sin = ms.filter((m) => m.autorId !== yo && !m.leido && !deVideo.has(m.id))
+    // un vídeo sin corregir ya dice que hay algo por leer: no se cuenta dos veces
+    if (vs.length) { const v = vs.at(-1)!, f = iso(new Date(v.m.creado)); add('video', v.m.id, 62 + Math.min(30, Math.max(0, diasEntre(f, ref)) * 8), vs.length === 1 ? 'Vídeo por corregir' : `${vs.length} vídeos por corregir`, `${v.titulo}. Llegó ${hace(f, ref)}.`, `/mensajes/${encodeURIComponent(v.m.id)}`) }
+    for (const q of decisiones(x.notas)) if (!q.resultado && q.fecha <= ref) add('reevaluar', q.id, 58 + Math.min(20, diasEntre(q.fecha, ref) * 2), 'Decisión por reevaluar', `${q.accion}: ${q.motivo.slice(0, 90)}`, x.revisiones.some((r) => r.semana === q.semana) ? `/revision/${q.semana}` : '/revision')
+    const debe = cuotas([x]).filter((q) => !q.anulada && !q.cobro && q.vence < ref)
+    if (debe.length) ps.push({ id: `${x.id}:cobro:`, atletaId: x.id, clase: 'cobro', urgencia: 34, quien, que: 'Pago vencido', detalle: `${num(debe.reduce((a, q) => a + q.centimos, 0) / 100, 2)} € desde el ${corta(debe[0]!.vence)}.`, ir: '/negocio' })
     if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes')
     const lleva = x.ficha.servicio ?? 'completo'
     for (const tipo of ['rutina', 'dieta'] as const) {
