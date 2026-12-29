@@ -5,9 +5,9 @@ await enCada('series', async ({ p, foto }) => {
   await p.getByRole('link', { name: 'Entreno', exact: true }).click()
   if (await p.getByRole('button', { name: /^Empezar/ }).count() === 0) await p.locator('.fila-boton').first().click()
   await p.getByRole('button', { name: /^Empezar/ }).first().click(); await p.locator('.losa').waitFor()
-  const val = () => p.locator('.valor input').evaluateAll((e) => e.map((x) => x.value)), G = p.locator('.guardar'), hechas = () => p.locator('.series .hecha').count()
-  const ref = async (i) => { const m = (await p.locator('.series tbody tr').nth(i).locator('td').nth(2).innerText()).match(/([\d.,]+) × (\d+)(?: RIR (\d+))?/); return [m[1], m[2], m[3] ?? ''] }
-  const saltar = async () => { await p.getByRole('button', { name: 'Saltar' }).click(); await p.getByText('Guardar serie', { exact: true }).waitFor() }, reloj = p.locator('.descanso [role=timer] b')
+  const val = () => p.locator('.valor input').evaluateAll((e) => e.map((x) => x.value)), G = p.locator('.guarda-rir .pide').first(), hechas = () => p.locator('.series .hecha').count()
+  const ref = async (i) => { const m = (await p.locator('.series tbody tr').nth(i).locator('td').nth(2).innerText()).match(/([\d.,]+) × (\d+)(?: RIR (\d+))?/); return [m[1], m[2]] }
+  const saltar = async () => { await p.getByRole('button', { name: 'Saltar' }).click(); await p.locator('.guarda-rir').waitFor() }, reloj = p.locator('.descanso [role=timer] b')
   const r1 = await ref(0); assert.deepEqual(await val(), r1); assert.equal(await hechas(), 0); await foto('serie')
   // Las barras de series van en una línea, dentro de la losa y sin pisar los mandos
   const barras = await p.locator('.cab').evaluate((c) => { const k = [...c.querySelectorAll('.pasos > *')].map((e) => e.getBoundingClientRect()), l = c.closest('.losa').getBoundingClientRect(), m = document.querySelector('.losa .mando').getBoundingClientRect(); return { n: k.length, linea: Math.max(...k.map((r) => r.top)) - Math.min(...k.map((r) => r.top)), dentro: c.getBoundingClientRect().top >= l.top, libre: Math.max(...k.map((r) => r.bottom)) <= m.top } }); assert.ok(barras.n === 4 && barras.linea < 6 && barras.dentro && barras.libre, JSON.stringify(barras))
@@ -40,6 +40,6 @@ await enCada('series', async ({ p, foto }) => {
   await p.getByRole('button', { name: 'Ejercicio siguiente' }).click(); await p.getByText(/^2 de/).waitFor()
   // Terminar y comprobar que queda tras recargar
   await p.getByRole('button', { name: 'Terminar entreno' }).click(); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
-  await p.reload(); await p.getByRole('link', { name: 'Progreso', exact: true }).click(); await p.getByRole('button', { name: 'Sesiones' }).click(); await p.getByText('esfuerzo 8').first().waitFor()
+  await p.reload(); await p.getByRole('link', { name: 'Progreso', exact: true }).click(); await p.getByRole('link', { name: /^Historial/ }).click(); await p.getByText('esfuerzo 8').first().waitFor()
 }, { tres: false })
 await fin()

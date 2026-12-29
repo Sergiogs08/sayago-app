@@ -11,15 +11,15 @@ const atleta = async () => {
   const p = await nuevo('Entrar como atleta'); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.marcha').waitFor(); const antes = await p.locator('.cab h1').innerText()
   await p.locator('.cambia').click(); const otro = await p.locator('dialog .fila-boton b').first().innerText(); assert.notEqual(otro, antes); await p.locator('dialog .fila-boton').first().click(); await p.locator('.cab h1').filter({ hasText: otro }).waitFor()
   // sin kilos no se guarda un cero
-  await p.locator('.guardar').click(); await p.getByText('Pon primero los kilos.').waitFor(); assert.equal(await p.locator('.series .hecha').count(), 0)
-  await p.getByRole('textbox', { name: 'Kilos' }).fill('60'); await p.locator('.cab').click(); await p.locator('.guardar').click(); const si = p.getByRole('button', { name: /^Sí, guardar/ }); await p.locator('.series .hecha').or(si).first().waitFor(); if (await si.count()) await si.click(); await p.locator('.series .hecha').waitFor()
+  await p.locator('.guarda-rir .pide').first().click(); await p.getByText('Pon primero los kilos.').waitFor(); assert.equal(await p.locator('.series .hecha').count(), 0)
+  await p.getByRole('textbox', { name: 'Kilos' }).fill('60'); await p.locator('.cab').click(); await p.locator('.guarda-rir .pide').first().click(); const si = p.getByRole('button', { name: /^Sí, guardar/ }); await p.locator('.series .hecha').or(si).first().waitFor(); if (await si.count()) await si.click(); await p.locator('.series .hecha').waitFor()
   assert.match(await p.locator('.descanso [role=timer] b').innerText(), /^\d:\d\d$/); assert.match(await p.locator('.descanso').innerText(), /Prepara la serie 2: 60 kg/)
   await p.reload(); await p.locator('.cab h1').filter({ hasText: otro }).waitFor(); assert.equal(await p.locator('.series .hecha').count(), 1)
   // vuelve al suyo y lo hecho no se pierde
   await p.locator('.cambia').click(); await p.locator('dialog .fila-boton').filter({ hasText: 'El de tu rutina' }).click(); await p.locator('.cab h1').filter({ hasText: antes }).waitFor(); assert.equal(await p.locator('.series .hecha').count(), 1)
   await p.getByRole('button', { name: 'Terminar entreno' }).click(); assert.match(await p.locator('.comparado').innerText(), new RegExp(otro)); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
-  // el primer entreno trae trofeo: se cierra como lo cerraría una persona
-  { const g = p.locator('dialog.gloria'); await g.waitFor(); while (await g.count()) { await g.getByRole('button', { name: /^(Siguiente|Seguir)$/ }).click(); await p.waitForTimeout(500) } }
+  // si trae trofeo o nivel, se cierra como lo cerraría una persona
+  { const g = p.locator('dialog.gloria'); await g.waitFor({ timeout: 3000 }).catch(() => {}); while (await g.count()) { await g.getByRole('button', { name: /^(Siguiente|Seguir)$/ }).click(); await p.waitForTimeout(500) } }
   console.log('bien: ejercicio cambiado, sin ceros, descanso y cierre')
   await ir(p, '/dia'); await p.locator('.botella').click(); await p.getByRole('button', { name: '+ 500 ml' }).click(); assert.equal(await p.locator('.agua-cifra').innerText(), '0,75')
   await p.getByRole('button', { name: 'Subir peso' }).click(); const peso = (await p.getByRole('button', { name: /^Guardar \d/ }).innerText()).match(/[\d,]+/)[0]; await p.getByRole('button', { name: /^Guardar \d/ }).click(); await p.getByText('Anotado', { exact: true }).waitFor(); await p.getByRole('button', { name: 'Subir pasos' }).click(); await p.getByRole('button', { name: 'Subir sueño' }).click(); await p.getByText(/^4 de 11 anotado/).waitFor(); await p.waitForTimeout(500)

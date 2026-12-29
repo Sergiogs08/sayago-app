@@ -12,9 +12,9 @@ const pastilla = async (p, donde) => { await p.waitForFunction((s) => { const c 
 const casos = {
   async paginas(w) {
     const p = await abre('atleta', w)
-    for (const r of ['/dieta', '/cuerpo', '/hoy']) { assert.ok((await toca(p, `.nav a[href='${r}']`)).some((c) => /hoja/.test(c)), 'la hoja anterior no se despide al ir a ' + r); await pastilla(p, '.nav'); await limpia(p, r) }
+    for (const r of ['/dieta', '/seguimiento', '/hoy']) { assert.ok((await toca(p, `.nav a[href='${r}']`)).some((c) => /hoja/.test(c)), 'la hoja anterior no se despide al ir a ' + r); await pastilla(p, '.nav'); await limpia(p, r) }
     // cambiar de idea a medio camino, muy deprisa
-    for (const r of ['/dieta', '/entreno', '/cuerpo', '/dieta', '/hoy']) { await p.evaluate((s) => document.querySelector(`.nav a[href='${s}']`).click(), r); await p.waitForTimeout(90) }
+    for (const r of ['/dieta', '/entreno', '/seguimiento', '/dieta', '/hoy']) { await p.evaluate((s) => document.querySelector(`.nav a[href='${s}']`).click(), r); await p.waitForTimeout(90) }
     assert.equal(new URL(p.url()).pathname, '/hoy'); await limpia(p, 'tras cinco cambios seguidos'); await p.goBack(); await limpia(p, 'atrás'); assert.equal(new URL(p.url()).pathname, '/dieta'); return p
   },
   async entreno() {

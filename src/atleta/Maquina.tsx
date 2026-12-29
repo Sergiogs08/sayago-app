@@ -18,7 +18,7 @@ async function recortar(f:File){
 }
 export function Maquina({ej,sesion}:{ej:Ejercicio;sesion:string}){
  const [perfil,seleccionar]=useState(0)
- return <div><label className="campo">Perfil de máquina<select value={perfil} onChange={e=>seleccionar(+e.target.value)}><option value="0">Principal</option><option value="1">Segundo gimnasio</option><option value="2">Tercer gimnasio</option></select></label>
+ return <div className="pila junta"><div className="fila entre"><h2>Tu máquina</h2><label className="elige"><span className="oculto">Gimnasio</span><select value={perfil} onChange={e=>seleccionar(+e.target.value)}><option value="0">Gimnasio de siempre</option><option value="1">Segundo gimnasio</option><option value="2">Tercer gimnasio</option></select></label></div>
  <AjustesMaquina key={ej.id+':'+perfil} ej={ej} sesion={sesion} clave={perfil?'perfil-'+perfil+':'+ej.id:ej.id}/></div>
 }
 function AjustesMaquina({ej,sesion,clave}:{ej:Ejercicio;sesion:string;clave:string}){
@@ -33,8 +33,8 @@ function AjustesMaquina({ej,sesion,clave}:{ej:Ejercicio;sesion:string;clave:stri
   catch{fallo('No se pudo guardar. Comprueba el espacio disponible.')}finally{bloquear(false)}
  }
  return <section className="pila junta">
- <div className="fila"><button className="boton crece" disabled={!guardado} onClick={()=>{editar(guardado??vacio);fallo('');abrir('maquina')}}>Mi máquina</button><button className="boton crece" onClick={()=>abrir('historial')}>Historial, {anteriores.length}</button></div>
- {guardado&&<p className="suave chica" style={{overflowWrap:'anywhere'}}>{[guardado.lugar,guardado.asiento,guardado.agarre,guardado.nota].filter(Boolean).join(', ')}</p>}
+ <div className="fila"><button className="boton crece" disabled={!guardado} onClick={()=>{editar(guardado??vacio);fallo('');abrir('maquina')}}>Ajustes y foto</button><button className="boton crece" onClick={()=>abrir('historial')}>Otros días, {anteriores.length}</button></div>
+ {guardado&&[guardado.lugar,guardado.asiento,guardado.agarre,guardado.nota].some(Boolean)&&<p className="suave chica" style={{overflowWrap:'anywhere'}}>{[guardado.lugar,guardado.asiento,guardado.agarre,guardado.nota].filter(Boolean).join(', ')}</p>}
  {!modal&&error&&<p role="alert">{error}</p>}
  {modal==='maquina'&&<Dialogo titulo={ej.nombre} cerrar={()=>abrir('')}><div className="pila sg-maquina">
  <p className="suave chica">Solo en este dispositivo y para tu cuenta. Se perderá si borras los datos de la app.</p>

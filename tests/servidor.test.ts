@@ -101,6 +101,17 @@ describe('consentimiento', () => {
     const f = ver(await sinc(ana), ana.id)
     expect(f!.datos).toMatchObject({ nombre: 'Ana Ficticia', fase: 'volumen' })
   })
+  test('cobros, decisiones, pruebas y estado de los vídeos: solo los lee el preparador', async () => {
+    const ids = ['cobro-v1-', 'cuota-v1-', 'decision-v1-', 'prueba-v1-', 'video-v1-'].map((p) => p + ana.id + (p.startsWith('cuota') ? '-2026-12-31' : ''))
+    const nota = (id: string, atletaId = ana.id) => ({ tipo: 'guardar', clase: 'nota', id, atletaId, datos: { texto: '{"centimos":6000}', at: new Date().toISOString() } })
+    const r = await sinc(coach, ids.map((id) => nota(id))); for (const id of ids) expect(ver(r, id), id).toBeTruthy()
+    for (const quien of [ana, beto, otro]) { const q = await sinc(quien); for (const id of ids) expect(ver(q, id), id).toBeUndefined(); expect(JSON.stringify((await quien.c.from('registros').select('*').in('id', ids)).data ?? [])).toBe('[]') }
+    // ni escribirlas ni borrarlas, aunque se conozca el identificador
+    for (const quien of [ana, beto, otro]) { const q = await sinc(quien, [nota(ids[1]!), { tipo: 'borrar', clase: 'nota', id: ids[1], atletaId: ana.id }]).catch(() => null); expect(q === null || JSON.stringify(q).includes('error') || JSON.stringify(q).includes('rechaz')).toBe(true) }
+    expect((await bd.query('select count(*)::int n from public.registros where id = any($1) and not borrado and datos->>\'texto\' = $2', [ids, '{"centimos":6000}'])).rows[0].n).toBe(5)
+    // el mismo cobro desde dos dispositivos es uno
+    await sinc(coach, [nota(ids[1]!)]); expect((await bd.query('select count(*)::int n from public.registros where id = $1', [ids[1]])).rows[0].n).toBe(1)
+  })
   test('retirarlo corta el acceso del preparador, y volver a darlo lo repone aunque ya estuviera al día', async () => {
     const antes = await sinc(coach)
     await rpc(beto.c, 'retirar_consentimiento')

@@ -53,6 +53,8 @@ export const de = (v: number) => Math.round(v * 20) / 20
 export const aX = (d: V) => hacia([1, 0, 0], uni(d))
 export const asa = (q: Mano, l = 0.75): Pieza => piezaMalla(malla('puno' + l, (o) => puno(o, l)), q.p, aX(q.eje))
 export const cable = (a: V, b: V): Pieza => tubo(a, b, 0.06, 2)
+/** Dónde toca la garganta un cable que llega desde `h`: sale tangente a la roldana, por el lado de quien tira, y no del eje */
+export const toca = (h: V, c: V): V => { const r = 0.49, y = h[1] - c[1], z = h[2] - c[2], l = Math.hypot(y, z); if (l <= r) return c; const a = Math.atan2(z, y), b = Math.acos(r / l), ps = [a + b, a - b].map((q): V => [c[0], c[1] + r * Math.cos(q), c[2] + r * Math.sin(q)]), lado = z < -0.2 ? -1 : 1; return ps[0]![2] * lado > ps[1]![2] * lado ? ps[0]! : ps[1]! }
 export const polea = (p: V): Pieza[] => [piezaMalla(malla('roldana', (o) => roldana(o)), p)]
 /** Con tapizado (0) es un rodillo; si no, un cilindro */
 export const cil = (a: V, b: V, r: number, k: Mat = 0): Pieza => { if (k) return tubo(a, b, r, k); const l = de(largo(menos(b, a)) / 2), q = de(r); return l < 0.35 || r > 0.9 ? disco(a, b, r) : piezaMalla(malla(`rodillo${l},${q}`, (o) => rodillo(o, l, q)), entre(a, b, 0.5), aX(menos(b, a))) }

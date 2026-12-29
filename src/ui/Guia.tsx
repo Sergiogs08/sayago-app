@@ -4,10 +4,10 @@ import { Dialogo } from './piezas.tsx'
 const pasos: Record<string, string[]> = {
   seguimientoAtleta:['Toca el peso medio para consultar su evolución. En Mi día puedes registrar peso, agua, pasos y sensaciones.','En Medidas y fotos puedes comparar controles. En Revisiones encontrarás las respuestas de tu preparador.'],
   registro: [
-    'Bajo Guardar serie encontrarás Mi máquina. Guarda asiento, agarre y una foto en este dispositivo. Historial abre las sesiones anteriores sin salir del ejercicio.',
+    'Más abajo está Tu máquina: guarda asiento, agarre y una foto en este dispositivo. Otros días abre las sesiones anteriores sin salir del ejercicio.',
     'Introduce la carga y las repeticiones de la serie que acabas de hacer. En ejercicios con ayuda anota la asistencia, en ejercicios con lastre solo el peso añadido.',
     'Si podrías hacer dos repeticiones más, ¿qué RIR registrarías?',
-    'Guarda una vez y usa el temporizador. Desliza hacia abajo para consultar Ghost, las series anteriores y la técnica. Toca una serie para corregirla.',
+    'Al tocar esa cifra se guarda la serie y empieza el descanso. En naranja está el RIR que te pide tu preparador, pero pon el de verdad. Desliza hacia abajo para consultar Ghost, las series anteriores y la técnica. Toca una serie para corregirla.',
   ],
   rutina: ['Elige el día y revisa series, repeticiones, RIR y descanso. Comprueba los cambios de cada semana antes de aprobar el bloque.'],
   seguimiento: [
@@ -31,7 +31,7 @@ const pasos: Record<string, string[]> = {
   ],
   entreno: [
     'Elige el día de rutina y abre el ejercicio. Consulta la pauta y la última sesión antes de elegir la carga.',
-    'Ajusta kilos, repeticiones y RIR. RIR 2 significa que podrías hacer dos repeticiones más. Guarda cada serie una vez.',
+    'Ajusta kilos y repeticiones. Después toca cuántas más podrías haber hecho: ese es el RIR, y al tocarlo la serie queda guardada.',
     'El temporizador cuenta el descanso. Usa ±15 segundos para ajustarlo. Toca la serie para corregirla. Al terminar, cierra la sesión.',
     'Ghost compara tu serie con la anterior o tu mejor referencia. Respeta el RIR indicado aunque te falte una repetición.',
   ],

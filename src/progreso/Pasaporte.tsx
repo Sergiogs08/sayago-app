@@ -8,41 +8,32 @@ export function Pasaporte({c}:{c:Carrera}){
  function descripcionActual(){return JSON.stringify([alias,detalle,c.nivel,c.dias,c.trofeos.filter(t=>t.fecha).length,c.mejorRacha,c.xp])}
  const lienzo=useRef<HTMLCanvasElement>(null)
  const nombre=alias.trim()||'Atleta SAYAGO'
- const datos=[[String(c.nivel),'NIVEL'],[String(c.dias),'DÍAS'],[String(c.trofeos.filter(t=>t.fecha).length),'TROFEOS']]
- const pie=detalle?'Mejor racha · '+c.mejorRacha+' sem.   /   '+c.xp+' XP':'S A Y A G O   /   A R E N A'
- const descripcion=[nombre,...datos.map(d=>d.join(' ')),pie].join(' · ')
+ const datos=[[String(c.nivel),'Nivel'],[String(c.dias),'Días entrenados'],[String(c.trofeos.filter(t=>t.fecha).length),'Trofeos']]
+ const descripcion=[nombre,...datos.map(d=>d.join(' ')),...(detalle?[c.mejorRacha+' semanas seguidas, '+c.xp+' puntos']:[])].join(', ')
  useEffect(()=>{
   const g=lienzo.current?.getContext('2d')
   if(!g)return
-  const oro=g.createLinearGradient(0,0,1080,1100)
-  ;['#b37830','#ffeabb','#bf8838','#fff0bc'].forEach((v,i)=>oro.addColorStop(i/3,v))
-  const fondo=g.createRadialGradient(540,480,60,540,480,800)
-  fondo.addColorStop(0,'#493724');fondo.addColorStop(1,'#090a0d')
-  g.fillStyle=fondo;g.fillRect(0,0,1080,1350)
-  g.strokeStyle=oro;g.lineWidth=3;g.strokeRect(35,35,1010,1280)
-  g.textAlign='center'
-  function texto(s:string,y:number,size:number,color:string|CanvasGradient=oro){
-   if(!g)return
-   g.font='900 '+size+'px sans-serif';g.fillStyle=color;g.fillText(s,540,y,900)
-  }
-  texto('S A Y A G O',153,66)
-  for(let i=0;i<60;i++){
-   const a=i*Math.PI/30
-   g.lineWidth=i%5?2:7
-   g.beginPath();g.arc(540,486,258,a,a+.074);g.stroke()
-  }
-  texto('S',596,322);texto('A T L E T A',678,29)
-  texto(nombre,875,82,'white')
-  datos.forEach(([n,l],i)=>{
-   g.save();g.translate((i-1)*300,0);texto(n!,1045,77);texto(l!,1100,31,'white');g.restore()
-  })
-  texto(pie,1240,37)
+  // la misma cara que los carteles de entreno: grafito, hueso y un solo golpe de naranja
+  const letra=(peso:number,px:number,estrecha=true)=>{g.font=`${peso} ${px}px "Archivo Variable", sans-serif`;(g as {fontStretch?:string}).fontStretch=estrecha?'condensed':'normal'}
   let activo=true
+  const pinta=()=>{
+  if(!activo)return
+  const fondo=g.createRadialGradient(760,420,0,760,420,1000);fondo.addColorStop(0,'#2b323a');fondo.addColorStop(1,'#0b0d10')
+  g.fillStyle=fondo;g.fillRect(0,0,1080,1350);g.textAlign='left';g.textBaseline='alphabetic'
+  g.fillStyle='#f4f1ea';letra(800,44,false);g.fillText('SAYAGO',80,130)
+  g.fillStyle='#ff8a2a';letra(700,560);g.fillText(String(c.nivel),66,700,940)
+  g.fillStyle='#a9afb6';letra(600,40,false);g.fillText('Nivel',80,250)
+  g.fillStyle='#f4f1ea';letra(700,104);g.fillText(nombre,80,880,920)
+  g.fillStyle='#3a4149';g.fillRect(80,940,920,3)
+  datos.slice(1).concat(detalle?[[String(c.mejorRacha),'Semanas seguidas'],[String(c.xp),'Puntos']]:[]).forEach(([n,l],i)=>{const x=80+(i%2)*470,y=1070+Math.floor(i/2)*150;g.fillStyle='#f4f1ea';letra(700,96);g.fillText(n!,x,y);const w=g.measureText(n!).width;g.fillStyle='#a9afb6';letra(500,32,false);g.fillText(l!,x+w+18,y)})
   g.canvas.toBlob(blob=>{
    if(!activo)return
    if(blob)preparar({descripcion:descripcionActual(),archivo:new File([blob],'SAYAGO-Arena.png',{type:'image/png'})})
    else setError('No se pudo generar la imagen.')
   })
+  }
+  // sin esperar a la letra, el lienzo sale con otra
+  void document.fonts.load('700 100px "Archivo Variable"').then(pinta,pinta)
   return ()=>{activo=false}
  },[descripcion,alias,detalle,c.mejorRacha,c.xp])
  async function guardar(compartir:boolean){
@@ -51,7 +42,7 @@ export function Pasaporte({c}:{c:Carrera}){
   try{
    const archivo=png.archivo
    if(compartir){
-    if(!navigator.canShare?.({files:[archivo]}))return setError('Descarga el PNG y compártelo desde tus archivos.')
+    if(!navigator.canShare?.({files:[archivo]}))return setError('Descarga la imagen y compártela desde tus archivos.')
     await navigator.share({files:[archivo]})
    }else{
     const a=document.createElement('a')
@@ -64,10 +55,10 @@ export function Pasaporte({c}:{c:Carrera}){
   <summary>Mi pasaporte deportivo</summary>
   <div className="pila">
    <p className="suave chica">Solo se exporta la imagen que ves aquí. Tu perfil sigue siendo privado.</p>
-   <label>Alias opcional<input maxLength={24} autoComplete="off" value={alias} placeholder="Atleta SAYAGO" onChange={e=>setAlias(e.target.value)}/></label>
-   <label><input type="checkbox" checked={detalle} onChange={e=>setDetalle(e.target.checked)}/> Incluir mejor racha y XP</label>
+   <label className="campo"><span>Nombre en la imagen</span><input maxLength={24} autoComplete="off" value={alias} placeholder="Atleta SAYAGO" onChange={e=>setAlias(e.target.value)}/></label>
+   <label><input type="checkbox" checked={detalle} onChange={e=>setDetalle(e.target.checked)}/> Incluir racha y puntos</label>
    <canvas ref={lienzo} width={1080} height={1350} role="img" aria-label={descripcion} style={{width:'100%',maxWidth:360,height:'auto',margin:'auto',borderRadius:16}}/>
-   <button disabled={!listo} className="boton" onClick={()=>guardar(false)}>Descargar PNG</button>
+   <button disabled={!listo} className="boton" onClick={()=>guardar(false)}>Descargar imagen</button>
    {typeof navigator.share==='function'&&<button disabled={!listo} className="boton" onClick={()=>guardar(true)}>Compartir imagen</button>}
    <span role="status">{error}</span>
   </div>
