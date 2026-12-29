@@ -76,7 +76,7 @@ Tc=BVHTree.FromPolygons(V.tolist(),F.tolist()); aoB=hueco(V,n,Tc); aoB=.5*aoB+.5
 VS=[];NS=[];HI=[];HW=[];TR=[];UVv=[];TRI=[];CAL=[];ID=[];WP=[];MX=[];BA=[];BX=[]; base=0; ge_i=[];ge_d=[]
 dentro=lambda x:np.clip(x,0,255)
 if os.path.exists(AQ+'/mechones.npz'): # pelo largo: mechones con volumen, pegados a la cabeza; su color sale de un punto del atlas que es todo pelo
-    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',**({k_:z_[k_] for k_ in ('cie','apr') if k_ in z_}),v=z_['v'],n=z_['n'],f=z_['f'],uv=z_['uv'] if 'uv' in z_ else np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
+    z_=np.load(AQ+'/mechones.npz'); at_=np.load(AQ+'/atlas.npz'); to_=cv2.erode(np.load(AQ+'/tono.npy')*at_['ll'],np.ones((9,9))); yy,xx=np.unravel_index(to_.argmax(),to_.shape); print('tono del pelo',to_.max()); PT['pelo']=dict(tipo='pelo',**({k_:z_[k_] for k_ in ('cie','apr','glo') if k_ in z_}),v=z_['v'],n=z_['n'],f=z_['f'],uv=z_['uv'] if 'uv' in z_ else np.tile([(xx+.5)/2048,(yy+.5)/2048],(len(z_['v']),1)),hi=np.tile([ij['c_head'],0,0,0],(len(z_['v']),1)),hw=np.tile([1.,0,0,0],(len(z_['v']),1)),t=z_['t'])
 for tipo in ('piel','tela','zapato','pelo'):
     if tipo not in PT: continue
     q=PT[tipo]; k=len(q['v']); v=q['v']; f=q['f']; nn=q['n'] if q['n'] is not None else normales(v,f); uv=q['uv'].copy(); T=np.zeros((k,4))
@@ -90,7 +90,13 @@ for tipo in ('piel','tela','zapato','pelo'):
     if tipo=='piel':
         do=q['ba'][:,0]; m=np.flatnonzero((np.linalg.norm(apr[do],axis=1)>.012)|(np.linalg.norm(cie[do],axis=1)>.012)|(np.linalg.norm(son[do],axis=1)>.012)); ge_i=m+base; ge_d=np.c_[apr[do[m]]/10,cie[do[m]]/10,son[do[m]]/10,ngA[do[m]],ngS[do[m]]]
     if tipo=='pelo' and 'cie' in q: # los párpados son una pieza: cierran sobre el globo y, al apretar, siguen a la piel y se entornan
-        ap=np.where(q['apr'][:,None]>=0,apr[np.maximum(q['apr'],0)],0)+.30*q['cie']; m=np.flatnonzero(q['apr']>=0); ge_i=np.r_[ge_i,m+base]; so=np.where(q['apr'][:,None]>=0,son[np.maximum(q['apr'],0)],0)+.16*q['cie']; ge_d=np.vstack([ge_d,np.c_[ap[m]/10,q['cie'][m]/10,so[m]/10,np.zeros((len(m),6))]])
+        # cada punto sigue la media suave de la piel que tiene cerca (con un solo vecino, el párpado iba a saltos) y nunca entra en el globo
+        m=np.flatnonzero(q['apr']>=0); dk,ik=cKDTree(V).query(q['v'][m],24); wk=np.exp(-(dk/.35)**2)+1e-6; wk/=wk.sum(1,keepdims=True); med=lambda a_:(lambda o_:(o_.__setitem__(m,np.einsum('nk,nkj->nj',wk,a_[ik])),o_)[1])(np.zeros_like(q['cie']))
+        def fuera(d_,c_):
+            g_=q.get('glo'); p_=q['v']+d_+c_*q['cie']; 
+            if g_ is None: return d_
+            e_=p_-g_[:,:3]; l_=np.linalg.norm(e_,axis=1); k_=(g_[:,3]>0)&(l_<g_[:,3]+.06); d_[k_]+=(e_/l_[:,None]*(g_[:,3]+.06-l_)[:,None])[k_]; return d_
+        ap=fuera(med(apr)+.30*q['cie'],.16); ge_i=np.r_[ge_i,m+base]; so=fuera(med(son)+.16*q['cie'],.16); ge_d=np.vstack([ge_d,np.c_[ap[m]/10,q['cie'][m]/10,so[m]/10,np.zeros((len(m),6))]])
     base+=k
 cat=np.concatenate; VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX=[cat(z) for z in (VS,NS,HI,HW,TR,UVv,TRI,CAL,ID,WP,MX,BA,BX)]
 VS=VS/10+[0,C['suelo'],0]; esc=np.abs(VS).max()*1.0001; print('puntos',len(VS),'caras',len(TRI)); assert len(VS)<65535
