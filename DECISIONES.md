@@ -267,3 +267,13 @@ Sergio pidió que el entrenador tuviera una cara concreta y elegida por él. Va 
 - **Academy es la última fase.** Enseñar pantallas que aún cambian obligaría a rehacer cada tutorial. Orden y condiciones: `ROADMAP.md`.
 - **Arena es solo individual, de forma permanente** (decisión de Sergio). Sin rankings, comparaciones entre asesorados, clasificaciones públicas, competición, retos colectivos ni presión social. Prevalece sobre cualquier documento anterior que hable de rankings opcionales, como `CONTINUIDAD_CLAUDE.md`.
 - **Aprender a usar la app no acredita técnica.** Los logros de Academy van en su propia categoría.
+
+## Arena es de una sola persona (29/12/2026)
+Decisión de Sergio, por encima de cualquier otra anterior sobre competición. Detalle en `docs/ARENA.md`.
+- **Nadie se compara con nadie.** Fuera retos, códigos, clasificaciones y rangos frente a otras personas. El único rival es el propio historial.
+- **El baremo de fuerza lo ve solo quien programa**, como referencia técnica. El atleta se mide contra su primer día.
+- **Los puntos salen del plan cumplido, no de lo que se entrena.** Dos días o cinco valen lo mismo y lo que sobra no suma.
+- **Descansar, lesionarse o parar no resta.** Nada caduca y nada se quita.
+- **El peso corporal no se premia nunca**, ni como objetivo cumplido.
+- **Casi nada se guarda.** Solo lo que concede el preparador y lo que elige el atleta; lo demás se calcula de los registros.
+- **La migración solo añade.** No reescribe las funciones del servidor que comparten varias ramas.

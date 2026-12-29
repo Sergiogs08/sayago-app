@@ -5,15 +5,17 @@ const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?
 const RUTAS = {
   atleta: ['/', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/revision', '/revision/cambios', '/mensajes', '/ajustes'],
   preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/nutricion', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
-}
+  arena: ['', '/legacy', '/forge', '/expeditions', '/boss', '/contracts', '/mastery', '/hall', '/signature', '/ghost', '/time', '/evolution', '/collections', '/story'].map((q) => '/arena' + q),
+  taller: ['/equipo/a01/progreso/logros'],
+}, ENTRA = { arena: 'atleta', taller: 'preparador' }, GRUPOS = process.env.GRUPO ? [process.env.GRUPO] : Object.keys(RUTAS)
 const nav = await chromium.launch()
 const mira = async (rol, tema, w) => {
   const ctx = await nav.newContext({ viewport: { width: w, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce' }), p = await ctx.newPage(), malos = new Map(), err = []
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message')) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
   await ctx.addInitScript((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), tema)
-  await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); let n = 0, min = 99
+  await p.goto(U); await p.getByText('Entrar como ' + (ENTRA[rol] ?? rol)).click(); await p.locator('.nav').waitFor(); let n = 0, min = 99
   for (const r of RUTAS[rol]) {
-    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350); if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor()
+    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350); if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor(); if (await p.locator('.escenario').count()) await p.locator('.escenario:not([data-e="abre"])').waitFor()
     for (let k = 0; k < 6; k++) {
       const sigue = await p.evaluate((k) => { const c = document.querySelector('.cuerpo-hoja, .marcha'); if (!c) return k === 0; const y = k * (c.clientHeight - 80); if (k && y > c.scrollHeight - c.clientHeight + c.clientHeight - 80) return false; c.scrollTo(0, y); return true }, k); if (!sigue) break
       await p.waitForTimeout(60)
@@ -47,5 +49,5 @@ const mira = async (rol, tema, w) => {
 { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); await p.goto(U); await p.getByText('Entrar como atleta').click(); await p.locator('.nav').waitFor()
   const min = await p.evaluate(async () => { let m = 1; for (const r of ['/revision/cambios', '/dieta', '/progreso']) { history.pushState(null, '', r); const t = performance.now(); while (performance.now() - t < 450) { await new Promise(requestAnimationFrame); let o = 1; for (let e = document.querySelector('.hoja:not([data-sale]) h1:not(.oculto)'); e; e = e.parentElement) o *= +getComputedStyle(e).opacity; m = Math.min(m, o) } } return m })
   if (min < 1) process.exitCode = 1; console.log(`${min < 1 ? 'MAL ' : 'bien'} opacidad mínima del texto durante la entrada: ${min}`); await ctx.close() }
-await Promise.all(['atleta', 'preparador'].map(async (rol) => { for (const tema of ['claro', 'oscuro']) await mira(rol, tema, 390) }))
+await Promise.all(GRUPOS.map(async (rol) => { for (const tema of ['claro', 'oscuro']) await mira(rol, tema, 390) }))
 await nav.close()

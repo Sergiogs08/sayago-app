@@ -35,7 +35,7 @@ La columna «Estado final» se actualiza al cerrar cada fila; mientras no lo est
 | Energía por día | `equipo/Energia.tsx` | Ajuste global (Claude) | Implementado | **A** | Complementa al copiloto | — | `tests/copiloto.test.ts` | Integrado |
 | Qué comer con lo que tengo | `atleta/DespensaPlan.tsx`, `despensaPlan.ts` | Cambios equivalentes (Claude) | Implementado | **A** | Caso real no cubierto | — | Pruebas de Codex | Integrado |
 | Gestión económica | `equipo/Negocio.tsx`, `cuotas.ts`, `movimientos.ts` | No existía | Parcial: sin recurrencia, renovaciones ni previsión | **B** | Base contable correcta | — | `tests/cuotas.test.ts` | En curso |
-| Arena y temporada | `progreso/arena.ts`, `Temporada.tsx` | Rangos y trofeos (Claude) | Implementado | **A** | Reto privado, sin servidor ni ranking público | — | `tests/coach-arena.test.ts` | Integrado |
+| Arena y temporada | `progreso/arena.ts`, `Temporada.tsx` | Rangos y trofeos (Claude) | Implementado | **A** | Desde el 29/12 es individual: sin reto entre personas (`docs/ARENA.md`) | — | `tests/coach-arena.test.ts` | Integrado |
 | Pasaporte y anuario | `progreso/Pasaporte.tsx`, `Logros.tsx` | Láminas (Claude) | Implementado con otra letra y otros colores | **B** | Buena pieza fuera de la marca | — | — | En curso |
 | Puntos sin repetir día | `progreso/calculo.ts` (`puntosDias`) | Puntuaba repetir | Implementado | **A** | No premia entrenar de más | — | `tests/progreso.test.ts` | Integrado |
 | Inicio según el momento del día | `atleta/Hoy.tsx`, `dominio/jornada.ts` (`tramo`) | Inicio fijo | Implementado | **A** | Lo que toca, primero | — | `dominio/jornada.test.ts` | Integrado |
@@ -98,7 +98,7 @@ Orden: 1 problema que resuelve · 2 al preparador · 3 al asesorado · 4 qué ha
 
 **Negocio.** 1 Cobros en una hoja aparte. 2 Muy alto. 3 Ninguno (no lo ve). 4 Nada. 5 Codex: céntimos enteros, anulación en vez de borrado, CSV seguro. 6 Con la cola. 7 Notas privadas `cuota-v1-`. 8 Era un acordeón de móvil. 9 Recurrencia, renovaciones, previsión, altas y bajas. 10 Pruebas de dinero y aislamiento.
 
-**Arena, temporada, pasaporte, anuario.** 1 Volver mañana. 2 Bajo. 3 Alto. 4 Rangos, trofeos y resúmenes (Claude). 5 Claude en cálculo; Codex en reto privado y anuario. 6 Todo. 7 `progreso/arena.ts`, `Temporada.tsx`, `Pasaporte.tsx`. 8 Dorado fuera de paleta y otra letra: se rehacen. 9 — 10 Nada premia entrenar de más.
+**Arena, temporada, pasaporte, anuario.** 1 Volver mañana. 2 Bajo. 3 Alto. 4 Rangos, trofeos y resúmenes (Claude). 5 Claude en cálculo; Codex en anuario. El reto entre personas se retiró el 29/12 (`docs/ARENA.md`). 6 Todo. 7 `progreso/arena.ts`, `Temporada.tsx`, `Pasaporte.tsx`. 8 Dorado fuera de paleta y otra letra: se rehacen. 9 — 10 Nada premia entrenar de más.
 
 **Puntos sin repetir día.** 1 Entrenar dos veces lo mismo daba más puntos. 2 — 3 Protege. 4 Puntos por día. 5 Codex. 6–9 Integrado. 10 Sus pruebas.
 
