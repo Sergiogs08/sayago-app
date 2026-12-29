@@ -42,6 +42,6 @@
   .cab-pagina { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; } .cab-pagina > .acciones-pagina { display: flex; flex: none; } .acciones-pagina .boton { padding: 0 20px; }
   .nav .cuenta { top: 10px; }
   /* el preparador trabaja con todas las páginas empezando en la misma línea */
-  .app[data-prep] .hoja:not(.con) .cuerpo-hoja { padding-inline: max(var(--lado), calc((100% - 1520px) / 2)); }
+  .app[data-prep] .hoja:not(.con) .cuerpo-hoja { padding-inline: var(--lado); }
   .app[data-prep] .hoja:not(.con) .cuerpo-hoja > .entra { margin-inline: 0; }
 }

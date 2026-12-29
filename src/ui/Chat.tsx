@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { pedidos } from '../dominio/envios.ts'
@@ -25,8 +25,11 @@ function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
     {a.mini && <img src={a.mini} alt="" />}{a.tipo === 'video' && k === undefined && <i><Trazo n="ver" /></i>}{k !== undefined && <span className="subida" style={{ ['--k' as string]: k }}>{Math.round(k * 100)} %</span>}{a.dur ? <span className="dur">{reloj(a.dur)}</span> : null}</button>
 }
 
-export function Chat({ atletaId, con, volver, dentro, videoInicial }: { videoInicial?:string; atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
-  const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), [t, pon] = useState(''), fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
+// Lo que se deja a medio escribir en una conversación sigue ahí al volver a ella
+const aMedias = new Map<string, string>()
+
+export function Chat({ atletaId, con, volver, dentro, junto, videoInicial }: { /** al lado del nombre */ junto?: ReactNode; videoInicial?:string; atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
+  const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), clave = d.usuario.id + atletaId, [t, escribir] = useState(() => aMedias.get(clave) ?? ''), pon = (q: string) => { if (q) aMedias.set(clave, q); else aMedias.delete(clave); escribir(q) }, fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
   const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(()=>ms.find(m=>m.id===videoInicial&&m.adjunto?.tipo==='video'&&!m.adjunto.borrado)??null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
   const voz = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [seg, ponSeg] = useState<number | null>(null)
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible' && sin) void d.marcarLeidos(atletaId) }; f(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [sin, atletaId, d])
@@ -50,7 +53,7 @@ export function Chat({ atletaId, con, volver, dentro, videoInicial }: { videoIni
           {t.trim() ? <button className="boton principal">Enviar</button> : <button type="button" className="boton redondo" aria-label="Grabar nota de voz" onClick={() => void hablar()}><Trazo n="micro" /></button>}</>}
       </form>}>
       <div className="pila">
-        <header>{volver && <Link href={volver} className="enlace">Volver</Link>}<h1 className={dentro ? 'oculto' : ''}>{con}</h1></header>
+        <header>{volver && <Link href={volver} className="enlace">Volver</Link>}{junto ? <div className="fila entre"><h1>{con}</h1>{junto}</div> : <h1 className={dentro ? 'oculto' : ''}>{con}</h1>}</header>
         {d.modo === 'servidor' && <Suspense fallback={null}><Esperan atletaId={atletaId} base={yo === atletaId ? '' : `/equipo/${atletaId}`} /></Suspense>}
         {!!audios.length&&<details className="tarjeta">
           <summary>Notas de voz de {con} ({audios.length})</summary>

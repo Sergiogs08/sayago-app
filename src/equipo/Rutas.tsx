@@ -25,7 +25,7 @@ export default function Rutas() {
       <Route path="/equipo/nutricion"><Nutricion /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
       <Route path="/estudio"><Oficio /></Route>
-      <Route path="/mensajes"><Mensajes /></Route>
+      <Route path="/mensajes/:id?">{(p: { id?: string }) => <Mensajes id={p.id} />}</Route>
       <Route path="/biblioteca"><Biblioteca /></Route>
       <Route path="/ajustes"><Ajustes /></Route>
       <Route><Redirect to="/equipo" replace /></Route>
