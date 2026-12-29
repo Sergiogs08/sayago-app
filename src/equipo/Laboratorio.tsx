@@ -7,7 +7,7 @@ import { cuentas, DECIDE, describe, finPrueba, medir, MIRA, partida, pruebas, ty
 import { PRUEBA } from '../dominio/notas.ts'
 import { MUSCULOS, type Musculo } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
-import { Dialogo, Segmento } from '../ui/piezas.tsx'
+import { Dialogo, Fecha, Segmento } from '../ui/piezas.tsx'
 import './laboratorio.css'
 
 const nombre = (m: Musculo) => MUSCULOS[m].nombre, LETRA = ['A', 'B', 'C']
@@ -46,7 +46,7 @@ function Nueva({ o, cerrar }: { o: Opcion; cerrar: () => void }) {
   return <Dialogo titulo="Anotar la prueba" cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); void guardar() }}><p><b>{que}</b>, durante {o.semanas} {o.semanas === 1 ? 'semana' : 'semanas'}.</p>
     <label className="campo"><span>Qué esperas que pase, y por qué</span><textarea required maxLength={900} value={h} onChange={(e) => ponH(e.target.value)} /></label>
     <label className="campo"><span>En qué te vas a fijar</span><select value={mira} onChange={(e) => ponM(e.target.value as Mira)}>{Object.entries(MIRA).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-    <label className="campo"><span>Empieza el</span><input type="date" required min={sumar(ref, -60)} max={sumar(ref, 60)} value={ini} onChange={(e) => { if (e.target.value) ponI(e.target.value) }} /></label>
+    <Fecha etiqueta="Empieza el" min={sumar(ref, -60)} max={sumar(ref, 60)} v={ini} alCambiar={(f) => { if (f) ponI(f) }} />
     <p className="suave chica">Queda en tus notas privadas. Para que {x.ficha.nombre.split(' ')[0]} lo haga, cambia su plan y apruébalo tú.</p><button className="boton principal" disabled={ya || !h.trim()}>Anotar prueba</button></form></Dialogo>
 }
 function Pruebas() {

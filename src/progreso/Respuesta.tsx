@@ -1,6 +1,7 @@
+import { Fecha } from '../ui/piezas.tsx'
 import { useMemo, useState } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
-import { hoy, num, sumar } from '../dominio/fechas.ts'
+import { corta, hoy, num, sumar } from '../dominio/fechas.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { respuesta, intervenciones } from './respuesta.ts'
 
@@ -34,16 +35,16 @@ export function Respuesta({ id }: { id: string }) {
   const historial = x.notas.filter((q) => q.texto.startsWith(etiqueta))
   return (
     <details className="tarjeta">
-      <summary>ADN de respuesta · {e.nombre}</summary>
+      <summary>Cómo responde en {e.nombre.toLowerCase()}</summary>
       <div className="pila">
         {pruebas.map((p) => (
           <article className="pila junta" key={p.id}>
             <strong>
-              {p.variable} · {p.inicio}
+              {p.variable}, desde el {corta(p.inicio)}
             </strong>
             <p>{p.idea}</p>
             {p.fin >= hoy() ? (
-              <small>Revisar a partir del {sumar(p.fin, 1)}</small>
+              <small>Revisar a partir del {corta(sumar(p.fin, 1))}</small>
             ) : (
               <button
                 className="boton"
@@ -52,12 +53,12 @@ export function Respuesta({ id }: { id: string }) {
                   fecha(p.fin)
                 }}
               >
-                Evaluar hasta {p.fin}
+                Evaluar hasta el {corta(p.fin)}
               </button>
             )}
           </article>
         ))}
-        <p>Compara las semanas anteriores y posteriores al cambio del {corte}.</p>
+        <p>Compara las semanas anteriores y posteriores al cambio del {corta(corte)}.</p>
         <div className="fila envuelve">
           <label className="campo">
             Semanas por bloque
@@ -67,23 +68,11 @@ export function Respuesta({ id }: { id: string }) {
               ))}
             </select>
           </label>
-          <label className="campo">
-            Último día
-            <input
-              className="entrada"
-              type="date"
-              value={fin}
-              max={hoy()}
-              onChange={(ev) => {
-                const f = ev.target.value
-                if (f && f <= hoy()) fecha(f)
-              }}
-            />
-          </label>
+          <Fecha etiqueta="Último día" v={fin} max={hoy()} alCambiar={(f) => { if (f) fecha(f) }} />
         </div>
         <p className="chica">
-          A · {a.desde} — {a.hasta} ({a.fechas} días entrenados)
-          <br />B · {b.desde} — {b.hasta} ({b.fechas} días entrenados)
+          Antes: del {corta(a.desde)} al {corta(a.hasta)}, {a.fechas} días entrenados
+          <br />Después: del {corta(b.desde)} al {corta(b.hasta)}, {b.fechas} días entrenados
         </p>
         <table className="num">
           <thead>
@@ -122,7 +111,7 @@ export function Respuesta({ id }: { id: string }) {
         ) : (
           pares.map((p) => (
             <p key={p.clave}>
-              <b>{p.clave}</b> · {num(p.antes, 1)} → {num(p.ahora, 1)} reps de media en la primera serie ({p.n} y {p.k} días).
+              <b>{p.clave}</b>: de {num(p.antes, 1)} a {num(p.ahora, 1)} reps de media en la primera serie ({p.n} y {p.k} días).
             </p>
           ))
         )}
@@ -165,20 +154,10 @@ export function Respuesta({ id }: { id: string }) {
           </label>
           {variable !== 'Resultado' && (
             <>
-              <label className="campo">
-                Inicio de la intervención
-                <input
-                  type="date"
-                  className="entrada"
-                  required
-                  max={hoy()}
-                  value={inicio}
-                  onChange={(ev) => cambiarInicio(ev.target.value)}
-                />
-              </label>
+              <Fecha etiqueta="Inicio de la intervención" v={inicio} max={hoy()} alCambiar={cambiarInicio} />
               {inicio && (
                 <small>
-                  Evaluar tras {n} semanas, desde el {sumar(inicio, 7 * n)}. Registrar esta hipótesis no cambia la rutina.
+                  Evaluar tras {n} semanas, desde el {corta(sumar(inicio, 7 * n))}. Registrar esta hipótesis no cambia la rutina.
                 </small>
               )}
             </>
@@ -200,7 +179,7 @@ export function Respuesta({ id }: { id: string }) {
         </form>
         {historial.map((q) => (
           <p key={q.id}>
-            <b>{q.at.slice(0, 10)}</b> · {q.texto.slice(etiqueta.length)}
+            <b>{corta(q.at.slice(0, 10))}</b> {q.texto.slice(etiqueta.length).replace(/\d{4}-\d\d-\d\d/g, corta)}
           </p>
         ))}
       </div>

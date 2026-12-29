@@ -1,17 +1,8 @@
 .sg-links{display:flex;gap:6px;flex-wrap:wrap}
-.sg-links a{display:flex;align-items:center;text-decoration:none;min-height:44px;background:var(--alza);padding:10px 14px;border-radius:var(--r2);font-size:14px;font-weight:640;flex:1 0 auto;justify-content:center}
 .sg-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:700;font-size:15px}
 @media(max-width:375px){.nav a[href="/arena"]{font-size:12px}.nav:has(a[href="/arena"]) a{font-size:12px;letter-spacing:-.02em}}
 .sg-links button{min-height:44px;flex:1 0 auto}
-.curva8{display:grid;grid-template-columns:repeat(8,1fr);margin:14px 0 6px;background:repeating-linear-gradient(0deg,transparent 0 31px,#9992 31px 32px)}
-.curva8 button{display:flex;flex-direction:column;justify-content:end;align-items:center;height:146px;padding:4px 2px;gap:7px;border-radius:var(--r2);color:inherit}
-.curva8 span{display:block;width:70%;border-radius:6px;background:var(--fuego)}
-.curva8 [aria-pressed=true]{outline:1px solid currentColor;background:#cdac6926}
 .sg-maquina input[type=file]{font-size:14px;max-width:100%}
-.sg-evolucion summary,.sg-pasos summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:640}
-.sg-evolucion .curva8 button{min-width:0}
-.sg-pasos li{padding:10px 0;border-bottom:1px solid #9993}
-.sg-pasos b{color:var(--oro)}
 .sg-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 -4px}
 .sg-cal button{display:grid;justify-items:center;align-content:center;min-height:74px;padding:4px 0;border-radius:var(--r2);font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--tinta) 5%,transparent);color:var(--tinta)}
 .sg-cal small{font-weight:640;font-size:12px}

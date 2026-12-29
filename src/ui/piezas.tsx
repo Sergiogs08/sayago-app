@@ -92,14 +92,16 @@ const aEs = (f: string) => f ? f.split('-').reverse().join('/') : ''
 const deEs = (t: string) => { const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return null; const f = `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}`, d = new Date(f + 'T12:00:00Z'); return !isNaN(+d) && d.toISOString().slice(0, 10) === f ? f : null }
 /** Fecha siempre en día/mes/año. El campo nativo la muestra en el idioma del navegador, así que solo se usa para abrir su calendario. */
 export function Fecha({ etiqueta, v, min, max, alCambiar }: { etiqueta: string; v: string; min?: string; max?: string; alCambiar: (iso: string) => void }) {
-  const [t, pon] = useState(aEs(v)), [error, ponE] = useState(''), nativo = useRef<HTMLInputElement>(null), id = useId()
+  const [t, pon] = useState(aEs(v)), [error, ponE] = useState(''), nativo = useRef<HTMLInputElement>(null), texto = useRef<HTMLInputElement>(null), id = useId()
   useEffect(() => { pon((a) => deEs(a) === v || (!v && a) ? a : aEs(v)); if (v) ponE('') }, [v])
   const falla = (f: string | null) => !f ? 'Escríbela así: 26/12/2026.' : min && f < min ? `Tiene que ser desde el ${aEs(min)}.` : max && f > max ? `Tiene que ser hasta el ${aEs(max)}.` : ''
+  // a medias o fuera de plazo, el formulario no se envía: si no, se guardaría como si no hubiera fecha
+  useEffect(() => { texto.current?.setCustomValidity(t ? falla(deEs(t)) : '') })
   const escribe = (x: string) => {
     const c = x.replace(/\D/g, '').slice(0, 8), q = x.length < t.length ? x : x.includes('/') && !/^\d{2}(\/\d{2})?(\/\d*)?$/.test(x) ? x.replace(/[^\d/]/g, '').slice(0, 10) : [c.slice(0, 2), c.slice(2, 4), c.slice(4)].filter(Boolean).join('/')
     pon(q); ponE(''); const f = deEs(q); if (!q) alCambiar(''); else if (f && !falla(f)) alCambiar(f); else if (v) alCambiar('')
   }
-  return <div className="campo"><label htmlFor={id}>{etiqueta}</label><div className="fecha"><input id={id} inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" value={t} aria-invalid={!!error} aria-describedby={error ? id + 'e' : undefined} onChange={(e) => escribe(e.target.value)} /* el aviso empuja lo de debajo: espera a que acabe el toque que ha sacado de aquí, o ese toque caería en otro sitio */ onBlur={() => setTimeout(() => ponE(t ? falla(deEs(t)) : ''), 250)} />
+  return <div className="campo"><label htmlFor={id}>{etiqueta}</label><div className="fecha"><input ref={texto} id={id} inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" value={t} aria-invalid={!!error} aria-describedby={error ? id + 'e' : undefined} onChange={(e) => escribe(e.target.value)} /* el aviso empuja lo de debajo: espera a que acabe el toque que ha sacado de aquí, o ese toque caería en otro sitio */ onBlur={() => setTimeout(() => ponE(t ? falla(deEs(t)) : ''), 250)} />
     <button type="button" className="boton redondo" aria-label="Abrir calendario" onClick={() => { try { nativo.current?.showPicker() } catch { nativo.current?.focus() } }}><Trazo n="calendario" /></button><input ref={nativo} className="nativa" type="date" tabIndex={-1} aria-hidden="true" min={min} max={max} value={v} onChange={(e) => { alCambiar(e.target.value); pon(aEs(e.target.value)); ponE('') }} /></div>{error && <p className="error" id={id + 'e'} role="alert">{error}</p>}</div>
 }
 

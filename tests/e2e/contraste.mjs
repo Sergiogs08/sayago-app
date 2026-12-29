@@ -31,7 +31,7 @@ const mira = async (rol, tema, w) => {
         if (b.width < 2 || b.x < 0 || b.y < 0 || b.right > innerWidth || b.bottom > innerHeight || !top || !(e.contains(top) || top.contains(e) && top === e)) return out
         const px = parseFloat(s.fontSize), der = s.overflowX === 'hidden' ? Math.min(b.right, caja.right) : b.right /* lo que recortan los puntos suspensivos no se ve */; out.push({ t: nodo.textContent.trim().slice(0, 34), x: b.x, y: b.y, w: der - b.x, h: (s.overflowX === 'hidden' ? Math.min(b.bottom, caja.bottom) : b.bottom) - b.y, c: s.color, gr: s.backgroundClip === 'text' ? s.backgroundImage.match(/rgb\([^)]*\)/g) : null, pide: px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, cl: e.className || e.tagName }); return out
       }))
-      const estilo = await p.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; transition: none !important; caret-color: transparent !important } ::placeholder { color: transparent !important } .cifron { background: none !important }' })
+      const estilo = await p.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; text-decoration-color: transparent !important; transition: none !important; caret-color: transparent !important } ::placeholder { color: transparent !important } .cifron { background: none !important }' })
       const img = (await p.screenshot()).toString('base64'); await estilo.evaluate((e) => e.remove())
       const rs = await p.evaluate(async ({ img, ts }) => {
         const i = new Image(); i.src = 'data:image/png;base64,' + img; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0)

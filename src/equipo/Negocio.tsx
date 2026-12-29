@@ -6,7 +6,7 @@ import { aFecha, corta, hoy, sumar } from '../dominio/fechas.ts'
 import { CUOTA, PLAN_COBRO } from '../dominio/notas.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
-import { Dialogo, Lamina, Segmento } from '../ui/piezas.tsx'
+import { Dialogo, Fecha, Lamina, Segmento } from '../ui/piezas.tsx'
 import { descargarMovimientos } from './movimientos.ts'
 import './negocio.css'
 
@@ -63,10 +63,10 @@ function UnaCuota({ q, pago, cerrar }: { q?: CuotaDe | undefined; pago?: boolean
     {pago && abiertas.length > 0 && <div className="pila junta"><p className="chica">Tiene {abiertas.length === 1 ? 'una cuota pendiente' : `${abiertas.length} cuotas pendientes`}. Si es una de estas, márcala como cobrada:</p>{abiertas.slice(0, 4).map((z) => <button key={z.id} type="button" className="boton" disabled={ya} onClick={() => { ponYa(true); const { id, cliente, nombre: _, ...r } = z; void d.guardar('nota', id, cliente, { texto: JSON.stringify({ ...r, cobro: ref }), at: new Date().toISOString() }).then((ok) => { if (ok) { avisar('Marcada como cobrada.'); cerrar() } else ponYa(false) }) }}>{euros(z.centimos)}, del {corta(z.vence)}</button>)}</div>}
     <label className="campo"><span>Importe en euros</span><input inputMode="decimal" required autoComplete="off" value={imp} aria-invalid={!!imp && !cent} onChange={(e) => ponI(e.target.value)} />{!!imp && !cent && <span className="error">Escribe solo la cantidad, por ejemplo 60 o 59,90.</span>}</label>
     <label className="campo"><span>Concepto</span><input required maxLength={100} value={concepto} onChange={(e) => ponT(e.target.value)} /></label>
-    {!pago && <label className="campo"><span>Vence el</span><input type="date" required value={vence} onChange={(e) => ponV(e.target.value)} /></label>}
-    <label className="campo"><span>{pago ? 'Pagado el' : 'Cobrada el, si ya lo está'}</span><input type="date" max={ref} required={pago} value={cobro} onChange={(e) => ponB(e.target.value)} /></label>
+    {!pago && <Fecha etiqueta="Vence el" v={vence} alCambiar={ponV} />}
+    <Fecha etiqueta={pago ? 'Pagado el' : 'Cobrada el, si ya lo está'} max={ref} v={cobro} alCambiar={ponB} />
     {doble && <p role="alert">Ya hay un movimiento igual en esa fecha. Si es otro distinto, guárdalo otra vez.</p>}
-    <button className="boton principal" disabled={ya || !cent || !c || !concepto.trim()}>{doble ? 'Guardar de todas formas' : 'Guardar'}</button>
+    <button className="boton principal" disabled={ya || !cent || !c || !concepto.trim() || !(pago ? cobro : vence)}>{doble ? 'Guardar de todas formas' : 'Guardar'}</button>
     {q && <button type="button" className="enlace" disabled={ya} onClick={() => void guardar({ anulada: !q.anulada })}>{q.anulada ? 'Recuperar la cuota' : 'Anular: deja de contar, pero no se borra'}</button>}
   </form></Dialogo>
 }
@@ -76,8 +76,8 @@ function UnAcuerdo({ cliente, cerrar }: { cliente: string; cerrar: () => void })
   return <Dialogo titulo={x.ficha.nombre} cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); if (ya || !cent || mal) return; ponYa(true); const n: Acuerdo = { centimos: cent, meses, desde, concepto: concepto.trim() || 'Asesoría', ...(hasta && { hasta }) }; void d.guardar('nota', a?.id ?? PLAN_COBRO + cliente, cliente, { texto: JSON.stringify(n), at: new Date().toISOString() }).then((ok) => { if (ok) { avisar('Acuerdo guardado.'); cerrar() } else ponYa(false) }) }}>
     <label className="campo"><span>Paga, en euros</span><input inputMode="decimal" required autoComplete="off" value={imp} aria-invalid={!!imp && !cent} onChange={(e) => ponI(e.target.value)} />{!!imp && !cent && <span className="error">Escribe solo la cantidad, por ejemplo 60 o 59,90.</span>}</label>
     <label className="campo"><span>Cada cuánto</span><select value={meses} onChange={(e) => ponM(+e.target.value as Acuerdo['meses'])}>{Object.entries(CADA).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-    <label className="campo"><span>Primer pago el</span><input type="date" required value={desde} onChange={(e) => ponD(e.target.value)} /></label>
-    <label className="campo"><span>Termina el, si tiene final</span><input type="date" min={desde} value={hasta} onChange={(e) => ponH(e.target.value)} />{mal && <span className="error">El final no puede ser antes del primer pago.</span>}</label>
+    <Fecha etiqueta="Primer pago el" v={desde} alCambiar={ponD} />
+    <Fecha etiqueta="Termina el, si tiene final" v={hasta} min={desde || undefined} alCambiar={ponH} />{mal && <p className="error" role="alert">El final no puede ser antes del primer pago.</p>}
     {a?.hasta && <button type="button" className="boton" onClick={() => { const n = Math.max(1, Math.round((Date.parse(a.hasta!) - Date.parse(a.desde)) / 2629800000)); ponH(masMeses(a.hasta!, n)) }}>Alargarlo lo mismo que duró</button>}
     <label className="campo"><span>Concepto</span><input maxLength={100} value={concepto} onChange={(e) => ponT(e.target.value)} /></label>
     <button className="boton principal" disabled={ya || !cent || mal || !desde}>Guardar acuerdo</button>
