@@ -187,6 +187,9 @@ begin
 exception when others then return new;
 end $function$;
 
+drop trigger aviso_registro on public.registros;
+create trigger aviso_registro after insert or update on public.registros for each row when (new.atleta_id is not null and new.clase in ('plan', 'respuesta', 'revision', 'inicial', 'pausa', 'toma', 'correccion', 'evaluacion', 'eco', 'cine', 'acuse')) execute function privado.al_registrar();
+
 create or replace function public.exportar_cliente(atleta uuid)
  RETURNS jsonb
  LANGUAGE plpgsql

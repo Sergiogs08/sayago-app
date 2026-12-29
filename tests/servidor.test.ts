@@ -453,3 +453,66 @@ describe('avisos en el móvil', () => {
     await expect(f(nuevo(), 'dos')).rejects.toThrow(); expect((await coach.c.schema('privado' as never).from('fallos' as never).select('*')).error).toBeTruthy(); await bd.query("delete from privado.fallos where version = 'prueba'")
   })
 })
+
+describe('Coaching Studio', () => {
+  let lola: Cuenta, pepe: Cuenta; const mp4 = new Blob([new Uint8Array(2000)], { type: 'video/mp4' }), ruta = (q: Cuenta, e = 'mp4') => `${q.id}/${randomUUID()}.${e}`, B = 'tecnica', ya = () => new Date().toISOString()
+  const sube = (q: Cuenta, r: string, b: Blob = mp4) => q.c.storage.from(B).upload(r, b, { contentType: b.type }), baja = (q: { c: SupabaseClient }, r: string) => q.c.storage.from(B).download(r), g = (clase: string, id: string, a: Cuenta, datos: object) => ({ tipo: 'guardar', clase, id, atletaId: a.id, datos })
+  const toma = (id: string, a: Cuenta, r: string, o = {}) => g('toma', id, a, { ejercicioId: 'sentadilla', archivo: { ruta: r, dur: 5 }, fecha: '2026-12-20', creada: ya(), ...o }), corr = (id: string, a: Cuenta, tomaId: string, o = {}) => g('correccion', id, a, { ejercicioId: 'sentadilla', tomaId, titulo: 'Más abajo', texto: '', errores: [], figuras: [], apuntes: [], estado: 'enviada', creada: ya(), enviada: ya(), lista: ya(), ...o })
+  const cola = async () => (await bd.query('delete from privado.cola_avisos returning perfil_id, datos')).rows as { perfil_id: string; datos: { titulo: string; texto: string; ir: string } }[], movil = (n: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${n}`, p256dh: 'B'.repeat(87), auth: 'A'.repeat(22) })
+  beforeAll(async () => {
+    lola = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Lola Ficticia' }), 'lola@prueba.test'); pepe = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Pepe Ficticio' }), 'pepe@prueba.test')
+    for (const q of [lola, pepe]) await rpc(q.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH })
+  }, 30000)
+  afterAll(async () => { for (const q of [lola, pepe]) await rpc(q.c, 'eliminar_cliente', { atleta: q.id }) })
+  test('con el permiso de antes no se guarda ningún vídeo de técnica; con el nuevo, sí', async () => {
+    const r = ruta(lola); expect((await sube(lola, r)).error).toBeTruthy(); expect((await sinc(lola, [toma('lo-t1', lola, r)])).rechazadas[0].motivo).toMatch(/permiso/)
+    for (const q of [lola, pepe]) await rpc(q.c, 'aceptar_consentimiento', { version: '6', texto_sha256: HASH }); expect((await sube(lola, r)).error).toBeNull(); expect((await sinc(lola, [toma('lo-t1', lola, r)])).rechazadas).toEqual([])
+  })
+  test('cada vídeo lo abren su atleta y su preparador; ni otro cliente ni otro preparador ni nadie sin cuenta', async () => {
+    const r = ruta(lola); expect((await sube(lola, r)).error).toBeNull(); for (const q of [lola, coach]) expect((await baja(q, r)).error).toBeNull()
+    for (const q of [pepe, otro, { c: nuevo() }]) { expect((await baja(q, r)).error).toBeTruthy(); expect((await q.c.storage.from(B).createSignedUrl(r, 60)).error).toBeTruthy(); expect((await q.c.storage.from(B).list(lola.id)).data ?? []).toEqual([]); await q.c.storage.from(B).remove([r]) }
+    expect((await sube(pepe, ruta(lola))).error).toBeTruthy(); expect((await sube(otro, ruta(lola))).error).toBeTruthy(); expect((await baja(lola, r)).error).toBeNull()
+    expect((await sinc(pepe, [toma('x1', lola, r), corr('x2', lola, 'lo-t1')])).rechazadas).toHaveLength(2); expect((await sinc(pepe)).cambios.some((c: { clase: string }) => c.clase === 'toma')).toBe(false)
+  })
+  test('el original no se reescribe: ni el archivo ni la ficha que lo señala', async () => {
+    const r = ruta(lola), otra = ruta(lola); await sube(lola, r); await sube(lola, otra)
+    for (const q of [lola, coach]) { expect((await q.c.storage.from(B).upload(r, new Blob(['otro'], { type: 'video/mp4' }), { upsert: true })).error).toBeTruthy(); expect((await q.c.storage.from(B).update(r, new Blob(['otro'], { type: 'video/mp4' }))).error).toBeTruthy(); expect((await q.c.storage.from(B).move(r, ruta(lola))).error).toBeTruthy() }
+    expect((await baja(coach, r)).data!.size).toBe(2000); await sinc(lola, [toma('lo-t2', lola, r)]); expect((await sinc(lola, [toma('lo-t2', lola, otra)])).rechazadas[0].motivo).toMatch(/original/)
+    expect((await sube(lola, ruta(lola), new Blob(['<b>'], { type: 'text/html' }))).error).toBeTruthy()
+  })
+  test('el atleta no corrige ni se da por bueno; lo del preparador no lo acusa él', async () => {
+    const e = { ejercicioId: 'sentadilla', tomaId: 'lo-t1', veredicto: 'conseguida', notas: {}, texto: '', at: ya() }
+    expect((await sinc(lola, [corr('lo-x', lola, 'lo-t1'), g('evaluacion', 'lo-e', lola, e), g('eco', 'lo-k', lola, { ejercicioId: 'sentadilla', texto: 'a', cuando: 'antes', activa: true, creada: ya() }), g('pasaporte', 'lo-p', lola, { ejercicioId: 'sentadilla', criterios: [] })])).rechazadas).toHaveLength(4)
+    expect((await sinc(coach, [g('acuse', 'ac-lo', lola, { sobre: 'lo-c1', tipo: 'correccion', primera: ya(), ultima: ya(), veces: 1 })])).rechazadas).toHaveLength(1)
+  })
+  test('un borrador no le llega, ni lo que aún está subiendo; al estar listo, sí', async () => {
+    await sinc(coach, [corr('lo-c1', lola, 'lo-t1', { estado: 'borrador', enviada: undefined, lista: undefined })]); expect(ver(await sinc(lola), 'lo-c1')).toBeUndefined(); expect(JSON.stringify(await rpc(lola.c, 'exportar_cliente', { atleta: lola.id }))).not.toContain('lo-c1')
+    await sinc(coach, [{ ...corr('lo-c1', lola, 'lo-t1', { lista: undefined }), at: Date.now() + 1 }]); expect(ver(await sinc(lola), 'lo-c1')).toBeUndefined(); await sinc(coach, [{ ...corr('lo-c1', lola, 'lo-t1'), at: Date.now() + 2 }]); expect(ver(await sinc(lola), 'lo-c1')!.datos).toMatchObject({ titulo: 'Más abajo' }); expect(ver(await sinc(pepe), 'lo-c1')).toBeUndefined()
+  })
+  test('avisos: uno en cada paso, a quien toca, y sin decir qué se corrige', async () => {
+    await rpc(lola.c, 'activar_avisos', movil('lola')); await rpc(coach.c, 'activar_avisos', movil('coach2')); await cola(); const r = ruta(lola); await sube(lola, r)
+    expect((await sinc(lola, [toma('lo-t3', lola, r)])).rechazadas).toEqual([]); expect(await cola()).toEqual([]); const lista = { lista: ya() }
+    await sinc(lola, [{ ...toma('lo-t3', lola, r, lista), at: Date.now() + 1 }]); expect(await cola()).toMatchObject([{ perfil_id: coach.id, datos: { titulo: 'Lola', ir: `/equipo/${lola.id}/tecnica` } }]); await sinc(lola, [{ ...toma('lo-t3', lola, r, { ...lista, nota: 'x' }), at: Date.now() + 2 }]); expect(await cola()).toEqual([])
+    await sinc(coach, [corr('lo-c2', lola, 'lo-t3', { titulo: 'Secreto técnico' })]); let q = await cola(); expect(q).toMatchObject([{ perfil_id: lola.id, datos: { ir: '/correccion/lo-c2' } }]); expect(JSON.stringify(q)).not.toContain('Secreto')
+    await sinc(lola, [g('acuse', 'ac-lo-c2', lola, { sobre: 'lo-c2', tipo: 'correccion', primera: ya(), ultima: ya(), veces: 1, respuesta: 'duda', texto: 'Privado', at: ya() })]); q = await cola(); expect(q).toMatchObject([{ perfil_id: coach.id }]); expect(JSON.stringify(q)).not.toContain('Privado')
+    await sinc(lola, [toma('lo-t4', lola, r, { ...lista, de: 'lo-c2' })]); expect((await cola())[0]!.datos.texto).toMatch(/vuelto a grabar/); await sinc(coach, [g('evaluacion', 'lo-e2', lola, { ejercicioId: 'sentadilla', tomaId: 'lo-t4', correccionId: 'lo-c2', veredicto: 'conseguida', notas: {}, texto: '', at: ya() })]); expect(await cola()).toMatchObject([{ perfil_id: lola.id, datos: { titulo: 'Corrección conseguida' } }])
+  })
+  test('recordatorio proactivo: insiste cada tres días como mucho, y calla si está de pausa o ya lo ha hecho', async () => {
+    const corre = async (d: number) => { await bd.query('select privado.recordar_tecnica($1)', [new Date(Date.now() + d * 864e5)]); return (await cola()).filter((q) => q.perfil_id === lola.id) }; await cola()
+    await sinc(coach, [corr('lo-c3', lola, 'lo-t3', { ejercicioId: 'press-banca' })]); await cola(); expect(await corre(1)).toEqual([]); const [q] = await corre(3); expect(q!.datos).toMatchObject({ ir: '/tecnica' }); expect(await corre(4)).toEqual([]); expect(await corre(6.5)).toHaveLength(1)
+    const f = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); await sinc(lola, [g('pausa', 'lo-pa', lola, { desde: f(9), hasta: f(12), motivo: 'viaje', nota: '', creada: ya() })]); await cola(); expect(await corre(10)).toEqual([]); await sinc(lola, [{ tipo: 'borrar', id: 'lo-pa', atletaId: lola.id }])
+    for (const c of [lola.c, coach.c]) await expect(rpc(c, 'recordar_tecnica')).rejects.toThrow()
+  })
+  test('subida por partes: si se corta a la mitad, sigue desde donde iba y el archivo llega idéntico', async () => {
+    const T = 6 * 1024 * 1024, todo = Buffer.alloc(T + 500000, 7), r = ruta(lola), { data: { session } } = await lola.c.auth.getSession(), cab = { authorization: `Bearer ${session!.access_token}`, apikey: CLAVE, 'tus-resumable': '1.0.0' }, b64 = (s: string) => Buffer.from(s).toString('base64'); todo.writeUInt32LE(123456, T - 2)
+    const abre = (n: string, a = cab) => fetch(`${URL_}/storage/v1/upload/resumable`, { method: 'POST', headers: { ...a, 'upload-length': String(todo.length), 'x-upsert': 'false', 'upload-metadata': `bucketName ${b64(B)},objectName ${b64(n)},contentType ${b64('video/mp4')}` } }), manda = (u: string, a: number, z: number) => fetch(u, { method: 'PATCH', headers: { ...cab, 'upload-offset': String(a), 'content-type': 'application/offset+octet-stream' }, body: todo.subarray(a, z) })
+    const u = new URL((await abre(r)).headers.get('location')!, URL_).href; expect((await manda(u, 0, T)).status).toBe(204); expect((await baja(lola, r)).error).toBeTruthy() // a medias no existe todavía
+    const van = Number((await fetch(u, { method: 'HEAD', headers: cab })).headers.get('upload-offset')); expect(van).toBe(T); expect((await manda(u, van, todo.length)).status).toBe(204)
+    expect(Buffer.from(await (await baja(coach, r)).data!.arrayBuffer()).equals(todo)).toBe(true); expect((await abre(ruta(pepe))).ok).toBe(false) // en la carpeta de otro, no
+  }, 30000)
+  test('lo que ocupa cada uno solo lo sabe su preparador', async () => { const u = await rpc(coach.c, 'uso_estudio'); expect(u[lola.id]).toBeGreaterThan(6e6); expect((await rpc(otro.c, 'uso_estudio'))[lola.id]).toBeUndefined(); await expect(rpc(lola.c, 'uso_estudio')).rejects.toThrow() })
+  test('al retirar el permiso el preparador deja de verlo todo, y el atleta puede borrar lo suyo', async () => {
+    const r = ruta(lola); await sube(lola, r); await sinc(lola, [toma('lo-t9', lola, r)]); await rpc(lola.c, 'retirar_consentimiento'); expect((await baja(coach, r)).error).toBeTruthy(); expect((await sinc(coach)).cambios.some((c: { id: string }) => c.id.startsWith('lo-'))).toBe(false)
+    expect((await lola.c.storage.from(B).remove([r])).data).toHaveLength(1); await rpc(lola.c, 'aceptar_consentimiento', { version: '6', texto_sha256: HASH }); expect((await sinc(lola, [{ tipo: 'borrar', id: 'lo-t9', atletaId: lola.id }])).rechazadas).toEqual([])
+  })
+})
