@@ -1,6 +1,6 @@
 # Estado
 
-Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. El historial está en los commits.
+Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. Orden de las fases: `ROADMAP.md`. El historial está en los commits.
 
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar con cada push. Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
@@ -53,6 +53,9 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 - [x] Responsable verdadero de los datos puesto en Ajustes
 - [ ] Probar en un iPhone y un Android de verdad: sonido, cámara, avisos y fluidez del 3D (aquí no hay GPU)
 - [ ] Activar en el panel de Supabase la comprobación de contraseñas filtradas (si el plan lo permite)
+
+## Última fase del proyecto: SAYAGO Academy
+- [ ] **Pendiente, sin empezar.** Aprendizaje interactivo de toda la app. Va después de todo lo demás: la condición para arrancar está en `ROADMAP.md` y el encargo íntegro, en `SAYAGO_ACADEMY_MASTER_PLAN.md`. Se empieza sin que Sergio lo vuelva a pedir, y el proyecto no se cierra sin ella.
 
 ## Límites conocidos
 - La base gratuita (500 MB) da para unas 115 personas con un año de datos y siete copias diarias. La copia completa de 100 clientes tarda 5,5 s y el límite es 8.
