@@ -115,7 +115,7 @@ Calculado con `git merge-tree`, sin fusionar nada, el 29/12/2026:
 | `claude/nifty-rubin-jryvtq` (`b77e0bf`) | `Entreno.tsx`, `Hoy.tsx`, `analisis.ts`, `operaciones.ts`, `pendientes.ts`, `Atleta.tsx`, `App.tsx` |
 
 - En `Hoy.tsx`, `Editor.tsx`, `pendientes.ts` y `Atleta.tsx` el choque no es de Arena: viene de `4fe215b`, la base de esta rama.
-- En `Logros.tsx` y `Pasaporte.tsx`, vale el diseño de la rama integrada, que ya no tiene el reto. De aquí solo falta que el año y el alias midan al menos 44 px de alto y decir «medallas» en vez de «trofeos».
+- En `Logros.tsx` y `Pasaporte.tsx`, vale el diseño de la rama integrada, que ya no tiene el reto y ya resuelve los mandos pequeños.
 - En `vite.config.ts` hacen falta las dos cosas: lo de la otra rama y la separación de `arena-3d`.
 - `aplicar` y la lista de clases: ver la migración, arriba.
 
