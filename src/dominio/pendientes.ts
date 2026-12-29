@@ -1,6 +1,7 @@
 import type { Expediente } from './analisis.ts'
 import { corta, diasEntre, hace, iso } from './fechas.ts'
 import { enPausa, MOTIVOS, reciente, semanasPerdidas, tramo } from './pausas.ts'
+import { molestia } from './molestia.ts'
 import { resumenMensaje } from './envios.ts'
 import { anotado } from './seguimiento.ts'
 import type { Mensaje } from './tipos.ts'
@@ -20,7 +21,7 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
   for (const x of xs) {
     const base = `/equipo/${x.id}`, quien = x.ficha.nombre, add = (clase: ClasePendiente, clave: string, urgencia: number, que: string, detalle: string, ir: string) => ps.push({ id: `${x.id}:${clase}:${clave}`, atletaId: x.id, clase, urgencia, quien, que, detalle, ir: base + ir })
     for (const r of x.revisiones) if (!x.respuestas.has(r.id)) {
-      const e = iso(new Date(r.enviada)), mol = r.molestias.trim()
+      const e = iso(new Date(r.enviada)), mol = molestia(r.molestias)
       add('revision', r.id, 65 + Math.min(25, Math.max(0, diasEntre(e, ref)) * 5) + (mol ? 25 : 0), mol ? 'Revisión con molestias' : 'Revisión sin responder', `${mol ? `«${mol.slice(0, 90).replace(/[.,;:]+$/, '')}». ` : ''}La envió ${hace(e, ref)}.`, `/revision/${r.semana}`)
     }
     const med = x.medidas.filter((m) => !x.aplazadas.some((q) => q.clave === 'med:' + m.fecha)).at(-1)

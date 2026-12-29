@@ -2,6 +2,7 @@ import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fech
 import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
+import { molestia } from './molestia.ts'
 import { proximoControl } from './seguimiento.ts'
 import { diasPausa, enPausa } from './pausas.ts'
 
@@ -156,7 +157,7 @@ export function propuesta(item: ItemRutina, ej: Ejercicio, previa: Previa | null
   if (ctx.descarga) return { kg, texto: `Semana de descarga: ${num(kg, 2)} kg o algo menos, dejando ${textoRir(p)} en reserva. Hoy no toca subir.` }
   if (top.some(q => q.s.rir == null)) return { kg, texto: 'Falta el RIR anterior. Ajusta la carga a la pauta y anota el margen real antes de progresar.' }
   if (top.some(q => q.s.rir! < q.p.rir)) return { kg, texto: 'La última vez quedó menos margen del previsto. Prioriza el RIR indicado y ajusta la carga si hace falta.' }
-  const cumple = top.length >= piden && top.every(q => q.s.reps >= p.repMax)
+  const /* una serie sin apuntar no frena la progresión; dos sí */ cumple = top.length >= Math.min(piden, Math.max(mias.length, piden - 1)) && top.every(q => q.s.reps >= p.repMax)
   if (!cumple && top.some(q => q.s.reps >= p.repMax)) return { kg, texto: 'Consolida todas las series dentro del rango y conserva el RIR indicado.' }
   if (cumple && ayuda && !kg) return { kg, texto: 'Ya lo haces sin ayuda: coméntale a tu preparador pasar a la versión libre.' }
   if (cumple && ayuda && ej.salto > 0) { const m = Math.max(0, kg - ej.salto); return { kg: m, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${m ? `Quita ayuda: ${num(m, 2)} kg.` : 'Prueba sin ayuda.'}` } }
@@ -336,7 +337,8 @@ export const avisos = porFicha((x: Expediente, ej: Ejercicios, ref: string): Avi
   const plan1 = conPlanDesde(x)
   if (!pend && !parado && plan1 && activos(diasEntre(ultR?.semana ?? plan1, ref)) > 13) add('sin-revision', 35, 'No envía la revisión', ultR ? `La última es de la semana del ${ultR.semana.split('-').reverse().slice(0, 2).join('/')}.` : 'Todavía no ha enviado ninguna.', 'revisiones')
   const duele = entre(x.dias, sumar(ref, -6), ref).filter((d) => d.molestia)
-  if (pend?.molestias.trim()) add('molestia', 85, 'Cuenta una molestia', `«${pend.molestias.slice(0, 110)}»`, 'revisiones')
+  const cuenta = molestia(pend?.molestias)
+  if (cuenta) add('molestia', 85, 'Cuenta una molestia', `«${cuenta.slice(0, 110)}»`, 'revisiones')
   else if (duele.length > 1) add('molestia', 66, 'Molestias varios días', `Las ha marcado ${duele.length} de los últimos 7 días${duele.at(-1)!.nota ? `. «${duele.at(-1)!.nota!.slice(0, 90)}»` : '.'}`, 'seguimiento')
   if (!x.rutina && x.ficha.servicio !== 'dieta') add('sin-plan', 60, 'Sin rutina activa', x.inicial?.enviada ? 'Ya ha respondido el cuestionario: tienes lo necesario para hacerla.' : 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
   const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = activos(diasEntre(ult?.fecha ?? plan1 ?? x.ficha.alta, ref))

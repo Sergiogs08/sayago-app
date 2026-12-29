@@ -1,5 +1,6 @@
 import { adherenciaDieta, cargaDe, comido, dietaDe, evolucion, macrosDia, pesos, previsto, recta, series, signo, textoSerie, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
 import { diasEntre, num, sumar } from './fechas.ts'
+import { molestia } from './molestia.ts'
 import { semana } from './seguimiento.ts'
 import type { Dieta, ItemDieta, Revision } from './tipos.ts'
 
@@ -65,6 +66,6 @@ export function respuestaPropuesta(x: Expediente, rev: Revision, ej: Ejercicios)
   if (rev.sueno <= 2 || (s.sueno !== null && s.sueno < 6.5)) p.push(`El sueño es lo que más te puede dar ahora${s.sueno !== null ? `: ${num(s.sueno)} h de media` : ''}. Prueba a acostarte media hora antes.`)
   if (rev.hambre >= 4) p.push('Con tanta hambre, dime a qué horas aprieta y muevo comida hacia ahí.')
   if (rev.agujetas >= 4 || rev.energia <= 2) p.push('Llegas con cansancio a los entrenos: esta semana deja una repetición más en reserva en los básicos.')
-  if (rev.molestias.trim()) p.push('Sobre la molestia que cuentas: no subas peso en lo que la provoque y mándame un vídeo de esa serie. Si es fuerte o no se va, que la vea un profesional sanitario.')
+  if (molestia(rev.molestias)) p.push('Sobre la molestia que cuentas: no subas peso en lo que la provoque y mándame un vídeo de esa serie. Si es fuerte o no se va, que la vea un profesional sanitario.')
   return p.join(' ')
 }
