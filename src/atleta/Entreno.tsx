@@ -17,6 +17,8 @@ import { Trazo } from '../ui/iconos.tsx'
 import { Ajuste, Cuenta, Dialogo, Lamina } from '../ui/piezas.tsx'
 import { BotonVideo } from '../ui/Video.tsx'
 import { aproxima, frio } from '../dominio/aproximacion.ts'
+import { EcoSerie } from '../estudio/Eco.tsx'
+import { correccionViva } from '../dominio/tecnica.ts'
 import { BotonPedido, Pedidos } from '../ui/Pedidos.tsx'
 import { tieneDemo } from '../maniqui/indice.ts'
 import { useDespierta } from '../ui/despierta.ts'
@@ -163,7 +165,8 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
         <section className={'portada' + (vivo === 'si' ? ' con-vivo' : '')}>{vivo !== 'no' && !cam && <Suspense fallback={null}><Vivo ej={ej} kg={calienta?.kg ?? v.kg} hecho={Math.min(1, k / item.series)} golpe={golpe} listo={() => ponVivo('si')} falla={() => ponVivo('no')} /></Suspense>}{vivo !== 'si' && <Hueco pose={{ ...poseMusculo(ej.primarios[0]!), oro, foco: ej.primarios[0]!, fuerza: 0.3 }} etiqueta={`${MUSCULOS[ej.primarios[0]!].nombre}: se enciende con cada serie`} />}</section>
         <div className="sobre-escena"><Link href="/entreno" className="boton redondo" aria-label="Volver a la rutina"><Trazo n="atras" /></Link><button type="button" className="boton redondo cambia" aria-label={`Cambiar ${ej.nombre} por otro`} onClick={cambiar}><Trazo n="cambio" /></button>
           <span className="fila" style={{ gap: 6 }}><button type="button" className="boton redondo" aria-label="Ejercicio anterior" disabled={!n} onClick={() => ir(n - 1)}><Trazo n="arriba" /></button><span className="pastilla">{n + 1} de {de}</span><button type="button" className="boton redondo" aria-label="Ejercicio siguiente" disabled={n + 1 >= de} onClick={() => ir(n + 1)}><Trazo n="abajo" /></button></span>
-          <span className="dos-botones"><BotonVideo ej={ej} icono kg={v.kg} usar={(kg) => pon((a) => ({ ...a, kg }))} />{item.video && <BotonPedido item={item} redondo detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} />}</span></div>
+          <span className="dos-botones"><BotonVideo ej={ej} icono kg={v.kg} usar={(kg) => pon((a) => ({ ...a, kg }))} />{(item.video || correccionViva(x, ej.id)) && <BotonPedido item={item} redondo sesionId={sesion.id} serie={ultima && { kg: ultima.kg, reps: ultima.reps, rir: ultima.rir }} detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} />}</span></div>
+        <EcoSerie ejercicioId={ej.id} n={Math.min(k + 1, item.series)} total={item.series} sesionId={sesion.id} serie={ultima && { kg: ultima.kg, reps: ultima.reps, rir: ultima.rir }} />
         {des && !luce && !edita ? <div className="descanso" style={{ ['--k' as string]: des.k }}><div role="timer" aria-label="Descanso"><b>{reloj}</b></div><p>{k < item.series ? <>Prepara la serie {k + 1}{v.kg ? <>: <b>{num(v.kg, 2)} kg</b></> : null}</> : 'Todas hechas'}</p>{montar && k < item.series && <p className="monta">{montar}</p>}</div> : calienta ? <div className="aprox" role="group" aria-label="Series de aproximación"><p><b>Entra en calor</b></p>
           <ol>{escala.map((q, i) => <li key={i}><button type="button" aria-pressed={i < ap} aria-current={i === ap ? 'step' : undefined} aria-label={`Aproximación ${i + 1}: ${num(q.kg, 2)} kilos por ${q.reps}${i < ap ? ', hecha' : ''}`} onClick={() => paso(i < ap ? i : i + 1)}>{i < ap ? <Trazo n="bien" /> : null}<b className="num">{num(q.kg, 2)}</b><span className="num">× {q.reps}</span></button></li>)}</ol>
           <p className="monta"><span className="crece">{explica(ej, calienta.kg)}</span><button type="button" className="enlace" onClick={() => paso(9)}>Saltar</button></p></div> : <p className="meta-serie">{papel(item, va) && <b>{papel(item, va)}</b>}<span>{va < item.series ? objetivoSerie(item, va) : `Objetivo cumplido, ${resumenItem(item)}`}</span>{item.tecnica && va === item.series - 1 && <b className="oro">{TECNICAS[item.tecnica.tipo].nombre}</b>}</p>}
@@ -180,7 +183,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
         </section>
       </div>
       <section className="bajo"><div className="pila ancha">
-        {item.video && <section className="fila entre"><div className="crece"><h2>Graba una serie</h2><p className="suave chica">Tu preparador quiere ver cómo lo haces. De lado y con el cuerpo entero.</p></div><BotonPedido item={item} detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} /></section>}
+        {item.video && <section className="fila entre"><div className="crece"><h2>Graba una serie</h2><p className="suave chica">Tu preparador quiere ver cómo lo haces. De lado y con el cuerpo entero.</p></div><BotonPedido item={item} sesionId={sesion.id} serie={ultima && { kg: ultima.kg, reps: ultima.reps, rir: ultima.rir }} detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} /></section>}
         <EnCarrera sesion={sesion} ej={ej} kg={v.kg} hechas={hechas} va={va} descarga={semana?.descarga} />
         <table className="series">
           <thead><tr><th>Serie</th><th>Hoy</th><th>{previa ? hace(previa.fecha)[0]!.toUpperCase() + hace(previa.fecha).slice(1) : 'Anterior'}</th></tr></thead>

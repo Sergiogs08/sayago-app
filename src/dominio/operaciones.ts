@@ -1,12 +1,16 @@
-import type { Clase, Dia, Medida, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Usuario } from './tipos.ts'
+import type { Clase, Correccion, Dia, Medida, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Toma, Usuario } from './tipos.ts'
 import { validar } from './validar.ts'
 
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
 export class Rechazo extends Error {}
 
-const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial']
+const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial', 'acuse']
 /** También los puede escribir el preparador: las medidas que toma él, los días que trae de sus hojas y las pausas que le cuentan de palabra */
-const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa']
+const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa', 'toma']
+/** Lo del estudio que el atleta no ve hasta que está enviado y sus archivos han llegado */
+const CON_BORRADOR: Clase[] = ['correccion', 'cine']
+/** Lo que el preparador puede retirar */
+const BORRABLES: Clase[] = ['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion', 'toma', 'correccion', 'evaluacion', 'eco', 'cine']
 /** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
 export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
@@ -19,6 +23,7 @@ export function puedeVer(u: Usuario, r: Registro): boolean {
   if (r.atletaId === null) return COMUNES.includes(r.clase) && r.clase !== 'plantilla'
   if (r.atletaId !== u.atletaId) return false
   if (r.clase === 'plan') { const e = (r.datos as Plan).estado; return e === 'activo' || e === 'anterior' }
+  if (CON_BORRADOR.includes(r.clase)) { const c = r.datos as Correccion; return c.estado !== 'borrador' && !!c.lista }
   return true
 }
 
@@ -49,8 +54,8 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    const suya = (previo.clase === 'medida' || previo.clase === 'pausa' || previo.clase === 'despensa') && previo.atletaId === u.atletaId
-    if (!suya && (u.rol !== 'preparador' || !['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion'].includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
+    const suya = ['medida', 'pausa', 'despensa', 'toma'].includes(previo.clase) && previo.atletaId === u.atletaId
+    if (!suya && (u.rol !== 'preparador' || !BORRABLES.includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
 
@@ -72,6 +77,8 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
     if (nuevo.estado !== 'borrador') throw new Rechazo('Los planes se guardan como borrador y se aprueban aparte')
     if (previo && (previo.datos as Plan).estado !== 'borrador') throw new Rechazo('Un plan aprobado no se modifica: crea un borrador nuevo')
   }
+  // El vídeo original no se cambia por otro: una grabación nueva es otra toma
+  if (clase === 'toma' && previo && !previo.borrado && (previo.datos as Toma).archivo.ruta !== (datos as Toma).archivo.ruta) throw new Rechazo('El vídeo original no se puede sustituir')
   if (clase === 'sesion' && u.rol === 'atleta' && !previo) delete (datos as Sesion).traida
   if (clase === 'dia' && u.rol === 'preparador') datos = traido(datos as Dia)
   if (previo && clase === 'sesion') datos = unirSesion(previo.datos as Sesion, datos as Sesion)

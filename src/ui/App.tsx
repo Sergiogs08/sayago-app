@@ -31,6 +31,7 @@ import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
+const Tecnica = lazy(() => import('../estudio/Tecnica.tsx').then((m) => ({ default: m.Tecnica })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -47,10 +48,10 @@ export function App() {
 function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
-    const s = await Almacen.abrir(a.modo, a.usuario, __DEMO__ && a.modo === 'demo' ? (await import('../datos/demo.ts')).datosDemo : undefined)
+    const m = __DEMO__ && a.modo === 'demo' ? await import('../datos/demo.ts') : undefined, s = await Almacen.abrir(a.modo, a.usuario, m?.datosDemo, m?.MUESTRAS)
     localStorage.setItem(ACCESO, JSON.stringify(a)); fijarAlmacen(s); ponAlmacen(s)
   }, [])
-  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a?.modo === 'demo' && !__DEMO__) { localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2') } else if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
+  useEffect(() => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; if (a?.modo === 'demo' && !__DEMO__) { localStorage.removeItem(ACCESO); indexedDB.deleteDatabase('sayago-demo-2'); indexedDB.deleteDatabase('sayago-demo-3') } else if (a) { abrir(a).catch(() => localStorage.removeItem(ACCESO)).finally(() => ponListo(true)); return } } catch { /* acceso dañado: se pide de nuevo */ } ponListo(true) }, [abrir])
   /** Al salir se cierra la sesión y, salvo que caduque con datos sin enviar, no queda nada en el dispositivo */
   const saliendo = useRef(false), salir = useCallback(async (vaciar = true) => {
     if (saliendo.current) return; saliendo.current = true
@@ -114,7 +115,9 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
               {d.ampliado(yo) ? <Route path="/dia/:fecha?">{(p) => <MiDia fecha={p.fecha} />}</Route> : <Route path="/dia/:fecha?"><Redirect to="/permiso" replace /></Route>}
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
-              <Route path="/permiso">{d.ampliado(yo) ? <Redirect to="/dia" replace /> : <Consentimiento ampliar />}</Route>
+              <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={p.que} /></Suspense>}</Route>
+              <Route path="/correccion/:id">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
+              <Route path="/permiso">{d.tecnica(yo) ? <Redirect to="/dia" replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
               <Route path="/mensajes"><Chat atletaId={yo} con="Tu preparador" /></Route>
@@ -123,7 +126,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) || (r === '/entreno' && /^\/(tecnica|correccion)/.test(ruta)) || (r === '/revision' && ruta.startsWith('/cine')) || (r === '/estudio' && /^\/equipo\/[^/]+\/(estudio)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>

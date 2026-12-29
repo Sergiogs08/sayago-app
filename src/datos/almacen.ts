@@ -3,10 +3,10 @@ import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { expediente, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
-import { VERSION_CONSENTIMIENTO } from '../dominio/consentimiento.ts'
-import { esCorte, llamar, quitarEnvios, servidor, subirEnvio, urlEnvio } from './servidor.ts'
+import { DESDE } from '../dominio/consentimiento.ts'
+import { bajar, esCorte, guardarDelChat, llamar, quitarEnvios, servidor, subirEnvio, subirPorPartes, urlEnvio } from './servidor.ts'
 import { pendientes, type Pendiente } from '../dominio/pendientes.ts'
-import { hoy } from '../dominio/fechas.ts'
+import { hoy, iso } from '../dominio/fechas.ts'
 import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Plantilla, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
@@ -63,14 +63,15 @@ export class Almacen {
   private seq = 0
   private canal: (() => void) | null = null
   private cerrado = false
+  private muestras: Record<string, string> = {}
   avisar: (texto: string) => void = () => {}
   alCaducar: () => void = () => {}
 
   private constructor(readonly modo: Modo, readonly usuario: Usuario, private db: IDBDatabase, readonly nombre: string) {}
 
-  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }) {
-    const nombre = modo === 'demo' ? 'sayago-demo-2' : `sayago-${usuario.id}`
-    const db = await abrirBase(nombre), a = new Almacen(modo, usuario, db, nombre)
+  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }, /** vídeos de muestra de la demostración: ruta → dirección */ muestras: Record<string, string> = {}) {
+    const nombre = modo === 'demo' ? 'sayago-demo-3' : `sayago-${usuario.id}`
+    const db = await abrirBase(nombre), a = new Almacen(modo, usuario, db, nombre); a.muestras = muestras
     if (semilla && !(await pedir(db.transaction('meta').objectStore('meta').get('sembrado')))) {
       const t = db.transaction(['registros', 'meta', 'mensajes'], 'readwrite'), s = semilla()
       for (const r of s.registros) t.objectStore('registros').put(r)
@@ -220,7 +221,10 @@ export class Almacen {
     const { mini: _m, ...a } = m.adjunto!; await this.ponerMensajes([{ ...this.mensajes.get(m.id)!, adjunto: { ...a, borrado: true } }])
   }
   /** El permiso ampliado cubre medidas, fotos de control y diario completo. Sin él, esa parte no se enseña ni se guarda. */
-  ampliado = (atletaId: string) => this.modo === 'demo' || (this.clientes.find((c) => c.id === atletaId)?.permiso ?? 0) >= +VERSION_CONSENTIMIENTO
+  ampliado = (atletaId: string) => this.permitido(atletaId, 'ampliado')
+  /** El de los vídeos de técnica, que se guardan mientras dure la asesoría. Sin él, los vídeos siguen yendo por el chat y caducan. */
+  tecnica = (atletaId: string) => this.permitido(atletaId, 'tecnica')
+  private permitido = (atletaId: string, que: keyof typeof DESDE) => this.modo === 'demo' || (this.clientes.find((c) => c.id === atletaId)?.permiso ?? 0) >= DESDE[que]
 
   // ——— Fotos de control: se guardan aquí y suben cuando haya conexión ———
   private async anotar(clave: string, v?: Blob | string) { const t = this.db.transaction('adjuntos', 'readwrite'), s = t.objectStore('adjuntos'); if (v === undefined) s.delete(clave); else s.put(v, clave); await hecho(t) }
@@ -242,6 +246,90 @@ export class Almacen {
         else if (k.startsWith('foto:')) { const b = await this.archivo(k); if (b) { await subirEnvio(k.slice(5), b, () => {}, 'fotos'); await this.anotar(k) } }
       }
     } catch { /* se reintenta en la próxima sincronización */ } finally { this.subiendoFotos = false }
+  }
+  // ——— Coaching Studio: vídeos de técnica, voces y explicaciones ———
+  // 'borr:' voz de un borrador · 'sube:' espera a salir · 'tec:' copia para verlo sin conexión · 'fuera:' por borrar en el servidor. En `meta`: 'tus:' por dónde va cada subida, 'sale:' qué dato se anuncia al terminar.
+  /** Guarda un archivo del estudio en el dispositivo y lo deja en cola. La carpeta es la del atleta, o la del preparador si es de su biblioteca. */
+  async guardarArchivo(carpeta: string, b: Blob, /** de un borrador: no sale hasta que se envía */ borrador = false): Promise<string | null> {
+    const ext = { 'video/quicktime': 'mov', 'video/webm': 'webm', 'audio/mp4': 'm4a', 'audio/webm': 'weba' }[b.type.split(';')[0]!] ?? 'mp4', ruta = `${carpeta}/${nuevoId()}.${ext}`
+    try { await this.anotar((this.modo !== 'servidor' ? 'tec:' : borrador ? 'borr:' : 'sube:') + ruta, b); if (!borrador) void this.subirEstudio(); return ruta } catch { this.avisar('No hay espacio en este dispositivo para guardar el archivo.'); return null }
+  }
+  private leerMeta = <T,>(k: string) => pedir(this.db.transaction('meta').objectStore('meta').get(k)) as Promise<T | undefined>
+  private async ponerMeta(k: string, v?: unknown) { const t = this.db.transaction('meta', 'readwrite'), s = t.objectStore('meta'); if (v === undefined) s.delete(k); else s.put(v, k); await hecho(t) }
+  /** Guarda un dato con archivos. La otra persona no lo ve, ni recibe aviso, hasta que han llegado todos: `lista` dice cuándo. */
+  async publicar<K extends 'toma' | 'correccion' | 'eco' | 'cine'>(clase: K, id: string, atletaId: string, datos: Contenidos[K], rutas: string[]) {
+    for (const r of rutas) { const b = await this.archivo('borr:' + r); if (b) { const t = this.db.transaction('adjuntos', 'readwrite'), s = t.objectStore('adjuntos'); s.delete('borr:' + r); s.put(b, 'sube:' + r); await hecho(t) } }
+    if (this.modo === 'servidor') { const aqui = new Set(await this.claves()); if (rutas.some((r) => r.startsWith(atletaId + '/') && !aqui.has('sube:' + r) && !aqui.has('tec:' + r))) { this.avisar('La voz de este borrador está en el dispositivo donde la grabaste. Envíalo desde allí o vuelve a grabarla.'); return false } }
+    const { lista: _l, ...q } = datos as { lista?: string }, van = this.modo === 'servidor' ? (await this.claves()).filter((k) => k.startsWith('sube:') && rutas.includes(k.slice(5))) : []
+    if (!van.length) return this.guardar(clase, id, atletaId, { ...q, lista: new Date().toISOString() } as Contenidos[K])
+    await this.ponerMeta('sale:' + id, { clase, rutas }); const ok = await this.guardar(clase, id, atletaId, q as Contenidos[K]); if (!ok) await this.ponerMeta('sale:' + id); void this.subirEstudio(); return ok
+  }
+  private claves = async () => (await pedir(this.db.transaction('adjuntos').objectStore('adjuntos').getAllKeys())) as string[]
+  /** Por qué no ha salido un archivo, si el servidor lo ha rechazado del todo */
+  fallos = new Map<string, string>()
+  private subiendoEstudio = false
+  async subirEstudio() {
+    if (this.subiendoEstudio || this.cerrado || this.modo !== 'servidor' || !this.consiente || !navigator.onLine) return
+    this.subiendoEstudio = true
+    try {
+      for (const k of await this.claves()) {
+        if (this.cerrado) return
+        if (k.startsWith('fuera:')) { await quitarEnvios([k.slice(6)], 'tecnica'); await this.anotar(k) }
+        else if (k.startsWith('sube:')) {
+          const ruta = k.slice(5), b = this.fallos.has(ruta) ? undefined : await this.archivo(k); if (!b) continue
+          let visto = 0; this.subidas.set(ruta, 0); this.emitir()
+          try {
+            await subirPorPartes(ruta, b, (q) => { if (q - visto > 0.02 || q === 1) { visto = q; this.subidas.set(ruta, q); this.emitir() } }, { url: await this.leerMeta<string>('tus:' + ruta), recordar: (url) => this.ponerMeta('tus:' + ruta, url) })
+            // Lo que ha salido se queda como copia: al volver a verlo no gasta datos
+            const t = this.db.transaction('adjuntos', 'readwrite'), s = t.objectStore('adjuntos'); s.delete(k); s.put(b, 'tec:' + ruta); await hecho(t); await this.usada(ruta, b.size)
+          } catch (e) {
+            const m = (e as Error).message ?? ''; if (!navigator.onLine || esCorte(e) || /jwt|network/i.test(m)) return // sigue en la próxima sincronización, desde donde iba
+            this.fallos.set(ruta, m || 'No se ha podido enviar.')
+          } finally { this.subidas.delete(ruta); this.emitir() }
+        }
+      }
+      await this.anunciar()
+    } catch { /* se reintenta en la próxima sincronización */ } finally { this.subiendoEstudio = false }
+    if ((await this.claves().catch(() => [])).some((k) => k.startsWith('sube:') && !this.fallos.has(k.slice(5)))) void this.subirEstudio()
+  }
+  /** Lo que ya tiene todos sus archivos arriba pasa a verse al otro lado */
+  private async anunciar() {
+    const t = this.db.transaction(['meta', 'adjuntos']), ms = t.objectStore('meta'), esperan = (await pedir(ms.getAllKeys()) as string[]).filter((k) => typeof k === 'string' && k.startsWith('sale:')), quedan = new Set(await this.claves())
+    for (const k of esperan) {
+      const id = k.slice(5), m = await this.leerMeta<{ clase: 'toma' | 'correccion' | 'eco' | 'cine'; rutas: string[] }>(k), r = this.registros.get(id); if (!m) continue
+      if (!r || r.borrado) { await this.ponerMeta(k); continue }
+      if (m.rutas.some((q) => quedan.has('sube:' + q))) continue
+      if (await this.guardar(m.clase, id, r.atletaId, { ...(r.datos as object), lista: new Date().toISOString() } as Contenidos[typeof m.clase])) await this.ponerMeta(k)
+    }
+  }
+  async reintentarArchivo(ruta: string) { this.fallos.delete(ruta); this.emitir(); await this.subirEstudio() }
+  /** Dónde se usa cada copia y cuándo se vio: al pasar del tope se van las que hace más que no se abren */
+  private async usada(ruta: string, bytes: number) {
+    const m = (await this.leerMeta<Record<string, [number, number]>>('copias')) ?? {}; m[ruta] = [Date.now(), bytes]
+    const TOPE = (this.usuario.rol === 'preparador' ? 300 : 150) * 1024 * 1024; let suma = Object.values(m).reduce((a, [, q]) => a + q, 0)
+    for (const [k, [, q]] of Object.entries(m).sort((a, b) => a[1][0] - b[1][0])) { if (suma <= TOPE || k === ruta) break; suma -= q; delete m[k]; await this.anotar('tec:' + k) }
+    await this.ponerMeta('copias', m)
+  }
+  /** El archivo entero: de aquí si está; si no, se descarga una vez y se queda */
+  async traerArchivo(ruta: string, avance: (k: number) => void = () => {}): Promise<Blob> {
+    const b = (await this.archivo('borr:' + ruta)) ?? (await this.archivo('sube:' + ruta)) ?? (await this.archivo('tec:' + ruta)); if (b) { if (this.modo === 'servidor') void this.usada(ruta, b.size).catch(() => {}); return b }
+    if (this.muestras[ruta]) return (await fetch(this.muestras[ruta]!)).blob()
+    if (this.modo !== 'servidor') throw new Error('Este vídeo ya no está en la demostración.')
+    const q = await bajar(ruta, avance); try { await this.anotar('tec:' + ruta, q); await this.usada(ruta, q.size) } catch { /* sin sitio para la copia: se ve igual */ } return q
+  }
+  /** Borra un archivo del estudio aquí y en el servidor, ahora o cuando haya conexión */
+  async quitarArchivos(rutas: string[]) {
+    for (const r of rutas) { if (await this.archivo('borr:' + r)) { await this.anotar('borr:' + r); continue } await this.anotar('sube:' + r); await this.anotar('tec:' + r); await this.ponerMeta('tus:' + r); this.fallos.delete(r); if (this.modo === 'servidor') await this.anotar('fuera:' + r, r) }
+    void this.subirEstudio()
+  }
+  /** Un vídeo del chat pasa a ser una toma: se copia en el servidor sin gastar datos y ya no caduca */
+  async tomaDelChat(m: Mensaje, ejercicioId: string): Promise<string | null> {
+    const a = m.adjunto!, id = 'chat-' + m.id; if (this.registros.get(id) && !this.registros.get(id)!.borrado) return id
+    const ruta = `${m.atletaId}/${nuevoId()}.${a.ruta.split('.').pop()}`
+    if (this.modo === 'servidor') await guardarDelChat(a.ruta, ruta); else { const b = await this.archivo(m.id); if (!b) return null; await this.anotar('tec:' + ruta, b) }
+    const s = a.detalle?.match(/([\d.,]+)(?:\s*kg(?: de ayuda)?)?\s*×\s*(\d+)/)
+    const ok = await this.guardar('toma', id, m.atletaId, { ejercicioId, archivo: { ruta, ...(a.dur && { dur: a.dur }), ...(a.ancho && { ancho: a.ancho }), ...(a.alto && { alto: a.alto }) }, ...(a.mini && { mini: a.mini }), fecha: iso(new Date(m.creado)), creada: m.creado, lista: new Date().toISOString(), ...(s && { serie: { kg: +s[1]!.replace(/\./g, '').replace(',', '.'), reps: +s[2]! } }), ...(m.texto && { nota: m.texto.slice(0, 500) }), ...(a.itemId && { itemId: a.itemId }) })
+    return ok ? id : null
   }
   /** Los archivos caducan a los 60 días: caben en el plan gratuito y no se guardan imágenes de nadie más de lo necesario */
   private async caducarAdjuntos() {
@@ -281,7 +369,7 @@ export class Almacen {
     }
     if (this.cerrado) return
     if (ult !== antes) { const t = this.db.transaction('meta', 'readwrite'); t.objectStore('meta').put(ult, 'mensajes'); await hecho(t) }
-    void this.subirAdjuntos(); void this.subirFotos(); void this.caducarAdjuntos()
+    void this.subirAdjuntos(); void this.subirFotos(); void this.subirEstudio(); void this.caducarAdjuntos()
   }
 
   async sincronizar() {
@@ -328,6 +416,7 @@ export class Almacen {
     for (const r of [...this.registros.values()]) if (r.atletaId && !con.has(r.atletaId)) quitar(r.id)
     for (const m of [...this.mensajes.values()]) if (!con.has(m.atletaId)) { this.mensajes.delete(m.id); t.objectStore('mensajes').delete(m.id) }
     if (this.usuario.rol === 'atleta') this.consiente = d.atletas[0]?.consiente ?? false
+    if ([...antes].some((id) => !con.has(id))) void this.soltarDe(con)
     if (desdeCero) t.objectStore('meta').put(true, 'entera')
     t.objectStore('meta').put(this.seq, 'seq'); t.objectStore('meta').put(d.atletas, 'clientes')
     const resto = (await pedir(cs.getAll())) as EnCola[]
@@ -341,6 +430,11 @@ export class Almacen {
     this.pendientes = resto.length
     this.conexion = d.mas || resto.length ? 'enviando' : this.conexion
     this.emitir()
+  }
+
+  /** Los vídeos de quien ya no comparte sus datos tampoco se quedan aquí */
+  private async soltarDe(con: Set<string>) {
+    try { for (const k of await this.claves()) { const [, ruta] = /^(?:tec|sube|borr|foto):(.+)$/.exec(k) ?? [], de = ruta?.split('/')[0]; if (de && !con.has(de) && de !== this.usuario.id && this.usuario.rol === 'preparador') await this.anotar(k) } } catch { /* la próxima vez */ }
   }
 
   // ——— Lecturas (se calculan una vez por cambio) ———
@@ -361,7 +455,7 @@ export class Almacen {
   charla(id: string): Mensaje[] { return this.memo('m:' + id, () => [...this.mensajes.values()].filter((m) => m.atletaId === id).sort((a, b) => a.creado.localeCompare(b.creado))) }
   noLeidos(id?: string): number { return this.memo('nl:' + id, () => [...this.mensajes.values()].filter((m) => (!id || m.atletaId === id) && m.autorId !== this.usuario.id && !m.leido).length) }
   /** Lo que espera al preparador. Se recalcula con cada cambio. */
-  get pendientesMios(): Pendiente[] { return this.memo('pm', () => this.usuario.rol === 'preparador' ? pendientes(this.atletas, (id) => this.charla(id), this.usuario.id) : []) }
+  get pendientesMios(): Pendiente[] { return this.memo('pm', () => this.usuario.rol === 'preparador' ? pendientes(this.atletas, (id) => this.charla(id), this.usuario.id, new Date(), this.ejercicios) : []) }
   get atletas(): Expediente[] { return this.memo('at', () => [...this.de.keys()].flatMap((id) => { const x = id ? this.expediente(id) : null; return x?.ficha.activo ? [x] : [] })) }
 }
 
