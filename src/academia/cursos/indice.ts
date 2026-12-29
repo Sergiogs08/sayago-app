@@ -4,9 +4,10 @@ import { AJUSTES, COMUNICA, REVISIONES, TECNICA } from './comunica.ts'
 import { ENTRENO } from './entreno.ts'
 import { INICIO, PRIMEROS } from './inicio.ts'
 import { NUTRICION } from './nutricion.ts'
+import { ADMIN, CENTRO, CLIENTES, DIETAS, ECONOMIA, ESTUDIO, INTELIGENCIA, PROGRAMA, REVISA } from './preparador.ts'
 import { DIARIO, PROGRESO } from './seguimiento.ts'
 
-export const CURSOS: Curso[] = [PRIMEROS, INICIO, ENTRENO, NUTRICION, DIARIO, PROGRESO, TECNICA, REVISIONES, COMUNICA, ARENA, AJUSTES]
+export const CURSOS: Curso[] = [PRIMEROS, INICIO, ENTRENO, NUTRICION, DIARIO, PROGRESO, TECNICA, REVISIONES, COMUNICA, ARENA, AJUSTES, CENTRO, CLIENTES, PROGRAMA, DIETAS, REVISA, INTELIGENCIA, ESTUDIO, ECONOMIA, ADMIN]
 const DE = new Map<string, { l: Leccion; c: Curso }>(CURSOS.flatMap((c) => c.lecciones.map((l) => [l.id, { l, c }] as const)))
 export const leccion = (id: string) => DE.get(id)?.l
 export const cursoDe = (id: string) => DE.get(id)?.c
