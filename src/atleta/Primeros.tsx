@@ -3,6 +3,7 @@ import type { Expediente } from '../dominio/analisis.ts'
 import type { Almacen } from '../datos/almacen.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { useSujeto } from '../ui/contexto.tsx'
+import { desliza } from '../ui/movimiento.ts'
 
 /** Lo que puede hacer un cliente nuevo mientras le preparan el plan. Todo le sirve a su preparador para hacerlo. */
 export function pasosPrimeros(d: Almacen, x: Expediente) {
@@ -18,5 +19,5 @@ export function Primeros() {
   const { d, x } = useSujeto(), ps = pasosPrimeros(d, x), sig = ps.findIndex((p) => !p.hecho)
   return <section className="pila junta"><div className="fila entre"><h2>{sig < 0 ? 'Todo listo por tu parte' : 'Mientras tanto'}</h2><span className="suave num">{ps.filter((p) => p.hecho).length} de {ps.length}</span></div>
     <ol className="primeros">{ps.map((p, i) => { const dentro = <><i>{p.hecho ? <Trazo n="bien" /> : i + 1}</i><span className="crece"><b>{p.t}</b>{!p.hecho && <span className="suave chica">{p.q}</span>}</span></>, c = p.hecho ? 'hecho' : i === sig ? 'sigue' : ''
-      return <li key={p.t} className={c}>{p.ir[0] === '#' ? <button type="button" onClick={() => { const q = document.getElementById(p.ir.slice(1)); q?.scrollIntoView({ block: 'center', behavior: 'smooth' }); q?.focus({ preventScroll: true }) }}>{dentro}</button> : <Link href={p.ir}>{dentro}</Link>}</li> })}</ol></section>
+      return <li key={p.t} className={c}>{p.ir[0] === '#' ? <button type="button" onClick={() => { const q = document.getElementById(p.ir.slice(1)); q?.scrollIntoView({ block: 'center', behavior: desliza() }); q?.focus({ preventScroll: true }) }}>{dentro}</button> : <Link href={p.ir}>{dentro}</Link>}</li> })}</ol></section>
 }

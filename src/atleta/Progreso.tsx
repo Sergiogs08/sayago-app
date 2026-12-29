@@ -14,6 +14,7 @@ import { Trazo } from '../ui/iconos.tsx'
 import { FichaEjercicio } from '../progreso/Ejercicio.tsx'
 import { CabeceraLogros, Logros } from '../progreso/Logros.tsx'
 import { Barra, Fecha, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
+import { desliza } from '../ui/movimiento.ts'
 
 type Vista = 'fuerza' | 'logros' | 'peso' | 'comparar' | 'historial'
 
@@ -46,7 +47,7 @@ export function Progreso({ que }: { que?: string }) {
         {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}
         {vista === 'fuerza' && ej && base && <Respuesta key={x.id + ej.id} id={ej.id} />}
         {vista === 'logros' && <Logros />}
-        {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); scrollTo({ top: 0, behavior: 'smooth' }) }} />}
+        {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: desliza() }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}
         {vista === 'comparar' && <Comparar x={x} />}

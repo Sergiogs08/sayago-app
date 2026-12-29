@@ -6,6 +6,8 @@ import { motor } from '../escena/motor.ts'
    El texto no se funde al entrar: llega entero y se puede leer desde el primer fotograma. Con «menos movimiento», nada de esto ocurre. */
 const CURVA = 'cubic-bezier(0.32, 0.72, 0, 1)', SALE = 'cubic-bezier(0.5, 0, 0.9, 0.6)'
 const quieto = () => motor.quieto || document.hidden
+/** Cómo desplazarse hasta algo: a quien pide calma, de golpe */
+export const desliza = (): ScrollBehavior => motor.quieto ? 'auto' : 'smooth'
 const ancho = () => innerWidth >= 900
 type Lado = 1 | -1
 

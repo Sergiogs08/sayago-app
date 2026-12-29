@@ -297,3 +297,11 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Un escalón cruzado se celebra a pantalla completa; una marca que no lo cruza, con un aviso.**
 - **Las migraciones solo añaden.** Dos ramas reescribieron las mismas funciones y git no lo vio: la segunda habría borrado a la primera.
 - **El cable sale por el lado de la polea que no roza el cuerpo.** En dos ejercicios va al eje, porque moverlo cambiaba el ángulo de cámara a uno peor.
+
+## Rediseño (29/12/2026)
+- **Gráficos planos en vez de 3D.** El relieve que giraba deformaba las alturas y no se podía leer un valor. Los planos se leen tocando y tienen tabla para lector de pantalla.
+- **El naranja significa algo.** Trabajo hecho, hoy, músculo, objetivo o atención. Un enlace no es nada de eso: va en tinta con subrayado.
+- **Una escala de letra.** Había tamaños para cada caso. Arena y Estudio conservan la suya.
+- **Fechas propias, no las del navegador.** Las del sistema salían en el idioma del móvil. A medio escribir no dejan guardar: antes una cuota podía quedar «sin cobrar» sin querer.
+- **Ninguna conversación se abre sola en la bandeja.** Abrirla la marca como leída, y al cliente le diría que se ha leído cuando no es verdad.
+- **Los nombres de animación no se repiten.** Son globales y cada pantalla carga su hoja: con dos iguales manda la última abierta. Lo vigila `tests/estilos.test.ts`.

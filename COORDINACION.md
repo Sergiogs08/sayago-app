@@ -13,8 +13,9 @@ Lo mantiene la sesión integradora. **Rama de integración: `claude/optimistic-n
 | `codex/sayago-revisiones-20261229` | Revisiones, decisiones, laboratorio, consultas | `341cffd` | Completa |
 | `claude/modest-allen-27bge7` | Plan de Academy y hoja de ruta | `66d66e7` | Completa. Solo documentos |
 | `claude/vibrant-dijkstra-0k9xcx` | SAYAGO Arena individual | `99d4ca8` | Completa. `docs/ARENA.md` |
-| `claude/nifty-rubin-jryvtq` | Coaching Studio y revisión en vídeo | `497aefb` | Completa. `docs/COACHING_STUDIO.md` |
+| `claude/nifty-rubin-jryvtq` | Coaching Studio, revisión en vídeo y «Ver juntos» | `b6c1e59` | Completa. `docs/COACHING_STUDIO.md` |
 | `claude/avatar-3d-v22` | Entrenador nuevo, estatua y 238 fotos | `bc518ac` | Completa. `AVATAR.md` |
+| `claude/avatar-cara-v23` | Cara nueva y las 238 fotos rehechas | `f3e9ca0` | Completa. `AVATAR.md` |
 | `chatgpt/entrenador-3d` | Entrenador 3D anterior | Sin fusionar (2 commits) | Revisada. Recuperado a mano: limpiar filtros, biblioteca a dos columnas, titular sin 3D, cable tangente |
 | `chatgpt/progreso-sayago` | Rangos, vitrina, puntos | Sin fusionar (2) | Revisada. Sus ideas ya estaban en `src/progreso/`, con más cobertura |
 | `chatgpt/sayago-integrado` | Unión de las anteriores | Sin fusionar (6) | Revisada. Igual que la anterior |

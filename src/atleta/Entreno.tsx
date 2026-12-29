@@ -38,6 +38,7 @@ import { AlCerrar, premiosDe } from '../progreso/Cierre.tsx'
 import { EnCarrera } from '../progreso/Fantasma.tsx'
 import type { Premio } from '../progreso/Gloria.tsx'
 import { avanza } from '../progreso/calculo.ts'
+import { desliza } from '../ui/movimiento.ts'
 
 export function Entreno() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), de = entera && planDeHoy(entera, hoy()), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
@@ -162,7 +163,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
   }
   const cierraTec = async (n: number) => { const q = tec; if (!q) return; if (n && !(await ponerSerie(d, x, sesion, { ...q.s, extra: n, at: Date.now() }))) return; ponTec(null); descanso.iniciar(item.descanso, sesion.id); siguiente() }
   const quitar = (q: Serie) => { void ponerSerie(d, x, sesion, { ...q, borrada: true, at: Date.now() }).then((ok) => { if (ok) orientar(''); if (ok) avisar('Serie borrada.') }); ponBorrar(null); ponEdita(null) }
-  const editar = (q: Serie, e?: { currentTarget: Element }) => { ponEdita(q); e?.currentTarget.closest('.marcha')?.scrollTo({ top: 0, behavior: 'smooth' }) }, ultima = hechas.at(-1)
+  const editar = (q: Serie, e?: { currentTarget: Element }) => { ponEdita(q); e?.currentTarget.closest('.marcha')?.scrollTo({ top: 0, behavior: desliza() }) }, ultima = hechas.at(-1)
   const sube = !edita && !des && prop.kg !== null && ref && (carga.ayuda ? prop.kg < ref.kg : prop.kg > ref.kg) && v.kg !== prop.kg
   // Antes de la primera serie de cada zona, los escalones hasta el peso de trabajo. No cuentan como series: se apuntan solo aquí
   const llaveA = `sayago-aprox:${sesion.id}:${item.id}`, [ap, ponAp] = useState(() => { try { return Number(localStorage.getItem(llaveA)) || 0 } catch { return 0 } })

@@ -32,8 +32,8 @@ export const Dato = ({ t, v, u }: { t: string; v: ReactNode; u?: string }) => <d
 
 /** Cifra que sube hasta su valor al aparecer */
 export function Cuenta({ v, dec = 0 }: { v: number; dec?: number }) {
-  const [n, pon] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? v : 0), de = useRef(0)
-  useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pon(v); return } const a = de.current, t0 = performance.now(); let h = 0; const f = (t: number) => { const k = Math.min(1, (t - t0) / 900), q = a + (v - a) * (1 - (1 - k) ** 4); de.current = q; pon(q); if (k < 1) h = requestAnimationFrame(f) }; h = requestAnimationFrame(f); return () => cancelAnimationFrame(h) }, [v])
+  const [n, pon] = useState(() => motor.quieto ? v : 0), de = useRef(0)
+  useEffect(() => { if (motor.quieto) { pon(v); return } const a = de.current, t0 = performance.now(); let h = 0; const f = (t: number) => { const k = Math.min(1, (t - t0) / 900), q = a + (v - a) * (1 - (1 - k) ** 4); de.current = q; pon(q); if (k < 1) h = requestAnimationFrame(f) }; h = requestAnimationFrame(f); return () => cancelAnimationFrame(h) }, [v])
   return <span className="num" aria-label={num(v, dec)}>{num(n, dec)}</span>
 }
 

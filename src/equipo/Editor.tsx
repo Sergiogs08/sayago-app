@@ -25,7 +25,7 @@ import { MenuActivo } from './Menu.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
-import { useRiel } from '../ui/movimiento.ts'
+import { desliza, useRiel } from '../ui/movimiento.ts'
 import { Ajuste, Confirmar, Dialogo, Fecha, Lamina, Numero, Segmento, Selector } from '../ui/piezas.tsx'
 
 type Tipo = Plan['tipo']
@@ -100,7 +100,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
   const cs = useMemo(() => [...diferencias(base, c, plan.tipo, d.ejercicios, d.alimentos), ...(base && (act?.hasta ?? '') !== hasta ? [hasta ? `Dura hasta el ${corta(hasta)}` : 'Sin fecha de fin'] : [])], [base, c, plan.tipo, d.ejercicios, d.alimentos, act?.hasta, hasta])
   const aprobar = async () => { ponO(true); vivo.current.cerrado = true; if (await guardar(cs.slice(0, 60).map((q) => q.slice(0, 300))) && await d.aprobar(plan.id)) avisar(`${plan.tipo === 'rutina' ? 'Rutina' : 'Dieta'} aprobada. ${plan.tipo === 'rutina' && act && (c as Rutina).bloque && (c as Rutina).bloque!.inicio > hoy() ? `${n1} la empieza el ${corta((c as Rutina).bloque!.inicio)}` : `${n1} ya la tiene`}.`); else { vivo.current.cerrado = false; ponO(false) } }
   const lleno = plan.tipo === 'rutina' ? (c as Rutina).dias.some((q) => q.items.length) : (c as Dieta).dias.some((q) => ((q.libre || modoDe(c as Dieta) !== 'cerrada') && q.meta) || q.comidas.some((m) => m.items.length || m.libre)), falta = !lleno ? 'Añade contenido antes de aprobar' : motivo.trim().length < 8 ? 'Escribe el motivo para aprobar' : base && !cs.length ? 'Todavía no hay cambios' : ''
-  const irADecidir = () => { decision.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); decision.current?.querySelector('textarea')?.focus({ preventScroll: true }) }
+  const irADecidir = () => { decision.current?.scrollIntoView({ behavior: desliza(), block: 'start' }); decision.current?.querySelector('textarea')?.focus({ preventScroll: true }) }
   return (
     <Lamina titulo={`Borrador de ${plan.tipo}`} ancho={1180} pie={<div className="fila"><span className="crece suave chica" role="status">{guardado ? 'Borrador guardado.' : 'Guardando.'} {cs.length ? `${cs.length} ${cs.length === 1 ? 'cambio' : 'cambios'}` : 'Sin cambios'}</span><button type="button" className="boton chico" onClick={irADecidir}>Revisar y aprobar</button></div>}>
       <div className="dos lado">

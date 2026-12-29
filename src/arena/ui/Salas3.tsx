@@ -13,6 +13,7 @@ import type { EscenaGimnasio } from '../tres/gimnasio.ts'
 import type { EscenaMuseo, Obra } from '../tres/museo.ts'
 import { piezaDe, piezaFirma } from './forjado.ts'
 import { Cabeza, Escenario, Glifo, largaCon, mayus, useArena } from './piezas.tsx'
+import { desliza } from '../../ui/movimiento.ts'
 
 // ——— Hall of Fame ———
 export function Hall() {
@@ -32,7 +33,7 @@ export function Hall() {
   return <Lamina titulo="Hall of Fame" arriba heroe={<><Cabeza nombre="Hall of Fame" dice={`${obras.length} ${obras.length === 1 ? 'pieza' : 'piezas'}, de la primera a la última.`} /><Escenario clase="museo" clave={'museo' + obras.length} etiqueta={`Museo. Ahora, ${o.titulo}, del ${largaCon(o.f)}`} crea={async (lz) => { const e = (await import('../tres/museo.ts')).escenaMuseo(lz, obras, { en: i, alIr: (k) => ponI(k) }); esc.current = e; return { suelta: () => { esc.current = null; e.suelta() } } }}>
     <div className="museo-mando"><button type="button" className="boton redondo" aria-label="Pieza anterior" disabled={!i} onClick={() => va(i - 1)}><Glifo n="sigue" t={22} /></button><div role="status"><b>{o.titulo}</b><span>{largaCon(o.f)}</span></div><button type="button" className="boton redondo" aria-label="Pieza siguiente" disabled={i >= obras.length - 1} onClick={() => va(i + 1)}><Glifo n="sigue" t={22} /></button></div></Escenario></>}><div className="pila ancha arena">
     <p className="grande">{o.texto}</p>
-    {salas.map((s) => <section key={s} className="pila junta"><h2>Sala {s}</h2><ul className="lista">{obras.map((q, k) => q.sala === s ? <li key={q.id}><button type="button" className="fila-boton" aria-current={k === i || undefined} onClick={() => { va(k); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: 'smooth' }) }}><Glifo n={q.clase === 'medalla' ? q.pieza.glifo : q.clase === 'jefe' ? 'yelmo' : q.clase === 'reliquia' ? 'brujula' : 'bandera'} /><span className="crece">{q.titulo}<br /><span className="suave chica">{q.texto}</span></span><span className="suave num chica">{corta(q.f)}</span></button></li> : null)}</ul></section>)}
+    {salas.map((s) => <section key={s} className="pila junta"><h2>Sala {s}</h2><ul className="lista">{obras.map((q, k) => q.sala === s ? <li key={q.id}><button type="button" className="fila-boton" aria-current={k === i || undefined} onClick={() => { va(k); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: desliza() }) }}><Glifo n={q.clase === 'medalla' ? q.pieza.glifo : q.clase === 'jefe' ? 'yelmo' : q.clase === 'reliquia' ? 'brujula' : 'bandera'} /><span className="crece">{q.titulo}<br /><span className="suave chica">{q.texto}</span></span><span className="suave num chica">{corta(q.f)}</span></button></li> : null)}</ul></section>)}
   </div></Lamina>
 }
 

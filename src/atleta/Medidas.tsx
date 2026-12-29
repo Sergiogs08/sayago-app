@@ -12,6 +12,7 @@ import { Confirmar, Fecha, Lamina, Numero } from '../ui/piezas.tsx'
 import { Curva } from '../ui/Heroe.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { guardarMedida, idMedida } from './acciones.ts'
+import { desliza } from '../ui/movimiento.ts'
 
 const Medir = lazy(() => import('../maniqui/Medir.tsx').then((m) => ({ default: m.Medir })))
 export const useBase = () => { const { base, soyPreparador } = useSujeto(); return soyPreparador ? base + '/seguimiento' : '/medidas' }
@@ -43,7 +44,7 @@ export function Evolucion({ sel, ponSel }: { sel: string; ponSel: (id: string) =
   const { x, soyPreparador } = useSujeto(), base = useBase(), [k, ponK] = useState<number | null>(null), ms = x.medidas, dir = useRef<HTMLDivElement>(null)
   if (!ms.length) return <p className="suave">{soyPreparador ? 'Todavía no hay ninguna medida. Puede tomarlas desde su app o puedes apuntarlas tú.' : 'Todavía no has tomado ninguna. Con las primeras tendrás el punto de partida con el que comparar.'}</p>
   const con = PUNTOS.filter((p) => serieDe(x, p.id).length), p = PUNTO.get(sel), ps = serieDe(x, sel).map((q) => ({ id: q.fecha, fecha: q.fecha, v: q.v, texto: `${num(q.v)} ${p!.u}` })), i = k !== null && ps[k] ? k : ps.length - 1
-  const elige = (id: string) => { ponK(null); ponSel(id); if (dir.current && dir.current.getBoundingClientRect().top < 60) dir.current.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+  const elige = (id: string) => { ponK(null); ponSel(id); if (dir.current && dir.current.getBoundingClientRect().top < 60) dir.current.scrollIntoView({ block: 'center', behavior: desliza() }) }
   const Fila = ({ a, b, nombre }: { a: Punto_; b?: Punto_; nombre: string }) => { const q = cambioDe(x, a.id), z = b && cambioDe(x, b.id), una = (w: ReturnType<typeof cambioDe>, id: string, lado?: string) => w && <button type="button" className="medida" aria-pressed={sel === id} aria-label={`${lado ? lado + ' ' : ''}${num(w.ultima.v)} ${w.cambio === null ? a.u : signo(w.cambio)}, ${PUNTO.get(id)!.nombre}`} onClick={() => elige(id)}>{lado && <span className="suave chica">{lado}</span>}<b className="num">{num(w.ultima.v)}</b><span className="suave chica num">{w.cambio === null ? a.u : `${signo(w.cambio)}`}</span></button>
     return <li className="fila entre"><span className="crece">{nombre}</span>{una(q, a.id, b && 'Dcho.')}{b && una(z ?? null, b.id, 'Izdo.')}</li> }
   const filas = (xs: Punto_[]) => <ul className="lista medidas">{xs.filter((q) => con.includes(q) && !q.id.endsWith('-i') || (q.id.endsWith('-i') && con.includes(q) && !con.some((o) => o.id === q.par))).map((q) => { const b = q.id.endsWith('-d') ? PUNTO.get(q.par!) : undefined; return <Fila key={q.id} a={q} b={b && con.includes(b) ? b : undefined} nombre={b && con.includes(b) ? q.nombre.replace(' derecho', '') : q.nombre} /> })}</ul>
