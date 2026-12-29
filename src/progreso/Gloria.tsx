@@ -3,20 +3,22 @@ import { textoSerie } from '../dominio/analisis.ts'
 import { num } from '../dominio/fechas.ts'
 import { motor } from '../escena/motor.ts'
 import { GOLPE, sonar } from '../ui/sonido.ts'
-import type { Trofeo } from './calculo.ts'
-import { UNIDAD } from './calculo.ts'
-import { disco, type Disco, type Estado } from './disco.ts'
-import { METAL_NIVEL, METAL_TROFEO } from './metal.ts'
-import { escalon, RANGOS, type Ascenso } from './rangos.ts'
+import type { Jefe } from '../arena/jefes.ts'
+import { enPalabras, type Medalla } from '../arena/forja.ts'
+import { METAL, piezaDe, traje } from '../arena/ui/forjado.ts'
+import { PASOS, type Avance } from './calculo.ts'
+import { disco, type Disco, type Estado, type Traje } from './disco.ts'
+import { METAL_NIVEL } from './metal.ts'
 import { Postal } from './Resumen.tsx'
 import './progreso.css'
 
-export type Premio = { tipo: 'rango'; a: Ascenso; peso: number | null } | { tipo: 'nivel'; nivel: number; en: number; dias: number } | { tipo: 'trofeo'; t: Trofeo }
-interface Guion { letras: string; antes: string; de: number; a: number; luces: [number, number]; sobre: string; grande: string; debajo: string; sigue: string }
+export type Premio = { tipo: 'avance'; a: Avance } | { tipo: 'nivel'; nivel: number; en: number; dias: number } | { tipo: 'medalla'; m: Medalla } | { tipo: 'jefe'; j: Jefe }
+interface Guion { letras: string; antes: string; de: number; a: number; luces: [number, number]; sobre: string; grande: string; debajo: string; sigue: string; /** las medallas llevan su propia forma y su dorso */ viste?: () => Traje }
 function guion(p: Premio): Guion {
-  if (p.tipo === 'rango') { const { a } = p; return { letras: RANGOS[a.a]!, antes: RANGOS[a.de]!, de: a.de, a: a.a, luces: [a.de, a.a], sobre: a.e.nombre, grande: RANGOS[a.a]!, debajo: textoSerie(a.serie, a.e), sigue: a.siguiente === null ? 'No hay nada por encima. Has llegado.' : `${RANGOS[a.a + 1]}, con ${escalon(a.e, a.siguiente, p.peso)}` } }
-  if (p.tipo === 'nivel') { const m = METAL_NIVEL(p.nivel); return { letras: `Nivel ${p.nivel}`, antes: `Nivel ${p.nivel - 1}`, de: METAL_NIVEL(p.nivel - 1), a: m, luces: [5, 6], sobre: 'Constancia', grande: `Nivel ${p.nivel}`, debajo: `${num(p.dias, 0)} días entrenados`, sigue: `Te faltan ${num(1000 - p.en, 0)} puntos para el ${p.nivel + 1}` } }
-  const { t } = p; return { letras: t.nombre, antes: '', de: 0, a: METAL_TROFEO[t.grado], luces: [0, 6], sobre: `Trofeo de ${['bronce', 'plata', 'oro'][t.grado]}`, grande: t.nombre, debajo: `${num(t.meta, 0)} ${UNIDAD[t.familia]}`, sigue: '' }
+  if (p.tipo === 'avance') { const { a } = p, n = PASOS[a.a - 1]!; return { letras: n, antes: PASOS[Math.max(0, a.de - 1)]!, de: Math.max(0, a.de - 1), a: a.a - 1, luces: [a.de, a.a], sobre: a.e.nombre, grande: n, debajo: `${textoSerie(a.serie, a.e)}, +${num(a.pct, a.pct < 10 ? 1 : 0)} % sobre tu primer día`, sigue: a.siguiente === null ? 'Has cambiado de escala. Ya eres otra persona en este ejercicio' : `Lo siguiente es ${PASOS[a.a]}, con +${a.siguiente} %` } }
+  if (p.tipo === 'nivel') { const m = METAL_NIVEL(p.nivel); return { letras: `Nivel ${p.nivel}`, antes: `Nivel ${p.nivel - 1}`, de: METAL_NIVEL(p.nivel - 1), a: m, luces: [5, 6], sobre: 'Tu carrera', grande: `Nivel ${p.nivel}`, debajo: `${num(p.dias, 0)} días entrenados`, sigue: `Te faltan ${num(1000 - p.en, 0)} puntos para el ${p.nivel + 1}` } }
+  if (p.tipo === 'jefe') { const { j } = p; return { letras: '', antes: '', de: 1, a: METAL.oro, luces: [0, 6], sobre: 'Jefe vencido', grande: j.tipo.nombre, debajo: `Te quedas su reliquia: ${j.tipo.reliquia.toLowerCase()}`, sigue: j.tipo.cae.replace(/\.$/, ''), viste: () => traje({ clave: j.id, forma: 'escudo', metal: 'oro', glifo: 'yelmo', cifra: '', pie: j.tipo.nombre, dorso: [j.tipo.reliquia] }) } }
+  const { m } = p; return { letras: '', antes: '', de: 1, a: METAL[m.metal], luces: [0, 6], sobre: `Medalla de ${m.metal}`, grande: m.nombre, debajo: enPalabras(m), sigue: m.familia.dice.replace(/\.$/, ''), viste: () => traje(piezaDe(m)) }
 }
 const ease = (x: number) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k) }
 /** Dónde está el disco en cada momento: gira despacio, se calienta, recibe el golpe y se enfría en su metal nuevo */
@@ -51,10 +53,11 @@ export function Gloria({ ps, cerrar }: { ps: Premio[]; cerrar: () => void }) {
     const lz = cd.current!, quieto = motor.quieto; let D: Disco | null = null, raf = 0, vivo = true; salta.current = false; ponF(quieto ? 'ya' : 'forja'); sonar(quieto ? 'record' : 'ascenso')
     void document.fonts.load('800 extra-expanded 50px "Archivo Variable"').catch(() => {}).then(() => {
       if (!vivo) return; D = disco(lz); if (!D) { ponSin(true); ponF('ya'); return }
-      if (quieto) { D.letras(g.letras); D.pinta(escena(60, { ...g })); return }
-      const cae = chispas(cc.current!); let t = 0, a = performance.now(), nuevo = false; D.letras(g.antes)
+      if (g.viste) D.viste(g.viste()); else D.letras(quieto ? g.letras : g.antes)
+      if (quieto) { D.pinta(escena(60, { ...g })); return }
+      const cae = chispas(cc.current!); let t = 0, a = performance.now(), nuevo = false
       const pinta = (ahora: number) => {
-        const dt = Math.min(0.05, (ahora - a) / 1000); a = ahora; if (salta.current && t < GOLPE) t = GOLPE - 0.01; t += dt; if (!nuevo && t >= GOLPE) { nuevo = true; D!.letras(g.letras); ponF('ya') }
+        const dt = Math.min(0.05, (ahora - a) / 1000); a = ahora; if (salta.current && t < GOLPE) t = GOLPE - 0.01; t += dt; if (!nuevo && t >= GOLPE) { nuevo = true; if (!g.viste) D!.letras(g.letras); ponF('ya') }
         D!.pinta(escena(t, g)); cae(t, dt); if (vivo && !document.hidden) raf = requestAnimationFrame(pinta); else a = 0
       }, sigue = () => { if (!document.hidden && vivo) { a = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(pinta) } }
       document.addEventListener('visibilitychange', sigue); suelta = () => document.removeEventListener('visibilitychange', sigue); raf = requestAnimationFrame((q) => { a = q; pinta(q) })
@@ -64,9 +67,9 @@ export function Gloria({ ps, cerrar }: { ps: Premio[]; cerrar: () => void }) {
   }, [i]) // eslint-disable-line
   const pasa = () => { if (i + 1 < ps.length) ponI(i + 1); else cerrar() }
   return <dialog ref={dlg} className="gloria" data-fase={fase} aria-label={`${g.sobre}: ${g.grande}`} onCancel={(e) => { e.preventDefault(); pasa() }} onClick={(e) => { if (fase === 'forja' && !(e.target as Element).closest('button')) salta.current = true }}>
-    <canvas ref={cc} className="gloria-chispas" aria-hidden /><canvas key={i} ref={cd} className="gloria-disco" aria-hidden />{sin && p.tipo === 'rango' && <img className="gloria-disco" src={`/rango/${p.a.a}.webp`} alt="" />}
-    <div className="gloria-texto" key={'t' + i} role="status">{fase === 'ya' && <><p className="gloria-sobre">{g.sobre}</p><h2 style={{ ['--n' as string]: g.grande.length }}>{g.grande}</h2><p className="gloria-marca num">{g.debajo}</p>{g.sigue && <p className="suave">{p.tipo === 'rango' && p.a.siguiente !== null ? 'Lo siguiente es ' : ''}{g.sigue}.</p>}</>}</div>
-    <div className="gloria-pie">{fase === 'ya' && <><button type="button" className="boton principal lleno" autoFocus onClick={pasa}>{i + 1 < ps.length ? 'Siguiente' : 'Seguir'}</button>{p.tipo === 'rango' && <button type="button" className="boton lleno" onClick={() => ponPostal(true)}>Compartir en una imagen</button>}</>}</div>
-    {postal && p.tipo === 'rango' && <Postal que={{ tipo: 'rango', a: p.a, peso: p.peso }} cerrar={() => ponPostal(false)} />}
+    <canvas ref={cc} className="gloria-chispas" aria-hidden /><canvas key={i} ref={cd} className="gloria-disco" aria-hidden />{sin && <img className="gloria-disco" src={`/rango/n${Math.min(6, Math.round(g.a))}.webp`} alt="" />}
+    <div className="gloria-texto" key={'t' + i} role="status">{fase === 'ya' && <><p className="gloria-sobre">{g.sobre}</p><h2 style={{ ['--n' as string]: g.grande.length }}>{g.grande}</h2><p className="gloria-marca num">{g.debajo}</p>{g.sigue && <p className="suave">{g.sigue}.</p>}</>}</div>
+    <div className="gloria-pie">{fase === 'ya' && <><button type="button" className="boton principal lleno" autoFocus onClick={pasa}>{i + 1 < ps.length ? 'Siguiente' : 'Seguir'}</button>{p.tipo === 'avance' && <button type="button" className="boton lleno" onClick={() => ponPostal(true)}>Compartir en una imagen</button>}</>}</div>
+    {postal && p.tipo === 'avance' && <Postal que={{ tipo: 'avance', a: p.a }} cerrar={() => ponPostal(false)} />}
   </dialog>
 }

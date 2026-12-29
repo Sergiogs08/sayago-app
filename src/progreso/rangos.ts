@@ -78,14 +78,6 @@ export function rangoDe(x: Pick<Expediente, 'sesiones' | 'dias'>, e: Ejercicio, 
   }
   return mejor
 }
-export interface Ascenso { e: Ejercicio; de: number; a: number; serie: Serie; kg: number; siguiente: number | null }
-/** Lo que cambia al guardar una serie. Solo hay ascenso si ninguna otra serie había llegado ya. El primer día de un ejercicio no se celebra: sitúa. */
-export function ascenso(x: Pick<Expediente, 'sesiones' | 'dias'>, sesion: Expediente['sesiones'][number], s: Serie, e: Ejercicio, sexo: Sexo | null): Ascenso | null {
-  if (!rangoDe({ ...x, sesiones: x.sesiones.filter((q) => q.id !== sesion.id) }, e, sexo)) return null
-  const antes = rangoDe(x, e, sexo, s.id); if (!antes) return null
-  const yo = { ...x, sesiones: [{ ...sesion, series: { [s.id]: s } }] }, r = rangoDe(yo, e, sexo); if (!r || r.i <= antes.i) return null
-  return { e, de: antes.i, a: r.i, serie: s, kg: r.kg, siguiente: r.tabla[r.i + 1] ?? null }
-}
 
 export interface Perfil { /** el mejor ejercicio de cada patrón */ por: { patron: Patron; e: Ejercicio; r: Rango }[]; todos: { e: Ejercicio; r: Rango }[]; /** rango global: la media de sus patrones; hacen falta tres */ global: { i: number; k: number } | null }
 export function perfil(x: Pick<Expediente, 'sesiones' | 'dias'>, ej: Map<string, Ejercicio>, sexo: Sexo | null): Perfil {

@@ -56,9 +56,9 @@ const pasos: Record<string, string[]> = {
     'Compara periodos de duración similar. Revisa carga y RIR antes de interpretar una subida.',
   ],
   logros: [
-    'En Arena sigue las etapas del bloque y el reto semanal. Cada día de rutina cuenta una vez.',
-    'Toca un trofeo para ver sus requisitos. Abre el resumen y revisa qué contiene antes de compartir.',
-    'Los retos entre personas son opcionales. Comparte únicamente la puntuación con quien tú elijas.',
+    'Arena es solo tuya: tu único rival es tu propio historial. Nadie más que tu preparador puede verla.',
+    'Todo avanza siguiendo tu plan. Entrenar de más no suma, y descansar o parar por una lesión no resta.',
+    'Nada caduca ni se pierde. Puedes retomar una temporada cuando quieras y volver a cualquier gimnasio ganado.',
   ],
   revision: [
     'Comprueba la semana, valora tu recuperación y adherencia y anota cualquier molestia.',
@@ -77,7 +77,7 @@ const pasos: Record<string, string[]> = {
   cuestionario: ['Indica tu objetivo, experiencia y disponibilidad real. Incluye limitaciones y revisa tus datos antes de enviar.'],
 }
 export function Guia({ ruta, id, automatico=false }: { ruta: string; id: string; automatico?:boolean }) {
-  const partes = (ruta==='/arena'?'/progreso/logros':ruta).split('/'),
+  const partes = (ruta==='/arena'||ruta.startsWith('/arena/')?'/progreso/logros':ruta).split('/'),
     final = partes.at(-1) ?? ''
   const tema = ruta==='/seguimiento'?'seguimientoAtleta':
     partes.includes('progreso') && ['logros', 'historial', 'comparar', 'peso'].includes(final)

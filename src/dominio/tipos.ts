@@ -105,7 +105,7 @@ export interface Nota { texto: string; at: string }
 /** Encargo del preparador. El atleta marca cada periodo en un registro `cumplida` propio. */
 export interface Tarea { titulo: string; detalle?: string; repetir: 'una' | 'diaria' | 'semanal'; para?: string; creada: string; activa: boolean }
 export interface Cumplida { tareaId: string; /** fecha del día, lunes de la semana, o 'una' */ periodo: string; hecha: boolean; at: string }
-export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; meta?: number; reps?: number; ejercicioId?: string; desde?: number; para?: string; estado: 'abierto' | 'logrado' | 'cerrado'; creado: string }
+export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; meta?: number; reps?: number; ejercicioId?: string; desde?: number; para?: string; estado: 'abierto' | 'logrado' | 'cerrado'; creado: string; /** día en que se dio por logrado; los de antes no lo llevan */ logrado?: string }
 /** Vídeo propio del preparador que sustituye al de la biblioteca. `ruta` en el almacén privado. */
 export interface VideoPropio { ejercicioId: string; ruta: string; at: string }
 export interface Adjunto { tipo: 'video' | 'foto' | 'audio'; ruta: string; /** miniatura en data URI */ mini?: string; ancho?: number; alto?: number; dur?: number; /** ejercicio y lugar de la rutina que se ha grabado */ ejercicioId?: string; itemId?: string; /** cómo se llama el ejercicio y qué serie es */ titulo?: string; detalle?: string; borrado?: boolean }
@@ -139,10 +139,19 @@ export interface Criterio { /** sesiones seguidas que se miran */ sesiones: 3 | 
 /** Trabajo del preparador para usar con cualquiera: planes enteros y respuestas escritas. Los clientes no la ven. */
 export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } })
 
+/** Lo que concede el preparador a una sola persona: una medalla firmada o el visto bueno a una habilidad técnica. Nadie más lo ve. */
+export type Reconocimiento =
+  | { tipo: 'medalla'; titulo: string; motivo: string; dedicatoria?: string; fecha: string; /** quién la firma */ de: string; forma: 'escudo' | 'disco' | 'hexagono' | 'estrella'; metal: 'bronce' | 'plata' | 'oro'; /** trazo dibujado a mano, en una caja de 300 × 120 */ firma?: string; /** nota de voz corta, dentro del propio registro para que no caduque */ audio?: string; dur?: number }
+  | { tipo: 'maestria'; nodo: string; nota?: string; fecha: string; de: string }
+/** Lo que el atleta elige o completa en su Arena. Lo ganado no se guarda: se calcula de su historia. */
+export type Vitrina =
+  | { tipo: 'estilo'; titulo?: string; marco?: string; fondo?: string; /** entorno elegido, entre los que ya ha alcanzado */ entorno?: string; /** pieza de cada hueco del gimnasio */ piezas?: Record<string, string>; /** medallas que lleva en la tarjeta */ insignias?: string[]; /** temporada que está siguiendo */ expedicion?: string }
+  | { tipo: 'leccion'; leccion: string; fecha: string }
+
 export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa; despensa: Despensa; excepcion: Excepcion
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa; despensa: Despensa; excepcion: Excepcion; reconocimiento: Reconocimiento; vitrina: Vitrina
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {

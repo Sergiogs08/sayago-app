@@ -33,6 +33,7 @@ import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
+const Arena = lazy(() => import('../arena/ui/Arena.tsx'))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -83,7 +84,7 @@ function Raiz() {
     localStorage.setItem('sayago-salida', '1'); localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
-    localStorage.removeItem('sayago-descanso'); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
+    localStorage.removeItem('sayago-descanso'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
   // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes
   useEffect(() => {
@@ -104,7 +105,7 @@ const ATLETA: Destino[] = [['/hoy','Inicio','hoy'],['/entreno','Entreno','entren
 function activa(ruta:string,r:string){
  if(ruta==='/biblioteca'||ruta==='/equipo/nutricion')return r==='/planificar'
  if(ruta.startsWith('/equipo/'))return r==='/clientes'
- if(ruta==='/progreso/logros'||ruta==='/arena')return r==='/arena'
+ if(ruta==='/progreso/logros'||ruta==='/arena'||ruta.startsWith('/arena/'))return r==='/arena'
  if(/^\/(dia|cuerpo|medidas|revision|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
  return ruta===r||ruta.startsWith(r+'/')||(r==='/hoy'&&ruta==='/cuestionario')
 }
@@ -140,7 +141,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
           <Sujeto id={yo}>
             <Switch>
               <Route path="/seguimiento"><Seguimiento /></Route>
-              <Route path="/arena"><Progreso que="logros" /></Route>
+              <Route path="/arena/:que?/:sub?">{(p) => <Suspense fallback={<Lamina titulo="Arena"><span /></Lamina>}><Arena que={p.que} sub={p.sub} /></Suspense>}</Route>
               <Route path="/hoy"><Hoy /></Route>
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>

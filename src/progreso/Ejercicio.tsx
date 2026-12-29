@@ -7,35 +7,37 @@ import { enPausa } from '../dominio/pausas.ts'
 import type { Ejercicio } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { Barra, Dialogo, Segmento } from '../ui/piezas.tsx'
-import { aIgualCarga, cerradas, comparar, ESCALA, historia, type Historia } from './calculo.ts'
+import { aIgualCarga, cerradas, comparar, ESCALA, historia, PASOS, type Historia } from './calculo.ts'
 import { CriterioEjercicio } from './Criterio.tsx'
 import { DueloPasado } from './Fantasma.tsx'
 import { baremo, escalon, normaDe, pesoEn, rangoDe, RANGOS } from './rangos.ts'
 import { Postal } from './Resumen.tsx'
-import { eligeSexo, useSexo } from './sexo.ts'
+import { useSexo } from './sexo.ts'
 import './progreso.css'
 
 export const Emblema = ({ i, clase = '', grande }: { i: number | string; clase?: string; grande?: boolean }) => <img className={'emblema ' + clase} src={`/rango/${i}${grande ? 'g' : ''}.webp`} alt="" width="260" height="260" decoding="async" onError={(e) => { const m = e.currentTarget; if (grande && m.src.endsWith('g.webp')) m.src = `/rango/${i}.webp` }} />
-/** Sin saber con qué baremo comparar no se inventa un rango: se pregunta */
-export function EligeBaremo() {
-  const { x, base, soyPreparador } = useSujeto(); if (soyPreparador) return <p className="suave">Para darle un rango falta saber con qué baremo comparar. <Link href={base + '/ficha'} className="en-linea">Ponlo en su ficha</Link>.</p>
-  return <div className="pila junta"><p>Elige con qué baremo comparar tu fuerza y verás tus rangos.</p><div className="fila"><button type="button" className="boton crece" onClick={() => { eligeSexo(x.id, 'hombre') }}>Hombre</button><button type="button" className="boton crece" onClick={() => { eligeSexo(x.id, 'mujer') }}>Mujer</button></div></div>
-}
+/** El baremo es una referencia de trabajo del preparador. Al atleta no se le enseña: su medida es su propio primer día. */
+export function EligeBaremo() { const { base } = useSujeto(); return <p className="suave">Falta saber con qué baremo comparar. <Link href={base + '/ficha'} className="en-linea">Ponlo en su ficha</Link>.</p> }
 function Tabla({ ej, cerrar }: { ej: Ejercicio; cerrar: () => void }) {
   const { x } = useSujeto(), s = useSexo(x)!, r = rangoDe(x, ej, s), peso = pesoEn(x.dias, hoy()), t = baremo(ej, s, peso)!, q = normaDe(ej)!, cuerpo = ej.equipo === 'peso corporal'
-  return <Dialogo titulo={`Rangos en ${ej.nombre.toLowerCase()}`} cerrar={cerrar}>
+  return <Dialogo titulo={`Baremo en ${ej.nombre.toLowerCase()}`} cerrar={cerrar}>
     <ol className="tabla-rangos">{RANGOS.map((n, i) => <li key={n} className={r && i <= r.i ? 'ya' : ''} aria-current={r?.i === i || undefined}><Emblema i={i} /><b>{n}</b><span className="num">{i ? escalon(ej, t[i]!, peso) : 'Desde el primer día'}</span></li>)}</ol>
-    <p className="suave chica">{peso ? `Para tu peso de ahora, ${num(peso)} kg.` : 'Con el peso de referencia: apunta el tuyo y se ajusta a ti.'} Cuentan los kilos levantados de verdad{q.min > 1 ? `, en series de ${q.min} repeticiones o más` : ''}{ej.equipo === 'mancuernas' ? ', por mancuerna' : ''}{cuerpo ? ', sumando tu cuerpo' : ''}. {q.fuente ? 'Los escalones siguen la proporción de 809.986 marcas de competición sin equipar y con control antidopaje (van den Hoek y otros, 2024).' : 'No hay datos de competición para este ejercicio: la equivalencia es criterio propio de SAYAGO.'} Un rango ganado no se pierde.</p>
+    <p className="suave chica">{peso ? `Para tu peso de ahora, ${num(peso)} kg.` : 'Con el peso de referencia: apunta el tuyo y se ajusta a ti.'} Cuentan los kilos levantados de verdad{q.min > 1 ? `, en series de ${q.min} repeticiones o más` : ''}{ej.equipo === 'mancuernas' ? ', por mancuerna' : ''}{cuerpo ? ', sumando tu cuerpo' : ''}. {q.fuente ? 'Los escalones siguen la proporción de 809.986 marcas de competición sin equipar y con control antidopaje (van den Hoek y otros, 2024).' : 'No hay datos de competición para este ejercicio: la equivalencia es criterio propio de SAYAGO.'} Solo lo ves tú: el atleta se mide contra su primer día.</p>
   </Dialogo>
 }
-/** Rango del ejercicio: el absoluto si tiene baremo; si no, lo que has avanzado sobre ti mismo */
-function Rango({ ej, h }: { ej: Ejercicio; h: Historia }) {
+/** Lo que ha avanzado sobre su primer día. No interviene nadie más. */
+function Propio({ ej, h }: { ej: Ejercicio; h: Historia }) {
+  const { soyPreparador } = useSujeto(); if (h.pct === null || h.filas.length < 2) return null
+  const n = PASOS[h.paso - 1]!, su = soyPreparador ? 'su' : 'tu'
+  return <section className="rango-ej"><Emblema i={'n' + (h.paso - 1)} /><div className="pila junta"><h2>{n}</h2><Barra pct={h.sigue ? ((h.pct - ESCALA[h.paso - 1]!) / (h.sigue - ESCALA[h.paso - 1]!)) * 100 : 100} /><p className="chica">{h.pct >= 0.05 ? <><b className="num">+{num(h.pct, h.pct < 10 ? 1 : 0)} %</b> sobre {su} primer día. </> : <>Aquí empieza {su} cuenta. </>}{h.sigue ? <>El siguiente escalón es {PASOS[h.paso]}, con +{h.sigue} %.</> : 'Es el escalón más alto.'}</p>{(ej.equipo === 'máquina' || ej.equipo === 'polea' || ej.equipo === 'multipower') && <p className="suave chica">Cada máquina pesa distinto. Si cambias de máquina, la comparación deja de ser justa.</p>}</div></section>
+}
+/** Referencia de fuerza para quien programa. El atleta no la ve. */
+function Referencia({ ej }: { ej: Ejercicio }) {
   const { x, soyPreparador } = useSujeto(), [tabla, ver] = useState(false), s = useSexo(x), norma = normaDe(ej), r = useMemo(() => rangoDe(x, ej, s), [x.sesiones, x.dias, ej, s]) // eslint-disable-line
-  const propio = h.pct !== null && h.filas.length > 1 ? <p className="suave chica">{h.pct >= 0.05 ? `+${num(h.pct, h.pct < 10 ? 1 : 0)} % sobre ${soyPreparador ? 'su' : 'tu'} primer día. ` : ''}Avance personal, {h.paso} de {ESCALA.length}{h.sigue ? `; el siguiente, con +${h.sigue} %` : ''}.</p> : null
-  if (!norma) return propio && h.pct !== null ? <section className="rango-ej"><Emblema i={h.paso} /><div className="pila junta"><h2>Avance {h.paso} de {ESCALA.length}</h2><Barra pct={h.sigue ? ((h.pct - ESCALA[h.paso - 1]!) / (h.sigue - ESCALA[h.paso - 1]!)) * 100 : 100} /><p className="suave chica">+{num(h.pct, h.pct < 10 ? 1 : 0)} % sobre {soyPreparador ? 'su' : 'tu'} primer día{h.sigue ? `. El siguiente, con +${h.sigue} %` : ''}. {ej.equipo === 'máquina' || ej.equipo === 'polea' || ej.equipo === 'multipower' ? 'Cada máquina pesa distinto: aquí solo compites contigo.' : 'Aquí solo compites contigo.'}</p></div></section> : null
-  if (!s) return <section className="pila junta"><h2>Rango</h2><EligeBaremo /></section>
-  if (!r) return <section className="pila junta"><h2>Rango</h2><p className="suave">{ej.equipo === 'peso corporal' ? 'Apunta tu peso y sabremos cuánto levantas de verdad.' : `Cuenta desde la primera serie de ${norma.min} repeticiones o más.`}</p>{propio}</section>
-  return <section className="rango-ej"><button type="button" className="toca" onClick={() => ver(true)} aria-label={`Rango ${r.nombre}. Ver todos los rangos`}><Emblema i={r.i} /></button><div className="pila junta"><button type="button" className="fila-boton nombre-rango" onClick={() => ver(true)}><h2>{r.nombre}</h2></button><Barra pct={r.k * 100} /><p className="chica">{r.falta !== null ? <>Te {r.falta === 1 ? 'falta' : 'faltan'} <b className="num">{num(r.falta)} kg</b> para {RANGOS[r.i + 1]}, <span className="num">{escalon(ej, r.tabla[r.i + 1]!, r.peso)}</span>.</> : 'Lo más alto.'}</p>{propio}</div>{tabla && <Tabla ej={ej} cerrar={() => ver(false)} />}</section>
+  if (!soyPreparador || !norma) return null
+  return <details className="pliega"><summary><h2>Referencia técnica</h2></summary><div className="pila junta" style={{ paddingTop: 12 }}><p className="suave chica">Baremo de fuerza para orientar tu programación. Solo lo ves tú.</p>
+    {!s ? <EligeBaremo /> : !r ? <p className="suave">{ej.equipo === 'peso corporal' ? 'Falta su peso corporal para saber cuánto levanta de verdad.' : `Cuenta desde la primera serie de ${norma.min} repeticiones o más.`}</p>
+      : <><button type="button" className="fila-boton" onClick={() => ver(true)} aria-label={`Baremo: ${r.nombre}. Ver la tabla`}><Emblema i={r.i} clase="chico" /><span className="crece"><b>{r.nombre}</b><br /><span className="suave chica num">{textoSerie(r.serie, ej)}{r.falta !== null && `. A ${num(r.falta)} kg del siguiente, ${escalon(ej, r.tabla[r.i + 1]!, r.peso)}`}</span></span></button>{tabla && <Tabla ej={ej} cerrar={() => ver(false)} />}</>}</div></details>
 }
 const PERIODOS = [['0', 'Planes'], ['4', '4 sem.'], ['6', '6 sem.'], ['8', '8 sem.']] as const
 function Lab({ ej, h }: { ej: Ejercicio; h: Historia }) {
@@ -53,7 +55,8 @@ export function FichaEjercicio({ ej }: { ej: Ejercicio }) {
   // la misma marca repetida es una sola, con la fecha en que se hizo por primera vez
   const mejores = [...h.filas.reduce((m, f) => { const k = f.mejor.kg + '×' + f.mejor.reps, q = m.get(k); if (q) q.n++; else m.set(k, { f, n: 1 }); return m }, new Map<string, { f: (typeof h.filas)[number]; n: number }>()).values()].sort((a, b) => b.f.valor - a.f.valor).slice(0, 5)
   return <>
-    <Rango ej={ej} h={h} />
+    <Propio ej={ej} h={h} />
+    <Referencia ej={ej} />
     {soyPreparador && <CriterioEjercicio ej={ej} filas={h.filas} />}
     <DueloPasado filas={h.filas} ej={ej} />
     {(curva.length > 1 || sig) && <section className="pila"><h2>{sig ? 'La próxima vez' : 'Con el mismo peso'}</h2>{sig && <p>{sig}</p>}{curva.length > 1 && <div className="pila junta"><ol className="columnas" aria-label={`Repeticiones con ${num(u.mejor.kg, 2)} kg`}>{curva.map((q, i) => <li key={q.fecha + i} className={i === curva.length - 1 ? 'hoy' : ''}><b className="num">{q.s.reps}</b><i style={{ height: `${12 + 60 * (q.s.reps / alto)}px` }} /><span className="suave num">{corta(q.fecha)}</span></li>)}</ol><p className="suave chica">Repeticiones con {textoSerie({ kg: u.mejor.kg, reps: 0 }, ej).replace(/\s×\s0$|^0\sreps$/, '') || 'tu cuerpo'}, sesión a sesión.</p></div>}</section>}

@@ -1,22 +1,17 @@
-import { useState } from 'react'
 import { Link } from 'wouter'
 import { hoy, sumar, corta, diasEntre } from '../dominio/fechas.ts'
 import { semanaBloque } from '../dominio/bloque.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import type { Cerrada } from './calculo.ts'
-import { clasificacion, rival, temporada } from './arena.ts'
+import { arena } from '../arena/estado.ts'
+import { temporada } from './arena.ts'
 export function Temporada({ ss }: { ss: Cerrada[] }) {
-  const { x, base, soyPreparador } = useSujeto(),
+  const { d, x, base, soyPreparador } = useSujeto(),
     r = x.rutina?.contenido,
     f = hoy(),
     b = r && semanaBloque(r, f)
   const metas=x.objetivos.filter(o=>o.estado==='abierto'&&o.para).sort((a,b)=>a.para!.localeCompare(b.para!))
-  const [codigo, pon] = useState(''),
-    [acepta, aceptar] = useState(false)
-  const [otros, lista] = useState<number[]>([]),
-    [aviso, informa] = useState('')
-  const t = acepta ? temporada(x, ss, f) : null
-  const otro = t ? rival(codigo, t.fin) : null
+  const t = temporada(arena(x, d.ejercicios, f).sem)
   return (
     <section className="tarjeta pila">
       <header>
@@ -73,109 +68,14 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
           Historial
         </Link>
       </div>
-      {!soyPreparador && (
-        <details>
-          <summary>Reto privado de constancia</summary>
-          <div className="pila junta">
-            <p>
-              Compara las cuatro últimas semanas cerradas con las cuatro anteriores. Hasta 80 puntos por cumplir tu rutina y 20 por mantener o
-              mejorar tu adherencia. Una sesión repetida no suma.
-            </p>
-            <p>
-              Intercambia el código solo con quien elijas. Incluye fecha y puntos, sin nombres ni marcas. Comparación de confianza, sin
-              verificación externa.
-            </p>
-            <button
-              className="boton"
-              onClick={() => {
-                aceptar(!acepta)
-                pon('')
-                lista([])
-                informa('')
-              }}
-            >
-              {acepta ? 'Salir del reto' : 'Participar'}
-            </button>
-            {acepta &&
-              (t ? (
-                <>
-                  <label className="campo">
-                    Tu código
-                    <input readOnly className="entrada" value={t.codigo} onFocus={(e) => e.target.select()} />
-                  </label>
-                  <div className="fila envuelve">
-                    <button
-                      className="boton"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(t.codigo)
-                          informa('Código copiado.')
-                        } catch {
-                          informa('Selecciona el código para copiarlo manualmente.')
-                        }
-                      }}
-                    >
-                      Copiar
-                    </button>
-                    {typeof navigator.share === 'function' && (
-                      <button
-                        className="boton"
-                        onClick={() => void navigator.share({ text: t.codigo }).catch(() => informa('No se compartió el código.'))}
-                      >
-                        Compartir código
-                      </button>
-                    )}
-                  </div>
-                  <span role="status">{aviso}</span>
-                  <label className="campo">
-                    Código de tu rival
-                    <input className="entrada" maxLength={24} value={codigo} onChange={(e) => pon(e.target.value)} />
-                  </label>
-                  <p role="status">{codigo && otro === null ? 'Comprueba el código y la semana.' : ''}</p>
-                  <button
-                    className="boton"
-                    disabled={otro === null || otros.length >= 14}
-                    onClick={() => {
-                      if (otro !== null) {
-                        lista([...otros, otro])
-                        pon('')
-                        informa('Rival añadido.')
-                      }
-                    }}
-                  >
-                    Añadir rival
-                  </button>
-                  <small>
-                    Un código por persona. Dos personas pueden lograr la misma puntuación. La lista se borra al salir de esta pantalla.
-                  </small>
-                  {otros.length > 0 && (
-                    <ol className="lista" aria-label="Clasificación privada">
-                      {clasificacion(t.puntos, otros).map((q) => (
-                        <li className="fila entre" key={q.i}>
-                          <span>
-                            {q.puesto}. {q.i ? 'Rival ' + q.i : 'Tú'} · {q.puntos} pts
-                          </span>
-                          {q.i > 0 && (
-                            <button
-                              className="boton"
-                              aria-label={'Quitar rival ' + q.i}
-                              onClick={() => lista(otros.filter((_, k) => k !== q.i - 1))}
-                            >
-                              Quitar
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </>
-              ) : (
-                <p>
-                  Faltan semanas con rutina. Cada bloque requiere tres semanas evaluables, sin pausas ni cambios de plan a mitad de semana.
-                </p>
-              ))}
-          </div>
-        </details>
+      {t && (
+        <div className="pila junta">
+          <h3>{soyPreparador ? 'Sus' : 'Tus'} últimas cuatro semanas</h3>
+          <p>
+            <b className="num">{Math.round(t.ahora * 100)} %</b> del plan cumplido. En las cuatro anteriores, <span className="num">{Math.round(t.antes * 100)} %</span>.
+          </p>
+          <p className="suave chica">Solo semanas cerradas, sin contar las pausas. Repetir una sesión no suma.</p>
+        </div>
       )}
     </section>
   )

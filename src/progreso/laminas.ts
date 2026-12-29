@@ -3,11 +3,10 @@ import { textoSerie } from '../dominio/analisis.ts'
 import { aFecha, corta, diaSemana, iso, lunes, num, sumar } from '../dominio/fechas.ts'
 import { MUSCULOS } from '../dominio/tipos.ts'
 import { figura, H, letra, W } from '../ui/Cartel.tsx'
-import type { Carrera, Resumen } from './calculo.ts'
+import { ESCALA, PASOS, type Avance, type Carrera, type Resumen } from './calculo.ts'
 import { disco } from './disco.ts'
 import { METAL_NIVEL } from './metal.ts'
 import { comoQue, type Periodo } from './periodos.ts'
-import { escalon, RANGOS, type Ascenso, type Perfil } from './rangos.ts'
 
 /* Cada lámina se dibuja en un lienzo de 1080 × 1920 con el tiempo como parámetro. Lo que se ve moverse y la imagen que se comparte salen del mismo código:
    la imagen es la lámina con el tiempo terminado. Todo se queda en el móvil hasta que la persona lo comparte. */
@@ -37,9 +36,9 @@ export async function emblema(metal: number, luces: number, texto: string): Prom
 }
 const letras = () => Promise.all([letra(720, 100), letra(800, 60, 'expanded'), letra(560, 40, 'normal'), letra(700, 40, 'normal')].map((f) => document.fonts.load(f)))
 
-export async function laminasDe(r: Resumen, p: Periodo, nombre: string, corto: string, c: Carrera, pf: Perfil): Promise<Lamina[]> {
-  const top = r.musculos[0], sube_ = r.sube, gm = pf.global, mt = gm ? gm.i : METAL_NIVEL(c.nivel)
-  const [f, f2, em] = await Promise.all([figura(r.oro as Oro), top ? figura({ [top[0]]: 1 } as Oro) : null, emblema(mt, gm ? gm.i : (c.en / 1000) * 6, gm ? RANGOS[gm.i]! : `Nivel ${c.nivel}`), letras()])
+export async function laminasDe(r: Resumen, p: Periodo, nombre: string, corto: string, c: Carrera): Promise<Lamina[]> {
+  const top = r.musculos[0], sube_ = r.sube
+  const [f, f2, em] = await Promise.all([figura(r.oro as Oro), top ? figura({ [top[0]]: 1 } as Oro) : null, emblema(METAL_NIVEL(c.nivel), (c.en / 1000) * 6, `Nivel ${c.nivel}`), letras()])
   const der = p === 'semana' ? `${corta(r.desde)} – ${corta(r.hasta)}` : p === 'mes' ? `${nombre} ${r.desde.slice(0, 4)}` : nombre, xs: Lamina[] = [], antes = p === 'semana' ? 'la semana anterior' : p === 'mes' ? 'el mes anterior' : 'el año anterior'
   const dif = (a: number, b: number | undefined, u: [string, string]) => b === undefined || !r.antes || a === b ? '' : a > b ? `${uno(a - b, ...u)} más que ${antes}` : ''
   const nd = r.dias.length, titular = p === 'semana' ? (nombre === 'Esta semana' ? 'Tu semana' : nombre) : nombre
@@ -85,10 +84,10 @@ export async function laminasDe(r: Resumen, p: Periodo, nombre: string, corto: s
       r.records.slice(0, sube_ ? 5 : 7).forEach((q, i) => { const k = e3((t - 0.6 - i * 0.11) / 0.6); if (k > 0) { g.globalAlpha = k; const s = textoSerie(q.s, q.e); g.font = letra(720, 62); const a = g.measureText(s).width; g.fillStyle = HUESO; g.textAlign = 'right'; g.fillText(s, W - M, y); g.textAlign = 'left'; g.font = letra(560, 40, 'normal'); let n1 = q.e.nombre; while (g.measureText(n1).width > W - 2 * M - a - 36) n1 = n1.replace(/…$/, '').slice(0, -1).trimEnd() + '…'; g.fillText(n1, M + (1 - k) * -40, y - 6); g.fillStyle = 'rgba(228,234,244,.12)'; g.fillRect(M, y + 30, W - 2 * M, 2); g.globalAlpha = 1 } y += 112 }); y += 60 }
     if (sube_) { const Y = r.records.length ? Math.max(y, 1440) : 620; sube(g, t, 1.1, Y, 60, () => frase(g, 'Donde más has subido', Y, 44)); sube(g, t, 1.2, Y + 150, 170, () => { ancho(g, `+${num(sube_.pct, 0)} %`, Y + 150, 170, FUEGO, M, 420); const w = g.measureText(`+${num(sube_.pct, 0)} %`).width; g.fillStyle = HUESO; g.font = letra(640, 42, 'normal'); let n1 = sube_.e.nombre; while (g.measureText(n1).width > W - 2 * M - w - 40) n1 = n1.replace(/…$/, '').slice(0, -1).trimEnd() + '…'; g.fillText(n1, M + w + 36, Y + 92); g.fillStyle = GRIS; g.font = letra(540, 36, 'normal'); g.fillText(`${textoSerie(sube_.de, sube_.e)}, y ahora ${textoSerie(sube_.a, sube_.e)}`, M + w + 36, Y + 144) }) }
   } })
-  // ——— rango o nivel
-  const nom = gm ? RANGOS[gm.i]! : `Nivel ${c.nivel}`; xs.push({ id: 'rango', dice: gm ? `Tu rango global es ${nom}. Nivel ${c.nivel}.` : `${nom}. ${num(r.xp, 0)} puntos ${corto}.`, pinta: (g, t) => {
+  // ——— nivel
+  const nom = `Nivel ${c.nivel}`; xs.push({ id: 'rango', dice: `${nom}. ${num(r.xp, 0)} puntos ${corto}.`, pinta: (g, t) => {
     fondo(g, 760, 0.9); firma(g, der); const k = e3(t / 0.9), s = 900 * (0.82 + 0.18 * k); g.globalAlpha = k; const l = g.createRadialGradient(W / 2, 760, 100, W / 2, 760, 700); l.addColorStop(0, 'rgba(255,138,42,.24)'); l.addColorStop(1, 'rgba(255,138,42,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.drawImage(em, W / 2 - s / 2, 760 - s / 2, s, s); g.globalAlpha = 1
-    sube(g, t, 0.5, 1340, 60, () => frase(g, gm ? 'Tu rango, sumando todos tus patrones' : 'Tu constancia', 1340, 46)); sube(g, t, 0.65, 1530, 240, () => ancho(g, nom, 1530, 230)); sube(g, t, 0.95, 1640, 70, () => frase(g, `${gm ? `Nivel ${c.nivel}, y ` : ''}${num(r.xp, 0)} puntos ${corto}.`, 1640, 48, FUEGO, 640))
+    sube(g, t, 0.5, 1340, 60, () => frase(g, 'Tu carrera, hasta aquí', 1340, 46)); sube(g, t, 0.65, 1530, 240, () => ancho(g, nom, 1530, 230)); sube(g, t, 0.95, 1640, 70, () => frase(g, `${num(r.xp, 0)} puntos ${corto}.`, 1640, 48, FUEGO, 640))
   } })
   // ——— final: todo en una
   xs.push({ id: 'final', dice: `${titular}: ${uno(nd, 'día', 'días')}, ${uno(r.series, 'serie', 'series')}, ${num(r.kilos, 0)} kilos, ${uno(r.records.length, 'marca', 'marcas')}.`, pinta: (g, t) => {
@@ -99,13 +98,13 @@ export async function laminasDe(r: Resumen, p: Periodo, nombre: string, corto: s
   } })
   return xs
 }
-/** Imagen de un ascenso */
-export async function laminaRango(a: Ascenso, peso: number | null): Promise<Lamina> {
-  const [em] = await Promise.all([emblema(a.a, a.a, RANGOS[a.a]!), letras()]), n = RANGOS[a.a]!
-  return { id: 'ascenso', dice: `${n} en ${a.e.nombre}: ${textoSerie(a.serie, a.e)}`, pinta: (g) => { fondo(g, 720, 0.95); const l = g.createRadialGradient(W / 2, 720, 100, W / 2, 720, 760); l.addColorStop(0, 'rgba(255,138,42,.32)'); l.addColorStop(1, 'rgba(255,138,42,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.drawImage(em, W / 2 - 490, 720 - 490, 980, 980); firma(g, `${corta(iso(new Date(a.serie.at)))} ${new Date(a.serie.at).getFullYear()}`); ancho(g, n, 1480, 300); g.font = letra(640, 56, 'normal'); g.fillStyle = HUESO; ancho(g, a.e.nombre, 1590, 84); ancho(g, textoSerie(a.serie, a.e), 1720, 110, FUEGO); if (a.siguiente !== null) frase(g, `Lo siguiente, ${RANGOS[a.a + 1]} con ${escalon(a.e, a.siguiente, peso)}.`, 1800, 38) } }
+/** Imagen de un avance sobre uno mismo */
+export async function laminaAvance(a: Avance): Promise<Lamina> {
+  const n = PASOS[a.a - 1]!, [em] = await Promise.all([emblema(a.a - 1, a.a, n), letras()]), sig = ESCALA[a.a]
+  return { id: 'avance', dice: `${n} en ${a.e.nombre}: ${textoSerie(a.serie, a.e)}, +${num(a.pct, 0)} % sobre el primer día`, pinta: (g) => { fondo(g, 720, 0.95); const l = g.createRadialGradient(W / 2, 720, 100, W / 2, 720, 760); l.addColorStop(0, 'rgba(255,138,42,.32)'); l.addColorStop(1, 'rgba(255,138,42,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.drawImage(em, W / 2 - 490, 720 - 490, 980, 980); firma(g, `${corta(iso(new Date(a.serie.at)))} ${new Date(a.serie.at).getFullYear()}`); ancho(g, `+${num(a.pct, 0)} %`, 1480, 300); g.font = letra(640, 56, 'normal'); g.fillStyle = HUESO; ancho(g, a.e.nombre, 1590, 84); ancho(g, textoSerie(a.serie, a.e), 1720, 110, FUEGO); frase(g, sig === undefined ? 'Sobre mi primer día con este ejercicio.' : `Sobre mi primer día. Lo siguiente, +${sig} %.`, 1800, 38) } }
 }
 /** Imagen de un récord */
-export async function laminaMarca(m: { e: Ascenso['e']; s: Ascenso['serie']; fecha: string; tipo: string; antes: string | null }): Promise<Lamina> {
+export async function laminaMarca(m: { e: Avance['e']; s: Avance['serie']; fecha: string; tipo: string; antes: string | null }): Promise<Lamina> {
   const [f] = await Promise.all([figura(Object.fromEntries(m.e.primarios.map((q) => [q, 1])) as Oro), letras()]), v = textoSerie(m.s, m.e)
   return { id: 'marca', dice: `${m.tipo} en ${m.e.nombre}: ${v}`, pinta: (g) => { fondo(g); estatua(g, f, FIN); funde(g, 840, 1440); firma(g, `${corta(m.fecha)} ${m.fecha.slice(0, 4)}`); frase(g, m.tipo, 1290, 46, FUEGO, 640); ancho(g, v, 1500, 270); ancho(g, m.e.nombre, 1620, 100); if (m.antes) frase(g, m.antes, 1710, 42) } }
 }

@@ -1,58 +1,40 @@
-import { Pasaporte } from './Pasaporte.tsx'
-import { Temporada } from './Temporada.tsx'
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from 'wouter'
+import { arena } from '../arena/estado.ts'
 import { textoSerie } from '../dominio/analisis.ts'
-import { rutinaEn, semanaBloque } from '../dominio/bloque.ts'
-import { corta, hoy, num } from '../dominio/fechas.ts'
-import { enPausa } from '../dominio/pausas.ts'
+import { hoy, num } from '../dominio/fechas.ts'
 import { useSujeto } from '../ui/contexto.tsx'
-import { Barra, Dialogo } from '../ui/piezas.tsx'
-import { carrera, cerradas, PUNTOS, reto, UNIDAD, type Trofeo } from './calculo.ts'
+import { Barra } from '../ui/piezas.tsx'
+import { carrera } from './calculo.ts'
 import { CoachDna } from './Criterio.tsx'
 import { EligeBaremo, Emblema } from './Ejercicio.tsx'
 import { METAL_NIVEL } from './metal.ts'
-import { PATRONES, perfil, RANGOS, type Patron } from './rangos.ts'
-import { Resumido } from './Resumen.tsx'
+import { PATRONES, perfil } from './rangos.ts'
 import { useSexo } from './sexo.ts'
+import { Temporada } from './Temporada.tsx'
+const Taller = lazy(() => import('../arena/ui/Taller.tsx').then((m) => ({ default: m.Taller })))
 import './progreso.css'
 
-export function useCarrera() { const { x } = useSujeto(), ref = hoy(), ss = useMemo(() => cerradas(x.sesiones, ref), [x.sesiones, ref]); return { ss, c: useMemo(() => carrera(ss, ref, x.pausas), [ss, ref, x.pausas]) } }
-/** Cabecera: el rango global si hay para calcularlo; si no, el nivel */
+/** Días, rachas y trofeos de siempre, con el nivel y los puntos de Arena: en toda la app se ve el mismo */
+export function useCarrera() { const { d, x } = useSujeto(), ref = hoy(), a = arena(x, d.ejercicios, ref); return { a, ss: a.ss, c: useMemo(() => ({ ...carrera(a.ss, ref, x.pausas), xp: a.xp, nivel: a.nivel, en: a.en }), [a, ref, x.pausas]) } }
 export function CabeceraLogros() {
-  const { d, x, soyPreparador } = useSujeto(), { c } = useCarrera(), s = useSexo(x), p = useMemo(() => perfil(x, d.ejercicios, s), [x, d.ejercicios, s]), g = p.global
-  return <div className="cabecera-logros"><Emblema i={g ? g.i : 'n' + METAL_NIVEL(c.nivel)} clase="grande-e" grande /><div><h1>{g ? RANGOS[g.i] : `Nivel ${c.nivel}`}</h1><p className="suave">{g ? `${soyPreparador ? 'Su' : 'Tu'} rango con ${p.por.length} de ${Object.keys(PATRONES).length} patrones medidos` : c.dias ? `${num(c.xp, 0)} puntos` : 'Empieza a contar con el primer entreno'}</p>{g && <Barra pct={g.i === 6 ? 100 : g.k * 100} />}</div></div>
+  const { c } = useCarrera()
+  return <div className="cabecera-logros"><Emblema i={'n' + METAL_NIVEL(c.nivel)} clase="grande-e" grande /><div><h1>Nivel {c.nivel}</h1><p className="suave">{c.dias ? `${num(c.xp, 0)} puntos` : 'Empieza a contar con el primer entreno'}</p><Barra pct={c.en / 10} /></div></div>
 }
-function Trofeos({ ts }: { ts: Trofeo[] }) {
-  const [t, pon] = useState<Trofeo | null>(null), ya = ts.filter((q) => q.v >= q.meta), cerca = ts.filter((q) => q.v < q.meta && q.v > 0).sort((a, b) => b.v / b.meta - a.v / a.meta)[0]
-  return <section className="pila"><header><h2>{ya.length} de {ts.length} trofeos</h2>{cerca && <p className="suave chica">El más cercano es {cerca.nombre}: {num(cerca.v, 0)} de {num(cerca.meta, 0)} {UNIDAD[cerca.familia]}.</p>}</header>
-    <ul className="vitrina">{ts.map((q) => { const si = q.v >= q.meta; return <li key={q.id}><button type="button" data-son="rueda" className={si ? 'ya' : ''} onClick={() => pon(q)} aria-label={`${q.nombre}, ${si ? 'conseguido' : `${num(q.v, 0)} de ${num(q.meta, 0)} ${UNIDAD[q.familia]}`}`}><span className="medalla"><Emblema i={'t' + q.grado} /><b className="num">{num(q.meta, 0)}</b></span><span className="chica">{q.nombre}</span></button></li> })}</ul>
-    {t && <Dialogo titulo={t.nombre} cerrar={() => pon(null)}><div className={'trofeo-grande' + (t.v >= t.meta ? ' ya' : '')}><span className="medalla"><Emblema i={'t' + t.grado} /><b className="num">{num(t.meta, 0)}</b></span></div><p>{num(t.meta, 0)} {UNIDAD[t.familia]}. {t.v >= t.meta ? t.fecha ? `Conseguido ${t.familia === 'racha' ? 'en la semana del' : 'el'} ${corta(t.fecha)} de ${t.fecha.slice(0, 4)}.` : 'Conseguido.' : `Llevas ${num(t.v, 0)}.`}</p><Barra pct={(t.v / t.meta) * 100} /></Dialogo>}</section>
-}
+/** La Arena de un atleta vista por su preparador: lo que puede reconocerle, su forma de programar y la referencia técnica */
 export function Logros() {
-  const { d, x, base, soyPreparador } = useSujeto(), { ss, c } = useCarrera(), ref = hoy(), s = useSexo(x), p = useMemo(() => perfil(x, d.ejercicios, s), [x, d.ejercicios, s]), [wrap, ponW] = useState(false)
-  const r = x.rutina?.contenido, blo = r && semanaBloque(r, ref), dias = r && !blo?.antes && !blo?.despues && (!x.rutina!.hasta || x.rutina!.hasta >= ref) ? rutinaEn(r, ref).dias.filter((q) => q.items.length) : [], re = reto(x, dias, ss, ref), parado = enPausa(x, ref), sin = (Object.keys(PATRONES) as Patron[]).filter((q) => !p.por.some((z) => z.patron === q))
-  if (!ss.length) return <><Temporada ss={ss} /><p className="suave">{soyPreparador ? 'Todavía no ha terminado ningún entreno.' : 'Termina tu primer entreno y aquí aparecerán tu nivel, tus rangos y tus trofeos.'}</p></>
+  const { d, x, base } = useSujeto(), { ss, c } = useCarrera(), s = useSexo(x), p = useMemo(() => perfil(x, d.ejercicios, s), [x, d.ejercicios, s])
   return <>
+    <Suspense fallback={<p className="suave">Abriendo Arena</p>}><Taller /></Suspense>
     <Temporada ss={ss} />
-    {!soyPreparador && <Pasaporte c={c}/>}
-    <Anuario key={x.id} ss={ss} c={c} base={base}/>
-    {!soyPreparador && <button type="button" className="abre-historia" data-son="abre" onClick={() => ponW(true)}><span><b>Tu resumen</b><span className="suave chica">La semana, el mes o el año, para ver y compartir</span></span><i aria-hidden /></button>}
-    {soyPreparador && <CoachDna />}
-    <section className="pila"><div className="fila entre"><h2>Nivel {c.nivel}</h2><span className="suave num">{num(c.en, 0)} de {num(PUNTOS.nivel, 0)} puntos</span></div><Barra pct={(c.en / PUNTOS.nivel) * 100} />
-      <dl className="tres"><div><dt>Racha</dt><dd>{c.racha}<small> sem.</small></dd></div><div><dt>Mejor racha</dt><dd>{c.mejorRacha}<small> sem.</small></dd></div><div><dt>Días entrenados</dt><dd>{num(c.dias, 0)}</dd></div></dl>
-      {re && <div className="pila junta"><div className="fila entre"><h3>Reto de la semana</h3><span className="num">{re.hechos} de {re.de}</span></div><span className="pasos ancho" aria-hidden>{Array.from({ length: re.de }, (_, i) => <i key={i} className={i < re.hechos ? 'si' : ''} />)}</span><p className="suave chica">{re.hechos >= re.de ? 'Rutina completa. Ahora toca descansar.' : 'Cada día de la rutina cuenta una vez, con todas sus series.'}</p></div>}
-      <p className="suave chica">{parado ? 'En pausa. Las semanas enteras de pausa no rompen la racha.' : `${PUNTOS.dia} puntos por día entrenado y ${PUNTOS.semana} por semana activa. Desde el 28/12/2026, repetir un día de la rutina en la misma semana no suma puntos extra.`}</p></section>
-    <section className="pila"><header><h2>Rangos</h2>{s && <p className="suave chica">{soyPreparador ? 'Su' : 'Tu'} mejor ejercicio de cada patrón. Un mismo rango cuesta lo mismo en todos.</p>}</header>
-      {!s ? <EligeBaremo /> : p.por.length ? <ul className="patrones">{p.por.map(({ patron, e, r }) => <li key={patron}><Link href={`${base}/progreso/${e.id}`} className="fila-boton"><Emblema i={r.i} /><span className="crece"><span className="suave chica">{PATRONES[patron]}</span><b>{r.nombre}</b><span className="chica num">{e.nombre}, {textoSerie(r.serie, e)}</span><Barra pct={r.k * 100} /></span></Link></li>)}</ul> : <p className="suave">Todavía no hay ninguna serie en ejercicios con baremo: barra, mancuernas, dominadas o fondos.</p>}
-      {s && p.por.length > 0 && sin.length > 0 && <p className="suave chica">Sin medir: {sin.map((q) => PATRONES[q].toLowerCase()).join(', ')}.</p>}
-      {p.todos.length > p.por.length && <details className="pliega"><summary><h3>Los {p.todos.length} ejercicios con rango</h3></summary><ul className="lista">{p.todos.map(({ e, r }) => <li key={e.id}><Link href={`${base}/progreso/${e.id}`} className="fila-boton"><Emblema i={r.i} clase="chico" /><span className="crece">{e.nombre}<br /><span className="suave chica num">{textoSerie(r.serie, e)}, {corta(r.fecha)}</span></span><b>{r.nombre}</b></Link></li>)}</ul></details>}</section>
-    <Trofeos ts={c.trofeos} />
-    {wrap && <Resumido cerrar={() => ponW(false)} />}
+    {ss.length > 0 && <Anuario key={x.id} ss={ss} c={c} base={base} />}
+    <CoachDna />
+    {ss.length > 0 && <details className="pliega"><summary><h2>Referencia técnica</h2></summary><div className="pila" style={{ paddingTop: 12 }}><p className="suave chica">Su mejor ejercicio de cada patrón frente a un baremo de fuerza publicado. Es para orientar tu programación: el atleta no lo ve y no se compara con nadie.</p>
+      {!s ? <EligeBaremo /> : p.por.length ? <ul className="patrones">{p.por.map(({ patron, e, r }) => <li key={patron}><Link href={`${base}/progreso/${e.id}`} className="fila-boton"><Emblema i={r.i} /><span className="crece"><span className="suave chica">{PATRONES[patron]}</span><b>{r.nombre}</b><span className="chica num">{e.nombre}, {textoSerie(r.serie, e)}</span><Barra pct={r.k * 100} /></span></Link></li>)}</ul> : <p className="suave">Todavía no hay ninguna serie en ejercicios con baremo: barra, mancuernas, dominadas o fondos.</p>}</div></details>}
   </>
 }
 
-function Anuario({ss,c,base}:ReturnType<typeof useCarrera>&{base:string}){
+export function Anuario({ss,c,base}:Pick<ReturnType<typeof useCarrera>,'ss'|'c'>&{base:string}){
  const anos=[...new Set(ss.map(s=>s.fecha.slice(0,4)))].sort().reverse()
  const [elegido,elegir]=useState(''),ano=anos.includes(elegido)?elegido:anos[0]!
  const [mes,abrir]=useState('')

@@ -1,7 +1,7 @@
 
 import { Respuesta } from '../progreso/Respuesta.tsx'
 import { useMemo, useState } from 'react'
-import { Link, useLocation } from 'wouter'
+import { Link, Redirect, useLocation } from 'wouter'
 import { avance, cargaDe, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo, textoSerie } from '../dominio/analisis.ts'
 import { corta, dia, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
@@ -34,6 +34,7 @@ export function Progreso({ que }: { que?: string }) {
   const conCurva = (vista === 'fuerza' || vista === 'peso') && ps.length > 1 && k !== null, valor = p ? (medias?.[k!] ?? p.v) : 0, dif = conCurva ? valor - (medias?.[0] ?? ps[0]!.v) : 0, dec = vista === 'peso' || (!porReps && valor < 60) ? 1 : 0, u = porReps ? 'repeticiones' : 'kg'
   const cabeza = vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span>{ej && <Trazo n="abajo" />}</button>
     : vista === 'logros' ? <CabeceraLogros /> : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
+  if (vista === 'logros' && !base) return <Redirect to="/arena" replace />
   return (
     <Lamina titulo="Progreso" heroe={<>{cabeza}
       {conCurva && p && <><Titular t={num(valor, dec)} como={(medias ?? ps.map((q) => q.v)).map((q) => num(q, dec)).reduce((a, q) => q.length > a.length ? q : a)} unidad={porReps ? 'reps' : 'kg'} alto={112} />

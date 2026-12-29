@@ -1,5 +1,5 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores } from './tipos.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { molestia } from './molestia.ts'
@@ -16,6 +16,7 @@ export interface Expediente {
   tareas: (Tarea & { id: string })[]; cumplidas: Map<string, Cumplida>; objetivos: (Objetivo & { id: string })[]; notas: (Nota & { id: string })[]
   medidas: (Medida & { id: string })[]; /** cuestionario de entrada, también a medias */ inicial: Inicial | null
   /** vacaciones, bajas y viajes, por fecha */ pausas: (Pausa & { id: string })[]
+  /** medallas y validaciones de su preparador, por fecha */ reconocimientos: (Reconocimiento & { id: string })[]; /** lo que el atleta elige y aprende en Arena */ vitrina: (Vitrina & { id: string })[]
 }
 export type Ejercicios = Map<string, Ejercicio>
 export type Alimentos = Map<string, Alimento>
@@ -40,6 +41,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
     tareas: sacar<Tarea>('tarea').sort((a, b) => a.creada.localeCompare(b.creada)), cumplidas: new Map(sacar<Cumplida>('cumplida').map((c) => [`${c.tareaId}:${c.periodo}`, c])),
     inicial: sacar<Inicial>('inicial')[0] ?? null,
     despensa: sacar<Despensa>('despensa'), excepciones: sacar<Excepcion>('excepcion'),
+    reconocimientos: sacar<Reconocimiento>('reconocimiento').sort((a, b) => a.fecha.localeCompare(b.fecha)), vitrina: sacar<Vitrina>('vitrina'),
     pausas: sacar<Pausa>('pausa').sort((a, b) => a.desde.localeCompare(b.desde)),
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
     objetivos: sacar<Objetivo>('objetivo').sort((a, b) => a.creado.localeCompare(b.creado)), notas: sacar<Nota>('nota').sort((a, b) => b.at.localeCompare(a.at)),

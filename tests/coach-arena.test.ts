@@ -4,7 +4,9 @@ import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { puedeVer } from '../src/dominio/operaciones.ts'
 import { sumar } from '../src/dominio/fechas.ts'
 import { respuesta, intervenciones } from '../src/progreso/respuesta.ts'
-import { clasificacion, rival, temporada } from '../src/progreso/arena.ts'
+import * as arena from '../src/progreso/arena.ts'
+import { temporada } from '../src/progreso/arena.ts'
+import { semanas } from '../src/arena/nucleo.ts'
 import { cerradas } from '../src/progreso/calculo.ts'
 import type { Registro, Serie } from '../src/dominio/tipos.ts'
 const ej = EJERCICIOS[0]!,
@@ -45,17 +47,15 @@ it('compara días independientes y separa registros ausentes', () => {
   x.sesiones[1]!.series.s!.rir = null
   expect(respuesta(x, ej.id, '2026-11-02', 4).pares).toEqual([])
 })
-it('no da puntos extra por repetir día, excluye pausas y rechaza códigos de otra semana', () => {
+it('no da puntos extra por repetir día y excluye pausas', () => {
   const x = ficha(),
     f = '2026-11-30'
   x.sesiones.push({ ...x.sesiones[7]!, id: 'duplicado' })
-  const t = temporada(x, cerradas(x.sesiones, f), f)!
-  expect(t.puntos).toBe(100)
-  expect(rival(t.codigo, f)).toBe(100)
-  expect(rival(t.codigo, inicio)).toBeNull()
-  expect(rival('SG1-' + f + '-101', f)).toBeNull()
+  const sem = () => semanas(x, cerradas(x.sesiones, f), f)
+  expect(temporada(sem())).toEqual({ antes: 1, ahora: 1 })
+  expect(sem().filter((q) => q.hechos > q.pedidos)).toEqual([])
   x.pausas.push({ id: 'a', desde: inicio, hasta: sumar(inicio, 14), motivo: 'otro', creada: inicio })
-  expect(temporada(x, cerradas(x.sesiones, f), f)).toBeNull()
+  expect(temporada(sem())).toBeNull()
 })
 it('oculta las notas de intervención y los registros de otro cliente', () => {
   const u = { id: 'a', atletaId: 'a', rol: 'atleta', nombre: 'A' } as const
@@ -77,11 +77,6 @@ it('vincula cada intervención al ejercicio y al periodo de seguimiento', () => 
   expect(intervenciones(x, 'banca')[0]).toMatchObject({ fin: '2026-11-01', semanas: 4, variable: 'RIR' })
   expect(intervenciones(x, 'remo')).toEqual([])
 })
-it('respeta empates y conserva el identificador de cada rival', () => {
-  expect(clasificacion(78, [90, 78, 50]).map((q) => [q.i, q.puesto])).toEqual([
-    [1, 1],
-    [0, 2],
-    [2, 2],
-    [3, 4],
-  ])
+it('no queda nada para compararse con otra persona', () => {
+  expect(Object.keys(arena)).toEqual(['temporada'])
 })
