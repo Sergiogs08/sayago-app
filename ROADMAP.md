@@ -43,7 +43,7 @@ Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la fun
 - [ ] Diez ciclos de perfeccionamiento terminados
 - [ ] Auditoría funcional y visual integral
 
-Lo marcado está probado en local, en la rama integrada. Falta publicarlo.
+Lo marcado está probado en local y publicado el 29/12/2026. Falta comprobarlo en móviles de verdad.
 
 **Aplazado por una dependencia externa** (no cierra la puerta; su tutorial queda pendiente hasta que exista):
 
