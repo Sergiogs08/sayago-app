@@ -41,7 +41,8 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 
 ## SAYAGO Arena individual (29/12/2026)
 - [x] Trece salas, reglas, pruebas y notas para integrar en `docs/ARENA.md`, en la rama `claude/vibrant-dijkstra-0k9xcx`
-- [ ] Terminar de integrar la rama y después aplicar `20261230000001_arena.sql` en la base real (autorizado por Sergio el 29/12/2026, solo tras integrar)
+- [x] Integrada en `claude/optimistic-newton-pr3yp3` y `20261230000001_arena.sql` aplicada en la base real, con permiso de Sergio
+- [ ] Publicar la versión integrada
 
 ## Falta, y depende de personas
 - [ ] Cada cliente entra y da su permiso; hasta entonces la base no admite sus datos
