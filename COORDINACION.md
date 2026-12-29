@@ -37,14 +37,14 @@ Las `chatgpt/*` parten de una versión muy anterior: fusionarlas pisaría códig
 
 «Vídeo por corregir» es un vídeo del chat y «Serie por corregir», una serie del expediente técnico. No se duplican: con el permiso 6 los vídeos de un ejercicio dejan de ir al chat.
 
-## Migraciones sin aplicar en la base real
+## Migraciones en la base real
 
-En este orden, **antes** de publicar la web y con permiso de Sergio:
+Aplicadas el 29/12/2026 con permiso de Sergio, en este orden: `20261229120000_estudio.sql` y `20261230000001_arena.sql`.
 
-1. `20261229120000_estudio.sql`
-2. `20261230000001_arena.sql`
-
-Solo añaden. Probadas desde una base vacía. Antes de aplicarlas: copia de la base y comprobar que las filas por tabla no cambian. **Vuelta atrás:** volver a publicar la web anterior, que no usa nada de lo nuevo; las tablas y clases añadidas pueden quedarse.
+- **Antes:** las funciones que tocan eran iguales a las del repositorio. Copia de todas las tablas de la app en el esquema `respaldo_20261229`, cerrado a la app (`supabase/reversion/20261229_copia.sql`).
+- **Después:** funciones, reglas y permisos iguales a los probados en local. 6 cuentas, 174 registros y 26 mensajes, sin una sola diferencia.
+- **Vuelta atrás**, ensayada en local y exacta: publicar de nuevo `66f39fc` y pasar `supabase/reversion/20261229_vuelta_atras.sql`. Se para si ya hay datos de las clases nuevas.
+- [ ] Borrar `respaldo_20261229` cuando la versión esté asentada, con permiso de Sergio: lleva datos de salud y no se borra sola al dar de baja a alguien.
 
 `three` pasa a dependencia de producción. No hay ninguna otra nueva ni servicios de pago.
 
