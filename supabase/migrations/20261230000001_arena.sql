@@ -54,4 +54,9 @@ exception when others then return new;
 end $$;
 revoke execute on function privado.avisa_arena() from public, anon, authenticated;
 drop trigger if exists avisa_arena on public.registros;
-create trigger avisa_arena after insert on public.registros for each row when (new.clase = 'reconocimiento') execute function privado.avisa_arena();
+-- Si el disparador común ya avisa de los reconocimientos, este sobra: llegaría dos veces
+do $$ begin
+  if not exists (select 1 from pg_trigger where tgname = 'aviso_registro' and tgrelid = 'public.registros'::regclass and pg_get_triggerdef(oid) like '%reconocimiento%') then
+    create trigger avisa_arena after insert on public.registros for each row when (new.clase = 'reconocimiento') execute function privado.avisa_arena();
+  end if;
+end $$;
