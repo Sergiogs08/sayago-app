@@ -50,7 +50,28 @@ Solo añaden. Probadas desde una base vacía. Antes de aplicarlas: copia de la b
 
 ## Pruebas de la versión integrada
 
-@@PRUEBAS@@
+Pasadas el 29/12/2026, en este contenedor, con Chromium y Supabase local. Los recorridos se lanzaron por partes durante la integración. Después del último cambio de código se repitieron `tsc`, `vitest`, la compilación, permisos, `publicada`, `version`, `caida`, `movimiento` y `botones`.
+
+| Qué | Resultado |
+| --- | --- |
+| `npm run typecheck`, `npm run build`, `npm run build:pruebas` | Bien |
+| `npx vitest run` sin servidor | 400 de 400 |
+| `tests/servidor.test.ts`, base desde cero con las dos migraciones | 66 de 66 |
+| `tests/rls-aislado.mjs` | 6 identidades, 32 comprobaciones |
+| `asesoria.mjs`, asesoría completa entre dos personas | Bien a 1440/390 y 390/360 |
+| `estudio.mjs`, tres cuentas | Bien a 1440/390 y 390/360 |
+| `arena.mjs`, sus cuatro partes | Bien a 390 y 1440. A 360, solo en su rama |
+| `cine`, `mesa` | Bien a 360, 390 y 1440 |
+| `progreso`, `series`, `turno`, `nutricion`, `medidas`, `pausas` | Bien a 360, 390 y 1440 |
+| `libre` | Bien a 390 |
+| `botones.mjs` a 390, por partes (`PARTE=0/6`) | 780 mandos sin error |
+| `contraste.mjs`: atleta, preparador, Arena y Taller, claro y oscuro | Bien |
+| `moviles`, `movimiento`, `gimnasio`, `ayudas`, `escaner`, `camara`, `copiloto` | Bien |
+| `avisos`, `fallos`, `caida`, `version`, `publicada` | Bien |
+
+Fallos encontrados y corregidos al integrar: Arena se quedaba en blanco mientras bajaba su código; los meses del anuario medían 26 px en el móvil; el cable rozaba el cuello en cinco ejercicios. El resto eran pruebas que buscaban la pantalla anterior.
+
+`estudio`, `asesoria`, `avisos` y `servidor` comparten la base local: no se lanzan a la vez. `progreso` puede fallar con la máquina cargada.
 
 ## Qué falta
 

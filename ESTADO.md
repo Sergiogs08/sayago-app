@@ -1,6 +1,6 @@
 # Estado
 
-Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awesome-shannon-q0fj7m`. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. Orden de las fases: `ROADMAP.md`. El historial está en los commits.
+Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awesome-shannon-q0fj7m`. Rama integrada, sin publicar: `claude/optimistic-newton-pr3yp3` (`COORDINACION.md`). Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. Orden de las fases: `ROADMAP.md`. El historial está en los commits.
 
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar con cada push. Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
@@ -13,13 +13,18 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama de trabajo: `claude/awe
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **238 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.
 
+## Integración (29/12/2026, sin publicar)
+- [x] Todas las ramas de Claude y Codex, juntas y probadas: `COORDINACION.md`
+- [x] Trabajo de Codex, función por función: `CODEX_INTEGRATION_AUDIT.md`
+- [ ] Aplicar `20261229120000_estudio.sql` y después `20261230000001_arena.sql`, y publicar. Con permiso de Sergio y copia previa
+
 ## Coaching Studio (29/12/2026, sin publicar)
-En la rama `claude/nifty-rubin-jryvtq`. Cómo se integra, qué cambia y qué falta: `docs/COACHING_STUDIO.md`.
+Viene de la rama `claude/nifty-rubin-jryvtq`. Cómo se integra, qué cambia y qué falta: `docs/COACHING_STUDIO.md`.
 - [x] Estudio de corrección: voz, cámara, trazos, ángulos, dos vídeos a la vez y superpuestos, sin tocar el original
 - [x] Pasaporte técnico, Echo dentro del entreno y ciclo completo hasta «conseguida»
 - [x] Coaching Cinema: revisión semanal narrada, por capítulos. Página Estudio con lo pendiente y lo conseguido
 - [x] Arquitectura de las sesiones en directo: `docs/LIVE_SESSION.md`
-- [ ] Integrar con las demás ramas, aplicar `20261229120000_estudio.sql` y publicar, en ese orden y con permiso de Sergio
+- [x] Integrado con las demás ramas
 - [ ] Probar en un iPhone y un Android de verdad
 
 ## Última entrega (26/12/2026)
@@ -59,7 +64,8 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 
 ## SAYAGO Arena individual (29/12/2026)
 - [x] Trece salas, reglas, pruebas y notas para integrar en `docs/ARENA.md`, en la rama `claude/vibrant-dijkstra-0k9xcx`
-- [ ] Terminar de integrar la rama y después aplicar `20261230000001_arena.sql` en la base real (autorizado por Sergio el 29/12/2026, solo tras integrar)
+- [x] Rama integrada
+- [ ] Aplicar `20261230000001_arena.sql` en la base real (autorizado por Sergio el 29/12/2026, solo tras integrar)
 
 ## Falta, y depende de personas
 - [ ] Cada cliente entra y da su permiso; hasta entonces la base no admite sus datos

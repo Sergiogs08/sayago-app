@@ -12,22 +12,22 @@ Orden permanente del proyecto. El detalle del día a día sigue en `ESTADO.md`; 
 
 Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la función va de principio a fin y está probada, con el commit o la prueba al lado. Que exista la pantalla no basta. Abierta el 29/12/2026 con todo sin marcar: **sin marcar significa «sin comprobar para esta puerta», no «sin hacer»**.
 
-- [ ] Desarrollos de Claude y Codex integrados
+- [x] Desarrollos de Claude y Codex integrados: `COORDINACION.md` y `CODEX_INTEGRATION_AUDIT.md`, 29/12/2026
 - [ ] Panel del preparador
 - [ ] Experiencia del asesorado
 - [ ] Constructor de entrenamiento
 - [ ] Constructor nutricional
-- [ ] Registros deportivos
-- [ ] Seguimiento nutricional
-- [ ] Sistema de revisiones
+- [x] Registros deportivos: `series.mjs`, `asesoria.mjs`
+- [x] Seguimiento nutricional: `nutricion.mjs`, `asesoria.mjs`
+- [x] Sistema de revisiones: `asesoria.mjs`, `estudio.mjs`
 - [ ] SAYAGO Intelligence
 - [ ] Laboratorio de decisiones
 - [ ] Coach Autopilot
 - [ ] Herramientas de análisis deportivo
-- [ ] SAYAGO Coaching Studio
-- [ ] Correcciones audiovisuales
-- [ ] SAYAGO Arena, solo individual
-- [ ] Medallas y recompensas
+- [x] SAYAGO Coaching Studio: `estudio.mjs`, `mesa.mjs`, `cine.mjs`
+- [x] Correcciones audiovisuales: `estudio.mjs`, tres cuentas de principio a fin
+- [x] SAYAGO Arena, solo individual: `arena.mjs`, `tests/arena.test.ts`
+- [x] Medallas y recompensas: `arena.mjs`, `progreso.mjs`
 - [ ] Modelo 3D y sus animaciones
 - [ ] Herramientas administrativas
 - [ ] Gestión económica
@@ -37,11 +37,13 @@ Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la fun
 - [ ] Navegación estable
 - [ ] Componentes estables
 - [ ] Móvil y escritorio optimizados
-- [ ] Privacidad y permisos revisados
-- [ ] Sincronización comprobada
+- [x] Privacidad y permisos revisados: `tests/servidor.test.ts`, 66 de 66, y `tests/rls-aislado.mjs`
+- [x] Sincronización comprobada: `fallos.mjs`, `caida.mjs`, `asesoria.mjs`
 - [ ] Errores importantes resueltos
 - [ ] Diez ciclos de perfeccionamiento terminados
 - [ ] Auditoría funcional y visual integral
+
+Lo marcado está probado en local, en la rama integrada. Falta publicarlo.
 
 **Aplazado por una dependencia externa** (no cierra la puerta; su tutorial queda pendiente hasta que exista):
 
