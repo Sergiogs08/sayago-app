@@ -67,7 +67,7 @@ const APRIETA = 0.42
 /** Sonrisa de serie hecha: con la boca cerrada, sin exagerar */
 const SONRIE = 0.7
 /** Párpados en reposo */
-const PARPADO = 0
+const PARPADO = 0.16
 /** Cuánto cuesta ahora mismo, de 0 a 1: lo más duro es la mitad de la subida; al bajar se controla */
 export function esfuerzo(t: number, baja: boolean): number { const orden = baja ? [0, 1, 2, 3] as const : [2, 3, 0, 1] as const; let r = ((t % CICLO) + CICLO) % CICLO; for (const f of orden) { if (r < TRAMOS[f]) return f % 2 ? 0 : Math.sin((r / TRAMOS[f]) * Math.PI) ** 2 * (f === 2 ? 1 : 0.35); r -= TRAMOS[f] } return 0 }
 /** La cara en el segundo `t`: al frente, con un parpadeo cada pocos segundos y un gesto contenido cuando aprieta. `contento`: sonríe al acabar la serie */
