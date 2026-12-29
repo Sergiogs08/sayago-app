@@ -36,10 +36,11 @@ await enCada('cine: verla', async ({ p, movil, foto }) => {
 
 await enCada('estudio: el trabajo del preparador', async ({ p, foto }) => {
   const b = (n) => p.getByRole('button', { name: n, exact: true })
-  await entra(p, /preparador/i); await p.locator('.nav').getByRole('link', { name: 'Estudio' }).click(); await p.getByRole('heading', { name: 'Por corregir' }).waitFor(); await foto('oficio'); assert.deepEqual(await chicos(p, 'main'), [], 'dianas pequeñas')
+  await entra(p, /preparador/i); const est = p.locator('.nav').getByRole('link', { name: 'Estudio' }); if (await est.isVisible()) await est.click(); else { await p.locator('.nav').getByRole('link', { name: 'Planificar' }).click(); await p.getByRole('link', { name: 'Estudio de técnica' }).click() } // en el móvil se entra por Planificar
+  await p.getByRole('heading', { name: 'Por corregir' }).waitFor(); await foto('oficio'); assert.deepEqual(await chicos(p, 'main'), [], 'dianas pequeñas')
   await p.getByLabel('Mes', { exact: true }).selectOption({ index: 1 }); await p.locator('.oficio').getByText(/oct, 0/).first().waitFor(); await p.locator('.medio-ano button').last().click(); await p.locator('.oficio').getByText(/nov, /).first().waitFor()
   await p.getByRole('button', { name: /^Hombros atrás/ }).click(); await p.getByLabel('Qué le dices').fill('Pega los hombros al banco.'); await b('Guardar').click(); await p.getByRole('button', { name: /^Pega los hombros/ }).waitFor()
-  await p.getByRole('button', { name: 'Echo', exact: true }).click(); assert.equal(await p.getByRole('link', { name: /indicación/i }).count() > 0, true); await p.getByLabel('Persona').selectOption({ label: 'Elena Navas' }); await p.getByText('Nada de esto todavía.').waitFor(); await p.getByRole('button', { name: 'Todo', exact: true }).click(); await p.getByRole('link', { name: /conseguida/ }).click(); await p.getByRole('heading', { name: 'Sentadilla trasera' }).waitFor()
+  await p.getByRole('button', { name: 'Echo', exact: true }).click(); assert.equal(await p.getByRole('link', { name: /indicación/i }).count() > 0, true); await p.getByLabel('Persona', { exact: true }).selectOption({ label: 'Elena Navas' }); await p.getByText('Nada de esto todavía.').waitFor(); await p.getByRole('button', { name: 'Todo', exact: true }).click(); await p.getByRole('link', { name: /conseguida/ }).click(); await p.getByRole('heading', { name: 'Sentadilla trasera' }).waitFor()
   await p.goto(U + 'estudio'); await p.locator('.serie-toma').first().click(); await p.locator('.estudio').waitFor(); assert.match(p.url(), /\/estudio\//)
 }, { tres: false })
 await fin()

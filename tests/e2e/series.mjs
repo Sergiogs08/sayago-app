@@ -25,8 +25,8 @@ await enCada('series', async ({ p, foto }) => {
   // Marca nueva, escribiendo el peso
   await p.getByRole('textbox', { name: 'Kilos' }).fill('300'); await p.locator('.cab').click(); await G.click()
   await p.getByRole('heading', { name: '¿Seguro que son 300 kg?' }).waitFor(); assert.equal(await hechas(), 1); await p.waitForTimeout(350); await foto('duda'); await p.getByRole('button', { name: 'Corregir el peso' }).click(); await p.waitForFunction(() => document.activeElement.getAttribute('aria-label') === 'Kilos', null, { timeout: 4000 })
-  // Un peso alto pero posible no pregunta y sí es marca
-  await p.getByRole('textbox', { name: 'Kilos' }).fill('80'); await p.locator('.cab').click(); await G.click(); await p.getByRole('status').filter({ hasText: /mejor marca|mayor peso/ }).waitFor(); await foto('marca'); assert.equal(await p.locator('.marca-nueva').count(), 1)
+  // Un peso alto pero posible no pregunta y sí es marca. Sin cruzar un escalón, basta un aviso
+  await p.getByRole('textbox', { name: 'Kilos' }).fill('74'); await p.locator('.cab').click(); await G.click(); await p.getByRole('status').filter({ hasText: /mejor marca|mayor peso/ }).waitFor(); await foto('marca'); assert.equal(await p.locator('.marca-nueva').count(), 1)
   // Corregirla quita la marca
   await reloj.waitFor(); await p.getByRole('button', { name: 'Editar o borrar' }).click(); await p.waitForTimeout(350); await foto('editar'); await p.getByRole('textbox', { name: 'Kilos' }).fill('70'); await p.locator('.cab').click(); await p.getByRole('button', { name: 'Guardar', exact: true }).click()
   await p.locator('.marca-nueva').waitFor({ state: 'detached' }); assert.equal(await hechas(), 2)
