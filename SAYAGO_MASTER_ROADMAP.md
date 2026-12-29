@@ -11,8 +11,45 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
-| Fase | P1, rediseño. Pasadas 1 a 6 y 8 hechas; 7, 9 y 10 en marcha |
-| Próxima tarea | Cerrar 7 (Laboratorio y Medidas en móvil) y 9 (Estudio y Arena a 768 y 1920), y pasar la auditoría global. Después, P2 |
+| Fase | Dirección artística (D1 a D9), por encargo de Sergio del 30/12/2026, por delante de lo demás |
+| Próxima tarea | Biblioteca visual, portada nueva y Hoy según el plan. Después, vuelve la fase 4 |
+
+## Encargos vigentes
+
+Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
+
+**Objetivo de negocio:** gestionar 30 asesorados con el tiempo que hoy cuestan 15, sin perder calidad. Un solo preparador, con otro trabajo a jornada completa.
+
+| | Bloque | Estado |
+|---|---|---|
+| 0 | Continuidad: ramas y documentos | INTEGRADO. Todas las `claude/*` y `codex/*`, incluida `87c464d` (avatar) |
+| 1 | Auditoría de uso, con tiempos y pulsaciones **antes** de cambiar | PENDIENTE |
+| 2 | Rediseño visual y organización | EN DESARROLLO (tabla de pasadas) |
+| 3 | Asesorado: Hoy, registro, nutrición, progreso, revisión semanal | Hay base. Falta lo de cada apartado |
+| 4.1 | Radar como centro de trabajo | Posponer y descartar, PROBADO (`radar`). Faltan prioridad con confianza y vistas guardadas |
+| 4.2 | Una sola cola en toda la app | PROBADO (`colas`, `tests/colas.test.ts`) |
+| 4.3 a 4.11 | Revisión continua, preanálisis, respuestas, memoria, planificación, carga, automatizaciones, mensajería, economía | PENDIENTE sobre la base que hay |
+| 5 | SAYAGO Brain | PENDIENTE |
+| 6 | Rendimiento y fiabilidad | PENDIENTE como bloque |
+| 7 | Prueba con 30 ficticios y comparación antes/después | PENDIENTE |
+| 8 | Validación a 320, 360, 390, 430, 768, 1024, 1440 y 1920 | PENDIENTE |
+| 9 | Academy | APARTADA. Motor y cursos en `src/academia/`, sin acceso desde la app. Los del preparador, sin validar |
+
+### Dirección artística
+
+La fotografía hace la identidad diaria; el avatar pasa a ser una herramienta que se abre porque sirve.
+
+| | Bloque | Estado |
+|---|---|---|
+| D1 | Anatomía del avatar: brazos y espalda | PENDIENTE |
+| D2 | Deformación y movimiento muscular | PENDIENTE. Recogido lo de `codex/animaciones-avatar` |
+| D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | EN DESARROLLO |
+| D4 | Quitar el avatar de donde solo decora | PENDIENTE |
+| D5 | Biblioteca visual propia, varias por categoría | EN DESARROLLO |
+| D6 | Hoy con cabecera editorial según plan, disciplina y momento del día | PENDIENTE |
+| D7 | Imagen contextual en Nutrición, Entreno, calendario, Progreso, Arena y revisión | PENDIENTE |
+| D8 | Rendimiento: 3D solo a demanda, imágenes adaptadas, sin conexión | PENDIENTE |
+| D9 | Repaso visual completo, antes y después | PENDIENTE |
 
 ## Ramas recuperadas
 
@@ -22,6 +59,7 @@ Todo `claude/*` y `codex/*` está dentro, incluidas `3ad66aa6`, `f96b7cc0` y `34
 |---|---|---|
 | `claude/nifty-rubin-jryvtq` | `b6c1e59` | «Ver juntos»: ver una serie a la vez, con dibujos y voz |
 | `claude/avatar-cara-v23` | `f3e9ca0` | Cara nueva y las 238 fotos de ejercicios |
+| `codex/animaciones-avatar-20261229` | `87c464d` | Continuidad entre apoyos, palancas a una mano y tiempos por ejercicio |
 | `chatgpt/*` | Sin fusionar | Revisadas: parten de una versión antigua y pisarían código mejor. Motivos en `COORDINACION.md` |
 
 Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada bloque. Mientras estén vivas no se tocan aquí `src/estudio/*`, `src/estilos/estudio.css`, `src/maniqui/*` ni `tools/`.

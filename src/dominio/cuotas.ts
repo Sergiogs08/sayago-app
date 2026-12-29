@@ -33,6 +33,13 @@ export function vencimientos(a: Acuerdo, de: string, a_: string) { const r: stri
 
 /** El identificador sale de la persona y la fecha: dos dispositivos que lo apunten a la vez escriben el mismo cobro, no dos */
 export const idCuota = (cliente: string, vence: string) => `${CUOTA}${cliente}-${vence}`
+/** Lleva al cobro concreto de una persona, no a la lista de todos */
+export const enlacePago = (cliente: string, vence?: string) => `/negocio?de=${encodeURIComponent(cliente)}${vence ? `&vence=${vence}` : ''}`
+/** Lo que debe una persona hoy, de lo más antiguo a lo más nuevo: lo apuntado sin cobrar y lo acordado que nadie apuntó. Es lo mismo que mira el Radar. */
+export type Deuda = Cuota & { id: string; /** acordado, pero sin apuntar todavía */ nueva: boolean }
+export function deudas(x: Con, hoy: string): Deuda[] {
+  return [...cuotas([x]).filter((q) => !q.anulada && !q.cobro && q.vence < hoy).map(({ cliente: _, nombre: _n, ...q }) => ({ ...q, nueva: false })), ...sinApuntar([x], sumar(hoy, -92), sumar(hoy, -1)).map((t) => ({ id: idCuota(x.id, t.vence), centimos: t.centimos, vence: t.vence, cobro: '', concepto: t.concepto, anulada: false, nueva: true }))].sort((a, b) => a.vence.localeCompare(b.vence))
+}
 export interface Toca { cliente: string; nombre: string; vence: string; centimos: number; concepto: string }
 /** Vencimientos acordados que aún no están apuntados. Un cobro ya registrado a mano a pocos días de la fecha cuenta como ese. */
 export function sinApuntar(xs: Con[], de: string, a: string): Toca[] {

@@ -1,7 +1,7 @@
 import type { Expediente } from './analisis.ts'
-import { corta, diasEntre, hace, iso, num, sumar } from './fechas.ts'
+import { corta, diasEntre, hace, iso, num } from './fechas.ts'
 import { enPausa, MOTIVOS, reciente, semanasPerdidas, tramo } from './pausas.ts'
-import { cuotas, sinApuntar } from './cuotas.ts'
+import { deudas, enlacePago } from './cuotas.ts'
 import { decisiones } from './decisiones.ts'
 import { finPrueba, pruebas } from './laboratorio.ts'
 import { videosDe } from './notas.ts'
@@ -55,9 +55,8 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     if (vs.length) { const v = vs.at(-1)!, f = iso(new Date(v.m.creado)); add('video', v.m.id, 62 + Math.min(30, Math.max(0, diasEntre(f, ref)) * 8), vs.length === 1 ? 'Vídeo por corregir' : `${vs.length} vídeos por corregir`, `${v.titulo}. Llegó ${hace(f, ref)}.`, `/mensajes/${encodeURIComponent(v.m.id)}`) }
     for (const q of decisiones(x.notas)) if (!q.resultado && q.fecha <= ref) add('reevaluar', q.id, 58 + Math.min(20, diasEntre(q.fecha, ref) * 2), 'Decisión por reevaluar', `${q.accion}: ${q.motivo.slice(0, 90)}`, x.revisiones.some((r) => r.semana === q.semana) ? `/revision/${q.semana}` : '/revision')
     for (const p of pruebas(x.notas)) if (!p.decision && finPrueba(p) <= ref) add('reevaluar', p.id, 58 + Math.min(20, diasEntre(finPrueba(p), ref) * 2), 'Prueba terminada: toca decidir', p.que, '/perfil')
-    const debe = cuotas([x]).filter((q) => !q.anulada && !q.cobro && q.vence < ref)
-    const falta = [...debe, ...sinApuntar([x], sumar(ref, -92), sumar(ref, -1))].sort((a, b) => a.vence.localeCompare(b.vence))
-    if (falta.length) ps.push({ id: `${x.id}:cobro:`, atletaId: x.id, clase: 'cobro', urgencia: 34, quien, que: debe.length ? 'Pago vencido' : 'Pago sin apuntar', detalle: `${num(falta.reduce((a, q) => a + q.centimos, 0) / 100, 2)} € desde el ${corta(falta[0]!.vence)}.`, ir: '/negocio', huella: `${falta.at(-1)!.vence}-${falta.length}` })
+    const falta = deudas(x, ref)
+    if (falta.length) ps.push({ id: `${x.id}:cobro:`, atletaId: x.id, clase: 'cobro', urgencia: 34, quien, que: falta.some((q) => !q.nueva) ? 'Pago vencido' : 'Pago sin apuntar', detalle: `${num(falta.reduce((a, q) => a + q.centimos, 0) / 100, 2)} € desde el ${corta(falta[0]!.vence)}.`, ir: enlacePago(x.id, falta[0]!.vence), huella: `${falta.at(-1)!.vence}-${falta.length}` })
     if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes', sin.at(-1)!.id)
     const lleva = x.ficha.servicio ?? 'completo'
     for (const tipo of ['rutina', 'dieta'] as const) {

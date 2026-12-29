@@ -13,22 +13,18 @@ import { Tendencias } from '../ui/Tendencias.tsx'
 import { ESTADOS, Marca, Propuestas, Senales } from './Analisis.tsx'
 import { Apartados, Apartar } from './Apartar.tsx'
 import { Calendario } from './Calendario.tsx'
-import { cuentas, GRUPOS, turnos, type Grupo, type Turno } from './centro.ts'
+import { cuentas, GRUPOS, turnos, type Turno } from './centro.ts'
+import { cambiaVista, useVista, visibles } from './colas.ts'
 import { Consulta } from './Consulta.tsx'
 import './centro.css'
 
 const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago', validar: 'Validar lo que ha grabado', tecnica: 'Corregir la serie', duda: 'Resolver su duda', remirar: 'Ver su técnica', 'sin-grabar': 'Ver la corrección' }
 const TONO = { alerta: 'alerta', revisar: 'mira', bien: 'bien', 'sin-datos': 'falta' } as const
-interface Vista { g: Grupo; id: string; q: string; ocultos: string[] }
-const CLAVE = 'sayago-centro', BASE: Vista = { g: 'todo', id: '', q: '', ocultos: [] }
-// el filtro, la persona y la pregunta sobreviven a entrar en una ficha y volver; lo que se oculta, también a cerrar la app
-const leer = (): Vista => { try { return { ...BASE, ...JSON.parse(sessionStorage.getItem(CLAVE) ?? '{}') as Partial<Vista>, ocultos: JSON.parse(localStorage.getItem(CLAVE) ?? '[]') as string[] } } catch { return BASE } }
 const BLOQUES = [['calendario', 'Calendario'], ['actividad', 'Actividad del equipo'], ['cobros', 'Pagos vencidos']] as const
 
 export function Centro() {
-  const d = useDatos(), ref = hoy(), ancho = useMedia('(min-width: 1100px)'), [, ir] = useLocation(), [v, pon] = useState(leer), [solo, concentrar] = useState(false), [quita, apartar] = useState<Pendiente | null>(null), cola = useRef<HTMLElement>(null)
-  const cambia = (p: Partial<Vista>) => pon((a) => { const n = { ...a, ...p }; try { sessionStorage.setItem(CLAVE, JSON.stringify({ g: n.g, id: n.id, q: n.q })); localStorage.setItem(CLAVE, JSON.stringify(n.ocultos)) } catch { /* sin espacio: vale mientras dure la pantalla */ } return n })
-  const ve = (b: string) => !v.ocultos.includes(b), todos = d.pendientesMios, ps = useMemo(() => todos.filter((p) => p.clase !== 'cobro' || !v.ocultos.includes('cobros')), [todos, v.ocultos])
+  const d = useDatos(), ref = hoy(), ancho = useMedia('(min-width: 1100px)'), [, ir] = useLocation(), v = useVista(), cambia = cambiaVista, [solo, concentrar] = useState(false), [quita, apartar] = useState<Pendiente | null>(null), cola = useRef<HTMLElement>(null)
+  const ve = (b: string) => !v.ocultos.includes(b), todos = d.pendientesMios, ps = useMemo(() => visibles(todos, v.ocultos), [todos, v.ocultos])
   const n = useMemo(() => cuentas(d.atletas, ps, d.ejercicios, d.alimentos, ref), [d.atletas, ps, d.ejercicios, d.alimentos, ref]), g = n[v.g] ? v.g : 'todo'
   const ts = useMemo(() => turnos(d.atletas, ps, g, d.ejercicios, d.alimentos, ref), [d.atletas, ps, g, d.ejercicios, d.alimentos, ref])
   // si la persona elegida ya está resuelta, el panel pasa a la que ocupa su sitio

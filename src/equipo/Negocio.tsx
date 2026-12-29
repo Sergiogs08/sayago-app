@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Link } from 'wouter'
+import { useEffect, useState } from 'react'
+import { Link, useSearch } from 'wouter'
 import { nuevoId, useDatos } from '../datos/almacen.ts'
-import { aCentimos, acuerdo, alMes, CADA, cuotas, idCuota, masMeses, porMeses, renovaciones, resumen, sinApuntar, type Acuerdo, type Cuota, type CuotaDe, type Toca } from '../dominio/cuotas.ts'
+import { aCentimos, acuerdo, alMes, CADA, cuotas, deudas, idCuota, masMeses, porMeses, renovaciones, resumen, sinApuntar, type Acuerdo, type Cuota, type CuotaDe, type Deuda, type Toca } from '../dominio/cuotas.ts'
 import { aFecha, corta, hoy, sumar } from '../dominio/fechas.ts'
 import { CUOTA, PLAN_COBRO } from '../dominio/notas.ts'
 import { useMarco } from '../ui/contexto.tsx'
@@ -11,12 +11,15 @@ import { descargarMovimientos } from './movimientos.ts'
 import './negocio.css'
 
 const euros = (n: number, dec = n % 100 ? 2 : 0) => (n / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' as never }), mesLargo = (m: string) => aFecha(m + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }), mesCorto = (m: string) => aFecha(m + '-01').toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')
-type Abre = { que: 'cuota'; q?: CuotaDe; pago?: boolean } | { que: 'acuerdo'; cliente: string } | null
+type Abre = { que: 'cuota'; q?: CuotaDe; pago?: boolean } | { que: 'acuerdo'; cliente: string } | { que: 'deuda'; cliente: string; vence: string } | null
+/** Un aviso de pago trae de quién es y cuál: se abre ese, no la lista de todos */
+const pedido = (q: string): Abre => { const p = new URLSearchParams(q), de = p.get('de'); return de ? { que: 'deuda', cliente: de, vence: p.get('vence') ?? '' } : null }
 type Ve = 'mes' | 'vencidas' | 'clientes'
 
 /** Quién paga, cuánto entra y qué falta por cobrar. Se apunta a mano: la app no mueve dinero ni avisa a nadie. */
 export function Negocio() {
-  const d = useDatos(), { avisar } = useMarco(), ref = hoy(), [mes, ver] = useState(ref.slice(0, 7)), [ve, ponVe] = useState<Ve>('mes'), [abre, abrir] = useState<Abre>(null), [ocupado, ocupa] = useState(false), xs = d.atletas
+  const busca = useSearch(), d = useDatos(), { avisar } = useMarco(), ref = hoy(), [mes, ver] = useState(ref.slice(0, 7)), [ve, ponVe] = useState<Ve>('mes'), [abre, abrir] = useState<Abre>(() => pedido(busca)), [ocupado, ocupa] = useState(false), xs = d.atletas
+  useEffect(() => { const p = pedido(busca); if (p) abrir(p) }, [busca])
   const qs = cuotas(xs), tot = resumen(qs, mes, ref), tocan = sinApuntar(xs, sumar(ref, -92), sumar(ref, 7)), meses = porMeses(xs, masMeses(mes + '-01', -5), 9, ref), tope = Math.max(1, ...meses.map((m) => m.cobrado + m.pendiente + m.previsto)), renuevan = renovaciones(xs, ref), sinAcuerdo = xs.filter((x) => !acuerdo(x)), previsto = meses.find((m) => m.mes === mes)?.previsto ?? 0
   const lista = ve === 'vencidas' ? qs.filter((q) => !q.anulada && !q.cobro && q.vence < ref) : qs.filter((q) => q.vence.startsWith(mes) || q.cobro.startsWith(mes)), pon = (cliente: string, id: string, q: Cuota) => d.guardar('nota', id, cliente, { texto: JSON.stringify(q), at: new Date().toISOString() })
   const una = (f: () => Promise<unknown>) => { if (ocupado) return; ocupa(true); void f().finally(() => ocupa(false)) }
@@ -44,6 +47,7 @@ export function Negocio() {
       </div></>}
   </div>
     {abre?.que === 'cuota' && <UnaCuota key={abre.q?.id ?? 'nueva'} q={abre.q} pago={abre.pago} cerrar={() => abrir(null)} />}
+    {abre?.que === 'deuda' && xs.some((x) => x.id === abre.cliente) && <UnaDeuda key={abre.cliente + abre.vence} cliente={abre.cliente} vence={abre.vence} cerrar={() => abrir(null)} otra={(q) => abrir(q)} />}
     {abre?.que === 'acuerdo' && <UnAcuerdo key={abre.cliente} cliente={abre.cliente} cerrar={() => abrir(null)} />}
   </Lamina>
 }
@@ -69,6 +73,19 @@ function UnaCuota({ q, pago, cerrar }: { q?: CuotaDe | undefined; pago?: boolean
     <button className="boton principal" disabled={ya || !cent || !c || !concepto.trim() || !(pago ? cobro : vence)}>{doble ? 'Guardar de todas formas' : 'Guardar'}</button>
     {q && <button type="button" className="enlace" disabled={ya} onClick={() => void guardar({ anulada: !q.anulada })}>{q.anulada ? 'Recuperar la cuota' : 'Anular: deja de contar, pero no se borra'}</button>}
   </form></Dialogo>
+}
+/** Un pago que falta, abierto desde su aviso: qué es, desde cuándo, y las cuatro cosas que se hacen con él */
+function UnaDeuda({ cliente, vence, cerrar, otra }: { cliente: string; vence: string; cerrar: () => void; otra: (a: Abre) => void }) {
+  const d = useDatos(), { avisar } = useMarco(), ref = hoy(), x = d.atletas.find((z) => z.id === cliente)!, qs = deudas(x, ref), [ya, ponYa] = useState(''), [el, ponEl] = useState(ref), ult = cuotas([x]).filter((q) => q.cobro && !q.anulada).sort((a, b) => a.cobro.localeCompare(b.cobro)).at(-1)
+  const pon = (q: Deuda, cobro: string) => { const { id, nueva: _, ...c } = q; return d.guardar('nota', id, cliente, { texto: JSON.stringify({ ...c, cobro }), at: new Date().toISOString() }) }
+  // lo que no estaba apuntado se deshace borrándolo; lo que sí, dejándolo sin cobrar
+  const cobrar = async (q: Deuda) => { if (ya) return; ponYa(q.id); if (await pon(q, el)) { avisar(`Cobrado: ${euros(q.centimos)} de ${x.ficha.nombre}.`, { texto: 'Deshacer', hacer: () => void (q.nueva ? d.borrar('nota', q.id) : pon(q, '')) }); if (qs.length === 1) cerrar() } ponYa('') }
+  const una = (q: Deuda) => <li key={q.id} data-pedida={q.vence === vence || undefined}><div className="fila entre"><span className="crece"><b className="num neg-importe">{euros(q.centimos)}</b><br /><span className="suave chica">{q.concepto}. Venció el {corta(q.vence)}{q.nueva ? ', sin apuntar' : ''}</span></span>{!q.nueva && <button type="button" className="enlace chica" onClick={() => otra({ que: 'cuota', q: { id: q.id, centimos: q.centimos, vence: q.vence, cobro: q.cobro, concepto: q.concepto, anulada: q.anulada, cliente, nombre: x.ficha.nombre } })}>Corregir</button>}</div><button type="button" className="boton principal lleno" disabled={!!ya || !el} onClick={() => void cobrar(q)}>{el === ref ? 'Ya lo ha pagado' : `Pagado el ${corta(el)}`}</button></li>
+  return <Dialogo titulo={x.ficha.nombre} cerrar={cerrar}><div className="pila neg-deuda">
+    {qs.length ? <><ul>{qs.map(una)}</ul><Fecha etiqueta="Día del pago" max={ref} v={el} alCambiar={ponEl} /></> : <p className="grande">No debe nada.</p>}
+    <p className="suave chica">{ult ? `Último pago apuntado: ${euros(ult.centimos)} el ${corta(ult.cobro)}.` : 'No hay pagos anteriores apuntados.'}</p>
+    <div className="fila envuelve"><Link className="boton chico" href={`/equipo/${cliente}/mensajes`}>Escribirle</Link><button type="button" className="boton chico" onClick={() => otra({ que: 'acuerdo', cliente })}>Ver su acuerdo</button></div>
+  </div></Dialogo>
 }
 function UnAcuerdo({ cliente, cerrar }: { cliente: string; cerrar: () => void }) {
   const d = useDatos(), { avisar } = useMarco(), ref = hoy(), x = d.atletas.find((z) => z.id === cliente)!, a = acuerdo(x), [imp, ponI] = useState(aTexto(a?.centimos)), [meses, ponM] = useState<Acuerdo['meses']>(a?.meses ?? 1), [desde, ponD] = useState(a?.desde ?? ref), [hasta, ponH] = useState(a?.hasta ?? ''), [concepto, ponT] = useState(a?.concepto ?? 'Asesoría mensual'), [ya, ponYa] = useState(false), cent = aCentimos(imp), suyas = cuotas([x]).reverse()

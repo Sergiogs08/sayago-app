@@ -16,6 +16,7 @@ import { Escena } from '../escena/Escena.tsx'
 import { motor } from '../escena/motor.ts'
 import { escuchar, sonar } from './sonido.ts'
 import { arrancar, mismaHoja, useRiel } from './movimiento.ts'
+import { useVista, visibles } from '../equipo/colas.ts'
 import { aparta, BASE_PRACTICA, devuelve, type Entrada as Practica } from '../academia/puerta.ts'
 import { Acceso } from './Acceso.tsx'
 import { Ajustes } from './Ajustes.tsx'
@@ -46,7 +47,6 @@ const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
 const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeArena(), traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
 const Abriendo = () => <Lamina titulo="Abriendo"><p className="suave" role="status">Abriendo</p></Lamina>
 const Guiado = lazy(() => import('../academia/Guiado.tsx').then((m) => ({ default: m.Guiado })))
-const Academia = lazy(() => import('../academia/Academia.tsx').then((m) => ({ default: m.Academia })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -157,7 +157,7 @@ const PREP: Destino[] = [['/equipo', 'Radar', 'radar'], ['/clientes','Clientes',
 
 function Dentro({ almacen, salir, yo: dueno }: { almacen: Almacen; salir: (v?: boolean) => Promise<void>; /** quién usa la app, también en la práctica */ yo: string }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
-  const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador', esperan = new Set(d.pendientesMios.map((p) => p.atletaId)).size
+  const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador', ocultos = useVista().ocultos, esperan = new Set(visibles(d.pendientesMios, ocultos).map((p) => p.atletaId)).size
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja(); if (prep) recuerda(ruta) }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
@@ -181,7 +181,7 @@ function Dentro({ almacen, salir, yo: dueno }: { almacen: Almacen; salir: (v?: b
       <div ref={caja} className="app" data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
         {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
         {vistas && <Vistas key={vistas.de} {...vistas} />}
-        <Red ruta={ruta}>{ruta === '/academia' || ruta.startsWith('/academia/') ? <Suspense fallback={<Abriendo />}><Academia yo={dueno} prep={prep} curso={ruta.split('/')[2]} /></Suspense> : !lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
+        <Red ruta={ruta}>{!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
           <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Preparador /></Suspense>
         ) : (
           <Sujeto id={yo}>

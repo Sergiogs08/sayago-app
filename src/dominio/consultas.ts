@@ -1,6 +1,7 @@
 import { adherencia, adherenciaDieta, cargaDe, entre, evolucion, pesos, ritmoPeso, series, signo, textoSerie, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
 import { finBloque } from './bloque.ts'
 import { llano } from './buscar.ts'
+import { enlacePago } from './cuotas.ts'
 import { decisiones } from './decisiones.ts'
 import { cambiosDePlan, efecto, lineas } from './efecto.ts'
 import { corta, diasEntre, hace, lunes, num, sumar } from './fechas.ts'
@@ -39,7 +40,7 @@ export const TEMAS: Tema[] = [
   } },
   { id: 'reevaluar', ej: 'Decisiones que tocaba reevaluar', es: (q) => /reevalu|decision/.test(q), hacer: (_q, c) => ({ titulo: 'Decisiones por reevaluar', criterio: 'Decisiones privadas sin resultado, por fecha.', vacio: 'No hay decisiones abiertas.', sin: [], filas: c.xs.flatMap((x) => decisiones(x.notas).filter((d) => !d.resultado).map((d): Fila => ({ id: d.id, cliente: nombre(x), texto: `${d.accion}. ${d.fecha < c.ref ? `Tocaba el ${corta(d.fecha)}` : d.fecha === c.ref ? 'Toca hoy' : `Toca el ${corta(d.fecha)}`}`, detalle: d.motivo, v: diasEntre(c.ref, d.fecha), ir: enlace(x, `revision/${d.semana}`) }))).sort(asc) }) },
   { id: 'videos', ej: '¿Qué vídeos están por corregir?', es: (q) => /video|tecnica/.test(q), hacer: (_q, c) => ({ titulo: 'Vídeos por corregir', criterio: 'Los que han llegado y siguen sin marcarse como corregidos.', vacio: 'No queda ningún vídeo por corregir.', sin: [], filas: c.xs.flatMap((x) => c.videos(x.id).map((v, i): Fila => ({ id: x.id + i, cliente: nombre(x), texto: v.titulo, detalle: `Llegó ${hace(v.fecha, c.ref)}.`, v: diasEntre(v.fecha, c.ref), ir: v.ir }))).sort(desc) }) },
-  { id: 'pagos', ej: '¿Quién tiene pagos vencidos?', es: (q) => /\bpago|cobr|cuota|debe\b|factur/.test(q), hacer: (_q, c) => ({ titulo: 'Pagos vencidos', criterio: 'Cuotas sin cobrar con la fecha pasada.', vacio: 'Nadie tiene cuotas vencidas.', sin: [], filas: c.xs.flatMap((x): Fila[] => { const n = c.debe(x.id); return n ? [{ id: x.id, cliente: nombre(x), texto: `${num(n / 100, 2)} €`, v: n, ir: '/negocio' }] : [] }).sort(desc) }) },
+  { id: 'pagos', ej: '¿Quién tiene pagos vencidos?', es: (q) => /\bpago|cobr|cuota|debe\b|factur/.test(q), hacer: (_q, c) => ({ titulo: 'Pagos vencidos', criterio: 'Cuotas sin cobrar con la fecha pasada.', vacio: 'Nadie tiene cuotas vencidas.', sin: [], filas: c.xs.flatMap((x): Fila[] => { const n = c.debe(x.id); return n ? [{ id: x.id, cliente: nombre(x), texto: `${num(n / 100, 2)} €`, v: n, ir: enlacePago(x.id) }] : [] }).sort(desc) }) },
   { id: 'incidencias', ej: '¿Qué ejercicios dan más problemas?', es: (q) => /ejercicio/.test(q) && /incidenc|problema|fall|molest|sustitu|peor/.test(q), hacer: (_q, c) => {
     const m = new Map<string, { cambia: number; corto: number; cae: number; gente: Set<string> }>(), de = (id: string) => { let v = m.get(id); if (!v) m.set(id, v = { cambia: 0, corto: 0, cae: 0, gente: new Set() }); return v }
     for (const x of c.xs) { const ss = entre(x.sesiones, sumar(c.ref, -27), c.ref).filter((s) => s.fin && !s.traida), quiere = new Map(x.rutina?.contenido.dias.flatMap((d) => d.items.map((i) => [i.id, i] as const)) ?? [])

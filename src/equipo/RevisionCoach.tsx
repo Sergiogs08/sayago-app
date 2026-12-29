@@ -5,7 +5,6 @@ import { balance } from '../dominio/balance.ts'
 import { respuestaPropuesta } from '../dominio/copiloto.ts'
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import { AREA, informe, type Propuesta } from '../dominio/informe.ts'
-import { cola } from '../dominio/jornada.ts'
 import { molestia } from '../dominio/molestia.ts'
 import type { Revision } from '../dominio/tipos.ts'
 import { PREGUNTAS } from '../atleta/Revision.tsx'
@@ -15,6 +14,7 @@ import { Trazo } from '../ui/iconos.tsx'
 import { Lamina } from '../ui/piezas.tsx'
 import { Tendencias } from '../ui/Tendencias.tsx'
 import { Propuestas, Senales } from './Analisis.tsx'
+import { revisiones, useCola } from './colas.ts'
 import { Decisiones } from './Decisiones.tsx'
 import { Informe as Pdf } from './Informe.tsx'
 import { VideoDeSemana } from '../estudio/Cine.tsx'
@@ -27,10 +27,10 @@ const ACCION: Record<Propuesta['area'], string> = { mantener: 'Mantener', entren
 export function RevisionCoach({ rev: r }: { rev: Rev }) {
   const { d, x, base } = useSujeto(), al = [sumar(r.semana, 7), hoy()].sort()[0]!, f = informe(x, d.ejercicios, d.alimentos, al), previa = x.revisiones.filter((q) => q.semana < r.semana).at(-1), resPrevia = previa && x.respuestas.get(previa.id), mol = molestia(r.molestias)
   const [semilla, ponS] = useState<{ accion: string; motivo: string; k: string }>(), dec = useRef<HTMLDivElement>(null)
-  const qs = cola(d.atletas), i = qs.findIndex((q) => q.cliente === x.id && q.semana === r.semana), fotos = x.medidas.filter((m) => Object.values(m.fotos).some(Boolean)).length >= 2
+  const qs = revisiones(useCola().ps), i = qs.findIndex((q) => q.huella === r.id), otra = qs.length - (i < 0 ? 0 : 1), fotos = x.medidas.filter((m) => Object.values(m.fotos).some(Boolean)).length >= 2
   return <Lamina titulo={`Semana del ${corta(r.semana)}`} ancho={1440}><div className="rev">
     <header className="rev-cab"><div className="crece"><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">Enviada el {larga(r.enviada.slice(0, 10))}. <button type="button" className="enlace solo-movil" onClick={() => document.querySelector('.rev-decide')?.scrollIntoView({ block: 'start' })}>Ir a responder</button></p></div>
-      {i >= 0 && qs.length > 1 && <nav className="fila" aria-label="Revisiones por responder"><span className="suave chica">{i + 1} de {qs.length}</span>{([[-1, 'atras', 'Revisión anterior'], [1, 'delante', 'Revisión siguiente']] as const).map(([k, t, n]) => qs[i + k] ? <Link key={k} className="mando" href={qs[i + k]!.enlace} aria-label={`${n}: ${qs[i + k]!.nombre}`} title={qs[i + k]!.nombre}><Trazo n={t} /></Link> : null)}</nav>}</header>
+      {otra > 0 && <nav className="fila" aria-label="Revisiones por responder"><span className="suave chica">{i < 0 ? `Quedan ${qs.length}` : `${i + 1} de ${qs.length}`}</span>{([[-1, 'atras', 'Revisión anterior'], [1, 'delante', 'Revisión siguiente']] as const).map(([k, t, n]) => qs[i + k] ? <Link key={k} className="mando" href={qs[i + k]!.ir} aria-label={`${n}: ${qs[i + k]!.quien}`} title={qs[i + k]!.quien}><Trazo n={t} /></Link> : null)}</nav>}</header>
     <div className="rev-datos pila ancha">
       <p className="panel-frase">{f.frase}</p>
       {(mol || r.comentario) && <div className="rev-dice">{mol && <blockquote className="aviso-molestia"><b>Molestias</b><p>{mol}</p></blockquote>}{r.comentario && <blockquote><b>Su comentario</b><p>{r.comentario}</p></blockquote>}</div>}
@@ -82,7 +82,7 @@ const EMPIEZA = ['Mantenemos el plan porque', 'Esta semana ajustamos', 'Antes de
 function Responder({ rev: r }: { rev: Rev }) {
   const { d, x } = useSujeto(), { avisar } = useMarco(), res = x.respuestas.get(r.id), id = r.id + '-resp', clave = `respuesta:${x.id}:${r.id}`, n1 = x.ficha.nombre.split(' ')[0]
   const [texto, editar] = useState(res?.texto ?? ''), [listo, habilitar] = useState(false), [estado, indicar] = useState(''), [ocupado, bloquear] = useState(false), original = useRef(res?.texto ?? ''), caja = useRef<HTMLTextAreaElement>(null)
-  const qs = cola(d.atletas), sig = qs.find((p) => p.cliente !== x.id || p.semana !== r.semana), distinto = original.current !== (res?.texto ?? ''), bloqueada = !listo || ocupado || distinto
+  const { ps, todo } = useCola(), sig = revisiones(ps).find((p) => p.huella !== r.id), resto = todo.find((p) => p.huella !== r.id), distinto = original.current !== (res?.texto ?? ''), bloqueada = !listo || ocupado || distinto
   useEffect(() => {
     let vivo = true
     void d.borradorRevision(clave).then((raw) => { if (!vivo || !raw) return; const q = JSON.parse(raw) as { original: string; texto: unknown }; if (q.original === original.current && typeof q.texto === 'string') { editar(q.texto); indicar('Borrador recuperado.') } }).catch(() => { if (vivo) indicar('No se pudo leer el borrador.') }).finally(() => { if (vivo) habilitar(true) })
@@ -100,6 +100,6 @@ function Responder({ rev: r }: { rev: Rev }) {
     <textarea ref={caja} className="entrada" aria-label={`Tu respuesta para ${x.ficha.nombre}`} rows={8} maxLength={3000} disabled={!listo || ocupado} value={texto} onChange={(e) => escribir(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void guardar() } }} />
     <p className="fila entre suave chica" role="status"><span>{estado || 'Puedes corregirlo todo antes de enviarlo.'}</span>{texto.length > 2400 && <span>{texto.length} de 3000</span>}</p>
     {(!res || texto !== res.texto) && <button type="button" className="boton principal lleno" title="Ctrl Enter" disabled={bloqueada || !texto.trim() || texto.trim() === res?.texto} onClick={() => void guardar()}>{res ? 'Guardar cambios' : 'Responder revisión'}</button>}
-    {res && texto === res.texto && !ocupado && (sig ? <Link className="boton principal lleno" href={sig.enlace}>Siguiente: {sig.nombre}</Link> : <Link className="boton principal lleno" href="/equipo">Revisiones al día. Volver al radar</Link>)}
+    {res && texto === res.texto && !ocupado && (sig ? <Link className="boton principal lleno" href={sig.ir}>Siguiente: {sig.quien}</Link> : resto ? <><p className="suave chica">Revisiones al día.</p><Link className="boton principal lleno" href={resto.ir}>{resto.quien}. {resto.que}</Link></> : <Link className="boton principal lleno" href="/equipo">Todo al día. Volver al radar</Link>)}
   </section>
 }
