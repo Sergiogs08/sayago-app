@@ -1,0 +1,19 @@
+/** Complemento de choques.mts para lo que es fino (barras, agarres, tubos): mira si su eje entra en el cuerpo. choques.mts mide qué piel queda dentro de la pieza, y una barra de tres centímetros metida en el muslo casi no contiene piel. Uso: node --experimental-transform-types tools/maniqui/atraviesa.mts parte partes (o SOLO=id,id delante) */
+import { VER } from '../../src/maniqui/indice.ts'
+import { readFileSync } from 'node:fs'
+import { DEMOS } from '../../src/maniqui/ejercicios.ts'
+import { leerCuerpo } from '../../src/maniqui/motor.ts'
+import { plantea } from '../../src/maniqui/escena.ts'
+import { medidor } from '../../src/maniqui/piel.ts'
+import { gira } from '../../src/maniqui/mates.ts'
+const b = readFileSync(new URL(`../../public/maniqui/atleta${VER}.bin`, import.meta.url)), c = leerCuerpo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), punto = medidor(c), m = +process.argv[2]! || 0, n = +process.argv[3]! || 1
+const esMano = (i: number) => /^(mano|d\d)/.test(c.sigue[c.peso[i * 8]!]!), tri: number[] = []; for (let t = 0; t < c.t; t++) if (!esMano(c.tri[t * 3]!)) tri.push(c.tri[t * 3]!, c.tri[t * 3 + 1]!, c.tri[t * 3 + 2]!)
+for (const [id, d] of Object.entries(DEMOS).filter(([id], i) => process.env.SOLO ? process.env.SOLO.split(',').includes(id) : i % n === m)) { const peor = new Map<string, [number, number, number]>()
+  for (const k of [0, 0.15, 0.5, 1]) { const { r, piezas } = plantea(c, d, k, false, 60, 1), S = punto(r) as ArrayLike<number>, P: { p: number[]; w: string }[] = []
+    for (const p of piezas) { const lo = p.g ? p.g.lo : p.s.map((x) => -x), hi = p.g ? p.g.hi : p.s, e = [0, 1, 2].sort((x, y) => (hi[y]! - lo[y]!) - (hi[x]! - lo[x]!)), L = hi[e[0]!]! - lo[e[0]!]!, g = hi[e[1]!]! - lo[e[1]!]!; if (g > (L > 5 ? 1.1 : 0.5) || L < 1.2) continue
+      const N = Math.ceil(L / 0.25); for (let i = 1; i < N; i++) { const l = [0, 0, 0]; l[e[0]!] = lo[e[0]!]! + L * i / N; l[e[1]!] = (lo[e[1]!]! + hi[e[1]!]!) / 2; l[e[2]!] = (lo[e[2]!]! + hi[e[2]!]!) / 2; const v = gira(p.q, l as [number, number, number]), q = [v[0]! + p.c[0], v[1]! + p.c[1], v[2]! + p.c[2]]; if (r.manos.some((h) => Math.hypot(h.p[0] - q[0]!, h.p[1] - q[1]!, h.p[2] - q[2]!) < 0.55)) continue; P.push({ p: q, w: (p.g?.clave ?? p.f).replace(/[\d.,-]+/g, '') }) } }
+    if (!P.length) continue; const cu = new Uint8Array(P.length)
+    const cu2 = new Uint8Array(P.length); for (const [X, Y, Z, cc] of [[0, 1, 2, cu], [2, 1, 0, cu2]] as [number, number, number, Uint8Array][]) for (let t = 0; t < tri.length; t += 3) { const a = tri[t]! * 3, u = tri[t + 1]! * 3, w = tri[t + 2]! * 3, ax = S[a + X]!, ay = S[a + Y]!, bx = S[u + X]!, by = S[u + Y]!, cx = S[w + X]!, cy = S[w + Y]!, x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), y0 = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy), D = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(D) < 1e-12) continue
+      for (let i = 0; i < P.length; i++) { const x = P[i]!.p[X]! + 1.3e-4, y = P[i]!.p[Y]! + 0.7e-4; if (x < x0 || x > x1 || y < y0 || y > y1) continue; const s = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / D, q = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / D; if (s < 0 || q < 0 || s + q > 1) continue; if (S[a + Z]! + s * (S[u + Z]! - S[a + Z]!) + q * (S[w + Z]! - S[a + Z]!) > P[i]!.p[Z]!) cc[i]! ^= 1 } }
+    P.forEach((q, i) => { if (!cu[i] || !cu2[i]) return; let h = 9, j = 0; for (let v = 0; v < c.v; v++) { const z = Math.hypot(S[v * 3]! - q.p[0]!, S[v * 3 + 1]! - q.p[1]!, S[v * 3 + 2]! - q.p[2]!); if (z < h) { h = z; j = v } } const w = q.w + ' ' + c.sigue[c.peso[j * 8]!]!, a = peor.get(w); if (!a || h > a[0]) peor.set(w, [h, k, (a?.[2] ?? 0) + 1]); else a[2]++ }) }
+  const mal = [...peor].filter(([, v]) => v[0] > 0.1 && v[0] < 1.6).sort((x, y) => y[1][0] - x[1][0]); if (mal.length) console.log(id + '\t' + mal.slice(0, 5).map(([w, v]) => `${w} ${v[0].toFixed(2)}@${v[1]}x${v[2]}`).join(' | ')) }
