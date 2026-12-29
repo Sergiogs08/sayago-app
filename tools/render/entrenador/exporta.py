@@ -211,7 +211,7 @@ gx,gy=gx*(1-mun_),gy*(1-mun_); SU=(SU*(1-mun_)+60*mun_).astype('u1') # en la mu�
 # el relieve de detrás de la oreja traía una arruga de la malla de partida, y el del gemelo, un corte de lado a lado: se aplanan
 x_,y_,z_=np.abs(TX[...,0]),TX[...,1],TX[...,2]; pl_=.92*s(4.0,5.0,x_)*s(2.2,1.3,z_-.13*(y_-163))*s(154,157,y_)*s(170,167,y_)*ll; ge_=s(1.0,-1.5,z_)*s(23,27,y_)*s(45,39,y_)*ll; gx=gx*(1-pl_)*(1-.50*ge_); gy=gy*(1-pl_)*(1-.72*ge_)
 nn_=np.dstack([gx,-gy,np.ones_like(gx)]); nn_/=np.linalg.norm(nn_,axis=-1,keepdims=True); Image.fromarray(np.clip(np.round((nn_*.5+.5)*255),0,255).astype('u1')).save(AQ+'/tex/n.png'); go_=np.where(FTY>150,np.clip(TO,0,1),0)*255; go_[:75,440:585]=np.where(ll[:75,440:585],go_[:75,440:585],255)
-if os.path.exists(AQ+'/parche.npz'): go_[z0]=SU[z0]
+if os.path.exists(AQ+'/parche.npz'): go_[z0]=SU[z0]; go_[4:66,440:538]=np.clip((go_[4:66,440:538].astype('f4')-100)*255/155,0,255) # el blanco del ojo, tan claro como la piel
 Image.fromarray(go_.astype('u1')).save(AQ+'/tex/gorro.png'); guarda(np.clip(np.round((gx/2+.50196)*255),0,255).astype('u1'),'piel-u',86); guarda(np.clip(np.round((gy/2+.50196)*255),0,255).astype('u1'),'piel-v',86); t_=np.where(un_>0,t_*(1-un_)+np.maximum(t_,232)*un_,t_); tt=np.where(gorro>.02,np.clip(205+HP*650,110,255),t_); cl_=np.where((FTY>150)|(SU==255),t_,200)
 tir_=np.clip(np.load(AQ+'/ti.npy')*255,0,255); cl_=np.where((FTY>153)&(SU<255)|((FTY>153)&(un_==0)),tir_,cl_) # la estatua lee la claridad tal cual, sin la corrección del móvil
 if os.path.exists(AQ+'/parche.npz'): cl_[z0]=tir_[z0]
