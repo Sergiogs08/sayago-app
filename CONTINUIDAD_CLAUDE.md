@@ -4,6 +4,17 @@ Claude, integra esta rama completa en tu versión de trabajo, conserva los avanc
 
 **Siguiente encargo de Sergio.** Tras integrar y probar ambas ramas, ejecuta el rediseño descrito en [Dirección visual](#dirección-visual). Empieza por Radar en escritorio y Hoy en móvil. Implementa ambos recorridos y muestra capturas comparables antes de extender sus componentes al resto. Los cambios funcionales y las pruebas ya realizadas están documentados abajo.
 
+## Última entrega funcional y encargo definitivo
+
+Claude, tú terminas el modelo 3D. Integra la rama completa con tu trabajo, conserva la identidad y audita la implementación con criterio propio. Ejecuta las fases, no te limites a sugerencias. Prioriza datos fiables, productividad de Sergio y uso diario de los asesorados.
+
+- Radar incorpora Consultas en Laboratorio.tsx con seis filtros estructurados. El filtro de dieta cuenta días completos sobre días registrados, mínimo cuatro. El de rendimiento busca tres primeras series sin subida de repeticiones con igual carga y RIR en ocho semanas, sin exigir tres semanas distintas. Evita interpretar esta señal como diagnóstico. Pendiente consulta en lenguaje natural, resumen de equipo y revisión asistida con fuentes y aprobación.
+- Resumen del cliente incorpora Laboratorio. Revisa las series por semana, contrasta dos bloques y guarda hipótesis y dos escenarios aritméticos en notas privadas. Faltan resultados vinculados a intervenciones, incertidumbre, comparaciones por máquina y propuestas editables de progresión. No inventes proyecciones metabólicas.
+- PerfilDeportivo en ambos perfiles muestra ventanas de siete días, series directas e indirectas, registros comparables, medidas, fotos y métricas de cámara. Pendiente análisis longitudinal de volumen, descanso y rendimiento con cobertura y factores de confusión. Conecta esta información al modelo 3D sin afirmar recuperación ni crecimiento.
+- Entreno enseña la siguiente pauta y mediciones disponibles. Maquina conserva el perfil principal y añade dos ranuras locales manuales. Historial compartido. Falta identificación automática opcional, separar historial por máquina, revisión de vídeo con anotaciones y sincronización privada. DespensaPlan calcula diferencias de macros de alternativas autorizadas. Falta reorganización diaria completa con validación de objetivos.
+- Validación de esta última revisión reconstruida tras reinicio local. Se ejecutaron seis aserciones Node sobre comparar, tecnica y simular. Repetir obligatoriamente instalación desde lockfile, typecheck, suite completa, build y build:pruebas. Las compilaciones previas no validan este último código. Revisar la inclusión de pruebas de src en vite.config.ts y agrupación ES2023 en Progreso. Probar en móviles y verificar privacidad antes de producción.
+- Después integra el rediseño completo descrito más abajo y termina el 3D genérico. Entrega por commit cambios, pruebas, capturas y límites. No publiques, migres datos reales ni apliques ajustes deportivos sin autorización.
+
 ## Integración
 
 1. Comprueba el estado del repositorio y guarda tu trabajo en una rama. Ejecuta git fetch origin. Compara los historiales de tu HEAD y origin/codex/sayago-revisiones-20261229 con git log --left-right --cherry-pick --oneline HEAD...origin/codex/sayago-revisiones-20261229.

@@ -1,3 +1,4 @@
+import {tecnica} from '../dominio/inteligencia.ts'
 import {lecturaSerie} from './lecturaSerie.ts'
 import {Maquina} from './Maquina.tsx'
 import { Guia } from '../ui/Guia.tsx'
@@ -143,7 +144,8 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
     if (!(await ponerSerie(d, x, sesion, s))) return
     if (!edita) medida.current = null
     const lectura=edita?'':lecturaSerie(s,pide,previa?.series[k],k+1>=item.series,!!semana?.descarga)
-    orientar(lectura)
+    const siguientePauta=seriesDe(item)[k+1]
+    orientar(edita?'':lectura+(siguientePauta?' Siguiente · '+(siguientePauta.amrap?'AMRAP':siguientePauta.repMin+'–'+siguientePauta.repMax+' reps · RIR '+siguientePauta.rir+(siguientePauta.rirMax!==undefined?'–'+siguientePauta.rirMax:'')):'')+(tecnica(s.cam)?' Cámara · '+tecnica(s.cam):''))
     if(!edita&&!marca&&!sube&&k+1<item.series&&s.rir!==null&&!pide.amrap&&(s.rir<pide.rir||s.reps<pide.repMin))avisar('Live Coach · '+lectura)
     if (sube) ponGloria([{ tipo: 'rango', a: sube, peso: pesoEn(x.dias, sesion.fecha) }]); else if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
     if (!edita) { motor.destello(true); ponGolpe((q) => q + 1) }

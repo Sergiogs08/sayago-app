@@ -1,3 +1,4 @@
+import {Consultas} from './Laboratorio.tsx'
 import { decisiones } from '../dominio/decisiones.ts'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -26,7 +27,7 @@ export function Jornada(){
         </Link></li>)}</ul>
       </details>
     </>:<p role="status">No hay revisiones por responder.</p>}
-    {!!citas.length&&<details><summary>Reevaluaciones · {citas.filter(q=>q.fecha<=hoyISO).length} pendientes hoy o anteriores · {citas.length} abiertas</summary>
+    <Consultas/>{!!citas.length&&<details><summary>Reevaluaciones · {citas.filter(q=>q.fecha<=hoyISO).length} pendientes hoy o anteriores · {citas.length} abiertas</summary>
       <ul className="lista">{citas.map(q=><li key={q.id}><Link className="fila-boton" href={q.enlace}>
         <span><b>{q.nombre}</b> · {q.accion}<br/>{q.fecha<hoyISO?'Atrasada · ':q.fecha===hoyISO?'Hoy · ':''}{q.fecha}</span>
       </Link></li>)}</ul>

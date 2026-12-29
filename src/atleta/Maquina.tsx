@@ -1,3 +1,4 @@
+
 import {useEffect,useState} from 'react'
 import {useSujeto,useMarco} from '../ui/contexto.tsx'
 import {Dialogo} from '../ui/piezas.tsx'
@@ -16,14 +17,19 @@ async function recortar(f:File){
  }finally{img.close()}
 }
 export function Maquina({ej,sesion}:{ej:Ejercicio;sesion:string}){
+ const [perfil,seleccionar]=useState(0)
+ return <div><label className="campo">Perfil de máquina<select value={perfil} onChange={e=>seleccionar(+e.target.value)}><option value="0">Principal</option><option value="1">Segundo gimnasio</option><option value="2">Tercer gimnasio</option></select></label>
+ <AjustesMaquina key={ej.id+':'+perfil} ej={ej} sesion={sesion} clave={perfil?'perfil-'+perfil+':'+ej.id:ej.id}/></div>
+}
+function AjustesMaquina({ej,sesion,clave}:{ej:Ejercicio;sesion:string;clave:string}){
  const {d,x}=useSujeto(),{avisar}=useMarco()
  const [guardado,fijar]=useState<Config>(),[v,editar]=useState(vacio),[modal,abrir]=useState(''),[url,ver]=useState(''),[ocupado,bloquear]=useState(false),[error,fallo]=useState('')
- useEffect(()=>{let vivo=true;void d.maquina(ej.id).then(q=>{if(vivo)fijar(q??vacio)}).catch(()=>{if(vivo)fallo('No se pudo leer la configuración.')});return()=>{vivo=false}},[ej.id,d])
+ useEffect(()=>{let vivo=true;void d.maquina(clave).then(q=>{if(vivo)fijar(q??vacio)}).catch(()=>{if(vivo)fallo('No se pudo leer la configuración.')});return()=>{vivo=false}},[clave,d])
  useEffect(()=>{const u=v.foto&&modal==='maquina'?URL.createObjectURL(v.foto):'';ver(u);return()=>{if(u)URL.revokeObjectURL(u)}},[v.foto,modal])
  const anteriores=x.sesiones.filter(s=>s.id!==sesion&&s.fin&&series(s).some(a=>a.ejercicioId===ej.id)).reverse()
  async function guardar(q:Config|null){
   bloquear(true)
-  try{await d.maquina(ej.id,q);fijar(q??vacio);abrir('');avisar(q?'Configuración guardada en este dispositivo.':'Configuración eliminada.')}
+  try{await d.maquina(clave,q);fijar(q??vacio);abrir('');avisar(q?'Configuración guardada en este dispositivo.':'Configuración eliminada.')}
   catch{fallo('No se pudo guardar. Comprueba el espacio disponible.')}finally{bloquear(false)}
  }
  return <section className="pila junta">
@@ -41,7 +47,7 @@ export function Maquina({ej,sesion}:{ej:Ejercicio;sesion:string}){
  </div></Dialogo>}
  {modal==='borrar'&&<Dialogo titulo="¿Eliminar los ajustes y la foto?" cerrar={()=>abrir('maquina')}><button className="boton peligro" disabled={ocupado} onClick={()=>void guardar(null)}>Eliminar de este dispositivo</button></Dialogo>}
  {modal==='historial'&&<Dialogo titulo={ej.nombre} cerrar={()=>abrir('')}><div className="pila sg-maquina">
- {!anteriores.length&&<p>Tu primera sesión terminada aparecerá aquí.</p>}
+ <p>Historial de todos los gimnasios.</p>{!anteriores.length&&<p>Tu primera sesión terminada aparecerá aquí.</p>}
  {anteriores.map(s=><section className="tarjeta" key={s.id}><h2>{corta(s.fecha)} · {s.fecha.slice(0,4)}</h2>{series(s).filter(a=>a.ejercicioId===ej.id).map(a=><p key={a.id}>{textoSerie(a,ej)} · RIR {a.rir??'—'}</p>)}</section>)}
  </div></Dialogo>}
  </section>

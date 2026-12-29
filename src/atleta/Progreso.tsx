@@ -1,3 +1,4 @@
+
 import { Respuesta } from '../progreso/Respuesta.tsx'
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
@@ -91,7 +92,7 @@ function Historial({ x }: { x: Expediente }) {
   if(inicial)ss.sort((a,b)=>Number(b.id===inicial)-Number(a.id===inicial))
   const { d, soyPreparador } = useSujeto(), [ab, abrir] = useState<string | null>(inicial), [n, ponN] = useState(20)
   return <section className="pila">{!ss.length && <p className="suave">Todavía no hay ninguna.</p>}
-    <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = Map.groupBy ? Map.groupBy(q, (y) => y.ejercicioId) : new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
+    <ul className="lista">{ss.slice(0, n).map((s) => { const q = series(s), por = new Map([...new Set(q.map((y) => y.ejercicioId))].map((id) => [id, q.filter((y) => y.ejercicioId === id)])); return (
       <li key={s.id}><button type="button" className="fila-boton" aria-expanded={ab === s.id} onClick={() => abrir(ab === s.id ? null : s.id)}><Mini oro={oroSesion(q, d.ejercicios)} /><span className="crece"><h2>{s.nombre}</h2><span className="suave num">{dia(s.fecha)}</span></span><span className="num fijo">{q.length} de {s.previstas}<br /><span className="suave">{s.fin ? s.esfuerzo ? `esfuerzo ${s.esfuerzo}` : 'terminada' : 'sin terminar'}</span></span></button>
         {ab === s.id && <div className="pila detalle"><dl className="pila junta">{[...por].map(([id, y]) => <div key={id}><dt>{d.ejercicios.get(id)?.nombre}</dt><dd className="num suave">{y.map((z) => `${num(z.kg, 2)} × ${z.reps}${z.rir !== null ? ` (${z.rir})` : ''}`).join(',  ')}</dd></div>)}</dl>{!soyPreparador && <Link href={'/entreno/' + s.id} className="boton chico">Corregir esta sesión</Link>}</div>}</li>) })}</ul>
     {ss.length > n && <button type="button" className="boton lleno" onClick={() => ponN(n + 20)}>Ver más sesiones</button>}
