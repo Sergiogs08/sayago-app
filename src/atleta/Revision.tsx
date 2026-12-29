@@ -10,6 +10,7 @@ import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { oroSemana } from '../escena/oro.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 
+const Decisiones = lazy(()=>import('../equipo/Decisiones.tsx').then(m=>({default:m.Decisiones})))
 const Balance = lazy(()=>import('../equipo/Balance.tsx').then(m=>({default:m.Balance})))
 export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'Sueño', 'Malo', 'Muy bueno'], ['hambre', 'Hambre', 'Nada', 'Mucha'], ['estres', 'Estrés', 'Nada', 'Mucho'], ['agujetas', 'Agujetas', 'Nada', 'Muchas'], ['dieta', 'He seguido la dieta', 'Nada', 'Todo']] as const
 type Notas = Record<(typeof PREGUNTAS)[number][0], number>
@@ -99,7 +100,7 @@ function Una({ rev: r }: { rev: Rev & { id: string } }) {
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
       {r.comentario && <section className="pila junta"><h2>Comentario</h2><p>{r.comentario}</p></section>}
-      {soyPreparador ? <><Suspense fallback={<p>Calculando balance…</p>}><Balance fecha={r.semana}/></Suspense><Responder rev={r}/></>
+      {soyPreparador ? <><Suspense fallback={<p>Calculando balance…</p>}><Balance fecha={r.semana}/><Decisiones semana={r.semana}/></Suspense><Responder rev={r}/></>
         : <section className="tarjeta pila junta"><h2>{res ? 'Respuesta de tu preparador' : 'Esperando respuesta'}</h2><p>{res?.texto ?? 'Te avisaremos aquí cuando la lea.'}</p></section>}
     </div></Lamina>
   )
