@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { existsSync } from 'node:fs'
 import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { FOTOS, rutaToma } from '../src/dominio/fotos-sayago.ts'
-import { deDia, disciplinaDe, elige, portadaDe, temasDe, type Gusto } from '../src/dominio/portada.ts'
+import { deDia, deLaSemana, disciplinaDe, elige, portadaDe, temasDe, type Gusto } from '../src/dominio/portada.ts'
 import type { DiaRutina, Ejercicio, Rutina } from '../src/dominio/tipos.ts'
 
 const EJ = new Map<string, Ejercicio>(EJERCICIOS.map((e) => [e.id, e]))
@@ -57,4 +57,8 @@ test('un opositor a bombero ve cuerda, natación y carrera', () => {
 test('la biblioteca está entera: textos, ejercicios que existen y archivos', () => {
   expect(new Set(FOTOS.map((f) => f.id)).size).toBe(FOTOS.length)
   for (const f of FOTOS) { expect(f.alt.length, f.id).toBeGreaterThan(15); for (const e of f.ejs ?? []) expect(EJ.has(e), e).toBe(true); for (const w of [480, 832] as const) for (const t of ['avif', 'webp'] as const) expect(existsSync('public' + rutaToma(f.id, w, t)), rutaToma(f.id, w, t)).toBe(true) }
+})
+test('para ir sin cobertura se guardan justo las que va a ver, sin repetir', () => {
+  const fs = deLaSemana(quien('ana'), R, EJ, LUN).map((f) => f.id); expect(new Set(fs).size).toBe(fs.length); expect(fs.length).toBeLessThan(16)
+  for (const [fecha, hora, hecha] of [[LUN, 9, false], [MAR, 9, false], [LUN, 18, true], [MAR, 21, true], [MIE, 9, false]] as const) expect(fs).toContain(portadaDe(quien('ana'), R, EJ, { fecha, hora, hecha }).foto.id)
 })

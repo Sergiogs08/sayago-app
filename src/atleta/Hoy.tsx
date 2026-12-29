@@ -11,7 +11,8 @@ import { type Rutina, type Sesion, type Tarea } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
-import { portadaDe } from '../dominio/portada.ts'
+import { deDia, portadaDe } from '../dominio/portada.ts'
+import { Toma } from '../ui/Toma.tsx'
 import './inicio.css'
 import { tituloSemana } from '../ui/Bloque.tsx'
 import { MiPausa } from '../ui/Pausa.tsx'
@@ -112,7 +113,7 @@ function Logro({ s }: { s: Sesion & { id: string } }) {
 }
 /** La semana y, debajo, lo que hay en el día elegido: de entrada, hoy */
 function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Sesion | undefined; comenzar: (item: string) => void }) {
-  const { d, x } = useSujeto(), l = semanaDe(f), [fecha, ver] = useState(f)
+  const { d, x } = useSujeto(), { pref } = useMarco(), l = semanaDe(f), [fecha, ver] = useState(f)
   const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: planDeHoy(rutinaVigente(x, q) ?? r, q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan).length, van = dias.filter((q) => q.ses).length
   const { plan, ses, q: dia } = dias.find((q) => q.q === fecha) ?? dias.find((q) => q.q === f)!, esHoy = dia === f, va = esHoy ? hoyVa : undefined
   return <section className="pila junta">
@@ -120,7 +121,7 @@ function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Ses
     <div className="sg-cal">{dias.map(({q,plan,ses},i)=><button type="button" key={q} aria-current={q===f?'date':undefined} aria-pressed={q===dia} onClick={()=>ver(q)}>
       <span className="oculto">{corta(q)}, {ses?'entrenado, '+ses.nombre:plan?.nombre??'descanso'}. </span><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small><b>{Number(q.slice(-2))}</b><i className={ses ? 'hecho' : plan ? 'plan' : ''} />
     </button>)}</div>
-    <div aria-live="polite"><div className="fila entre"><h3>{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</h3>{ses ? <Link className="enlace" href={'/progreso/historial?sesion=' + encodeURIComponent(ses.id)}>Ver {series(ses).length} series</Link> : <span className="suave chica">{esHoy ? 'Hoy' : corta(dia)}</span>}</div>
+    <div aria-live="polite"><div className="fila entre">{!esHoy && plan && <Toma key={dia} oculta clase="toma-mini" medidas="64px" foto={deDia(rutinaVigente(x, dia) ?? r, plan, d.ejercicios, { fecha: dia, persona: x.id, gusto: pref.fotos }).foto} />}<h3 className="crece">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</h3>{ses ? <Link className="enlace" href={'/progreso/historial?sesion=' + encodeURIComponent(ses.id)}>Ver {series(ses).length} series</Link> : <span className="suave chica">{esHoy ? 'Hoy' : corta(dia)}</span>}</div>
       {plan && !(ses && !esHoy) ? <ol className="lista ejes">{plan.items.map((i) => { const n = va ? series(va).filter((s) => s.itemId === i.id).length : 0, dice = <><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}</span><span className="suave num chica fijo">{va ? `${n} de ${i.series}` : resumenItem(i)}</span></>; return <li key={i.id}>{esHoy ? <button type="button" data-hecho={n >= i.series || undefined} onClick={() => comenzar(i.id)}>{dice}</button> : <div>{dice}</div>}</li> })}</ol>
         : !ses && <p className="suave">Sin sesión programada.</p>}</div>
   </section>

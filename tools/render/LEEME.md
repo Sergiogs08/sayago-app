@@ -37,15 +37,16 @@ Un solo personaje en toda la app: el de los ejercicios y la estatua de los músc
 | `gemelo.py m1.npz m1.npz` | Alisa el gemelo por detrás, donde la malla hacía un escalón |
 | `arma.py` | Pantalón y zapatillas |
 | `exporta.py AQ salida 23` | Lo que descarga el móvil: `public/maniqui/atleta23.*` y `piel-*23.webp`. Aquí se da volumen al pecho y al dorsal, y se graba en el relieve el vientre de cada músculo |
+| `densa/esculpe.py` | De `base/atleta23` a `public/maniqui/atleta24`: divide las aristas largas del cuello al tobillo y esculpe encima las cabezas del brazo y la espalda. Cada punto nacido en una arista guarda solo sus dos madres: el motor lo coloca a medio camino y no hay que bajar ni calcular nada más por él. La cara y las manos no se tocan. Necesita numpy, scipy y pillow |
 | `postura.mts estatua carpeta 0` | Dónde queda cada punto de pie, con los brazos abiertos |
 | `piel-estatua.py AQ postura piel.npz`, `estatua.py piel.npz fin 1800 12 mox 0,…,31` y `empaqueta-estatua.py fin public/figura/12` | La estatua de los músculos: `m` la arcilla, `o` el músculo iluminado con sus fibras, `x` qué músculo hay en cada punto |
 
-`base/pulgar.json` es el pulgar del agarre y `base/mano-relajada.json`, la mano de la estatua, en giros por falange; los dos, calculados por contacto. `base/` guarda además la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py` y `exporta.py` devuelven los mismos ficheros byte a byte.
+`base/pulgar.json` es el pulgar del agarre y `base/mano-relajada.json`, la mano de la estatua, en giros por falange; los dos, calculados por contacto. `base/` guarda además la escultura anatómica ya envuelta (lo que sale de los pasos de arriba): es la entrada de `musculo.py`, `hornea.py` y `exporta.py`. Con la misma carpeta de trabajo, `arma.py` y `exporta.py` devuelven los mismos ficheros byte a byte; `densa/esculpe.py` también.
 
 Comprobaciones en `tools/maniqui/`: `apoyos.mts` (dónde toca cada cojín), `choques.mts` (qué parte del cuerpo atraviesa el aparato), `planos.cjs` (las tres cámaras de cada ejercicio) y `tira.cjs` (el recorrido entero en cuatro momentos).
 
 Al rehacer el maniquí o la figura se cambia su número (`VER` en `src/maniqui/indice.ts`, la carpeta de `public/figura` y `FIGURA` en `src/escena/partes.ts`, y las cachés de `vite.config.ts`): si no, el móvil mezcla lo nuevo con lo guardado.
 
-Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto25 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
+Las fotos de los ejercicios salen del mismo motor que las demostraciones: con `npm run dev` en marcha, `node tools/maniqui/fotos.cjs public/maniqui/foto26 0 1`. Hay que repetirlas si cambia un aparato o el maniquí; `SIGUE=1` solo hace las que falten.
 
 El orden de las porciones en `2-piezas.py` y en `src/escena/partes.ts` tiene que ser el mismo.

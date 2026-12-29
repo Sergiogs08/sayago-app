@@ -1,7 +1,7 @@
 // Unos días sin entrenar y una molestia en mitad de un ejercicio: qué ve cada uno y qué deja de insistirse
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 const ir = async (p, r) => { await p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r); await p.waitForTimeout(60); await p.waitForFunction(() => !document.querySelector('[data-sale]')) }
-const es = (d) => { const q = new Date(Date.now() + d * 864e5); return [q.getDate(), q.getMonth() + 1].map((n) => String(n).padStart(2, '0')).join('/') + '/' + q.getFullYear() }
+const es = (d) => new Date(Date.now() + d * 864e5).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Madrid' }) // el día de la app es el de España, no el de la máquina que prueba
 await enCada('pausa-atleta', async ({ p, foto }) => {
   await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click()
   await p.getByRole('button', { name: /^¿Vacaciones/ }).click(); await foto('avisar')

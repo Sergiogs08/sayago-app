@@ -3,16 +3,17 @@ import type { Reposo, Resuelto } from './esqueleto.ts'
 
 /** La piel del entrenador: del esqueleto que resuelve la postura salen los huesos finos (torsión repartida en brazo, antebrazo y muslo) y las correcciones que dan volumen a cada articulación al doblarla.
  *  Modelo corporal MHR (Meta, Apache 2.0) reducido por zonas en `tools/render/entrenador/exporta.py`. */
-export interface Rig { /** las 127 articulaciones del modelo corporal, en su orden */ nj: string[]; /** las que llevan piel */ piel: string[]; n: number; zonas: { k: number; p: number; a: number }[]; filas: number; pesos: number; caras: number; cuerpo: number }
+export interface Rig { /** las 127 articulaciones del modelo corporal, en su orden */ nj: string[]; /** las que llevan piel */ piel: string[]; n: number; zonas: { k: number; p: number; a: number }[]; filas: number; pesos: number; caras: number; cuerpo: number; /** puntos nacidos en medio de una arista: se mueven como la media de sus dos madres */ madres?: number }
 interface Zona { k: number; p: number; a: number; pts: Uint16Array; e: Float32Array; pr: Float32Array; b: Int8Array }
-export interface DatosPiel { rig: Rig; pa: Int32Array; t0: Float32Array; q0: Float32Array; pre: Float32Array; e0: Float32Array; base: Int16Array; cara: Uint16Array; ba: Uint16Array; bx: Uint8Array; fila: Uint16Array; a0: Float32Array; nc: Uint16Array; col: Uint16Array; val: Float32Array; zonas: Zona[] }
+export interface DatosPiel { rig: Rig; pa: Int32Array; t0: Float32Array; q0: Float32Array; pre: Float32Array; e0: Float32Array; base: Int16Array; cara: Uint16Array; ba: Uint16Array; bx: Uint8Array; fila: Uint16Array; a0: Float32Array; nc: Uint16Array; col: Uint16Array; val: Float32Array; zonas: Zona[]; madres: Uint16Array }
 
 const media = (h: number) => { const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, f = h & 1023; return e === 0 ? s * f * 2 ** -24 : e === 31 ? s * Infinity : s * (1 + f / 1024) * 2 ** (e - 15) }
 export function leerPiel(b: ArrayBuffer, o: number, rig: Rig): DatosPiel {
   const toma = <T>(C: new (b: ArrayBuffer, o: number, n: number) => T & { byteLength: number }, n: number) => { const r = new C(b, o, n); o += r.byteLength; o += -o & 3; return r as T }
   const N = 127, pa = toma<Int32Array>(Int32Array, N), t0 = toma<Float32Array>(Float32Array, N * 3), q0 = toma<Float32Array>(Float32Array, N * 4), pre = toma<Float32Array>(Float32Array, N * 4), e0 = toma<Float32Array>(Float32Array, N * 3), base = toma<Int16Array>(Int16Array, rig.n * 3), cara = toma<Uint16Array>(Uint16Array, rig.caras * 3), ba = toma<Uint16Array>(Uint16Array, rig.cuerpo * 2), bx = toma<Uint8Array>(Uint8Array, rig.cuerpo), fila = toma<Uint16Array>(Uint16Array, rig.filas), a0 = toma<Float32Array>(Float32Array, rig.filas), nc = toma<Uint16Array>(Uint16Array, rig.filas), col = toma<Uint16Array>(Uint16Array, rig.pesos), val = Float32Array.from(toma<Uint16Array>(Uint16Array, rig.pesos), media)
   const zonas = rig.zonas.map((z) => ({ ...z, pts: toma<Uint16Array>(Uint16Array, z.p), e: toma<Float32Array>(Float32Array, z.k), pr: toma<Float32Array>(Float32Array, z.a * z.k), b: toma<Int8Array>(Int8Array, z.k * z.p * 3) }))
-  return { rig, pa, t0, q0, pre, e0, base, cara, ba, bx, fila, a0, nc, col, val, zonas }
+  const madres = toma<Uint16Array>(Uint16Array, (rig.madres ?? 0) * 2)
+  return { rig, pa, t0, q0, pre, e0, base, cara, ba, bx, fila, a0, nc, col, val, zonas, madres }
 }
 const euler = (r: number, p: number, y: number): Q => { const cy = Math.cos(y / 2), sy = Math.sin(y / 2), cp = Math.cos(p / 2), sp = Math.sin(p / 2), cr = Math.cos(r / 2), sr = Math.sin(r / 2); return [sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy, cr * cp * sy - sr * sp * cy, cr * cp * cy + sr * sp * sy] }
 /** Ángulos de un giro escrito como Rz·Ry·Rx */
@@ -34,7 +35,7 @@ export class Piel {
     d.rig.nj.forEach((n, i) => { this.ij[n] = i }); this.usa = Int32Array.from(d.rig.piel, (n) => this.ij[n]!); this.huesos = new Float32Array(d.rig.piel.length * 12); this.act = new Float32Array(d.rig.filas)
     const n = d.rig.n; this.del = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.nor0 = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) this.v[i] = (d.base[i]! / 32767) * c.escala
-    const todas = Uint32Array.from({ length: d.rig.caras }, (_, i) => i * 3); this.normales(todas, this.v, this.nor0, Uint32Array.from({ length: n }, (_, i) => i)); this.nor.set(this.nor0)
+    const todas = Uint32Array.from({ length: d.rig.caras }, (_, i) => i * 3); this.normales(todas, this.v, this.nor0, Uint32Array.from({ length: n }, (_, i) => i)); this.hereda(this.nor0); this.nor.set(this.nor0)
   }
   /** Normales de los puntos de `pts`; `caras` son todas las que los tocan */
   private normales(caras: Uint32Array, v: Float32Array, sal: Float32Array, pts: Uint16Array | Uint32Array) {
@@ -42,10 +43,13 @@ export class Piel {
     for (let q = 0; q < caras.length; q++) { const i = caras[q]!, a = f[i]! * 3, b = f[i + 1]! * 3, c = f[i + 2]! * 3, ax = v[a]!, ay = v[a + 1]!, az = v[a + 2]!, ux = v[b]! - ax, uy = v[b + 1]! - ay, uz = v[b + 2]! - az, wx = v[c]! - ax, wy = v[c + 1]! - ay, wz = v[c + 2]! - az, x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx; o[a]! += x; o[a + 1]! += y; o[a + 2]! += z; o[b]! += x; o[b + 1]! += y; o[b + 2]! += z; o[c]! += x; o[c + 1]! += y; o[c + 2]! += z }
     for (let i = 0; i < np; i++) { const q = pts[i]! * 3, x = o[q]!, y = o[q + 1]!, z = o[q + 2]!, l = x * x + y * y + z * z, k = l > 0 ? 1 / Math.sqrt(l) : 0; sal[q] = x * k; sal[q + 1] = y * k; sal[q + 2] = z * k }
   }
+  /** Los puntos nacidos en medio de una arista llevan la media de sus dos madres: dan curva al músculo sin bajar ni calcular nada más */
+  private hereda(a: Float32Array) { const ma = this.d.madres; for (let i = 0, v = (this.d.rig.n - ma.length / 2) * 3; i < ma.length; i += 2, v += 3) { const p = ma[i]! * 3, q = ma[i + 1]! * 3; a[v] = (a[p]! + a[q]!) / 2; a[v + 1] = (a[p + 1]! + a[q + 1]!) / 2; a[v + 2] = (a[p + 2]! + a[q + 2]!) / 2 } }
   /** Lo de cada zona: su carne, las caras que la tocan y los puntos del cuerpo que dependen de ella */
   private reparte(): ZonaViva[] {
-    const { cara, ba, rig } = this.d; return this.d.zonas.map((z) => { const en = new Uint8Array(rig.n), ca: number[] = [], cu: number[] = []; for (const p of z.pts) en[p] = 1
+    const { cara, ba, rig, madres: ma } = this.d, p0 = rig.n - ma.length / 2; return this.d.zonas.map((z) => { const en = new Uint8Array(rig.n), ca: number[] = [], cu: number[] = []; for (const p of z.pts) en[p] = 1
       for (let i = 0; i < cara.length; i += 3) if (en[cara[i]!] || en[cara[i + 1]!] || en[cara[i + 2]!]) ca.push(i)
+      for (let i = 0, p = p0; i < ma.length; i += 2, p++) if (en[ma[i]!] || en[ma[i + 1]!]) en[p] = 1
       for (let i = 0; i < rig.cuerpo; i++) if (en[ba[i * 2]!] || en[ba[i * 2 + 1]!]) cu.push(i)
       return { z, s: new Float32Array(z.k), s0: new Float32Array(z.k).fill(1e9), r: new Float32Array(z.p * 3), caras: Uint32Array.from(ca), cuerpo: Uint32Array.from(cu) } })
   }
@@ -96,7 +100,9 @@ export class Piel {
       for (let k = 0; k < nk; k += 2) { const s1 = s[k]!, s2 = k + 1 < nk ? s[k + 1]! : 0, o1 = k * m, o2 = k + 1 < nk ? o1 + m : o1; for (let i = 0; i < m; i++) R[i]! += b[o1 + i]! * s1 + b[o2 + i]! * s2 } }
     if (!nuevas.length) return false
     const D = this.del, V1 = this.v, V2 = this.v2 ??= V1.slice(); D.fill(0); for (const { z, r } of zs) { const pts = z.pts, np = z.p; for (let i = 0, q = 0; i < np; i++, q += 3) { const v = pts[i]! * 3; D[v]! += r[q]!; D[v + 1]! += r[q + 1]!; D[v + 2]! += r[q + 2]! } }
+    this.hereda(D)
     for (const { z, caras } of nuevas) { const pts = z.pts, np = z.p; for (let i = 0; i < np; i++) { const v = pts[i]! * 3; V2[v] = V1[v]! + D[v]!; V2[v + 1] = V1[v + 1]! + D[v + 1]!; V2[v + 2] = V1[v + 2]! + D[v + 2]! } this.normales(caras, V2, this.nor, pts) }
+    this.hereda(this.nor)
     const es = 32767 / this.c.escala, ba = d.ba, bx = d.bx, n = this.nor, n0 = this.nor0, P0 = this.pos0 ??= pos.slice(0, d.rig.cuerpo * 4)
     for (const { cuerpo: to } of nuevas) for (let q = 0; q < to.length; q++) { const i = to[q]!, a = ba[i * 2]! * 3, b = ba[i * 2 + 1]! * 3, x = bx[i]! / 255, y = 1 - x, o = i * 4
       for (let c = 0; c < 3; c++) { pos[o + c] = P0[o + c]! + (D[a + c]! * y + D[b + c]! * x) * es; const m = dato0[o + c]! + ((n[a + c]! - n0[a + c]!) * y + (n[b + c]! - n0[b + c]!) * x) * 127; dato[o + c] = m > 127 ? 127 : m < -127 ? -127 : m } }

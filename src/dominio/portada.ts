@@ -1,7 +1,7 @@
 import type { Ejercicios, Expediente } from './analisis.ts'
 import { planDeHoy } from './analisis.ts'
 import { semanaBloque } from './bloque.ts'
-import { diasEntre } from './fechas.ts'
+import { diasEntre, sumar } from './fechas.ts'
 import { FOTOS, type Foto, type Tema } from './fotos-sayago.ts'
 import { MUSCULOS, type DiaRutina, type Musculo, type Rutina } from './tipos.ts'
 
@@ -64,5 +64,10 @@ export function deDia(r: Rutina, dia: DiaRutina, ej: Ejercicios, o: { fecha: str
   const ids = new Map<string, number>(); for (const i of dia.items) ids.set(i.ejercicioId, Math.min(4, Math.max(ids.get(i.ejercicioId) ?? 0, i.series)))
   const otra = disciplinaDe(dia.nombre), descarga = semanaBloque(r, o.fecha)?.descarga, temas: Tema[] = [...(otra ? [otra] : []), ...(descarga ? ['calma' as Tema] : []), ...temasDe(dia, ej)]
   return { foto: elige(temas, { fecha: o.fecha, persona: o.persona, gusto: o.gusto, hueco: r.dias.findIndex((q) => q.id === dia.id), ids: descarga ? new Map() : ids }), momento: o.momento ?? 'antes', tema: temas[0]! }
+}
+/** Las que verá en los próximos siete días, para tenerlas aunque no haya cobertura: antes, después y de noche */
+export function deLaSemana(x: Pick<Expediente, 'id' | 'ficha'>, r: Rutina, ej: Ejercicios, fecha: string, gusto: Gusto = 'variado'): Foto[] {
+  const v = new Map<string, Foto>(); for (let i = 0; i < 7; i++) for (const [hora, hecha] of [[9, false], [18, true], [21, true]] as const) { const { foto } = portadaDe(x, r, ej, { fecha: sumar(fecha, i), hora, hecha, gusto }); v.set(foto.id, foto) }
+  return [...v.values()]
 }
 export const NOMBRE_ZONA = (m: Musculo) => MUSCULOS[m].region
