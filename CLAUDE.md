@@ -1,6 +1,6 @@
 # SAYAGO App
 
-Antes de trabajar, lee `ESTADO.md`, `ROADMAP.md` y `DECISIONES.md`.
+Antes de trabajar, lee `SAYAGO_MASTER_ROADMAP.md` (estado real y próxima tarea), `ESTADO.md`, `ROADMAP.md` y `DECISIONES.md`.
 
 - **La última fase del proyecto es SAYAGO Academy** (`SAYAGO_ACADEMY_MASTER_PLAN.md`). No la empieces, ni cambies prioridades por ella, hasta que se cumpla la puerta de entrada de `ROADMAP.md`.
 - Cuando se cumpla, empiézala sin esperar a que Sergio la pida. El proyecto no está terminado sin ella.

@@ -48,11 +48,10 @@ export function Dieta() {
     <Lamina titulo="Dieta" ancho={980} heroe={heroe}>
       <div className="pila ancha">
         <header className="pila">
-          <dl className="macros">{MAC.map(([k, t]) => <div key={k}><dt>{t}</dt><dd className="num">{num(lleva[k], 0)} <small>/ {num(total[k], 0)} g</small></dd><Barra pct={total[k] ? (lleva[k] / total[k]) * 100 : 0} /></div>)}</dl>
-          {tira}
-          {!soyPreparador&&vista==="dia"&&<DespensaPlan key={f} comidas={cs.filter(c=>!hechas[c.id])}/>}
-          {puede&&<button type="button" className="boton" onClick={()=>ponAp({})}>Buscar alimentos y recetas</button>}
           <Segmento nombre="Vista" v={vista} op={[['dia', 'El día'], ['semana', 'La semana'], ...(soyPreparador ? [] : [['compra', 'La compra'] as ['compra', string]])]} alCambiar={ponV} />
+          {vista === 'dia' && <dl className="macros">{MAC.map(([k, t]) => <div key={k}><dt>{t}</dt><dd className="num">{num(lleva[k], 0)} <small>/ {num(total[k], 0)} g</small></dd><Barra pct={total[k] ? (lleva[k] / total[k]) * 100 : 0} /></div>)}</dl>}
+          {vista !== 'compra' && tira}
+          {vista === 'dia' && <div className="a-la-par">{!soyPreparador && <DespensaPlan key={f} comidas={cs.filter(c=>!hechas[c.id])}/>}{puede && <button type="button" className="boton" onClick={()=>ponAp({})}>Buscar alimento</button>}</div>}
         </header>
         {vista === 'dia' ? <>
           <ol className="platos">{dia.comidas.map((c, n) => { const m = macros(c.items, d.alimentos), si = !!hechas[c.id], otro = extrasDe(reg).filter((e) => e.comidaId === c.id); return (

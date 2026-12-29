@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './clientes.css'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { signo } from '../dominio/analisis.ts'

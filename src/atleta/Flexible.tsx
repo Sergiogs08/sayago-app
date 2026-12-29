@@ -54,7 +54,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
   return <>
     <Lamina titulo="Dieta" ancho={980} heroe={heroe}>
       <div className="pila ancha">
-        <header className="pila">{tira}{puede&&<button type="button" className="boton" onClick={()=>ponA({})}>Buscar alimentos y recetas</button>}</header>
+        <header className="pila">{tira}{puede&&<button type="button" className="boton" onClick={()=>ponA({})}>Buscar alimento</button>}</header>
         {!soyPreparador&&dr.plan&&<DespensaPlan key={f} comidas={dr.plan.comidas.filter(c=>dr.huecos.some(h=>h.id===c.id&&!h.puesta&&!h.extras.length&&h.previstos.length))}/>}
         <div className="apartados">{dr.huecos.map(hueco)}</div>
         {!soyPreparador && f >= h && o && (dr.hay || dr.huecos.some((c) => c.previstos.length)) && quedan >= 100 && <button type="button" className="boton lleno" onClick={() => ponCi(true)}>Completar lo que falta</button>}

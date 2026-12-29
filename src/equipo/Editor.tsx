@@ -57,12 +57,10 @@ function Vigente({ tipo }: { tipo: Tipo }) {
   return (
     <Lamina titulo={tipo === 'rutina' ? 'Rutina' : 'Dieta'} ancho={1120}>
       <div className="pila ancha">
-        <header>{act ? <><h1>{act.contenido.nombre}</h1><p className="suave">Versión {act.version}, desde el {corta(act.aprobado!.slice(0, 10))}. {act.motivo}{act.hasta && ` ${diasEntre(hoy(), act.hasta) < 0 ? 'Caducó' : 'Dura hasta'} el ${corta(act.hasta)}.`}</p>{tipo === 'rutina' && x.siguiente && <p><b>Empieza el {corta(x.siguiente.contenido.bloque!.inicio)}.</b> Hasta entonces {n1} sigue con «{x.rutina!.contenido.nombre}», versión {x.rutina!.version}.</p>}</> : <><h1>Sin {tipo} activa</h1><p className="suave">{n1} no ve nada en {tipo === 'rutina' ? 'Entreno' : 'Dieta'} hasta que apruebes una.</p></>}</header>
-        <div className="pila junta acciones">
-          {act && <button type="button" className="boton principal lleno" onClick={() => void crear(act.contenido, '', act.hasta)}>Modificar la {tipo}</button>}
-          <button type="button" className={'boton lleno' + (act ? '' : ' principal')} onClick={() => ponMenu(true)}>{act ? `Empezar otra ${tipo}` : `Crear la ${tipo}`}</button>
-          {act && <Link href={`${base}/revision/cambios`} className="enlace">Ver todas las versiones</Link>}
-        </div>
+        <header className="cab-pagina"><div>{act ? <><h1>{act.contenido.nombre}</h1><p className="suave">Versión {act.version}, desde el {corta(act.aprobado!.slice(0, 10))}. {act.motivo}{act.hasta && ` ${diasEntre(hoy(), act.hasta) < 0 ? 'Caducó' : 'Dura hasta'} el ${corta(act.hasta)}.`}</p>{tipo === 'rutina' && x.siguiente && <p><b>Empieza el {corta(x.siguiente.contenido.bloque!.inicio)}.</b> Hasta entonces {n1} sigue con «{x.rutina!.contenido.nombre}», versión {x.rutina!.version}.</p>}<Link href={`${base}/revision/cambios`} className="enlace">Ver todas las versiones</Link></> : <><h1>Sin {tipo} activa</h1><p className="suave">{n1} no ve nada en {tipo === 'rutina' ? 'Entreno' : 'Dieta'} hasta que apruebes una.</p></>}</div><div className="acciones-pagina">
+          {act && <button type="button" className="boton principal" onClick={() => void crear(act.contenido, '', act.hasta)}>Modificar la {tipo}</button>}
+          <button type="button" className={'boton' + (act ? '' : ' principal')} onClick={() => ponMenu(true)}>{act ? `Empezar otra ${tipo}` : `Crear la ${tipo}`}</button>
+        </div></header>
         {rut && <Semanas r={rut} k={k} pon={ponK} hoy={aqui} />}
         {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}<br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span></li>)}</ul></section>)}</div>}
         {act && tipo === 'dieta' && <AjusteDatos dieta={act.contenido as Dieta} crear={(c, m) => void crear(c, m, act.hasta)} />}

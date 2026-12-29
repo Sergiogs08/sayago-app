@@ -12,3 +12,10 @@
   .cli-cab button { padding: 0; text-align: left; background: none !important; } .cli-cab button:hover { color: var(--tinta); } .cli-cab [aria-pressed='true']::after { content: '↑'; margin-left: 6px; } .cli-cab [data-k='atender'][aria-pressed='true']::after { content: '↓'; }
   .clientes a.cli-fila { padding: 10px 0; min-height: 76px; } .clientes a.cli-fila:hover { background: linear-gradient(var(--hundido), var(--hundido)) center / calc(100% + 24px) 100% no-repeat; } .cli-quien, .cli-que { grid-column: auto; } .clientes a > [data-t]::before { display: none; }
 }
+
+/* ficha: las cifras del vistazo, a todo el ancho */
+.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 4px; } .ojo-con { margin-top: 12px; max-width: 70ch; } .paso-semana { gap: 6px; } .paso-semana .redondo { width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0; } .paso-semana span { min-width: 84px; text-align: center; font-weight: 600; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-column: 1 / -1; } }
+/* lo que pide atención se dice con peso; el naranja se queda para los días en su sitio */
+.comensales .aviso-n { color: var(--tinta); font-weight: 640; }
+@media (max-width: 520px) { .envuelve > .comparar select { text-align: left; } }

@@ -18,6 +18,7 @@ import { Sujeto, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { motor } from '../escena/motor.ts'
 import { useRiel } from '../ui/movimiento.ts'
+import './clientes.css'
 import { origen } from '../ui/origen.ts'
 import { Vistas } from '../ui/Vistas.tsx'
 import { semanaBloque } from '../dominio/bloque.ts'
@@ -77,21 +78,21 @@ function Resumen() {
   return (
     <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1320}>
       <div className="rev ficha">
-        <header className="rev-cab"><div className="crece"><h1>{ESTADOS[f.estado]}</h1><p className="panel-frase">{f.frase}</p></div>{por && <Link className="boton principal" href={`${base}/revision/${por.semana}`}>Responder su revisión</Link>}</header>
+        <header className="rev-cab"><div className="crece"><h1>{ESTADOS[f.estado]}</h1><p className="panel-frase">{f.frase}</p>{x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}</div>{por && <Link className="boton principal" href={`${base}/revision/${por.semana}`}>Responder su revisión</Link>}</header>
+        <dl className="datos kpis">
+            <Dato t="Entrenos, 4 semanas" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Comidas marcadas" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="Ritmo por semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
+        </dl>
         <div className="pila ancha">
           <Respuestas />
           <section className="pila junta"><h2>Qué dicen sus datos</h2><Senales x={x} f={f} aplazar /></section>
           {f.propuestas.length > 0 && <section className="pila"><header><h2>Qué valoraría</h2><p className="suave chica">Decides tú. Abrirlo no cambia nada de su plan.</p></header><Propuestas x={x} f={f} /></section>}
-          <div className="pila junta"><div className="fila"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => semanas(k + 1)}><Trazo n="atras" /></button><span>{k ? `Semana del ${corta(l)}` : 'Semana en curso'}</span><button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={!k} onClick={() => semanas(k - 1)}><Trazo n="delante" /></button></div><Semana semana={l} /></div>
+          <Semana semana={l} mando={<div className="fila paso-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => semanas(k + 1)}><Trazo n="atras" /></button><span className="num">{k ? `Del ${corta(l)}` : 'En curso'}</span><button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={!k} onClick={() => semanas(k - 1)}><Trazo n="delante" /></button></div>} />
           <Tendencias x={x} hasta={l} />
           <Informe inicio={l} />
         </div>
         <div className="pila ancha">
           {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
-          <dl className="datos">
-            <Dato t="Entrenos, 4 semanas" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Comidas marcadas" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="Ritmo por semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
-          </dl>
-          <section><h2>{x.ficha.objetivo || 'Sin objetivo escrito'}</h2><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p>{x.ficha.limitaciones && <p>{x.ficha.limitaciones}</p>}</section>
+          <section><h2>{x.ficha.objetivo || 'Sin objetivo escrito'}</h2><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p></section>
           {objs.length > 0 && <Objetivos x={x} objs={objs} />}
           <section className="pila"><header><h2>Notas privadas</h2><p className="suave chica">No aparecen en su app. Si pide una copia de sus datos, van incluidas.</p></header>
             <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>

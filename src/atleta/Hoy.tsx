@@ -87,7 +87,7 @@ export function Hoy() {
           {sin > 0 && <Aviso ir="/mensajes" t="Tu preparador te ha escrito" q={sin === 1 ? 'Un mensaje sin leer.' : `${sin} mensajes sin leer.`} />}
           {cine && <Aviso ir={`/cine/${cine.id}`} t={cine.titulo} q={cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}.` : 'Tu preparador te ha montado la revisión.'} />}
           {corr.map(({ c, e, t }) => <Aviso key={c.id} ir={`/correccion/${c.id}`} mini={t?.mini} t={e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo} q={e === 'enviada' ? 'Corrección nueva de tu preparador.' : e === 'conseguida' ? 'Tu preparador la da por buena.' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez.' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}.` : 'Grábalo la próxima vez que lo hagas.'} />)}
-          {amp && control && control.faltan <= 7 && <Aviso ir="/medidas/nueva" t={control.semana ? `Control de medidas, semana ${control.semana}` : 'Toma tus medidas de partida'} q={cuando(control)} />}
+          {amp && control && control.faltan <= 7 && <Aviso ir="/medidas/nueva" t={control.semana ? 'Control de medidas' : 'Toma tus medidas de partida'} q={cuando(control)} />}
           {cambio && cambio.id !== x.siguiente?.id && <Aviso ir="/revision/cambios" t={`Tu ${cambio.tipo} ha cambiado`} q={cambio.motivo} />}
           {x.siguiente && <Aviso ir="/entreno" t={`Tu próximo bloque empieza el ${corta(x.siguiente.contenido.bloque!.inicio)}`} q={`${x.siguiente.contenido.nombre}. Hasta entonces sigues con el de ahora.`} />}
         </Espera>

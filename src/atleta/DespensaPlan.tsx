@@ -10,7 +10,7 @@ export function DespensaPlan({comidas}:{comidas:Comida[]}){
  const nombre=(id:string)=>d.alimentos.get(id)?.nombre??'Alimento sin identificar'
  const disponibles=[...new Set(comidas.filter(c=>!c.libre).flatMap(c=>c.items.flatMap(i=>[i,...(i.cambios??[])].map(a=>a.alimentoId))))].filter(id=>d.alimentos.has(id)).sort((a,b)=>nombre(a).localeCompare(nombre(b),'es'))
  if(!disponibles.length)return null
- return <><button type="button" className="boton lleno" onClick={()=>abrir(true)}>¿Qué puedo comer?</button>
+ return <><button type="button" className="boton lleno" onClick={()=>abrir(true)}>Con lo que tengo</button>
  {ab&&<Dialogo titulo="¿Qué tienes en casa?" cerrar={()=>abrir(false)}><div className="pila">
  <p>Selecciona ingredientes para tus comidas pendientes. Solo se ofrecen cambios incluidos en tu plan. Comprueba también las cantidades.</p>
  <div className="sg-links">{disponibles.map(id=><button type="button" key={id} className={'boton chico'+(ids.includes(id)?' principal':'')} aria-pressed={ids.includes(id)} onClick={()=>elegir(ids.includes(id)?ids.filter(i=>i!==id):[...ids,id])}>{nombre(id)}</button>)}</div>
