@@ -70,9 +70,10 @@ export class Almacen {
 
   private constructor(readonly modo: Modo, readonly usuario: Usuario, private db: IDBDatabase, readonly nombre: string) {}
 
-  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }, /** vídeos de muestra de la demostración: ruta → dirección */ muestras: Record<string, string> = {}) {
-    const nombre = modo === 'demo' ? 'sayago-demo-3' : `sayago-${usuario.id}`
+  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }, /** vídeos de muestra de la demostración: ruta → dirección */ muestras: Record<string, string> = {}, /** la práctica: base propia que empieza de cero cada vez */ aparte?: string) {
+    const nombre = aparte ?? (modo === 'demo' ? 'sayago-demo-3' : `sayago-${usuario.id}`)
     const db = await abrirBase(nombre), a = new Almacen(modo, usuario, db, nombre); a.muestras = muestras
+    if (aparte) { const t = db.transaction([...db.objectStoreNames], 'readwrite'), fin = hecho(t); for (const n of db.objectStoreNames) t.objectStore(n).clear(); await fin }
     if (semilla && !(await pedir(db.transaction('meta').objectStore('meta').get('sembrado')))) {
       const t = db.transaction(['registros', 'meta', 'mensajes'], 'readwrite'), s = semilla()
       for (const r of s.registros) t.objectStore('registros').put(r)
@@ -87,7 +88,7 @@ export class Almacen {
     a.seq = (await meta<boolean>('entera')) ? (await meta<number>('seq')) ?? 0 : 0; a.clientes = (await meta<Cliente[]>('clientes')) ?? []
     a.consiente = modo === 'demo' || usuario.rol === 'preparador' ? true : a.clientes[0]?.consiente ?? null
     a.pendientes = await pedir(db.transaction('cola').objectStore('cola').count())
-    void navigator.storage?.persist?.()
+    if (!aparte) void navigator.storage?.persist?.()
     if (modo === 'servidor') {
       a.conexion = navigator.onLine ? 'enviando' : 'sin-conexion'
       addEventListener('online', a.despertar); addEventListener('offline', a.dormir)

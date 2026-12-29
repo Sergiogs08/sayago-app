@@ -10,12 +10,13 @@ import { configurado, servidor, quienSoy, cerrarSesion, olvidarSesion } from '..
 import type { Usuario } from '../dominio/tipos.ts'
 import { quitarAvisos, refrescarAvisos } from './avisosMovil.ts'
 import { llena } from './mochila.ts'
-import { CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
+import { aplicarTema, CtxMarco, guardarPref, leerPref, Sujeto, type Marco, type Preferencias } from './contexto.tsx'
 import { Degradado, Icono, Trazo, type Icono_ } from './iconos.tsx'
 import { Escena } from '../escena/Escena.tsx'
 import { motor } from '../escena/motor.ts'
 import { escuchar, sonar } from './sonido.ts'
 import { arrancar, mismaHoja, useRiel } from './movimiento.ts'
+import { aparta, BASE_PRACTICA, devuelve, type Entrada as Practica } from '../academia/puerta.ts'
 import { Acceso } from './Acceso.tsx'
 import { Ajustes } from './Ajustes.tsx'
 import { Chat } from './Chat.tsx'
@@ -25,6 +26,7 @@ import { Red } from './Red.tsx'
 import { Vistas, vistasDe } from './Vistas.tsx'
 import { recuerda } from './origen.ts'
 import { PaginaPrivacidad } from './Privacidad.tsx'
+import { descanso } from '../atleta/descanso.ts'
 import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
 import { Cuestionario } from '../atleta/Cuestionario.tsx'
@@ -43,6 +45,8 @@ const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
 /** Con la app ya quieta se adelanta el código de Arena y del estudio: al tocarlos no hay pantalla en blanco */
 const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeArena(), traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
 const Abriendo = () => <Lamina titulo="Abriendo"><p className="suave" role="status">Abriendo</p></Lamina>
+const Guiado = lazy(() => import('../academia/Guiado.tsx').then((m) => ({ default: m.Guiado })))
+const Academia = lazy(() => import('../academia/Academia.tsx').then((m) => ({ default: m.Academia })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -106,12 +110,35 @@ function Raiz() {
     const f = () => { if (!saliendo.current && leerAcceso() !== almacen.usuario.id + almacen.modo) { almacen.cerrar(); location.replace('/') } }
     addEventListener('storage', f); document.addEventListener('visibilitychange', f); return () => { removeEventListener('storage', f); document.removeEventListener('visibilitychange', f) }
   }, [almacen])
+  // ——— Práctica: otra base, con gente inventada. La de verdad sigue abierta detrás y no se toca ———
+  const [practica, ponPractica] = useState<{ a: Almacen; e: Practica; n: number; /** cada vez que se siembra */ s: number } | null>(null), [recorre, ponRecorre] = useState<Practica | null>(null), antes = useRef({ ruta: '/', y: 0 }), abierta = useRef<Almacen | null>(null)
+  const siembra = useCallback(async (e: Practica, n: number) => {
+    const [m, q] = await Promise.all([import('../datos/demo.ts'), import('../academia/escenario.ts')]); abierta.current?.cerrar()
+    const a = await Almacen.abrir('demo', usuarioDemo(e.rol), () => q.escenario(m.datosDemo(), e.leccion), m.MUESTRAS, BASE_PRACTICA); abierta.current = a; fijarAlmacen(a); ponPractica({ a, e, n, s: Date.now() })
+  }, [])
+  const dejar = useCallback(() => {
+    abierta.current?.cerrar(); abierta.current = null; devuelve(); aplicarTema(); descanso.releer(); fijarAlmacen(almacen); ponPractica(null); ir(antes.current.ruta, { replace: true })
+    const y = antes.current.y; if (y) { let n = 0; const f = () => { const h = document.querySelector('.cuerpo-hoja'); if (h) h.scrollTop = y; if (n++ < 12 && h?.scrollTop !== y) requestAnimationFrame(f) }; requestAnimationFrame(f) }
+  }, [almacen, ir])
+  useEffect(() => { if (almacen && !abierta.current && devuelve()) { aplicarTema(); ir('/', { replace: true }) } }, [almacen]) // eslint-disable-line -- se cerró la app en plena práctica
+  useEffect(() => {
+    const f = (ev: Event) => {
+      const e = (ev as CustomEvent<Practica>).detail; if (!almacen) return
+      if (e.pantalla !== undefined) return ponRecorre(e)
+      if (!abierta.current) { antes.current = { ruta: location.pathname + location.search, y: document.querySelector('.cuerpo-hoja')?.scrollTop ?? 0 }; aparta() }
+      ponRecorre(null); void siembra(e, Date.now())
+    }
+    addEventListener('sayago-practica', f); return () => removeEventListener('sayago-practica', f)
+  }, [almacen, siembra])
+  useEffect(() => { if (__DEMO__) void import('../academia/cursos/indice.ts') }, [])
   if (lugar === '/privacidad') return <PaginaPrivacidad />
   if (!listo) return <Lamina titulo="Cargando"><p role="status" className="suave tarda">Abriendo tu sesión</p></Lamina>
   if (fallo) return <Lamina titulo="Recuperar acceso"><h1>No se pudo abrir la sesión</h1><p>Comprueba la conexión y el espacio disponible. Conservamos los registros pendientes.</p><button className="boton principal" onClick={() => location.reload()}>Reintentar</button><button className="boton" onClick={() => errorLocal(false)}>Volver al acceso</button></Lamina>
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
   if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
-  return <Dentro key={almacen.usuario.id + almacen.modo} almacen={almacen} salir={salir} />
+  const vivo = practica?.a ?? almacen
+  return <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} yo={almacen.usuario.id} />
+    {(practica || recorre) && <Suspense fallback={null}><Guiado key={practica?.n ?? 'aqui'} e={practica?.e ?? recorre!} yo={almacen.usuario.id} practica={!!practica} repone={() => siembra(practica!.e, practica!.n)} cerrar={() => practica ? dejar() : ponRecorre(null)} /></Suspense>}</>
 }
 
 type Destino = readonly [string, string, Icono_]
@@ -128,7 +155,7 @@ function activa(ruta: string, r: string, prep: boolean) {
 }
 const PREP: Destino[] = [['/equipo', 'Radar', 'radar'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','planificar'], ['/estudio','Estudio','estudio'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','negocio']]
 
-function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
+function Dentro({ almacen, salir, yo: dueno }: { almacen: Almacen; salir: (v?: boolean) => Promise<void>; /** quién usa la app, también en la práctica */ yo: string }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
   const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador', esperan = new Set(d.pendientesMios.map((p) => p.atletaId)).size
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja(); if (prep) recuerda(ruta) }, [ruta])
@@ -141,7 +168,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   // tocar un aviso con la app abierta lleva a su pantalla
   useEffect(() => { const s = navigator.serviceWorker, f = (e: MessageEvent<{ sayago?: string; ir?: string }>) => { if (e.data?.sayago === 'ir' && e.data.ir?.startsWith('/')) irA(e.data.ir) }; s?.addEventListener('message', f); return () => s?.removeEventListener('message', f) }, [irA])
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; document.documentElement.classList.toggle('quieto', pref.movimiento === 'no') /* en la raíz: los diálogos y avisos cuelgan del cuerpo */; motor.despierta() }, [pref.movimiento])
-  const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido), [prep, planes]) // eslint-disable-line
+  const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep || almacen.nombre === BASE_PRACTICA ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido), [prep, planes]) // eslint-disable-line
   // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
   const [premios, celebrar] = useState<Premio[]>([])
   const marco = useMemo<Marco>(() => ({ pref, avisar, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
@@ -154,7 +181,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
       <div ref={caja} className="app" data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
         {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
         {vistas && <Vistas key={vistas.de} {...vistas} />}
-        <Red ruta={ruta}>{!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
+        <Red ruta={ruta}>{ruta === '/academia' || ruta.startsWith('/academia/') ? <Suspense fallback={<Abriendo />}><Academia yo={dueno} prep={prep} curso={ruta.split('/')[2]} /></Suspense> : !lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (
           <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Preparador /></Suspense>
         ) : (
           <Sujeto id={yo}>
@@ -192,7 +219,7 @@ const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => 
 
 export const ESTADO = { local: ['', 'Demostración'], 'al-dia': ['', 'Al día'], enviando: ['espera', 'Enviando'], 'sin-conexion': ['espera', 'Sin conexión'], error: ['mal', 'Sin enviar'] } as const
 function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: number }) {
-  const d = useDatos(), [clase, texto] = ESTADO[d.conexion], aqui = (r: string) => ruta === r ? 'page' as const : undefined
+  const d = useDatos(), [clase, t0] = ESTADO[d.conexion], texto = d.nombre === BASE_PRACTICA ? 'Práctica' : t0, aqui = (r: string) => ruta === r ? 'page' as const : undefined
   return (
     <header className="cabecera-app">
       <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
