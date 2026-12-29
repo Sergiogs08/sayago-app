@@ -2,7 +2,7 @@
 const AUDIO = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'], VIDEO = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
 const puede = (l: string[]) => l.find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t))
 export const sabeGrabar = () => !!puede(AUDIO) && !!navigator.mediaDevices?.getUserMedia
-export interface Grabacion { /** milisegundos grabados, sin contar las pausas */ ahora: () => number; pausar: () => void; seguir: () => void; parar: () => Promise<{ blob: Blob; dur: number }>; tirar: () => void; flujo: MediaStream; /** de 0 a 1, para enseñar que se oye */ nivel: () => number }
+export interface Grabacion { /** milisegundos grabados, sin contar las pausas */ ahora: () => number; pausar: () => void; seguir: () => void; parar: () => Promise<{ blob: Blob; dur: number }>; tirar: () => void; flujo: MediaStream; /** de 0 a 1, para enseñar que se oye */ nivel: () => number; /** el micrófono se ha perdido del todo (`fin`) o lo ha cogido otra app, como una llamada */ alCortarse?: (fin: boolean) => void }
 
 export async function grabar(conImagen: boolean): Promise<Grabacion> {
   const tipo = puede(conImagen ? VIDEO : AUDIO); if (!tipo || !navigator.mediaDevices) throw new Error('Este dispositivo no puede grabar explicaciones.')
@@ -14,11 +14,15 @@ export async function grabar(conImagen: boolean): Promise<Grabacion> {
   const soltar = () => { s.getTracks().forEach((q) => q.stop()); void ac?.close().catch(() => {}) }
   // El reloj empieza cuando empieza el archivo, no cuando se pide: si no, el dibujo iría por delante de la voz
   await new Promise<void>((ok, no) => { const h = setTimeout(() => { soltar(); no(new Error('La grabación no arranca. Cierra otras apps que usen el micrófono.')) }, 5000); g.onstart = () => { clearTimeout(h); desde = performance.now(); vivo = true; ok() }; g.start(1000) })
-  return {
+  const para = () => { if (vivo) { hecho += performance.now() - desde; vivo = false } }
+  const yo: Grabacion = {
     flujo: s, ahora: () => hecho + (vivo ? performance.now() - desde : 0),
     nivel: () => { if (!an || !vivo) return 0; an.getByteTimeDomainData(m); let p = 0; for (const v of m) p = Math.max(p, Math.abs(v - 128)); return Math.min(1, p / 70) },
-    pausar: () => { if (!vivo) return; hecho += performance.now() - desde; vivo = false; g.pause() }, seguir: () => { if (vivo) return; g.resume(); desde = performance.now(); vivo = true },
+    pausar: () => { if (!vivo) return; para(); if (g.state === 'recording') g.pause() }, seguir: () => { if (vivo || g.state !== 'paused') return; g.resume(); desde = performance.now(); vivo = true },
     tirar: () => { if (g.state !== 'inactive') g.stop(); soltar() },
-    parar: () => new Promise((ok) => { if (vivo) { hecho += performance.now() - desde; vivo = false } g.onstop = () => { soltar(); ok({ blob: new Blob(trozos, { type: tipo.split(';')[0]! }), dur: Math.round(hecho) }) }; if (g.state === 'inactive') g.onstop(new Event('stop')); else g.stop() }),
+    parar: () => new Promise((ok) => { para(); g.onstop = () => { soltar(); ok({ blob: new Blob(trozos, { type: tipo.split(';')[0]! }), dur: Math.round(hecho) }) }; if (g.state === 'inactive') g.onstop(new Event('stop')); else g.stop() }),
   }
+  // Sin esto el contador seguiría corriendo y se hablaría para nadie
+  const micro = s.getAudioTracks()[0]; if (micro) { micro.onended = () => { para(); yo.alCortarse?.(true) }; micro.onmute = () => { if (vivo) yo.alCortarse?.(false) } }
+  return yo
 }

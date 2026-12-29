@@ -32,7 +32,7 @@ export function Montaje({ c: previa }: { c: C }) {
     if (q) { if (q.marcha) { const s = estadoEn(prepara({ dur: 1e9, ev: k.ev }), ahora.current(), q.dur); if (s.ritmo !== q.ritmo || Math.abs(s.pos - q.a.v.currentTime) > 0.06) k.video(q.a.v.currentTime, q.ritmo) } else k.video(q.pos, 0) }
     k.vista(t.vista); const v = vivo.current; k.modo(v.modo, v.opacidad, v.base1.desfase, v.base1.compas)
   }, []) // eslint-disable-line
-  const ahora = useRef<() => number>(() => 0), exp = useExplicacion(x.id, { para: () => m.current?.para(), apunta, alAcabar: () => { if (tab.current) tab.current.grabando = null }, alEmpezar: (k, g) => { ahora.current = g.ahora; tab.current!.grabando = g.ahora; k.escena(i); k.video(m.current?.pos ?? 0, 0); k.vista(tab.current!.vista); k.modo(modo, opacidad, base1.desfase, base1.compas); z.elegir(null) } }), { g, an } = exp
+  const ahora = useRef<() => number>(() => 0), exp = useExplicacion(x.id, { para: () => m.current?.para(), apunta, cortada: () => void acabar(), alAcabar: () => { if (tab.current) tab.current.grabando = null }, alEmpezar: (k, g) => { ahora.current = g.ahora; tab.current!.grabando = g.ahora; k.escena(i); k.video(m.current?.pos ?? 0, 0); k.vista(tab.current!.vista); k.modo(modo, opacidad, base1.desfase, base1.compas); z.elegir(null) } }), { g, an } = exp
   const z = useTrazos(tab, { activo: true, figuras: c.figuras, cambia: (figuras) => cambia({ figuras }), pos: () => 0, g, an, para: () => m.current?.para(), esc: e?.id ?? '' }), { elegida } = z
   useSolo()
   const borrador = useGuardado(c, true, (q) => d.guardar('cine', previa.id, x.id, q))

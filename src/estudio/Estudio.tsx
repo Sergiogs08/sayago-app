@@ -39,7 +39,7 @@ function Mesa({ toma, previa, salir }: { toma: Toma & { id: string }; previa?: C
   const [ritmo, ponRitmo] = useState<number>(1), [apunta, ponApunta] = useState<{ id?: string; en: number; texto: string } | null>(null)
   const [hoja, ponHoja] = useState<'' | 'ayuda' | 'comparar' | 'grabar' | 'ver' | 'enviar' | 'salir' | 'rehacer' | 'sincro'>(''), [panel, ponPanel] = useState(false)
   const cambia = useCallback((p: Partial<Correccion>) => ponC((q) => ({ ...q, ...p })), [])
-  const exp = useExplicacion(x.id, { para: () => m.current?.para(), apunta: () => apunta1(), alAcabar: () => { m.current!.grabando = null }, alEmpezar: (k, n) => { const v = m.current!; v.grabando = n.ahora; k.video(v.pos, v.marcha ? v.ritmo : 0); k.vista(v.vista); k.modo(v.modo, v.opacidad, v.desfase, v.compas); z.elegir(null) } }), { g, an } = exp
+  const exp = useExplicacion(x.id, { para: () => m.current?.para(), apunta: () => apunta1(), cortada: () => void acabar(), alAcabar: () => { m.current!.grabando = null }, alEmpezar: (k, n) => { const v = m.current!; v.grabando = n.ahora; k.video(v.pos, v.marcha ? v.ritmo : 0); k.vista(v.vista); k.modo(v.modo, v.opacidad, v.desfase, v.compas); z.elegir(null) } }), { g, an } = exp
   const z = useTrazos(m, { activo: !!a.url, figuras: c.figuras, cambia: (figuras) => cambia({ figuras }), pos: () => m.current?.pos ?? 0, g, an, para: () => m.current?.para() }), { elegida } = z
 
   // ——— La mesa sigue a los datos ———

@@ -44,7 +44,7 @@ Lo prueba de punta a punta `tests/e2e/estudio.mjs`, con tres cuentas contra un S
 
 ## Cómo se integra
 
-**1. La rama `claude/optimistic-newton-pr3yp3` ya fusionó una versión anterior de este trabajo** (`b77e0bf`). Falta todo lo posterior: Cinema, Intelligence, el taller común, la migración que convive con otras y los arreglos de este tramo.
+**1. La rama `claude/optimistic-newton-pr3yp3` ya tiene este trabajo hasta `123a167`.** Falta traer solo la segunda pasada: `src/estudio/{Escenario,Estudio,Montaje,Tecnica,taller}.tsx`, `src/estudio/grabadora.ts`, `bajar` en `src/datos/servidor.ts`, `src/estilos/estudio.css` y `tests/e2e/raro.mjs`. Sin migraciones ni dependencias nuevas. Los puntos 2 a 5 quedan como referencia: ya están resueltos allí.
 
 **2. La migración es `20261229120000_estudio.sql`.**
 - Sustituye a `20261229000001_estudio.sql` y a su copia renombrada `20261229000002_estudio.sql`. **Hay que borrar esas dos**: si se aplican además de esta, falla.
@@ -72,7 +72,7 @@ Lo prueba de punta a punta `tests/e2e/estudio.mjs`, con tres cuentas contra un S
 
 ## Archivos
 
-Nuevos: todo `src/estudio/`, `src/dominio/{cine,oficio,pista,tecnica}.ts`, `src/estilos/estudio.css`, `src/datos/demo-video/` (no entra en producción), la migración, `tests/{cine,estudio}.test.ts` y `tests/e2e/{cine,estudio,mesa}.mjs`.
+Nuevos: todo `src/estudio/`, `src/dominio/{cine,oficio,pista,tecnica}.ts`, `src/estilos/estudio.css`, `src/datos/demo-video/` (no entra en producción), la migración, `tests/{cine,estudio}.test.ts` y `tests/e2e/{cine,estudio,mesa,raro}.mjs`.
 
 Cambiados: `src/atleta/{Entreno,Hoy,Revision,Tecnica}.tsx`, `src/datos/{almacen,demo,servidor}.ts`, `src/dominio/{analisis,consentimiento,envios,operaciones,pendientes,tipos,validar}.ts`, `src/equipo/{Atleta,Rutas,Turno}.tsx`, `src/estilos/base.css`, `src/main.tsx`, `src/media/comprimir.ts`, `src/ui/{Ajustes,App,Consentimiento,Enviar,Pedidos,Visor,contexto,iconos}.tsx`, `tests/servidor.test.ts` y `tests/e2e/{asesoria,botones,contraste,moviles}.mjs`.
 
@@ -89,7 +89,8 @@ Pasadas el 29/12/2026 en local, con Supabase en contenedores y Chromium.
 | `estudio.mjs`, tres cuentas de verdad | Bien a 390/360 y 1440/390 |
 | `mesa.mjs`, Director's Cut a fondo | Bien a 360, 390 y 1440, y apaisado |
 | `cine.mjs`, Cinema e Intelligence | Bien a 360, 390 y 1440 |
-| `asesoria.mjs`, asesoría completa | Bien |
+| `raro.mjs`, ocho imprevistos | Bien a 390 |
+| `asesoria.mjs`, asesoría completa | Bien, antes de la segunda pasada |
 | `avisos.mjs`, `fallos.mjs`, `caida.mjs`, `version.mjs` | Bien |
 | `turno`, `medidas`, `nutricion` | Bien a 360, 390 y 1440 |
 | `series`, `pausas` | Bien a 390 |
@@ -104,9 +105,32 @@ Pasadas el 29/12/2026 en local, con Supabase en contenedores y Chromium.
 
 ## Diez vueltas por módulo
 
-El «prompt maestro» no está en el repositorio, ni en su historia, ni en Drive. Estas diez vueltas son un criterio propio; si Sergio tiene el original, hay que contrastarlo.
+La primera pasada se hizo con un criterio propio. Después apareció la lista de Sergio, en el apartado 23 de `SAYAGO_ACADEMY_MASTER_PLAN.md`. Así casan:
 
-1. Recorrido real. 2. Datos y permisos. 3. Sin conexión. 4. Móvil y dedo. 5. Escritorio y teclado. 6. Textos. 7. Aspecto, claro y oscuro. 8. Accesibilidad. 9. Peso y espera. 10. Convivencia y regresión.
+| Ciclo de Sergio | Dónde está aquí |
+| --- | --- |
+| 1 Inventario y cobertura | «Qué hay» |
+| 2 Todos los recorridos | Vuelta 1 |
+| 3 Principiantes | **Segunda pasada** |
+| 4 Experiencia visual | Vuelta 7 |
+| 5 Interactividad y práctica | Vueltas 1, 4 y 5 |
+| 6 Por usuario y rol | Vuelta 2, y **segunda pasada** |
+| 7 Accesibilidad y dispositivos | Vueltas 4, 5 y 8. Falta el móvil de verdad |
+| 8 Rendimiento, privacidad y aislamiento | Vueltas 2 y 9 |
+| 9 Errores e imprevistos | **Segunda pasada**, `tests/e2e/raro.mjs` |
+| 10 Auditoría independiente | **Pendiente**: no la puede hacer quien lo ha escrito |
+
+**Segunda pasada: qué se encontró y qué se arregló**
+
+- Si el micrófono se cortaba a media explicación, el contador seguía y no se grababa nada. Ahora avisa y se queda lo grabado hasta ahí.
+- Con una llamada entrante pasaba lo mismo. Ahora se pausa sola y se sigue con un toque.
+- Un vídeo que el aparato no sabe abrir dejaba la pantalla en negro. Ahora lo dice.
+- Una descarga parada no terminaba nunca. Ahora se corta a los 30 segundos sin recibir nada y se puede repetir. Este corte no tiene prueba propia.
+- «La está mirando» salía sin que el preparador la hubiera abierto. Ahora pone «Sin contestar».
+- Quien no ha grabado nunca ve cuatro pasos para colocar el móvil. Al preparador, el aviso de que falta vídeo le lleva a la rutina.
+- Por rol, sin cambios: el atleta que abre un enlace del preparador vuelve a su inicio.
+
+Las vueltas de la primera pasada: 1. Recorrido real. 2. Datos y permisos. 3. Sin conexión. 4. Móvil y dedo. 5. Escritorio y teclado. 6. Textos. 7. Aspecto, claro y oscuro. 8. Accesibilidad. 9. Peso y espera. 10. Convivencia y regresión.
 
 Lo que salió en cada vuelta. «Bien»: se miró y no hizo falta tocar nada. «Común»: lo prueba el código que comparte con otro módulo, no una prueba propia.
 
