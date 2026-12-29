@@ -23,7 +23,7 @@ export function BotonVideo({ ej, icono, foto, falla, kg, usar }: { ej: Ejercicio
 }
 function Video({ ej, cerrar, kg, usar, falla }: { ej: Ejercicio; cerrar: () => void; falla?: boolean } & Peso) {
   const d = useDatos(), { avisar } = useMarco(), propio = d.videoPropio(ej.id), base = tieneDemo(ej.id), prep = d.usuario.rol === 'preparador'
-  const [vista, ponV] = useState<'suyo' | '3d'>(propio && !falla ? 'suyo' : '3d'), [url, ponU] = useState<string | null>(null), [error, ponE] = useState(''), [sube, ponS] = useState(false), [quitar, ponQ] = useState(false), en3d = base && (!propio || vista === '3d')
+  const [elegida, ponV] = useState<'suyo' | '3d' | null>(falla ? '3d' : null), vista = elegida ?? (propio ? 'suyo' : '3d') /* si el vídeo del preparador llega con esto abierto, se ve */, [url, ponU] = useState<string | null>(null), [error, ponE] = useState(''), [sube, ponS] = useState(false), [quitar, ponQ] = useState(false), en3d = base && (!propio || vista === '3d')
   const peli = useRef<HTMLVideoElement>(null), [pausa, ponPausa] = useState(false), alternar = () => { const q = peli.current; if (q) void (q.paused ? q.play() : q.pause()) }
   const fichero = useRef<HTMLInputElement>(null)
   useEffect(() => { let v = true; ponU(null); ponE(''); if (propio) urlVideo(propio.ruta).then((u) => { if (v) ponU(u) }).catch((e) => { if (v) ponE(explicar(e)) }); return () => { v = false } }, [propio?.ruta]) // eslint-disable-line
