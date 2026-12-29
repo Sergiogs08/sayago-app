@@ -34,12 +34,12 @@ import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
-const Arena = lazy(() => import('../arena/ui/Arena.tsx'))
+const traeArena = () => import('../arena/ui/Arena.tsx'), Arena = lazy(traeArena)
 const traeCine = () => import('../estudio/Cine.tsx'), traeTecnica = () => import('../estudio/Tecnica.tsx')
 const PaginaCine = lazy(() => traeCine().then((m) => ({ default: m.PaginaCine })))
 const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
-/** Con la app ya quieta se adelanta el código del estudio: al tocar una corrección no hay pantalla en blanco */
-const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
+/** Con la app ya quieta se adelanta el código de Arena y del estudio: al tocarlos no hay pantalla en blanco */
+const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeArena(), traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
 const Abriendo = () => <Lamina titulo="Abriendo"><p className="suave" role="status">Abriendo</p></Lamina>
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
@@ -156,7 +156,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
           <Sujeto id={yo}>
             <Switch>
               <Route path="/seguimiento"><Seguimiento /></Route>
-              <Route path="/arena/:que?/:sub?">{(p) => <Suspense fallback={<Lamina titulo="Arena"><span /></Lamina>}><Arena que={p.que} sub={p.sub} /></Suspense>}</Route>
+              <Route path="/arena/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Arena que={p.que} sub={p.sub} /></Suspense>}</Route>
               <Route path="/hoy"><Hoy /></Route>
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>

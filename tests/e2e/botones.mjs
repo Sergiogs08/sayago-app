@@ -34,7 +34,7 @@ const recorre = async (nav, rol, r) => {
   } catch (e) { apunta(donde, `se corta en ${donde}: ${e.message.slice(0, 160)}`) }
   await ctx.close().catch(() => {})
 }
-const cola = Object.entries(RUTAS).flatMap(([rol, rs]) => rs.map((r) => [rol, r])).filter((q) => q.join(' ').includes(process.argv[3] ?? '')), T = Date.now()
+const cola = Object.entries(RUTAS).flatMap(([rol, rs]) => rs.map((r) => [rol, r])).filter((q) => q.join(' ').includes(process.argv[3] ?? '')).filter((_, i) => !process.env.PARTE || i % +process.env.PARTE.split('/')[1] === +process.env.PARTE.split('/')[0]) /* PARTE=0/6: por partes, para no pasarse de tiempo */, T = Date.now()
 await Promise.all(Array.from({ length: +(process.env.NAVES ?? 4) }, async () => { for (let q; (q = cola.shift());) { const nav = await chromium.launch({ args: ['--disable-3d-apis'] }); await recorre(nav, ...q); await nav.close().catch(() => {}) } }))
  try { process.kill(-v.pid) } catch { /* ya cerrado */ }
 for (const [q, d] of fallos) console.log(`MAL   ${q}   (${d})`)

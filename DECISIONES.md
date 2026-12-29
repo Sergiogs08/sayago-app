@@ -287,3 +287,13 @@ Decisión de Sergio, por encima de cualquier otra anterior sobre competición. D
 - **Coach Intelligence no pone nota.** Cuenta lo hecho y lo que falta. Una nota inventada llevaría a corregir para el número.
 - **Con el permiso nuevo, los vídeos de un ejercicio van al expediente y no al chat.** En el chat se perdían entre mensajes.
 - **Live Session, de momento, solo diseñada**: sin repetidor de pago parte de las llamadas no conecta, y ese gasto lo decide Sergio.
+
+## Integración (29/12/2026)
+Ramas, conflictos y pruebas: `COORDINACION.md`.
+- **Una sola cola en el Radar, por persona.** Todo lo que espera al preparador entra ahí, venga de donde venga. La cifra del menú cuenta personas, no avisos.
+- **Tocar el margen guarda la serie.** El dato no viene relleno, así que es honesto, y cuesta los mismos toques.
+- **La guía no se abre sola.** Tapaba el menú en la primera visita. Está en «?».
+- **La app abre con lo guardado aunque el acceso haya caducado y no haya cobertura.** En un sótano se tiene que poder entrenar.
+- **Un escalón cruzado se celebra a pantalla completa; una marca que no lo cruza, con un aviso.**
+- **Las migraciones solo añaden.** Dos ramas reescribieron las mismas funciones y git no lo vio: la segunda habría borrado a la primera.
+- **El cable sale por el lado de la polea que no roza el cuerpo.** En dos ejercicios va al eje, porque moverlo cambiaba el ángulo de cámara a uno peor.
