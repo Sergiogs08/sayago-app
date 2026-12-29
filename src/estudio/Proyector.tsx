@@ -11,7 +11,7 @@ import { Reloj } from './mesa.ts'
  * Enseña una corrección. Con explicación, la voz lleva el vídeo, el aumento y los trazos. Sin ella, o al tocar «Explorar»,
  * el vídeo se recorre a mano y se para solo en cada apunte.
  */
-export function Proyector({ c: llega, x, visto, muda }: { c: Correccion; x: Tecnico; /** ha llegado hasta el final */ visto?: () => void; /** solo para probarla mientras se prepara */ muda?: boolean }) {
+export function Proyector({ c: llega, x, visto, muda, rotulos }: { /** qué es cada vídeo, al comparar */ rotulos?: [string, string]; c: Correccion; x: Tecnico; /** ha llegado hasta el final */ visto?: () => void; /** solo para probarla mientras se prepara */ muda?: boolean }) {
   // Cada sincronización trae el registro como un objeto nuevo: si por dentro es el mismo, no se toca nada, o la voz se pararía sola a mitad
   const clave = useMemo(() => JSON.stringify(llega), [llega]), c = useMemo(() => llega, [clave]) // eslint-disable-line
   const n = c.narracion, ta = x.tomas.find((t) => t.id === c.tomaId), tb = c.con ? x.tomas.find((t) => t.id === c.con) : undefined, a = useArchivo(ta && !ta.sinVideo ? ta.archivo.ruta : null), b = useArchivo(tb?.archivo.ruta), voz = useArchivo(n?.voz?.ruta)
@@ -39,7 +39,7 @@ export function Proyector({ c: llega, x, visto, muda }: { c: Correccion; x: Tecn
     <Escenario a={a} b={c.con ? b : null} mesa={pon} etiqueta={`Corrección: ${c.titulo || c.texto}`} onClick={alternar}>
       {n?.voz && <video ref={medio} className={'cara' + (n.voz.imagen ? '' : ' solo-voz')} src={voz.url || undefined} playsInline preload="auto" hidden={!guiada} muted={muda} />}
       {!anda && listo && <span className="gran-play" aria-hidden="true"><Trazo n="ver" /></span>}
-      {(q?.modo === 'lado' && tb) && <><span className="cartel-dia uno">{corta(ta.fecha)}</span><span className="cartel-dia dos">{corta(tb.fecha)}</span></>}
+      {(q?.modo === 'lado' && tb) && <><span className="cartel-dia uno">{rotulos ? `${rotulos[0]}, ` : ''}{corta(ta.fecha)}</span><span className="cartel-dia dos">{rotulos ? `${rotulos[1]}, ` : ''}{corta(tb.fecha)}</span></>}
       {a.url && !listo && <p className="apunte-aqui" role="status">Trayendo la voz</p>}
       {apunte && <p className="apunte-aqui" role="status">{apunte.texto}</p>}
     </Escenario>

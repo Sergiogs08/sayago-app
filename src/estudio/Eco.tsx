@@ -15,7 +15,7 @@ export function EcoSerie({ ejercicioId, n, total, serie, sesionId }: { ejercicio
   useEffect(() => { if (ab && e && visto.current !== e.id) { visto.current = e.id; void acusar(d, x, e.id, 'eco') } }, [ab]) // eslint-disable-line
   if (!e && !viva) return null
   const texto = e?.texto ?? viva!.titulo, ej = d.ejercicios.get(ejercicioId), ev = viva && evaluacionDe(x, viva.id), espera = viva && estadoCorreccion(x, viva) === 'por-validar'
-  return <><button type="button" className="eco" data-son="abre" onClick={() => abrir(true)}><Trazo n={e?.voz ? 'voz' : 'marca'} /><span className="recorta">{texto}</span><span className="oculto">. Abrir la indicación de tu preparador</span></button>
+  return <><button type="button" className="eco" data-son="abre" onClick={() => abrir(true)}><Trazo n={e?.voz ? 'voz' : 'marca'} /><span className="texto">{texto}</span><span className="oculto">. Abrir la indicación de tu preparador</span></button>
     {ab && <Dialogo titulo="Tu preparador te recuerda" cerrar={() => abrir(false)}><p className="leer"><b>{texto}</b></p>{e?.voz && <Escuchar voz={e.voz} grande texto="Escuchar" />}
       {ev?.texto && <p className="suave">La última vez te dijo: «{ev.texto}»</p>}
       {viva && <Link href={`/correccion/${viva.id}`} className="boton lleno"><Trazo n="ver" />Ver mi corrección</Link>}

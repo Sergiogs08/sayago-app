@@ -88,8 +88,10 @@ export class Mesa {
       if (this.marcha) { a.anda(this.ritmo); if (modo !== 'solo' && !this.sueltos) { const q = segundo(a.v.currentTime, desfase, compas); if (q < b.dur) { b.anda(this.ritmo * compas); if (!b.v.seeking && Math.abs(b.v.currentTime - q) > 0.1) b.ir(q) } else b.para() } else b.para() }
     }
     const W = this.caja.clientWidth, H = this.caja.clientHeight, d = Math.min(2.5, devicePixelRatio || 1); if (this.lienzo.width !== Math.round(W * d) || this.lienzo.height !== Math.round(H * d)) { this.lienzo.width = Math.round(W * d); this.lienzo.height = Math.round(H * d) }
-    const todo: Caja = { x: 0, y: 0, w: W, h: H }
-    if (modo === 'lado') { const g = 3, alLado = this.proporcion < 1 || W > H * 1.6, uno: Caja = alLado ? { x: 0, y: 0, w: (W - g) / 2, h: H } : { x: 0, y: 0, w: W, h: (H - g) / 2 }; this.coloca(a, uno, 0, 1, vista); this.coloca(b, alLado ? { ...uno, x: uno.w + g } : { ...uno, y: uno.h + g }, 1, 1, vista) }
+    const todo: Caja = { x: 0, y: 0, w: W, h: H }, alLado = this.proporcion < 1 || W > H * 1.6
+    // la hoja de estilos ajusta el alto y los rótulos a lo que de verdad se ve: uno, dos en fila o uno encima de otro
+    const forma = modo !== 'lado' ? 'uno' : alLado ? 'lado' : 'pila', pr = String(Math.round((forma === 'uno' ? this.proporcion : forma === 'lado' ? this.proporcion * 2 : this.proporcion / 2) * 1000) / 1000); if (this.caja.dataset.forma !== forma) this.caja.dataset.forma = forma; if (a.v.videoWidth && this.caja.style.getPropertyValue('--pr') !== pr) this.caja.style.setProperty('--pr', pr)
+    if (modo === 'lado') { const g = 3, uno: Caja = alLado ? { x: 0, y: 0, w: (W - g) / 2, h: H } : { x: 0, y: 0, w: W, h: (H - g) / 2 }; this.coloca(a, uno, 0, 1, vista); this.coloca(b, alLado ? { ...uno, x: uno.w + g } : { ...uno, y: uno.h + g }, 1, 1, vista) }
     else { this.coloca(a, todo, 0, 1, vista); if (modo === 'capa') this.coloca(b, todo, 1, opacidad, vista); else { b.v.style.visibility = 'hidden'; this.cuadros[1] = null } }
     const x = this.x; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H)
     this.cuadros.forEach((q, i) => {
