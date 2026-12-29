@@ -156,8 +156,8 @@ export const ALCANCE: Record<string, Alcance> = {
 const lejos = (h: Mano, S: V, a: Alcance, k: number): Mano => { const d = menos(h.p, S); if (!a.x) d[0] = 0; const l = largo(d) || 1; return { ...h, p: mas(h.p, por(d, m(a.h![0], a.h![1], k) / l)) } }
 export const alcanza = (id: string, d: Demo): Demo => {
   const de = (k: number) => { const r = ALCANCE[id]?.k; return r ? m(r[0], r[1], k) : k }
-  return { ...d, ...(d.cosas && { cosas: (r, k) => d.cosas!(r, de(k)) }), postura: (k) => {
+  return { ...d, ...(d.cosas && { cosas: (r, k, cambia) => d.cosas!(r, de(k), cambia) }), postura: (k) => {
     const a = ALCANCE[id], p = d.postura(de(k)); if (!a) return p; const y = a.c ? m(a.c[0], a.c[1], k) : 0, z = a.z ? m(a.z[0], a.z[1], k) : 0
-    return { ...p, ...((y || z) && { tronco: { ...p.tronco, cadera: mas(p.tronco.cadera, [0, y, z]) } }), ...(a.h && { manos: (b: Base) => { const h = p.manos(b), [i, z] = Array.isArray(h) ? h : [h, null], l = lejos(i, b.S, a, k); return z ? [l, d.solo ? z : lejos(z, b.D, a, k)] : l } }) }
+    return { ...p, ...((y || z) && { tronco: { ...p.tronco, cadera: mas(p.tronco.cadera, [0, y, z]) } }), ...(a.h && { manos: (b: Base) => { const h = p.manos(b), [i, z] = Array.isArray(h) ? h : [h, null], l = lejos(i, b.S, a, k); return z ? [l, id === 'remo-gorila' ? lejos(z, b.D, a, 0) : d.solo && id !== 'zancada-lateral' ? z : lejos(z, b.D, a, k)] : l } }) }
   } }
 }

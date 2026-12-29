@@ -32,7 +32,7 @@ describe('la vida del atleta', () => {
   it('nada pega saltos de un fotograma a otro en ningún ejercicio', () => {
     const mal: string[] = []
     for (const ej of EJERCICIOS) { const d = DEMOS[ej.id]!, kg = deMuestra(ej); let a: Record<string, [number, number, number]> | null = null, v: Record<string, number> = {}, peor = ['', 0] as [string, number]
-      for (let i = 0; i < CICLO * 30; i++) { const t = i / 30, { r } = plantea(c, d, d.quieto ? 0.5 - 0.5 * Math.cos(t * 1.6) : momento(t, d.baja, ej.id).k, false, kg, 1, aire(t, d.baja)), w: Record<string, number> = {}
+      for (let i = 0; i < CICLO * 30; i++) { const t = i / 30, { r } = plantea(c, d, d.quieto ? 0.5 - 0.5 * Math.cos(t * 1.6) : momento(t, d.baja, ej.id).k, false, kg, 1, aire(t, d.baja, ej.id)), w: Record<string, number> = {}
         for (const h in r.p) if (a) { w[h] = Math.hypot(...menos(r.p[h]!, a[h]!)); if (v[h] !== undefined && Math.abs(w[h]! - v[h]!) > peor[1]) peor = [h, Math.abs(w[h]! - v[h]!)] } a = r.p; v = w }
       if (peor[1] > 0.14) mal.push(`${ej.id} ${peor[0]} ${peor[1].toFixed(2)}`) }
     expect(mal).toEqual([])

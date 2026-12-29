@@ -5,7 +5,7 @@ import { disco, piezaMalla, tubo, type Malla, type Mat, type Pieza } from './mot
 import { instrucciones, tuboM, barraOlimpica, chapa, cierre, clavija, cojin, columna, correa, discoHierro, eje, elegidas, enPlaca, fija, FL, grueso, kilosPlaca, letrero, mancuerna, montante, malla, perfil, puno, rodillo, roldana, torno, type Obra } from './taller.ts'
 
 /** Un ejercicio: postura y material según el recorrido `k`, de 0 (inicio) a 1 (final) */
-export interface Demo { /** la primera mitad es la bajada */ baja: boolean; postura: (k: number) => Postura; cosas?: (r: Resuelto, k: number) => Pieza[]; /** desde dónde se ve mejor, en grados */ giro?: number; alza?: number; /** isométrico: solo respira */ quieto?: boolean; /** alterna los lados en cada repetición */ alterna?: boolean; /** solo trabaja el lado izquierdo */ solo?: boolean }
+export interface Demo { /** la primera mitad es la bajada */ baja: boolean; postura: (k: number) => Postura; cosas?: (r: Resuelto, k: number, cambia?: boolean) => Pieza[]; /** desde dónde se ve mejor, en grados */ giro?: number; alza?: number; /** isométrico: solo respira */ quieto?: boolean; /** alterna los lados en cada repetición */ alterna?: boolean; /** solo trabaja el lado izquierdo */ solo?: boolean }
 
 export const m = (a: number, b: number, k: number) => a + (b - a) * k
 export const DE_PIE = 9.46, X: V = [1, 0, 0]
