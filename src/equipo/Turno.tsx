@@ -13,7 +13,7 @@ export function Siguiente() {
   useEffect(() => { const n = new Set(ps.map((p) => p.id)); if (dentro && [...antes.current].some((q) => !n.has(q))) ponVer(true); antes.current = n }, [ids]) // eslint-disable-line
   // al salir a la lista o entrar en otra pantalla ya ha cumplido
   useEffect(() => { ponVer(false) }, [ruta])
-  if (!ver || !dentro) return null
+  if (!ver || !dentro || ruta.includes('/revision/')) return null
   const p = ps[0]
   return <div className="siguiente" role="status">{p ? <><Link href={p.ir} className="fila-boton"><span className="crece"><span className="suave chica">{ps.length === 1 ? 'Solo queda uno' : `Quedan ${ps.length}. El siguiente`}</span><br /><b>{p.quien}.</b> {p.que}</span><Trazo n="delante" /></Link></> : <Link href="/equipo" className="fila-boton"><span className="crece"><b>Todo resuelto.</b><br /><span className="suave chica">Nadie está esperando nada de ti.</span></span><Trazo n="delante" /></Link>}</div>
 }

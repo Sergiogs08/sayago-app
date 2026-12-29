@@ -1,3 +1,4 @@
+import { cola } from '../dominio/jornada.ts'
 import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'wouter'
 import { diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
@@ -121,6 +122,8 @@ function Responder({rev:r}:{rev:Rev & {id:string}}){
   const [texto,editar]=useState(res?.texto??''), [listo,habilitar]=useState(false)
   const [estado,indicar]=useState(''), [ocupado,bloquear]=useState(false)
   const [propuesta,mostrar]=useState(''), original=useRef(res?.texto??'')
+  const pendientes=cola(d.atletas)
+  const siguiente=pendientes.find(p=>p.cliente!==x.id||p.semana!==r.semana)
   const distinto=original.current!==(res?.texto??'')
   useEffect(()=>{
     let vivo=true
@@ -154,10 +157,22 @@ function Responder({rev:r}:{rev:Rev & {id:string}}){
   return <section className="pila">
     {res&&<p role="status">{d.modo==='demo'?'Respuesta de demostración':d.registros.get(id)?.seq?'Respuesta sincronizada':'Guardada en este dispositivo · pendiente de sincronización'}</p>}
     {distinto&&<div role="alert">La respuesta ha cambiado. Copia tu borrador antes de cargar la versión actual.<button className="boton" onClick={()=>{original.current=res?.texto??'';escribir(original.current)}}>Cargar versión actual</button></div>}
+    <details className="tarjeta pila">
+      <summary>Preparar respuesta</summary>
+      <p className="chica">Completa el texto antes de responder. El plan se edita por separado.</p>
+      <div className="fila envuelve">{['Mantenemos el plan porque','Esta semana ajustamos','Antes de decidir, necesito saber'].map(t=>
+        <button key={t} type="button" className="boton chico" disabled={!listo||ocupado||distinto||texto.length+t.length+3>3000}
+          onClick={()=>escribir(texto+(texto?'\n\n':'')+t+' ')}>{t}…</button>)}</div>
+    </details>
     <label className="campo"><span>Tu respuesta para {x.ficha.nombre}</span><textarea rows={7} maxLength={3000} disabled={!listo||ocupado} value={texto} onChange={e=>escribir(e.target.value)}/></label>
     <p className="suave chica">{estado} · {texto.length}/3000</p>
     {!res&&<button className="boton" onClick={()=>mostrar(propuesta?'':respuestaPropuesta(x,r,d.ejercicios))}>{propuesta?'Ocultar sugerencia':'Ver sugerencia automática'}</button>}
     {propuesta&&<div className="tarjeta pila"><h2>Sugerencia automática</h2><p style={{whiteSpace:'pre-line'}}>{propuesta}</p><button className="boton" disabled={!listo||ocupado||texto.length+propuesta.length+(texto?2:0)>3000} onClick={()=>{escribir(texto?texto+'\n\n'+propuesta:propuesta);mostrar('')}}>Añadir a mi borrador</button></div>}
     <button className="boton principal lleno" disabled={!listo||ocupado||distinto||!texto.trim()||texto.trim()===res?.texto} onClick={()=>void guardar()}>{res?'Guardar respuesta':'Responder revisión'}</button>
+    {res&&texto===res.texto&&!ocupado&&<div className="tarjeta pila">
+      <strong>{pendientes.length?'Por responder · '+pendientes.length:'Revisiones al día'}</strong>
+      {siguiente&&<Link className="boton principal lleno" href={siguiente.enlace}>Siguiente · {siguiente.nombre} · {corta(siguiente.semana)}</Link>}
+      <Link className="boton lleno" href="/equipo">Volver al radar</Link>
+    </div>}
   </section>
 }

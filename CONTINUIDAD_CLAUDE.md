@@ -1,0 +1,34 @@
+# SAYAGO · Relevo del 29 de diciembre
+
+Claude, integra esta rama completa en tu versión de trabajo, conserva los avances de ambas y mejora los flujos tras probarlos. Sergio prioriza ahorrar tiempo al preparador y facilitar cada entrenamiento al asesorado. Respeta la estética, el modelo 3D genérico y la aprobación manual de planes.
+
+## Integración
+
+1. Comprueba el estado del repositorio y guarda tu trabajo en una rama. Ejecuta git fetch origin. Compara los historiales de tu HEAD y origin/codex/sayago-revisiones-20261229 con git log --left-right --cherry-pick --oneline HEAD...origin/codex/sayago-revisiones-20261229.
+2. La base es 780aedcb0ffd426a7281c96f1f37f1d36de1a7f8 de codex/sayago-coach-20261227. Si partes de la rama de Claude, revisa también los cambios anteriores de Codex. Aplicar solo el último commit puede dejar fuera Radar, planes, pagos, progreso, calendario y cambios del 28. Haz la integración en una rama temporal con git merge --no-commit --no-ff origin/codex/sayago-revisiones-20261229. Resuelve conflictos por funcionalidad. Evita reemplazar carpetas enteras. Para deshacer una fusión pendiente usa git merge --abort.
+3. Sigue el gestor del lockfile. Ejecuta typecheck, test, build y build:pruebas del package.json. Revisa cambios de esquema, permisos y variables de entorno por separado antes de desplegar. No publiques ni migres datos reales durante la validación.
+
+## Cambios de esta entrega
+
+- Equipo y Jornada muestran revisiones sin respuesta, enlaces por semana, clientes con borradores y aviso de deuda. La cola de dominio/jornada.ts prioriza cualquier texto en molestias y luego antigüedad. «Ninguna» también cuenta como texto. Sustituye esta aproximación por un campo explícito en el formulario compatible con los registros anteriores. No clasifiques gravedad automáticamente.
+- Revision incorpora frases editables y acceso al siguiente caso al guardar. Turno evita superponer otro siguiente en la revisión. El guardado local puede preceder a la confirmación remota. Mantén visibles los errores y prueba dos dispositivos. Balance ya permite comparar semanas y consultar la respuesta anterior.
+- Hoy distingue entrenos nocturnos, pausas y sesiones terminadas. Ver sesión incluye su ID. Aún falta una preferencia de horarios por día y turno.
+- Negocio distingue deuda vencida global de pendientes del mes. El almacenamiento sigue usando notas cuota-v1-. Esta entrega no cambia la base de datos.
+
+## Pruebas y criterios de aceptación
+
+Se comprobó sintaxis TS/TSX de los cambios, tipos estrictos de jornada.ts y dos pruebas de lógica con Node adaptando el import de Vitest. Falta ejecutar la suite real, build y UI. La caché local de dependencias no permitió instalar Vitest completo.
+
+- Con datos ficticios prueba cero clientes, dos semanas del mismo cliente, molestias en blanco, una respuesta previamente guardada y una respuesta concurrente. La cola debe avanzar sin mezclar borradores. Repite al perder conexión y restaurarla. Verifica la llegada al atleta y ausencia de duplicados.
+- A las 22 h prueba descanso, pausa, sesión pendiente, abierta y terminada. Con dos sesiones el mismo día verifica el ID del enlace. En iOS y Android valida instalación, recepción push, cámara, guardado y recuperación tras cierre.
+- Compara enero y diciembre con deudas anteriores, cuotas anuladas y cobros tardíos. Verifica el filtro por cliente.
+- Prueba en entorno aislado con dos atletas y un preparador. Verifica permisos de fotos, vídeos, notas, cuotas y revocación del acceso. No uses datos reales en capturas o tests.
+
+## Trabajo pendiente por prioridad
+
+1. Fiabilidad. Validar sincronización, recuperación, permisos y restauración. Medir carga, errores y consumo 3D. Revisar la interfaz desplegada a 375, 430 y 1440 px, teclado, contraste y modo oscuro.
+2. Preparador. Unificar Radar y jornada sin acciones duplicadas. Añadir seguimiento de decisiones con motivo, fecha de reevaluación, resultado y vínculo a la versión del plan. Bandeja de vídeo con estados, comentario por segundo y última corrección en Entreno. Avisos configurables y agrupados.
+3. Planificación. Edición masiva de semanas, RIR y descargas, recuento directo e indirecto separado, comparación de versiones y vista del atleta. Nutrición con alimentos bloqueados, sustituciones autorizadas y diferencias de macros antes de aprobar. Verifica primero qué cubren los editores actuales.
+4. Negocio. Tabla privada de cuotas y pagos con migración idempotente, conciliación por ID e importes, copia y reversión. Recurrencia, renovaciones y exportación. No borrar notas antiguas hasta verificar la migración.
+5. Atleta. Medir toques por serie, mejorar registro rápido y recuperación offline, horarios personales, compra semanal, fotos comparables y mensajes vinculados. Evolucionar Arena, pasaporte y 3D después de validar los recorridos diarios. No inferir crecimiento o recuperación de un músculo a partir de series.
+6. Entrega a Sergio. Resume por commit lo integrado, pruebas reales, defectos pendientes, capturas de ambos perfiles y reversión. Distingue código, despliegue y verificación real.

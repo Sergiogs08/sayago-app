@@ -1,3 +1,4 @@
+import { tramo } from '../dominio/jornada.ts'
 import { SalaHoy } from './SalaHoy.tsx'
 import { AvisoResumen } from '../progreso/AvisoResumen.tsx'
 import { useEffect, useMemo } from 'react'
@@ -67,8 +68,8 @@ export function Hoy() {
       <div className="pila ancha">
       {r&&<Semana r={r} f={f}/>}
       <div className="sg-panel">
-        <div className="fila entre"><h2>{abierta?'En entrenamiento':hora>=20?'Cierre del día':completada?'Después del entreno':hora<12?'Esta mañana':'Tu tarde'}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro →</Link></div>
-        {abierta?<p>{series(abierta).length} series guardadas · {abierta.nombre}</p>:completada?<Link className="sg-review" href="/progreso/historial">{completada.nombre} · {series(completada).length} series · Ver sesión →</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar →</Link>:null}
+        <div className="fila entre"><h2>{tramo(hora,!!abierta,!!completada,!!dia&&!parado&&!sem?.despues&&dia.items.length>0)}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro →</Link></div>
+        {abierta?<p>{series(abierta).length} series guardadas · {abierta.nombre}</p>:completada?<Link className="sg-review" href={'/progreso/historial?sesion='+encodeURIComponent(completada.id)}>{completada.nombre} · {series(completada).length} series · Ver sesión →</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar →</Link>:null}
         <div className="sg-grid">
           <Link href="/dieta"><span>Nutrición</span><strong>{ob&&lleva?num(lleva.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' / '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
           {d.ampliado(x.id)?<button type="button" disabled={(dd?.agua??0)>=15} onClick={()=>void agua()}><span>Agua · + 250 ml</span><strong aria-live="polite">{num(dd?.agua??0,2)} L</strong></button>:<Link href="/permiso"><span>Agua y sueño</span><strong>Activar</strong></Link>}

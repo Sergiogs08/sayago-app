@@ -1,3 +1,4 @@
+import { Jornada } from './Jornada.tsx'
 import {Agenda} from './Planificacion.tsx'
 import { agrupar, normalizar, señalesUnicas } from './radar.ts'
 import './radar.css'
@@ -43,7 +44,8 @@ export function Equipo({clientes=false}:{clientes?:boolean}) {
     <Lamina titulo={clientes?"Clientes":"Radar"} ancho={1180} alto={xs.length ? 32 : 66} pose={xs.length ? { giro: 22, y: 1.04, alto: 1.24, oro } : { giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta={xs.length ? 'Lo que ha entrenado tu equipo esta semana, resaltado' : 'Figura'} portada={xs.length && !clientes ? <header><h1>Radar</h1><p>{entrenan} de {xs.length} han entrenado esta semana</p></header> : cab}>
       <div className="pila ancha">
         {!!xs.length && !clientes && <>
-          {ps[0]&&<Link className="boton principal lleno" href={ps[0].ir}>Empezar jornada · {ps[0].quien}</Link>}
+          <Jornada/>
+          {ps[0]&&ps[0].clase!=='revision'&&<Link className="boton principal lleno" href={ps[0].ir}>Otro pendiente · {ps[0].quien}</Link>}
           <details className="tarjeta sg-estudio"><summary>Mesa de revisión · {xs.length} clientes</summary>
             <table><caption>Semana en curso · prioridad por pendientes</caption>
             <thead><tr><th>Atleta</th><th>Sesiones cerradas</th><th>Siguiente acción</th><th>Accesos</th></tr></thead>
