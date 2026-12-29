@@ -4,7 +4,8 @@ do $$ declare suyas text[]; begin
   select array_agg(distinct m[1]) into suyas from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''(\w+)''', 'g') m where c.conrelid = 'public.registros'::regclass and c.conname = 'registros_clase_check';
   if coalesce(cardinality(suyas), 0) < 20 then raise exception 'No encuentro la lista de clases'; end if;
   alter table public.registros drop constraint registros_clase_check;
-  execute format('alter table public.registros add constraint registros_clase_check check (clase = any (%L::text[]))', suyas || array['toma', 'correccion', 'acuse', 'evaluacion', 'pasaporte', 'eco', 'cine']);
+  -- Una a una y con su ::text, como las escribe Postgres: hay migraciones que buscan un nombre dentro de la lista
+  execute 'alter table public.registros add constraint registros_clase_check check (clase in (' || (select string_agg(quote_literal(k), ', ') from unnest(suyas || array['toma', 'correccion', 'acuse', 'evaluacion', 'pasaporte', 'eco', 'cine']) k) || '))';
 end $$;
 
 -- Archivos: uno por carpeta de atleta. Sin regla de cambio a propósito: un original subido no se puede reescribir, solo borrar.
