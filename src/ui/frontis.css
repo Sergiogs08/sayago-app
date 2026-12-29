@@ -21,3 +21,8 @@
 }
 .quieto .frontis img { transition: none; }
 @media (prefers-reduced-motion: reduce) { .frontis img { transition: none; } }
+/* móviles bajos: la foto se queda arriba y el formulario, sobre negro */
+@media (max-width: 899px) and (min-height: 561px) and (max-height: 740px) {
+  .portico .frontis { height: 52svh; } .frontis img { object-position: 50% 12%; } .frontis::after { background: linear-gradient(rgb(8 9 11 / 0.3), rgb(8 9 11 / 0.12) 22%, rgb(8 9 11 / 0.86) 44%, #08090b 70%); }
+  .portico-dentro { gap: 14px; } .rotulo { font-size: min(13vw, 54px); } .portico h1 { font-size: 22px; } .portico form { gap: 10px; } .portico .enlaces .enlace { font-size: 14px; }
+}
