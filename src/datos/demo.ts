@@ -1,5 +1,6 @@
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
-import { dietaDe, diferencias } from '../dominio/analisis.ts'
+import { dietaDe, diferencias, expediente } from '../dominio/analisis.ts'
+import { proponer, rango } from '../dominio/cine.ts'
 import { diaSemana, hoy, lunes, sumar, num } from '../dominio/fechas.ts'
 import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, PautaSemana, Registro, Revision, Rutina, Serie, Sesion, Mensaje, Tarea, Figura, Toma } from '../dominio/tipos.ts'
 
@@ -197,7 +198,7 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
       : p.id === 'a04' ? [[false, 'Me molesta un poco el hombro al bajar en el press. ¿Lo dejo?', -1, 18]] : p.id === 'a08' ? [[true, '¿Qué tal la semana?', -3, 10], [false, 'Muy bien, aunque la prensa siempre está ocupada.', -3, 12]] : []
     charla.forEach(([mio, texto, d, h], i) => mensajes.push({ id: `${p.id}-m${i}`, atletaId: p.id, autorId: mio ? PREPARADOR : p.id, texto, creado: new Date(ts(sumar(ref, d), h)).toISOString(), leido: i === charla.length - 1 ? null : new Date(ts(sumar(ref, d), h, 30)).toISOString() }))
   })
-  estudioDemo(ref, ts, poner)
+  estudioDemo(ref, ts, poner); cineDemo(ref, ts, poner, out)
   return { registros: out, mensajes }
 }
 /** Coaching Studio en marcha: un ciclo a medias en Marcos, otro cerrado en Elena y una serie sin mirar en Carmen */
@@ -222,4 +223,15 @@ function estudioDemo(ref: string, ts: (f: string, h: number, m?: number) => numb
   poner('evaluacion', 'a08-ev1', 'a08', { ejercicioId: 'sentadilla', tomaId: 'a08-tm5', correccionId: 'a08-co1', veredicto: 'conseguida', notas: { k1: 3, k2: 2 }, texto: 'Ahora sí. Sube peso con calma y no pierdas esto.', at: en(-20, 21) }, at(-20, 21), PREPARADOR)
   poner('plantilla', 'ind-1', null, { tipo: 'indicacion', nombre: 'Baja un palmo más', creada: sumar(ref, -40), texto: 'Baja un palmo más y sube sin rebotar.', ejercicioId: 'sentadilla', error: 'Poca profundidad' }, at(-40, 10), PREPARADOR)
   poner('plantilla', 'ind-2', null, { tipo: 'indicacion', nombre: 'Hombros atrás', creada: sumar(ref, -30), texto: 'Hombros atrás y abajo antes de sacar la barra.', ejercicioId: 'press-banca', error: 'Hombros adelantados' }, at(-30, 10), PREPARADOR)
+}
+/** Una revisión montada con sus propios datos, señalada encima. Sin voz: en la demostración nadie habla por el preparador. */
+function cineDemo(ref: string, ts: (f: string, h: number, m?: number) => number, poner: <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K], at: number, autor: string) => void, out: Registro[]) {
+  const l = sumar(lunes(ref), -7), at = ts(sumar(ref, -1), 9), cuando = new Date(at).toISOString(), ej = new Map(EJERCICIOS.map((e) => [e.id, e]))
+  for (const id of ['a01', 'a08']) {
+    const x = expediente(id, out.filter((r) => r.atletaId === id), ref); if (!x) continue
+    const escenas = proponer(x, l, ej).filter((e) => e.id !== 'siguiente'), v = escenas.find((e) => e.tipo === 'video')
+    escenas.push({ id: 'texto-demo', tipo: 'texto', titulo: 'Para la semana que viene', puntos: ['Mantén los kilos y busca una repetición más en cada serie.', 'Duerme una hora más las noches antes de pierna.'] })
+    const figuras: Figura[] = v && id === 'a01' ? [{ id: 'd1', tipo: 'circulo', c: 0, g: 2, p: [5300, 4500, 6500, 5300], en: 0, dura: -1, esc: v.id }] : []
+    poner('cine', `${id}-ci1`, id, { titulo: `Semana del ${rango(l)}`, semana: l, escenas, figuras, estado: 'enviada', creada: cuando, enviada: cuando, lista: cuando }, at, PREPARADOR)
+  }
 }

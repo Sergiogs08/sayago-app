@@ -26,6 +26,7 @@ import { Barra, Lamina } from '../ui/piezas.tsx'
 import { empezar, enCurso } from './acciones.ts'
 import { Primeros, pasosPrimeros } from './Primeros.tsx'
 import { correccionesDe } from '../dominio/tecnica.ts'
+import { minutos, sinVer } from '../dominio/cine.ts'
 import { Pasos, Peso, TuDia } from './MiDia.tsx'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
@@ -36,7 +37,7 @@ export function Hoy() {
   const r = x.rutina?.contenido ?? null, dia = r && planDeHoy(r, f), ej = d.ejercicios, sem = r && semanaBloque(r, f)
   const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && s.fin && s.diaId === dia?.id), ses = abierta ?? hecha
   const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), sig = modoDe(x.dieta?.contenido) === 'cerrada' ? comidas?.comidas.find((c) => !dd?.comidas[c.id]) : undefined, ob = sig || (x.dieta && modoDe(x.dieta.contenido) === 'cerrada') ? null : objetivo(x, f, d.alimentos), lleva = ob ? diario(x, f, d.alimentos).v : null
-  const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id), corr = correccionesDe(x)
+  const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id), corr = correccionesDe(x), cine = sinVer(x)[0]
   const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
@@ -64,7 +65,8 @@ export function Hoy() {
         <div className="pila ancha">
           {!r && <><Primeros /><ProponerAvisos /></>}
           <AvisoResumen />
-          {(corr.length > 0 || sin > 0 || pend || cambio || x.siguiente) && <section className="pila junta">
+          {(corr.length > 0 || cine || sin > 0 || pend || cambio || x.siguiente) && <section className="pila junta">
+            {cine && <Link href={`/cine/${cine.id}`} className="tarjeta fila aviso-tecnica" style={{ textDecoration: 'none' }}><Trazo n="claqueta" /><span className="crece"><b>{cine.titulo}</b><br /><span className="suave chica">{cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}` : 'Tu preparador te ha montado la revisión'}</span></span></Link>}
             {corr.map(({ c, e, t }) => <Link key={c.id} href={`/correccion/${c.id}`} className="tarjeta fila aviso-tecnica" style={{ textDecoration: 'none' }}>{t?.mini ? <span className="mini-toma"><img src={t.mini} alt="" /><Trazo n="ver" /></span> : <Trazo n="ver" />}<span className="crece"><b>{e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo}</b><br /><span className="suave chica">{e === 'enviada' ? 'Corrección nueva de tu preparador' : e === 'conseguida' ? 'Tu preparador la da por buena' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}` : 'Grábalo la próxima vez que lo hagas'}</span></span></Link>)}
             {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
             {pend && <Link href="/revision/enviar" className="tarjeta" style={{ textDecoration: 'none' }}><b>Toca enviar la revisión</b><br /><span className="suave chica">Semana del {corta(pend)}. Tardas un minuto.</span></Link>}

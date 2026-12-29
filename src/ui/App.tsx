@@ -31,6 +31,7 @@ import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
+const PaginaCine = lazy(() => import('../estudio/Cine.tsx').then((m) => ({ default: m.PaginaCine })))
 const Tecnica = lazy(() => import('../estudio/Tecnica.tsx').then((m) => ({ default: m.Tecnica })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
@@ -76,7 +77,7 @@ function Raiz() {
 
 type Destino = readonly [string, string, Icono_]
 const ATLETA: Destino[] = [['/hoy', 'Hoy', 'hoy'], ['/entreno', 'Entreno', 'entreno'], ['/dieta', 'Dieta', 'dieta'], ['/cuerpo', 'Cuerpo', 'cuerpo'], ['/progreso', 'Progreso', 'progreso'], ['/revision', 'Revisión', 'revision']]
-const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
+const PREP: Destino[] = [['/equipo', 'Equipo', 'equipo'], ['/estudio', 'Estudio', 'estudio'], ['/mensajes', 'Mensajes', 'mensajes'], ['/biblioteca', 'Biblioteca', 'biblioteca'], ['/ajustes', 'Ajustes', 'ajustes']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
@@ -117,6 +118,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
               <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={p.que} /></Suspense>}</Route>
               <Route path="/correccion/:id">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
+              <Route path="/cine/:id?">{(p) => p.id ? <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><PaginaCine id={p.id} /></Suspense> : <Redirect to="/revision" replace />}</Route>
               <Route path="/permiso">{d.tecnica(yo) ? <Redirect to={new URLSearchParams(location.search).get('para') === 'tecnica' ? '/tecnica' : '/dia'} replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
@@ -126,7 +128,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) || (r === '/entreno' && /^\/(tecnica|correccion)/.test(ruta)) || (r === '/revision' && ruta.startsWith('/cine')) || (r === '/estudio' && /^\/equipo\/[^/]+\/(estudio)/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={ruta === r || ruta.startsWith(r + '/') || (r === '/cuerpo' && ruta.startsWith('/medidas')) || (r === '/hoy' && /^\/(dia|cuestionario)/.test(ruta)) || (r === '/entreno' && /^\/(tecnica|correccion)/.test(ruta)) || (r === '/revision' && ruta.startsWith('/cine')) || (r === '/estudio' && /^\/equipo\/[^/]+\/estudio/.test(ruta)) ? 'page' : undefined}><Icono n={i} />{t}{prep && i === 'equipo' && d.pendientesMios.length > 0 && <b className="cuenta" aria-label={`${d.pendientesMios.length} pendientes`}>{d.pendientesMios.length}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>

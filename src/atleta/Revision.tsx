@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
@@ -7,7 +7,10 @@ import type { Revision as Rev } from '../dominio/tipos.ts'
 import { respuestaPropuesta } from '../dominio/copiloto.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { oroSemana } from '../escena/oro.ts'
+import { Trazo } from '../ui/iconos.tsx'
 import { Dato, Lamina } from '../ui/piezas.tsx'
+
+const EnVideo = lazy(() => import('../estudio/Cine.tsx').then((m) => ({ default: m.EnVideo })))
 
 export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'Sueño', 'Malo', 'Muy bueno'], ['hambre', 'Hambre', 'Nada', 'Mucha'], ['estres', 'Estrés', 'Nada', 'Mucho'], ['agujetas', 'Agujetas', 'Nada', 'Muchas'], ['dieta', 'He seguido la dieta', 'Nada', 'Todo']] as const
 type Notas = Record<(typeof PREGUNTAS)[number][0], number>
@@ -25,6 +28,7 @@ export function Revision({ que }: { que?: string }) {
       </>}>
       <div className="pila ancha">
         {pend && soyPreparador && <p>Falta la de la semana del {corta(pend)}.</p>}
+        {(soyPreparador || x.cines.length > 0) && <Suspense><EnVideo /></Suspense>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
         <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>
         {!x.revisiones.length && <p className="suave">Todavía no hay ninguna revisión enviada.</p>}
@@ -59,10 +63,11 @@ function EnDatos({ x, semana }: { x: Expediente; semana: string }) {
 }
 function Una({ rev: r }: { rev: Rev & { id: string } }) {
   const { d, x, base, soyPreparador } = useSujeto()
-  const { avisar } = useMarco(), res = x.respuestas.get(r.id), [t, pon] = useState(res?.texto ?? '')
+  const { avisar } = useMarco(), res = x.respuestas.get(r.id), cine = x.cines.findLast((c) => c.semana === r.semana && c.estado === 'enviada' && c.lista), [t, pon] = useState(res?.texto ?? '')
   return (
     <Lamina titulo={`Semana del ${corta(r.semana)}`}><div className="pila ancha">
       <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">Enviada el {larga(r.enviada.slice(0, 10))}</p></header>
+      {cine && <Link href={`${base}/cine/${cine.id}`} className="boton principal lleno"><Trazo n="claqueta" />{soyPreparador ? 'Ver tu revisión en vídeo' : 'Ver la revisión en vídeo'}</Link>}
       <EnDatos x={x} semana={r.semana} />
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
