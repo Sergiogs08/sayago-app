@@ -116,3 +116,18 @@ Calculado con `git merge-tree`, sin fusionar nada, el 29/12/2026:
 - En `Logros.tsx` y `Temporada.tsx`, quedarse con esta versión: la otra conserva el reto entre personas.
 - En `vite.config.ts` hacen falta las dos cosas: lo de la otra rama y la separación de `arena-3d`.
 - `aplicar` y la lista de clases: ver la migración, arriba.
+
+## Pruebas del 29/12/2026
+
+| Qué | Resultado |
+| --- | --- |
+| `npx vitest run` sin servidor | 335 de 335 |
+| `tests/servidor.test.ts`, Supabase local, con la migración sola y encima de la de Estudio | 55 de 55 en ambos casos |
+| `npm run build` y `npm run build:pruebas` | Bien |
+| `arena.mjs`: 13 salas, uso, 3D y preparador, a 360, 390 y 1440 | Bien |
+| `progreso.mjs`, `publicada.mjs`, `caida.mjs`, `avisos.mjs`, `ayudas.mjs`, `escaner.mjs`, `nutricion.mjs` | Bien |
+| `contraste.mjs` con `GRUPO=arena` y `GRUPO=taller`, claro y oscuro | Bien, AA |
+
+**Recorridos que ya fallaban en `4fe215b` y siguen igual**: `botones`, `contraste` del preparador, `copiloto`, `gimnasio`, `medidas`, `moviles`, `movimiento`, `pausas`, `series`, `turno`, `camara`, `version`, `fallos` y `asesoria`. La mayoría se para porque la guía se abre sola encima del menú o porque buscan enlaces que ya cambiaron de sitio. Con la guía dada por vista y las versiones de `claude/optimistic-newton-pr3yp3`, `medidas`, `moviles` y `turno` pasan sobre esta rama; `gimnasio`, `pausas` y `series` piden cosas que solo existen allí.
+
+**Sin probar**: móviles de verdad, fluidez del 3D con tarjeta gráfica, grabar la voz con un micrófono real y avisos en un teléfono.

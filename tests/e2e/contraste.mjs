@@ -15,7 +15,7 @@ const mira = async (rol, tema, w) => {
   await ctx.addInitScript((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), tema)
   await p.goto(U); await p.getByText('Entrar como ' + (ENTRA[rol] ?? rol)).click(); await p.locator('.nav').waitFor(); let n = 0, min = 99
   for (const r of RUTAS[rol]) {
-    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350); if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor()
+    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350); if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor(); if (await p.locator('.escenario').count()) await p.locator('.escenario:not([data-e="abre"])').waitFor()
     for (let k = 0; k < 6; k++) {
       const sigue = await p.evaluate((k) => { const c = document.querySelector('.cuerpo-hoja, .marcha'); if (!c) return k === 0; const y = k * (c.clientHeight - 80); if (k && y > c.scrollHeight - c.clientHeight + c.clientHeight - 80) return false; c.scrollTo(0, y); return true }, k); if (!sigue) break
       await p.waitForTimeout(60)
