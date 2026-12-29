@@ -4,7 +4,7 @@ import { largo, mas, menos, por, type V } from './mates.ts'
 
 /** Cuánto se separa la barra del cuerpo para rozarlo sin atravesarlo, en once momentos del recorrido (decímetros).
     `d`: hacia dónde se aparta. `r`: el brazo va estirado, así que la mano gira alrededor del hombro en vez de alejarse de él.
-    Sale de `tools/maniqui/roce.mts`, que mide la barra contra la piel. No se toca a mano */
+    Sale de `tools/maniqui/roce.mts`, que mide la barra contra la piel. Después se repasaron a mano remo-multipower, remo-polea-ancho, peso-muerto-sumo y elevacion-frontal-polea: al volver a generarla, mira esas cuatro */
 export interface Roce { d: V; r?: boolean; t?: number[] }
 export const ROCE: Record<string, Roce> = {
   'curl-barra': { d: [0, 0, 1], r: true, t: [0.66, 0.53, 0.31, 0.08, 0, 0, 0, 0, 0, 0, 0] },
