@@ -49,8 +49,8 @@ export function Chat({ atletaId, con, volver, dentro }: { atletaId: string; con:
           {t.trim() ? <button className="boton principal">Enviar</button> : <button type="button" className="boton redondo" aria-label="Grabar nota de voz" onClick={() => void hablar()}><Trazo n="micro" /></button>}</>}
       </form>}>
       <div className="pila">
-        {d.modo === 'servidor' && <Suspense fallback={null}><Esperan atletaId={atletaId} base={yo === atletaId ? '' : `/equipo/${atletaId}`} /></Suspense>}
         <header>{volver && <Link href={volver} className="enlace">Volver</Link>}<h1 className={dentro ? 'oculto' : ''}>{con}</h1></header>
+        {d.modo === 'servidor' && <Suspense fallback={null}><Esperan atletaId={atletaId} base={yo === atletaId ? '' : `/equipo/${atletaId}`} /></Suspense>}
         {!ms.length && <p className="suave">Todavía no hay mensajes. Solo vosotros dos podéis leer esta conversación. Los vídeos, fotos y audios se borran solos a los 60 días.</p>}
         <ol className="charla" aria-live="polite">{ms.map((m, i) => { const mio = m.autorId === yo, f = dia(m.creado), a = m.adjunto; return (
           <li key={m.id} className={(mio ? 'mio' : '') + (a && a.tipo !== 'audio' && !a.borrado ? ' con-archivo' : '')}>{(!i || dia(ms[i - 1]!.creado) !== f) && <p className="suave dia">{f}</p>}<div>
