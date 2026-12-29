@@ -7,6 +7,7 @@ import { corta, hace, hoy, iso, lunes, sumar } from '../dominio/fechas.ts'
 import { prepara } from '../dominio/pista.ts'
 import { archivosDe } from '../dominio/tecnica.ts'
 import type { Cine, Escena, Modo2 } from '../dominio/tipos.ts'
+import { motor } from '../escena/motor.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Confirmar, Dialogo, Lamina } from '../ui/piezas.tsx'
@@ -49,12 +50,13 @@ export function Sala({ c: llega, x, visto, donde, desde }: { c: Cine; x: Expedie
   const andar = async () => { const q = rel.current; if (!q || !tab.current) return; try { await q.anda(); tab.current.marcha = true; tab.current.pide(); if (m.current) { m.current.marcha = true; m.current.pide() } } catch { /* el navegador pide otro toque */ } pinta() }
   const alternar = () => { if (!listo) return; if (!guiada) { if (enVideo && m.current) { if (m.current.marcha) m.current.para(); else m.current.anda() } return pinta() } if (rel.current?.marcha) { rel.current.para(); tab.current!.marcha = false; if (m.current) { m.current.marcha = false; m.current.pide() } pinta() } else void andar() }
   const saltar = (ms: number) => { rel.current?.ir(ms); tab.current?.pide(); m.current?.pide(); pinta() }
-  const aEscena = (k: number, ms: number | null) => { history.replaceState(null, '', '#' + encodeURIComponent(c.escenas[k]!.id)); if (n && ms !== null) { if (libre) { ponLibre(false); setTimeout(() => { saltar(ms); void andar() }, 80) } else { saltar(ms); void andar() } } else { ponLibre(true); ponAqui(k) } }
+  // En el móvil los capítulos quedan debajo: al tocar uno, lo que cambia tiene que verse
+  const pantalla = useRef<HTMLDivElement>(null), aEscena = (k: number, ms: number | null) => { pantalla.current?.scrollIntoView({ block: 'nearest', behavior: motor.quieto ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + encodeURIComponent(c.escenas[k]!.id)); if (n && ms !== null) { if (libre) { ponLibre(false); setTimeout(() => { saltar(ms); void andar() }, 80) } else { saltar(ms); void andar() } } else { ponLibre(true); ponAqui(k) } }
   const paso = (s: number) => { if (guiada) { const xs = caps.filter((q) => q.t !== null), k = xs.findLastIndex((q) => q.t! <= t + 50), q = s < 0 && t - (xs[k]?.t ?? 0) > 2500 ? xs[k] : xs[Math.max(0, Math.min(xs.length - 1, k + s))]; if (q) saltar(q.t!) } else ponAqui(Math.max(0, Math.min(c.escenas.length - 1, i + s))) }
   const tecla = useRef<(q: KeyboardEvent) => void>(() => {}); tecla.current = (q) => { if ((q.target as Element).closest('input, textarea, select, button, a') || (document.querySelector('dialog[open]') && !tab.current)) return; const f = q.key === ' ' ? alternar : q.key === 'ArrowLeft' ? () => paso(-1) : q.key === 'ArrowRight' ? () => paso(1) : null; if (f) { q.preventDefault(); f() } }
   useEffect(() => { const f = (q: KeyboardEvent) => tecla.current(q); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const pasa = useRef<number | null>(null), actual = guiada ? caps.findLastIndex((q) => q.t !== null && q.t <= t + 50) : caps.findIndex((q) => q.escena === i)
-  return <div className="sala-cine"><div className="sala-pantalla">
+  return <div className="sala-cine"><div className="sala-pantalla" ref={pantalla}>
     <Plato e={e} x={x} semana={c.semana} modo={modo} opacidad={opacidad} vivo={!guiada} mesa={(q) => { ponM(q); if (q) { q.alCambiar = pinta; montar(q) } }} tablero={(q) => { tab.current = q }} data-guiada={guiada || undefined}
       onPointerDown={(q) => { pasa.current = q.clientX }} onPointerUp={(q) => { const dx = q.clientX - (pasa.current ?? q.clientX); pasa.current = null; if ((q.target as Element).closest('button')) return; if (!guiada && Math.abs(dx) > 50) paso(dx < 0 ? 1 : -1); else if (Math.abs(dx) < 8 && (guiada || enVideo)) alternar() }}>
       {n?.voz && <video ref={medio} className={'cara' + (n.voz.imagen ? '' : ' solo-voz')} src={voz.url || undefined} playsInline preload="auto" hidden={!guiada} />}

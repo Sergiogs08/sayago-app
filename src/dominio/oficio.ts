@@ -8,25 +8,25 @@ export interface Intervencion { at: string; clase: 'correccion' | 'evaluacion' |
 export interface Oficio {
   mes: string; correcciones: number; /** de ellas, con voz */ narradas: number; /** han vuelto a grabarse y se han valorado */ reevaluadas: number; conseguidas: number; casi: number; todavia: number
   /** horas de media (mediana) desde que llega la serie hasta que sale la corrección */ respuesta: number | null; /** días hasta darla por conseguida (mediana) */ resolucion: number | null; /** grabaciones que ha hecho falta pedir (media) */ intentos: number | null
-  ecos: number; cines: number; atletas: number
+  ecos: number; cines: number; /** con algo hecho */ atletas: number; /** con una corrección enviada */ corregidos: number
 }
 export const mediana = (xs: number[]) => { if (!xs.length) return null; const o = [...xs].sort((a, b) => a - b), m = o.length >> 1; return o.length % 2 ? o[m]! : (o[m - 1]! + o[m]!) / 2 }
 const horas = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 36e5
 const enMes = (at: string | undefined, mes: string) => !!at && iso(new Date(at)).startsWith(mes)
 
 export function oficio(xs: Expediente[], mes: string): Oficio {
-  const o: Oficio = { mes, correcciones: 0, narradas: 0, reevaluadas: 0, conseguidas: 0, casi: 0, todavia: 0, respuesta: null, resolucion: null, intentos: null, ecos: 0, cines: 0, atletas: 0 }, resp: number[] = [], resol: number[] = [], tomas: number[] = []
+  const o: Oficio = { mes, correcciones: 0, narradas: 0, reevaluadas: 0, conseguidas: 0, casi: 0, todavia: 0, respuesta: null, resolucion: null, intentos: null, ecos: 0, cines: 0, atletas: 0, corregidos: 0 }, resp: number[] = [], resol: number[] = [], tomas: number[] = []
   for (const x of xs) {
-    let toca = false
+    let toca = false, corregido = false
     const de = new Map(x.tomas.map((t) => [t.id, t]))
     for (const c of x.correcciones) if (c.estado !== 'borrador') {
-      if (enMes(c.enviada, mes)) { o.correcciones++; toca = true; if (c.narracion) o.narradas++; const t = de.get(c.tomaId); if (t) resp.push(Math.max(0, horas(t.lista ?? t.creada, c.enviada!))) }
+      if (enMes(c.enviada, mes)) { o.correcciones++; toca = corregido = true; if (c.narracion) o.narradas++; const t = de.get(c.tomaId); if (t) resp.push(Math.max(0, horas(t.lista ?? t.creada, c.enviada!))) }
       const e = evaluacionDe(x, c.id); if (e?.veredicto === 'conseguida' && enMes(e.at, mes)) { const h = hilo(x, c), van = new Set(h.slice(0, h.findIndex((k) => k.id === c.id) + 1).map((k) => k.id)); resol.push(Math.max(0, horas(h[0]!.enviada ?? h[0]!.creada, e.at) / 24)); tomas.push(x.tomas.filter((t) => t.de && van.has(t.de)).length || 1) }
     }
     for (const e of x.evaluaciones) if (e.correccionId && enMes(e.at, mes)) { o.reevaluadas++; toca = true; if (e.veredicto === 'conseguida') o.conseguidas++; else if (e.veredicto === 'casi') o.casi++; else if (e.veredicto === 'todavia') o.todavia++ }
     for (const e of x.ecos) if (enMes(e.creada, mes)) { o.ecos++; toca = true }
     for (const c of x.cines) if (enMes(c.enviada, mes)) { o.cines++; toca = true }
-    if (toca) o.atletas++
+    if (toca) o.atletas++; if (corregido) o.corregidos++
   }
   o.respuesta = mediana(resp); o.resolucion = mediana(resol); o.intentos = tomas.length ? tomas.reduce((a, b) => a + b, 0) / tomas.length : null
   return o
@@ -59,7 +59,7 @@ export function porError(xs: Expediente[], ejercicioId?: string) {
 export function resumenMes(o: Oficio, antes?: Oficio): string[] {
   const r: string[] = [], n = (k: number, uno: string, dos: string) => `${k} ${k === 1 ? uno : dos}`
   if (!o.correcciones && !o.reevaluadas && !o.ecos && !o.cines) return ['Este mes todavía no hay nada registrado.']
-  if (o.correcciones) r.push(`${n(o.correcciones, 'corrección enviada', 'correcciones enviadas')}${o.narradas ? `, ${o.narradas} con tu voz` : ''}, a ${n(o.atletas, 'persona', 'personas')}.${antes?.correcciones ? ` El mes anterior fueron ${antes.correcciones}.` : ''}`)
+  if (o.correcciones) r.push(`${n(o.correcciones, 'corrección enviada', 'correcciones enviadas')}${o.narradas ? `, ${o.narradas} con tu voz` : ''}, a ${n(o.corregidos, 'persona', 'personas')}.${antes?.correcciones ? ` El mes anterior fueron ${antes.correcciones}.` : ''}`)
   if (o.reevaluadas) r.push(`${n(o.reevaluadas, 'grabación valorada', 'grabaciones valoradas')}: ${n(o.conseguidas, 'conseguida', 'conseguidas')}, ${o.casi} casi y ${o.todavia} todavía no.`)
   if (o.resolucion !== null) r.push(`Una corrección tarda ${dias(o.resolucion)} en conseguirse${o.intentos ? `, con ${o.intentos.toLocaleString('es-ES', { maximumFractionDigits: 1 })} ${Math.round(o.intentos * 10) === 10 ? 'grabación' : 'grabaciones'} de media` : ''}.`)
   if (o.respuesta !== null) r.push(`Desde que llega una serie hasta que contestas pasan ${tiempo(o.respuesta)}.`)

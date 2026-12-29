@@ -109,6 +109,8 @@ export function Estilo({ z, enVideo }: { z: Trazos; enVideo?: boolean }) {
   return <div className="estilo" role="group" aria-label="Color, grosor y duración"><div className="fila colores">{COLORES.map(([k, t], i) => <button key={k} type="button" aria-label={t} aria-pressed={z.color === i} onClick={() => z.ponColor(i)}><i style={{ background: k }} /></button>)}</div><Segmento nombre="Grosor" v={String(z.grosor)} op={[['1', 'Fino'], ['2', 'Medio'], ['3', 'Grueso']]} alCambiar={(k) => z.ponGrosor(+k)} />{enVideo && <Segmento nombre="Cuánto se ve" ceñido v={z.dura} op={DURA} alCambiar={z.ponDura} />}</div>
 }
 
+/** El estudio tapa la app entera: lo de detrás no puede coger el foco ni leerse mientras tanto */
+export const useSolo = () => useEffect(() => { const r = document.getElementById('raiz'); if (!r) return; r.inert = true; return () => { r.inert = false } }, [])
 /** Guardado solo: el borrador sobrevive a cerrar la pestaña. Devuelve cómo darlo por terminado, para que un guardado tardío no pise lo enviado. */
 export function useGuardado<T>(v: T, algo: boolean, guardar: (v: T) => unknown) {
   const ref = useRef(v), limpio = useRef(true), acabado = useRef(false), hace = useRef(guardar), inicio = useRef(true); ref.current = v; hace.current = guardar

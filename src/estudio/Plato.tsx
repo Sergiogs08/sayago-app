@@ -18,7 +18,7 @@ export function Plato({ e, x, semana, modo, opacidad, vivo, mesa, tablero, child
   useLayoutEffect(() => { const t = new Tablero(marco.current!, dentro.current!, lienzo.current!); tablero(t); return () => { tablero(null); t.destruir() } }, []) // eslint-disable-line
   return <div className="marco-plato"><div className="plato-cine" ref={marco} {...p}>
     <div className="plato-dentro" ref={dentro}><div className={'escena e-' + e.tipo} key={e.id}>{e.tipo === 'portada' ? <Portada e={e} semana={semana} /> : <><h2>{e.titulo}</h2>
-      {e.tipo === 'cifras' ? <dl className="esc-cifras">{e.datos.map((q) => <div key={q.t}><dt>{q.t}</dt><dd>{q.v}{q.u && <small> {q.u}</small>}</dd>{q.antes && <dd className="antes">{q.antes}</dd>}</div>)}</dl>
+      {e.tipo === 'cifras' ? <dl className={'esc-cifras' + (e.datos.length < 4 ? ' pocas' : '')}>{e.datos.map((q) => <div key={q.t}><dt>{q.t}</dt><dd>{q.v}{q.u && <small> {q.u}</small>}</dd>{q.antes && <dd className="previo">{q.antes}</dd>}</div>)}</dl>
         : e.tipo === 'grafica' ? <Grafica e={e} vivo={vivo} /> : e.tipo === 'fotos' ? <Fotos e={e} modo={modo} opacidad={opacidad} /> : e.tipo === 'video' ? <Video e={e} x={x} modo={modo} mesa={mesa} /> : <ul className="esc-puntos">{e.puntos.map((q, i) => <li key={i}>{q}</li>)}</ul>}</>}</div></div>
     <canvas ref={lienzo} aria-hidden="true" />{children}
   </div></div>
@@ -49,7 +49,7 @@ const Grafica = memo(function Grafica({ e, vivo }: { e: Extract<Escena, { tipo: 
   // lo más alto de la línea debajo de un letrero: así nunca la tapa
   const altura = (px: number) => { const q = Math.max(0, Math.min(fin, (px - IZ) / slot)), k = Math.min(fin - 1, Math.floor(q)); return Y(v[k]!) + (Y(v[k + 1]!) - Y(v[k]!)) * (q - k) }
   const letrero = (i: number, grande: boolean) => { const t = num(v[i]!, dec), a = X(i), an = (t.length * (grande ? 36 : 21) + (grande ? 60 : 20)) * 1.05, cerca = a > W - 130 ? 'end' : a < IZ + 90 && !barras ? 'start' : 'middle', x0 = cerca === 'end' ? a + 34 - an : cerca === 'start' ? a : a - an / 2, sobre = barras ? Y(v[i]!) : Math.min(...Array.from({ length: 13 }, (_, k) => altura(x0 - 12 + ((an + 24) * k) / 12))); return <text x={cerca === 'end' ? Math.min(W - 4, a + 34) : a} y={Math.max(60, sobre - (grande ? 30 : 26))} textAnchor={cerca} className={grande ? 'valor-graf' : 'otro-graf'}>{t}{grande && <tspan className="u-graf"> {e.u}</tspan>}</text> }
-  return <div className="esc-graf">{e.texto && <p>{e.texto}</p>}<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${e.titulo}: de ${num(v[0]!, dec)} a ${num(v[fin]!, dec)} ${e.u}`} onPointerMove={toca} onPointerDown={toca} onPointerLeave={() => pon(null)}>
+  return <div className="esc-graf">{e.texto && <p>{e.texto}</p>}<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${e.titulo}: de ${num(v[0]!, dec)} a ${num(v[fin]!, dec)} ${e.u}`} onPointerMove={toca} onPointerDown={toca} onPointerLeave={(q) => { if (q.pointerType === 'mouse') pon(null) }}>
     {ys.map((n) => <g key={n}><line x1={IZ} x2={W - 8} y1={Y(n)} y2={Y(n)} className="raya-graf" /><text x={IZ - 16} y={Y(n) + 10} textAnchor="end" className="eje-graf">{num(n, 1)}</text></g>)}
     {marcas.map((i) => <text key={i} x={X(i)} y={H - 26} textAnchor={!barras && i === fin ? 'end' : !barras && i === 0 ? 'start' : 'middle'} className="eje-graf">{ps[i]!.e}</text>)}
     {barras ? ps.map((_, i) => v[i]! > 0 && <path key={i} d={alto(i)} className={i === q ? 'barra-graf si' : 'barra-graf'} />) : <>

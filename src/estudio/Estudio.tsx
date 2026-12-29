@@ -12,7 +12,7 @@ import { useMarco, useMedia, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Confirmar, Dialogo, Fecha, Segmento, Selector } from '../ui/piezas.tsx'
 import { Escenario, tiempo, useArchivo, useMesa } from './Escenario.tsx'
-import { Escribir, Estilo, MandosGraba, PedirVoz, sinExplicar, useExplicacion, useGuardado, useRueda, useTrazos, UTILES, Utiles, Vivo } from './taller.tsx'
+import { Escribir, Estilo, MandosGraba, PedirVoz, sinExplicar, useExplicacion, useGuardado, useRueda, useTrazos, useSolo, UTILES, Utiles, Vivo } from './taller.tsx'
 import { Indicaciones, PonerVoz, type VozNueva } from './Voz.tsx'
 import { Proyector } from './Proyector.tsx'
 
@@ -23,6 +23,7 @@ export const nombreToma = (t: Toma, kilos?: string) => `${corta(t.fecha)}${kilos
 /** Director's Cut: el estudio de corrección. Abre una toma, o un borrador que ya estaba empezado. */
 export function Estudio({ que }: { que: string }) {
   const { d, x, base } = useSujeto(), [, ir] = useLocation(), previa = x.correcciones.find((c) => c.id === que), tomaId = previa?.tomaId ?? que, toma = x.tomas.find((t) => t.id === tomaId)
+  useSolo()
   const abierto = previa ?? x.correcciones.find((c) => c.tomaId === tomaId && c.estado === 'borrador')
   if (!toma || toma.sinVideo) return createPortal(<main className="estudio"><div className="estudio-nada"><p>{toma ? 'El vídeo de esta serie se liberó para ahorrar espacio.' : 'Este vídeo ya no está.'}</p><button type="button" className="boton" onClick={() => ir(`${base}/tecnica`)}>Volver a su técnica</button></div></main>, document.body)
   return <Mesa key={tomaId} toma={toma} previa={abierto && abierto.estado === 'borrador' ? abierto : undefined} salir={() => ir(`${base}/tecnica/${toma.ejercicioId}`)} volver={d.usuario.id} />

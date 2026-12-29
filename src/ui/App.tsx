@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
@@ -135,7 +136,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
     </CtxMarco>
   )
 }
-const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => <div className="aviso-flota" role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>
+const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => createPortal(<div className="aviso-flota" role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>, document.body) // en el cuerpo: también se lee y se pulsa con el estudio abierto
 
 export const ESTADO = { local: ['', 'Demostración'], 'al-dia': ['', 'Al día'], enviando: ['espera', 'Enviando'], 'sin-conexion': ['espera', 'Sin conexión'], error: ['mal', 'Sin enviar'] } as const
 function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: number }) {

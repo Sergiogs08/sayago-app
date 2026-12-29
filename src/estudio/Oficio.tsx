@@ -4,7 +4,7 @@ import { useDatos } from '../datos/almacen.ts'
 import { explicar, llamar } from '../datos/servidor.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { corta, hace, hoy, iso, num, sumar } from '../dominio/fechas.ts'
-import { dias, enSeguimiento, historial, meses, oficio, porError, resumenMes, tiempo, type EnCurso, type Intervencion } from '../dominio/oficio.ts'
+import { dias, enSeguimiento, historial, meses, oficio, porError, resumenMes, type EnCurso, type Intervencion } from '../dominio/oficio.ts'
 import { ESPERA, ESTADOS, fichaTecnica, liberables, porCorregir } from '../dominio/tecnica.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { Confirmar, Dato, Dialogo, Lamina, Segmento } from '../ui/piezas.tsx'
@@ -13,7 +13,9 @@ import { Estado, Mini } from './Tecnica.tsx'
 
 const nombreMes = (m: string, corto = false) => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleDateString('es-ES', corto ? { month: 'short' } : { month: 'long', year: 'numeric' }).replace('.', '')
 const mesAntes = (m: string, n = 1) => iso(new Date(+m.slice(0, 4), +m.slice(5) - 1 - n, 1)).slice(0, 7)
-const CLASES = [['', 'Todo'], ['correccion', 'Correcciones'], ['evaluacion', 'Valoraciones'], ['eco', 'Echo'], ['cine', 'En vídeo']] as const
+const CLASES = [['', 'Todo'], ['correccion', 'Correcciones'], ['evaluacion', 'Valoradas'], ['eco', 'Echo'], ['cine', 'Vídeo']] as const
+/** «14 h» o «3 días»: el número grande y su unidad al lado */
+const corto = (h: number | null) => { if (h === null) return { v: '–' }; if (h < 1) return { v: '<1', u: 'hora' }; const d = Math.round(h / 24); return h < 48 ? { v: Math.round(h), u: Math.round(h) === 1 ? 'hora' : 'horas' } : { v: d, u: 'días' } }
 const pesa = (b: number) => b >= 1e9 ? `${num(b / 1e9, 2)} GB` : `${num(b / 1e6, b < 1e7 ? 1 : 0)} MB`
 
 /** Coach Intelligence: qué queda abierto, qué se ha hecho y qué ha dado resultado. Solo cuenta lo registrado. */
@@ -29,15 +31,15 @@ export default function Oficio() {
     <div className="dos par"><div className="pila ancha">
       <section className="pila junta"><h2>En marcha</h2>{seg.length ? <ul className="lista">{(todos ? seg : seg.slice(0, 6)).map((s) => <Sigue key={s.c.id} s={s} ej={ej} recordar={() => ponR(s)} />)}</ul> : <p className="suave">Ninguna corrección abierta. Cuando envíes una, aquí verás si la ha abierto y si la ha vuelto a grabar.</p>}{seg.length > 6 && !todos && <button type="button" className="enlace" onClick={() => ponTodos(true)}>Ver las {seg.length}</button>}</section>
       {prox.length > 0 && <section className="pila junta"><h2>Para volver a mirar</h2><ul className="lista">{prox.map(({ x, p }) => <li key={x.id + p.ejercicioId}><Link href={`/equipo/${x.id}/tecnica/${p.ejercicioId}`} className="fila-boton"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{ej(p.ejercicioId)}</span></span><span className={p.reevaluar! <= ref ? 'pastilla oro' : 'suave'}>{p.reevaluar! <= ref ? 'Ya toca' : corta(p.reevaluar!)}</span></Link></li>)}</ul></section>}
+      <Biblioteca indic={indic} ej={ej} />
     </div><div className="pila ancha">
       <section className="pila"><div className="fila entre"><h2>{ms.length > 1 ? 'Tu mes' : nombreMes(mes)[0]!.toUpperCase() + nombreMes(mes).slice(1)}</h2>{ms.length > 1 && <select className="entrada mes" aria-label="Mes" value={mes} onChange={(e) => ponMes(e.target.value)}>{ms.map((m) => <option key={m} value={m}>{nombreMes(m)}</option>)}</select>}</div>
-        <dl className="datos menudos oficio">{([['Correcciones', o.correcciones, a.correcciones], ['Reevaluadas', o.reevaluadas, a.reevaluadas], ['Conseguidas', o.conseguidas, a.conseguidas]] as const).map(([t, v, w]) => <div key={t} className="dato"><dt>{t}</dt><dd>{v}</dd><dd className="suave antes">{comparado(v, w)}</dd></div>)}
-          <Dato t="Hasta contestar" v={o.respuesta === null ? '–' : tiempo(o.respuesta)} /><Dato t="Hasta conseguirla" v={o.resolucion === null ? '–' : dias(o.resolucion)} /><Dato t="Grabaciones" v={o.intentos === null ? '–' : num(o.intentos, 1)} u={o.intentos === null ? '' : 'por corrección'} /></dl>
+        <dl className="datos menudos oficio">{([['Correcciones', o.correcciones, a.correcciones], ['Reevaluadas', o.reevaluadas, a.reevaluadas], ['Conseguidas', o.conseguidas, a.conseguidas]] as const).map(([t, v, w]) => <div key={t} className="dato"><dt>{t}</dt><dd>{v}</dd><dd className="suave previo">{comparado(v, w)}</dd></div>)}
+          <Dato t="Hasta contestar" {...corto(o.respuesta)} /><Dato t="Hasta conseguirla" {...corto(o.resolucion === null ? null : o.resolucion * 24)} /><Dato t="Grabaciones" v={o.intentos === null ? '–' : num(o.intentos, 1)} u={o.intentos === null ? '' : 'por corrección'} /></dl>
         <Medio xs={xs} mes={mes} pon={ponMes} />
         <div className="pila junta">{frases.map((f) => <p key={f}>{f}</p>)}</div><div><button type="button" className="boton chico" onClick={() => void copiar()}>Copiar el resumen</button></div></section>
       {errores.length > 0 && <section className="pila junta"><h2>Lo que más corriges</h2><ul className="lista">{errores.slice(0, 6).map((e) => <li key={e.error} className="fila entre" style={{ padding: '11px 0' }}><span className="crece"><b>{e.error}</b><br /><span className="suave chica">{e.atletas} {e.atletas === 1 ? 'persona' : 'personas'}</span></span><span className="num suave fijo">{e.conseguidas} de {e.veces} {e.veces === 1 ? 'conseguida' : 'conseguidas'}</span></li>)}</ul></section>}
     </div></div>
-    <Biblioteca indic={indic} ej={ej} />
     <Historial hs={historial(xs, ej)} />
     <Espacio xs={xs} ej={ej} />
     {recuerda && <Recordar s={recuerda} ej={ej} cerrar={() => ponR(null)} />}
@@ -61,7 +63,7 @@ function Medio({ xs, mes, pon }: { xs: Expediente[]; mes: string; pon: (m: strin
 function Biblioteca({ indic, ej }: { indic: { id: string; nombre: string; texto: string; ejercicioId?: string; error?: string }[]; ej: (id: string) => string }) {
   const d = useDatos(), { avisar } = useMarco(), [q, ponQ] = useState(''), [ve, ponV] = useState<string | null>(null), [t, ponT] = useState(''), [borra, ponB] = useState(false), llano = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), xs = indic.filter((p) => !q || llano(`${p.nombre} ${p.texto} ${p.error ?? ''} ${p.ejercicioId ? ej(p.ejercicioId) : ''}`).includes(llano(q))), p = indic.find((k) => k.id === ve)
   const guardar = async () => { const v = d.plantillas.find((k) => k.id === ve); if (!v || v.tipo !== 'indicacion') return; const { id, ...r } = v; if (await d.guardar('plantilla', id, null, { ...r, texto: t.trim() })) { avisar('Indicación guardada.'); ponV(null) } }
-  return <section className="pila junta"><h2>Tus indicaciones</h2>{!indic.length ? <p className="suave">Cuando escribas una corrección podrás guardarla aquí y volver a usarla con otra persona.</p> : <>{indic.length > 6 && <input className="entrada" type="search" aria-label="Buscar en tus indicaciones" placeholder="Buscar" value={q} onChange={(e) => ponQ(e.target.value)} />}<ul className="lista doble">{xs.map((k) => <li key={k.id}><button type="button" className="fila-boton" onClick={() => { ponV(k.id); ponT(k.texto) }}><span className="crece"><b>{k.texto}</b><br /><span className="suave chica">{[k.ejercicioId && ej(k.ejercicioId), k.error?.toLowerCase()].filter(Boolean).join(', ') || 'Cualquier ejercicio'}</span></span></button></li>)}</ul>{!xs.length && <p className="suave">Ninguna dice eso.</p>}</>}
+  return <section className="pila junta"><h2>Tus indicaciones</h2>{!indic.length ? <p className="suave">Cuando escribas una corrección podrás guardarla aquí y volver a usarla con otra persona.</p> : <>{indic.length > 6 && <input className="entrada" type="search" aria-label="Buscar en tus indicaciones" placeholder="Buscar" value={q} onChange={(e) => ponQ(e.target.value)} />}<ul className="lista">{xs.map((k) => <li key={k.id}><button type="button" className="fila-boton" onClick={() => { ponV(k.id); ponT(k.texto) }}><span className="crece"><b>{k.texto}</b><br /><span className="suave chica">{[k.ejercicioId && ej(k.ejercicioId), k.error?.toLowerCase()].filter(Boolean).join(', ') || 'Cualquier ejercicio'}</span></span></button></li>)}</ul>{!xs.length && <p className="suave">Ninguna dice eso.</p>}</>}
     {p && !borra && <Dialogo titulo="Indicación" cerrar={() => ponV(null)}><label className="campo"><span>Qué le dices</span><textarea rows={3} maxLength={400} value={t} onChange={(e) => ponT(e.target.value)} /></label><button type="button" className="boton principal lleno" disabled={!t.trim() || t.trim() === p.texto} onClick={() => void guardar()}>Guardar</button><button type="button" className="enlace" onClick={() => ponB(true)}>Borrarla</button></Dialogo>}
     {p && borra && <Confirmar titulo="Borrar la indicación" texto="Las correcciones que ya la llevan se quedan igual." boton="Borrar" cerrar={() => ponB(false)} hacer={async () => { if (await d.borrar('plantilla', p.id)) { avisar('Indicación borrada.'); ponB(false); ponV(null) } }} />}
   </section>
@@ -69,7 +71,7 @@ function Biblioteca({ indic, ej }: { indic: { id: string; nombre: string; texto:
 function Historial({ hs }: { hs: Intervencion[] }) {
   const [clase, ponC] = useState<(typeof CLASES)[number][0]>(''), [quien, ponQ] = useState(''), [n, ponN] = useState(12), gente = [...new Map(hs.map((h) => [h.atletaId, h.quien]))], xs = hs.filter((h) => (!clase || h.clase === clase) && (!quien || h.atletaId === quien)); if (!hs.length) return null
   return <section className="pila junta"><div className="fila entre envuelve"><h2>Historial</h2>{gente.length > 1 && <select className="entrada mes" aria-label="Persona" value={quien} onChange={(e) => { ponQ(e.target.value); ponN(12) }}><option value="">Todo el equipo</option>{gente.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select>}</div>
-    <div className="desliza"><Segmento nombre="Qué mostrar" v={clase} op={CLASES} alCambiar={(k) => { ponC(k); ponN(12) }} /></div>
+    <Segmento ceñido nombre="Qué mostrar" v={clase} op={CLASES} alCambiar={(k) => { ponC(k); ponN(12) }} />
     <ul className="lista">{xs.slice(0, n).map((h, i) => <li key={i}><Link href={h.ir} className="fila-boton"><span className="crece"><b>{h.quien}: {h.que.toLowerCase()}</b><br /><span className="suave chica">{h.detalle}</span></span><span className="suave fijo">{corta(iso(new Date(h.at)))}</span></Link></li>)}</ul>{!xs.length && <p className="suave">Nada de esto todavía.</p>}{xs.length > n && <button type="button" className="enlace" onClick={() => ponN(n + 20)}>Ver más</button>}</section>
 }
 /** Cuánto ocupan los archivos y qué se puede soltar sin perder lo que se dijo */

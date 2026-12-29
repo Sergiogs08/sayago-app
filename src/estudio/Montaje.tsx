@@ -16,7 +16,7 @@ import { tiempo, useMesa } from './Escenario.tsx'
 import { nombreToma } from './Estudio.tsx'
 import { Plato } from './Plato.tsx'
 import type { Tablero } from './tablero.ts'
-import { Escribir, Estilo, MandosGraba, PedirVoz, sinExplicar, useExplicacion, useGuardado, useRueda, useTrazos, UTILES, Utiles, Vivo } from './taller.tsx'
+import { Escribir, Estilo, MandosGraba, PedirVoz, sinExplicar, useExplicacion, useGuardado, useRueda, useSolo, useTrazos, UTILES, Utiles, Vivo } from './taller.tsx'
 
 const ATAJOS: [string, string][] = [['← →', 'Escena anterior y siguiente'], ['Espacio', 'Reproducir el vídeo de la escena'], [', .', 'Un fotograma'], ['V S D L F O P A T', 'Herramientas'], ['1 a 6', 'Color'], ['R', 'Grabar o terminar la explicación'], ['+ − 0', 'Acercar, alejar, entero'], ['Ctrl + Z', 'Deshacer'], ['Ctrl + Mayús + Z', 'Rehacer'], ['Supr', 'Borrar el trazo elegido'], ['Ctrl + Intro', 'Enviar'], ['?', 'Esta ayuda']]
 type C = Cine & { id: string }
@@ -34,6 +34,7 @@ export function Montaje({ c: previa }: { c: C }) {
   }, []) // eslint-disable-line
   const ahora = useRef<() => number>(() => 0), exp = useExplicacion(x.id, { para: () => m.current?.para(), apunta, alAcabar: () => { if (tab.current) tab.current.grabando = null }, alEmpezar: (k, g) => { ahora.current = g.ahora; tab.current!.grabando = g.ahora; k.escena(i); k.video(m.current?.pos ?? 0, 0); k.vista(tab.current!.vista); k.modo(modo, opacidad, base1.desfase, base1.compas); z.elegir(null) } }), { g, an } = exp
   const z = useTrazos(tab, { activo: true, figuras: c.figuras, cambia: (figuras) => cambia({ figuras }), pos: () => 0, g, an, para: () => m.current?.para(), esc: e?.id ?? '' }), { elegida } = z
+  useSolo()
   const borrador = useGuardado(c, true, (q) => d.guardar('cine', previa.id, x.id, q))
 
   useEffect(() => { const t = tab.current; if (!t) return; t.figuras = c.figuras; t.elegida = elegida; t.esc = e?.id; t.pide() }, [c.figuras, elegida, e?.id])
@@ -62,16 +63,16 @@ export function Montaje({ c: previa }: { c: C }) {
   const datos = e && <DeEscena key={e.id} e={e} c={c} i={i} fija={fija} mover={mover} pon={(n) => escenas(c.escenas.map((w, k) => k === i ? n : w))} quitar={() => escenas(c.escenas.filter((_, k) => k !== i), i - 1)} />
   return createPortal(<main className={'estudio montaje' + (g ? ' en-rodaje' : '')} aria-label={c.titulo}>
     <header className="estudio-cab"><button type="button" className="icono" aria-label="Salir de la revisión" onClick={() => g ? ponHoja('salir') : salir()}><Trazo n="cerrar" /></button><div className="crece"><h1>{c.titulo}</h1><p className="suave chica recorta">{x.ficha.nombre}{c.narracion ? `, con voz, ${tiempo(c.narracion.dur / 1000)}` : `, ${c.escenas.length} escenas`}</p></div>
-      {!ancho && <button type="button" className="boton chico" onClick={() => ponPanel(true)}>Escena</button>}{ancho && <button type="button" className="icono" aria-label="Atajos de teclado" onClick={() => ponHoja('ayuda')}><Trazo n="teclado" /></button>}
+{ancho && <button type="button" className="icono" aria-label="Atajos de teclado" onClick={() => ponHoja('ayuda')}><Trazo n="teclado" /></button>}
       <button type="button" className="boton chico principal" disabled={!!g} onClick={() => ponHoja('enviar')}>Enviar</button></header>
     <Utiles z={z} />
     <div className="estudio-centro">{e ? <Plato e={e} x={x} semana={c.semana} modo={modo} opacidad={opacidad} mesa={(n) => { ponM(n); if (n) { n.ritmo = ritmo; n.alCambiar = () => { apunta(); pinta() }; alMesa() } }} tablero={(n) => { tab.current = n; if (n) n.alCambiar = () => { apunta(); pinta() } }} data-util={z.util} {...z.dedos}>
-        {g && <Vivo g={g} imagen={exp.imagen} pausada={exp.pausada} largo={8} />}{zoom > 1.01 && <button type="button" className="boton chico entero num" onClick={() => tab.current?.aVista(ENTERA)}>{zoom.toFixed(1).replace('.', ',')}×, ver entera</button>}{z.util === 'angulo' && <p className="pista-util">Toca los tres puntos: extremo, articulación, extremo.</p>}
-      </Plato> : <div className="estudio-nada"><p>No queda ninguna escena.</p></div>}{z.estilo && <Estilo z={z} />}</div>
+        {zoom > 1.01 && <button type="button" className="boton chico entero num" onClick={() => tab.current?.aVista(ENTERA)}>{zoom.toFixed(1).replace('.', ',')}×, ver entera</button>}{z.util === 'angulo' && <p className="pista-util">Toca los tres puntos: extremo, articulación, extremo.</p>}
+      </Plato> : <div className="estudio-nada"><p>No queda ninguna escena.</p></div>}{g && <Vivo g={g} imagen={exp.imagen} pausada={exp.pausada} largo={8} />}{z.estilo && <Estilo z={z} />}</div>
     <footer className="estudio-pie">
       {(enVideo || dos) && <div className="fila mandos-escena">{enVideo && <><button type="button" className="util" aria-label="Fotograma anterior" onClick={() => q?.paso(-1)}><Trazo n="atras" /></button><button type="button" className="util" aria-label={q?.marcha ? 'Parar el vídeo' : 'Reproducir el vídeo'} onClick={() => q && (q.marcha ? q.para() : q.anda())}><Trazo n={q?.marcha ? 'pausa' : 'ver'} /></button><button type="button" className="util" aria-label="Fotograma siguiente" onClick={() => q?.paso(1)}><Trazo n="delante" /></button><input type="range" className="linea-tiempo crece" aria-label="Momento del vídeo" min={0} max={q?.dur || 1} step={0.01} value={Math.min(q?.pos ?? 0, q?.dur || 1)} style={{ ['--p' as string]: q?.dur ? q.pos / q.dur : 0 }} onChange={(w) => q?.ir(+w.target.value)} /><button type="button" className="util ancha num" aria-label={`Velocidad ${ritmo}. Cambiar`} onClick={() => ponRitmo(ritmo === 1 ? 0.5 : ritmo === 0.5 ? 0.25 : 1)}>{String(ritmo).replace('.', ',')}×</button></>}{dos && <Juntar modo={modo} pon={ponModo} opacidad={opacidad} ponOpacidad={ponOpacidad} solo={enVideo} />}</div>}
       <Tira es={c.escenas} i={i} ir={aEscena} mas={fija ? undefined : () => ponHoja('mas')} />
-      <div className="mandos"><div className="fila"><button type="button" className="util" aria-label="Escena anterior" disabled={i === 0} onClick={() => aEscena(i - 1)}><Trazo n="atras" /></button><span className="num suave">{Math.min(i + 1, c.escenas.length)} de {c.escenas.length}</span><button type="button" className="util" aria-label="Escena siguiente" disabled={i >= c.escenas.length - 1} onClick={() => aEscena(i + 1)}><Trazo n="delante" /></button></div><span />
+      <div className="mandos"><div className="fila"><button type="button" className="util" aria-label="Escena anterior" disabled={i === 0} onClick={() => aEscena(i - 1)}><Trazo n="atras" /></button><span className="num suave">{Math.min(i + 1, c.escenas.length)} de {c.escenas.length}</span><button type="button" className="util" aria-label="Escena siguiente" disabled={i >= c.escenas.length - 1} onClick={() => aEscena(i + 1)}><Trazo n="delante" /></button></div>{!ancho && !g ? <button type="button" className="boton chico cambia-escena" onClick={() => ponPanel(true)}>Cambiar</button> : <span />}
         {g ? <MandosGraba e={exp} acabar={() => void acabar()} /> : <button type="button" className={'boton chico graba-voz' + (c.narracion ? ' hecha' : '')} disabled={!e} onClick={() => ponHoja(c.narracion ? 'rehacer' : 'grabar')}><i />{c.narracion ? `Explicación ${tiempo(c.narracion.dur / 1000)}` : 'Grabar'}</button>}</div>
     </footer>
     {ancho && <aside className="estudio-panel" aria-label="Datos de la escena">{datos}<button type="button" className="enlace" onClick={() => ponHoja('borrar')}>Borrar este borrador</button></aside>}
