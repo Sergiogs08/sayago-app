@@ -5,14 +5,21 @@ import type { Musculo } from '../dominio/tipos.ts'
 import { abre, cierra, tira, useRiel } from './movimiento.ts'
 import { Hueco } from '../escena/Escena.tsx'
 import { motor, type Pose } from '../escena/motor.ts'
+import type { Foto } from '../dominio/fotos-sayago.ts'
+import { Toma } from './Toma.tsx'
 import { Trazo } from './iconos.tsx'
 import { llano } from '../dominio/buscar.ts'
 
 /** Pantalla. Con `pose`, la estatua ocupa la portada con el texto encima y el contenido sube sobre ella al desplazar. */
-export function Lamina({ titulo, ancho, pie, pose, portada, heroe, arriba, alto = 46, tocar, etiqueta, sobre, children }: { /** rótulos sobre la estatua */ sobre?: ReactNode; titulo: string; /** en vez de la estatua, un protagonista propio */ heroe?: ReactNode; /** el protagonista empieza arriba, no centrado */ arriba?: boolean; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string; children?: ReactNode }) {
+export function Lamina({ titulo, ancho, pie, pose, portada, heroe, arriba, toma, alto = 46, tocar, etiqueta, sobre, children }: { /** en vez de la estatua, una foto a sangre */ toma?: Foto; /** rótulos sobre la estatua */ sobre?: ReactNode; titulo: string; /** en vez de la estatua, un protagonista propio */ heroe?: ReactNode; /** el protagonista empieza arriba, no centrado */ arriba?: boolean; ancho?: number; pie?: ReactNode; pose?: Pose; portada?: ReactNode; /** porcentaje de la pantalla */ alto?: number; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string; children?: ReactNode }) {
   if (heroe) return (
     <main className="hoja con" aria-label={titulo} style={ancho ? { ['--ancho' as string]: ancho + 'px' } : undefined}>
       <div className="cuerpo-hoja"><section className={arriba ? 'heroe arriba' : 'heroe'}><div>{heroe}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
+    </main>
+  )
+  if (toma) return (
+    <main className="hoja con" aria-label={titulo} style={{ ['--portada' as string]: alto + 'svh', ...(ancho && { ['--ancho' as string]: ancho + 'px' }) }}>
+      <div className="cuerpo-hoja"><section className="portada con-toma"><Toma foto={toma} prisa /><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
     </main>
   )
   if (pose) return (

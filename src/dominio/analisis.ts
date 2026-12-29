@@ -152,6 +152,8 @@ export function superaMarca(ss: Sesion[], s: Serie, c = TAL): { antes: Serie; ti
   const pesada = otras.reduce((a, b) => b.kg > a.kg ? b : a)
   return s.kg > pesada.kg ? { antes: pesada, tipo: 'peso' } : null
 }
+/** La mejor serie de cada ejercicio que en esta sesión ha superado lo anterior */
+export const marcasDe = (s: Sesion & { id: string }, x: Expediente, ej: Ejercicios) => { const m = new Map<string, Serie>(); for (const z of series(s)) { const c = cargaDe(x, ej.get(z.ejercicioId)), a = m.get(z.ejercicioId); if (superaMarca(x.sesiones, z, c) && (!a || fuerzaDe(z, c) >= fuerzaDe(a, c))) m.set(z.ejercicioId, z) } return [...m.values()] }
 
 /** Doble progresión: primero repeticiones, después carga. Compara cada serie con las que tienen su mismo rango, para no mezclar top set y back-off. */
 export function propuesta(item: ItemRutina, ej: Ejercicio, previa: Previa | null, n = 0, ctx: { descarga?: boolean; /** kg de la primera serie al empezar el bloque */ kgInicio?: number } = {}): { kg: number | null; texto: string } {

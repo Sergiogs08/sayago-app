@@ -3,11 +3,12 @@ import type { Premio } from '../progreso/Gloria.tsx'
 import type { Almacen } from '../datos/almacen.ts'
 import { useDatos } from '../datos/almacen.ts'
 import type { Calidad } from '../media/comprimir.ts'
+import type { Gusto } from '../dominio/portada.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 
 export type Tema = 'auto' | 'claro' | 'oscuro'
-export interface Preferencias { tema: Tema; movimiento: 'auto' | 'no'; sonido: boolean; /** cuánto se comprimen los vídeos antes de enviarlos */ calidad: Calidad }
-const CLAVE = 'sayago-preferencias', BASE: Preferencias = { tema: 'oscuro', movimiento: 'auto', sonido: true, calidad: 'normal' }
+export interface Preferencias { tema: Tema; movimiento: 'auto' | 'no'; sonido: boolean; /** cuánto se comprimen los vídeos antes de enviarlos */ calidad: Calidad; /** quién sale en las fotos */ fotos: Gusto }
+const CLAVE = 'sayago-preferencias', BASE: Preferencias = { tema: 'oscuro', movimiento: 'auto', sonido: true, calidad: 'normal', fotos: 'variado' }
 export const leerPref = (): Preferencias => { try { const p = JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Partial<Preferencias> & { v?: number }; /* antes «automático» venía puesto de serie: ahora solo cuenta si se elige */ if (p.tema === 'auto' && !p.v) delete p.tema; return { ...BASE, ...p } } catch { return BASE } }
 const enOscuro = matchMedia('(prefers-color-scheme: dark)')
 /** El mismo cálculo se hace en index.html antes de pintar, para que no haya un destello del otro tema */

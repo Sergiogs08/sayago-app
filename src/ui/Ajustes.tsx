@@ -1,3 +1,4 @@
+import { Clave } from './Clave.tsx'
 import { Link } from 'wouter'
 import { useEffect, useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
@@ -22,8 +23,8 @@ function FormClave({ listo }: { listo: () => void }) {
     if (nueva === actual) return ponE('La nueva tiene que ser distinta de la actual.')
     ponO(true); ponE(''); cambiarClave(actual, nueva).then(listo).catch((x) => ponE(explicar(x))).finally(() => ponO(false))
   }}>
-    <label className="campo"><span>Contraseña actual</span><input type="password" value={actual} onChange={(e) => ponA(e.target.value)} autoComplete="current-password" required /></label>
-    <label className="campo"><span>Contraseña nueva, 10 caracteres o más</span><input type="password" value={nueva} onChange={(e) => ponN(e.target.value)} autoComplete="new-password" required /></label>
+    <Clave rotulo="Contraseña actual" v={actual} alCambiar={ponA} />
+    <Clave rotulo="Contraseña nueva, 10 caracteres o más" v={nueva} alCambiar={ponN} nueva />
     {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : 'Guardar contraseña'}</button></form>
 }
 
@@ -46,7 +47,7 @@ export function Ajustes() {
         {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
         {!prep&&<ul className="lista" aria-label="Mi asesoría"><li><Link className="fila-boton baja" href="/mensajes"><b className="crece">Mensajes con tu preparador</b><Trazo n="delante" /></Link></li><li><Link className="fila-boton baja" href="/revision/cambios"><b className="crece">Qué ha cambiado en tu plan</b><Trazo n="delante" /></Link></li></ul>}
         {!prep && <Segmento nombre="Apartados del perfil" v={String(seccion) as '0' | '1' | '2'} op={[['0', 'Preferencias'], ['1', 'Cuenta'], ['2', 'Ayuda']]} alCambiar={(v) => elegirSeccion(+v)} />}
-        {(prep||seccion===0)&&<><section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>
+        {(prep||seccion===0)&&<><section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>{!prep && <section className="pila"><header><h2>Fotos</h2><p className="suave chica">Quién sale en las de tus entrenos.</p></header><Segmento nombre="Quién sale en las fotos" v={pref.fotos} op={[['variado', 'Variado'], ['hombre', 'Hombres'], ['mujer', 'Mujeres'], ['material', 'Material']]} alCambiar={(fotos) => ponerPref({ fotos })} /></section>}
         <section className="pila"><div className="fila entre"><div className="crece"><h2>Animaciones</h2><p className="suave chica">Giros de la figura y cambios de pantalla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
           <div className="fila entre"><div className="crece"><h2>Sonidos</h2><p className="suave chica">Botones, series, marcas y fin del descanso. En iPhone, el modo silencio también los calla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>
         <section className="pila"><div><h2>Calidad de los vídeos</h2><p className="suave chica">{{ ahorro: 'Ocupan la mitad. Para mandar con datos o mala cobertura.', normal: 'Se ve bien cada detalle y sube rápido.', alta: 'Más nitidez para mirar de cerca. Pesan el doble.', original: 'Sin comprimir, si no pasa de 50 MB.' }[pref.calidad]}</p></div><Segmento nombre="Calidad de los vídeos" ceñido v={pref.calidad} op={[['ahorro', 'Ahorro'], ['normal', 'Normal'], ['alta', 'Alta'], ['original', 'Original']]} alCambiar={(calidad) => ponerPref({ calidad })} /></section>

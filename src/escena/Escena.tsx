@@ -1,15 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { IDS_MUSCULO, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { sonar } from '../ui/sonido.ts'
 import { motor, VISTA, type Pose } from './motor.ts'
 import { FIGURA, IDS_PARTE, PARTES, type Parte } from './partes.ts'
 
 export type Oro = NonNullable<Pose['oro']>
-/** El lienzo es uno y no se desmonta nunca: por eso la estatua viaja de una pantalla a otra en vez de recargarse */
+/** El lienzo es uno para toda la app: la estatua viaja de una pantalla a otra en vez de recargarse */
 export function Escena() {
+  const [hay, pon] = useState(motor.pedida)
+  // sin nadie que la mire no hay lienzo, ni memoria de vídeo, ni un solo fotograma. Se espera un poco: volver atrás no la recarga
+  useLayoutEffect(() => { let h = 0; motor.alPedir = (si) => { clearTimeout(h); if (si) pon(true); else h = window.setTimeout(() => pon(motor.pedida), 12000) }; if (motor.pedida) pon(true); return () => { clearTimeout(h); motor.alPedir = null } }, [])
+  return <><div className="sala" aria-hidden="true" />{hay && <Lienzo />}</>
+}
+function Lienzo() {
   const r = useRef<HTMLCanvasElement>(null)
   useEffect(() => { motor.alMuescar = () => sonar('muesca'); return motor.montar(r.current!) }, [])
-  return <><div className="sala" aria-hidden="true" /><canvas ref={r} className="lienzo" aria-hidden="true" /></>
+  return <canvas ref={r} className="lienzo" aria-hidden="true" />
 }
 /** Hueco de la pantalla por el que se ve la estatua. Se gira con el dedo; con `tocar`, además, se elige músculo. */
 export function Hueco({ pose, tocar, etiqueta, children }: { /** rótulos colgados del cuerpo */ children?: ReactNode; pose: Pose; tocar?: (m: Musculo, p: Parte) => void; etiqueta?: string }) {

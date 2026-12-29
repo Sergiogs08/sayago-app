@@ -8,8 +8,6 @@ import { explicar, llamar, servidor } from '../datos/servidor.ts'
 import { adherencia, avisos, enSemana, ritmoPeso, semanaDe, signo, type Expediente } from '../dominio/analisis.ts'
 import { finBloque } from '../dominio/bloque.ts'
 import { corta, hoy, hace, sumar } from '../dominio/fechas.ts'
-import { Mini } from '../escena/Escena.tsx'
-import { oroSemana } from '../escena/oro.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
 import { Dialogo, Lamina } from '../ui/piezas.tsx'
@@ -40,7 +38,7 @@ export function Equipo() {
             {invs.map((i) => { const cad = i.caduca < new Date().toISOString(); return <li key={i.id} className="fila-boton"><span className="crece"><b>{i.nombre}</b><br /><span className="suave chica">{cad ? 'Invitación caducada' : `Invitación válida hasta el ${new Date(i.caduca).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`}</span></span><button type="button" className="boton chico" onClick={() => void anular(i)}>{cad ? 'Quitar' : 'Anular'}</button></li> })}
           </ul></section>}
       </div>, dialogos = <>{invita && resp === null && d.modo === 'servidor' ? <Dialogo titulo="Antes de invitar" cerrar={() => ponI(false)}><p>Tus clientes tienen que saber quién responde de sus datos. Rellénalo una vez; lo puedes cambiar en Ajustes.</p><FormResponsable r={null} listo={ponResp} /></Dialogo> : invita && <Invitar cerrar={() => { ponI(false); otra(n + 1) }} />}</>
-  return vacio ? <Lamina titulo="Clientes" ancho={1180} alto={66} pose={{ giro: 22, y: 0.9, alto: 1.56, lleno: 1 }} etiqueta="Figura" portada={cab}>{dentro}{dialogos}</Lamina> : <Lamina titulo="Clientes" ancho={1520}>{dentro}{dialogos}</Lamina>
+  return <Lamina titulo="Clientes" ancho={1520}>{vacio ? <div className="pila ancha">{cab}{dentro}</div> : dentro}{dialogos}</Lamina>
 }
 type Orden = 'atender' | 'nombre' | 'entreno' | 'cumple' | 'peso' | 'plan'
 const COLS: readonly [Orden, string][] = [['nombre', 'Nombre'], ['atender', 'Qué le pasa'], ['entreno', 'Último entreno'], ['cumple', 'Cumple'], ['peso', 'Peso por semana'], ['plan', 'Fin de rutina']]
@@ -50,8 +48,8 @@ const fila = (x: Expediente, que: string, peso: number, sin: number, ref: string
 /** De menos a más lo que pide atención; sin dato, al final */
 const COMPARA: Record<Orden, (a: FilaCliente, b: FilaCliente) => number> = { nombre: () => 0, atender: (a, b) => b.peso - a.peso, entreno: (a, b) => a.ult.localeCompare(b.ult), cumple: (a, b) => (a.pct ?? 999) - (b.pct ?? 999), peso: (a, b) => (a.ritmo ?? 999) - (b.ritmo ?? 999), plan: (a, b) => (a.x.rutina ? a.fin ?? '9' : '0').localeCompare(b.x.rutina ? b.fin ?? '9' : '0') }
 function Uno({ f: { x, sin, que, ult, pct, ritmo, fin, urge } }: { f: FilaCliente }) {
-  const d = useDatos(), ref = hoy()
-  return <li><Link href={`/equipo/${x.id}`} className="cli-fila"><span className="cli-quien"><Mini oro={oroSemana(x, d.ejercicios, ref)} /><span><b>{x.ficha.nombre}</b><span className="suave chica">{mayus(x.ficha.fase)}</span></span>{sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</span>
+  const ref = hoy()
+  return <li><Link href={`/equipo/${x.id}`} className="cli-fila"><span className="cli-quien"><span><b>{x.ficha.nombre}</b><span className="suave chica">{mayus(x.ficha.fase)}</span></span>{sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</span>
     <span className="cli-que">{que || <span className="suave">Al día</span>}</span><span className="num" data-t="Entrenó">{ult ? hace(ult, ref) : <span className="suave">Todavía no</span>}</span><span className="num" data-t="Cumple">{pct === null ? <span className="suave">–</span> : `${pct} %`}</span><span className="num" data-t="Peso">{ritmo === null ? <span className="suave">–</span> : `${signo(ritmo, 1)} %`}</span><span className="num" data-t="Rutina">{!x.rutina ? <span className="oro">Sin rutina</span> : fin ? <span className={urge ? 'oro' : undefined}>{corta(fin)}</span> : <span className="suave">Sin fecha</span>}</span></Link></li>
 }
 

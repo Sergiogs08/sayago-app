@@ -1,20 +1,17 @@
 import { tramo } from '../dominio/jornada.ts'
 import { AvisoResumen } from '../progreso/AvisoResumen.tsx'
-import { Children, useEffect, useMemo, type ReactNode } from 'react'
+import { Children, useEffect, type ReactNode } from 'react'
 import { modoDia } from '../dominio/nutricion.ts'
-import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
-import { dietaDe, macros, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
+import { dietaDe, kilosDe, macros, marcasDe, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, tareasDe, type Expediente } from '../dominio/analisis.ts'
 import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
-import { IDS_MUSCULO, type Rutina, type Sesion, type Tarea } from '../dominio/tipos.ts'
-import { useSujeto } from '../ui/contexto.tsx'
+import { type Rutina, type Sesion, type Tarea } from '../dominio/tipos.ts'
+import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { ProponerAvisos } from '../ui/Avisos.tsx'
 import { AvisoInstalar } from '../ui/Instalar.tsx'
-import { poseDe } from '../escena/Escena.tsx'
-import type { Pose } from '../escena/motor.ts'
-import { oroDe, oroSemana } from '../escena/oro.ts'
+import { portadaDe } from '../dominio/portada.ts'
 import './inicio.css'
 import { tituloSemana } from '../ui/Bloque.tsx'
 import { MiPausa } from '../ui/Pausa.tsx'
@@ -68,16 +65,19 @@ export function Hoy() {
   const filas = hora < 12 ? [...deCama, ...deDia] : [...deDia, ...deCama]
   const parado = r ? enPausa(x, f) : null
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
-  // La estatua enseña el día: en oro lo que toca. Si se descansa, lo que ya se ha trabajado esta semana. Sin rutina todavía, se dora con cada cosa que deja hecha.
-  const ps = r ? null : pasosPrimeros(d, x), van = ps ? ps.filter((q) => q.hecho).length / ps.length : 0, sigue = ps?.[0]!.hecho === false ? ps[0]! : null
-  const pose = useMemo<Pose>(() => { if (!r) return { giro: 22, y: 0.9, alto: 1.56, lleno: 0.3 + 0.7 * van }; const oro = dia ? oroDe(dia.items, ej) : oroSemana(x, ej, f); const q = poseDe(IDS_MUSCULO.filter((m) => (oro[m] ?? 0) > 0.5), 0.89, 1.3); return { ...q, alto: q.bajo ? 2.1 : q.alto, oro } }, [r, dia, x, ej, f, van])
-  useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
+  const ps = r ? null : pasosPrimeros(d, x), sigue = ps?.[0]!.hecho === false ? ps[0]! : null
+  // La foto y el tono del día salen del plan de verdad: qué toca, qué se ha hecho ya y qué hora es
+  const { pref } = useMarco(), fin = hecha ?? completada, toma = portadaDe(x, r, ej, { fecha: f, hora, abierta: !!abierta, hecha: !!fin, parado: !!parado, gusto: pref.fotos }), manana = r && (hora >= 20 || !dia) ? planDeHoy(rutinaVigente(x, sumar(f, 1)) ?? r, sumar(f, 1)) : null
   return (
-    <Lamina titulo="Hoy" ancho={1080} pose={pose} alto={57} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
-          <header className="sg-sesion"><h1>{abierta?.nombre??(parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
-            {!parado && dia ? <><p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p><p className="suave">{abierta?'En curso':hecha?'Sesión terminada':DIAS[(aFecha(f).getDay()+6)%7]}, {corta(f)}{sem && !parado && dia ? `. ${tituloSemana(r!, sem.k)}` : ''}</p></>
-              : <p className="suave">{r ? `${DIAS[(aFecha(f).getDay() + 6) % 7]}, ${corta(f)}. ` : ''}{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p>}</header>
-          {(dia||abierta) && <button type="button" className={'boton lleno' + (parado && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
+    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={abierta ? 46 : 62} portada={<>
+          <header className="hoy-cab"><h1>{abierta?.nombre ?? (parado ? MOTIVOS[parado.motivo].estado : fin ? `${fin.nombre}, hecho` : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
+            {abierta ? <p className="linea-datos num"><span><b>{series(abierta).length}</b> de {abierta.previstas} series</span><span><b>{Math.max(1, Math.round((Date.now() - abierta.inicio) / 60000))}</b> minutos en marcha</span></p>
+              : fin && !parado ? <Logro s={fin} />
+              : dia && !parado ? <p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p> : null}
+            <p className="suave">{parado && !abierta ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.`
+              : !r ? sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'
+              : [`${DIAS[(aFecha(f).getDay() + 6) % 7]}, ${corta(f)}`, dia && sem ? tituloSemana(r, sem.k) : '', !abierta && manana ? `Mañana, ${manana.nombre}` : !dia && proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}` : !abierta && fin && hora >= 20 ? 'Mañana descansas' : ''].filter(Boolean).join('. ') + '.'}</p></header>
+          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
@@ -104,6 +104,11 @@ export function Hoy() {
       {campo&&<Dialogo titulo={campo} cerrar={()=>abrirCampo(null)}>{campo==='Sueño'?<Cifra fecha={f} k="sueno" paso={0.5} parte={x.ficha.metas?.sueno??7.5} titulo="Sueño" ayuda="Horas de descanso" dec={1} max={24}/>:campo==='Peso'?<Peso fecha={f}/>:<Pasos fecha={f}/>}</Dialogo>}
     </Lamina>
   )
+}
+/** Lo que ha salido de la sesión, con sus datos: nada que no esté registrado */
+function Logro({ s }: { s: Sesion & { id: string } }) {
+  const { d, x } = useSujeto(), qs = series(s), kg = Math.round(kilosDe(qs, d.ejercicios)), m = marcasDe(s, x, d.ejercicios).length, min = s.fin && !s.traida ? Math.round((s.fin - s.inicio) / 60000) : 0
+  return <p className="linea-datos num"><span><b>{qs.length}</b> {qs.length === 1 ? 'serie' : 'series'}</span>{kg > 0 && <span><b>{num(kg, 0)}</b> kg</span>}{min > 0 && min < 300 && <span><b>{min}</b> minutos</span>}{m > 0 && <span className="marca-hoy"><b>{m}</b> {m === 1 ? 'marca' : 'marcas'}</span>}</p>
 }
 /** La semana y, debajo, lo que hay en el día elegido: de entrada, hoy */
 function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Sesion | undefined; comenzar: (item: string) => void }) {

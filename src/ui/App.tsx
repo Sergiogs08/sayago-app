@@ -137,7 +137,7 @@ function Raiz() {
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
   if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
   const vivo = practica?.a ?? almacen
-  return <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} yo={almacen.usuario.id} />
+  return <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} />
     {(practica || recorre) && <Suspense fallback={null}><Guiado key={practica?.n ?? 'aqui'} e={practica?.e ?? recorre!} yo={almacen.usuario.id} practica={!!practica} repone={() => siembra(practica!.e, practica!.n)} cerrar={() => practica ? dejar() : ponRecorre(null)} /></Suspense>}</>
 }
 
@@ -155,7 +155,7 @@ function activa(ruta: string, r: string, prep: boolean) {
 }
 const PREP: Destino[] = [['/equipo', 'Radar', 'radar'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','planificar'], ['/estudio','Estudio','estudio'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','negocio']]
 
-function Dentro({ almacen, salir, yo: dueno }: { almacen: Almacen; salir: (v?: boolean) => Promise<void>; /** quién usa la app, también en la práctica */ yo: string }) {
+function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
   const [ruta, irA] = useLocation(), d = useDatos(), prep = almacen.usuario.rol === 'preparador', ocultos = useVista().ocultos, esperan = new Set(visibles(d.pendientesMios, ocultos).map((p) => p.atletaId)).size
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja(); if (prep) recuerda(ruta) }, [ruta])

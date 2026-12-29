@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { claveSecreta, configurado, entrar, explicar, recuperar, registrar, verInvitacion } from '../datos/servidor.ts'
 import { EnlacePrivacidad, Quien } from './Privacidad.tsx'
-import { Sala } from '../escena/Sala.tsx'
+import { Clave } from './Clave.tsx'
+import { Frontis } from './Frontis.tsx'
 import type { Usuario } from '../dominio/tipos.ts'
 
 type Vista = 'entrar' | 'invitacion' | 'recuperar'
@@ -24,24 +25,25 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
     } catch (x) { ponE(explicar(x)); ponO(false) }
   }
   return (
-    <main className="acceso">
-      <section className="bienvenida"><Sala /><header><p className="oculto">SAYAGO</p></header></section>
-      <div className="acceso-caja pila ancha">
+    <main className="acceso portico">
+      <Frontis />
+      <div className="portico-dentro">
+        <p className="rotulo">SAYAGO</p>
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>
           <h1>{vista === 'entrar' ? 'Entra en tu cuenta' : vista === 'invitacion' ? (inv ? `Hola, ${inv.nombre.split(' ')[0]}` : 'Crea tu cuenta') : 'Pon una contraseña nueva'}</h1>
           {vista === 'invitacion' && inv && <p className="suave">{inv.preparador ? `${inv.preparador} te ha invitado. ` : ''}Elige con qué correo o nombre de usuario vas a entrar, y una contraseña.</p>}
           {vista !== 'entrar' && <label className="campo"><span>{vista === 'invitacion' ? 'Código de invitación' : 'Código que te ha dado tu preparador'}</span><input value={codigo} onChange={(e) => ponC(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} required /></label>}
           {vista !== 'recuperar' && <label className="campo"><span>Correo o usuario</span><input type="text" inputMode="email" value={correo} onChange={(e) => ponCorreo(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required /></label>}
-          <label className="campo"><span>Contraseña{vista !== 'entrar' && ', 10 caracteres o más'}</span><input type="password" value={clave} onChange={(e) => ponClave(e.target.value)} autoComplete={vista === 'entrar' ? 'current-password' : 'new-password'} required /></label>
+          <Clave rotulo={vista === 'entrar' ? 'Contraseña' : 'Contraseña, 10 caracteres o más'} v={clave} alCambiar={ponClave} nueva={vista !== 'entrar'} />
           {vista === 'invitacion' && inv?.responsable && <div className="suave chica">Responsable de tus datos: <Quien r={inv.responsable} /></div>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : vista === 'entrar' ? 'Entrar' : vista === 'invitacion' ? 'Crear cuenta' : 'Guardar y entrar'}</button>
-          <div className="fila envuelve">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
+          <div className="enlaces">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
           {vista === 'recuperar' && <p className="suave">Pide a tu preparador un código de acceso. Sirve una vez y dura 24 horas.</p>}
         </form>}
         {__DEMO__ && demo && <div className="fila"><button type="button" className="boton crece" onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>}
-        <p className="chica"><EnlacePrivacidad r={inv?.responsable} /></p>
+        <p className="legal"><EnlacePrivacidad r={inv?.responsable} /></p>
       </div>
     </main>
   )

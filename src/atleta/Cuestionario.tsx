@@ -36,7 +36,7 @@ const PASOS: { t: string; q: string; falta?: (v: Inicial) => boolean; ver: (p: P
 ]
 const limpio = (v: Inicial): Inicial => { const r = { ...v } as Record<string, unknown>; delete r.id; if ((v.alturaCm ?? 100) < 100) delete r.alturaCm; if ((v.nacimiento ?? 1920) < 1920) delete r.nacimiento; return r as Inicial }
 
-/** Una pregunta por pantalla; la estatua se dora según se avanza. Se guarda en cada paso y se puede dejar a medias. */
+/** Una pregunta por pantalla; la barra dice cuánto queda. Se guarda en cada paso y se puede dejar a medias. */
 export function Cuestionario() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar } = useMarco(), [v, ponV] = useState<Inicial>(x.inicial ?? {}), [ocupado, ponO] = useState(false)
   const [n, ponN] = useState(() => { if (!x.inicial || x.inicial.enviada) return 0; const q = PASOS.findIndex((p) => p.falta?.(x.inicial!)); return q < 0 ? PASOS.length - 1 : q })
@@ -50,12 +50,12 @@ export function Cuestionario() {
     ponO(true); if (await guarda({ enviada: new Date().toISOString() })) { sonar('ejercicio'); avisar('Enviado. Tu preparador ya puede hacer tu plan.'); ir('/hoy') } else ponO(false)
   }
   return (
-    <Lamina titulo="Cuestionario inicial" alto={40} pose={{ giro: 22 + n * 21, y: 1.05, alto: 1.05, lleno: (n + 1) / PASOS.length }} etiqueta="Estatua que se va dorando" portada={<header><p className="pista num">Pregunta {n + 1} de {PASOS.length}</p><h1 className="medio" ref={tit} tabIndex={-1}>{p.t}</h1><p className="suave">{p.q}</p></header>}>
+    <Lamina titulo="Cuestionario inicial" ancho={640}><div className="pila"><header className="pila junta"><div className="avance-cuest" role="progressbar" aria-label="Avance del cuestionario" aria-valuemin={1} aria-valuemax={PASOS.length} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / PASOS.length) * 100}%` }} /></div><p className="pista num">Pregunta {n + 1} de {PASOS.length}</p><h1 className="medio" ref={tit} tabIndex={-1}>{p.t}</h1><p className="suave">{p.q}</p></header>
       <form className="pila ancha" onSubmit={(e) => { e.preventDefault(); void sigue() }}>
         <div className="pila" key={n}>{p.ver({ v, pon: (c) => ponV((q) => ({ ...q, ...c })) })}</div>
         <div className="fila">{n > 0 && <button type="button" className="boton redondo" aria-label="Pregunta anterior" onClick={() => { void guarda(); ponN(n - 1) }}><Trazo n="atras" /></button>}<button className="boton principal crece" disabled={ocupado || !!p.falta?.(v)}>{ult ? falta >= 0 ? 'Completar lo que falta' : x.inicial?.enviada ? 'Enviar los cambios' : 'Enviar' : 'Siguiente'}</button></div>
         <Link href="/hoy" className="enlace" style={{ justifySelf: 'center' }} onClick={() => { void guarda() }}>Seguir en otro momento</Link>
-      </form>
+      </form></div>
     </Lamina>
   )
 }

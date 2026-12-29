@@ -5,7 +5,6 @@ import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
-import { oroSemana } from '../escena/oro.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 
@@ -17,7 +16,7 @@ export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'S
 type Notas = Record<(typeof PREGUNTAS)[number][0], number>
 
 export function Revision({ que }: { que?: string }) {
-  const { d, x, base, soyPreparador } = useSujeto(), pend = revisionPendiente(x, hoy())
+  const { x, base, soyPreparador } = useSujeto(), pend = revisionPendiente(x, hoy())
   const rev = que ? x.revisiones.find((r) => r.semana === que) : undefined, enviando = !soyPreparador && (que === 'enviar' || (!!que && que === pend))
   if (que === 'cambios') return <Cambios />
   if (enviando && pend) return <Enviar key={pend} semana={pend} previa={undefined} />
@@ -26,11 +25,9 @@ export function Revision({ que }: { que?: string }) {
   if (soyPreparador) return <Lamina titulo="Revisiones" ancho={1240}><div className="pila ancha"><header className="cab-pagina"><div><h1>Revisiones</h1><p className="suave">{pend ? `Falta la de la semana del ${corta(pend)}.` : 'Una por semana, con tu respuesta.'}</p></div><div className="acciones-pagina"><Link href={base + '/revision/cambios'} className="boton">Cambios del plan</Link></div></header>
     <div className="dos par"><section>{hay}{nada}</section><Suspense><EnVideo /></Suspense></div></div></Lamina>
   return (
-    <Lamina titulo="Revisión" alto={56} etiqueta="Figura con lo entrenado esta semana resaltado" pose={{ giro: 202, y: 1.06, alto: 1.2, oro: oroSemana(x, d.ejercicios, hoy()) }} portada={<>
-        <header><h1>Revisión semanal</h1><p className="suave">Cuéntale a tu preparador cómo ha ido. Tardas un minuto.</p></header>
-        {pend && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}
-      </>}>
-      <div className="pila ancha">
+    <Lamina titulo="Revisión" ancho={820}>
+      <div className="pila ancha"><section className="pila"><header><h1>Revisión semanal</h1><p className="suave">Cuéntale a tu preparador cómo ha ido. Tardas un minuto.</p></header>
+        {pend && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}</section>
         {x.cines.length > 0 && <Suspense><EnVideo /></Suspense>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
         {hay}{nada}

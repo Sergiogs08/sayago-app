@@ -157,11 +157,14 @@ class Motor {
   }
 
   /** La última pantalla que lo pide manda; al quitarla, la estatua se retira */
+  /** Avisa de que hay quien quiere verla, o de que ya nadie: el lienzo se monta y se suelta con eso */ alPedir: ((si: boolean) => void) | null = null
   poner(el: HTMLElement, pose: Pose) {
+    this.alPedir?.(true)
     const h = this.huecos.find((q) => q.el === el), nuevo = !h; if (h) h.pose = pose; else this.huecos.push({ el, pose })
     if (this.huecos.at(-1)!.el === el) this.apunta(pose, nuevo); this.despierta()
   }
-  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); this.despierta() }
+  get pedida() { return this.huecos.length > 0 }
+  quitar(el: HTMLElement) { this.huecos = this.huecos.filter((q) => q.el !== el); if (!this.huecos.length) this.alPedir?.(false); const u = this.huecos.at(-1); if (u) this.apunta(u.pose, true); this.despierta() }
   /** La estatua se funde antes de llegar a la cabecera, para que se lea */
   private techoY = 0; private mideTecho() { const s = document.querySelector('.sujeto, .app > .vistas'), c = innerWidth < 900 && !document.querySelector('.marcha') ? document.querySelector('.cabecera-app') : null; this.techoY = (s?.getBoundingClientRect().height ? s : c)?.getBoundingClientRect().bottom ?? 0 }
   private apunta(p: Pose, nuevo: boolean) {
