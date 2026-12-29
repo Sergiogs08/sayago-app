@@ -11,7 +11,7 @@ await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
   const ios = n.startsWith('iphone'), err = [], { defaultBrowserType: _, ...d } = dev
   try {
     for (const rol of ['atleta', 'preparador']) {
-      const ctx = await nav.newContext({ ...d, viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: ios ? 'light' : 'dark' }), p = await ctx.newPage(); p.setDefaultTimeout(9000)
+      const ctx = await nav.newContext({ ...d, viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: ios ? 'light' : 'dark' }), p = await ctx.newPage(); p.setDefaultTimeout(18000) /* cuatro a la vez dibujando 3D sin tarjeta gráfica */
       p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message')) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
       if (ios) await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: sessionStorage.getItem('fuera') !== '1' }))
       if (ios) await ctx.addInitScript(() => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: 'claro', v: 2 }))) // en claro la hora del iPhone, que es blanca, necesita su franja oscura
