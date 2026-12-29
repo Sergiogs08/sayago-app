@@ -11,6 +11,7 @@ import { Trazo } from './iconos.tsx'
 import { Lamina } from './piezas.tsx'
 import { useAdjunto, Visor } from './Visor.tsx'
 
+const Esperan = lazy(() => import('../estudio/Esperan.tsx').then((m) => ({ default: m.Esperan })))
 const Rapidas = lazy(() => import('../equipo/Plantillas.tsx').then((m) => ({ default: m.Rapidas })))
 const dia = (s: string) => { const f = iso(new Date(s)); return f === hoy() ? 'Hoy' : corta(f) }
 const hora = (s: string) => new Date(s).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
@@ -50,6 +51,7 @@ export function Chat({ atletaId, con, volver, dentro, videoInicial }: { videoIni
       </form>}>
       <div className="pila">
         <header>{volver && <Link href={volver} className="enlace">Volver</Link>}<h1 className={dentro ? 'oculto' : ''}>{con}</h1></header>
+        {d.modo === 'servidor' && <Suspense fallback={null}><Esperan atletaId={atletaId} base={yo === atletaId ? '' : `/equipo/${atletaId}`} /></Suspense>}
         {!!audios.length&&<details className="tarjeta">
           <summary>Notas de voz de {con} ({audios.length})</summary>
           <div className="pila">{audios.map(m=><button type="button" className="boton" key={m.id} onClick={()=>{

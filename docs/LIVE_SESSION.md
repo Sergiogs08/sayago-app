@@ -1,6 +1,6 @@
 # Live Session: arquitectura
 
-Diseño, sin código todavía. Sesiones individuales en directo entre el preparador y una persona asesorada, con vídeo, pizarra compartida y el entrenamiento a la vista. Se apoya en lo que ya hace Coaching Studio.
+**Hecha la fase 1, «Ver juntos»** (abajo). Las fases 2 y 3 siguen en diseño. Sesiones individuales en directo entre el preparador y una persona asesorada, con vídeo, pizarra compartida y el entrenamiento a la vista. Se apoya en lo que ya hace Coaching Studio.
 
 ## Decisión
 
@@ -8,12 +8,33 @@ Conexión directa entre los dos aparatos (WebRTC, uno a uno). Sin servidor de v�
 
 | Pieza | Qué se usa | Estado |
 | --- | --- | --- |
-| Señalización | Canal privado de Supabase Realtime, uno por sesión | Hay Realtime; faltan los canales privados y sus permisos |
+| Señalización | Canal privado de Supabase Realtime, uno por sesión | Hecho: `directo:<id del atleta>`, migración `20261231000001_directo.sql` |
 | Imagen y voz | WebRTC, cifrado de extremo a extremo entre los dos aparatos (DTLS-SRTP) | Por hacer |
 | Encontrarse (STUN) | Servidor propio o uno público | Por decidir: uno público ve las IP |
 | Repetidor (TURN) | Necesario cuando la red no deja conectar directo; frecuente con datos móviles | **Cuesta dinero o un servidor propio. Necesita autorización** |
 | Pizarra | `Mesa` y `useTrazos` del estudio, por un canal de datos de WebRTC | El dibujo ya existe y no depende de la pantalla |
 | Entrenamiento a la vista | Registros de la sesión, ya sincronizados | Existe |
+
+## Fase 1: Ver juntos
+
+Se entra desde la ficha de un ejercicio o desde una serie. Los dos ven la misma serie: posición, velocidad, aumento, trazos y puntero van a la vez, los mueva quien los mueva. La voz es opcional. Al salir, el preparador puede pasar los trazos al estudio como borrador de corrección.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `src/dominio/juntos.ts` | Reglas: quién manda si los dos tocan a la vez, qué se envía, deshacer solo lo propio |
+| `src/estudio/sala.ts` | Canal privado: quién está y los cambios |
+| `src/estudio/habla.ts` | Voz directa por WebRTC |
+| `src/estudio/Juntos.tsx`, `Esperan.tsx` | Pantalla, y aviso en Técnica y en el chat |
+| `supabase/migrations/20261231000001_directo.sql` | Solo entran el atleta y su preparador, con el permiso de los vídeos de técnica |
+
+- **Los dibujos van por la sala, no por WebRTC**, como se pensó al principio. Así, donde la voz no conecta, todo lo demás funciona y se puede hablar por teléfono.
+- **No se guarda nada** salvo lo que el preparador pase al estudio.
+- **La voz, sin `VITE_STUN`, solo conecta dentro de la misma red.** Es una variable de entorno, por ejemplo `stun:servidor:3478`. No se ha puesto ninguna: ese servidor ve la dirección de internet de los clientes, y lo decide Sergio.
+- El texto del permiso no menciona la voz directa. Se explica antes de abrir el micrófono; conviene añadirlo a la próxima versión del permiso.
+- Queda fuera de esta fase: comparar dos series a la vez dentro de la sala, y citas con hora.
+- Si se retira el permiso con la sala abierta, el servidor puede tardar en cerrarla lo que dure la sesión en renovarse, hasta una hora.
+
+Pruebas: `tests/juntos.test.ts` (reglas), `tests/servidor.test.ts` (quién entra) y `tests/e2e/juntos.mjs`, con dos navegadores y cuentas de verdad, a 390/360 y 1440/390: vídeo a la vez, trazos, puntero, voz en los dos sentidos, recarga, cinco segundos sin red, un parpadeo, voz que no conecta y paso al estudio. **Falta probarlo con dos móviles en redes distintas.**
 
 ## Cómo encaja con lo que hay
 
@@ -71,7 +92,7 @@ Señalización, dentro del plan gratuito de Supabase para este volumen. Sin repe
 
 ## Por fases
 
-1. **Repaso a distancia, sin cámara**: ver juntos una serie grabada, con puntero, trazos y voz. Es lo que más aprovecha lo hecho y lo que menos red pide.
+1. **Hecha. Repaso a distancia, sin cámara**: ver juntos una serie grabada, con puntero, trazos y voz. Es lo que más aprovecha lo hecho y lo que menos red pide.
 2. **Cámara del asesorado en directo**, con la serie en curso al lado, y dibujo sobre una imagen congelada.
 3. **Dos cámaras, cita con recordatorio y resumen** que deja correcciones y Echo.
 
@@ -79,5 +100,6 @@ Cada fase se da por buena con dos aparatos reales en redes distintas, una de ell
 
 ## Falta decidir (Sergio)
 
+- Qué servidor STUN se usa para la voz: uno público y gratuito, que ve las direcciones de red, o uno propio.
 - Si se autoriza un repetidor y con qué tope de gasto al mes.
 - Si las sesiones se cobran aparte: afecta a cuotas, que lleva otra línea de trabajo.

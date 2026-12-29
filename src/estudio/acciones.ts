@@ -1,9 +1,11 @@
 import { nuevoId, type Almacen } from '../datos/almacen.ts'
 import type { Expediente } from '../dominio/analisis.ts'
-import { archivosDe, nuevoAcuse } from '../dominio/tecnica.ts'
+import { archivosDe, estadoCorreccion, nuevoAcuse } from '../dominio/tecnica.ts'
 import type { Acuse, Correccion, Eco, Evaluacion, Pasaporte, Toma } from '../dominio/tipos.ts'
 
 type Id = { id: string }
+/** Corrección en blanco. Si la serie responde a una que no se ha dado por buena, la nueva continúa ese hilo. */
+export const correccionNueva = (x: Expediente, t: Toma & Id): Correccion => ({ ejercicioId: t.ejercicioId, tomaId: t.id, titulo: '', texto: '', errores: [], figuras: [], apuntes: [], estado: 'borrador', creada: new Date().toISOString(), ...(t.de && x.correcciones.some((c) => c.id === t.de && estadoCorreccion(x, c) !== 'conseguida') && { sigue: t.de }) })
 /** El atleta ha visto u oído algo. Solo lo anota él: que el preparador lo repase no cuenta. */
 export const acusar = (d: Almacen, x: Expediente, sobre: string, tipo: Acuse['tipo'], extra: Partial<Acuse> = {}) => d.usuario.rol === 'preparador' ? Promise.resolve(false) : d.guardar('acuse', 'ac-' + sobre, x.id, { ...(extra.respuesta && x.acuses.get(sobre) ? x.acuses.get(sobre)! : nuevoAcuse(x.acuses.get(sobre), sobre, tipo)), ...extra })
 export const ponerPasaporte = (d: Almacen, x: Expediente, ejercicioId: string, p: Partial<Pasaporte>) => { const { id: _i, ...q } = x.pasaportes.get(ejercicioId) ?? { id: '', ejercicioId, criterios: [] }; return d.guardar('pasaporte', `${x.id}:pas:${ejercicioId}`, x.id, { ...q, ...p }) }
