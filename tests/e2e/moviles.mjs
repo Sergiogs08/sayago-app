@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 const { chromium, devices } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/', FOTOS = process.env.FOTOS
 const EQUIPOS = [['iphone-15', devices['iPhone 15'], 393, 852, 59, 34], ['iphone-se', devices['iPhone SE (3rd gen)'], 375, 667, 20, 0], ['pixel-7', devices['Pixel 7'], 412, 892, 24, 24], ['android-360', devices['Galaxy S9+'], 360, 740, 24, 0]]
-const RUTAS = { atleta: ['/', '/entreno', 'MARCHA', '/dieta', '/cuerpo', '/dia', '/medidas', '/medidas/nueva', '/progreso', '/revision', '/mensajes', '/ajustes'], preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/seguimiento', '/equipo/a01/mensajes', '/biblioteca', '/ajustes'] }
+const RUTAS = { atleta: ['/', '/entreno', 'MARCHA', '/dieta', '/cuerpo', '/dia', '/medidas', '/medidas/nueva', '/progreso', '/revision', '/mensajes', '/ajustes', '/tecnica', '/tecnica/sentadilla', '/correccion/a01-co1', '/cine/a01-ci1'], preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/seguimiento', '/equipo/a01/mensajes', '/biblioteca', '/ajustes', '/estudio', '/equipo/a08/tecnica', '/equipo/a08/tecnica/sentadilla', '/equipo/a01/estudio/a01-tm3', '/equipo/a08/cine/a08-ci1'] }
 const nav = await chromium.launch()
 await Promise.all(EQUIPOS.map(async ([n, dev, w, h, arriba, abajo]) => {
   const ios = n.startsWith('iphone'), err = [], { defaultBrowserType: _, ...d } = dev

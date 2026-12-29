@@ -12,7 +12,7 @@ import { diasDesde, ESPERA, estadoCorreccion, evaluacionDe, fichaTecnica, porCor
 import type { Ejercicios } from './analisis.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'repasar' | 'sin-grabar'
+export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -34,15 +34,16 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     if (med) { const nf = Object.keys(med.fotos).length, k = Object.keys(med.v).length; add('medidas', med.fecha, 46, 'Medidas nuevas', `${k} ${k === 1 ? 'medida' : 'medidas'}${nf ? ` y ${nf} ${nf === 1 ? 'foto' : 'fotos'}` : ''} del ${corta(med.fecha)}.`, '/seguimiento/medidas') }
     if (x.inicial?.enviada && !x.aplazadas.some((q) => q.clave === 'inicial:' + x.inicial!.enviada)) add('cuestionario', x.inicial.enviada, 72, 'Cuestionario respondido', x.inicial.meta ? `«${x.inicial.meta.slice(0, 90)}»` : 'Ya puedes preparar su plan.', '')
     // Técnica: primero lo que cierra un ciclo, después lo nuevo
-    if (x.tomas?.length || x.correcciones?.length) {
+    if (x.tomas?.length || x.correcciones?.length || x.cines?.length) {
       for (const c of x.correcciones) {
         const e = estadoCorreccion(x, c), t = respuestaDe(x, c.id), a = x.acuses.get(c.id)
         if (e === 'por-validar' && t) add('validar', c.id, 68 + Math.min(20, diasDesde(t.creada, ref) * 5), 'Ha vuelto a grabarlo', `${ej(c.ejercicioId)}: ${c.titulo}. ${hace(t.fecha, ref).replace(/^./, (q) => q.toUpperCase())}.`, `/tecnica/validar-${c.id}`)
         else if (e === 'duda' && a?.at && !charla(x.id).some((m) => m.autorId === yo && m.creado > a.at!)) add('duda', c.id, 76, 'Duda sobre una corrección', `«${(a.texto ?? '').slice(0, 90)}»`, `/tecnica/ver-${c.id}`)
         else if ((e === 'vista' || e === 'repetir' || e === 'enviada') && !x.aplazadas.some((q) => q.clave === 'tec:' + c.id && q.hasta >= ref)) { const desde = evaluacionDe(x, c.id)?.at ?? c.enviada ?? c.creada, n = diasDesde(desde, ref), tarde = c.para && !evaluacionDe(x, c.id) ? c.para < ref : n >= ESPERA; if (tarde && x.sesiones.some((s) => s.fecha > iso(new Date(desde)) && Object.values(s.series).some((z) => z.ejercicioId === c.ejercicioId && !z.borrada))) add('sin-grabar', c.id, 34 + Math.min(20, n), 'No ha vuelto a grabarlo', `${ej(c.ejercicioId)}: ${c.titulo}. ${e === 'enviada' ? 'Aún no ha abierto la corrección.' : `Se la mandaste ${hace(iso(new Date(desde)), ref)}.`}`, `/tecnica/ver-${c.id}`) }
       }
+      for (const c of x.cines) { const a = x.acuses.get(c.id); if (a?.respuesta === 'duda' && !charla(x.id).some((m) => m.autorId === yo && m.creado > a.at!)) add('duda', c.id, 74, 'Duda sobre su revisión', `«${(a.texto ?? '').slice(0, 90)}»`, `/cine/${c.id}`) }
       const nuevas = porCorregir(x); if (nuevas.length) add('tecnica', nuevas.at(-1)!.id, 62 + Math.min(25, diasDesde(nuevas[0]!.creada, ref) * 6), nuevas.length === 1 ? 'Serie por corregir' : `${nuevas.length} series por corregir`, `${[...new Set(nuevas.map((t) => ej(t.ejercicioId)))].slice(0, 3).join(', ')}.`, nuevas.length === 1 ? `/estudio/${nuevas[0]!.id}` : '/tecnica')
-      for (const p of x.pasaportes.values()) if (p.reevaluar && p.reevaluar <= ref && fichaTecnica(x, p.ejercicioId, ref)?.estado === 'reevaluar') add('repasar', p.ejercicioId, 40, 'Toca volver a mirar su técnica', `${ej(p.ejercicioId)}. Pídele una serie nueva.`, `/tecnica/${p.ejercicioId}`)
+      for (const p of x.pasaportes.values()) if (p.reevaluar && p.reevaluar <= ref && fichaTecnica(x, p.ejercicioId, ref)?.estado === 'reevaluar') add('remirar', p.ejercicioId, 40, 'Toca volver a mirar su técnica', `${ej(p.ejercicioId)}. Pídele una serie nueva.`, `/tecnica/${p.ejercicioId}`)
     }
     // Una pausa se decide dos veces: al saberla (qué hace mientras) y al volver (por dónde sigue)
     const vista = (k: string) => x.aplazadas.some((q) => q.clave === k)

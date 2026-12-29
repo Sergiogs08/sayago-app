@@ -6,10 +6,13 @@ import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { oroSemana } from '../escena/oro.ts'
+import { Trazo } from '../ui/iconos.tsx'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 
 // solo la usa el preparador: el atleta no se la descarga
 const RevisionCoach = lazy(() => import('../equipo/RevisionCoach.tsx').then((m) => ({ default: m.RevisionCoach })))
+const EnVideo = lazy(() => import('../estudio/Cine.tsx').then((m) => ({ default: m.EnVideo })))
+
 export const PREGUNTAS = [['energia', 'Energía', 'Nada', 'Mucha'], ['sueno', 'Sueño', 'Malo', 'Muy bueno'], ['hambre', 'Hambre', 'Nada', 'Mucha'], ['estres', 'Estrés', 'Nada', 'Mucho'], ['agujetas', 'Agujetas', 'Nada', 'Muchas'], ['dieta', 'He seguido la dieta', 'Nada', 'Todo']] as const
 type Notas = Record<(typeof PREGUNTAS)[number][0], number>
 
@@ -26,6 +29,7 @@ export function Revision({ que }: { que?: string }) {
       </>}>
       <div className="pila ancha">
         {pend && soyPreparador && <p>Falta la de la semana del {corta(pend)}.</p>}
+        {(soyPreparador || x.cines.length > 0) && <Suspense><EnVideo /></Suspense>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
         <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>
         {!x.revisiones.length && <p className="suave">Todavía no hay ninguna revisión enviada.</p>}
@@ -90,11 +94,13 @@ function Una({ rev: r }: { rev: Rev & { id: string } }) {
   const { d, x, base } = useSujeto()
   const confirmado=!!d.registros.get(r.id)?.seq
   useEffect(()=>{if(confirmado)void d.borradorRevision(r.semana,null).catch(()=>{})},[d,r.semana,confirmado])
-  const res=x.respuestas.get(r.id)
+  const res=x.respuestas.get(r.id), cine=x.cines.findLast((c)=>c.semana===r.semana&&c.estado==='enviada'&&c.lista)
   return (
     <Lamina titulo={`Semana del ${corta(r.semana)}`}><div className="pila ancha">
       <header><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">{confirmado?'Enviada el '+larga(r.enviada.slice(0,10)):d.modo==='demo'?'Revisión guardada':'Guardada en este dispositivo, pendiente de envío'}</p></header>
-      <p className="tarjeta" role="status">{res?'Respondida por tu preparador':d.modo==='demo'?'Revisión de demostración':confirmado?'Recibida, pendiente de respuesta':'Guardada en este dispositivo, pendiente de sincronización'}</p><EnDatos x={x} semana={r.semana} />
+      <p className="tarjeta" role="status">{res?'Respondida por tu preparador':d.modo==='demo'?'Revisión de demostración':confirmado?'Recibida, pendiente de respuesta':'Guardada en este dispositivo, pendiente de sincronización'}</p>
+      {cine && <Link href={`${base}/cine/${cine.id}`} className="boton principal lleno"><Trazo n="claqueta" />Ver la revisión en vídeo</Link>}
+      <EnDatos x={x} semana={r.semana} />
       <dl className="notas">{PREGUNTAS.map(([k, t2]) => <div key={k}><dt>{t2}</dt><dd className="num"><b>{r[k]}</b> de 5</dd></div>)}</dl>
       {r.molestias && <section className="pila junta"><h2>Molestias</h2><p>{r.molestias}</p></section>}
       {r.comentario && <section className="pila junta"><h2>Comentario</h2><p>{r.comentario}</p></section>}

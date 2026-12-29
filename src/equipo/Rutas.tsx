@@ -10,6 +10,7 @@ import { Centro } from './Centro.tsx'
 import { useDatos } from '../datos/almacen.ts'
 import { Equipo } from './Equipo.tsx'
 import { Mensajes } from './Mensajes.tsx'
+import Oficio from '../estudio/Oficio.tsx'
 import { Buscador, Siguiente } from './Turno.tsx'
 
 /** Sin clientes todavía no hay nada que organizar: se empieza por invitar */
@@ -23,6 +24,7 @@ export default function Rutas() {
       <Route path="/clientes"><Equipo /></Route>
       <Route path="/equipo/nutricion"><Nutricion /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
+      <Route path="/estudio"><Oficio /></Route>
       <Route path="/mensajes"><Mensajes /></Route>
       <Route path="/biblioteca"><Biblioteca /></Route>
       <Route path="/ajustes"><Ajustes /></Route>

@@ -1,5 +1,6 @@
 import { Seguimiento } from '../atleta/Seguimiento.tsx'
 import { Guia } from './Guia.tsx'
+import { createPortal } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
@@ -34,6 +35,7 @@ import { Revision } from '../atleta/Revision.tsx'
 
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const Arena = lazy(() => import('../arena/ui/Arena.tsx'))
+const PaginaCine = lazy(() => import('../estudio/Cine.tsx').then((m) => ({ default: m.PaginaCine })))
 const Tecnica = lazy(() => import('../estudio/Tecnica.tsx').then((m) => ({ default: m.Tecnica })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
@@ -110,13 +112,14 @@ type Destino = readonly [string, string, Icono_]
 const ATLETA: Destino[] = [['/hoy','Inicio','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
 function activa(ruta:string,r:string){
  if(ruta==='/biblioteca'||ruta==='/equipo/nutricion')return r==='/planificar'
+ if(/^\/equipo\/[^/]+\/estudio/.test(ruta))return r==='/estudio'
  if(ruta.startsWith('/equipo/'))return r==='/clientes'
  if(ruta==='/progreso/logros'||ruta==='/arena'||ruta.startsWith('/arena/'))return r==='/arena'
- if(/^\/(dia|cuerpo|medidas|revision|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
+ if(/^\/(dia|cuerpo|medidas|revision|cine|permiso|progreso)(\/|$)/.test(ruta))return r==='/seguimiento'
  if(/^\/(tecnica|correccion)(\/|$)/.test(ruta))return r==='/entreno'
  return ruta===r||ruta.startsWith(r+'/')||(r==='/hoy'&&ruta==='/cuestionario')
 }
-const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','biblioteca'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','progreso']]
+const PREP: Destino[] = [['/equipo', 'Radar', 'hoy'], ['/clientes','Clientes','equipo'], ['/planificar','Planificar','biblioteca'], ['/estudio','Estudio','estudio'], ['/mensajes', 'Mensajes', 'mensajes'], ['/negocio','Negocio','progreso']]
 
 function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => Promise<void> }) {
   const [pref, ponP] = useState(leerPref), [aviso, ponAviso] = useState<{ t: string; a?: { texto: string; hacer: () => void } } | null>(null)
@@ -159,6 +162,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}
               <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={p.que} /></Suspense>}</Route>
               <Route path="/correccion/:id">{(p) => <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
+              <Route path="/cine/:id?">{(p) => p.id ? <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><PaginaCine id={p.id} /></Suspense> : <Redirect to="/revision" replace />}</Route>
               <Route path="/permiso">{d.tecnica(yo) ? <Redirect to={new URLSearchParams(location.search).get('para') === 'tecnica' ? '/tecnica' : '/dia'} replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>
@@ -168,14 +172,14 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} aria-current={activa(ruta,r) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta,r) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>
     </CtxMarco>
   )
 }
-const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => <div className="aviso-flota" role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>
+const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => createPortal(<div className="aviso-flota" role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>, document.body) // en el cuerpo: también se lee y se pulsa con el estudio abierto
 
 export const ESTADO = { local: ['', 'Demostración'], 'al-dia': ['', 'Al día'], enviando: ['espera', 'Enviando'], 'sin-conexion': ['espera', 'Sin conexión'], error: ['mal', 'Sin enviar'] } as const
 function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: number }) {

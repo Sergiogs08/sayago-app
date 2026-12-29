@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { explicar } from '../datos/servidor.ts'
 import { mismoEjercicio } from '../dominio/envios.ts'
@@ -28,7 +29,7 @@ export function useAdjunto(m: Mensaje | null | undefined) {
 
 /** Vídeo o foto a pantalla grande. En los vídeos: cámara lenta, fotograma a fotograma, comparación con otro día o con la técnica en 3D, y corrección dibujada. */
 export function Visor({ m, responder, cerrar }: { m: Mensaje; responder?: (texto: string) => void; cerrar: () => void }) {
-  const d = useDatos(), { avisar } = useMarco(), a = m.adjunto!, { url, error } = useAdjunto(m), otros = mismoEjercicio(d.charla(m.atletaId), m).reverse()
+  const d = useDatos(), { avisar } = useMarco(), [, ir] = useLocation(), a = m.adjunto!, { url, error } = useAdjunto(m), otros = mismoEjercicio(d.charla(m.atletaId), m).reverse()
   const [vel, ponV] = useState<'1' | '0.5' | '0.25'>('1'), [marcha, ponMar] = useState(false), [con, ponCon] = useState<string>(''), otro = otros.find((o) => o.id === con), par = useAdjunto(otro), [borra, ponB] = useState(false)
   const v1 = useRef<HTMLVideoElement>(null), v2 = useRef<HTMLVideoElement>(null), [t, ponT] = useState(0), [dur, ponDur] = useState(a.dur ?? 0), vs = () => [v1.current, v2.current].filter((q): q is HTMLVideoElement => !!q)
   const ej = a.ejercicioId && a.tipo === 'video' && tieneDemo(a.ejercicioId) ? d.ejercicios.get(a.ejercicioId) : undefined, tec = con === 'tecnica' && !!ej, punto = useRef<{ t: number; k: number | null }>({ t: 0, k: null }), [marcas, ponMarcas] = useState<number[]>([]), [base, ponBase] = useState<HTMLCanvasElement | null>(null), pant = useRef<HTMLDivElement>(null)
@@ -65,6 +66,7 @@ export function Visor({ m, responder, cerrar }: { m: Mensaje; responder?: (texto
         <Segmento nombre="Velocidad" v={vel} op={[['1', 'Normal'], ['0.5', 'Lenta'], ['0.25', 'Muy lenta']]} alCambiar={ponV} />
         </>}
       {medible && url && !m.pendiente && <button type="button" className="boton lleno" onClick={() => ponMide(true)}><Trazo n="ojo" />Contar y medir las repeticiones</button>}
+      {responder && a.tipo === 'video' && url && a.ejercicioId && d.usuario.rol === 'preparador' && d.tecnica(m.atletaId) && <button type="button" className="boton lleno" onClick={async () => { try { const id = await d.tomaDelChat(m, a.ejercicioId!); if (id) { cerrar(); ir(`/equipo/${m.atletaId}/estudio/${id}`) } } catch (e) { avisar(explicar(e)) } }}><Trazo n="claqueta" />Corregir en el estudio</button>}
       {responder && a.tipo === 'video' && url && <button type="button" className="boton lleno" onClick={parar}>Dibujar una corrección</button>}
       {responder && <button type="button" className="boton principal lleno" onClick={() => { responder(a.titulo ? `${a.titulo} (${dia(m)}): ` : ''); cerrar() }}>Responder</button>}
       {puede && <button type="button" className="boton lleno peligro" onClick={() => ponB(true)}>Borrar {a.tipo === 'foto' ? 'la foto' : 'el vídeo'}</button>}

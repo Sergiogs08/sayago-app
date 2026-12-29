@@ -1,7 +1,12 @@
 -- Coaching Studio: series de técnica, correcciones, indicaciones, pasaporte y revisiones narradas. Solo añade: lo que había sigue igual.
--- Va después de la de Arena (000001) y conserva lo suyo: las dos reescriben la lista de clases, privado.aplicar, privado.al_registrar y su disparador.
-alter table public.registros drop constraint registros_clase_check;
-alter table public.registros add constraint registros_clase_check check (clase in ('atleta','plan','sesion','dia','revision','respuesta','nota','aplazada','ejercicio','alimento','tarea','cumplida','objetivo','video','medida','inicial','plantilla','pausa','despensa','excepcion','reconocimiento','vitrina','toma','correccion','acuse','evaluacion','pasaporte','eco','cine'));
+-- Las listas compartidas se amplían en vez de reescribirse: así no se pierde lo que haya añadido otra migración antes que esta.
+do $$ declare suyas text[]; begin
+  select array_agg(distinct m[1]) into suyas from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''(\w+)''', 'g') m where c.conrelid = 'public.registros'::regclass and c.conname = 'registros_clase_check';
+  if coalesce(cardinality(suyas), 0) < 20 then raise exception 'No encuentro la lista de clases'; end if;
+  alter table public.registros drop constraint registros_clase_check;
+  -- Una a una y con su ::text, como las escribe Postgres: hay migraciones que buscan un nombre dentro de la lista
+  execute 'alter table public.registros add constraint registros_clase_check check (clase in (' || (select string_agg(quote_literal(k), ', ') from unnest(suyas || array['toma', 'correccion', 'acuse', 'evaluacion', 'pasaporte', 'eco', 'cine']) k) || '))';
+end $$;
 
 -- Archivos: uno por carpeta de atleta. Sin regla de cambio a propósito: un original subido no se puede reescribir, solo borrar.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -14,103 +19,34 @@ create policy "subo técnica" on storage.objects for insert to authenticated
 create policy "borro técnica" on storage.objects for delete to authenticated
   using (bucket_id = 'tecnica' and (privado.carpeta(name) = (select auth.uid()) or privado.es_mi_cliente(privado.carpeta(name))));
 
-create or replace function privado.aplicar(op jsonb, y perfiles)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-declare
-  _tipo text := op ->> 'tipo'; _id text := op ->> 'id'; _clase text; _at bigint := least((op ->> 'at')::bigint, (extract(epoch from clock_timestamp()) * 1000)::bigint + 60000);
-  _atleta uuid := nullif(op ->> 'atletaId', '')::uuid; _esp uuid := coalesce(_atleta, coalesce(y.preparador_id, y.id)); _datos jsonb; p public.registros; v int;
+-- Quién puede guardar y borrar cada cosa: se añaden las clases nuevas a la función que ya había
+do $$ declare f text := pg_get_functiondef('privado.aplicar(jsonb, public.perfiles)'::regprocedure); n text;
+  de text[] := array[
+    '(y\.rol <> ''preparador'' and p\.clase not in \([^)]*)\)', '(or p\.clase not in \(''nota''[^)]*)\)', '(elsif _clase in \(''sesion''[^)]*)\)', '(elsif y\.rol <> ''preparador'' then raise exception ''Solo el preparador puede cambiar esto'')'];
+  a text[] := array['\1, ''toma'')', '\1, ''toma'', ''correccion'', ''evaluacion'', ''eco'', ''cine'')', '\1, ''acuse'')', E'elsif _clase = ''toma'' then null; -- suya o de su preparador: ya está comprobado. El resto lo mira privado.vigila_estudio\n  \\1'];
 begin
-  if _atleta is not null then
-    if not (_atleta = y.id or exists (select 1 from public.perfiles where id = _atleta and preparador_id = y.id)) then raise exception 'Sin permiso sobre este atleta'; end if;
-    if not privado.consiente(_atleta) then raise exception 'Falta el consentimiento del cliente'; end if;
-  end if;
-  select * into p from public.registros where espacio = _esp and id = _id for update;
+  for i in 1..4 loop n := regexp_replace(f, de[i], a[i]); if n = f then raise exception 'privado.aplicar ha cambiado: revisar el paso %', i; end if; f := n; end loop;
+  execute f;
+end $$;
 
-  if _tipo in ('aprobar', 'descartar') then
-    if y.rol <> 'preparador' then raise exception 'Solo el preparador puede aprobar o descartar'; end if;
-    if p.id is null or p.clase <> 'plan' or p.borrado then raise exception 'Ese borrador ya no existe'; end if;
-    if p.datos ->> 'estado' = 'activo' and _tipo = 'aprobar' then return; end if;
-    if p.datos ->> 'estado' <> 'borrador' then raise exception 'Solo se puede decidir sobre un borrador'; end if;
-    if _tipo = 'descartar' then
-      update public.registros set datos = datos || '{"estado":"descartado"}', at = _at, autor = y.id, seq = nextval('privado.orden_cambios') where espacio = _esp and id = _id; return;
-    end if;
-    if char_length(btrim(p.datos ->> 'motivo')) < 8 then raise exception 'Escribe el motivo del cambio antes de aprobarlo'; end if;
-    if not jsonb_path_exists(p.datos, '$.contenido.dias[*].**.items[*]') and not jsonb_path_exists(p.datos, '$.contenido.dias[*].meta.kcal ? (@ > 0)') then raise exception 'El plan está vacío: añade contenido antes de aprobarlo'; end if;
-    select coalesce(max((datos ->> 'version')::int), 0) + 1 into v from public.registros where atleta_id = _atleta and clase = 'plan' and datos ->> 'tipo' = p.datos ->> 'tipo' and datos ->> 'estado' in ('activo', 'anterior');
-    update public.registros set datos = datos || '{"estado":"anterior"}', at = _at, autor = y.id, seq = nextval('privado.orden_cambios') where atleta_id = _atleta and clase = 'plan' and datos ->> 'tipo' = p.datos ->> 'tipo' and datos ->> 'estado' = 'activo';
-    update public.registros set datos = datos || jsonb_build_object('estado', 'activo', 'version', v, 'aprobado', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')), at = _at, autor = y.id, seq = nextval('privado.orden_cambios') where espacio = _esp and id = _id;
-    return;
+/* Lo que ninguna escritura del estudio puede saltarse, venga por donde venga: permiso ampliado, archivos de su carpeta y original intacto */
+create function privado.vigila_estudio() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.borrado then return new; end if;
+  if new.clase <> 'acuse' and privado.permiso(new.atleta_id) < 6 then raise exception 'Falta aceptar el permiso de los vídeos de técnica'; end if;
+  if new.clase = 'toma' then
+    if privado.carpeta(new.datos #>> '{archivo,ruta}') is distinct from new.atleta_id then raise exception 'El vídeo no es de este atleta'; end if;
+    if tg_op = 'UPDATE' and not old.borrado and old.datos #>> '{archivo,ruta}' is distinct from new.datos #>> '{archivo,ruta}' then raise exception 'El vídeo original no se puede sustituir'; end if;
+    return new;
   end if;
-
-  if _tipo = 'borrar' then
-    if p.id is null then return; end if;
-    if (y.rol <> 'preparador' and p.clase not in ('medida', 'pausa', 'despensa', 'toma')) or p.clase not in ('nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion', 'reconocimiento', 'toma', 'correccion', 'evaluacion', 'eco', 'cine') then raise exception 'No se puede borrar este dato'; end if;
-    update public.registros set borrado = true, at = _at, autor = y.id, seq = nextval('privado.orden_cambios') where espacio = _esp and id = _id; return;
-  end if;
-  if _tipo is distinct from 'guardar' then raise exception 'Operación desconocida'; end if;
-
-  _clase := op ->> 'clase'; _datos := op -> 'datos';
-  if jsonb_typeof(_datos) is distinct from 'object' then raise exception 'Datos no válidos'; end if;
-  if p.id is not null and p.clase <> _clase then raise exception 'El identificador pertenece a otro dato'; end if;
-  if (_clase in ('ejercicio', 'alimento', 'video', 'plantilla')) <> (_atleta is null) then raise exception 'Destino incorrecto'; end if;
-  if _clase = 'sesion' and y.rol = 'preparador' then
-    -- Entrenos que trae de sus hojas: van marcados, exigen el permiso que lo explica y nunca tocan los que registró el atleta.
-    if _datos -> 'traida' is distinct from 'true'::jsonb or (p.id is not null and p.datos -> 'traida' is distinct from 'true'::jsonb) then raise exception 'Solo el propio atleta puede registrar esto'; end if;
-    if privado.permiso(_atleta) < 4 then raise exception 'Falta aceptar el permiso ampliado para traer entrenos'; end if;
-  elsif _clase in ('sesion', 'revision', 'cumplida', 'inicial', 'vitrina', 'acuse') then
-    if y.rol <> 'atleta' or y.id <> _atleta then raise exception 'Solo el propio atleta puede registrar esto'; end if;
-    if _clase = 'inicial' and privado.permiso(_atleta) < 5 then raise exception 'Falta aceptar el permiso ampliado para el cuestionario'; end if;
-    if _clase = 'sesion' and p.id is null then _datos := _datos - 'traida'; end if;
-  elsif _clase in ('dia', 'medida') then
-    -- Ya se ha comprobado que es él mismo o su preparador. Lo que no estaba en el permiso anterior exige haber aceptado el nuevo.
-    if (_clase = 'medida' or y.rol = 'preparador' or _datos ?| array['agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota']) and privado.permiso(_atleta) < 4 then raise exception 'Falta aceptar el permiso ampliado para medidas y diario'; end if;
-    if _clase = 'dia' and y.rol = 'preparador' then _datos := privado.traido(_datos); end if;
-    if _clase = 'dia' and not privado.comido_valido(_datos) then raise exception 'Hay algo apuntado con valores imposibles'; end if;
-  elsif _clase = 'toma' then
-    -- Ya se ha comprobado que es él o su preparador. El archivo tiene que ser de su carpeta y no se cambia por otro.
-    if privado.permiso(_atleta) < 6 then raise exception 'Falta aceptar el permiso de los vídeos de técnica'; end if;
-    if privado.carpeta(_datos #>> '{archivo,ruta}') is distinct from _atleta then raise exception 'El vídeo no es de este atleta'; end if;
-    if p.id is not null and not p.borrado and p.datos #>> '{archivo,ruta}' is distinct from _datos #>> '{archivo,ruta}' then raise exception 'El vídeo original no se puede sustituir'; end if;
-  elsif _clase = 'despensa' then
-    -- Alimentos, comidas, recetas y favoritos del atleta. Ya se ha comprobado que es él o su preparador.
-    if coalesce(_datos ->> 'tipo', '') not in ('alimento', 'comida', 'receta', 'favorito') then raise exception 'Datos no válidos'; end if;
-  elsif _clase = 'pausa' then
-    -- La apunta cualquiera de los dos. El motivo puede ser una lesión o una enfermedad: exige el permiso que lo explica.
-    if privado.permiso(_atleta) < 4 then raise exception 'Falta aceptar el permiso ampliado para avisar de una pausa'; end if;
-    if coalesce(_datos ->> 'desde', '') !~ '^\d{4}-\d\d-\d\d$' or coalesce(_datos ->> 'hasta', '') !~ '^\d{4}-\d\d-\d\d$' or (_datos ->> 'hasta')::date - (_datos ->> 'desde')::date not between 0 and 89 then raise exception 'Fechas de la pausa no válidas'; end if;
-  elsif y.rol <> 'preparador' then raise exception 'Solo el preparador puede cambiar esto';
-  elsif _clase in ('correccion', 'evaluacion', 'pasaporte', 'eco', 'cine') then
-    if privado.permiso(_atleta) < 6 then raise exception 'Falta aceptar el permiso de los vídeos de técnica'; end if;
-    -- Una corrección no puede apuntar al vídeo de otra persona, ni a uno que no existe
-    if _clase in ('correccion', 'evaluacion') and not exists (select 1 from public.registros t where t.espacio = _esp and t.id = _datos ->> 'tomaId' and t.clase = 'toma') then raise exception 'Ese vídeo ya no existe'; end if;
-    if _clase in ('correccion', 'cine') and coalesce(_datos ->> 'estado', '') not in ('borrador', 'enviada', 'cerrada') then raise exception 'Datos no válidos'; end if;
-    if exists (select 1 from jsonb_path_query(_datos, '$.**.ruta ? (@.type() == "string")') r where privado.carpeta(r #>> '{}') is null or privado.carpeta(r #>> '{}') not in (_atleta, y.id)) then raise exception 'Un archivo no es de este atleta'; end if;
-  end if;
-  if _clase = 'vitrina' and (coalesce(_datos ->> 'tipo', '') not in ('estilo', 'leccion') or length(_datos::text) > 4000) then raise exception 'Datos no válidos'; end if;
-  if _clase = 'reconocimiento' then
-    -- La voz y la firma van dentro: caben unos 20 segundos. Se comprueba la forma porque se reproduce y se dibuja en el móvil de otra persona.
-    if coalesce(_datos ->> 'tipo', '') not in ('medalla', 'maestria') or length(_datos::text) > 450000 or coalesce(_datos ->> 'fecha', '') !~ '^\d{4}-\d\d-\d\d$' then raise exception 'Datos no válidos'; end if;
-    if _datos ? 'audio' and coalesce(_datos ->> 'audio', '') !~ '^data:audio/(mp4|webm|ogg|mpeg)[;a-zA-Z0-9=.,_-]*;base64,' then raise exception 'Nota de voz no válida'; end if;
-    if _datos ? 'firma' and coalesce(_datos ->> 'firma', '') !~ '^[MLQ0-9 .-]+$' then raise exception 'Firma no válida'; end if;
-  end if;
-  if _clase = 'atleta' and _id <> _atleta::text then raise exception 'Identificador de atleta incorrecto'; end if;
-  if _clase = 'plan' then
-    if _datos ->> 'estado' is distinct from 'borrador' then raise exception 'Los planes se guardan como borrador y se aprueban aparte'; end if;
-    if p.id is not null and p.datos ->> 'estado' <> 'borrador' then raise exception 'Un plan aprobado no se modifica: crea un borrador nuevo'; end if;
-  end if;
-  if p.id is not null then
-    if _clase = 'sesion' then _datos := privado.unir_sesion(p.datos, _datos);
-    elsif _clase = 'dia' then _datos := privado.unir_dia(p.datos, _datos);
-    elsif _clase = 'medida' and not p.borrado then _datos := privado.unir_medida(p.datos, _datos);
-    elsif p.at > _at then return; end if;
-  end if;
-  insert into public.registros (espacio, id, clase, atleta_id, datos, at, autor) values (_esp, _id, _clase, _atleta, _datos, _at, y.id)
-  on conflict (espacio, id) do update set datos = excluded.datos, borrado = false, at = greatest(excluded.at, public.registros.at), autor = excluded.autor, seq = nextval('privado.orden_cambios');
-end $function$;
+  -- Una corrección no puede apuntar al vídeo de otra persona, ni a uno que no existe
+  if new.clase in ('correccion', 'evaluacion') and not exists (select 1 from public.registros t where t.espacio = new.espacio and t.id = new.datos ->> 'tomaId' and t.clase = 'toma') then raise exception 'Ese vídeo ya no existe'; end if;
+  if new.clase in ('correccion', 'cine') and coalesce(new.datos ->> 'estado', '') not in ('borrador', 'enviada', 'cerrada') then raise exception 'Datos no válidos'; end if;
+  if exists (select 1 from jsonb_path_query(new.datos, '$.**.ruta ? (@.type() == "string")') r where privado.carpeta(r #>> '{}') is null or privado.carpeta(r #>> '{}') not in (new.atleta_id, new.autor)) then raise exception 'Un archivo no es de este atleta'; end if;
+  return new;
+end $$;
+revoke all on function privado.vigila_estudio() from public, anon, authenticated;
+create trigger vigila_estudio before insert or update on public.registros for each row when (new.atleta_id is not null and new.clase in ('toma', 'correccion', 'evaluacion', 'pasaporte', 'eco', 'cine', 'acuse')) execute function privado.vigila_estudio();
 
 create or replace function privado.visible(espacio uuid, atleta uuid, clase text, datos jsonb)
  RETURNS boolean
@@ -166,27 +102,14 @@ begin
     'atletas', (select coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'nombre', f.nombre, 'consiente', privado.consiente(f.id), 'permiso', privado.permiso(f.id))), '[]') from public.perfiles f where f.preparador_id = y.id or (f.id = y.id and f.rol = 'atleta')));
 end $function$;
 
-create or replace function privado.al_registrar()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-declare prep uuid; n text; antes jsonb := case when tg_op = 'UPDATE' then old.datos end;
+-- Avisos del estudio, en su propio disparador: los de antes no se tocan. Se avisa cuando el archivo ya ha llegado, no cuando se graba.
+create function privado.avisa_estudio() returns trigger language plpgsql security definer set search_path = '' as $$
+declare prep uuid; antes jsonb := case when tg_op = 'UPDATE' then old.datos end;
 begin
   -- lo que llega tarde o de una copia restaurada no es novedad
   if new.borrado or new.at < (extract(epoch from now()) - 86400) * 1000 then return new; end if;
   select preparador_id into prep from public.perfiles where id = new.atleta_id;
-  if new.clase = 'plan' and new.datos->>'estado' = 'activo' and antes->>'estado' is distinct from 'activo' then
-    n := new.datos->>'tipo'; perform privado.avisa(new.atleta_id, n, case n when 'dieta' then 'Dieta nueva' else 'Rutina nueva' end, privado.nombre_corto(prep) || case n when 'dieta' then ' te ha preparado una dieta.' else ' te ha preparado una rutina.' end, case n when 'dieta' then '/dieta' else '/entreno' end);
-  elsif new.clase = 'respuesta' and tg_op = 'INSERT' then perform privado.avisa(new.atleta_id, 'respuesta', 'Tu revisión', privado.nombre_corto(prep) || ' te ha contestado.', '/revision');
-  elsif new.clase = 'revision' and tg_op = 'INSERT' then perform privado.avisa(prep, 'revision-' || new.atleta_id, privado.nombre_corto(new.atleta_id), 'Ha enviado su revisión semanal.', '/equipo/' || new.atleta_id || '/revision');
-  elsif new.clase = 'inicial' and new.datos ? 'enviada' and not coalesce(antes ? 'enviada', false) then perform privado.avisa(prep, 'inicial-' || new.atleta_id, privado.nombre_corto(new.atleta_id), 'Ha rellenado el cuestionario inicial.', '/equipo/' || new.atleta_id);
-  elsif new.clase = 'pausa' and tg_op = 'INSERT' and new.autor = new.atleta_id then perform privado.avisa(prep, 'pausa-' || new.atleta_id, privado.nombre_corto(new.atleta_id), 'Te avisa de unos días sin entrenar.', '/equipo/' || new.atleta_id);
-  elsif new.clase = 'reconocimiento' and tg_op = 'INSERT' then
-    perform privado.avisa(new.atleta_id, 'reconocimiento', 'SAYAGO Arena', privado.nombre_corto(prep) || case new.datos ->> 'tipo' when 'medalla' then ' te ha dedicado una medalla.' else ' ha validado una de tus habilidades.' end, case new.datos ->> 'tipo' when 'medalla' then '/arena/signature' else '/arena/mastery' end);
-  -- Coaching Studio: se avisa cuando el archivo ya ha llegado, no cuando se graba
-  elsif new.clase = 'toma' and new.autor = new.atleta_id and new.datos ? 'lista' and not coalesce(antes ? 'lista', false) then perform privado.avisa(prep, 'toma-' || new.atleta_id, privado.nombre_corto(new.atleta_id), case when new.datos ? 'de' then 'Ha vuelto a grabar lo que le corregiste.' else 'Te ha mandado una serie.' end, '/equipo/' || new.atleta_id || '/tecnica');
+  if new.clase = 'toma' and new.autor = new.atleta_id and new.datos ? 'lista' and not coalesce(antes ? 'lista', false) then perform privado.avisa(prep, 'toma-' || new.atleta_id, privado.nombre_corto(new.atleta_id), case when new.datos ? 'de' then 'Ha vuelto a grabar lo que le corregiste.' else 'Te ha mandado una serie.' end, '/equipo/' || new.atleta_id || '/tecnica');
   elsif new.clase = 'correccion' and new.datos ? 'lista' and new.datos ->> 'estado' = 'enviada' and not coalesce(antes ? 'lista', false) then perform privado.avisa(new.atleta_id, 'correccion', 'Tienes una corrección', privado.nombre_corto(prep) || ' ha revisado tu serie.', '/correccion/' || new.id);
   elsif new.clase = 'evaluacion' and tg_op = 'INSERT' and new.datos ? 'correccionId' then perform privado.avisa(new.atleta_id, 'correccion', case new.datos ->> 'veredicto' when 'conseguida' then 'Corrección conseguida' else 'Tu nueva grabación' end, privado.nombre_corto(prep) || case new.datos ->> 'veredicto' when 'conseguida' then ' la da por buena.' else ' ya la ha visto.' end, '/tecnica/' || (new.datos ->> 'ejercicioId'));
   elsif new.clase = 'eco' and new.datos ? 'lista' and not coalesce(antes ? 'lista', false) then perform privado.avisa(new.atleta_id, 'eco', 'Una indicación para ti', privado.nombre_corto(prep) || ' te la recordará en el ejercicio.', '/tecnica/' || (new.datos ->> 'ejercicioId'));
@@ -195,10 +118,9 @@ begin
   end if;
   return new;
 exception when others then return new;
-end $function$;
-
-drop trigger aviso_registro on public.registros;
-create trigger aviso_registro after insert or update on public.registros for each row when (new.atleta_id is not null and new.clase in ('plan', 'respuesta', 'revision', 'inicial', 'pausa', 'reconocimiento', 'toma', 'correccion', 'evaluacion', 'eco', 'cine', 'acuse')) execute function privado.al_registrar();
+end $$;
+revoke all on function privado.avisa_estudio() from public, anon, authenticated;
+create trigger aviso_estudio after insert or update on public.registros for each row when (new.atleta_id is not null and new.clase in ('toma', 'correccion', 'evaluacion', 'eco', 'cine', 'acuse')) execute function privado.avisa_estudio();
 
 create or replace function public.exportar_cliente(atleta uuid)
  RETURNS jsonb

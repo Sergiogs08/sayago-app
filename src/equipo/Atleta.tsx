@@ -29,6 +29,8 @@ import { Tareas } from './Tareas.tsx'
 import { porCorregir, estadoCorreccion } from '../dominio/tecnica.ts'
 import { Tecnica } from '../estudio/Tecnica.tsx'
 import { Estudio } from '../estudio/Estudio.tsx'
+import { PaginaCine } from '../estudio/Cine.tsx'
+import { Montaje } from '../estudio/Montaje.tsx'
 
 const PEST = [['', 'Resumen'], ['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento', 'Seguimiento'], ['progreso', 'Progreso'], ['cuerpo', 'Volumen'], ['perfil', 'Perfil'], ['revision', 'Revisiones'], ['tecnica', 'Técnica'], ['tareas', 'Tareas'], ['mensajes', 'Mensajes'], ['ficha', 'Ficha']] as const
 
@@ -39,6 +41,8 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
   if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al equipo</Link></Lamina>
   const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length, tec = porCorregir(x).length + x.correcciones.filter((c) => estadoCorreccion(x, c) === 'por-validar').length
   if (que === 'estudio' && sub) return <Sujeto id={id}><Estudio key={sub} que={sub} /></Sujeto>
+  const guion = que === 'cine' ? x.cines.find((c) => c.id === sub && c.estado === 'borrador') : undefined
+  if (guion && d.tecnica(id)) return <Sujeto id={id}><Montaje key={guion.id} c={guion} /></Sujeto>
   return (
     <Sujeto id={id}>
       <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href="/equipo" className="icono" aria-label="Volver al equipo"><Trazo n="atras" /></Link><h1 className="crece recorta">{x.ficha.nombre}</h1><button type="button" className="enlace acceso-ficha solo-movil" onClick={()=>mostrar(true)}>Apartados</button></div>
@@ -47,8 +51,8 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
             <h2>{titulo}</h2><div className="accesos-ficha">{PEST.filter(([k])=>claves.some(v=>v===k)).map(([k,t])=><Link className="boton" key={k} href={k?base+'/'+k:base} onClick={()=>mostrar(false)}>{t}{k==='tecnica'&&tec>0?', '+tec:k==='revision'&&por>0?', '+por:k==='mensajes'&&sin>0?', '+sin:''}</Link>)}</div>
           </section>)}
         </Dialogo>}
-        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'tecnica' && tec > 0 && <b className="cuenta">{tec}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'revision' ? <Revision que={sub} /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{PEST.map(([k, t]) => <Link key={k} href={k ? `${base}/${k}` : base} aria-current={que === k || (k === 'revision' && que === 'cine') ? 'page' : undefined}>{t}{k === 'mensajes' && sin > 0 && <b className="cuenta">{sin}</b>}{k === 'tecnica' && tec > 0 && <b className="cuenta">{tec}</b>}{k === 'revision' && por > 0 && <b className="cuenta">{por}</b>}</Link>)}</nav></section>
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'revision' ? <Revision que={sub} /> : que === 'cine' ? sub ? <PaginaCine id={sub} /> : <Revision /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Chat atletaId={id} con={x.ficha.nombre} videoInicial={sub} dentro /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }

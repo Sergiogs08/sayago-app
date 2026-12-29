@@ -8,8 +8,8 @@ process.on('exit', () => { try { process.kill(-v.pid) } catch { /* ya cerrado */
 const v = spawn('npx', ['vite', 'preview', '--port', String(PUERTO), '--strictPort', '--outDir', 'dist-pruebas', '--bypass-lock'], { detached: true, stdio: 'ignore' })
 for (let i = 0; i < 60; i++) { if (await fetch(U).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)) }
 const RUTAS = {
-  atleta: ['/hoy', '/seguimiento', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/progreso/historial', '/revision', '/revision/enviar', '/revision/cambios', '/mensajes', '/ajustes'],
-  preparador: ['/equipo', '/clientes', '/planificar', '/planificar/intervenciones', '/negocio', '/equipo/a01', '/equipo/a10/perfil', '/equipo/a04/revision', '/equipo/a01/rutina', '/equipo/nutricion', '/equipo/a01/dieta', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/seguimiento/nueva', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes'],
+  atleta: ['/hoy', '/seguimiento', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/progreso/historial', '/revision', '/revision/enviar', '/revision/cambios', '/mensajes', '/ajustes', '/tecnica', '/tecnica/sentadilla', '/correccion/a01-co1', '/cine/a01-ci1'],
+  preparador: ['/equipo', '/clientes', '/planificar', '/planificar/intervenciones', '/negocio', '/equipo/a01', '/equipo/a10/perfil', '/equipo/a04/revision', '/equipo/a01/rutina', '/equipo/nutricion', '/equipo/a01/dieta', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/seguimiento/nueva', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes', '/estudio', '/equipo/a08/tecnica', '/equipo/a08/tecnica/sentadilla', '/equipo/a01/estudio/a01-tm3', '/equipo/a08/cine/a08-ci1'],
 }
 const MANDOS = 'button:not([disabled]), a[href], select, input:not([type=file]):not([type=hidden]), textarea', TOPE = 45, fallos = new Map(); let pulsados = 0
 const apunta = (d, q) => fallos.set(q, fallos.get(q) ?? d)
@@ -22,7 +22,7 @@ const recorre = async (nav, rol, r) => {
     await p.goto(U); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); await ve(); await mira()
     const n = Math.min(TOPE, await p.locator(MANDOS).count())
     for (let i = 0; i < n; i++) {
-      const x = p.locator(MANDOS).nth(i); if (!(await x.isVisible().catch(() => false))) continue
+      const x = p.locator(MANDOS).nth(i); if (!(await x.isVisible().catch(() => false)) || await x.evaluate((e) => !!e.closest('[inert]'))) continue
       const que = await x.evaluate((e) => (e.getAttribute('aria-label') || e.innerText || e.id || e.tagName).trim().slice(0, 40).replace(/\n/g, ' ')); if (/^Salir de la demo/.test(que)) continue
       donde = `${rol} ${r} → ${que}`; pulsados++
       const tipo = await x.evaluate((e) => e.tagName)

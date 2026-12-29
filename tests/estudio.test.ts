@@ -96,6 +96,10 @@ describe('permisos en el dispositivo', () => {
 })
 
 describe('trabajo del preparador', () => {
+  test('quien solo recibe una revisión en vídeo no cuenta como corregido', () => {
+    const a = x({ tomas: [toma('t', 1)], correcciones: [corr('c', 't', 2)] }), b = x({ id: 'beto', cines: [{ id: 'v', titulo: 'Semana', semana: '2026-12-07', escenas: [], figuras: [], estado: 'enviada', creada: D(8), enviada: D(8), lista: D(8) }] }), o = oficio([a, b], '2026-12')
+    expect([o.atletas, o.corregidos]).toEqual([2, 1]); expect(resumenMes(o)[0]).toBe('1 corrección enviada, a 1 persona.')
+  })
   const q = x({ tomas: [toma('t1', 1), toma('t2', 8, { de: 'c1' }), toma('t9', 12)], correcciones: [corr('c1', 't1', 2, { narracion: { dur: 1, ev: [] } }), corr('c2', 't9', 13)], evaluaciones: [eva('e1', 't2', 'c1', 9, 'conseguida')], ecos: [eco('k')] })
   test('las cifras del mes salen de lo registrado', () => {
     expect(oficio([q], '2026-12')).toMatchObject({ correcciones: 2, narradas: 1, reevaluadas: 1, conseguidas: 1, respuesta: 24, resolucion: 7, intentos: 1, ecos: 1, atletas: 1 })

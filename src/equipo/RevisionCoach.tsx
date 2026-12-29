@@ -17,6 +17,7 @@ import { Tendencias } from '../ui/Tendencias.tsx'
 import { Propuestas, Senales } from './Analisis.tsx'
 import { Decisiones } from './Decisiones.tsx'
 import { Informe as Pdf } from './Informe.tsx'
+import { VideoDeSemana } from '../estudio/Cine.tsx'
 import './revision.css'
 
 type Rev = Revision & { id: string }
@@ -45,6 +46,7 @@ export function RevisionCoach({ rev: r }: { rev: Rev }) {
     <aside className="rev-decide pila ancha" aria-label="Decidir y responder">
       {f.propuestas.length > 0 && <section className="pila junta"><h2>Qué valoraría</h2><p className="suave chica">Son lecturas de sus datos. Decides tú y nada cambia hasta que apruebes un plan.</p><Propuestas x={x} f={f} usar={(p) => { ponS({ accion: ACCION[p.area], motivo: `${AREA[p.area]}: ${p.titulo}. ${p.porque.join(' ')}`.slice(0, 1000), k: p.id }); requestAnimationFrame(() => dec.current?.scrollIntoView({ block: 'nearest' })) }} /></section>}
       <Responder rev={r} />
+      <VideoDeSemana semana={r.semana} />
       <div ref={dec}><Decisiones key={semilla?.k ?? ''} semana={r.semana} semilla={semilla} /></div>
     </aside>
   </div></Lamina>

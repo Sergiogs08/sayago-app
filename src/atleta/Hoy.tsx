@@ -30,6 +30,7 @@ import { Primeros, pasosPrimeros } from './Primeros.tsx'
 import { Come } from './Come.tsx'
 import { Pasos, Peso, Cifra, TocaControl } from './MiDia.tsx'
 import { correccionesDe } from '../dominio/tecnica.ts'
+import { minutos, sinVer } from '../dominio/cine.ts'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
 const FREC = { una: '', diaria: 'Cada día', semanal: 'Cada semana' }
@@ -47,7 +48,7 @@ export function Hoy() {
       if(actual<15)await guardarDia(d,x,f,{agua:Math.min(15,Math.round((actual+.25)*1000)/1000)})
     }finally{sumando.current=false}
   }
-  const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id), corr = correccionesDe(x)
+  const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id), corr = correccionesDe(x), cine = sinVer(x)[0]
   const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
   const [hora,reloj]=useState(()=>new Date().getHours())
   useEffect(()=>{const actualizar=()=>reloj(new Date().getHours()),t=setInterval(actualizar,60000);document.addEventListener('visibilitychange',actualizar);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',actualizar)}},[])
@@ -92,8 +93,8 @@ export function Hoy() {
         </section>}
         <div className="pila ancha">
           {!r && <><Primeros /><ProponerAvisos /></>}
-
-          {(corr.length > 0 || sin > 0 || cambio || x.siguiente) && <section className="pila junta">
+          {(corr.length > 0 || cine || sin > 0 || cambio || x.siguiente) && <section className="pila junta">
+            {cine && <Link href={`/cine/${cine.id}`} className="tarjeta fila aviso-tecnica" style={{ textDecoration: 'none' }}><Trazo n="claqueta" /><span className="crece"><b>{cine.titulo}</b><br /><span className="suave chica">{cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}` : 'Tu preparador te ha montado la revisión'}</span></span></Link>}
             {corr.map(({ c, e, t }) => <Link key={c.id} href={`/correccion/${c.id}`} className="tarjeta fila aviso-tecnica" style={{ textDecoration: 'none' }}>{t?.mini ? <span className="mini-toma"><img src={t.mini} alt="" /><Trazo n="ver" /></span> : <Trazo n="ver" />}<span className="crece"><b>{e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo}</b><br /><span className="suave chica">{e === 'enviada' ? 'Corrección nueva de tu preparador' : e === 'conseguida' ? 'Tu preparador la da por buena' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}` : 'Grábalo la próxima vez que lo hagas'}</span></span></Link>)}
             {sin > 0 && <Link href="/mensajes" className="tarjeta fila entre" style={{ textDecoration: 'none' }}><b>Tu preparador te ha escrito</b><span className="cuenta">{sin}</span></Link>}
             {x.siguiente && <Link href="/entreno" className="tarjeta" style={{ textDecoration: 'none' }}><b>Tu próximo bloque empieza el {corta(x.siguiente.contenido.bloque!.inicio)}</b><br /><span className="suave chica">{x.siguiente.contenido.nombre}. Hasta entonces sigues con el de ahora.</span></Link>}
