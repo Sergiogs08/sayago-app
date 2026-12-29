@@ -154,4 +154,4 @@ Lo que salió en cada vuelta. «Bien»: se miró y no hizo falta tocar nada. «C
 - **Fotos de control en Cinema.** Vistas con imágenes de prueba, no con fotos reales.
 - **Espacio.** El plan gratuito da 1 GB en total. En `/estudio` se ve lo ocupado y se liberan los vídeos cerrados; se quedan la primera serie y la mejor.
 - **Los ángulos son en dos dimensiones.** Si la cámara no está de lado, el número engaña. La app lo trata como una ayuda, no como un dato clínico.
-- **Live Session**: decidir qué servidor ayuda a conectar la voz y si se paga un repetidor. Detalle en `docs/LIVE_SESSION.md`.
+- **Live Session**: decidir si se paga un repetidor, para las redes en las que la voz no conecta. Detalle en `docs/LIVE_SESSION.md`.

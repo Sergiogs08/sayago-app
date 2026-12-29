@@ -10,7 +10,7 @@ Conexión directa entre los dos aparatos (WebRTC, uno a uno). Sin servidor de v�
 | --- | --- | --- |
 | Señalización | Canal privado de Supabase Realtime, uno por sesión | Hecho: `directo:<id del atleta>`, migración `20261231000001_directo.sql` |
 | Imagen y voz | WebRTC, cifrado de extremo a extremo entre los dos aparatos (DTLS-SRTP) | Por hacer |
-| Encontrarse (STUN) | Servidor propio o uno público | Por decidir: uno público ve las IP |
+| Encontrarse (STUN) | Público, de Google | Hecho. Ve las direcciones de red |
 | Repetidor (TURN) | Necesario cuando la red no deja conectar directo; frecuente con datos móviles | **Cuesta dinero o un servidor propio. Necesita autorización** |
 | Pizarra | `Mesa` y `useTrazos` del estudio, por un canal de datos de WebRTC | El dibujo ya existe y no depende de la pantalla |
 | Entrenamiento a la vista | Registros de la sesión, ya sincronizados | Existe |
@@ -29,8 +29,8 @@ Se entra desde la ficha de un ejercicio o desde una serie. Los dos ven la misma 
 
 - **Los dibujos van por la sala, no por WebRTC**, como se pensó al principio. Así, donde la voz no conecta, todo lo demás funciona y se puede hablar por teléfono.
 - **No se guarda nada** salvo lo que el preparador pase al estudio.
-- **La voz, sin `VITE_STUN`, solo conecta dentro de la misma red.** Es una variable de entorno, por ejemplo `stun:servidor:3478`. No se ha puesto ninguna: ese servidor ve la dirección de internet de los clientes, y lo decide Sergio.
-- El texto del permiso no menciona la voz directa. Se explica antes de abrir el micrófono; conviene añadirlo a la próxima versión del permiso.
+- **La voz usa el servidor STUN público de Google** (`VITE_STUN` en `.env.production`), autorizado por Sergio el 29 de diciembre de 2026. Ve la dirección de internet de los dos, no lo que hablan. Vacío, la voz solo conecta en la misma red.
+- **Nadie contacta con Google sin aceptarlo**, tampoco quien solo escucha: la conexión no se abre hasta que los dos han aceptado la voz, y vale para esa pestaña. El texto del permiso no lo menciona; hay que añadirlo a su próxima versión.
 - Queda fuera de esta fase: comparar dos series a la vez dentro de la sala, y citas con hora.
 - Si se retira el permiso con la sala abierta, el servidor puede tardar en cerrarla lo que dure la sesión en renovarse, hasta una hora.
 
@@ -100,6 +100,5 @@ Cada fase se da por buena con dos aparatos reales en redes distintas, una de ell
 
 ## Falta decidir (Sergio)
 
-- Qué servidor STUN se usa para la voz: uno público y gratuito, que ve las direcciones de red, o uno propio.
 - Si se autoriza un repetidor y con qué tope de gasto al mes.
 - Si las sesiones se cobran aparte: afecta a cuotas, que lleva otra línea de trabajo.
