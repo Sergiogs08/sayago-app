@@ -34,6 +34,7 @@ Un solo personaje en toda la app: el de los ejercicios y la estatua de los músc
 | `proporcion.py` | De `m1_base.npz` a `m1.npz`: ancho de hombros, cuello, cintura, brazos y cabeza, sin mover las articulaciones |
 | `zonas.py` | Contorno de cada músculo sobre ese cuerpo: qué se enciende |
 | `hornea.py`, `correc.py`, `normal.py` | Atlas, qué músculo hay en cada punto, 24 correcciones por postura y relieve |
+| `gemelo.py m1.npz m1.npz` | Alisa el gemelo por detrás, donde la malla hacía un escalón |
 | `arma.py` | Pantalón y zapatillas |
 | `exporta.py AQ salida 22` | Lo que descarga el móvil: `public/maniqui/atleta22.*` y `piel-*22.webp`. Aquí se da volumen al pecho y al dorsal, y se graba en el relieve el vientre de cada músculo |
 | `postura.mts estatua carpeta 0` | Dónde queda cada punto de pie, con los brazos abiertos |
