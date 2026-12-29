@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
 import { planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
 import { corta, DIAS, diaSemana, hoy, num, sumar } from '../dominio/fechas.ts'
-import { anterior, aParte, comoNuevo, diario, objetivo, type Hueco } from '../dominio/nutricion.ts'
+import { anterior, aParte, comoNuevo, deAhora, diario, horaYa, objetivo, type Hueco } from '../dominio/nutricion.ts'
 import type { Extra } from '../dominio/tipos.ts'
 import { motor } from '../escena/motor.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
@@ -17,8 +17,6 @@ import { cuantoDe } from './Diario.tsx'
 
 const MAC = [['p', 'Proteína'], ['h', 'Hidratos'], ['g', 'Grasa']] as const, MAS = [['fib', 'Fibra'], ['az', 'Azúcares'], ['sat', 'Saturadas'], ['sal', 'Sal']] as const
 const dicho = (f: string, h: string) => f === sumar(h, -1) ? 'ayer' : `el ${DIAS[diaSemana(f) - 1]!.toLowerCase()} ${corta(f)}`
-/** La comida que toca a esta hora: la última que ya ha empezado, o la primera del día */
-export const deAhora = (hs: Hueco[], ahora: string) => (hs.filter((h) => h.id && !h.puesta && h.hora <= ahora).at(-1) ?? hs.find((h) => h.id && !h.puesta))?.id
 
 /** Aro de calorías: se llena con lo comido y, si se pasa, da otra vuelta en rojo */
 function Aro({ lleva, meta, children }: { lleva: number; meta: number; children: ReactNode }) {
@@ -34,7 +32,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
   const pon = async (es: Omit<Extra, 'id' | 'at'>[], texto: string) => { if (!es.length) return; if (await guardarDia(d, x, f, { extras: es.map((e) => ({ ...e, id: nuevoId() })) })) { motor.destello(true); avisar(texto) } }
   const marcar = (c: Hueco) => { void guardarDia(d, x, f, { comida: [c.id, !c.hecha] }); if (!c.hecha) motor.destello(true) }
   const comer = (e: Extra) => { const { previsto: _p, at: _a, ...q } = e; void guardarDia(d, x, f, { extra: q }); motor.destello(true) }
-  const reloj = new Date(), ahora = `${String(reloj.getHours()).padStart(2, '0')}:${String(reloj.getMinutes()).padStart(2, '0')}`, dia = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : `${DIAS[diaSemana(f) - 1]!} ${corta(f)}`
+  const ahora = horaYa(), dia = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : `${DIAS[diaSemana(f) - 1]!} ${corta(f)}`
   const de = o && { excepcion: o.motivo || 'Objetivo de tu preparador para este día', fecha: o.tipo?.nombre ?? '', semana: o.tipo?.nombre ?? '', entreno: en ? `Entrenas ${en.nombre}` : 'Día de entreno', descanso: 'Día de descanso', base: en ? `Entrenas ${en.nombre}` : 'Objetivo diario', dieta: 'Según tu plan' }[o.de]
   const extra = (e: Extra, prev = false) => <li key={e.id} className={prev ? 'fila-mas previsto' : undefined}><button type="button" className="fila-boton" disabled={!puede && !futuro} onClick={() => ponA({ edita: e, ...(e.comidaId && { comidaId: e.comidaId }) })}><span className="crece">{e.nombre}<br /><span className="suave chica num">{[prev ? 'Previsto' : '', e.marca ?? '', cuantoDe(e, d.alimentos)].filter(Boolean).join(', ') || 'Apuntado a mano'}</span></span><span className="num fijo">{num(e.kcal, 0)}</span></button>{prev && puede && <button type="button" className="mando" aria-label={`Ya me he comido ${e.nombre}`} onClick={() => comer(e)}><Trazo n="bien" /></button>}</li>
   const hueco = (c: Hueco) => { const ant = puede && !c.extras.length && !c.previstos.length && !c.puesta && c.id ? anterior(x, f, c.id) : null, it = c.puesta ? dr.plan?.comidas.find((q) => q.id === c.id)?.items ?? [] : []; return (
@@ -48,7 +46,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
     </section>) }
   const agua = x.ficha.metas?.agua, bebe = (v: number) => void guardarDia(d, x, f, { agua: Math.max(0, Math.round(((dr.agua ?? 0) + v) * 100) / 100) })
   const heroe = <>
-    <header className="heroe-cab"><h1>{dia}</h1><p className="suave">{de ?? (soyPreparador ? 'Sin objetivo puesto' : 'Tu preparador aún no te ha puesto un objetivo')}</p></header>
+    <header className="heroe-cab"><h1>{dia}</h1><p className="suave">{dr.plan?.libre ? soyPreparador ? 'Día libre: elige y apunta' : 'Día libre: come lo que quieras y apúntalo' : de ?? (soyPreparador ? 'Sin objetivo puesto' : futuro ? 'Deja preparado lo que vas a comer' : 'Apunta lo que comas y aquí se va sumando')}</p></header>
     <Aro lleva={dr.v.kcal} meta={o?.meta.kcal ?? 0}>{o ? <><b className="cifron"><Cuenta v={Math.abs(quedan)} /></b><span>{quedan >= 0 ? 'kcal por comer' : 'kcal de más'}</span></> : <><b className="cifron"><Cuenta v={Math.round(dr.v.kcal)} /></b><span>kcal comidas</span></>}</Aro>
     {o && <p className="heroe-pie centro num">Llevas {num(dr.v.kcal, 0)} de {num(o.meta.kcal, 0)}</p>}
     <dl className="macros">{MAC.map(([k, t]) => <div key={k}><dt>{t}</dt><dd className="num">{num(dr.v[k], 0)}{o && <> <small>/ {num(o.meta[k], 0)} g</small></>}</dd>{o && <Barra pct={o.meta[k] ? (dr.v[k] / o.meta[k]) * 100 : 0} />}</div>)}</dl>

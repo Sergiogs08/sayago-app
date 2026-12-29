@@ -35,6 +35,12 @@ for it in range(140):
 S_=S_*(campo>-6)[:,None]+V*(campo<=-6)[:,None]
 q_=s(5,1,campo)[:,None]; S_=S_*(1-q_)+(V+n*np.maximum(((S_-V)*n).sum(1),dm*(campo>-6))[:,None])*q_
 S_=S_*(campo>-6)[:,None]+V*(campo<=-6)[:,None]
+# el costado cae recto de la cinturilla al bajo: donde la cadera se mete, la tela no se mete con ella
+for sg_ in (1,-1):
+    e_=(campo>-1)&(S_[:,0]*sg_>4)&(S_[:,1]>78)&(S_[:,1]<99); ys_=np.arange(80.,98.6,.6); xm_=np.array([np.abs(S_[e_&(np.abs(S_[:,1]-y_)<.8),0]).max() if (e_&(np.abs(S_[:,1]-y_)<.8)).any() else np.nan for y_ in ys_]); ok_=np.isfinite(xm_); ys_,xm_=ys_[ok_],xm_[ok_]
+    from scipy.spatial import ConvexHull
+    hu_=ConvexHull(np.c_[np.r_[ys_,ys_[-1],ys_[0]],np.r_[xm_,0,0]]).vertices; hu_=np.sort(hu_[hu_<len(ys_)]); xl_=np.interp(ys_,ys_[hu_],xm_[hu_]); print('costado',sg_,'ancho',xm_[::4].round(1),'recto',xl_[::4].round(1))
+    lad_=s(.35,.85,np.abs(n[:,0]))*(S_[:,0]*sg_>4)*(campo>-3); S_[:,0]+=sg_*lad_*np.interp(S_[:,1],ys_,xl_-xm_)*s(-3,.5,campo)
 # en coordenadas de UV: cada esquina con su punto de textura
 uvde=np.full(len(UV),-1); uvde[FT.ravel()]=F.ravel()
 ab,ft=corta(FT,campo[uvde]); a,b,x=ab[:,0].astype(int),ab[:,1].astype(int),ab[:,2:]; mez=lambda A:A[uvde[a]]*(1-x)+A[uvde[b]]*x

@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ALIMENTOS } from '../src/dominio/biblioteca.ts'
-import { comido, dietaEn, diferencias, expediente } from '../src/dominio/analisis.ts'
-import { apunte, balance, coccion, deAlimento, deDespensa, deExtra, deParts, deReceta, diario, enGramos, habituales, medidasDe, objetivo, porcion, total } from '../src/dominio/nutricion.ts'
+import { ALIMENTOS_MAS } from '../src/dominio/alimentos-mas.ts'
+import { ajusteDieta, aplicaAjuste } from '../src/dominio/copiloto.ts'
+import { validar } from '../src/dominio/validar.ts'
+import { adherenciaDieta, comido, dietaEn, diferencias, expediente, modoDia, previsto } from '../src/dominio/analisis.ts'
+import { apunte, balance, coccion, corriente, deAhora, deAlimento, deDespensa, deExtra, deParts, deReceta, diario, enGramos, habituales, medidasDe, objetivo, porcion, total } from '../src/dominio/nutricion.ts'
 import { busca, codigoValido, deOFF, distancia, formas, indexa, lee, porCodigo } from '../src/dominio/catalogo.ts'
 import { aplicar, puedeVer, unirDia } from '../src/dominio/operaciones.ts'
 import type { Dia, Dieta, Extra, Meta, Plan, Registro, Usuario } from '../src/dominio/tipos.ts'
@@ -118,3 +121,34 @@ describe('catálogo', () => {
     expect(deOFF({ product: { code: '8480000109972', product_name: 'X', brands: 'Y, Z', nutriments: { 'energy-kcal_100g': 100, proteins_100g: 3, fat_100g: 1 } } })).toMatchObject({ kcal: 100, sin: ['h'], marca: 'Y' })
   })
 })
+
+describe('comer sin menú', () => {
+  const menu = (id: string) => [{ id, nombre: 'Comida', hora: '14:00', items: [{ id: 'i' + id, alimentoId: 'arroz', gramos: 100 }, { id: 'j' + id, alimentoId: 'pollo', gramos: 200 }] }]
+  const conLibre = (m?: Meta): Dieta => ({ nombre: 'C', dias: [{ id: 't', nombre: 'Todos', cuando: 'siempre', comidas: menu('c') }, { id: 's', nombre: 'Día libre', cuando: 'siempre', dias: [6], libre: true, comidas: [], ...(m && { meta: m }) }] })
+  const ex = (d: Dieta | null, ...rs: Registro[]) => expediente(A, [ficha, ...(d ? [plan('p', 'activo', '2026-01-01T10:00:00Z', d)] : []), ...rs], '2026-03-09')! // 7 de marzo de 2026, sábado
+  it('un día libre se apunta entero aunque la dieta sea cerrada; los demás siguen con su menú', () => {
+    const x = ex(conLibre(), dia('2026-03-07', [{ kcal: 700, p: 30, comidaId: 'comida' }])), s = diario(x, '2026-03-07', al), v = diario(x, '2026-03-06', al)
+    expect(s.modo).toBe('flexible'); expect(s.huecos.map((h) => [h.id, h.puesta])).toEqual([['desayuno', false], ['comida', false], ['merienda', false], ['cena', false]]); expect(s.v.kcal).toBe(700)
+    expect(v.modo).toBe('cerrada'); expect(v.huecos[0]).toMatchObject({ id: 'c', puesta: true }); expect(objetivo(x, '2026-03-07', al)).toBeNull(); expect(objetivo(x, '2026-03-06', al)!.de).toBe('dieta')
+  })
+  it('con objetivo dice lo que queda, y sin él no se inventa ninguno', () => { const d = conLibre(meta(2500)); expect(objetivo(ex(d), '2026-03-07', al)!.meta.kcal).toBe(2500); expect(previsto(d, d.dias[1]!, al).kcal).toBe(2500); const l = conLibre(); expect(previsto(l, l.dias[1]!, al).kcal).toBe(0); expect(modoDia(l, l.dias[0])).toBe('cerrada') })
+  it('no cuenta como dieta incumplida ni baja la media del plan', () => {
+    const fs = Array.from({ length: 21 }, (_, i) => new Date(Date.UTC(2026, 1, 16 + i)).toISOString().slice(0, 10)), ds = fs.map((f, i) => new Date(f).getUTCDay() === 6 ? dia(f, [{ kcal: 3000 }], { peso: 80 - i * 0.02 } as Partial<Dia>) : dia(f, [], { comidas: { c: true }, peso: 80 - i * 0.02 } as Partial<Dia>))
+    const x = ex(conLibre(), ...ds); expect(adherenciaDieta(x, '2026-03-09')!.pct).toBe(100); expect(Math.round(ajusteDieta(x, al, '2026-03-09')!.plan!)).toBe(572)
+  })
+  it('ajustar calorías no toca un día libre sin objetivo', () => { const d = conLibre(), n = aplicaAjuste(d, 200, al).dieta; expect(n.dias[1]).toEqual(d.dias[1]); expect(n.dias[0]).not.toEqual(d.dias[0]) })
+  it('la revisión lo explica y el almacén lo admite', () => { const d = conLibre(), a = structuredClone(d); delete a.dias[1]!.libre; expect(diferencias(a, d, 'dieta', new Map(), al).join()).toContain('pasa a ser día libre'); expect(() => validar('plan', plan('p', 'activo', '2026-01-01T10:00:00Z', d).datos)).not.toThrow() })
+  it('sin dieta hay cuatro comidas donde apuntar, y a la una y media toca la comida', () => { const x = ex(null, dia('2026-03-07', [{ kcal: 300, comidaId: 'desayuno' }])), h = diario(x, '2026-03-07', al); expect(h.v.kcal).toBe(300); expect(deAhora(h.huecos, '13:30')).toBe('comida'); expect(deAhora(h.huecos, '09:00')).toBe('desayuno'); expect(deAhora(h.huecos, '23:40')).toBe('cena'); expect(deAhora(h.huecos, '00:10')).toBe('desayuno') })
+})
+
+describe('alimentos básicos', () => {
+  const todos = [...ALIMENTOS, ...ALIMENTOS_MAS]
+  it('ni ids ni nombres repetidos, y valores posibles', () => {
+    expect(new Set(todos.map((a) => a.id)).size).toBe(todos.length); expect(new Set(todos.map((a) => a.nombre.toLowerCase())).size).toBe(todos.length); expect(todos.length).toBeGreaterThan(550)
+    const mal = ALIMENTOS_MAS.filter((a) => ![a.kcal, a.p, a.h, a.g].every((v) => v >= 0 && Number.isFinite(v)) || a.kcal > 902 || a.p + a.h + a.g > 102 || (a.unidad && !(a.unidad.gramos > 0)) || (a.sat ?? 0) > a.g + 1 || (a.az ?? 0) > a.h + 1); expect(mal.map((a) => a.id)).toEqual([])
+  })
+  it('lo que se ofrece a cada hora existe', () => { const m = new Map(todos.map((a) => [a.id, a])); for (const [h, n] of [['08:00', 10], ['14:00', 11], ['18:00', 10], ['21:00', 11]] as const) expect(corriente(h, m).length, h).toBe(n) })
+  it('un plato hecho no se convierte de crudo a cocido', () => { for (const a of ALIMENTOS_MAS) if (a.grupo === 'otro') expect(deAlimento(a), a.nombre).not.toHaveProperty('coccion') })
+})
+
+describe('catálogo con datos que faltan', () => { it('un macro vacío es «sin dato», no cero', () => { const c = lee('84123456\tX\tY\t100\t5\t\t2\t\t\t\t\t\t'); expect(c.sin).toEqual(['h']); expect(lee('84123456\tX\tY\t0\t0\t0\t0\t\t\t\t\t\t')).not.toHaveProperty('sin') }) })

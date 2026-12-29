@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as Puntero } from 'react'
+import { SOLTURA } from '../ui/soltura.ts'
 import { leerPref } from '../ui/contexto.tsx'
 import { abreTaller } from './Demo.tsx'
 import { guia } from './cinta.ts'
@@ -17,10 +18,10 @@ export function Medir({ id, nombre }: { id: string; nombre: string }) {
       cj.prepend(ta.lz); const nace = performance.now()
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo) return
-        const g = guia(ta.c, e.id), m = g.encuadre, dt = Math.min(0.05, antes ? (ahora - antes) / 1000 : 0.016), s = quieto || !e.c ? 1 : 1 - Math.exp(-5.5 * dt), va = (a: number, b: number) => a + (b - a) * s; antes = ahora
+        const g = guia(ta.c, e.id), m = g.encuadre, dt = Math.min(0.05, antes ? (ahora - antes) / 1000 : 0.016), s = quieto || !e.c ? 1 : 1 - Math.exp(-5.5 * dt), va = (a: number, b: number) => a + (b - a) * s; if (antes) SOLTURA.cuadro(ahora - antes); else SOLTURA.arranca(); antes = ahora
         const a = e.c ?? { ...m, radio: m.radio * (quieto ? 1 : 1.7), giro: m.giro - (quieto ? 0 : 0.9) }, meta = a.giro + Math.atan2(Math.sin(m.giro + e.giro - a.giro), Math.cos(m.giro + e.giro - a.giro))
         e.c = { ...m, giro: va(a.giro, meta), alza: m.alza, radio: va(a.radio, m.radio), centro: [va(a.centro[0], m.centro[0]), va(a.centro[1], m.centro[1]), va(a.centro[2], m.centro[2])] }
-        const K = Math.min(devicePixelRatio, 2), W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
+        const K = Math.min(devicePixelRatio, 2) * (quieto || e.toca ? 1 : Math.max(0.6, SOLTURA.v)), W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         const vaiven = quieto || e.toca ? 0 : Math.sin((ahora - nace) / 1700) * 0.16
         try { ta.e.pintar(g.r, g.piezas, SIN, 0, { ...e.c, giro: e.c.giro + vaiven }) } catch { ponF(true); return }

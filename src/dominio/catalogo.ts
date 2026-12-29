@@ -11,7 +11,8 @@ export function indexa(texto: string, previo?: Indice): Indice {
 }
 const n = (s: string | undefined) => s ? Number(s) : undefined
 export function lee(l: string): Comestible {
-  const [codigo, nombre, marca, kcal, p, h, g, fib, az, sat, sal, rac, m] = l.split('\t') as string[], r = n(rac), o: Comestible = { clave: 'c:' + codigo, codigo: codigo!, nombre: nombre!, ...(marca && { marca }), origen: 'catalogo', kcal: +kcal!, p: +p!, h: +h!, g: +g! }
+  const [codigo, nombre, marca, kcal, p, h, g, fib, az, sat, sal, rac, m] = l.split('\t') as string[], r = n(rac), o: Comestible = { clave: 'c:' + codigo, codigo: codigo!, nombre: nombre!, ...(marca && { marca }), origen: 'catalogo', kcal: +kcal!, p: +p!, h: +h!, g: +g! }, sin = ([['p', p], ['h', h], ['g', g]] as const).filter(([, v]) => !v).map(([k]) => k)
+  if (sin.length) o.sin = sin // vacío es «sin dato», no cero
   for (const [k, v] of [['fib', fib], ['az', az], ['sat', sat], ['sal', sal]] as const) { const q = n(v); if (q !== undefined) o[k] = q }
   if (r) o.unidad = { nombre: 'ración', gramos: r }; if (m?.includes('l')) o.ml = true; if (m?.includes('d')) o.duda = true
   return o
@@ -42,7 +43,7 @@ export function busca(x: Indice, q: string, desde = 0, cuantos = 30): { hay: Com
   const junto = ps.join(' '), tira = (gs: string[][]) => { const s: [number, number][] = [], N = x.textos.length
     for (let i = 0; i < N; i++) { const t = x.textos[i]!; let k = 0, si = true
       for (let a = 0; a < gs.length; a++) { const g = gs[a]!; let r = -1; for (let b = 0; b < g.length; b++) { const j = t.indexOf(g[b]!); if (j >= 0) { r = j === 0 ? 0 : b ? 3 : 1; const f = t[j + g[b]!.length]; if (f !== undefined && f !== ' ' && f !== 's') r += 2; break } } if (r < 0) { si = false; break } k += r }
-      if (si) s.push([k * 9000 + t.length * 260 + i - (t.startsWith(' ' + junto) ? 25000 : 0), i]) }
+      if (si) s.push([(k + (gs[0]!.some((g) => t.startsWith(g)) ? 0 : 3)) * 9000 + t.length * 260 + 6000 * Math.log2(1 + i / 1000) - (t.startsWith(' ' + junto) ? 25000 : 0), i]) }
     return s }
   const de = (p: string) => [' ' + raiz(p), ...(SINONIMOS[p] ?? []).map((q) => ' ' + llano(q))]
   let gs = w.map(de), s = tira(gs), corregido: string | undefined

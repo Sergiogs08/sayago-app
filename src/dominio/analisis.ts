@@ -1,5 +1,5 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
-import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores } from './tipos.ts'
+import type { Alimento, Aplazada, Atleta, Cumplida, Despensa, Dia, Dieta, Ejercicio, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pausa, Plan, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Valores } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { molestia } from './molestia.ts'
@@ -200,7 +200,11 @@ export function macros(items: { alimentoId: string; gramos: number }[], al: Alim
 }
 export const macrosDia = (d: TipoDia, al: Alimentos) => macros(d.comidas.flatMap((c) => c.items), al)
 /** Lo previsto para ese día: el objetivo en las flexibles e híbridas, la suma de las comidas en las cerradas */
-export const previsto = (dt: Dieta | null | undefined, d: TipoDia, al: Alimentos): Macros => (dt?.modo ?? 'cerrada') !== 'cerrada' && d.meta ? d.meta : macrosDia(d, al)
+export const modoDe = (d: Dieta | null | undefined): Modo => d?.modo ?? 'cerrada'
+/** Cómo se come ese día concreto: un día libre se elige y se apunta aunque el resto de la dieta sea cerrada */
+export const modoDia = (d: Dieta | null | undefined, t: TipoDia | null | undefined): Modo => t?.libre ? 'flexible' : modoDe(d)
+/** Lo que se espera que coma. Un día libre sin objetivo no espera nada: cero aquí es «sin cifra». */
+export const previsto = (dt: Dieta | null | undefined, d: TipoDia, al: Alimentos): Macros => modoDia(dt, d) !== 'cerrada' && d.meta ? d.meta : d.libre ? { kcal: 0, p: 0, h: 0, g: 0 } : macrosDia(d, al)
 export function dietaDe(d: Dieta, r: Rutina | null, fecha: string): TipoDia | null {
   const entreno = !!(r && planDeHoy(r, fecha)), n = diaSemana(fecha), resto = d.dias.filter((t) => !t.dias?.length)
   return d.dias.find((t) => t.fechas?.includes(fecha)) ?? d.dias.find((t) => t.dias?.includes(n)) ?? resto.find((t) => t.cuando === (entreno ? 'entreno' : 'descanso')) ?? resto.find((t) => t.cuando === 'siempre') ?? resto[0] ?? d.dias[0] ?? null
@@ -230,12 +234,12 @@ export function comido(x: Expediente, fecha: string, al: Alimentos) {
 }
 /** Lo cerca que ha quedado del objetivo un día de dieta flexible: 1 hasta un 10 % de diferencia, 0,5 hasta un 20 %. `null` si no apuntó o no había objetivo. */
 export function cercania(x: Expediente, d: Dia): number | null {
-  const dt = dietaEn(x, d.fecha), t = dt && dt.contenido.modo && dt.contenido.modo !== 'cerrada' ? tipoEn(x, d.fecha) : null, meta = x.excepciones.find((e) => e.fecha === d.fecha)?.meta ?? t?.meta; if (!t || !meta?.kcal) return null
+  const q0 = tipoEn(x, d.fecha), t = q0 && modoDia(dietaEn(x, d.fecha)?.contenido, q0) !== 'cerrada' ? q0 : null, meta = x.excepciones.find((e) => e.fecha === d.fecha)?.meta ?? t?.meta; if (!t || !meta?.kcal) return null
   const k = extrasDe(d).reduce((a, e) => a + e.kcal, 0) + Object.entries(d.valores ?? {}).reduce((a, [c, v]) => a + (d.comidas[c] ? v.kcal : 0), 0), q = Math.abs(k - meta.kcal) / meta.kcal; return k ? q <= 0.1 ? 1 : q <= 0.2 ? 0.5 : 0 : null
 }
 export function adherenciaDieta(x: Expediente, ref: string, n = 14) {
   if (!x.dieta) return null
-  const ds = x.dias.filter((d) => d.fecha >= sumar(ref, -n) && d.fecha < ref && Object.keys(d.comidas).length)
+  const ds = x.dias.filter((d) => d.fecha >= sumar(ref, -n) && d.fecha < ref && Object.keys(d.comidas).length && !tipoEn(x, d.fecha)?.libre)
   if ((x.dieta.contenido.modo ?? 'cerrada') !== 'cerrada') { // sin comidas que marcar: cuánto se acerca al objetivo los días que apunta
     const q = x.dias.filter((d) => d.fecha >= sumar(ref, -n) && d.fecha < ref).flatMap((d) => { const k = cercania(x, d); return k === null ? [] : [k] })
     return q.length < 3 ? null : { pct: Math.round(q.reduce((a, b) => a + b, 0) / q.length * 100), dias: q.length }
@@ -424,8 +428,9 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
       if (!v) { out.push(`${d.nombre}: día nuevo.`); continue }
       const [a, b] = [macrosDia(v, al), macrosDia(d, al)]
       const [y, z] = [v.meta, d.meta]; if (JSON.stringify(y) !== JSON.stringify(z)) out.push(z ? `${d.nombre}: objetivo de ${num(z.kcal, 0)} kcal, ${num(z.p, 0)} P, ${num(z.h, 0)} H, ${num(z.g, 0)} G${y ? ` (antes ${num(y.kcal, 0)})` : ''}.` : `${d.nombre}: ya no lleva objetivo propio.`)
+      if (!!v.libre !== !!d.libre) out.push(`${d.nombre}: ${d.libre ? 'pasa a ser día libre, elige y apunta' : 'deja de ser día libre'}.`)
       if ((v.fechas ?? []).join() !== (d.fechas ?? []).join()) out.push(`${d.nombre}: cambian sus fechas.`)
-      if (Math.abs(b.kcal - a.kcal) >= 5) out.push(`${d.nombre}: de ${num(a.kcal, 0)} a ${num(b.kcal, 0)} kcal.`)
+      if (!d.libre && Math.abs(b.kcal - a.kcal) >= 5) out.push(`${d.nombre}: de ${num(a.kcal, 0)} a ${num(b.kcal, 0)} kcal.`)
       for (const c of d.comidas) {
         const w = v.comidas.find((x) => x.id === c.id)
         if (!w) { out.push(`${d.nombre}: comida nueva, ${c.nombre}.`); continue }

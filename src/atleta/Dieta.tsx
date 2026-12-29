@@ -2,7 +2,7 @@ import {DespensaPlan} from './DespensaPlan.tsx'
 import { useState } from 'react'
 import { comido, dietaDe, dietaEn, extrasDe, macros, macrosDia, planDeHoy, rutinaVigente, tipoEn } from '../dominio/analisis.ts'
 import { aOjo } from '../dominio/compra.ts'
-import { modoDe } from '../dominio/nutricion.ts'
+import { modoDia } from '../dominio/nutricion.ts'
 import { corta, DIAS, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import type { Extra, ItemDieta } from '../dominio/tipos.ts'
 import { Grafico } from '../graficos/Graficos.tsx'
@@ -34,7 +34,7 @@ export function Dieta() {
     <div role="group" aria-label="Día de la semana">{DIAS.map((t, i) => { const q = sumar(l, i), z = x.dias.find((o) => o.fecha === q), pd = tipoEn(x, q), n = pd?.comidas.filter((c) => z?.comidas[c.id]).length ?? 0
       return <button key={q} type="button" aria-pressed={q === f} aria-label={`${t[0] === 'M' && i === 2 ? 'X' : t[0]} ${Number(q.slice(8))}, ${t} ${corta(q)}`} className={(q === h ? 'hoy' : '') + (pd?.comidas.length && n === pd.comidas.length ? ' completo' : n || extrasDe(z).length ? ' algo' : '')} onClick={() => { ponF(q); ponV('dia') }}><span>{t[0] === 'M' && i === 2 ? 'X' : t[0]}</span>{' '}<b className="num">{Number(q.slice(8))}</b><i /></button> })}</div>
     <button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={l > h} onClick={() => ponF(sumar(f, 7))}><Trazo n="delante" /></button></div>
-  if (!dia || !total || modoDe(dt?.contenido) !== 'cerrada') return <Flexible f={f} ponF={ponF} tira={tira} />
+  if (!dia || !total || modoDia(dt?.contenido, dia) !== 'cerrada') return <Flexible f={f} ponF={ponF} tira={tira} />
   const cs = dia.comidas, kc = cs.map((c) => macros(c.items, d.alimentos).kcal), sig = cs.findIndex((c) => !hechas[c.id]), n = Math.min(cs.length - 1, elegida?.f === f ? elegida.i : Math.max(0, sig)), c0 = cs[n], hecha0 = !!c0 && !!hechas[c0.id]
   // lo que falta por comer; en un día que aún no ha llegado, o visto por el preparador, el total
   const cuenta = !soyPreparador && f <= h, falta = Math.round(total.kcal - lleva.kcal), cifra = cuenta ? Math.abs(falta) : Math.round(total.kcal)
@@ -71,8 +71,8 @@ export function Dieta() {
           <Diario f={f} abrir={() => ponAp({})} editar={(edita) => ponAp({ edita })} />
           <Grafico que="calorias" />
         </> : vista === 'compra' ? <Compra /> : <ol className="menu-semana">{DIAS.map((t, i) => { const q = sumar(l, i), pd = tipoEn(x, q)!, rq = rutinaVigente(x, q), e = rq && planDeHoy(rq, q); return (
-          <li key={q}><button type="button" className="fila-boton" onClick={() => { ponF(q); ponV('dia') }}><span className="crece"><b>{t}</b>{q === h && <span className="pastilla">Hoy</span>}<br /><span className="suave chica num">{e ? e.nombre : 'Descanso'}, {num(macrosDia(pd, d.alimentos).kcal, 0)} kcal</span></span><Trazo n="delante" /></button>
-            <ul>{pd.comidas.map((c) => <li key={c.id}><Foto c={c} /><b className="chica">{c.nombre}</b><span className="suave chica">{c.libre && !c.items.length ? 'Comida libre' : c.items.slice(0, 3).map((o) => d.alimentos.get(o.alimentoId)?.nombre).join(', ')}</span></li>)}</ul></li>) })}</ol>}
+          <li key={q}><button type="button" className="fila-boton" onClick={() => { ponF(q); ponV('dia') }}><span className="crece"><b>{t}</b>{q === h && <span className="pastilla">Hoy</span>}<br /><span className="suave chica num">{e ? e.nombre : 'Descanso'}{pd.libre ? `, día libre${pd.meta ? ` de ${num(pd.meta.kcal, 0)} kcal` : ''}` : `, ${num(macrosDia(pd, d.alimentos).kcal, 0)} kcal`}</span></span><Trazo n="delante" /></button>
+            <ul>{pd.libre ? <li className="suave">Comes lo que elijas y lo apuntas.</li> : pd.comidas.map((c) => <li key={c.id}><Foto c={c} /><b className="chica">{c.nombre}</b><span className="suave chica">{c.libre && !c.items.length ? 'Comida libre' : c.items.slice(0, 3).map((o) => d.alimentos.get(o.alimentoId)?.nombre).join(', ')}</span></li>)}</ul></li>) })}</ol>}
         {x.dieta?.contenido.notas && <section className="pila junta"><h2>Indicaciones</h2><p>{x.dieta.contenido.notas}</p></section>}
         <p className="suave chica">Pesos en crudo salvo que se diga otra cosa. Fotos orientativas: mandan los gramos.</p>
       </div>

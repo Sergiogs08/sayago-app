@@ -2,6 +2,7 @@ import { useEffect, useRef, type PointerEvent as Puntero } from 'react'
 import { deMuestra, formaDe } from '../dominio/carga.ts'
 import type { Ejercicio } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
+import { SOLTURA } from '../ui/soltura.ts'
 import { DEMOS } from './ejercicios.ts'
 import { abreTaller } from './Demo.tsx'
 import { contrae, encuadre, enmarca, oroDe, oroLados, plantea } from './escena.ts'
@@ -19,19 +20,19 @@ export default function Vivo({ ej, kg, hecho, golpe, listo, falla }: { ej: Ejerc
   useEffect(() => { const q = kg ?? deMuestra(ej); if (q === e.kg) return; const h = setTimeout(() => { e.kg = q; e.cambio.pide(q, justo || leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches); if (!justo && e.t >= e.hasta) e.hasta = (Math.floor(e.t / CICLO) + 1) * CICLO; e.pide() }, 130); return () => clearTimeout(h) }, [kg]) // eslint-disable-line
   useEffect(() => { if (golpe) { e.golpe = justo ? 0 : 1; if (justo) e.luz = e.hecho; e.pide() } }, [golpe]) // eslint-disable-line
   useEffect(() => {
-    let vivo = true, raf = 0, antes = 0, visto = true, calidad = 1, lentos = 0, tarde = 0, van = 0, avisado = false; const cj = caja.current!, quieto = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches, lim: (() => void)[] = []
+    let vivo = true, raf = 0, antes = 0, visto = true, tarde = 0, van = 0, avisado = false; const cj = caja.current!, quieto = leerPref().movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches, lim: (() => void)[] = []
     e.t = 0; e.hasta = quieto || justo ? 0 : RATO; e.giro = 0; e.cambio.pide(e.kg, true); e.golpe = 0
     abreTaller().then((ta) => {
       if (!vivo) return; const barra = new Barra(); let tAntes = 0; const oro = oroDe(ej), lados = [oroLados(oro, d), oroLados(oro, d, true)], base = encuadre(ta.c, d, e.kg)
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto || ta.lz.parentElement !== cj) return
-        const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); if (antes && ++van > 2 /* los dos primeros incluyen la preparación de la gráfica */) tarde = ahora - antes > 110 ? tarde + ahora - antes : Math.max(0, tarde - 150); if (tarde > 900 && !e.dedo) { justo = true; e.hasta = e.t; e.cambio.pide(e.kg, true); e.vel = 0; e.golpe = 0; e.luz = e.hecho } antes = ahora; if (lentos > 14 && calidad > 0.55) { calidad *= 0.8; lentos = 0 }
+        const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes) SOLTURA.cuadro(ahora - antes); else SOLTURA.arranca(); if (antes && ++van > 2 /* los dos primeros incluyen la preparación de la gráfica */) tarde = ahora - antes > 110 ? tarde + ahora - antes : Math.max(0, tarde - 150); if (tarde > 1800 && !e.dedo) { justo = true; e.hasta = e.t; e.cambio.pide(e.kg, true); e.vel = 0; e.golpe = 0; e.luz = e.hecho } antes = ahora
         const ca = e.cambio, ap = apoyo(d.baja, formaDe(ej) === 'placas'), para = d.quieto ? 0 : ca.para; if (ca.paso(dt) && !d.quieto) { e.t = Math.floor(e.t / CICLO) * CICLO + ap.t; if (e.t >= e.hasta) e.hasta = (Math.floor(e.t / CICLO) + 1) * CICLO }
         const anda = e.t < e.hasta; if (anda) e.t = Math.min(e.hasta, e.t + dt * (1 - para))
         if (!e.dedo) { e.giro += e.vel * dt; e.vel *= Math.exp(-3.2 * dt); if (Math.abs(e.vel) < 0.02) e.vel = 0 }
         e.luz += (e.hecho - e.luz) * (1 - Math.exp(-4 * dt)); e.golpe = Math.max(0, e.golpe - dt * 0.75)
         const otro = !!d.alterna && Math.floor(e.t / CICLO) % 2 === 1, q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6) } : quieto ? { k: 0.5 } : { k: ca.en(momento(e.t, d.baja, ej.id).k, para ? ap.k : momento(e.t, d.baja, ej.id).k) }, { r, piezas } = plantea(ta.c, d, q.k, otro, ca.kg, ca.entra, quieto ? 0 : para ? ca.en(aire(e.t, d.baja), aire(ap.t, d.baja)) : aire(e.t, d.baja), ca.antes), activo = d.quieto ? 0.8 : d.baja ? 1 - q.k : q.k
-        const sigue = e.t < e.hasta || ca.anda || !!e.vel || e.golpe > 0 || Math.abs(e.hecho - e.luz) > 0.004 || !!e.dedo, K = Math.min(devicePixelRatio, 2) * (sigue ? calidad : 1) /* el último fotograma, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
+        const sigue = e.t < e.hasta || ca.anda || !!e.vel || e.golpe > 0 || Math.abs(e.hecho - e.luz) > 0.004 || !!e.dedo, K = Math.min(devicePixelRatio, 2) * (sigue ? SOLTURA.v : 1) /* el último fotograma, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         // la chapa del objetivo tapa el suelo: la escena sube un poco
         const c: Encuadre = enmarca(base, base.giro + e.giro, base.alza, W / H); c.radio *= 1.1 - 0.04 * e.golpe; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.07, c.centro[2]]

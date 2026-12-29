@@ -19,6 +19,10 @@ try {
   // 2. Trozo de código que ya no existe tras publicar: pide recargar y se arregla
   const q = await abre(); await q.route(/assets\/Rutas-.*\.js/, (r) => r.abort()); await q.getByRole('button', { name: 'Entrar como preparador' }).click(); await q.getByRole('heading', { name: 'Hay una versión nueva' }).waitFor()
   await q.unroute(/assets\/Rutas-.*\.js/); await q.getByRole('button', { name: 'Volver a cargar' }).click(); await q.locator('.pendientes').waitFor(); console.log('bien  una versión vieja se recupera recargando')
+  // 3. La hoja de estilos o el programa faltan un momento mientras se publica: se vuelven a pedir solos
+  const c3 = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', serviceWorkers: 'block', reducedMotion: 'reduce' }), h = await c3.newPage(); h.setDefaultTimeout(15000); let css = 0, js = 0
+  await h.route(/assets\/index-.*\.css/, (r) => css++ < 2 ? r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' }) : r.continue()); await h.route(/assets\/index-.*\.js/, (r) => js++ < 1 ? r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' }) : r.continue())
+  await h.goto(U).catch(() => {}); await h.getByRole('button', { name: 'Entrar como atleta' }).waitFor(); await h.waitForFunction(() => getComputedStyle(document.querySelector('.lienzo') ?? document.body).position === 'fixed'); assert.ok(css >= 3 && js >= 2, `peticiones ${css} ${js}`); console.log('bien  si falta la hoja de estilos o el programa al publicar, se recupera sin tocar nada')
 } catch (e) { process.exitCode = 1; console.log('MAL   ' + String(e.stack).slice(0, 900)) }
 await nav.close(); try { process.kill(-v.pid) } catch { /* ya cerrado */ }
 process.exit()

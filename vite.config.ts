@@ -13,7 +13,7 @@ const vision = (): Plugin => ({
 })
 
 /** Cambia al rehacer el catálogo de alimentos: así los móviles se bajan el nuevo */
-const CATALOGO = '1'
+const CATALOGO = '2'
 
 export default defineConfig(({ mode }) => ({
   define: { __DEMO__: JSON.stringify(mode !== 'production'), __CATALOGO__: JSON.stringify(CATALOGO), __VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)) },
@@ -38,9 +38,9 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/(maniqui|vision|alimentos|texto)\//],
-        globIgnores: ['**/tesseract-core*', '**/worker.min-*.js', '**/figura/9/hd/**', '**/comidas/**', '**/maniqui/**', '**/vision/**', '**/sala/**', '**/rango/*g.webp'],
+        globIgnores: ['**/tesseract-core*', '**/worker.min-*.js', '**/figura/10/hd/**', '**/comidas/**', '**/maniqui/**', '**/vision/**', '**/sala/**', '**/rango/*g.webp'],
         // la versión de alta resolución se guarda según se va viendo
-        runtimeCaching: [{ urlPattern: /\/rango\/.+g\.webp/, handler: 'CacheFirst', options: { cacheName: 'rango-1', expiration: { maxEntries: 14 } } }, { urlPattern: /\/assets\/(tesseract-core|worker\.min)|\/texto\//, handler: 'CacheFirst', options: { cacheName: 'texto-1', expiration: { maxEntries: 4 } } }, { urlPattern: /zxing_reader.*\.wasm/, handler: 'CacheFirst', options: { cacheName: 'lector-1', expiration: { maxEntries: 2 } } }, { urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-22', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-20', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/9\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-9', expiration: { maxEntries: 100 } } }, { urlPattern: /\/sala\//, handler: 'CacheFirst', options: { cacheName: 'sala-1', expiration: { maxEntries: 30 } } }, { urlPattern: /\/alimentos\//, handler: 'CacheFirst', options: { cacheName: 'alimentos-' + CATALOGO, expiration: { maxEntries: 6 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
+        runtimeCaching: [{ urlPattern: /\/rango\/.+g\.webp/, handler: 'CacheFirst', options: { cacheName: 'rango-1', expiration: { maxEntries: 14 } } }, { urlPattern: /\/assets\/(tesseract-core|worker\.min)|\/texto\//, handler: 'CacheFirst', options: { cacheName: 'texto-1', expiration: { maxEntries: 4 } } }, { urlPattern: /zxing_reader.*\.wasm/, handler: 'CacheFirst', options: { cacheName: 'lector-1', expiration: { maxEntries: 2 } } }, { urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: 'fotos-23', expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: 'maniqui-21', expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/9\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-10', expiration: { maxEntries: 100 } } }, { urlPattern: /\/sala\//, handler: 'CacheFirst', options: { cacheName: 'sala-1', expiration: { maxEntries: 30 } } }, { urlPattern: /\/alimentos\//, handler: 'CacheFirst', options: { cacheName: 'alimentos-' + CATALOGO, expiration: { maxEntries: 6 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],
       },
     }),

@@ -5,5 +5,5 @@ const trae = async (i: number) => { const r = await fetch(`/alimentos/${i}.txt?v
 const base = () => uno ??= trae(1).catch((e) => { uno = null; throw e }), entero = () => resto ??= base().then(async () => { for (const i of [2, 3, 4, 5]) await trae(i) }).catch((e) => { resto = null; throw e })
 type Pide = { n: number; q?: string; desde?: number; codigo?: string; todo?: boolean }
 addEventListener('message', (e: MessageEvent<Pide>) => { const { n, q, desde, codigo, todo } = e.data
-  void (todo ? entero() : base()).then(() => postMessage({ n, r: codigo !== undefined ? porCodigo(x!, codigo) : q !== undefined ? { ...busca(x!, q, desde), entero: x!.lineas.length > 70000 } : null })).catch(() => postMessage({ n, error: true })) })
+  void (todo ? entero() : base()).then(() => postMessage({ n, r: codigo !== undefined ? porCodigo(x!, codigo) : q !== undefined ? { ...busca(x!, q, desde), entero: x!.lineas.length > 75000 } : null })).catch(() => postMessage({ n, error: true })) })
 declare const __CATALOGO__: string

@@ -1,7 +1,7 @@
 // En el gimnasio y en el chat: cambiar un ejercicio ocupado, no guardar sin kilos, descanso, cierre, "Tu día" y corregir un vídeo con la técnica al lado
 import { createRequire } from 'node:module'; import assert from 'node:assert/strict'
 const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://127.0.0.1:4188/', b = await chromium.launch(), errores = []
-const nuevo = async (quien) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(25000); p.on('pageerror', (e) => errores.push(e.message)); await p.goto(U); await p.getByText(quien).click(); await p.locator('.nav').waitFor(); return p }
+const nuevo = async (quien) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(25000); p.on('pageerror', (e) => errores.push(e.message)); await p.clock.setSystemTime(new Date('2026-12-27T18:00:00+01:00')) /* los trofeos de la demostración dependen del día */; await p.goto(U); await p.getByText(quien).click(); await p.locator('.nav').waitFor(); return p }
 // la pantalla que se va sigue a la vista mientras sale empujada
 const ir = async (p, r) => { await p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r); await p.waitForTimeout(60); await p.waitForFunction(() => !document.querySelector('[data-sale]')) }
 /** Sin `atleta`, dice de quién hay sesiones en la demostración; con él, convierte lo enviado en un vídeo suyo de press banca */

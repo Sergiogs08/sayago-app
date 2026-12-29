@@ -2,7 +2,7 @@ import { tramo } from '../dominio/jornada.ts'
 import { SalaHoy } from './SalaHoy.tsx'
 import { AvisoResumen } from '../progreso/AvisoResumen.tsx'
 import { useEffect, useMemo } from 'react'
-import { diario, modoDe, objetivo } from '../dominio/nutricion.ts'
+import { diario, modoDia } from '../dominio/nutricion.ts'
 import { motor } from '../escena/motor.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
@@ -23,9 +23,10 @@ import { enPausa, MOTIVOS } from '../dominio/pausas.ts'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { useState, useRef } from 'react'
 import { FotoEj } from '../ui/FotoEj.tsx'
-import { Dialogo, Barra, Lamina } from '../ui/piezas.tsx'
+import { Dialogo, Lamina } from '../ui/piezas.tsx'
 import { guardarDia, empezar, enCurso } from './acciones.ts'
 import { Primeros, pasosPrimeros } from './Primeros.tsx'
+import { Come } from './Come.tsx'
 import { Pasos, Peso, Cifra } from './MiDia.tsx'
 
 export const marcarTarea = (d: Almacen, x: Expediente, t: Tarea & { id: string }, hecha: boolean) => { const periodo = periodoDe(t, hoy()); return d.guardar('cumplida', `${t.id}:${periodo}`, x.id, { tareaId: t.id, periodo, hecha, at: new Date().toISOString() }) }
@@ -35,7 +36,7 @@ export function Hoy() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), f = hoy()
   const r = x.rutina?.contenido ?? null, dia = r && planDeHoy(r, f), ej = d.ejercicios, sem = r && semanaBloque(r, f)
   const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && s.fin && s.diaId === dia?.id), ses = abierta ?? hecha
-  const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), sig = modoDe(x.dieta?.contenido) === 'cerrada' ? comidas?.comidas.find((c) => !dd?.comidas[c.id]) : undefined, ob = sig || (x.dieta && modoDe(x.dieta.contenido) === 'cerrada') ? null : objetivo(x, f, d.alimentos), lleva = ob ? diario(x, f, d.alimentos).v : null
+  const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), sig = modoDia(x.dieta?.contenido, comidas) === 'cerrada' ? comidas?.comidas.find((c) => !dd?.comidas[c.id]) : undefined, come = !x.dieta || modoDia(x.dieta.contenido, comidas) !== 'cerrada'
   const [campo,abrirCampo]=useState<'Peso'|'Pasos'|'Sueño'|null>(null), sumando=useRef(false)
   const agua=async()=>{
     if(sumando.current)return
@@ -73,7 +74,7 @@ export function Hoy() {
         <div className="fila entre"><h2>{tramo(hora,!!abierta,!!completada,!!dia&&!parado&&!sem?.despues&&dia.items.length>0)}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro</Link></div>
         {abierta?<p>{series(abierta).length} series guardadas en {abierta.nombre}</p>:completada?<Link className="sg-review" href={'/progreso/historial?sesion='+encodeURIComponent(completada.id)}>{completada.nombre}, {series(completada).length} series. Ver la sesión</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar</Link>:null}
         <div className="sg-grid">
-          <Link href="/dieta"><span>Nutrición</span><strong>{ob&&lleva?num(lleva.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' de '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
+          <Link href="/dieta"><span>Nutrición</span><strong>{come?num(diario(x,f,d.alimentos).v.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' de '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
           {d.ampliado(x.id)?<button type="button" disabled={(dd?.agua??0)>=15} onClick={()=>void agua()}><span>Agua, suma 250 ml</span><strong aria-live="polite">{num(dd?.agua??0,2)} L</strong></button>:<Link href="/permiso"><span>Agua y sueño</span><strong>Activar</strong></Link>}
           <button type="button" onClick={()=>abrirCampo('Pasos')}><span>Pasos</span><strong>{dd?.pasos==null?'Anotar':num(dd.pasos,0)}</strong></button>
           <button type="button" onClick={()=>abrirCampo('Peso')}><span>Peso</span><strong>{dd?.peso?num(dd.peso,2)+' kg':'Anotar'}</strong></button>
@@ -95,8 +96,8 @@ export function Hoy() {
             {cambio && cambio.id !== x.siguiente?.id && <Link href="/revision/cambios" className="tarjeta" style={{ textDecoration: 'none' }}><b>Tu {cambio.tipo} ha cambiado</b><br /><span className="suave chica">{cambio.motivo}</span></Link>}
           </section>}
           {tareas.length > 0 && <section><h2>Tareas</h2><ul className="lista">{tareas.map((t) => <li key={t.id} className="fila" style={{ padding: '13px 0' }}><button type="button" className="casilla" role="checkbox" aria-checked={t.hecha} aria-label={t.titulo} onClick={() => void marcarTarea(d, x, t, !t.hecha)} /><div className="crece"><b>{t.titulo}</b>{(t.detalle || t.para || FREC[t.repetir]) && <p className="suave chica">{[t.detalle?.trim().replace(/\.$/, ''), FREC[t.repetir], t.para && `Para el ${corta(t.para)}`].filter(Boolean).join('. ')}</p>}</div></li>)}</ul></section>}
+          {come && <Come f={f} />}
           <Pedidos />
-          {ob && lleva && <section className="pila junta"><div className="fila entre"><div className="crece"><h2>{ob.meta.kcal >= lleva.kcal ? `Te quedan ${num(ob.meta.kcal - lleva.kcal, 0)} kcal` : `${num(lleva.kcal - ob.meta.kcal, 0)} kcal por encima`}</h2><p className="suave num chica">Proteína, {num(lleva.p, 0)} de {num(ob.meta.p, 0)} g</p></div><Link href="/dieta" className="boton chico">Apuntar comida</Link></div><Barra pct={(lleva.kcal / ob.meta.kcal) * 100} /></section>}
           {sig && <section className="fila entre"><div className="crece"><h2>{sig.nombre}, a las {sig.hora}</h2><p className="suave num chica">{num(macros(sig.items, d.alimentos).kcal, 0)} kcal, {num(macros(sig.items, d.alimentos).p, 0)} g de proteína</p></div><div className="fila envuelve"><Link href="/dieta" className="boton chico">Ver</Link><button type="button" className="boton chico" onClick={()=>void guardarDia(d,x,f,{comida:[sig.id,true]})}>Comida hecha</button></div></section>}
           {r && <MiPausa />}
         </div>

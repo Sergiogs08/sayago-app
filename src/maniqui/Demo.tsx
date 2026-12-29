@@ -3,6 +3,7 @@ import { BARRA_CORTA, deMuestra, EN_LA_PUNTA, explica, formaDe } from '../domini
 import { num } from '../dominio/fechas.ts'
 import { MUSCULOS, type Ejercicio, type Musculo } from '../dominio/tipos.ts'
 import { leerPref } from '../ui/contexto.tsx'
+import { SOLTURA } from '../ui/soltura.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { rutaFoto } from '../ui/FotoEj.tsx'
 import { useRiel } from '../ui/movimiento.ts'
@@ -15,11 +16,13 @@ import { aire, apoyo, Barra, Cambio, cara, CICLO, esfuerzo, momento } from './vi
 import { cargarCuerpo, cargarSala, Escultura, type Cuerpo, type Encuadre } from './motor.ts'
 
 /** Una sola escultura para toda la app: el lienzo se muda de sitio, no se vuelve a montar */
-let taller: { c: Cuerpo; e: Escultura; lz: HTMLCanvasElement } | null = null
-export async function abreTaller() {
-  const [c, sala] = await Promise.all([cargarCuerpo(), cargarSala().catch(() => null), document.fonts?.load('800 40px "Archivo Variable"', 'SAYAGO 0123456789').catch(() => {})]); if (taller) return taller // la letra tiene que estar antes de grabarla en el hierro
-  const lz = document.createElement('canvas'); lz.setAttribute('aria-hidden', 'true'); lz.addEventListener('webglcontextlost', () => { taller = null }, { once: true })
-  taller = { c, e: new Escultura(lz, c), lz }; if (sala) taller.e.ponSala(sala); return taller
+type Taller = { c: Cuerpo; e: Escultura; lz: HTMLCanvasElement }
+let taller: Taller | null = null, abriendo: Promise<Taller> | null = null
+export const abreTaller = (): Promise<Taller> => taller ? Promise.resolve(taller) : abriendo ??= monta().finally(() => { abriendo = null })
+async function monta() {
+  const [c, sala] = await Promise.all([cargarCuerpo(), cargarSala().catch(() => null), document.fonts?.load('800 40px "Archivo Variable"', 'SAYAGO 0123456789').catch(() => {})]) // la letra tiene que estar antes de grabarla en el hierro
+  const lz = document.createElement('canvas'); lz.setAttribute('aria-hidden', 'true'); let vale = true; lz.addEventListener('webglcontextlost', () => { vale = false; taller = null }, { once: true })
+  const e = new Escultura(lz, c, true); await e.lista(); if (sala) e.ponSala(sala); const t = { c, e, lz }; if (vale) taller = t; return t
 }
 type Vista = 'frente' | 'lado' | 'espalda' | 'musculo'
 const VISTAS: [Vista, string][] = [['frente', 'Frente'], ['lado', 'Lado'], ['espalda', 'Espalda'], ['musculo', 'Músculo']], GIROS = { frente: 0.12, lado: Math.PI / 2, espalda: Math.PI - 0.12 }
@@ -38,7 +41,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
   const falla_ = (si: boolean) => { ponMal(si); alFallo(si) }
   useEffect(() => { if (pesoRef.current === peso) return; pesoRef.current = peso; e.cambio.pide(peso, quieto0); e.pide() }, [peso]) // eslint-disable-line
   useEffect(() => {
-    let vivo = true, raf = 0, antes = 0, visto = true, calidad = 1, lentos = 0, faseAntes = -1, repAntes = -1; const cj = caja.current!; ponFallo('')
+    let vivo = true, raf = 0, antes = 0, visto = true, faseAntes = -1, repAntes = -1; const cj = caja.current!; ponFallo('')
     const lim: (() => void)[] = []
     abreTaller().then((ta) => {
       if (!vivo) return
@@ -49,8 +52,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
       const sitios = new Map<string, ReturnType<typeof quietaEn>>(), tripode = (f: NonNullable<Plano['foco']>, otro: boolean) => { const k = f.join() + otro; let s = sitios.get(k); if (!s) sitios.set(k, s = quietaEn(ta.c, d, f, otro, pesoRef.current)); return s }
       const pinta = (ahora: number) => {
         raf = 0; if (!vivo || !visto) return
-        const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes && ahora - antes > 34) lentos++; else lentos = Math.max(0, lentos - 0.5); antes = ahora
-        if (lentos > 14 && calidad > 0.55) { calidad *= 0.8; lentos = 0 } // en un móvil justo baja la definición antes que la fluidez
+        const dt = Math.min(0.06, antes ? (ahora - antes) / 1000 : 0.016); if (antes) SOLTURA.cuadro(ahora - antes); else SOLTURA.arranca(); antes = ahora
         e.w += Math.sign(e.mal - e.w) * Math.min(Math.abs(e.mal - e.w), dt * 1.35); const w = e.w * e.w * (3 - 2 * e.w)
         const ca = e.cambio, ap = apoyo(d.baja, forma === 'placas'), parado = e.anda && !d.quieto ? ca.para : 0; if (ca.paso(dt) && e.anda && !d.quieto) e.t = Math.floor(e.t / CICLO) * CICLO + ap.t
         if (e.anda) e.t += dt * (1 - parado) * (e.lenta ? 0.35 : e.ritmo) * (error?.prisa && w && momento(e.t, d.baja, ej.id).fase === 0 ? 1 + (error.prisa - 1) * w : 1)
@@ -62,7 +64,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
         e.ritmo += ((pl?.ritmo ?? 1) - e.ritmo) * (1 - Math.exp(-6 * dt))
         const s = 1 - Math.exp((solo ? -3.2 : -9) * dt), va = (a: number, b: number) => Math.abs(b - a) < 0.0005 ? b : a + (b - a) * s; e.giro = va(e.giro, e.mGiro); e.alza = va(e.alza, e.mAlza); e.zoom = va(e.zoom, e.mZoom); e.cerca = va(e.cerca, e.mCerca)
         const n = Math.floor(e.t / CICLO), q = d.quieto ? { k: 0.5 - 0.5 * Math.cos(e.t * 1.6), fase: 1 as const } : (() => { const x = momento(e.t, d.baja, ej.id); return parado && ca.para ? { fase: x.fase, k: ca.en(x.k, ap.k) } : x })(), otro = !!d.alterna && n % 2 === 1, oL = w ? oro[otro ? 1 : 0]!.map((v) => v * (1 - w)) : oro[otro ? 1 : 0]!, { r, piezas } = plantea(ta.c, w && error ? conFallo(d, error, w, ta.c) : d, q.k, otro, ca.kg, ca.entra, quieto0 ? 0 : d.quieto ? Math.sin(e.t * 1.6) : parado && ca.para ? ca.en(aire(e.t, d.baja), aire(ap.t, d.baja)) : aire(e.t, d.baja), ca.antes), activo = d.quieto ? 0.7 + q.k * 0.3 : d.baja ? 1 - q.k : q.k
-        const K = Math.min(devicePixelRatio, 2) * calidad, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
+        const sigue = e.anda || ca.anda || !!e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca || e.w !== e.mal, K = Math.min(devicePixelRatio, 2) * (sigue ? SOLTURA.v : 1) /* parado, siempre nítido */, W = Math.round(cj.clientWidth * K), H = Math.round(cj.clientHeight * K); if (!W || !H) return
         if (ta.lz.width !== W || ta.lz.height !== H) { ta.lz.width = W; ta.lz.height = H }
         const gira = e.giro, asp = W / H / (1 - marco[0] - marco[1]); let c: Encuadre = enmarca(base, gira, e.alza, asp); if (w && base2) { const x = enmarca(base2, gira, e.alza, asp); c = { ...c, radio: c.radio + (x.radio - c.radio) * w, centro: mas(por(c.centro, 1 - w), por(x.centro, w)) } } c.radio /= e.zoom
         mCala = e.mal && !libre || e.tocado && (e.vista !== 'musculo' || !libre) || pl?.cala ? 1 : 0; e.cala = pl ? mCala : va(e.cala, mCala); c.cala = e.cala; c.sala = 1; c.lente = OBJETIVO; c.marco = marco; c.bruma = e.cerca * (pl?.bruma ?? 1.4); if (w && error) c.mal = { p: sitio(r, error, otro), r: error.r ?? 1.7, w }
@@ -74,7 +76,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
         const ve = Math.max(0, 1 - e.cerca * 1.6) * (1 - w), sq = Math.max(0, Math.min(1, (Math.sin(c.giro) ** 2 - 0.4) / 0.3)), sl = sq * sq * (3 - 2 * sq); ta.e.estela(caminos[d.alterna && otro ? 1 : 0]!.map((x) => ({ x: x.x, ver: ve * (x.punta ? sl : guia ? 1 - sl : 1) })), { k: q.k, dir: e.dir, cola: e.cola, fuerza: e.fuerza }, 1.7 * K)
         if (riel.current && document.activeElement !== riel.current) riel.current.value = String(Math.round((e.t % CICLO) / CICLO * 1000)); if (riel.current) riel.current.style.setProperty('--p', String((e.t % CICLO) / CICLO))
         if (q.fase !== faseAntes) ponFase(faseAntes = q.fase); if (n !== repAntes) ponRep(repAntes = n)
-        if (e.anda || ca.anda || e.vel || e.giro !== e.mGiro || e.alza !== e.mAlza || e.zoom !== e.mZoom || e.cerca !== e.mCerca || e.w !== e.mal || e.cala !== mCala) raf = requestAnimationFrame(pinta); else antes = 0
+        if (sigue || e.cala !== mCala) raf = requestAnimationFrame(pinta); else antes = 0
       }
       e.pide = () => { if (!raf && vivo) raf = requestAnimationFrame(pinta) }
       const io = new IntersectionObserver(([x]) => { visto = x!.isIntersecting; antes = 0; if (visto) e.pide() }); io.observe(cj); const ro = new ResizeObserver(() => { mide(); e.pide() }); ro.observe(cj)

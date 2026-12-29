@@ -5,7 +5,7 @@ import { extrasDe } from '../dominio/analisis.ts'
 import { llano } from '../dominio/buscar.ts'
 import { plural } from '../dominio/compra.ts'
 import { num } from '../dominio/fechas.ts'
-import { aParte, apunte, deAlimento, deDespensa, deExtra, diario, enGramos, habituales, medidasDe, objetivo, porcion, type Comestible, type Medida } from '../dominio/nutricion.ts'
+import { aParte, apunte, corriente, deAlimento, deDespensa, deExtra, diario, enGramos, habituales, medidasDe, objetivo, porcion, type Comestible, type Medida } from '../dominio/nutricion.ts'
 import type { Despensa, Extra, Parte } from '../dominio/tipos.ts'
 import { motor } from '../escena/motor.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
@@ -20,6 +20,7 @@ export const cuanto = (n: number, m: Medida) => m.id === 'g' ? `${n1(n)} ${m.nom
 /** Cantidad con la que se ofrece algo la primera vez: una unidad suya o 100 */
 const primera = (c: Comestible): [number, Medida] => { const ms = medidasDe(c); return ms[0]!.id === 'u' ? [1, ms[0]!] : [100, ms[0]!] }
 const MACRO = [['p', 'Proteína'], ['h', 'Hidratos'], ['g', 'Grasa']] as const, MAS = [['fib', 'Fibra'], ['az', 'Azúcares'], ['sat', 'Saturadas'], ['sal', 'Sal']] as const
+const MARCAS = ['Hacendado', 'Carrefour', 'Lidl', 'Dia', 'Eroski', 'Consum', 'Aldi', 'Danone', 'ElPozo', "McDonald's", 'Burger King', 'KFC', 'Starbucks', 'Prozis', 'Myprotein', 'HSN']
 interface Fila { c: Comestible; g: number; medida: string }
 type Mano = { nombre: string; marca: string; kcal: number | null; p: number | null; h: number | null; g: number | null; fib: number | null; peso: number | null; codigo?: string; id?: string; creado?: string; /** lo demás de la etiqueta */ mas?: { az?: number; sat?: number; sal?: number } }
 
@@ -30,7 +31,7 @@ export function Apuntar({ f, comidaId, libre: deLibre, edita, elige, cerrar }: {
   const [modo, ponM] = useState<'buscar' | 'mano' | 'contar' | 'nuevo' | 'escaner' | 'receta' | 'comida'>(edita && !inicial ? 'mano' : 'buscar'), [q, ponQ] = useState(''), [c, ponC] = useState<Comestible | null>(inicial), [vista, ponV] = useState<'siempre' | 'favoritos' | 'mios'>('siempre')
   const [m, ponMed] = useState<Medida>(() => inicial ? medidasDe(inicial)[0]! : { id: 'g', nombre: 'g', gramos: 1 }), [n, ponN] = useState<number | null>(edita?.gramos && inicial ? Math.round((edita.gramos / medidasDe(inicial)[0]!.gramos) * 100) / 100 : null), [cocido, ponCo] = useState(false), [libre, ponL] = useState(edita?.libre ?? deLibre ?? false), [masDe, ponMasDe] = useState(false)
   const [mano, ponMano] = useState<Mano>({ nombre: edita?.nombre ?? '', marca: '', kcal: edita?.kcal ?? null, p: edita && !edita.sin?.includes('p') ? edita.p || null : null, h: edita && !edita.sin?.includes('h') ? edita.h || null : null, g: edita && !edita.sin?.includes('g') ? edita.g || null : null, fib: edita?.fib ?? null, peso: null })
-  const [r, ponR] = useState<(Hallado & { q: string }) | 'cargando' | 'falla' | null>(null), [todo, ponTodo] = useState(false), ocupado = useRef(false), hechos = useRef(0), [cuantos, ponCuantos] = useState(0)
+  const [r, ponR] = useState<(Hallado & { q: string }) | 'cargando' | 'falla' | null>(null), [todo, ponTodo] = useState(false), ocupado = useRef(false), caja = useRef<HTMLInputElement>(null), hechos = useRef(0), [cuantos, ponCuantos] = useState(0)
   const [obra, ponObra] = useState<string | null>(null) // receta o comida guardada que se está cambiando
   useEffect(prepara, [])
   const k = q.trim()
@@ -74,13 +75,14 @@ export function Apuntar({ f, comidaId, libre: deLibre, edita, elige, cerrar }: {
       <div className="fila entre"><p className="crece">{edita && <b>{c.nombre} </b>}<span className="suave">{[c.marca, c.origen === 'sayago' ? 'Valores medios' : c.origen === 'catalogo' ? 'Según su etiqueta' : c.origen === 'receta' ? 'Tu receta' : 'Tuyo'].filter(Boolean).join('. ')}</span></p><button type="button" className="boton redondo" aria-pressed={!!favs.get(c.clave)} aria-label={favs.get(c.clave) ? 'Quitar de favoritos' : 'Guardar en favoritos'} onClick={() => favorito(c)}><Estrella /></button></div>
       {medidasDe(c).length > 1 && <Segmento nombre="Medida" v={m.id} op={medidasDe(c).map((q) => [q.id, q.id === 'u' ? mayus(plural(q.nombre, 2)) : q.nombre === 'ml' ? 'Mililitros' : 'Gramos'] as const)} alCambiar={(v) => { const q = medidasDe(c).find((z) => z.id === v)!; ponN(n === null ? null : Math.round(((n * m.gramos) / q.gramos) * (q.id === 'u' ? 100 : 1)) / (q.id === 'u' ? 100 : 1)); ponMed(q) }} />}
       <div className="cantidad"><button type="button" className="mando" data-son="rueda" aria-label="Menos" onClick={() => sube(-1)}><Trazo n="menos" /></button><Numero aria-label="Cantidad" v={n} dec={m.id === 'u' ? 2 : 1} max={5000} alCambiar={ponN} /><button type="button" className="mando" data-son="rueda" aria-label="Más" onClick={() => sube(1)}><Trazo n="mas" /></button></div>
+      {m.id === 'u' && n !== null && n >= 25 && g > 1500 && <p className="fila entre aviso-g" role="status"><span className="crece">{num(n, 0)} {plural(m.nombre, 2)} son {num(g / 1000, 1)} kg.</span><button type="button" className="boton chico" onClick={() => ponMed(medidasDe(c).at(-1)!)}>Son {c.ml ? 'mililitros' : 'gramos'}</button></p>}
       {c.coccion && m.id === 'g' && <Segmento nombre="Pesado en" v={cocido ? 'si' : 'no'} op={[['no', 'En crudo'], ['si', 'Ya cocinado']]} alCambiar={(v) => ponCo(v === 'si')} />}
       <p className="cuenta-kcal" aria-live="polite"><b className="num">{num(va?.kcal ?? 0, 0)}</b> kcal<span className="suave chica num">{[m.id === 'u' && g ? `${n1(g)} ${c.ml ? 'ml' : 'g'}` : '', cocido && g ? `Unos ${num(g, 0)} g en crudo` : '', quedan === null ? '' : quedan >= 0 ? `Te quedarán ${num(quedan, 0)}` : `Te pasas ${num(-quedan, 0)}`].filter(Boolean).join('. ')}</span></p>
       <dl className="nutri">{MACRO.map(([z, t]) => <div key={z}><dt>{t}</dt><dd className="num">{c.sin?.includes(z) ? 'Sin dato' : `${n1(va?.[z] ?? 0)} g`}</dd></div>)}{masDe && MAS.map(([z, t]) => <div key={z}><dt>{t}</dt><dd className="num">{c[z] === undefined ? 'Sin dato' : `${num(va?.[z] ?? 0, 1)} g`}</dd></div>)}</dl>
       {!masDe && <button type="button" className="enlace" onClick={() => ponMasDe(true)}>Fibra, azúcares, saturadas y sal</button>}
       {c.duda && <p className="suave chica">Las calorías de esta etiqueta no cuadran con sus macros. Compruébala con el envase.</p>}
       {lugar}{tick}
-      <button type="button" className="boton principal lleno" disabled={!va} onClick={() => void guarda({ ...apunte(c, g, cocido ? `${n1(n!)} g ya cocinado` : cuanto(n!, m)) })}>{edita ? 'Guardar' : elige ? 'Añadir' : 'Apuntar'}</button>
+      <button type="button" className="boton principal lleno" disabled={!va || g > 5000} onClick={() => void guarda({ ...apunte(c, g, cocido ? `${n1(n!)} g ya cocinado` : cuanto(n!, m)) })}>{edita ? 'Guardar' : elige ? 'Añadir' : 'Apuntar'}</button>
       {suya && !edita && !elige && <button type="button" className="boton lleno" onClick={() => cambiar(suya)}>Cambiar {c.origen === 'receta' ? 'la receta' : 'el alimento'}</button>}
       {!edita && <button type="button" className="boton lleno" onClick={() => ponC(null)}>Elegir otro alimento</button>}{quitar}
     </Dialogo>
@@ -103,10 +105,10 @@ export function Apuntar({ f, comidaId, libre: deLibre, edita, elige, cerrar }: {
       {!edita && !elige && <Segmento nombre="Forma de apuntar" v={modo} op={[['buscar', 'Buscar'], ['contar', 'Contarlo'], ['mano', 'A mano']]} alCambiar={ponM} />}
       {modo === 'buscar' ? <>
         {lugar}
-        <div className="fila buscador"><input className="entrada" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" placeholder="Yogur, avena, una marca…" aria-label="Buscar alimento" value={q} onChange={(e) => { ponQ(e.target.value); ponTodo(false) }} /><button type="button" className="mando" aria-label="Escanear código de barras" onClick={() => ponM('escaner')}><Barras /></button></div>
+        <div className="fila buscador"><input ref={caja} className="entrada" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" placeholder="Tortilla, Hacendado…" aria-label="Buscar alimento" value={q} onChange={(e) => { ponQ(e.target.value); ponTodo(false) }} /><button type="button" className="mando" aria-label="Escanear código de barras" onClick={() => ponM('escaner')}><Barras /></button></div>
         {k ? <div className="selector" aria-busy={r === 'cargando'}>
           {locales.length > 0 && <ul className="lista">{locales.map((o) => ficha(fila(o)))}</ul>}
-          {delCat.length > 0 && <><h3 className="corte">{h!.corregido ? `Productos parecidos a «${h!.corregido}»` : 'Productos de supermercado'}</h3><ul className="lista">{delCat.map((o) => ficha(fila(o)))}</ul></>}
+          {delCat.length > 0 && <><h3 className="corte">{h!.corregido ? `Productos parecidos a «${h!.corregido}»` : 'Productos y marcas'}</h3><ul className="lista">{delCat.map((o) => ficha(fila(o)))}</ul></>}
           {h && h.total > h.hay.length && <button type="button" className="boton lleno" onClick={() => { const y = h; void busca(k, y.hay.length, todo).then((z) => ponR({ ...z, hay: [...y.hay, ...z.hay], q: k })) }}>Ver más, hay {num(h.total, 0)}</button>}
           {h && !h.entero && h.total < 12 && <button type="button" className="boton lleno" disabled={todo} onClick={() => ponTodo(true)}>{todo ? 'Buscando en todo el catálogo…' : 'Buscar en todo el catálogo'}</button>}
           {r === 'falla' && <p className="suave">El catálogo de productos no se ha podido cargar. Con conexión, vuelve a intentarlo; lo de la app y lo tuyo sigue aquí.</p>}
@@ -116,7 +118,9 @@ export function Apuntar({ f, comidaId, libre: deLibre, edita, elige, cerrar }: {
           {delCat.length > 0 && <p className="suave chica">Productos: Open Food Facts, licencia ODbL. Los sube la gente: si algo no cuadra, manda el envase.</p>}
         </div> : <>
           <Segmento nombre="Lista" v={vista} op={[['siempre', 'Lo de siempre'], ['favoritos', 'Favoritos'], ['mios', 'Míos']]} alCambiar={ponV} />
-          {listas[vista].length ? <ul className="lista selector">{listas[vista].map(ficha)}</ul> : <p className="suave">{vista === 'siempre' ? 'Lo que apuntes saldrá aquí, con tu cantidad, para repetirlo de un toque.' : vista === 'favoritos' ? 'Marca la estrella de un alimento y lo tendrás aquí.' : 'Tus alimentos, comidas y recetas aparecerán aquí.'}</p>}
+          {listas[vista].length ? <ul className="lista selector">{listas[vista].map(ficha)}</ul> : vista === 'siempre' ? null : <p className="suave">{vista === 'favoritos' ? 'Marca la estrella de un alimento y lo tendrás aquí.' : 'Tus alimentos, comidas y recetas aparecerán aquí.'}</p>}
+          {vista === 'siempre' && siempre.length < 6 && <><h3 className="corte">Lo más corriente a esta hora</h3><ul className="lista selector">{corriente(dr.huecos.find((c) => c.id === sitio)?.hora ?? '', d.alimentos).filter((o) => !siempre.some((s) => s.c.clave === o.clave)).map((o) => ficha(fila(o)))}</ul></>}
+          {vista === 'siempre' && <><h3 className="corte">Buscar por marca</h3><div className="marcas">{MARCAS.map((t) => <button key={t} type="button" className="boton chico" onClick={() => { ponQ(t + ' '); caja.current?.focus() }}>{t}</button>)}</div></>}
           {vista === 'mios' && <button type="button" className="boton lleno" onClick={() => { ponMano({ nombre: '', marca: '', kcal: null, p: null, h: null, g: null, fib: null, peso: null }); ponM('nuevo') }}><Trazo n="mas" />Crear alimento</button>}
           {vista === 'mios' && !elige && <button type="button" className="boton lleno" onClick={() => { ponObra(null); ponM('receta') }}><Trazo n="mas" />Crear receta</button>}
         </>}
