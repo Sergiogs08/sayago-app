@@ -18,7 +18,7 @@ await enCada('pausa-atleta', async ({ p, foto }) => {
   await ir(p, '/mensajes'); const t = await p.locator('.charla').innerText(); assert.ok(t.includes(`Me molesta al hacer ${antes.toLowerCase()}: hombro derecho, al bajar. Hoy lo cambio por ${otro.toLowerCase()}.`), t.slice(-300)); assert.match(t, /Hoy no lo hago\./)
 }, { tres: false })
 await enCada('pausa-preparador', async ({ p, foto }) => {
-  await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como preparador' }).click(); await p.locator('.pendientes, .equipo').first().waitFor(); await p.locator('.equipo .tarjeta > a, .lista a[href^="/equipo/a"]').first().waitFor()
+  await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como preparador' }).click(); await p.locator('.pendientes, .equipo').first().waitFor(); await p.locator('.pendientes a').first().waitFor()
   const id = 'a01'; await ir(p, `/equipo/${id}`); await p.getByRole('button', { name: 'Apuntar vacaciones o una baja' }).click()
   await p.getByRole('textbox', { name: 'Desde' }).fill(es(-15)); await p.getByRole('textbox', { name: 'Último día' }).fill(es(-2)); await p.getByRole('button', { name: 'Apuntar', exact: true }).click()
   await p.getByRole('heading', { name: 'Vuelve de vacaciones' }).waitFor(); await foto('vuelve'); await ir(p, '/equipo'); await p.locator('.pendientes').getByText('Vuelve de vacaciones').first().waitFor()

@@ -1,54 +1,87 @@
+import { useState } from 'react'
+import { Link } from 'wouter'
+import { nuevoId, useDatos } from '../datos/almacen.ts'
+import { aCentimos, acuerdo, alMes, CADA, cuotas, idCuota, masMeses, porMeses, renovaciones, resumen, sinApuntar, type Acuerdo, type Cuota, type CuotaDe, type Toca } from '../dominio/cuotas.ts'
+import { aFecha, corta, hoy, sumar } from '../dominio/fechas.ts'
+import { CUOTA, PLAN_COBRO } from '../dominio/notas.ts'
+import { useMarco } from '../ui/contexto.tsx'
+import { Trazo } from '../ui/iconos.tsx'
+import { Dialogo, Lamina, Segmento } from '../ui/piezas.tsx'
 import { descargarMovimientos } from './movimientos.ts'
-import {useRef,useState} from 'react'
-import {useDatos,nuevoId} from '../datos/almacen.ts'
-import {hoy,iso,aFecha} from '../dominio/fechas.ts'
-import {Lamina,Dialogo} from '../ui/piezas.tsx'
-import {cuotas,prefijo,resumen,type Cuota} from '../dominio/cuotas.ts'
-const euros=(n:number)=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
-export function Negocio(){
- const d=useDatos(),fecha=hoy(), [mes,ver]=useState(fecha.slice(0,7)),[filtro,filtrar]=useState('mes')
- const [quien,buscar]=useState(''),[duplicado,confirmar]=useState(''),enCurso=useRef(false)
- const qs=cuotas(d.atletas).filter(q=>!quien||q.cliente===quien),total=resumen(qs,mes,fecha)
- const [id,abrir]=useState(''),q=qs.find(v=>v.id===id),[ocupado,bloquear]=useState(false)
- const rapido=id==='pago'
- function iniciar(v:string){confirmar('');abrir(v)}
- const lista=qs.filter(v=>filtro==='mes'?v.vence.startsWith(mes)||v.cobro.startsWith(mes):!v.anulada&&!v.cobro&&(filtro==='todos'||v.vence<fecha))
- function mover(n:number){const f=aFecha(mes+'-01');f.setMonth(f.getMonth()+n);return iso(f).slice(0,7)}
- const meses=Array.from({length:6},(_,i)=>({m:mover(i-5),v:resumen(qs,mover(i-5),fecha).cobrado}))
- return <Lamina titulo="Negocio"><div className="pila ancha">
- <header><h1>Negocio</h1><p className="suave">Control privado de cuotas de clientes con acceso vigente. Los cobros se registran a mano.</p></header>
- <label className="campo"><span>Filtrar por cliente</span><select value={quien} onChange={e=>buscar(e.target.value)}><option value="">Todo el equipo</option>{d.atletas.map(x=><option key={x.id} value={x.id}>{x.ficha.nombre}</option>)}</select></label>
- <div className="fila entre"><button className="boton" aria-label="Mes anterior" onClick={()=>ver(mover(-1))}>←</button><h2>{aFecha(mes+'-01').toLocaleDateString('es-ES',{month:'long',year:'numeric'})}</h2><button className="boton" aria-label="Mes siguiente" onClick={()=>ver(mover(1))}>→</button></div>
- <div className="sg-grid"><div className="tarjeta">Cobrado en el mes<h2>{euros(total.cobrado)}</h2></div><div className="tarjeta">Pendiente del mes<h2>{euros(total.pendiente)}</h2></div></div>
- {total.vencido>0&&<button className="boton lleno" onClick={()=>filtrar('tarde')}>Deuda vencida acumulada · {euros(total.vencido)}</button>}
- <button className="boton principal lleno" disabled={!d.atletas.length} onClick={()=>iniciar('pago')}>Registrar pago</button>
- <button className="boton lleno" disabled={!d.atletas.length} onClick={()=>iniciar('nuevo')}>Registrar cuota</button>
- <details className="radar-mas tarjeta"><summary>Cobros de los últimos seis meses</summary>
- {meses.map(({m,v})=><button type="button" className="fila-boton lleno" key={m} onClick={()=>{ver(m);filtrar('mes')}}><span className="crece"><span className="fila entre"><b>{m}</b>{euros(v)}</span><meter className="medidor-plan" aria-label="Cobrado" value={v} max={Math.max(1,...meses.map(a=>a.v))}/></span></button>)}</details>
- <label className="campo"><span>Movimientos</span><select value={filtro} onChange={e=>filtrar(e.target.value)}><option value="mes">Cobros y vencimientos del mes</option><option value="todos">Todos los pendientes</option><option value="tarde">Vencidos de todos los meses · {euros(total.vencido)}</option></select></label>
- {!!lista.length&&<details className="tarjeta"><summary>Exportar selección · {lista.length}</summary>
- <p className="chica">El archivo incluye nombres y datos de pago. Guárdalo en un dispositivo privado.</p>
- <button type="button" className="boton lleno" onClick={()=>descargarMovimientos(lista,fecha)}>Descargar CSV</button></details>}
- {!lista.length&&<p>Sin movimientos para esta selección.</p>}
- <ul className="lista">{lista.map(v=><li key={v.id}><button className="fila-boton lleno" onClick={()=>iniciar(v.id)}><span className="crece"><b>{v.nombre}</b><br/>{v.concepto}<br/><small>{v.anulada?'Anulada':v.cobro?'Cobrado '+v.cobro:(v.vence<fecha?'Vencida ':'Vence ')+v.vence}</small></span>{euros(v.centimos)}</button></li>)}</ul>
- {id&&(q||id==='nuevo'||rapido)&&<Dialogo titulo={rapido?'Registrar pago':q?'Editar cuota':'Registrar cuota'} cerrar={()=>abrir('')}><form className="pila" onSubmit={async e=>{
- e.preventDefault();if(enCurso.current)return
- const f=new FormData(e.currentTarget),cliente=q?.cliente??String(f.get('cliente'))
- const datos:Cuota={concepto:String(f.get('concepto')).trim(),centimos:Math.round(Number(f.get('importe'))*100),vence:String(f.get(rapido?'cobro':'vence')),cobro:String(f.get('cobro')),anulada:f.has('anulada')}
- if(!datos.concepto||!d.atletas.some(x=>x.id===cliente))return
- const firma=cliente+JSON.stringify(datos)
- if(!q&&duplicado!==firma&&cuotas(d.atletas).some(v=>!v.anulada&&v.cliente===cliente&&v.centimos===datos.centimos&&(v.vence===datos.vence||!!datos.cobro&&v.cobro===datos.cobro||!v.cobro&&!!datos.cobro&&v.vence.slice(0,7)===datos.cobro.slice(0,7)))){confirmar(firma);return}
- enCurso.current=true;bloquear(true)
- try{if(await d.guardar('nota',q?.id??prefijo+nuevoId(),cliente,{texto:JSON.stringify(datos),at:new Date().toISOString()})){ver((datos.cobro||datos.vence).slice(0,7));filtrar('mes');abrir('')}}finally{enCurso.current=false;bloquear(false)}
- }}>
- <label className="campo"><span>Cliente</span><select required name="cliente" defaultValue={q?.cliente??quien} disabled={!!q}><option value="">Selecciona un cliente</option>{d.atletas.map(x=><option key={x.id} value={x.id}>{x.ficha.nombre}</option>)}</select></label>
- <label className="campo"><span>Concepto</span><input name="concepto" required maxLength={100} pattern=".*\S.*" defaultValue={q?.concepto??'Asesoría mensual'}/></label>
- <label className="campo"><span>Importe en euros</span><input name="importe" type="number" step="0.01" min="0.01" max="99999" required defaultValue={q?q.centimos/100:''}/></label>
- {!rapido&&<label className="campo"><span>Vencimiento</span><input type="date" name="vence" required defaultValue={q?.vence??fecha}/></label>}
- <label className="campo"><span>{rapido?'Fecha de pago':'Fecha de cobro · vacío si está pendiente'}</span><input name="cobro" type="date" max={fecha} required={rapido} defaultValue={rapido?fecha:q?.cobro}/></label>
- {q&&<label className="fila"><input name="anulada" type="checkbox" defaultChecked={q.anulada}/>Anulada · excluir de totales</label>}
- {q&&!q.cobro&&!q.anulada&&<button type="button" className="boton" onClick={e=>{const c=e.currentTarget.form?.elements.namedItem('cobro') as HTMLInputElement;c.value=fecha}}>Marcar cobrada hoy</button>}
- {duplicado&&<p role="alert">Ya hay un movimiento similar. Si corresponde a una cuota pendiente, cierra este formulario y marca la cuota como cobrada. Confirma solo si es otro movimiento.</p>}
- <button disabled={ocupado} className="boton principal">{duplicado?'Confirmar otro movimiento':rapido?'Guardar pago':'Guardar cuota'}</button></form></Dialogo>}
- </div></Lamina>
+import './negocio.css'
+
+const euros = (n: number, dec = n % 100 ? 2 : 0) => (n / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' as never }), mesLargo = (m: string) => aFecha(m + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }), mesCorto = (m: string) => aFecha(m + '-01').toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')
+type Abre = { que: 'cuota'; q?: CuotaDe; pago?: boolean } | { que: 'acuerdo'; cliente: string } | null
+type Ve = 'mes' | 'vencidas' | 'clientes'
+
+/** Quién paga, cuánto entra y qué falta por cobrar. Se apunta a mano: la app no mueve dinero ni avisa a nadie. */
+export function Negocio() {
+  const d = useDatos(), { avisar } = useMarco(), ref = hoy(), [mes, ver] = useState(ref.slice(0, 7)), [ve, ponVe] = useState<Ve>('mes'), [abre, abrir] = useState<Abre>(null), [ocupado, ocupa] = useState(false), xs = d.atletas
+  const qs = cuotas(xs), tot = resumen(qs, mes, ref), tocan = sinApuntar(xs, sumar(ref, -92), sumar(ref, 7)), meses = porMeses(xs, masMeses(mes + '-01', -5), 9, ref), tope = Math.max(1, ...meses.map((m) => m.cobrado + m.pendiente + m.previsto)), renuevan = renovaciones(xs, ref), sinAcuerdo = xs.filter((x) => !acuerdo(x)), previsto = meses.find((m) => m.mes === mes)?.previsto ?? 0
+  const lista = ve === 'vencidas' ? qs.filter((q) => !q.anulada && !q.cobro && q.vence < ref) : qs.filter((q) => q.vence.startsWith(mes) || q.cobro.startsWith(mes)), pon = (cliente: string, id: string, q: Cuota) => d.guardar('nota', id, cliente, { texto: JSON.stringify(q), at: new Date().toISOString() })
+  const una = (f: () => Promise<unknown>) => { if (ocupado) return; ocupa(true); void f().finally(() => ocupa(false)) }
+  const cobrar = (q: CuotaDe) => una(async () => { const { id, cliente, nombre, ...c } = q; if (await pon(cliente, id, { ...c, cobro: ref })) avisar(`Cobrado: ${euros(q.centimos)} de ${nombre}.`, { texto: 'Deshacer', hacer: () => void pon(cliente, id, c) }) })
+  const apunta = (t: Toca, cobro = '') => pon(t.cliente, idCuota(t.cliente, t.vence), { centimos: t.centimos, vence: t.vence, cobro, concepto: t.concepto, anulada: false })
+  return <Lamina titulo="Negocio" ancho={1320}><div className="pila ancha">
+    <header className="fila entre envuelve"><h1>Negocio</h1><div className="fila envuelve"><button type="button" className="boton principal chico" disabled={!xs.length} onClick={() => abrir({ que: 'cuota', pago: true })}>Registrar un pago</button><button type="button" className="boton" disabled={!xs.length} onClick={() => abrir({ que: 'cuota' })}>Apuntar una cuota</button></div></header>
+    {!xs.length ? <p className="suave">Cuando tengas clientes, aquí llevarás sus cuotas y sus renovaciones.</p> : <>
+      <div className="neg-mes"><button type="button" className="boton redondo" aria-label="Mes anterior" onClick={() => ver(masMeses(mes + '-01', -1).slice(0, 7))}><Trazo n="atras" /></button><h2>{mesLargo(mes)}</h2><button type="button" className="boton redondo" aria-label="Mes siguiente" onClick={() => ver(masMeses(mes + '-01', 1).slice(0, 7))}><Trazo n="delante" /></button></div>
+      <dl className="neg-cifras"><div><dt>Cobrado</dt><dd>{euros(tot.cobrado)}</dd></div><div><dt>Por cobrar este mes</dt><dd>{euros(tot.pendiente + previsto)}</dd></div><div className={tot.vencido ? 'pide' : ''}><dt>Vencido en total</dt><dd>{euros(tot.vencido)}</dd></div><div><dt>Si todos siguen, al mes</dt><dd>{euros(alMes(xs, ref))}</dd></div></dl>
+      <figure className="neg-grafico"><ol>{meses.map((m) => <li key={m.mes}><button type="button" aria-pressed={m.mes === mes} aria-label={`${mesLargo(m.mes)}: ${euros(m.cobrado)} cobrados, ${euros(m.pendiente + m.previsto)} por cobrar`} onClick={() => ver(m.mes)}><span className="num">{m.cobrado + m.pendiente + m.previsto ? euros(m.cobrado || m.pendiente + m.previsto, 0) : ''}</span><span className="neg-barra">{m.pendiente + m.previsto > 0 && <i className="falta" style={{ height: `${((m.pendiente + m.previsto) / tope) * 100}%` }} />}{m.cobrado > 0 && <i style={{ height: `${(m.cobrado / tope) * 100}%` }} />}</span><b>{mesCorto(m.mes)}</b></button></li>)}</ol><figcaption className="fila chica"><span className="fijo"><i className="neg-clave" />Cobrado</span><span className="fijo"><i className="neg-clave falta" />Por cobrar o previsto</span></figcaption></figure>
+      <div className="rev neg">
+        <section className="pila"><Segmento nombre="Qué se ve" v={ve} op={[['mes', 'Este mes'], ['vencidas', 'Vencidas'], ['clientes', 'Clientes']]} alCambiar={ponVe} />
+          {ve === 'clientes' ? <ul className="lista">{[...xs].sort((a, b) => a.ficha.nombre.localeCompare(b.ficha.nombre, 'es')).map((x) => { const a = acuerdo(x), deuda = resumen(cuotas([x]), '-', ref).vencido; return <li key={x.id}><button type="button" className="fila-boton" onClick={() => abrir({ que: 'acuerdo', cliente: x.id })}><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{a ? `${CADA[a.meses]}, desde el ${corta(a.desde)}${a.hasta ? ` hasta el ${corta(a.hasta)}` : ''}` : 'Sin acuerdo apuntado'}{deuda > 0 && `. Debe ${euros(deuda)}`}</span></span><b className="num neg-importe">{a ? euros(a.centimos) : ''}</b></button></li> })}</ul>
+            : lista.length ? <ul className="lista">{lista.map((q) => { const tarde = !q.cobro && !q.anulada && q.vence < ref; return <li key={q.id} className="neg-fila"><button type="button" className="fila-boton" onClick={() => abrir({ que: 'cuota', q })}><span className="crece"><b>{q.nombre}</b><br /><span className="suave chica">{q.concepto}. {q.anulada ? 'Anulada' : q.cobro ? `Cobrada el ${corta(q.cobro)}` : `${tarde ? 'Venció' : 'Vence'} el ${corta(q.vence)}`}</span></span><b className={'num neg-importe' + (q.anulada ? ' tachado' : tarde ? ' oro' : '')}>{euros(q.centimos)}</b></button>{!q.cobro && !q.anulada && <button type="button" className="boton chico" disabled={ocupado} onClick={() => cobrar(q)}>Cobrada</button>}</li> })}</ul>
+            : <p className="suave">{ve === 'vencidas' ? 'Nadie te debe nada.' : 'Sin cuotas apuntadas este mes.'}</p>}
+          {ve !== 'clientes' && lista.length > 0 && <div><button type="button" className="enlace" onClick={() => descargarMovimientos(lista, ref)}>Descargar esta lista en CSV</button><p className="suave chica">Lleva nombres y pagos: guárdala en un sitio privado.</p></div>}
+        </section>
+        <aside className="pila ancha">
+          {tocan.length > 0 && <section className="pila junta"><h2>Toca apuntar</h2><p className="suave chica">Según lo acordado con cada uno, hasta dentro de una semana.</p><ul className="lista">{tocan.slice(0, 12).map((t) => <li key={t.cliente + t.vence} className="neg-fila"><span className="crece"><b>{t.nombre}</b><br /><span className="suave chica">{euros(t.centimos)}, {corta(t.vence)}</span></span><button type="button" className="boton chico" disabled={ocupado} onClick={() => una(() => apunta(t, ref))}>Cobrada</button></li>)}</ul><button type="button" className="boton" disabled={ocupado} onClick={() => una(async () => { let n = 0; for (const t of tocan) if (await apunta(t)) n++; else break; avisar(n === 1 ? 'Apuntada una cuota por cobrar.' : `Apuntadas ${n} cuotas por cobrar.`) })}>{tocan.length === 1 ? 'Apuntarla como pendiente' : `Apuntar las ${tocan.length} como pendientes`}</button></section>}
+          {renuevan.length > 0 && <section className="pila junta"><h2>Renovaciones</h2><ul className="lista">{renuevan.map(({ x, a, vencido }) => <li key={x.id} className="neg-fila"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{vencido ? 'Terminó' : 'Termina'} el {corta(a.hasta!)}</span></span><Link className="boton chico" href={`/equipo/${x.id}/mensajes`}>Escribirle</Link><button type="button" className="boton chico" onClick={() => abrir({ que: 'acuerdo', cliente: x.id })}>Renovar</button></li>)}</ul></section>}
+          {sinAcuerdo.length > 0 && <section className="pila junta"><h2>{sinAcuerdo.length === 1 ? 'Un cliente sin acuerdo' : `${sinAcuerdo.length} clientes sin acuerdo`}</h2><p className="suave chica">Apunta cuánto paga cada uno y cada cuánto, y la previsión saldrá sola.</p><div className="fila envuelve">{sinAcuerdo.slice(0, 8).map((x) => <button key={x.id} type="button" className="boton chico" onClick={() => abrir({ que: 'acuerdo', cliente: x.id })}>{x.ficha.nombre}</button>)}</div></section>}
+          <p className="suave chica">Solo lo ves tú. Aquí no se cobra ni se avisa a nadie. Si un cliente pide una copia de sus datos, sus cuotas van incluidas.</p>
+        </aside>
+      </div></>}
+  </div>
+    {abre?.que === 'cuota' && <UnaCuota key={abre.q?.id ?? 'nueva'} q={abre.q} pago={abre.pago} cerrar={() => abrir(null)} />}
+    {abre?.que === 'acuerdo' && <UnAcuerdo key={abre.cliente} cliente={abre.cliente} cerrar={() => abrir(null)} />}
+  </Lamina>
+}
+const Quien = ({ v, pon, fijo }: { v: string; pon: (v: string) => void; fijo?: boolean }) => { const d = useDatos(); return <label className="campo"><span>Cliente</span><select required value={v} disabled={fijo} onChange={(e) => pon(e.target.value)}><option value="">Elige un cliente</option>{[...d.atletas].sort((a, b) => a.ficha.nombre.localeCompare(b.ficha.nombre, 'es')).map((x) => <option key={x.id} value={x.id}>{x.ficha.nombre}</option>)}</select></label> }
+const aTexto = (c?: number) => c ? (c / 100).toLocaleString('es-ES', { minimumFractionDigits: c % 100 ? 2 : 0, useGrouping: false }) : ''
+
+function UnaCuota({ q, pago, cerrar }: { q?: CuotaDe | undefined; pago?: boolean | undefined; cerrar: () => void }) {
+  const d = useDatos(), { avisar } = useMarco(), ref = hoy(), [c, ponC] = useState(q?.cliente ?? ''), [concepto, ponT] = useState(q?.concepto ?? 'Asesoría mensual'), [imp, ponI] = useState(aTexto(q?.centimos)), [vence, ponV] = useState(q?.vence ?? ref), [cobro, ponB] = useState(q?.cobro ?? (pago ? ref : '')), [doble, ponD] = useState(''), [ya, ponYa] = useState(false)
+  const cent = aCentimos(imp), x = d.atletas.find((z) => z.id === c), abiertas = !q && x ? cuotas([x]).filter((z) => !z.cobro && !z.anulada) : []
+  const guardar = async (cambio: Partial<Cuota> = {}) => {
+    if (ya || !cent || !c || !concepto.trim()) return; const n: Cuota = { centimos: cent, concepto: concepto.trim(), vence: pago ? cobro || ref : vence, cobro, anulada: q?.anulada ?? false, ...cambio }, firma = c + JSON.stringify(n)
+    if (!q && doble !== firma && x && cuotas([x]).some((z) => !z.anulada && z.centimos === cent && (z.vence === n.vence || (!!n.cobro && z.cobro === n.cobro)))) return ponD(firma)
+    ponYa(true); if (await d.guardar('nota', q?.id ?? CUOTA + nuevoId(), c, { texto: JSON.stringify(n), at: new Date().toISOString() })) { avisar('Guardado.'); cerrar() } else ponYa(false)
+  }
+  return <Dialogo titulo={q ? q.nombre : pago ? 'Registrar un pago' : 'Apuntar una cuota'} cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); void guardar() }}>
+    <Quien v={c} fijo={!!q} pon={(v) => { ponC(v); const y = d.atletas.find((z) => z.id === v), a = y && acuerdo(y); if (a) { if (!imp) ponI(aTexto(a.centimos)); ponT(a.concepto) } }} />
+    {pago && abiertas.length > 0 && <div className="pila junta"><p className="chica">Tiene {abiertas.length === 1 ? 'una cuota pendiente' : `${abiertas.length} cuotas pendientes`}. Si es una de estas, márcala como cobrada:</p>{abiertas.slice(0, 4).map((z) => <button key={z.id} type="button" className="boton" disabled={ya} onClick={() => { ponYa(true); const { id, cliente, nombre: _, ...r } = z; void d.guardar('nota', id, cliente, { texto: JSON.stringify({ ...r, cobro: ref }), at: new Date().toISOString() }).then((ok) => { if (ok) { avisar('Marcada como cobrada.'); cerrar() } else ponYa(false) }) }}>{euros(z.centimos)}, del {corta(z.vence)}</button>)}</div>}
+    <label className="campo"><span>Importe en euros</span><input inputMode="decimal" required autoComplete="off" value={imp} aria-invalid={!!imp && !cent} onChange={(e) => ponI(e.target.value)} />{!!imp && !cent && <span className="error">Escribe solo la cantidad, por ejemplo 60 o 59,90.</span>}</label>
+    <label className="campo"><span>Concepto</span><input required maxLength={100} value={concepto} onChange={(e) => ponT(e.target.value)} /></label>
+    {!pago && <label className="campo"><span>Vence el</span><input type="date" required value={vence} onChange={(e) => ponV(e.target.value)} /></label>}
+    <label className="campo"><span>{pago ? 'Pagado el' : 'Cobrada el, si ya lo está'}</span><input type="date" max={ref} required={pago} value={cobro} onChange={(e) => ponB(e.target.value)} /></label>
+    {doble && <p role="alert">Ya hay un movimiento igual en esa fecha. Si es otro distinto, guárdalo otra vez.</p>}
+    <button className="boton principal" disabled={ya || !cent || !c || !concepto.trim()}>{doble ? 'Guardar de todas formas' : 'Guardar'}</button>
+    {q && <button type="button" className="enlace" disabled={ya} onClick={() => void guardar({ anulada: !q.anulada })}>{q.anulada ? 'Recuperar la cuota' : 'Anular: deja de contar, pero no se borra'}</button>}
+  </form></Dialogo>
+}
+function UnAcuerdo({ cliente, cerrar }: { cliente: string; cerrar: () => void }) {
+  const d = useDatos(), { avisar } = useMarco(), ref = hoy(), x = d.atletas.find((z) => z.id === cliente)!, a = acuerdo(x), [imp, ponI] = useState(aTexto(a?.centimos)), [meses, ponM] = useState<Acuerdo['meses']>(a?.meses ?? 1), [desde, ponD] = useState(a?.desde ?? ref), [hasta, ponH] = useState(a?.hasta ?? ''), [concepto, ponT] = useState(a?.concepto ?? 'Asesoría mensual'), [ya, ponYa] = useState(false), cent = aCentimos(imp), suyas = cuotas([x]).reverse()
+  const mal = !!hasta && hasta < desde
+  return <Dialogo titulo={x.ficha.nombre} cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); if (ya || !cent || mal) return; ponYa(true); const n: Acuerdo = { centimos: cent, meses, desde, concepto: concepto.trim() || 'Asesoría', ...(hasta && { hasta }) }; void d.guardar('nota', a?.id ?? PLAN_COBRO + cliente, cliente, { texto: JSON.stringify(n), at: new Date().toISOString() }).then((ok) => { if (ok) { avisar('Acuerdo guardado.'); cerrar() } else ponYa(false) }) }}>
+    <label className="campo"><span>Paga, en euros</span><input inputMode="decimal" required autoComplete="off" value={imp} aria-invalid={!!imp && !cent} onChange={(e) => ponI(e.target.value)} />{!!imp && !cent && <span className="error">Escribe solo la cantidad, por ejemplo 60 o 59,90.</span>}</label>
+    <label className="campo"><span>Cada cuánto</span><select value={meses} onChange={(e) => ponM(+e.target.value as Acuerdo['meses'])}>{Object.entries(CADA).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+    <label className="campo"><span>Primer pago el</span><input type="date" required value={desde} onChange={(e) => ponD(e.target.value)} /></label>
+    <label className="campo"><span>Termina el, si tiene final</span><input type="date" min={desde} value={hasta} onChange={(e) => ponH(e.target.value)} />{mal && <span className="error">El final no puede ser antes del primer pago.</span>}</label>
+    {a?.hasta && <button type="button" className="boton" onClick={() => { const n = Math.max(1, Math.round((Date.parse(a.hasta!) - Date.parse(a.desde)) / 2629800000)); ponH(masMeses(a.hasta!, n)) }}>Alargarlo lo mismo que duró</button>}
+    <label className="campo"><span>Concepto</span><input maxLength={100} value={concepto} onChange={(e) => ponT(e.target.value)} /></label>
+    <button className="boton principal" disabled={ya || !cent || mal || !desde}>Guardar acuerdo</button>
+    {a && <button type="button" className="enlace" disabled={ya} onClick={() => { ponYa(true); void d.borrar('nota', a.id).then(() => { avisar('Acuerdo quitado. Las cuotas apuntadas siguen ahí.'); cerrar() }) }}>Quitar el acuerdo</button>}
+    {suyas.length > 0 && <section><h3>Sus cuotas</h3><ul className="lista">{suyas.slice(0, 12).map((q) => <li key={q.id} className="fila entre" style={{ padding: '9px 0' }}><span>{corta(q.vence)}<br /><span className="suave chica">{q.anulada ? 'Anulada' : q.cobro ? `Cobrada el ${corta(q.cobro)}` : 'Sin cobrar'}</span></span><b className="num">{euros(q.centimos)}</b></li>)}</ul></section>}
+  </form></Dialogo>
 }

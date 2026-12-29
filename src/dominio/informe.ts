@@ -12,7 +12,7 @@ import { IDS_MUSCULO, MUSCULOS, type Musculo } from './tipos.ts'
    todo cambio pasa por el editor y por la aprobación del preparador. */
 
 export type Tono = 'bien' | 'mira' | 'alerta' | 'falta'
-export interface Senal { id: string; tono: Tono; titulo: string; /** los números en los que se apoya */ detalle: string; /** qué días se han mirado */ periodo: string; ir: Aviso['ir'] }
+export interface Senal { id: string; tono: Tono; titulo: string; /** los números en los que se apoya */ detalle: string; /** qué días se han mirado */ periodo: string; ir: Aviso['ir']; /** pospuesta por el preparador hasta ese día: se ve, pero no pide nada */ hasta?: string }
 export type Area = 'mantener' | 'entreno' | 'dieta' | 'recuperacion' | 'tecnica' | 'datos' | 'plan'
 export interface Propuesta { id: string; area: Area; titulo: string; porque: string[]; /** lo que no se sabe o puede engañar */ limite: string; ir: Aviso['ir'] }
 export interface Informe {
@@ -23,6 +23,8 @@ export interface Informe {
 }
 export const AREA: Record<Area, string> = { mantener: 'Mantener', entreno: 'Entreno', dieta: 'Dieta', recuperacion: 'Recuperación', tecnica: 'Técnica', datos: 'Datos', plan: 'Planificación' }
 
+/** La misma clave que usan los avisos de la ficha: aplazar en un sitio vale en los dos */
+export const APLAZA: Record<string, string> = { estanca: 'estancamiento', caida: 'estancamiento', entrenos: 'adherencia', fatiga: 'fatiga', peso: 'peso', molestia: 'molestia' }
 const y = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`, min = (s: string) => s[0]!.toLowerCase() + s.slice(1), mas = (n: number, u: string, p = u + 's') => `${n} ${n === 1 ? u : p}`
 /** Músculos fuera de su rango, con la media de las cuatro últimas semanas completas en las que se le esperaba */
 export function volumenFuera(x: Expediente, ej: Ejercicios, ref: string) {
@@ -34,7 +36,7 @@ export const nombreM = (m: Musculo) => MUSCULOS[m].nombre
 
 const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: string): Informe => {
   const S: Senal[] = [], P: Propuesta[] = [], parado = enPausa(x, ref), servicio = x.ficha.servicio ?? 'completo', entrena = servicio !== 'dieta', come = servicio !== 'entreno'
-  const senal = (id: string, tono: Tono, titulo: string, detalle: string, periodo: string, ir: Senal['ir']) => { S.push({ id, tono, titulo, detalle, periodo, ir }) }, propone = (id: string, area: Area, titulo: string, porque: string[], limite: string, ir: Propuesta['ir']) => { P.push({ id, area, titulo, porque, limite, ir }) }
+  const senal = (id: string, tono: Tono, titulo: string, detalle: string, periodo: string, ir: Senal['ir']) => { const q = x.aplazadas.find((p) => p.clave === (APLAZA[id] ?? 'inf:' + id) && p.hasta >= ref); S.push({ id, tono, titulo, detalle: detalle.replace(/^\p{Ll}/u, (c) => c.toUpperCase()), periodo, ir, ...(q && { hasta: q.hasta }) }) }, propone = (id: string, area: Area, titulo: string, porque: string[], limite: string, ir: Propuesta['ir']) => { P.push({ id, area, titulo, porque, limite, ir }) }
   const d14 = entre(x.dias, sumar(ref, -13), ref), ss14 = entre(x.sesiones, sumar(ref, -13), ref).filter((s) => s.fin), q14 = ss14.flatMap(series)
   const cobertura = { peso: d14.filter((d) => d.peso !== undefined).length, diario: d14.filter((d) => d.sueno !== undefined || d.energia !== undefined).length, dieta: d14.filter((d) => d.dieta || Object.values(d.comidas).some(Boolean)).length, rir: q14.length ? Math.round((q14.filter((q) => q.rir !== null).length / q14.length) * 100) : null, sesiones: ss14.length }
 
@@ -69,7 +71,7 @@ const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: s
   // Propuestas. Primero la salud, luego que cumpla, después los números y al final el calendario
   const cumple = (!ad || ad.pct >= 75) && !parado
   if (dolor || duele.length > 1) propone('molestia', 'tecnica', 'Hablar de la molestia antes de tocar cargas', [dolor ? `La cuenta en su revisión: «${dolor.slice(0, 90)}»` : `La marca ${duele.length} días en el diario.`], 'La app no diagnostica. Si es intensa o no cede, lo indicado es que la vea un profesional sanitario.', 'revisiones')
-  if (fat.length >= 2) propone('recuperar', 'recuperacion', caen.length ? 'Valorar una semana de descarga' : 'Bajar un punto el esfuerzo unos días', [y(fat).replace(/^./, (c) => c.toUpperCase()) + '.', ...(caen.length ? [`Cae ${y(caen.slice(0, 2).map(di))}.`] : [])], 'Son datos que él mismo apunta. El trabajo, el sueño o la dieta pueden explicarlo igual que el entreno.', 'rutina')
+  if (fat.length >= 2) propone('recuperar', 'recuperacion', caen.length ? 'Valorar una semana de descarga' : 'Bajar un punto el esfuerzo unos días', [y(fat).replace(/^./, (c) => c.toUpperCase()) + '.', ...(caen.length ? [`Cae ${y(caen.slice(0, 2).map(di))}.`] : [])], 'Son datos apuntados a mano. El trabajo, el sueño o la dieta pueden explicarlo igual que el entreno.', 'rutina')
   if (ad && ad.pct < 75 && !parado) propone('encajar', 'plan', 'Ajustar los días a los que puede', [`Cumple ${ad.hechas} de ${ad.previstas} entrenos en cuatro semanas.`], 'Antes de cambiar series o cargas conviene saber por qué no llega.', 'rutina')
   const fv = entrena && cumple ? volumenFuera(x, ej, ref) : []
   if (fat.length < 2 && cumple && planos.length >= 3 && planos.length >= t.length * 0.4 && !baja) { const ms = new Set(planos.flatMap((q) => ej.get(q.id)?.primarios ?? [])), corto = fv.filter((q) => !q.alto && ms.has(q.m)); propone('estanca', 'entreno', corto.length ? `Revisar el volumen de ${y(corto.slice(0, 2).map((q) => min(nombreM(q.m))))}` : 'Cambiar el estímulo de lo que no avanza', [`Sin progresar: ${y(planos.slice(0, 3).map((q) => min(q.nombre)))}.`, corto.length ? y(corto.slice(0, 2).map((q) => `${min(nombreM(q.m))} con ${num(q.v)} series por semana y un objetivo de ${q.rango[0]} a ${q.rango[1]}`)).replace(/^./, (c) => c.toUpperCase()) + '.' : 'El volumen está dentro de lo previsto y cumple los entrenos: quedan el rango, el ejercicio o el esfuerzo.'], 'Tres semanas es poco margen: una mala racha se parece a un estancamiento.', 'rutina') }
@@ -81,13 +83,13 @@ const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: s
   if (queda !== null && queda <= 10 && !x.siguiente) propone('bloque', 'plan', 'Preparar el bloque siguiente', [queda < 0 ? `Terminó el ${corta(fin!)}.` : `Termina el ${corta(fin!)}.`], 'Puedes partir de la rutina actual y ajustar solo lo que cambia.', 'rutina')
   if (!P.length && !parado && (t.length >= 3 || rp)) propone('mantener', 'mantener', S.some((q) => q.tono === 'mira') ? 'Mantener y volver a mirarlo en una semana' : 'Mantener el plan', [[suben.length ? `progresa en ${suben.length} de ${t.length} ejercicios` : '', ad ? `cumple el ${ad.pct} % de los entrenos` : '', rp && !fuera ? 'el peso va al ritmo buscado' : ''].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()) + '.'], 'Cambiar algo que funciona quita la posibilidad de saber qué lo hacía funcionar.', 'progreso')
 
-  const alerta = S.filter((q) => q.tono === 'alerta'), mira = S.filter((q) => q.tono === 'mira'), nada = !t.length && !rp && !ad && !dt
+  const alerta = S.filter((q) => q.tono === 'alerta' && !q.hasta), mira = S.filter((q) => q.tono === 'mira' && !q.hasta), nada = !t.length && !rp && !ad && !dt
   const estado: Informe['estado'] = alerta.length ? 'alerta' : nada ? 'sin-datos' : mira.length ? 'revisar' : 'bien', n = x.ficha.nombre.split(' ')[0]
   // lo que pide algo va delante; si además hay algo que va bien, se dice: cambia la conversación
   const pega = (xs: Senal[]) => xs.map((q, i) => i ? q.titulo[0]!.toLowerCase() + q.titulo.slice(1) : q.titulo).join(' y '), bueno = S.find((q) => q.id === 'sube')
   const frase = parado ? `${n} está en pausa: no se le exige lo de estos días.` : estado === 'alerta' || estado === 'revisar' ? `${pega((estado === 'alerta' ? alerta : mira).slice(0, 2))}.${bueno ? ` Aun así, ${bueno.titulo[0]!.toLowerCase()}${bueno.titulo.slice(1)}.` : ''}` : estado === 'bien' ? 'Evolución favorable: no hay nada que obligue a cambiar.' : 'Todavía no hay datos suficientes para valorar.'
   const orden: Record<Tono, number> = { alerta: 0, mira: 1, falta: 2, bien: 3 }
-  return { estado, frase, senales: S.sort((a, b) => orden[a.tono] - orden[b.tono]), propuestas: P, semanas: Array.from({ length: 12 }, (_, i) => semana(x, sumar(lunes(ref), -7 * (11 - i)))), cobertura }
+  return { estado, frase, senales: S.sort((a, b) => Number(!!a.hasta) - Number(!!b.hasta) || orden[a.tono] - orden[b.tono]), propuestas: P, semanas: Array.from({ length: 12 }, (_, i) => semana(x, sumar(lunes(ref), -7 * (11 - i)))), cobertura }
 })
 const por = new WeakMap<Alimentos, ReturnType<typeof hacer>>()
 export const informe = (x: Expediente, ej: Ejercicios, al: Alimentos, ref: string): Informe => { let f = por.get(al); if (!f) por.set(al, f = hacer(al)); return f(x, ej, ref) }

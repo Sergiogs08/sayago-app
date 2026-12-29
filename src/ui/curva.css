@@ -6,3 +6,4 @@
 .curva-mini .linea, .curva-mini .punta { fill: none; stroke: var(--media-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .curva-mini .punta { stroke: var(--fuego); stroke-width: 8; }
 .curva-mini .barrita { fill: color-mix(in srgb, var(--media) 52%, transparent); } .curva-mini .barrita.ya { fill: var(--fuego); } .curva-mini .banda { fill: color-mix(in srgb, var(--tinta) 8%, transparent); }
 .curva-mini > p { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; min-height: 18px; white-space: nowrap; overflow: hidden; }
+.semanas-ver { display: flex; align-items: center; gap: 10px; } .semanas-ver .segmento { width: 212px; }

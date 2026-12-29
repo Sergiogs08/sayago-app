@@ -46,7 +46,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
   const otros = d.atletas.flatMap((q) => { const p = tipo === 'rutina' ? q.rutina : q.dieta; return p && q.id !== x.id ? [{ id: q.id, nombre: p.contenido.nombre, detalle: `${q.ficha.nombre}, ${q.ficha.fase}`, c: p.contenido }] : [] })
   const deNuevo = (c: Rutina | Dieta) => tipo === 'rutina' ? desdeLunes(c as Rutina, hoy()) : c, sig = rut?.bloque && [sumar(finBloque(rut)!, 1), lunes(hoy())].sort().at(-1)!
   const opciones: [string, string, () => void][] = [
-    ...x.planes.filter(p=>p.tipo===tipo&&p.estado==='anterior').sort((a,b)=>b.version-a.version).map(p=>['Recuperar versión '+p.version,p.contenido.nombre+' · Abre una copia como borrador para revisar.',()=>void crear(deNuevo(structuredClone(p.contenido)))] as [string,string,()=>void]),
+    ...x.planes.filter(p=>p.tipo===tipo&&p.estado==='anterior').sort((a,b)=>b.version-a.version).map(p=>['Recuperar versión '+p.version,p.contenido.nombre+', Abre una copia como borrador para revisar.',()=>void crear(deNuevo(structuredClone(p.contenido)))] as [string,string,()=>void]),
     ...(rut && sig ? [['Preparar el siguiente bloque', `Parte de este y empieza el ${corta(sig)}. Cambias lo que quieras.`, () => void crear(desdeLunes(rut, hoy(), sig))] as [string, string, () => void]] : []),
     tipo === 'rutina' ? ['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] : ['Traer una dieta de Excel', 'Tu plan nutricional, con los siete días.', () => ponHoja(true)],
     ...d.plantillas.flatMap((p) => p.tipo === tipo ? [[p.nombre, 'Tu plantilla.', () => void crear(deNuevo(p.contenido))] as [string, string, () => void]] : []),

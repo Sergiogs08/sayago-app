@@ -64,12 +64,14 @@ const pasos: Record<string, string[]> = {
     'Comprueba la semana, valora tu recuperación y adherencia y anota cualquier molestia.',
     'Revisa tus respuestas antes de enviar. Consulta después la respuesta del preparador.',
   ],
-  planificar: ['Selecciona un cliente para abrir sus planes, o retoma un borrador. Los vídeos recibidos se abren en la conversación correspondiente.'],
-  negocio: ['Registra cuotas manualmente. Añade la fecha de cobro solo cuando lo hayas recibido. Los movimientos se vinculan a las fichas con permiso vigente.'],
-  clientes: ['Busca por nombre o apellido. Abre la ficha y pulsa Apartados para ir a la rutina, la dieta o las revisiones.', 'Invitar cliente genera un enlace individual. Las cuentas sin permiso aparecen por separado.'],
+  planificar: ['Cada línea es un cliente: hasta dónde llega su rutina, cuándo descarga y cuándo termina la dieta. Tócala para abrir su plan.', 'Los vídeos sin corregir salen debajo. Si contestas al cliente en su conversación, el vídeo pasa solo a corregido.'],
+  perfil: ['Cada frase resume lo que se ve en sus registros. Ábrela para saber con cuántos datos cuenta y qué puede engañar.', 'En el laboratorio comparas opciones sobre su plan. Si anotas una prueba, el Radar te avisa el día que toca decidir. Nada de esto cambia su plan.'],
+  negocio: ['Apunta con cada cliente cuánto paga y cada cuánto. Las cuotas que tocan y la previsión salen de ahí.', 'Marca una cuota como cobrada solo cuando hayas recibido el dinero. La app no cobra ni avisa a nadie.'],
+  clientes: ['Busca por nombre o apellido y abre la ficha para ver su plan, su progreso y sus revisiones.', 'Invitar cliente genera un enlace individual. Las cuentas sin permiso aparecen por separado.'],
   equipo: [
-    'Pendientes agrupa las tareas por cliente. Abre Revisiones para responderlas o Señales para investigar los registros.',
-    'En Progreso de cada ficha puedes comparar bloques y registrar hipótesis privadas. Coach DNA permite ajustar los criterios de revisión.',
+    'Arriba está quien te espera, de lo más urgente a lo que puede esperar. En pantalla grande, al elegir a alguien ves su análisis al lado.',
+    'Puedes preguntar por tu equipo con frases normales, como «quién duerme menos de seis horas». Responde con los datos registrados y enlaza a cada ficha.',
+    'Con teclado: J y K para moverte, E para apartar, F para concentrarte en una persona y / para preguntar.',
   ],
   mensajes: ['Abre la conversación y revisa el destinatario. Comprueba el estado del envío antes de repetirlo.'],
   ajustes: ['En App en tu móvil selecciona tu sistema para ver los pasos de instalación. Cierra sesión si compartes dispositivo.'],
@@ -90,13 +92,8 @@ export function Guia({ ruta, id, automatico=false }: { ruta: string; id: string;
   const [rir, practica] = useState<number | null>(null)
   const lista = pasos[tema],
     clave = 'sayago-guia-1:' + id + ':' + tema
-  const [k, ir] = useState(() => {
-    try {
-      return !automatico || localStorage.getItem(clave) ? -1 : 0
-    } catch {
-      return -1
-    }
-  })
+  // nunca se abre sola: tapaba la primera pantalla. Un punto en el «?» dice que hay algo sin leer.
+  const [k, ir] = useState(-1), [nueva, vista] = useState(() => { try { return !!automatico && !localStorage.getItem(clave) } catch { return false } })
   if (!lista) return null
   function salir(fin = false) {
     try {
@@ -104,15 +101,15 @@ export function Guia({ ruta, id, automatico=false }: { ruta: string; id: string;
     } catch {
       /* almacenamiento opcional */
     }
-    ir(-1)
+    ir(-1); vista(false)
   }
   return (
     <>
-      <button type="button" className="icono" aria-label="Ver tutorial" onClick={() => ir(0)}>
-        ?
+      <button type="button" className="icono" aria-label={nueva ? 'Ver la guía de esta pantalla, sin leer' : 'Ver la guía de esta pantalla'} onClick={() => ir(0)}>
+        <span className={nueva ? 'guia-nueva' : ''}>?</span>
       </button>
       {k >= 0 && (
-        <Dialogo titulo={'Guía · ' + (k + 1) + ' de ' + lista.length} cerrar={() => salir()}>
+        <Dialogo titulo={lista.length > 1 ? `Guía, ${k + 1} de ${lista.length}` : 'Guía'} cerrar={() => salir()}>
           <p aria-live="polite">{lista[k]}</p>
           {tema === 'registro' && k === 1 && (
             <>

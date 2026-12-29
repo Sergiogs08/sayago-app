@@ -20,11 +20,11 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
   return (
     <section className="tarjeta pila">
       <header>
-        <span className="suave chica">SAYAGO ARENA · CARRERA</span>
+        <span className="suave chica">Tu carrera</span>
         <h2>{r?.nombre ?? 'Trayectoria'}</h2>
       </header>
-      {metas.length>0&&<details className="sg-pasos"><summary>Objetivos · {metas.length}</summary>
-       <ul>{metas.map(o=>{const n=diasEntre(f,o.para!);return <li key={o.id} className="sg-carrera"><strong>{n<0?'—':n}</strong><span>{o.titulo}<br/><small>{n<0?'Fecha superada':n===0?'Hoy':n===1?'Día restante':'Días restantes'} · {corta(o.para!)}</small></span></li>})}</ul></details>}
+      {metas.length>0&&<details className="sg-pasos"><summary>Objetivos, {metas.length}</summary>
+       <ul>{metas.map(o=>{const n=diasEntre(f,o.para!);return <li key={o.id} className="sg-carrera"><strong>{n<0?'—':n}</strong><span>{o.titulo}<br/><small>{n<0?'Fecha superada':n===0?'Hoy':n===1?'Día restante':'Días restantes'}, {corta(o.para!)}</small></span></li>})}</ul></details>}
       {b && r?.bloque && (
         <>
           <p>
@@ -46,7 +46,7 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
                     flex: 1,
                     borderRadius: 6,
                     height: 12,
-                    background: dias ? '#c2974a' : '#8885',
+                    background: dias ? 'var(--fuego)' : '#8885',
                     outline: k === b.k && !b.antes && !b.despues ? '2px solid currentColor' : 'none',
                   }}
                   title={q.nombre}
@@ -61,8 +61,8 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
         .filter((o) => o.estado !== 'cerrado')
         .map((o) => (
           <p key={o.id}>
-            {o.estado === 'logrado' ? '✓ Logrado' : 'Meta'} · {o.titulo}
-            {o.para ? ' · ' + corta(o.para) : ''}
+            {o.estado === 'logrado' ? '✓ Logrado' : 'Meta'}, {o.titulo}
+            {o.para ? ', ' + corta(o.para) : ''}
           </p>
         ))}
       <div className="fila envuelve">
@@ -153,7 +153,7 @@ export function Temporada({ ss }: { ss: Cerrada[] }) {
                       {clasificacion(t.puntos, otros).map((q) => (
                         <li className="fila entre" key={q.i}>
                           <span>
-                            {q.puesto}. {q.i ? 'Rival ' + q.i : 'Tú'} · {q.puntos} pts
+                            {q.puesto}. {q.i ? 'Rival ' + q.i : 'Tú'}, {q.puntos} pts
                           </span>
                           {q.i > 0 && (
                             <button

@@ -52,6 +52,8 @@ export function Hoy() {
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const proximo = r?.dias.filter((q) => q.dia).map((q) => ({ q, n: (q.dia! - (aFecha(f).getDay() || 7) + 7) % 7 || 7 })).sort((a, b) => a.n - b.n)[0]
   const parado = r ? enPausa(x, f) : null
+  // la propuesta de carga, ya antes de empezar: solo con la sesión por hacer
+  const consejo = (i: Rutina['dias'][number]['items'][number]) => { const e = ej.get(i.ejercicioId); return e && dia && !parado && !hecha && !abierta && !sem?.despues ? propuesta(i, e, ultimaVez(x.sesiones.filter((s) => s.fin && s.fecha < f), e.id), 0, { descarga: sem?.descarga }).texto : '' }
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
   // La estatua enseña el día: en oro lo que toca. Si se descansa, lo que ya se ha trabajado esta semana. Sin rutina todavía, se dora con cada cosa que deja hecha.
   const ps = r ? null : pasosPrimeros(d, x), van = ps ? ps.filter((q) => q.hecho).length / ps.length : 0, sigue = ps?.[0]!.hecho === false ? ps[0]! : null
@@ -59,7 +61,7 @@ export function Hoy() {
   useEffect(() => { const h = setTimeout(() => motor.destello(), 1100); return () => clearTimeout(h) }, [dia?.id])
   return (
     <><SalaHoy /><Lamina titulo="Hoy" ancho={1080} pose={pose} alto={57} etiqueta={dia ? `Figura con los músculos de ${dia.nombre} resaltados` : 'Figura'} portada={<>
-          <header className="sg-sesion"><div className="sg-marca"><i/>{abierta?'En curso':hecha?'Sesión terminada':DIAS[(aFecha(f).getDay()+6)%7]} · {corta(f)}</div><h1>{abierta?.nombre??(parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
+          <header className="sg-sesion"><p className="suave">{abierta?'En curso':hecha?'Sesión terminada':DIAS[(aFecha(f).getDay()+6)%7]}, {corta(f)}</p><h1>{abierta?.nombre??(parado ? MOTIVOS[parado.motivo].estado : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
             {!parado && dia ? <><p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{Math.round(dia.items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5}</b> minutos</span></p>{sem && <p className="suave">{tituloSemana(r!, sem.k)}</p>}</>
               : <p className="suave">{parado ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.` : proximo ? `Lo siguiente es ${proximo.q.nombre}, el ${DIAS[proximo.q.dia! - 1]!.toLowerCase()}.` : sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'}</p>}</header>
           {(dia||abierta) && <button type="button" className={'boton lleno' + (parado && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
@@ -68,29 +70,22 @@ export function Hoy() {
       <div className="pila ancha">
       {r&&<Semana r={r} f={f}/>}
       <div className="sg-panel">
-        <div className="fila entre"><h2>{tramo(hora,!!abierta,!!completada,!!dia&&!parado&&!sem?.despues&&dia.items.length>0)}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro →</Link></div>
-        {abierta?<p>{series(abierta).length} series guardadas · {abierta.nombre}</p>:completada?<Link className="sg-review" href={'/progreso/historial?sesion='+encodeURIComponent(completada.id)}>{completada.nombre} · {series(completada).length} series · Ver sesión →</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar →</Link>:null}
+        <div className="fila entre"><h2>{tramo(hora,!!abierta,!!completada,!!dia&&!parado&&!sem?.despues&&dia.items.length>0)}</h2><Link className="enlace sg-touch" href={d.ampliado(x.id)?'/dia':'/permiso'}>Ver registro</Link></div>
+        {abierta?<p>{series(abierta).length} series guardadas en {abierta.nombre}</p>:completada?<Link className="sg-review" href={'/progreso/historial?sesion='+encodeURIComponent(completada.id)}>{completada.nombre}, {series(completada).length} series. Ver la sesión</Link>:hora<12&&d.ampliado(x.id)&&dd?.sueno==null?<button className="boton lleno" onClick={()=>abrirCampo('Sueño')}>¿Cuánto has dormido?</button>:hora>=20&&sig?<Link className="sg-review" href="/dieta">{sig.nombre} sin registrar</Link>:null}
         <div className="sg-grid">
-          <Link href="/dieta"><span>Nutrición</span><strong>{ob&&lleva?num(lleva.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' / '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
-          {d.ampliado(x.id)?<button type="button" disabled={(dd?.agua??0)>=15} onClick={()=>void agua()}><span>Agua · + 250 ml</span><strong aria-live="polite">{num(dd?.agua??0,2)} L</strong></button>:<Link href="/permiso"><span>Agua y sueño</span><strong>Activar</strong></Link>}
+          <Link href="/dieta"><span>Nutrición</span><strong>{ob&&lleva?num(lleva.kcal,0)+' kcal':comidas?comidas.comidas.filter(q=>dd?.comidas[q.id]).length+' de '+comidas.comidas.length+' comidas':'Ver plan'}</strong></Link>
+          {d.ampliado(x.id)?<button type="button" disabled={(dd?.agua??0)>=15} onClick={()=>void agua()}><span>Agua, suma 250 ml</span><strong aria-live="polite">{num(dd?.agua??0,2)} L</strong></button>:<Link href="/permiso"><span>Agua y sueño</span><strong>Activar</strong></Link>}
           <button type="button" onClick={()=>abrirCampo('Pasos')}><span>Pasos</span><strong>{dd?.pasos==null?'Anotar':num(dd.pasos,0)}</strong></button>
           <button type="button" onClick={()=>abrirCampo('Peso')}><span>Peso</span><strong>{dd?.peso?num(dd.peso,2)+' kg':'Anotar'}</strong></button>
         </div>
       </div>
       {campo&&<Dialogo titulo={campo} cerrar={()=>abrirCampo(null)}>{campo==='Sueño'?<Cifra fecha={f} k="sueno" paso={0.5} parte={x.ficha.metas?.sueno??7.5} titulo="Sueño" ayuda="Horas de descanso" dec={1} max={24}/>:campo==='Peso'?<Peso fecha={f}/>:<Pasos fecha={f}/>}</Dialogo>}
-      {pend&&<Link className="sg-review" href="/revision/enviar">Completar revisión semanal <span>→</span></Link>}
-      {dia && !parado && !hecha && !abierta && !sem?.despues && dia.items.length>0 && <details className="tarjeta">
-        <summary>Live Coach · orientación automática</summary>
-        <ul className="lista">{dia.items.map(i=>{const e=ej.get(i.ejercicioId)
-          if(!e)return null
-          const anterior=ultimaVez(x.sesiones.filter(s=>s.fin&&s.fecha<f),e.id)
-          return <li key={i.id}><b>{e.nombre}</b><p>{propuesta(i,e,anterior,0,{descarga:sem?.descarga}).texto}</p></li>})}</ul>
-      </details>}
+      {pend&&<Link className="sg-review" href="/revision/enviar">Enviar la revisión semanal</Link>}
       <div className="dos par">
-        {r && <details className="tarjeta"><summary>Ejercicios de hoy</summary><section className="pila">
+        {r && <section className="pila">
           {!dia && r && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}
-          {dia && <><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><FotoEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span></span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
-        </section></details>}
+          {dia && <><header><h2>{hecha ? 'Lo de hoy' : 'Lo que toca'}</h2>{!hecha && !parado && <p className="suave chica">Con una propuesta de carga según tu última vez. Manda lo que te pida tu preparador.</p>}</header><ol className="lista">{dia.items.map((i) => { const n = ses ? series(ses).filter((s) => s.itemId === i.id).length : 0; return <li key={i.id}><button type="button" className="fila-boton" onClick={() => void comenzar(i.id)}><FotoEj ej={ej.get(i.ejercicioId)} /><span className="crece"><b>{ej.get(i.ejercicioId)?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}</span>{consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{ses ? <span className="pasos" aria-label={`${n} de ${i.series} series`}>{Array.from({ length: i.series }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}</span> : null}</button></li> })}</ol></>}
+        </section>}
         <div className="pila ancha">
           {!r && <><Primeros /><ProponerAvisos /></>}
 
@@ -103,8 +98,7 @@ export function Hoy() {
           <Pedidos />
           {ob && lleva && <section className="pila junta"><div className="fila entre"><div className="crece"><h2>{ob.meta.kcal >= lleva.kcal ? `Te quedan ${num(ob.meta.kcal - lleva.kcal, 0)} kcal` : `${num(lleva.kcal - ob.meta.kcal, 0)} kcal por encima`}</h2><p className="suave num chica">Proteína, {num(lleva.p, 0)} de {num(ob.meta.p, 0)} g</p></div><Link href="/dieta" className="boton chico">Apuntar comida</Link></div><Barra pct={(lleva.kcal / ob.meta.kcal) * 100} /></section>}
           {sig && <section className="fila entre"><div className="crece"><h2>{sig.nombre}, a las {sig.hora}</h2><p className="suave num chica">{num(macros(sig.items, d.alimentos).kcal, 0)} kcal, {num(macros(sig.items, d.alimentos).p, 0)} g de proteína</p></div><div className="fila envuelve"><Link href="/dieta" className="boton chico">Ver</Link><button type="button" className="boton chico" onClick={()=>void guardarDia(d,x,f,{comida:[sig.id,true]})}>Comida hecha</button></div></section>}
-          {parado && <MiPausa />}
-          {r && !parado && <details><summary>Gestionar pausa</summary><MiPausa /></details>}
+          {r && <MiPausa />}
         </div>
         <AvisoResumen /><AvisoInstalar />{r && <ProponerAvisos />}
       </div>
@@ -119,14 +113,14 @@ function Semana({ r, f }: { r: Rutina; f: string }) {
   const [indice,seleccionar]=useState<number|null>(null)
   const elegido=indice===null?null:dias[indice]
   return <section className="sg-semana">
-    <div className="fila entre"><h2>Tu semana</h2><span className="chica suave">{van} días entrenados · {tocan} previstos</span></div>
+    <div className="fila entre"><h2>Tu semana</h2><span className="chica suave">{van} de {Math.max(tocan, van)} entrenos</span></div>
     <div className="sg-cal">{dias.map(({q,plan,ses},i)=><button type="button" key={q} aria-current={q===f?'date':undefined} aria-pressed={i===indice} onClick={()=>seleccionar(i===indice?null:i)}>
-      <span className="oculto">{corta(q)} · {ses?'Entrenado · '+ses.nombre:plan?.nombre??'Descanso'} · </span><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small><b>{Number(q.slice(-2))}</b><span aria-hidden="true">{ses?'✓':plan?'━':'·'}</span>
+      <span className="oculto">{corta(q)}, {ses?'entrenado, '+ses.nombre:plan?.nombre??'descanso'}. </span><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small><b>{Number(q.slice(-2))}</b><i className={ses ? 'hecho' : plan ? 'plan' : ''} />
     </button>)}</div>
     {elegido&&<div className="sg-dia" aria-live="polite">
-      <b>{elegido.ses?.nombre??elegido.plan?.nombre??'Descanso'} · {corta(elegido.q)}</b>
-      {elegido.ses?<Link className="enlace" href={'/progreso/historial?sesion='+encodeURIComponent(elegido.ses.id)}>Ver {series(elegido.ses).length} series →</Link>:elegido.plan?<><p className="suave chica">{[...new Set(elegido.plan.items.flatMap(i=>d.ejercicios.get(i.ejercicioId)?.primarios??[]))].map(m=>MUSCULOS[m].nombre).join(' · ')}</p>
-      {elegido.plan.items.map(i=><p key={i.id} className="chica">{d.ejercicios.get(i.ejercicioId)?.nombre} · {resumenItem(i)}</p>)}</>:<p className="suave">Sin sesión programada.</p>}
+      <b>{elegido.ses?.nombre??elegido.plan?.nombre??'Descanso'}, {corta(elegido.q)}</b>
+      {elegido.ses?<Link className="enlace" href={'/progreso/historial?sesion='+encodeURIComponent(elegido.ses.id)}>Ver {series(elegido.ses).length} series</Link>:elegido.plan?<><p className="suave chica">{[...new Set(elegido.plan.items.flatMap(i=>d.ejercicios.get(i.ejercicioId)?.primarios??[]))].map(m=>MUSCULOS[m].nombre).join(', ')}</p>
+      {elegido.plan.items.map(i=><p key={i.id} className="chica">{d.ejercicios.get(i.ejercicioId)?.nombre}, {resumenItem(i)}</p>)}</>:<p className="suave">Sin sesión programada.</p>}
     </div>}
   </section>
 }

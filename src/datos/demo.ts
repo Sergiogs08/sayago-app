@@ -1,3 +1,6 @@
+import { idCuota, masMeses } from '../dominio/cuotas.ts'
+import { redactar } from '../dominio/decisiones.ts'
+import { DECISION, PLAN_COBRO, PRUEBA } from '../dominio/notas.ts'
 import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
 import { dietaDe, diferencias } from '../dominio/analisis.ts'
 import { diaSemana, hoy, lunes, sumar, num } from '../dominio/fechas.ts'
@@ -179,6 +182,16 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
       if (!(ultima && p.rev === 'pendiente')) poner('respuesta', `${id}-resp`, p.id, { revisionId: id, texto: ['Muy bien. Mantén el plan una semana más y prioriza dormir.', 'Se nota la constancia. Sigue anotando el RIR real de cada serie.', 'Buen trabajo. La semana que viene busca una repetición más en el primer ejercicio.'][s % 3], at: new Date(ts(env, 21, 15)).toISOString() }, ts(env, 21, 15), PREPARADOR)
     }
     if (n < 4) poner('nota', `${p.id}-n1`, p.id, { texto: ['Responde bien a poco volumen de pecho.', 'Vigilar el sueño: es lo primero que se le cae en preparación.', 'Viaja por trabajo a final de mes.', 'Grabar el press para revisar la posición del hombro.'][n], at: new Date(ts(sumar(ref, -12), 12)).toISOString() }, ts(sumar(ref, -12), 12), PREPARADOR)
+    // Lo que el preparador guarda para sí: cobros, decisiones y una prueba
+    const nota = (id: string, texto: string, f: string) => poner('nota', id, p.id, { texto, at: new Date(ts(f, 12)).toISOString() }, ts(f, 12), PREPARADOR), cada = n % 5 === 3 ? 3 : 1, cuesta = cada === 3 ? 16500 : 6000
+    if (p.id !== 'a12') {
+      nota(PLAN_COBRO + p.id, JSON.stringify({ centimos: cuesta, meses: cada, desde: alta, concepto: cada === 3 ? 'Asesoría trimestral' : 'Asesoría mensual', ...(p.id === 'a08' && { hasta: sumar(ref, 9) }) }), alta)
+      for (let k = 0; ; k++) { const v = masMeses(alta, k * cada); if (v > ref) break; nota(idCuota(p.id, v), JSON.stringify({ centimos: cuesta, vence: v, cobro: p.id === 'a03' && masMeses(alta, (k + 1) * cada) > ref ? '' : [sumar(v, k % 3), sumar(ref, -1)].sort()[0], concepto: cada === 3 ? 'Asesoría trimestral' : 'Asesoría mensual', anulada: false }), v) }
+    }
+    const sem0 = (k: number) => sumar(lunes(ref), -7 * k)
+    if (p.id === 'a05') nota(DECISION + 'a05-1', redactar({ semana: sem0(4), fecha: sumar(ref, -1), accion: 'Ajustar entrenamiento', motivo: 'Lleva tres semanas parado en press inclinado. Bajo dos series de pecho y mantengo cargas para ver si recupera mejor.', planes: 'rutina v2, dieta v2', resultado: '' }), sem0(3))
+    if (p.id === 'a07') nota(DECISION + 'a07-1', redactar({ semana: sem0(6), fecha: sem0(3), accion: 'Ajustar nutrición', motivo: 'Baja al ritmo previsto y con hambre moderada. Subo hidratos antes de entrenar sin cambiar el total.', planes: 'rutina v2, dieta v2', resultado: 'Entrena con más energía y el ritmo de bajada sigue igual.' }), sem0(5))
+    if (p.id === 'a10') nota(PRUEBA + 'a10-1', JSON.stringify({ hipotesis: 'Con un 20 % más de series de hombro debería notarse en las elevaciones sin perder en los básicos.', opcion: { volumen: 120, musculo: 'deltoides_lateral', semanas: 4 }, que: '120 % de las series de deltoides lateral', mira: 'fuerza', inicio: sem0(4), resultado: '', decision: '' }), sem0(4))
     // Tareas, objetivo y conversación
     const tarea = (id: string, t: Omit<Tarea, 'activa' | 'creada'>, f: string) => poner('tarea', `${p.id}-${id}`, p.id, { ...t, creada: f, activa: true }, ts(f, 11), PREPARADOR)
     tarea('t1', { titulo: 'Caminar 9.000 pasos', repetir: 'diaria' }, sumar(ref, -13))

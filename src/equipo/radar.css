@@ -1,7 +1,7 @@
 .radar-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .radar-filtros button{background:rgba(127,127,127,.09);border:1px solid transparent;border-radius:16px;min-height:76px;color:inherit;font-size:clamp(12px,3.35vw,15px);padding:4px 0}
 .radar-filtros strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
-.radar-filtros button[aria-pressed=true]{border-color:#cfaa63;background:rgba(207,170,99,.15);font-weight:700}
+.radar-filtros button[aria-pressed=true]{background:var(--accion);color:var(--sobre);font-weight:700}
 .radar-mas summary{padding:13px 10px;cursor:pointer;min-height:46px;font-weight:600;overflow-wrap:anywhere}
 .radar-mas a{min-height:48px}
 .accesos-ficha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 20px}
@@ -19,13 +19,13 @@
 .sg-tabla{border-collapse:collapse;font-size:14px}
 .sg-tabla th,.sg-tabla td{border:1px solid #8886;padding:6px;min-width:132px}
 .sg-tabla button,.sg-tabla select{color:inherit;min-height:44px;width:100%;border-radius:8px}
-.sg-tabla button[aria-pressed=true]{background:#c59f552b}
+.sg-tabla button[aria-pressed=true]{background:color-mix(in srgb,var(--fuego) 20%,transparent)}
 .sg-tabla span{display:block;padding:4px}
 .sg-estudio{display:none}
 @media(min-width:950px){
 .sg-estudio{display:block;overflow:auto}
 .sg-estudio table{width:100%;text-align:left;border-collapse:collapse}
-.sg-estudio :is(th,td,caption){padding:12px 8px;border-bottom:1px solid #ffffff26}
+.sg-estudio :is(th,td,caption){padding:12px 8px;border-bottom:1px solid var(--linea)}
 .sg-estudio a{text-decoration:underline;text-underline-offset:4px}
 .sg-estudio tr:focus-within,.sg-estudio tr:hover{background:#ffffff0c}
 }

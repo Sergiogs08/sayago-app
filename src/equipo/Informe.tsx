@@ -16,7 +16,7 @@ export function Informe({inicio}:{inicio:string}){
   function linea(tag:string,t:string,padre:HTMLElement=doc.body){
    const el=doc.createElement(tag);el.textContent=t;padre.appendChild(el);return el
   }
-  linea('style','body{font:15px system-ui;color:#1b2025;margin:6%;line-height:1.55}h1{border-top:5px solid #aa843a;padding-top:20px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 3px;border-bottom:1px solid #ddd}h2{font-size:18px}p{white-space:pre-wrap}@media print{button{display:none}}',doc.head)
+  linea('style','body{font:15px system-ui;color:#1b2025;margin:6%;line-height:1.55}h1{border-top:5px solid #ff8a2a;padding-top:20px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 3px;border-bottom:1px solid #ddd}h2{font-size:18px}p{white-space:pre-wrap}@media print{button{display:none}}',doc.head)
   linea('h1','SAYAGO · '+x.ficha.nombre)
   linea('p',semanas[0]!.lunes+' — '+fin)
   const tabla=linea('table',''),fila=linea('tr','',tabla)
@@ -33,5 +33,5 @@ export function Informe({inicio}:{inicio:string}){
   }
   linea('button','Imprimir o guardar como PDF').onclick=()=>ventana.print()
  }
- return <button type="button" className="boton lleno" onClick={imprimir}>Informe de 4 semanas · PDF</button>
+ return <button type="button" className="boton" style={{ justifySelf: 'start', alignSelf: 'start' }} onClick={imprimir}>Informe de cuatro semanas en PDF</button>
 }

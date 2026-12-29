@@ -56,7 +56,7 @@ export function Chat({ atletaId, con, volver, dentro, videoInicial }: { videoIni
             const audio=document.getElementById('voz-'+m.id)?.querySelector('audio')
             if(!audio)return avisar('El audio no está disponible.')
             audio.scrollIntoView({block:'center'});audio.focus()
-          }}>{dia(m.creado)} · {new Date(m.creado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})} · Ir al audio</button>)}</div>
+          }}>{dia(m.creado)}, {new Date(m.creado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}, Ir al audio</button>)}</div>
         </details>}
         {!ms.length && <p className="suave">Todavía no hay mensajes. Solo vosotros dos podéis leer esta conversación. Los vídeos, fotos y audios se borran solos a los 60 días.</p>}
         <ol className="charla" aria-live="polite">{ms.map((m, i) => { const mio = m.autorId === yo, f = dia(m.creado), a = m.adjunto; return (

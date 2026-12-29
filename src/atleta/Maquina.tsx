@@ -33,8 +33,8 @@ function AjustesMaquina({ej,sesion,clave}:{ej:Ejercicio;sesion:string;clave:stri
   catch{fallo('No se pudo guardar. Comprueba el espacio disponible.')}finally{bloquear(false)}
  }
  return <section className="pila junta">
- <div className="fila"><button className="boton crece" disabled={!guardado} onClick={()=>{editar(guardado??vacio);fallo('');abrir('maquina')}}>Mi máquina</button><button className="boton crece" onClick={()=>abrir('historial')}>Historial · {anteriores.length}</button></div>
- {guardado&&<p className="suave chica" style={{overflowWrap:'anywhere'}}>{[guardado.lugar,guardado.asiento,guardado.agarre,guardado.nota].filter(Boolean).join(' · ')}</p>}
+ <div className="fila"><button className="boton crece" disabled={!guardado} onClick={()=>{editar(guardado??vacio);fallo('');abrir('maquina')}}>Mi máquina</button><button className="boton crece" onClick={()=>abrir('historial')}>Historial, {anteriores.length}</button></div>
+ {guardado&&<p className="suave chica" style={{overflowWrap:'anywhere'}}>{[guardado.lugar,guardado.asiento,guardado.agarre,guardado.nota].filter(Boolean).join(', ')}</p>}
  {!modal&&error&&<p role="alert">{error}</p>}
  {modal==='maquina'&&<Dialogo titulo={ej.nombre} cerrar={()=>abrir('')}><div className="pila sg-maquina">
  <p className="suave chica">Solo en este dispositivo y para tu cuenta. Se perderá si borras los datos de la app.</p>
@@ -48,7 +48,7 @@ function AjustesMaquina({ej,sesion,clave}:{ej:Ejercicio;sesion:string;clave:stri
  {modal==='borrar'&&<Dialogo titulo="¿Eliminar los ajustes y la foto?" cerrar={()=>abrir('maquina')}><button className="boton peligro" disabled={ocupado} onClick={()=>void guardar(null)}>Eliminar de este dispositivo</button></Dialogo>}
  {modal==='historial'&&<Dialogo titulo={ej.nombre} cerrar={()=>abrir('')}><div className="pila sg-maquina">
  <p>Historial de todos los gimnasios.</p>{!anteriores.length&&<p>Tu primera sesión terminada aparecerá aquí.</p>}
- {anteriores.map(s=><section className="tarjeta" key={s.id}><h2>{corta(s.fecha)} · {s.fecha.slice(0,4)}</h2>{series(s).filter(a=>a.ejercicioId===ej.id).map(a=><p key={a.id}>{textoSerie(a,ej)} · RIR {a.rir??'—'}</p>)}</section>)}
+ {anteriores.map(s=><section className="tarjeta" key={s.id}><h2>{corta(s.fecha)}, {s.fecha.slice(0,4)}</h2>{series(s).filter(a=>a.ejercicioId===ej.id).map(a=><p key={a.id}>{textoSerie(a,ej)}, RIR {a.rir??'—'}</p>)}</section>)}
  </div></Dialogo>}
  </section>
 }

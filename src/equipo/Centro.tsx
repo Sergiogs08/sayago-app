@@ -9,7 +9,8 @@ import { GraficoEquipo } from '../graficos/Graficos.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { useMedia } from '../ui/contexto.tsx'
 import { Lamina } from '../ui/piezas.tsx'
-import { ESTADOS, Marca, Propuestas, Senales, Tendencias } from './Analisis.tsx'
+import { Tendencias } from '../ui/Tendencias.tsx'
+import { ESTADOS, Marca, Propuestas, Senales } from './Analisis.tsx'
 import { Calendario } from './Calendario.tsx'
 import { cuentas, GRUPOS, turnos, type Grupo, type Turno } from './centro.ts'
 import { Consulta } from './Consulta.tsx'
@@ -72,7 +73,7 @@ function Panel({ t, pos, solo, concentrar, antes, despues }: { t: Turno; pos: st
     {p && <p className="chica"><b>{p.que}.</b> <span className="suave">{p.detalle}</span></p>}
     {resto.length > 0 && <section><h3>También espera</h3><ul className="panel-resto">{resto.map((q) => <li key={q.id}><Link href={q.ir}><b>{q.que}</b><span className="suave chica">{q.detalle}</span></Link></li>)}</ul></section>}
     <div className="panel-dos"><section><h3>Qué dicen sus datos</h3><Senales x={x} f={f} max={4} /></section>{f.propuestas.length > 0 && <section><h3>Qué valoraría</h3><p className="suave chica">Decides tú. Abrirlo no cambia nada de su plan.</p><Propuestas x={x} f={f} /></section>}</div>
-    <Tendencias x={x} f={f} />
+    <Tendencias x={x} hasta={semanaDe(hoy())} />
     {ult && <p className="chica"><b>Última decisión, del {corta(ult.semana)}.</b> <span className="suave">{ult.accion}: {ult.motivo}{ult.resultado ? ` Resultado: ${ult.resultado}` : ` Se reevalúa el ${corta(ult.fecha)}.`}</span></p>}
     <p className="suave chica teclas"><kbd>J</kbd> <kbd>K</kbd> moverse, <kbd>E</kbd> atender, <kbd>F</kbd> concentrarse, <kbd>/</kbd> preguntar</p>
   </article>
