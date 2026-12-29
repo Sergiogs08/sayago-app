@@ -4,7 +4,7 @@
 .vistas { position: relative; z-index: 4; min-width: 0; display: flex; gap: 2px; height: 46px; padding: 0 calc(var(--lado) - 11px); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .vistas::-webkit-scrollbar { display: none; } .vistas, .pestanas { -webkit-mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent); }
 .vistas a { position: relative; flex: none; min-height: 46px; padding: 0 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 560; text-decoration: none; color: var(--media-2); transition: color 0.2s; }
-.vistas a[aria-current] { color: var(--tinta); font-weight: 680; }
+.vistas a[aria-current] { color: var(--tinta); font-weight: 700; }
 .vistas > .corre::before { content: ''; position: absolute; inset: auto 11px 4px; height: 3px; border-radius: 2px; background: var(--fuego); }
 /* en la cabecera de la app van pegadas a ella y comparten su fondo al desplazar */
 .app > .vistas { grid-row: 2; }
