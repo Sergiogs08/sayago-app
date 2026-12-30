@@ -17,7 +17,7 @@ export function Siguiente() {
   // al salir a la lista o entrar en otra pantalla ya ha cumplido
   useEffect(() => { ponVer(false) }, [ruta, busca])
   // la revisión lleva su propio «Siguiente» junto a la respuesta
-  if (!ver || !dentro || ruta.includes('/revision/')) return null
+  if (!ver || !dentro || ruta.includes('/revision/') || ruta === '/equipo/revisar') return null
   const p = siguiente(ps, todo, quien), suyo = p && p.atletaId === quien, n = new Set(todo.map((q) => q.atletaId)).size
   return <div className="siguiente" role="status">{p ? <><Link href={p.ir} className="fila-boton"><span className="crece"><span className="suave chica">{suyo ? 'De la misma persona' : n === 1 ? 'Solo queda una persona' : `Quedan ${n} personas. La siguiente`}</span><br /><b>{p.quien}.</b> {p.que}</span><Trazo n="delante" /></Link></> : <Link href="/equipo" className="fila-boton"><span className="crece"><b>Todo resuelto.</b><br /><span className="suave chica">Nadie está esperando nada de ti.</span></span><Trazo n="delante" /></Link>}</div>
 }

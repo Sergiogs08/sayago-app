@@ -14,3 +14,4 @@
   .centro-cuerpo { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 44px; align-items: start; } [data-solo] .centro-cuerpo { grid-template-columns: minmax(0, 1080px); justify-content: center; }
   .centro-cola { position: sticky; top: 0; max-height: calc(100dvh - 120px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linea) transparent; } .centro-op .pendientes a { padding: 13px 14px; border-radius: var(--r2); } .centro-op .pendientes li + li { border: 0; } .centro-op .pendientes a:hover { background: var(--hundido); } .centro-op .pendientes [aria-current] { background: var(--alza); box-shadow: inset 3px 0 0 var(--fuego); }
 }
+.centro-cab .centro-revisa { margin-top: 14px; } @media (min-width: 900px) { .centro-cab .centro-revisa { margin: 0; } }

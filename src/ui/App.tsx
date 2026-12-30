@@ -147,6 +147,7 @@ const ATLETA: Destino[] = [['/hoy','Hoy','hoy'],['/entreno','Entreno','entreno']
 function activa(ruta: string, r: string, prep: boolean) {
   const v = vistasDe(ruta, prep); if (v) return r === (ruta === '/estudio' && innerWidth >= 900 ? ruta : v.de)
   if (/^\/equipo\/[^/]+\/estudio/.test(ruta)) return r === '/estudio'
+  if (ruta === '/equipo/revisar') return r === '/equipo'
   if (ruta.startsWith('/equipo/')) return r === '/clientes'
   if (ruta === '/progreso/logros' || ruta.startsWith('/arena')) return r === '/arena'
   if (/^\/(dia|cuestionario)(\/|$)/.test(ruta)) return r === '/hoy'

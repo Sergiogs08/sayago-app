@@ -11,8 +11,8 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
-| Fase | Dirección artística (D1 a D9), por encargo de Sergio del 30/12/2026, por delante de lo demás |
-| Próxima tarea | Biblioteca visual, portada nueva y Hoy según el plan. Después, vuelve la fase 4 |
+| Fase | Dirección artística (D1 a D9) y, a la vez, SAYAGO Coach (fase 4) mientras se generan las fotos |
+| Próxima tarea | Revisar una a una las 49 fotos y revelarlas (`tools/foto/revela.mjs`). En Coach: memoria individual (4.6), carga a 7, 14 y 30 días (4.8) y economía (4.11) |
 
 ## Encargos vigentes
 
@@ -23,12 +23,15 @@ Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
 | | Bloque | Estado |
 |---|---|---|
 | 0 | Continuidad: ramas y documentos | INTEGRADO. Todas las `claude/*` y `codex/*`, incluida `87c464d` (avatar) |
-| 1 | Auditoría de uso, con tiempos y pulsaciones **antes** de cambiar | PENDIENTE |
+| 1 | Auditoría de uso, con tiempos y pulsaciones **antes** de cambiar | EN DESARROLLO. Medidas las revisiones, sobre la versión publicada: `docs/MEDICIONES.md`. Faltan las demás tareas |
 | 2 | Rediseño visual y organización | EN DESARROLLO (tabla de pasadas) |
 | 3 | Asesorado: Hoy, registro, nutrición, progreso, revisión semanal | Hay base. Falta lo de cada apartado |
 | 4.1 | Radar como centro de trabajo | Posponer y descartar, PROBADO (`radar`). Faltan prioridad con confianza y vistas guardadas |
 | 4.2 | Una sola cola en toda la app | PROBADO (`colas`, `tests/colas.test.ts`) |
-| 4.3 a 4.11 | Revisión continua, preanálisis, respuestas, memoria, planificación, carga, automatizaciones, mensajería, economía | PENDIENTE sobre la base que hay |
+| 4.3 | Revisar seguidas (`/equipo/revisar`) | PROBADO (`tanda`) a 360, 390 y 1440. 91 pulsaciones pasan a 33 con 30 clientes. El tiempo real por persona está sin medir: lo cuenta la propia pantalla |
+| 4.4 | Revisión preanalizada en cinco grupos, con confianza y enlace al dato | PROBADO (`tests/previa.test.ts`, `tanda`) |
+| 4.5 | Respuestas asistidas | PROBADO (`tanda`). El borrador se escribe con sus datos y solo sale al pulsar. En atención prioritaria, la caja empieza vacía. Las preguntas se avisan |
+| 4.6 a 4.11 | Memoria, planificación, carga, automatizaciones, mensajería, economía | PENDIENTE sobre la base que hay |
 | 5 | SAYAGO Brain | PENDIENTE |
 | 6 | Rendimiento y fiabilidad | PENDIENTE como bloque |
 | 7 | Prueba con 30 ficticios y comparación antes/después | PENDIENTE |
@@ -41,14 +44,14 @@ La fotografía hace la identidad diaria; el avatar pasa a ser una herramienta qu
 
 | | Bloque | Estado |
 |---|---|---|
-| D1 | Anatomía del avatar: brazos y espalda | PENDIENTE |
-| D2 | Deformación y movimiento muscular | PENDIENTE. Recogido lo de `codex/animaciones-avatar` |
-| D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | EN DESARROLLO |
-| D4 | Quitar el avatar de donde solo decora | PENDIENTE |
-| D5 | Biblioteca visual propia, varias por categoría | EN DESARROLLO |
-| D6 | Hoy con cabecera editorial según plan, disciplina y momento del día | PENDIENTE |
-| D7 | Imagen contextual en Nutrición, Entreno, calendario, Progreso, Arena y revisión | PENDIENTE |
-| D8 | Rendimiento: 3D solo a demanda, imágenes adaptadas, sin conexión | PENDIENTE |
+| D1 | Anatomía del avatar: brazos y espalda | PROBADO (`maniqui`, `vida`, `transiciones`) y mirado por todos los ángulos. Versión 24. La cara no se ha tocado. Falta comparar los choques con las máquinas |
+| D2 | Deformación y movimiento muscular | Mirado en curl, extensión, dominada, jalón, remo, press banca, elevación y pullover. Cuesta entre un 30 y un 55 % más de cálculo por fotograma (de 1,3-2 a 1,7-3,1 ms aquí, con la máquina ocupada). Sin medir en un móvil |
+| D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | VALIDADO VISUALMENTE |
+| D4 | Quitar el avatar de donde solo decora | IMPLEMENTADO. Falta el acceso secundario al cuerpo en 3D desde Hoy y Entreno |
+| D5 | Biblioteca visual propia, varias por categoría | EN DESARROLLO. 49 fotos generándose en local; ninguna enseña una cara. Sin ellas, `tests/portada.test.ts` falla a propósito |
+| D6 | Hoy con cabecera editorial según plan, disciplina y momento del día | IMPLEMENTADO (`tests/portada.test.ts`). Falta verlo con las fotos definitivas |
+| D7 | Imagen contextual en Nutrición, Entreno, calendario, Progreso, Arena y revisión | EN DESARROLLO. Hechos Entreno y calendario |
+| D8 | Rendimiento: 3D solo a demanda, imágenes adaptadas, sin conexión | EN DESARROLLO. El motor arranca solo si hace falta y se guardan las fotos de la semana |
 | D9 | Repaso visual completo, antes y después | PENDIENTE |
 
 ## Ramas recuperadas
@@ -101,6 +104,7 @@ Después, diez ciclos de excelencia: PENDIENTE.
 
 | Prueba | Resultado |
 |---|---|
+| `tanda`, 30/12/2026 | Bien a 360, 390 y 1440 |
 | `npm run typecheck` | Bien |
 | `vitest`, unidad | 405 de 405 |
 | `turno`, `medidas`, `progreso`, `libre`, `movimiento`, `moviles`, `pausas`, `version` | Bien |
@@ -140,3 +144,4 @@ Pendientes de repetir tras las últimas fusiones: `servidor.test.ts`, `asesoria`
 |---|---|
 | 29/12/2026 | Dos ramas integradas. Pasadas 1 y 2 |
 | 29/12/2026 | Pasadas 3 a 6 y 8. Gráficos planos. Mensajes a dos paneles. Pruebas nuevas: `negocio`, `mensajes`, `estilos` |
+| 30/12/2026 | Portada nueva, Hoy según el día, cuerpo 24 con brazos y espalda, 238 fotos de ejercicios, Revisar seguidas |

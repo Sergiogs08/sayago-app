@@ -42,8 +42,9 @@ export function Centro() {
   useEffect(() => { const f = (e: KeyboardEvent) => teclas.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const gente = new Set(ps.map((p) => p.atletaId)).size, entrenan = d.atletas.filter((x) => enSemana(x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
   const callados = d.clientes.filter((c) => !c.consiente)
+  const revs = ps.filter((p) => p.clase === 'revision').length
   return <Lamina titulo="Radar" ancho={1520}><div className="centro-op" data-solo={solo || undefined}>
-    {!solo && <><header className="centro-cab"><h1>{gente === 0 ? 'Nadie te espera' : gente === 1 ? 'Te espera una persona' : `Te esperan ${gente} personas`}</h1><p className="suave">{entrenan} de {d.atletas.length} {d.atletas.length === 1 ? 'ha' : 'han'} entrenado esta semana.{callados.length > 0 && <> <Link href="/clientes" className="enlace">{callados.length === 1 ? `${callados[0]!.nombre} no ha dado su permiso` : `${callados.length} personas no han dado su permiso`}</Link></>}</p></header>
+    {!solo && <><header className="centro-cab"><h1>{gente === 0 ? 'Nadie te espera' : gente === 1 ? 'Te espera una persona' : `Te esperan ${gente} personas`}</h1><p className="suave">{entrenan} de {d.atletas.length} {d.atletas.length === 1 ? 'ha' : 'han'} entrenado esta semana.{callados.length > 0 && <> <Link href="/clientes" className="enlace">{callados.length === 1 ? `${callados[0]!.nombre} no ha dado su permiso` : `${callados.length} personas no han dado su permiso`}</Link></>}</p>{revs > 0 && <Link href="/equipo/revisar" className="boton principal centro-revisa">{revs === 1 ? 'Responder la revisión' : `Revisar ${revs} seguidas`}</Link>}</header>
       <Consulta q={v.q} pon={(q) => cambia({ q })} />
       <div className="centro-filtros" role="group" aria-label="Filtrar la cola">{GRUPOS.filter(([k]) => k === 'todo' || n[k] > 0).map(([k, tx]) => <button key={k} type="button" aria-pressed={g === k} onClick={() => cambia({ g: k, id: '' })}><b className="num">{n[k]}</b>{tx}</button>)}</div></>}
     {ts.length ? <div className="centro-cuerpo">

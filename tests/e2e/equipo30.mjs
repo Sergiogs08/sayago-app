@@ -1,6 +1,6 @@
 /* Un equipo inventado de 30 para medir el trabajo del preparador. Parte de las fichas de la demostración: las repite con otro nombre dentro del navegador, sin tocar la app ni el servidor.
    Reparto: 16 que evolucionan bien, 8 con ajustes habituales, 4 con cambios de peso y 2 que piden atención. A todos les falta la respuesta de su última revisión. */
-export const REPARTO = { bien: ['a01', 'a07', 'a09', 'a10', 'a12', 'a08'], ajuste: ['a03', 'a05', 'a06', 'a11'], cambio: ['a11', 'a06'], atencion: ['a02', 'a04'] }
+export const REPARTO = { bien: ['a01', 'a07', 'a09', 'a12', 'a08'], ajuste: ['a03', 'a05', 'a10'], cambio: ['a11', 'a06'], atencion: ['a02', 'a04'] }
 const N = 'Adrián Soler,Alba Quintana,Bruno Lago,Celia Duarte,Diego Ferrer,Elsa Marín,Fabio Rueda,Gema Luján,Iker Bravo,Inés Tovar,Jorge Peña,Julia Ramos,Kevin Sanz,Laia Vidal,León Castro,Lorena Gil,Mario Vega,Marta Ríos,Nico Parra,Noa Serra,Óscar Mena,Olga Prado,Pablo Rey,Raquel Sáez,Rubén Cano,Sonia Vera,Teo Nadal,Vera Pons,Víctor Leal,Zoe Arias'.split(',')
 /** Quién sale de qué ficha */
 export const EQUIPO = Object.entries({ bien: 16, ajuste: 8, cambio: 4, atencion: 2 }).flatMap(([t, n]) => Array.from({ length: n }, (_, i) => ({ t, de: REPARTO[t][i % REPARTO[t].length] }))).map((q, i) => ({ ...q, id: 'z' + String(i + 1).padStart(2, '0'), n: N[i] }))

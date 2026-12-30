@@ -79,27 +79,29 @@ function Sesiones({ semana }: { semana: string }) {
 }
 
 const EMPIEZA = ['Mantenemos el plan porque', 'Esta semana ajustamos', 'Antes de decidir, necesito saber']
-function Responder({ rev: r }: { rev: Rev }) {
+/** Contestar una revisión. Sola, o dentro de «Revisar seguidas», donde el borrador ya viene escrito y al enviar se pasa a la siguiente. */
+export function Responder({ rev: r, seguida }: { rev: Rev; seguida?: { /** se precarga; no se envía hasta pulsar */ borrador: string; hecho: () => void } }) {
   const { d, x } = useSujeto(), { avisar } = useMarco(), res = x.respuestas.get(r.id), id = r.id + '-resp', clave = `respuesta:${x.id}:${r.id}`, n1 = x.ficha.nombre.split(' ')[0]
   const [texto, editar] = useState(res?.texto ?? ''), [listo, habilitar] = useState(false), [estado, indicar] = useState(''), [ocupado, bloquear] = useState(false), original = useRef(res?.texto ?? ''), caja = useRef<HTMLTextAreaElement>(null)
   const { ps, todo } = useCola(), sig = revisiones(ps).find((p) => p.huella !== r.id), resto = todo.find((p) => p.huella !== r.id), distinto = original.current !== (res?.texto ?? ''), bloqueada = !listo || ocupado || distinto
   useEffect(() => {
-    let vivo = true
-    void d.borradorRevision(clave).then((raw) => { if (!vivo || !raw) return; const q = JSON.parse(raw) as { original: string; texto: unknown }; if (q.original === original.current && typeof q.texto === 'string') { editar(q.texto); indicar('Borrador recuperado.') } }).catch(() => { if (vivo) indicar('No se pudo leer el borrador.') }).finally(() => { if (vivo) habilitar(true) })
+    let vivo = true, suyo = false
+    void d.borradorRevision(clave).then((raw) => { if (!vivo || !raw) return; const q = JSON.parse(raw) as { original: string; texto: unknown }; if (q.original === original.current && typeof q.texto === 'string') { editar(q.texto); indicar('Borrador recuperado.'); suyo = true } }).catch(() => { if (vivo) indicar('No se pudo leer el borrador.') }).finally(() => { if (!vivo) return; if (!suyo && !original.current && seguida?.borrador) editar(seguida.borrador); habilitar(true) })
     return () => { vivo = false }
-  }, [d, clave])
+  }, [d, clave]) // eslint-disable-line
   const escribir = (t: string) => { editar(t); void d.borradorRevision(clave, t === original.current ? null : JSON.stringify({ original: original.current, texto: t })).then(() => indicar(t === original.current ? '' : 'Borrador guardado en este dispositivo.')).catch(() => indicar('No se pudo guardar el borrador.')) }
   const anade = (t: string) => { escribir(texto ? `${texto}\n\n${t}` : t); requestAnimationFrame(() => caja.current?.focus()) }
   const guardar = async () => {
     if (bloqueada || !texto.trim()) return; bloquear(true)
-    try { const t = texto.trim(); if (!await d.guardar('respuesta', id, x.id, { revisionId: r.id, texto: t, at: new Date().toISOString() })) return; original.current = t; editar(t); indicar(''); await d.borradorRevision(clave, null).catch(() => {}); avisar(d.conexion === 'sin-conexion' ? 'Respuesta guardada. Se envía al volver la conexión.' : 'Respuesta enviada.') } finally { bloquear(false) }
+    try { const t = texto.trim(); if (!await d.guardar('respuesta', id, x.id, { revisionId: r.id, texto: t, at: new Date().toISOString() })) return; original.current = t; editar(t); indicar(''); await d.borradorRevision(clave, null).catch(() => {}); avisar(d.conexion === 'sin-conexion' ? 'Respuesta guardada. Se envía al volver la conexión.' : 'Respuesta enviada.'); seguida?.hecho() } finally { bloquear(false) }
   }
   return <section className="pila rev-responde"><header><h2>{res ? `Lo que le has contestado` : `Contestar a ${n1}`}</h2>{res && <p className="suave chica" role="status">{d.modo === 'demo' ? 'Respuesta de demostración.' : d.registros.get(id)?.seq ? 'Enviada.' : 'Guardada en este dispositivo, pendiente de enviar.'}</p>}</header>
     {distinto && <div role="alert" className="pila junta"><p>La respuesta ha cambiado en otro dispositivo. Copia lo tuyo antes de cargar la versión actual.</p><button type="button" className="boton" onClick={() => { original.current = res?.texto ?? ''; escribir(original.current) }}>Cargar la versión actual</button></div>}
     {!res && !texto && <div className="fila envuelve"><button type="button" className="boton chico" disabled={bloqueada} onClick={() => anade(respuestaPropuesta(x, r, d.ejercicios))}>Escribirla con sus datos</button>{EMPIEZA.map((t) => <button key={t} type="button" className="enlace chica" disabled={bloqueada} onClick={() => anade(t + ' ')}>{t}…</button>)}</div>}
     <textarea ref={caja} className="entrada" aria-label={`Tu respuesta para ${x.ficha.nombre}`} rows={8} maxLength={3000} disabled={!listo || ocupado} value={texto} onChange={(e) => escribir(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void guardar() } }} />
-    <p className="fila entre suave chica" role="status"><span>{estado || 'Puedes corregirlo todo antes de enviarlo.'}</span>{texto.length > 2400 && <span>{texto.length} de 3000</span>}</p>
-    {(!res || texto !== res.texto) && <button type="button" className="boton principal lleno" title="Ctrl Enter" disabled={bloqueada || !texto.trim() || texto.trim() === res?.texto} onClick={() => void guardar()}>{res ? 'Guardar cambios' : 'Responder revisión'}</button>}
-    {res && texto === res.texto && !ocupado && (sig ? <Link className="boton principal lleno" href={sig.ir}>Siguiente: {sig.quien}</Link> : resto ? <><p className="suave chica">Revisiones al día.</p><Link className="boton principal lleno" href={resto.ir}>{resto.quien}. {resto.que}</Link></> : <Link className="boton principal lleno" href="/equipo">Todo al día. Volver al radar</Link>)}
+    <p className="fila entre suave chica" role="status"><span>{estado || (seguida?.borrador && texto === seguida.borrador ? 'Escrito con sus datos. Léelo y corrígelo: solo sale cuando lo envías.' : 'Puedes corregirlo todo antes de enviarlo.')}</span>{texto.length > 2400 && <span>{texto.length} de 3000</span>}</p>
+    {(!res || texto !== res.texto) && <button type="button" className="boton principal lleno" title="Ctrl Enter" disabled={bloqueada || !texto.trim() || texto.trim() === res?.texto} onClick={() => void guardar()}>{res ? 'Guardar cambios' : seguida ? 'Enviar y siguiente' : 'Responder revisión'}</button>}
+    {seguida && res && texto === res.texto && !ocupado && <button type="button" className="boton principal lleno" onClick={seguida.hecho}>Siguiente</button>}
+    {!seguida && res && texto === res.texto && !ocupado && (sig ? <Link className="boton principal lleno" href={sig.ir}>Siguiente: {sig.quien}</Link> : resto ? <><p className="suave chica">Revisiones al día.</p><Link className="boton principal lleno" href={resto.ir}>{resto.quien}. {resto.que}</Link></> : <Link className="boton principal lleno" href="/equipo">Todo al día. Volver al radar</Link>)}
   </section>
 }
