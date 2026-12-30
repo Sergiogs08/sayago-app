@@ -100,6 +100,7 @@ export function Hoy() {
     </>}>
       <div className="pila ancha">
         {!r && <Primeros />}
+        {parado && <MiPausa />}
         {nuevo && <section className="tarjeta pila junta"><h2>Conoce la app en cinco minutos</h2><p className="suave">Practicas con datos inventados, así que puedes tocarlo todo.</p><div className="fila"><Link href="/academia/bienvenida" className="boton chico">Empezar</Link><button type="button" className="enlace" onClick={() => { guardaAvance(d.usuario.id, (a) => ({ ...a, camino: 'luego' })); ponNuevo(false) }}>Ahora no</button></div></section>}
         {hora < 11 && !dd?.peso && !abierta ? [registros, mesa] : [mesa, registros]}
         <Espera>
@@ -114,7 +115,7 @@ export function Hoy() {
         </Espera>
         {tareas.length > 0 && <section><h2>{tareas.every((t) => t.repetir === 'diaria') ? 'Hábitos' : 'Tareas'}</h2><ul className="lista">{tareas.map((t) => <li key={t.id} className="fila" style={{ padding: '13px 0' }}><button type="button" className="casilla" role="checkbox" aria-checked={t.hecha} aria-label={t.titulo} onClick={() => void marcarTarea(d, x, t, !t.hecha)} /><div className="crece"><b>{t.titulo}</b>{(t.detalle || t.para || FREC[t.repetir]) && <p className="suave chica">{[t.detalle?.trim().replace(/\.$/, ''), FREC[t.repetir], t.para && `Para el ${corta(t.para)}`].filter(Boolean).join('. ')}</p>}{t.guia && 'voz' in t.guia && t.guia.voz && <VozCorta audio={t.guia.voz} clase="voz-tarea" nombre="Nota de voz de tu preparador" />}</div>{t.guia && !t.hecha && <button type="button" className="boton chico" aria-label={`Aprenderlo: ${t.titulo}`} onClick={() => entra({ ...('propia' in t.guia! ? { propia: t.guia.propia } : { leccion: t.guia!.leccion }), tarea: t.id, rol: 'atleta', modo: 'guia' })}>Aprenderlo</button>}</li>)}</ul></section>}
         {r && <Semana r={r} f={f} ses={ses} comenzar={(id) => void comenzar(id)} />}
-        {r && <Mas siempre t="Más opciones" q={dia || parado ? 'Vacaciones, lesiones y qué se anota' : 'Entrenar hoy, vacaciones y qué se anota'}>{!dia && !parado && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}<MiPausa /><Link href="/ajustes?ver=hoy" className="enlace">Elegir qué anoto y en qué orden</Link></Mas>}
+        {r && <Mas siempre t="Más opciones" q={parado ? 'Qué se anota y en qué orden' : dia ? 'Vacaciones, lesiones y qué se anota' : 'Entrenar hoy, vacaciones y qué se anota'}>{!dia && !parado && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}{!parado && <MiPausa />}<Link href="/ajustes?ver=hoy" className="enlace">Elegir qué anoto y en qué orden</Link></Mas>}
         <AvisoResumen /><AvisoInstalar /><ProponerAvisos />
       </div>
       {campo && <Dialogo titulo={REGISTROS[campo]} cerrar={() => abrirCampo(null)}>{campo === 'sueno' ? <Cifra fecha={f} k="sueno" paso={0.5} parte={metas?.sueno ?? 7.5} titulo="Sueño" ayuda="Horas de descanso" dec={1} max={24} /> : campo === 'peso' ? <Peso fecha={f} listo={() => abrirCampo(null)} /> : campo === 'estado' ? <div className="pila">{ESCALAS.map(([k, t, a, b]) => <Escala key={k} fecha={f} k={k} titulo={t} a={a} b={b} />)}</div> : <Pasos fecha={f} />}{campo !== 'peso' && <button type="button" className="boton principal lleno" onClick={() => abrirCampo(null)}>Listo</button>}</Dialogo>}

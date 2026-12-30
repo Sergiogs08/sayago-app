@@ -4,12 +4,13 @@ const ir = async (p, r) => { await p.evaluate((q) => { history.pushState({}, '',
 const es = (d) => new Date(Date.now() + d * 864e5).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Madrid' }) // el día de la app es el de España, no el de la máquina que prueba
 await enCada('pausa-atleta', async ({ p, foto }) => {
   await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click()
-  await p.getByRole('button', { name: /^¿Vacaciones/ }).click(); await foto('avisar')
+  const mas = async () => { const m = p.getByRole('button', { name: /^Más opciones/ }); await m.waitFor(); if (await m.getAttribute('aria-expanded') !== 'true') await m.click() } // en la vista sencilla, al final de Hoy
+  await mas(); await p.getByRole('button', { name: /^¿Vacaciones/ }).click(); await foto('avisar')
   await p.getByRole('radio', { name: 'Lesión' }).click(); await p.getByText('SAYAGO no hace diagnósticos').waitFor()
   await p.getByRole('textbox', { name: 'Último día' }).fill(es(-2)); assert.equal(await p.getByRole('button', { name: 'Avisar', exact: true }).isDisabled(), true)
   await p.getByRole('radio', { name: 'Vacaciones o viaje' }).click(); await p.getByRole('textbox', { name: 'Último día' }).fill(es(9)); await p.getByText(/^10 días/).waitFor()
   await p.getByRole('button', { name: 'Avisar', exact: true }).click(); await p.getByText('Tu preparador ya lo sabe.').waitFor(); await p.getByRole('heading', { name: 'De vacaciones', exact: true }).waitFor(); await foto('de-vacaciones')
-  await p.reload(); await p.getByRole('button', { name: 'Ya he vuelto' }).click(); await p.getByRole('button', { name: /^¿Vacaciones/ }).waitFor()
+  await p.reload(); await p.getByRole('button', { name: 'Ya he vuelto' }).click(); await mas(); await p.getByRole('button', { name: /^¿Vacaciones/ }).waitFor()
   // molesta: otro ejercicio y el preparador lo sabe
   await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.marcha').waitFor(); const antes = await p.locator('.cab h1').innerText()
   await p.locator('.cambia').click(); await p.getByRole('button', { name: 'Me molesta' }).click(); await p.getByRole('textbox', { name: 'Dónde y en qué momento' }).fill('Hombro derecho, al bajar.'); await foto('molesta')
