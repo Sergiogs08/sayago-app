@@ -16,7 +16,7 @@ const Rapidas = lazy(() => import('../equipo/Plantillas.tsx').then((m) => ({ def
 const dia = (s: string) => { const f = iso(new Date(s)); return f === hoy() ? 'Hoy' : corta(f) }
 const hora = (s: string) => new Date(s).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
-function Voz({ m }: { m: Mensaje }) { const { url, error } = useAdjunto(m); return error ? <span className="suave">{error}</span> : <audio controls preload="metadata" src={url || undefined} aria-label={`Nota de voz de ${reloj(m.adjunto!.dur ?? 0)}`} /> }
+export function Voz({ m }: { m: Mensaje }) { const { url, error } = useAdjunto(m); return error ? <span className="suave">{error}</span> : <audio controls preload="metadata" src={url || undefined} aria-label={`Nota de voz de ${reloj(m.adjunto!.dur ?? 0)}`} /> }
 function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
   const a = m.adjunto!, d = useDatos(), k = d.subidas.get(m.id), nombre = a.tipo === 'foto' ? 'Foto' : 'Vídeo'
   if (a.borrado) return <p className="borrado">{a.tipo === 'audio' ? 'Nota de voz borrada' : `${nombre} borrad${a.tipo === 'foto' ? 'a' : 'o'}`}</p>

@@ -12,9 +12,11 @@ import { Trazo } from '../ui/iconos.tsx'
 import { Lamina } from '../ui/piezas.tsx'
 import { Marca, Propuestas, RUTA } from './Analisis.tsx'
 import { revisiones, useCola } from './colas.ts'
+import { Antecedentes } from './Antecedentes.tsx'
 import { Decisiones } from './Decisiones.tsx'
 import { Memoria } from './Memoria.tsx'
 import { Responder } from './RevisionCoach.tsx'
+import { apunta } from './tiempos.ts'
 import './revisar.css'
 
 /** La tanda: quién estaba al empezar, por dónde va y cuánto se ha tardado en cada una. Sobrevive a abrir una ficha y volver. */
@@ -48,7 +50,7 @@ export function Revisar() {
       {va && <p className="suave num" role="status">{n ? `${n} ${n === 1 ? 'respondida' : 'respondidas'}. ${tiempo(hechas.reduce((a, b) => a + b, 0) / n)} de media.` : `${vivas.length} por responder.`}</p>}
       {total > 0 && <div className="tanda-barra" aria-hidden="true">{t.ids.map((id) => <i key={id} data-e={id in t.hechas || !vivas.some((q) => q.id === id) ? 'si' : id === va?.id ? 'va' : t.saltadas.includes(id) ? 'luego' : undefined} />)}</div>}
       {vivas.length > 1 && <div className="tanda-grupos" role="group" aria-label="Ir a un grupo">{VEREDICTOS.filter((v) => cuantos(v)).map((v) => <button key={v} type="button" aria-pressed={va?.p.v === v} onClick={() => { foco.current = true; ponT({ ...t, en: vivas.find((q) => q.p.v === v)!.id }) }}><b className="num">{cuantos(v)}</b>{DICE[v]}</button>)}</div>}</header>
-    {va ? <Sujeto id={va.x.id}><div ref={arriba} className="tanda-una"><Una key={va.id} r={va.r} p={va.p} hecho={() => pasa(va.id, { hechas: { ...t.hechas, [va.id]: Math.max(1, seg.current) } })} luego={() => pasa(va.id, { saltadas: [...t.saltadas, va.id] })} ultima={vivas.length === 1} /></div></Sujeto>
+    {va ? <Sujeto id={va.x.id}><div ref={arriba} className="tanda-una"><Una key={va.id} r={va.r} p={va.p} hecho={() => { apunta(d.usuario.id, 'revision', seg.current, ref); pasa(va.id, { hechas: { ...t.hechas, [va.id]: Math.max(1, seg.current) } }) }} luego={() => pasa(va.id, { saltadas: [...t.saltadas, va.id] })} ultima={vivas.length === 1} /></div></Sujeto>
       : <div className="pila tanda-fin">{n > 0 && <p className="grande">{n === 1 ? 'Has respondido una revisión' : `Has respondido ${n} revisiones`} en {tiempo(hechas.reduce((a, b) => a + b, 0))}.</p>}
         {vivas.length > 0 && <><p className="suave">{vivas.length === 1 ? 'Has dejado una para luego.' : `Has dejado ${vivas.length} para luego.`}</p><button type="button" className="boton principal" onClick={() => { foco.current = true; ponT({ ...t, saltadas: [], en: vivas[0]!.id }) }}>Seguir con {vivas.length === 1 ? 'ella' : 'ellas'}</button></>}
         <Link href="/equipo" className={vivas.length ? 'enlace' : 'boton principal'}>Volver al Radar</Link></div>}
@@ -56,8 +58,8 @@ export function Revisar() {
 }
 
 /** Una revisión en una sola pantalla: qué pasa, en qué se apoya y qué contestarle */
-function Una({ r, p, hecho, luego, ultima }: { r: ReturnType<typeof useSujeto>['x']['revisiones'][number]; p: Previa; hecho: () => void; luego: () => void; ultima: boolean }) {
-  const { d, x, base } = useSujeto(), [semilla, ponS] = useState<{ accion: string; motivo: string; k: string; dias: number }>(), a = balance(x, r.semana), b = balance(x, sumar(r.semana, -7)), previo = x.revisiones.filter((q) => q.semana < r.semana).at(-1)
+export function Una({ r, p, hecho, luego, ultima, pie }: { /** en la jornada, sus propias salidas */ pie?: React.ReactNode; r: ReturnType<typeof useSujeto>['x']['revisiones'][number]; p: Previa; hecho: () => void; luego: () => void; ultima: boolean }) {
+  const { d, x, base } = useSujeto(), [semilla, ponS] = useState<{ accion: string; motivo: string; k: string; dias: number }>(), a = balance(x, r.semana), b = balance(x, sumar(r.semana, -7)), previo = x.revisiones.filter((q) => q.semana < r.semana).at(-1), nuevas = x.medidas.filter((m) => m.fecha >= r.semana && m.fecha <= sumar(r.semana, 7))
   // donde hay que pensar, la caja empieza vacía: un borrador a un toque invita a enviarlo sin leer
   const piensa = p.v === 'atencion', borrador = piensa ? '' : respuestaPropuesta(x, r, d.ejercicios), dif = (n: number | null, m: number | null, dec = 1) => n === null || m === null || Math.abs(n - m) < 0.05 ? '' : signo(n - m, dec)
   const cifras: [string, string, string][] = [
@@ -69,8 +71,9 @@ function Una({ r, p, hecho, luego, ultima }: { r: ReturnType<typeof useSujeto>['
     <p className="panel-frase">{p.f.frase}</p>
     {(p.molestia || r.comentario) && <div className="rev-dice">{p.molestia && <blockquote className="aviso-molestia"><b>Molestias</b><p>{p.molestia}</p></blockquote>}{r.comentario && <blockquote className={p.pregunta ? 'aviso-molestia' : ''}><b>{p.pregunta ? 'Te pregunta' : 'Su comentario'}</b><p>{r.comentario}</p></blockquote>}</div>}
     <dl className="tanda-cifras">{cifras.map(([t, v, c]) => <div key={t}><dt>{t}</dt><dd className="num">{v ? <><b>{v}</b>{c && <span className="suave chica">{c}</span>}</> : <span className="suave chica">Sin datos</span>}</dd></div>)}</dl>
-    <p className="tanda-siente chica">{PREGUNTAS.map(([k, t]) => { const q = previo?.[k]; return <span key={k}>{t} <b className="num">{r[k]}</b>{q !== undefined && q !== r[k] && <span className="suave"> antes {q}</span>}</span> })}</p>
+    <p className="tanda-siente chica">{PREGUNTAS.map(([k, t]) => { const q = previo?.[k]; return <span key={k}>{t} <b className="num">{r[k]}</b>{q !== undefined && q !== r[k] && <span className="suave"> antes {q}</span>}</span> })}{a.pasos !== null && <span>Pasos <b className="num">{num(a.pasos, 0)}</b>{b.pasos !== null && Math.abs(a.pasos - b.pasos) >= 500 && <span className="suave"> antes {num(b.pasos, 0)}</span>}</span>}</p>
     <Memoria breve />
+    <section><h3>De dónde viene</h3><Antecedentes />{nuevas.length > 0 && <p className="chica"><Link href={`${base}/seguimiento/medidas`}>{nuevas.some((m) => Object.keys(m.fotos).length) ? 'Medidas y fotos' : 'Medidas'} del {nuevas.map((m) => corta(m.fecha)).join(' y ')}</Link></p>}</section>
     <section><h3>En qué se apoya</h3>{p.v === 'favorable' ? /* si todo va bien basta el titular; el dato está a un toque */ <ul className="tanda-bien">{p.pruebas.map((s) => <li key={s.id}><Link href={`${base}/${RUTA[s.ir]}`} title={`${s.detalle} ${s.periodo}`}>{s.titulo}</Link></li>)}</ul> : <ul className="senales">{p.pruebas.map((s) => <li key={s.id}><Link href={`${base}/${RUTA[s.ir]}`}><Marca t={s.tono} /><span><b>{s.titulo}</b><span className="chica">{s.detalle}</span><span className="suave chica">{s.periodo}</span></span></Link></li>)}</ul>}{p.falta.length > 0 && <p className="suave chica">Para fiarse más falta: {p.falta.join(', ')}.</p>}</section>
     {p.propuestas.some((q) => q.area !== 'mantener') && <details className="memoria tanda-valora"><summary><span><b>Qué valoraría</b><span className="suave chica">{p.propuestas.filter((q) => q.area !== 'mantener').map((q) => q.titulo).join('. ')}</span></span></summary><Propuestas x={x} f={{ ...p.f, propuestas: p.propuestas.filter((q) => q.area !== 'mantener') }} usar={(q) => ponS({ accion: q.area === 'dieta' ? 'Ajustar nutrición' : q.area === 'tecnica' ? 'Revisar técnica' : q.area === 'datos' ? 'Solicitar datos' : 'Ajustar entrenamiento', motivo: `${q.titulo}. ${q.porque.join(' ')}`.slice(0, 1000), k: q.id, dias: q.vuelve.dias })} /></details>}
     <div className="fila envuelve"><Link className="boton chico" href={`${base}/revision/${r.semana}`}>Revisión completa</Link><Link className="boton chico" href={`${base}/rutina`}>Rutina</Link><Link className="boton chico" href={`${base}/dieta`}>Dieta</Link></div>
@@ -79,6 +82,7 @@ function Una({ r, p, hecho, luego, ultima }: { r: ReturnType<typeof useSujeto>['
     {(piensa || p.pregunta) && <p className="tanda-ojo" role="note"><Trazo n="atencion" /><span>{piensa ? 'Esta pide leerla despacio: el borrador no se escribe solo.' : 'Te hace una pregunta. El borrador no la contesta: hazlo tú antes de enviar.'}</span></p>}
     <Responder rev={r} seguida={{ borrador, hecho }} />
     {!ultima && <button type="button" className="enlace" onClick={luego}>Dejar para luego</button>}
+    {pie}
     <Decisiones key={semilla?.k ?? ''} semana={r.semana} semilla={semilla} />
     <p className="suave chica teclas solo-ancho"><kbd>Ctrl</kbd> <kbd>Enter</kbd> enviar y seguir, <kbd>R</kbd> escribir, <kbd>J</kbd> dejar para luego</p>
   </aside></>

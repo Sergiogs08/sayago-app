@@ -242,6 +242,11 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Amplía a dos semanas.', en: 'boton:14 días', haz: 'pulsa' },
       { t: 'Los mensajes y los vídeos no están: no se pueden prever.', en: 'boton:14 días' },
     ] },
+    { id: 'tus-tiempos', t: 'Saber cuánto tardas', s: 'Tiempos reales por tipo de tarea y previsión de lo que queda.', desde: '/planificar', sale: ['/planificar'], nivel: 2, claves: 'tiempo tardo medir minutos carga trabajo prevision cuanto queda', pasos: [
+      { t: 'Abre tus tiempos.', en: 'css:.tiempos summary', haz: 'pulsa' },
+      { t: 'Se miden solos en la jornada y al revisar seguidas. Si cambias de app o dejas de tocar la pantalla, se paran.', en: 'css:.tiempos' },
+      { t: 'Llevas dos revisiones medidas. ¿Cuánto calcula la app que tardarás en las diez que quedan?', pregunta: { op: ['Diez veces la media de esas dos', 'Todavía nada: faltan medidas'], bien: 1, porque: 'Con menos de cinco no se estima. Dos casos no dicen cuánto tardas.' } },
+    ], criterio: 'Sirven para repartir la semana, no para ir más deprisa con quien necesita más rato.' },
     { id: 'repartir-revisiones', t: 'Repartir las revisiones', s: 'Que no caigan todas el domingo.', desde: '/planificar', sale: ['/planificar'], nivel: 2, claves: 'repartir revisiones dias domingo acumulan equilibrar', pasos: [
       { t: 'Doce revisiones caen el mismo día. Abre el reparto.', en: 'boton:Repartirlas en más días', haz: 'pulsa', hasta: 'boton:Cambiar el día' },
       { t: 'Añade el lunes.', en: 'boton:Lunes', haz: 'pulsa' },

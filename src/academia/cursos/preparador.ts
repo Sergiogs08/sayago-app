@@ -7,10 +7,20 @@ const RUT = ['/equipo/a01'], EQ = ['/equipo']
 export const CENTRO: Curso = { id: 'centro', t: 'Centro de operaciones', s: 'Decidir a quién atender primero y con qué datos.', rol: 'preparador', lecciones: [
   { id: 'radar', t: 'El radar: a quién atender primero', s: 'Cómo se ordena la cola y por qué.', desde: '/equipo', sale: EQ, claves: 'radar cola prioridad quien primero', pasos: [
     { t: 'El encabezado indica cuántas personas requieren algo de ti.', en: 'css:main h1' },
+    { t: 'Debajo, cuántas cosas son urgentes, cuáles son para hoy y cuáles pueden esperar.', en: 'css:.centro-prisas' },
     { t: 'La cola se ordena por urgencia. Las molestias van delante de los mensajes, y estos de los asuntos administrativos.', en: 'enlace:Carmen Soto' },
     { t: 'A la derecha, el motivo, los datos que lo sostienen y las acciones posibles.', en: ['enlace:Responder la revisión', 'enlace:Carmen Soto'] },
     { t: 'Una revisión con molestias y un pago vencido hace diez días. ¿Qué resuelves antes?', pregunta: { op: ['El pago', 'La revisión'], bien: 1, porque: 'La molestia puede cambiar la próxima sesión. El pago no empeora en una hora.' } },
   ], criterio: 'El orden es una propuesta basada en reglas. Tú conoces circunstancias que los datos no recogen.' },
+  { id: 'jornada', t: 'Empezar la jornada', s: 'Resolver una cosa tras otra sin volver al menú.', desde: '/equipo', sale: ['/equipo', '/equipo/jornada'], claves: 'jornada empezar trabajo seguido uno tras otro siguiente cliente rutina diaria retomar', pasos: [
+    { t: 'Ábrela.', en: ['enlace:Empezar jornada', 'enlace:Seguir la jornada'], haz: 'pulsa', hasta: 'titulo:Quedan' },
+    { t: 'Cuántas cosas quedan. La barra avanza con cada una.', en: 'titulo:Quedan' },
+    { t: 'Todo lo de una persona sale junto. Empieza quien tiene lo más urgente.', en: 'css:.jor-una h2' },
+    { t: 'Si algo pide calma, déjalo para el final de hoy.', en: 'boton:Para luego', haz: 'pulsa' },
+    { t: 'Si no toca hoy, posponlo con fecha.', en: 'boton:Posponer', haz: 'pulsa', hasta: 'boton:Mañana' },
+    { t: 'Cierra sin aplazar nada.', en: 'boton:Cerrar', haz: 'pulsa' },
+    { t: 'Sales a corregir un vídeo a mitad de la jornada. ¿Qué pasa con lo que llevabas?', pregunta: { op: ['Se pierde y hay que empezar otra vez', 'Sigue por donde ibas'], bien: 1, porque: 'Queda guardada en el dispositivo. Un botón te devuelve a ella, y en el Radar pone «Seguir la jornada».' } },
+  ], criterio: 'La app ordena y prepara. Contestar, aprobar y descartar lo haces tú.', error: 'Dejar una molestia para luego.' },
   { id: 'radar-filtros', t: 'Filtrar por tipo de tarea', s: 'Resolver en bloque revisiones, técnica o cobros.', desde: '/equipo', sale: EQ, claves: 'filtrar revisiones mensajes tecnica cobros bloque', pasos: [
     { t: 'Muestra solo las revisiones.', en: 'boton:Revisiones', haz: 'pulsa' },
     { t: 'Ahora la técnica.', pq: 'Agrupar tareas iguales evita cambiar de criterio y de herramienta con cada persona.', en: 'boton:Técnica', haz: 'pulsa' },

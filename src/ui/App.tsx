@@ -105,7 +105,7 @@ function Raiz() {
     localStorage.setItem('sayago-salida', '1'); localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
-    if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda') }
+    if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda'); localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')) }
     localStorage.removeItem('sayago-descanso'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
   // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes
@@ -118,10 +118,10 @@ function Raiz() {
   const [practica, ponPractica] = useState<{ a: Almacen; e: Practica; n: number; /** cada vez que se siembra */ s: number } | null>(null), [recorre, ponRecorre] = useState<Practica | null>(null), antes = useRef({ ruta: '/', y: 0 }), abierta = useRef<Almacen | null>(null)
   const siembra = useCallback(async (e: Practica, n: number) => {
     const [m, q] = await Promise.all([import('../datos/demo.ts'), import('../academia/escenario.ts')]); abierta.current?.cerrar()
-    const a = await Almacen.abrir('demo', usuarioDemo(e.rol), () => q.escenario(m.datosDemo(), e.leccion), m.MUESTRAS, BASE_PRACTICA); abierta.current = a; fijarAlmacen(a); ponPractica({ a, e, n, s: Date.now() })
+    const a = await Almacen.abrir('demo', usuarioDemo(e.rol), () => q.escenario(m.datosDemo(), e.leccion), m.MUESTRAS, BASE_PRACTICA); abierta.current = a; localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')); fijarAlmacen(a); ponPractica({ a, e, n, s: Date.now() })
   }, [])
   const dejar = useCallback(() => {
-    abierta.current?.cerrar(); abierta.current = null; devuelve(); aplicarTema(); descanso.releer(); fijarAlmacen(almacen); ponPractica(null); ir(antes.current.ruta, { replace: true })
+    abierta.current?.cerrar(); abierta.current = null; devuelve(); dispatchEvent(new Event('sayago-releer')); aplicarTema(); descanso.releer(); fijarAlmacen(almacen); ponPractica(null); ir(antes.current.ruta, { replace: true })
     const y = antes.current.y; if (y) { let n = 0; const f = () => { const h = document.querySelector('.cuerpo-hoja'); if (h) h.scrollTop = y; if (n++ < 12 && h?.scrollTop !== y) requestAnimationFrame(f) }; requestAnimationFrame(f) }
   }, [almacen, ir])
   useEffect(() => { if (almacen && !abierta.current && devuelve()) { aplicarTema(); ir('/', { replace: true }) } }, [almacen]) // eslint-disable-line -- se cerró la app en plena práctica
@@ -150,7 +150,7 @@ const ATLETA: Destino[] = [['/hoy','Hoy','hoy'],['/entreno','Entreno','entreno']
 function activa(ruta: string, r: string, prep: boolean) {
   const v = vistasDe(ruta, prep); if (v) return r === (ruta === '/estudio' && innerWidth >= 900 ? ruta : v.de)
   if (/^\/equipo\/[^/]+\/estudio/.test(ruta)) return r === '/estudio'
-  if (ruta === '/equipo/revisar') return r === '/equipo'
+  if (ruta === '/equipo/jornada' || ruta === '/equipo/revisar') return r === '/equipo'
   if (ruta.startsWith('/equipo/')) return r === '/clientes'
   if (ruta === '/progreso/logros' || ruta.startsWith('/arena')) return r === '/arena'
   if (/^\/(dia|cuestionario)(\/|$)/.test(ruta)) return r === '/hoy'

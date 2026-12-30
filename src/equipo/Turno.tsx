@@ -7,17 +7,20 @@ import { FotoEj } from '../ui/FotoEj.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Dialogo } from '../ui/piezas.tsx'
 import { siguiente, useCola } from './colas.ts'
+import { useJornada } from './jornada.ts'
+import { hoy } from '../dominio/fechas.ts'
 
 /** Desde dónde se resuelve algo: la ficha de alguien, su conversación, el estudio o un pago abierto desde un aviso */
 const persona = (ruta: string) => /^\/(?:equipo|mensajes)\/([^/]+)/.exec(ruta)?.[1]
 /** Al resolver algo, lo siguiente queda a un toque: se despacha la mañana sin volver al Radar cada vez */
 export function Siguiente() {
+  const enJornada = !!useJornada(hoy(), useDatos().usuario.id)?.fuera
   const { ps, todo } = useCola(), [ruta] = useLocation(), busca = useSearch(), antes = useRef(new Set(todo.map((p) => p.id))), [ver, ponVer] = useState(false), quien = persona(ruta), dentro = !!quien || (ruta === '/negocio' && /(^|&)de=/.test(busca)), ids = todo.map((p) => p.id).join()
   useEffect(() => { const n = new Set(todo.map((p) => p.id)); if (dentro && [...antes.current].some((q) => !n.has(q))) ponVer(true); antes.current = n }, [ids]) // eslint-disable-line
   // al salir a la lista o entrar en otra pantalla ya ha cumplido
   useEffect(() => { ponVer(false) }, [ruta, busca])
   // la revisión lleva su propio «Siguiente» junto a la respuesta
-  if (!ver || !dentro || ruta.includes('/revision/') || ruta === '/equipo/revisar') return null
+  if (enJornada || !ver || !dentro || ruta.includes('/revision/') || ruta === '/equipo/revisar' || ruta === '/equipo/jornada') return null
   const p = siguiente(ps, todo, quien), suyo = p && p.atletaId === quien, n = new Set(todo.map((q) => q.atletaId)).size
   return <div className="siguiente" role="status">{p ? <><Link href={p.ir} className="fila-boton"><span className="crece"><span className="suave chica">{suyo ? 'De la misma persona' : n === 1 ? 'Solo queda una persona' : `Quedan ${n} personas. La siguiente`}</span><br /><b>{p.quien}.</b> {p.que}</span><Trazo n="delante" /></Link></> : <Link href="/equipo" className="fila-boton"><span className="crece"><b>Todo resuelto.</b><br /><span className="suave chica">Nadie está esperando nada de ti.</span></span><Trazo n="delante" /></Link>}</div>
 }

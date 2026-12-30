@@ -1,7 +1,7 @@
 import { pautaDe, semanasDe } from '../dominio/bloque.ts'
 import type { Rutina } from '../dominio/tipos.ts'
 import type { Expediente } from '../dominio/analisis.ts'
-import { revisionPendiente } from '../dominio/analisis.ts'
+import { diaDe, esperaRevision } from '../dominio/trabajo.ts'
 import { lunes, sumar } from '../dominio/fechas.ts'
 import { proximoControl } from '../dominio/seguimiento.ts'
 
@@ -22,9 +22,9 @@ export function agenda(xs:Expediente[],hoy:string,offset:number){
    if(fecha && fecha>=inicio && fecha<=fin)eventos.push({fecha,nombre:x.ficha.nombre,url:'/equipo/'+x.id+'/'+ruta,titulo})
   }
   const rev=x.revisiones.find(r=>r.semana===inicio)
-  const fecha=sumar(inicio,(x.ficha.diaRevision??7)-1)
+  const fecha=sumar(inicio,diaDe(x)-1)
   if(rev)add(fecha,x.respuestas.has(rev.id)?'Revisión respondida':'Responder revisión','revision/'+inicio)
-  else if(revisionPendiente(x,fecha))add(fecha,fecha<hoy?'Sin recibir':'Revisión prevista','revision')
+  else if(esperaRevision(x,fecha))add(fecha,fecha<hoy?'Sin recibir':'Revisión prevista','revision')
   for(const o of x.objetivos??[])if(o.estado==='abierto'&&o.para)add(o.para,'Objetivo: '+o.titulo,'tareas')
   add(x.rutina?.hasta,'Fin de rutina','rutina')
   add(x.siguiente?.contenido.bloque?.inicio,'Inicio del bloque','rutina')

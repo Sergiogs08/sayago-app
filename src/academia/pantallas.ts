@@ -149,13 +149,17 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   // ——— Preparador ———
   { id: 'radar', rol: 'preparador', t: 'Radar', ir: '/equipo', r: /^\/equipo$/, que: [
-    ['titulo:Te esperan', 'Cuántas personas necesitan algo de ti hoy.'], ['enlace:Revisar', 'Responde las revisiones una detrás de otra, sin volver a la lista.'],
+    ['titulo:Te esperan', 'Cuántas personas necesitan algo de ti hoy.'], ['css:.centro-prisas', 'Cuántas cosas corren prisa, cuáles son para hoy y cuáles pueden esperar.'], [['enlace:Empezar jornada', 'enlace:Seguir la jornada'], 'Te lleva de una cosa a la siguiente, con lo necesario para resolver cada una.'], ['enlace:Revisar', 'Responde las revisiones una detrás de otra, sin volver a la lista.'],
     ['campo:Pregunta sobre tu equipo', 'Pregunta con frases normales, como «quién duerme menos de seis horas». Responde con sus datos y se puede guardar.'],
     ['boton:9Todo', 'Los tipos de tarea. Toca uno para ver solo esos casos.'], [['css:.cola li', 'enlace:Carmen Soto'], 'Una fila por persona, con lo más urgente. El orden es de más a menos prioridad.'],
     ['boton:Posponer o descartar', 'Aparta un aviso hasta otro día o quítalo. Se puede recuperar.'], ['boton:Concentrarme', 'Deja una sola persona en pantalla.'],
   ] },
+  { id: 'jornada', rol: 'preparador', t: 'Jornada', ir: '/equipo/jornada', r: /^\/equipo\/jornada$/, que: [
+    ['titulo:Quedan', 'Las cosas que siguen esperando. Puedes cerrar la app: al volver sigues por donde ibas.'], ['css:.jor-una h2', 'De quién se trata. Todo lo suyo sale junto, para no cambiar de persona a cada paso.'], ['css:.jor-una textarea', 'Se contesta aquí mismo. Nada sale hasta que lo envías.'],
+    ['boton:Para luego', 'La deja para el final de hoy.'], ['boton:Posponer', 'La aparta hasta mañana, tres días o una semana.'], ['boton:Descartar', 'La quita. Si pasa algo nuevo, vuelve a salir.'], ['boton:Siguiente persona', 'Deja todo lo de esta persona para luego.'],
+  ] },
   { id: 'revisar', rol: 'preparador', t: 'Revisar seguidas', ir: '/equipo/revisar', r: /^\/equipo\/revisar$/, que: [
-    ['titulo:1 de', 'Cuántas quedan. Puedes dejarlo y seguir más tarde.'], ['titulo:En qué se apoya', 'Los datos que hay detrás del análisis. Cada uno abre su pantalla.'], ['boton:Qué valoraría', 'Lo que propone y con qué límites. No cambia nada del plan.'],
+    ['titulo:1 de', 'Cuántas quedan. Puedes dejarlo y seguir más tarde.'], ['titulo:De dónde viene', 'Lo último que decidiste y lo último que cambiaste, con lo que ha pasado desde entonces.'], ['titulo:En qué se apoya', 'Los datos que hay detrás del análisis. Cada uno abre su pantalla.'], ['boton:Qué valoraría', 'Lo que propone y con qué límites. No cambia nada del plan.'],
     ['boton:Escribirla con sus datos', 'Prepara un borrador con sus cifras. No sale hasta que tú lo envías.'], ['campo:Tu respuesta', 'Tu respuesta. Si hay molestias, empieza vacía a propósito.'], ['boton:Enviar y siguiente', 'Envía y pasa a la persona siguiente.'], ['boton:Anotar una decisión', 'Deja constancia de lo que has decidido y cuándo volver a mirarlo.'],
   ] },
   { id: 'clientes', rol: 'preparador', t: 'Clientes', ir: '/clientes', r: /^\/clientes$/, que: [
@@ -163,7 +167,7 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   { id: 'planificar', rol: 'preparador', t: 'Planificar', ir: '/planificar', r: /^\/planificar$/, que: [
     ['titulo:Lo que viene', 'El trabajo previsto por días. No incluye mensajes ni vídeos, que no se pueden prever.'], ['boton:14 días', 'Mira más lejos: 7, 14 o 30 días.'], ['boton:Repartirlas en más días', 'Propone repartir las revisiones que caen juntas. Ves el resultado antes de aceptar.'],
-    ['boton:Preparar los borradores', 'Deja en borrador la continuación de los planes que se acaban. Se aprueban uno a uno.'], ['titulo:Próximas diez semanas', 'Hasta dónde llega la rutina de cada persona, cuándo descarga y cuándo termina la dieta.'],
+    ['css:.tiempos summary', 'Cuánto tardas de verdad en cada clase de tarea. Se mide solo y se queda en este dispositivo.'], ['boton:Preparar los borradores', 'Deja en borrador la continuación de los planes que se acaban. Se aprueban uno a uno.'], ['titulo:Próximas diez semanas', 'Hasta dónde llega la rutina de cada persona, cuándo descarga y cuándo termina la dieta.'],
   ] },
   { id: 'biblioteca', rol: 'preparador', t: 'Biblioteca', ir: '/biblioteca', r: /^\/biblioteca$/, que: [
     ['boton:Crear ejercicio', 'Añade un ejercicio tuyo, con sus músculos y sus indicaciones.'], ['boton:Alimentos', 'Los alimentos y sus valores por cien gramos.'], ['campo:Buscar', 'Busca por nombre, músculo o material. También entiende nombres en inglés.'], ['boton:Pecho', 'Filtra por grupo.'], ['boton:Ver ejecución', 'La demostración, igual que la ve el asesorado.'],

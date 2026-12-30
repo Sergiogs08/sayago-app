@@ -16,6 +16,10 @@ export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'renovar' | 'revi
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string; /** qué lo provoca: apartado esto, si pasa otra cosa vuelve a salir */ huella: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
+/** Qué prisa tiene de verdad. Urgente es una molestia, un plan caducado o alguien que lleva días esperando; una revisión de ayer no lo es. */
+export type Prisa = 'urgente' | 'hoy' | 'espera'
+export const prisa = (p: Pick<Pendiente, 'urgencia'>): Prisa => p.urgencia >= 80 ? 'urgente' : p.urgencia >= 50 ? 'hoy' : 'espera'
+export const PRISAS: Record<Prisa, string> = { urgente: 'Urgente', hoy: 'Para hoy', espera: 'Puede esperar' }
 const DIA = 864e5, dias = (n: number) => n === 1 ? '1 día' : `${n} días`
 
 /**
@@ -60,15 +64,17 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     // diez días antes: da tiempo a hablarlo sin prisas
     const ren = renovaciones([x], ref, 10)[0]; if (ren) ps.push({ id: `${x.id}:renovar:${ren.a.hasta}`, atletaId: x.id, clase: 'renovar', urgencia: ren.vencido ? 44 : 36, quien, que: ren.vencido ? 'Lo acordado ha terminado' : 'Termina lo acordado', detalle: `${ren.vencido ? 'Terminó' : 'Termina'} el ${corta(ren.a.hasta!)}. Habla con ${quien.split(' ')[0]} y apunta si sigue.`, ir: enlaceAcuerdo(x.id), huella: ren.a.hasta! })
     if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes', sin.at(-1)!.id)
-    const lleva = x.ficha.servicio ?? 'completo'
+    const lleva = x.ficha.servicio ?? 'completo', faltan: string[] = [], leer = ps.some((p) => p.atletaId === x.id && p.clase === 'cuestionario')
     for (const tipo of ['rutina', 'dieta'] as const) {
       const b = x.planes.findLast((p) => p.tipo === tipo && p.estado === 'borrador'), act = tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, toca = lleva === 'completo' || (lleva === 'entreno') === (tipo === 'rutina')
       const queda = act?.hasta ? diasEntre(ref, act.hasta) : null, vence = queda !== null && queda <= ANTES && toca
-      const prisa = !act && toca ? 78 : vence ? (queda < 0 ? 84 : 50 + (ANTES - queda) * 4) : 0
-      if (b) { const n = Math.max(0, diasEntre(iso(new Date(b.creado)), ref)); add('borrador', b.id, Math.max(prisa, 40 + Math.min(30, n * 4)), `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} sin aprobar`, !act ? `Es la primera: hasta que la apruebes no tiene ${tipo}.` : vence ? `La que tiene ${queda < 0 ? 'ha caducado' : 'está a punto de caducar'}.` : `Borrador de ${hace(iso(new Date(b.creado)), ref)}.`, `/${tipo}`) }
-      else if (!act && toca) add('sin-plan', tipo, prisa, `Sin ${tipo}`, `Cliente desde ${hace(x.ficha.alta, ref)}. ${x.inicial?.enviada ? 'Ya ha respondido el cuestionario.' : 'Todavía no ha respondido el cuestionario.'}`, `/${tipo}`)
-      else if (vence) add('caduca', act!.id, prisa, `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} ${queda < 0 ? 'caducada' : 'a punto de caducar'}`, queda < 0 ? `Terminó el ${corta(act!.hasta!)}.` : queda === 0 ? 'Termina hoy.' : `Le ${queda === 1 ? 'queda' : 'quedan'} ${dias(queda)}, hasta el ${corta(act!.hasta!)}.`, `/${tipo}`)
+      const corre = !act && toca ? 78 : vence ? (queda < 0 ? 84 : 50 + (ANTES - queda) * 4) : 0
+      if (b) { const n = Math.max(0, diasEntre(iso(new Date(b.creado)), ref)); add('borrador', b.id, Math.max(corre, 40 + Math.min(30, n * 4)), `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} sin aprobar`, !act ? `Es la primera: hasta que la apruebes no tiene ${tipo}.` : vence ? `La que tiene ${queda < 0 ? 'ha caducado' : 'está a punto de caducar'}.` : `Borrador de ${hace(iso(new Date(b.creado)), ref)}.`, `/${tipo}`) }
+      else if (!act && toca) faltan.push(tipo)
+      else if (vence) add('caduca', act!.id, corre, `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} ${queda < 0 ? 'caducada' : 'a punto de caducar'}`, queda < 0 ? `Terminó el ${corta(act!.hasta!)}.` : queda === 0 ? 'Termina hoy.' : `Le ${queda === 1 ? 'queda' : 'quedan'} ${dias(queda)}, hasta el ${corta(act!.hasta!)}.`, `/${tipo}`)
     }
+    // Una persona sin plan es una sola cosa que hacer, no una por plan. Con el cuestionario por leer, eso va antes; sin cuestionario no se le puede preparar nada, así que no corre tanta prisa.
+    if (faltan.length && !leer) { const ya = x.inicial?.enviada, lleva = Math.max(0, diasEntre(ya ? iso(new Date(ya)) : x.ficha.alta, ref)); add('sin-plan', faltan.length > 1 ? 'plan' : faltan[0]!, ya ? 78 + Math.min(14, lleva * 2) : 52 + Math.min(20, lleva * 2), `Sin ${faltan.join(' ni ')}`, `Cliente desde ${hace(x.ficha.alta, ref)}. ${ya ? 'Ya ha respondido el cuestionario.' : 'Todavía no ha respondido el cuestionario.'}`, `/${faltan[0]}`) }
     // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.
     const desde = [x.rutina?.aprobado, x.dieta?.aprobado].filter((q): q is string => !!q).map((q) => iso(new Date(q))).sort()[0]
     if (desde) {

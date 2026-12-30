@@ -4,7 +4,7 @@ import { useDatos } from '../datos/almacen.ts'
 import { enSemana, semanaDe } from '../dominio/analisis.ts'
 import { corta, hoy, num } from '../dominio/fechas.ts'
 import { decisiones } from '../dominio/decisiones.ts'
-import type { ClasePendiente, Pendiente } from '../dominio/pendientes.ts'
+import { prisa, PRISAS, type Pendiente } from '../dominio/pendientes.ts'
 import { GraficoEquipo } from '../graficos/Graficos.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { useMedia } from '../ui/contexto.tsx'
@@ -16,10 +16,11 @@ import { Calendario } from './Calendario.tsx'
 import { cuentas, GRUPOS, turnos, type Turno } from './centro.ts'
 import { cambiaVista, useVista, visibles } from './colas.ts'
 import { Consulta } from './Consulta.tsx'
+import { HACER } from './hacer.ts'
+import { useJornada } from './jornada.ts'
 import { Hechos } from './Hechos.tsx'
 import './centro.css'
 
-const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago', renovar: 'Ver lo acordado', validar: 'Validar lo que ha grabado', tecnica: 'Corregir la serie', duda: 'Resolver su duda', remirar: 'Ver su técnica', 'sin-grabar': 'Ver la corrección' }
 const TONO = { alerta: 'alerta', revisar: 'mira', bien: 'bien', 'sin-datos': 'falta' } as const
 const BLOQUES = [['calendario', 'Calendario'], ['actividad', 'Actividad del equipo'], ['cobros', 'Pagos y renovaciones']] as const
 
@@ -43,13 +44,13 @@ export function Centro() {
   useEffect(() => { const f = (e: KeyboardEvent) => teclas.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const gente = new Set(ps.map((p) => p.atletaId)).size, entrenan = d.atletas.filter((x) => enSemana(x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
   const callados = d.clientes.filter((c) => !c.consiente)
-  const revs = ps.filter((p) => p.clase === 'revision').length
+  const j = useJornada(ref, d.usuario.id), revs = ps.filter((p) => p.clase === 'revision').length
   return <Lamina titulo="Radar" ancho={1760}><div className="centro-op" data-solo={solo || undefined}>
-    {!solo && <><header className="centro-cab"><div><h1>{gente === 0 ? 'Nadie te espera' : gente === 1 ? 'Te espera una persona' : `Te esperan ${gente} personas`}</h1><p className="suave">{entrenan} de {d.atletas.length} {d.atletas.length === 1 ? 'ha' : 'han'} entrenado esta semana.{gente > 0 && n.todo > gente && ` ${n.todo - gente === 1 ? 'Otra persona, sin tareas, tiene' : `Otras ${n.todo - gente}, sin tareas, tienen`} una señal que mirar.`}{callados.length > 0 && <> <Link href="/clientes" className="enlace">{callados.length === 1 ? `${callados[0]!.nombre} no ha dado su permiso` : `${callados.length} personas no han dado su permiso`}</Link></>}</p></div>{revs > 0 && <Link href="/equipo/revisar" className="boton principal centro-revisa">{revs === 1 ? 'Responder la revisión' : `Revisar ${revs} seguidas`}</Link>}</header>
+    {!solo && <><header className="centro-cab"><div><h1>{gente === 0 ? 'Nadie te espera' : gente === 1 ? 'Te espera una persona' : `Te esperan ${gente} personas`}</h1>{ps.length > 0 && <dl className="centro-prisas">{(['urgente', 'hoy', 'espera'] as const).map((k) => <div key={k} data-p={k}><dt>{PRISAS[k]}</dt><dd className="num">{ps.filter((p) => prisa(p) === k).length}</dd></div>)}{j && j.hechas.length > 0 && <div data-p="hecho"><dt>{j.hechas.length === 1 ? 'Hecha' : 'Hechas'}</dt><dd className="num">{j.hechas.length}</dd></div>}</dl>}<p className="suave">{entrenan} de {d.atletas.length} {d.atletas.length === 1 ? 'ha' : 'han'} entrenado esta semana.{gente > 0 && n.todo > gente && ` ${n.todo - gente === 1 ? 'Otra persona, sin tareas, tiene' : `Otras ${n.todo - gente}, sin tareas, tienen`} una señal que mirar.`}{callados.length > 0 && <> <Link href="/clientes" className="enlace">{callados.length === 1 ? `${callados[0]!.nombre} no ha dado su permiso` : `${callados.length} personas no han dado su permiso`}</Link></>}</p></div>{ps.length > 0 && <div className="centro-empieza"><Link href="/equipo/jornada" className="boton principal">{j && (j.hechas.length || j.luego.length) ? 'Seguir la jornada' : 'Empezar jornada'}</Link>{revs > 1 && <Link href="/equipo/revisar" className="boton centro-revisa">Revisar {revs} seguidas</Link>}</div>}</header>
       <Consulta q={v.q} pon={(q) => cambia({ q })} />
       <div className="centro-filtros" role="group" aria-label="Filtrar la cola">{GRUPOS.filter(([k]) => k === 'todo' || n[k] > 0).map(([k, tx]) => <button key={k} type="button" aria-pressed={g === k} onClick={() => cambia({ g: k, id: '' })}><b className="num">{n[k]}</b>{tx}</button>)}</div></>}
     {ts.length ? <div className="centro-cuerpo">
-      {!solo && <section ref={cola} className="centro-cola" aria-label="Pendiente de mí"><ul className="pendientes">{ts.map((q) => <Uno key={q.id} t={q} apartar={apartar} ancho={ancho} ya={ancho && q.id === t?.id} elige={ancho && q.id !== t?.id ? () => cambia({ id: q.id }) : undefined} />)}</ul></section>}
+      {!solo && <section ref={cola} className="centro-cola" aria-label="Pendiente de mí"><ul className="pendientes">{ts.map((q, k) => <Uno key={q.id} t={q} grupo={grupoDe(q) !== (k ? grupoDe(ts[k - 1]!) : '') ? grupoDe(q) : undefined} apartar={apartar} ancho={ancho} ya={ancho && q.id === t?.id} elige={ancho && q.id !== t?.id ? () => cambia({ id: q.id }) : undefined} />)}</ul></section>}
       {(ancho || solo) && t && <Panel key={t.id} t={t} apartar={apartar} solo={solo} pos={`${i + 1} de ${ts.length}`} concentrar={() => concentrar(!solo)} antes={i > 0 ? () => mueve(-1) : undefined} despues={i < ts.length - 1 ? () => mueve(1) : undefined} />}
     </div> : <p role="status" className="grande">Sin tareas pendientes. Ninguna señal que mirar.</p>}
     {!solo && <><Apartados />{ve('calendario') && <Calendario />}
@@ -60,9 +61,11 @@ export function Centro() {
   </div></Lamina>
 }
 
-function Uno({ t, ya, ancho, elige, apartar }: { t: Turno; apartar: (p: Pendiente) => void; ya: boolean; ancho: boolean; elige?: (() => void) | undefined }) {
+/** En qué parte de la cola cae: lo más urgente de esa persona, o «Conviene mirar» si nadie pide nada pero sus datos avisan */
+const grupoDe = (t: Turno) => t.ps[0] ? PRISAS[prisa(t.ps[0])] : 'Conviene mirar'
+function Uno({ t, ya, ancho, elige, apartar, grupo }: { /** encabeza su parte de la cola */ grupo?: string | undefined; t: Turno; apartar: (p: Pendiente) => void; ya: boolean; ancho: boolean; elige?: (() => void) | undefined }) {
   const [abre, pon] = useState(false), [p, ...resto] = t.ps, que = resto.map((q) => q.que).join('. '), s = t.f.senales.find((q) => q.tono === 'alerta') ?? t.f.senales[0]
-  return <li data-id={t.id} data-clase={p?.clase ?? 'senal'}><Link href={p?.ir ?? `/equipo/${t.id}`} aria-current={ya || undefined} onClick={(e) => { if (elige && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); elige() } }}>
+  return <li data-id={t.id} data-clase={p?.clase ?? 'senal'}>{grupo && <h3 className="cola-grupo">{grupo}</h3>}<Link href={p?.ir ?? `/equipo/${t.id}`} aria-current={ya || undefined} onClick={(e) => { if (elige && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); elige() } }}>
     <Marca t={TONO[t.f.estado]} /><span><b>{t.x.ficha.nombre}</b><span>{p?.que ?? s?.titulo}</span><span className="suave chica recorta">{p?.detalle ?? s?.detalle}</span></span>{ancho && resto.length > 0 && <span className="suave chica fijo" title={que}>y {resto.length} más</span>}</Link>
     {/* con el análisis al lado, el resto se ve allí; en el móvil se abre aquí mismo */ !ancho && p && <div className="cola-mas"><button type="button" className="mando" aria-label={`Posponer o descartar: ${p.que}, ${t.x.ficha.nombre}`} onClick={() => apartar(p)}><Trazo n="reloj" /></button>{resto.length > 0 && <button type="button" className="enlace chica fijo" title={que} aria-expanded={abre} aria-label={abre ? `Menos, de ${t.x.ficha.nombre}` : `y ${resto.length} más, de ${t.x.ficha.nombre}`} onClick={() => pon(!abre)}>{abre ? 'Menos' : `y ${resto.length} más`}</button>}</div>}{!ancho && abre && <ul className="resto">{resto.map((q) => <li key={q.id}><Link href={q.ir}><span><b>{q.que}</b><span className="suave chica">{q.detalle}</span></span></Link><button type="button" className="mando" aria-label={`Posponer o descartar: ${q.que}, ${t.x.ficha.nombre}`} onClick={() => apartar(q)}><Trazo n="reloj" /></button></li>)}</ul>}</li>
 }

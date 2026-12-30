@@ -7,10 +7,13 @@ import { Dialogo } from '../ui/piezas.tsx'
 const id = (p: Pendiente) => `${p.atletaId}:apl:${claveAparte(p)}`
 const recuperar = (d: Almacen, p: Pendiente) => d.borrar('aplazada', id(p))
 
+/** Aparta y deja deshacerlo. Devuelve si se ha guardado. */
+export async function aparta(d: Almacen, avisar: ReturnType<typeof useMarco>['avisar'], p: Pendiente, hasta: string, dice: string) { const ok = await d.guardar('aplazada', id(p), p.atletaId, { clave: claveAparte(p), hasta }); if (ok) avisar(dice, { texto: 'Deshacer', hacer: () => void recuperar(d, p) }); return ok }
+
 /** Quitar algo de la cola sin resolverlo: hasta un día, o del todo. Solo lo ve el preparador y se puede deshacer. */
 export function Apartar({ p, cerrar }: { p: Pendiente; cerrar: () => void }) {
   const d = useDatos(), { avisar } = useMarco(), ref = hoy()
-  const hasta = async (h: string, t: string) => { cerrar(); if (await d.guardar('aplazada', id(p), p.atletaId, { clave: claveAparte(p), hasta: h })) avisar(t, { texto: 'Deshacer', hacer: () => void recuperar(d, p) }) }
+  const hasta = async (h: string, t: string) => { cerrar(); await aparta(d, avisar, p, h, t) }
   return <Dialogo titulo={p.que} cerrar={cerrar}><p className="suave">{p.quien}. {p.detalle}</p>
     <ul className="lista">{[[1, 'Mañana'], [3, 'En tres días'], [7, 'En una semana']].map(([n, t]) => <li key={n}><button type="button" className="fila-boton baja" onClick={() => void hasta(sumar(ref, (n as number) - 1), `Vuelve el ${corta(sumar(ref, n as number))}.`)}><b className="crece">{t}</b><span className="suave">{corta(sumar(ref, n as number))}</span></button></li>)}
       {descartable(p) && <li><button type="button" className="fila-boton baja" onClick={() => void hasta(NUNCA, 'Descartado.')}><span className="crece"><b>Descartar</b><br /><span className="suave chica">No vuelve a salir por esto. Si pasa algo nuevo, sí.</span></span></button></li>}</ul></Dialogo>

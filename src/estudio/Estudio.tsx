@@ -1,3 +1,4 @@
+import { laJornada } from '../equipo/jornada.ts'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
@@ -27,7 +28,7 @@ export function Estudio({ que }: { que: string }) {
   useSolo()
   const abierto = previa ?? x.correcciones.find((c) => c.tomaId === tomaId && c.estado === 'borrador')
   if (!toma || toma.sinVideo) return createPortal(<main className="estudio"><div className="estudio-nada"><p>{toma ? 'El vídeo de esta serie se liberó para ahorrar espacio.' : 'Este vídeo ya no está.'}</p><button type="button" className="boton" onClick={() => ir(`${base}/tecnica`)}>Volver a su técnica</button></div></main>, document.body)
-  return <Mesa key={tomaId} toma={toma} previa={abierto && abierto.estado === 'borrador' ? abierto : undefined} salir={() => ir(`${base}/tecnica/${toma.ejercicioId}`)} volver={d.usuario.id} />
+  return <Mesa key={tomaId} toma={toma} previa={abierto && abierto.estado === 'borrador' ? abierto : undefined} /* si se ha venido desde la jornada, se vuelve a ella */ salir={() => ir(laJornada()?.fuera ? '/equipo/jornada' : `${base}/tecnica/${toma.ejercicioId}`)} volver={d.usuario.id} />
 }
 
 function Mesa({ toma, previa, salir }: { toma: Toma & { id: string }; previa?: Correccion & { id: string }; salir: () => void; volver: string }) {

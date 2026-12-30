@@ -14,6 +14,7 @@ import { Equipo } from './Equipo.tsx'
 import { Mensajes } from './Mensajes.tsx'
 import Oficio from '../estudio/Oficio.tsx'
 import { Revisar } from './Revisar.tsx'
+import { Jornada, Pulso, VolverAJornada } from './Jornada.tsx'
 import { Buscador, Siguiente } from './Turno.tsx'
 
 const Academia = lazy(() => import('../academia/Academia.tsx').then((m) => ({ default: m.Academia })))
@@ -27,6 +28,7 @@ export default function Rutas() {
       <Route path="/planificar"><Planificar /></Route><Route path="/planificar/intervenciones"><Intervenciones /></Route><Route path="/negocio"><Negocio/></Route>
       <Route path="/clientes"><Equipo /></Route>
       <Route path="/equipo/revisar"><Revisar /></Route>
+      <Route path="/equipo/jornada"><Jornada /></Route>
       <Route path="/equipo/nutricion"><Nutricion /></Route>
       <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
       <Route path="/estudio"><Oficio /></Route>
@@ -35,6 +37,6 @@ export default function Rutas() {
       <Route path="/academia/:que?/:sub?">{(p: { que?: string; sub?: string }) => <Suspense fallback={<Lamina titulo="Academy"><p className="suave" role="status">Abriendo</p></Lamina>}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
       <Route path="/ajustes"><Ajustes /></Route>
       <Route><Redirect to="/equipo" replace /></Route>
-    </Switch><Siguiente /><Buscador /></>
+    </Switch><Siguiente /><Pulso /><VolverAJornada /><Buscador /></>
   )
 }
