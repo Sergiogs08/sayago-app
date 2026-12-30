@@ -20,6 +20,6 @@ export function Lote({r,k,pon}:{r:Rutina;k:number;pon:(r:Rutina)=>void}){
  return <label className="fila" style={{minHeight:46}} key={id}><input type="checkbox" checked={ids.includes(id)} onChange={e=>elegir(e.target.checked?[...ids,id]:ids.filter(s=>s!==id))}/>{d.ejercicios.get(i.ejercicioId)?.nombre??'Ejercicio'}</label>
  })}</div>)}
  <p className="suave chica">Se respetan descargas, series al máximo y rangos que superarían los límites. Se mantiene la diferencia entre semanas.</p>
- <button className="boton principal" type="button" disabled={!resultado.cambios} onClick={()=>{pon(resultado.rutina);elegir([]);abrir(false);avisar('Ajuste aplicado al borrador. Puedes deshacerlo.')}}>Aplicar a {resultado.cambios} series</button>
+ <button className="boton principal" type="button" disabled={!resultado.cambios} onClick={()=>{pon(resultado.rutina);elegir([]);abrir(false);avisar('Ajuste aplicado al borrador. Puedes deshacerlo.')}}>Aplicar a {resultado.cambios} {resultado.cambios===1?'serie':'series'}</button>
  </div></Dialogo>}</>
 }
