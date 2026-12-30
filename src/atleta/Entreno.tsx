@@ -65,8 +65,8 @@ export function Entreno() {
         <header><h1>{abierta && esTurno ? abierta.nombre : ver?.nombre ?? 'Entreno'}</h1>
           {ver && <p className="linea-datos num"><span><b>{ver.items.length}</b> {ver.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span>{total > 0 && <span><b>{minutosDe(ver.items)}</b> minutos</span>}</p>}
           <p className="suave">{[abierta && esTurno ? 'A medias' : otra ? `Como será en la semana ${k + 1}` : ver && cuandoToca(esTurno ? turno?.fecha : undefined, ver.id, r), aqui && !otra ? tituloSemana(entera, k) : !aqui ? r.nombre : ''].filter(Boolean).join('. ')}.</p></header>
-        {abierta ? <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>
-          : !otra && ver && ver.items.length > 0 && <button type="button" className={'boton lleno' + (esHoy ? ' principal' : '')} data-son="abre" onClick={() => void iniciar(ver.id)}>{esHoy ? `Empezar ${ver.nombre}` : `Hacer hoy ${ver.nombre}`}</button>}</>}>
+        {abierta ? <Link href={'/entreno/' + abierta.id} className="boton principal brasa lleno" data-son="abre">Seguir con {abierta.nombre}</Link>
+          : !otra && ver && ver.items.length > 0 && <button type="button" className={'boton lleno' + (esHoy ? ' principal brasa' : '')} data-son="abre" onClick={() => void iniciar(ver.id)}>{esHoy ? `Empezar ${ver.nombre}` : `Hacer hoy ${ver.nombre}`}</button>}</>}>
       <div className="pila ancha">
         {ver && <section className="pila junta" aria-label={ver.nombre}>
           {(aqui?.nota ?? r.notas) && !otra && <p>{aqui?.nota ?? r.notas}</p>}

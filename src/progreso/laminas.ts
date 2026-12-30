@@ -12,10 +12,10 @@ import { comoQue, type Periodo } from './periodos.ts'
    la imagen es la lámina con el tiempo terminado. Todo se queda en el móvil hasta que la persona lo comparte. */
 type G = CanvasRenderingContext2D
 export interface Lamina { id: string; /** lo mismo, dicho para quien no la ve */ dice: string; pinta: (g: G, t: number) => void }
-const HUESO = '#f4f1ea', GRIS = '#a9afb6', FUEGO = '#ff8a2a', NOCHE = '#0b0d10', M = 80, FIN = 99
+const HUESO = '#f5f3ee', GRIS = '#a9afb6', FUEGO = '#ff641f', NOCHE = '#090a0c', M = 80, FIN = 99
 const e3 = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3
 const uno = (n: number, a: string, b: string) => `${num(n, 0)} ${n === 1 ? a : b}`
-function fondo(g: G, cy = 620, k = 1) { g.globalAlpha = 1; g.fillStyle = NOCHE; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(W * 0.56, cy, 0, W * 0.56, cy, 1050); l.addColorStop(0, `rgba(52,59,68,${k})`); l.addColorStop(0.55, `rgba(20,24,29,${k})`); l.addColorStop(1, 'rgba(11,13,16,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.textAlign = 'left' }
+function fondo(g: G, cy = 620, k = 1) { g.globalAlpha = 1; g.fillStyle = NOCHE; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(W * 0.56, cy, 0, W * 0.56, cy, 1050); l.addColorStop(0, `rgba(52,59,68,${k})`); l.addColorStop(0.55, `rgba(20,24,29,${k})`); l.addColorStop(1, 'rgba(9,10,12,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.textAlign = 'left' }
 function firma(g: G, der: string) { g.globalAlpha = 1; g.fillStyle = HUESO; g.font = letra(800, 46, 'expanded'); g.fillText('SAYAGO', M, 190); g.fillStyle = GRIS; g.font = letra(560, 36, 'normal'); g.textAlign = 'right'; g.fillText(der, W - M, 188); g.textAlign = 'left' }
 /** Texto que ocupa el ancho que haya, sin pasar de `max` */
 function ancho(g: G, t: string, y: number, max: number, color = HUESO, x = M, w = W - 2 * M) { let px = max; g.font = letra(720, px); const m = g.measureText(t).width; if (m > w) px = (px * w) / m; g.font = letra(720, px); g.fillStyle = color; g.fillText(t, x - px * 0.02, y); return px }
@@ -24,9 +24,9 @@ function sube(g: G, t: number, en: number, y: number, alto: number, f: () => voi
 /** Una línea si cabe apretándola un poco; si no, las que hagan falta */
 const frase = (g: G, t: string, y: number, px = 44, color = GRIS, peso = 540) => { g.font = letra(peso, px, 'normal'); const largo = g.measureText(t).width; if (largo > W - 2 * M && largo < (W - 2 * M) * 1.22) px = Math.floor((px * (W - 2 * M)) / largo); g.font = letra(peso, px, 'normal'); g.fillStyle = color; const ps = t.split(' '); let l = '', yy = y; for (const p of ps) { if (g.measureText(l + p).width > W - 2 * M) { g.fillText(l.trimEnd(), M, yy); l = ''; yy += px * 1.28 } l += p + ' ' } g.fillText(l.trimEnd(), M, yy); return yy }
 function estatua(g: G, f: CanvasImageSource & { width: number; height: number }, t: number, alto = 2060, cx = 0.55, y = 60) { const k = e3(t / 1.4), h = alto * (1.06 - 0.06 * k), w = (f.width / f.height) * h; g.globalAlpha = Math.min(1, t * 2.2); g.imageSmoothingQuality = 'high'; g.drawImage(f, W * cx - w / 2, y - (h - alto) * 0.3, w, h); g.globalAlpha = 1 }
-const funde = (g: G, a: number, b: number) => { const s = g.createLinearGradient(0, a, 0, b); s.addColorStop(0, 'rgba(11,13,16,0)'); s.addColorStop(0.62, 'rgba(11,13,16,0.9)'); s.addColorStop(1, NOCHE); g.fillStyle = s; g.fillRect(0, a, W, H - a) }
+const funde = (g: G, a: number, b: number) => { const s = g.createLinearGradient(0, a, 0, b); s.addColorStop(0, 'rgba(9,10,12,0)'); s.addColorStop(0.62, 'rgba(9,10,12,0.9)'); s.addColorStop(1, NOCHE); g.fillStyle = s; g.fillRect(0, a, W, H - a) }
 /** Disco visto de canto, para las pilas */
-function canto(g: G, x: number, y: number, w: number, h: number, k: number) { const l = g.createLinearGradient(x, 0, x + w, 0); l.addColorStop(0, '#15181c'); l.addColorStop(0.3, '#5d646d'); l.addColorStop(0.42, '#8b929b'); l.addColorStop(0.6, '#33383f'); l.addColorStop(1, '#101317'); g.fillStyle = l; g.beginPath(); g.roundRect(x, y, w, h - 3, 6); g.fill(); g.fillStyle = `rgba(255,138,42,${0.85 * k})`; g.fillRect(x + 10, y + h / 2 - 3, w - 20, 3) }
+function canto(g: G, x: number, y: number, w: number, h: number, k: number) { const l = g.createLinearGradient(x, 0, x + w, 0); l.addColorStop(0, '#15181b'); l.addColorStop(0.3, '#5d646d'); l.addColorStop(0.42, '#8b929b'); l.addColorStop(0.6, '#33383f'); l.addColorStop(1, '#101317'); g.fillStyle = l; g.beginPath(); g.roundRect(x, y, w, h - 3, 6); g.fill(); g.fillStyle = `rgba(255,138,42,${0.85 * k})`; g.fillRect(x + 10, y + h / 2 - 3, w - 20, 3) }
 
 /** Emblema en grande, dibujado con la misma tarjeta gráfica que la celebración. Si no se puede, la imagen fija */
 export async function emblema(metal: number, luces: number, texto: string): Promise<CanvasImageSource & { width: number; height: number }> {

@@ -19,14 +19,14 @@ export function Pasaporte({c,cerrar}:{c:Carrera;cerrar:()=>void}){
   let activo=true
   const pinta=()=>{
   if(!activo)return
-  const fondo=g.createRadialGradient(760,420,0,760,420,1000);fondo.addColorStop(0,'#2b323a');fondo.addColorStop(1,'#0b0d10')
+  const fondo=g.createRadialGradient(760,420,0,760,420,1000);fondo.addColorStop(0,'#2b323a');fondo.addColorStop(1,'#090a0c')
   g.fillStyle=fondo;g.fillRect(0,0,1080,1350);g.textAlign='left';g.textBaseline='alphabetic'
-  g.fillStyle='#f4f1ea';letra(800,44,false);g.fillText('SAYAGO',80,130)
-  g.fillStyle='#ff8a2a';letra(700,560);g.fillText(String(c.nivel),66,700,940)
+  g.fillStyle='#f5f3ee';letra(800,44,false);g.fillText('SAYAGO',80,130)
+  g.fillStyle='#ff641f';letra(700,560);g.fillText(String(c.nivel),66,700,940)
   g.fillStyle='#a9afb6';letra(600,40,false);g.fillText('Nivel',80,250)
-  g.fillStyle='#f4f1ea';letra(700,104);g.fillText(nombre,80,880,920)
+  g.fillStyle='#f5f3ee';letra(700,104);g.fillText(nombre,80,880,920)
   g.fillStyle='#3a4149';g.fillRect(80,940,920,3)
-  datos.slice(1).concat(detalle?[[String(c.mejorRacha),'Semanas seguidas'],[String(c.xp),'Puntos']]:[]).forEach(([n,l],i)=>{const x=80+(i%2)*470,y=1070+Math.floor(i/2)*150;g.fillStyle='#f4f1ea';letra(700,96);g.fillText(n!,x,y);const w=g.measureText(n!).width;g.fillStyle='#a9afb6';letra(500,32,false);g.fillText(l!,x+w+18,y)})
+  datos.slice(1).concat(detalle?[[String(c.mejorRacha),'Semanas seguidas'],[String(c.xp),'Puntos']]:[]).forEach(([n,l],i)=>{const x=80+(i%2)*470,y=1070+Math.floor(i/2)*150;g.fillStyle='#f5f3ee';letra(700,96);g.fillText(n!,x,y);const w=g.measureText(n!).width;g.fillStyle='#a9afb6';letra(500,32,false);g.fillText(l!,x+w+18,y)})
   g.canvas.toBlob(blob=>{
    if(!activo)return
    if(blob)preparar({descripcion:descripcionActual(),archivo:new File([blob],'SAYAGO-Arena.png',{type:'image/png'})})

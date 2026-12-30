@@ -5,7 +5,7 @@
 .frontis::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(8 9 11 / 0.35), transparent 18%, transparent 38%, rgb(8 9 11 / 0.72) 72%, #08090b 98%); }
 .portico-dentro { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding: calc(var(--arriba) + 24px) var(--lado) calc(20px + var(--abajo)); }
 .portico-dentro > * { width: 100%; max-width: 440px; margin-inline: auto; }
-.rotulo { font-weight: 800; font-stretch: 125%; font-size: min(17.2vw, 82px); line-height: 0.78; letter-spacing: -0.015em; color: #f4f1ea; } .portico-dentro > .rotulo { translate: -0.05em 0; }
+.rotulo { font-weight: 800; font-stretch: 125%; font-size: min(17.2vw, 82px); line-height: 0.78; letter-spacing: -0.015em; color: #f5f3ee; } .portico-dentro > .rotulo { translate: -0.05em 0; }
 .portico h1 { font-size: 26px; font-stretch: 74%; line-height: 1.08; } .portico .pista { color: var(--media-2); }
 .portico form { gap: 14px; } .portico .campo input { background: rgb(22 25 30 / 0.86); min-height: 52px; } .portico .enlaces { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; } .portico .enlaces .enlace, .portico .legal .enlace { min-height: 44px; font-size: 15px; } .portico .legal { font-size: 14px; }
 .clave-caja { position: relative; } .clave-caja input { padding-right: 58px !important; } .clave-caja button { position: absolute; inset: 0 0 0 auto; width: 54px; display: grid; place-items: center; color: var(--media-2); border-radius: var(--r); } .clave-caja svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .clave-caja button[aria-pressed='true'] { color: var(--tinta); }

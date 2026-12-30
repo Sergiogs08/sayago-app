@@ -88,17 +88,21 @@ export function Hoy() {
   const fin = hecha ?? completada, toma = portadaDe(x, r, ej, { fecha: f, hora, abierta: !!abierta, sesion: abierta?.diaId, hecha: !!fin, parado: !!parado, gusto: pref.fotos }), manana = r && (hora >= 20 || !dia) ? ya.has(sumar(f, 1)) ? null : planDeHoy(rutinaVigente(x, sumar(f, 1)) ?? r, sumar(f, 1)) : null
   // entrenando lo que hoy no tocaba: se dice, sin regañar y sin tocar el menú
   const fuera = abierta && r && !parado && abierta.diaId !== previsto?.id ? `Hoy estaba previsto ${previsto && !ya.has(f) ? previsto.nombre : 'descansar'}.${x.dieta && !previsto ? ' El menú sigue siendo el de descanso.' : ''}` : '', planea = abierta && r ? minutosDe((x.planes.find((p) => p.id === abierta.planId)?.contenido as Rutina | undefined ?? r).dias.find((q) => q.id === abierta.diaId)?.items ?? []) : 0
+  const titular = abierta?.nombre ?? (parado ? MOTIVOS[parado.motivo].estado : fin ? parcial(fin) ? `${fin.nombre}, a medias` : `${fin.nombre}, hecho` : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')
+  // el día de un vistazo: entreno, comidas del plan y lo que se anota, cada cosa una marca
+  const marcas = [...(dia || abierta || fin ? [!!fin] : []), ...(comidas && !come ? comidas.comidas.map((c) => !!dd?.comidas[c.id]) : []), ...regs.map((k) => k === 'agua' && REG.agua.pct !== undefined ? REG.agua.pct >= 1 : REG[k].v !== null)], hechasHoy = marcas.filter(Boolean).length
   return (
-    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={abierta ? fuera ? 42 : 34 : !dia || fin || parado ? 31 : 40} portada={<>
-          <header className="hoy-cab"><h1>{abierta?.nombre ?? (parado ? MOTIVOS[parado.motivo].estado : fin ? parcial(fin) ? `${fin.nombre}, a medias` : `${fin.nombre}, hecho` : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')}</h1>
+    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={abierta || (dia && !fin && !parado) ? 64 : 50} portada={<>
+          <header className="hoy-cab"><h1 className={titular.length > 15 ? 'larga' : undefined}>{titular}</h1>
             {abierta ? <p className="linea-datos num"><span><b>{series(abierta).length}</b> de {abierta.previstas} series</span><span><b>{Math.max(1, Math.round((Date.now() - abierta.inicio) / 60000))}</b> {planea > 0 ? `min de unos ${planea}` : 'minutos en marcha'}</span></p>
               : fin && !parado ? <Logro s={fin} />
               : dia && !parado ? <p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{minutosDe(dia.items)}</b> minutos</span></p> : null}
             <p className="suave">{parado && !abierta ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.`
               : !r ? sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'
               : fuera ? fuera : [`${DIAS[(aFecha(f).getDay() + 6) % 7]}, ${corta(f)}`, dia && sem ? tituloSemana(r, sem.k) : '', ya.has(f) && !abierta && previsto ? `${previsto.nombre} ya la hiciste antes` : '', !abierta && manana ? `Mañana, ${manana.nombre}` : !dia && proximo ? `Lo siguiente es ${proximo.nombre}, el ${DIAS[(aFecha(proximo.fecha).getDay() + 6) % 7]!.toLowerCase()}` : !abierta && fin && hora >= 20 ? 'Mañana descansas' : ''].filter(Boolean).join('. ') + '.'}</p></header>
-          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : parado ? `Entrenar igualmente, ${dia!.nombre}` : 'Empezar entreno'}</button>}
+          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal brasa')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : parado ? `Entrenar igualmente, ${dia!.nombre}` : 'Empezar entreno'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
+          {r && marcas.length > 1 && <div className="avance-dia"><i aria-hidden="true">{[...marcas].sort((a, b) => Number(b) - Number(a)).map((q, i) => <b key={i} className={q ? 'si' : ''} style={{ ['--i' as string]: i }} />)}</i><span className="num">{hechasHoy === marcas.length ? 'Todo lo de hoy, hecho' : `${hechasHoy} de ${marcas.length} cosas de hoy`}</span></div>}
     </>}>
       <div className="pila ancha">
         {!r && <Primeros pesar={() => abrirCampo('peso')} />}

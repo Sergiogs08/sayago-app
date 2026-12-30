@@ -2,7 +2,7 @@ import { avance, grados, seVe } from '../dominio/pista.ts'
 import type { Figura } from '../dominio/tipos.ts'
 
 /** Colores del lápiz: se leen sobre cualquier vídeo, y el primero es el de la casa */
-export const COLORES = [['#ff8a2a', 'Naranja'], ['#ffffff', 'Blanco'], ['#4ade80', 'Verde'], ['#f43f5e', 'Rojo'], ['#38bdf8', 'Azul'], ['#fde047', 'Amarillo']] as const
+export const COLORES = [['#ff641f', 'Naranja'], ['#ffffff', 'Blanco'], ['#4ade80', 'Verde'], ['#f43f5e', 'Rojo'], ['#38bdf8', 'Azul'], ['#fde047', 'Amarillo']] as const
 const GROSOR = [0, 0.0042, 0.0072, 0.012]
 export interface Caja { x: number; y: number; w: number; h: number }
 

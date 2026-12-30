@@ -2,14 +2,14 @@
 .toma-foto { display: block; overflow: hidden; background: #0c0e11; } .toma-foto[hidden] { display: none; }
 .toma-foto img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.45s ease-out; } .toma-foto[data-lista] img { opacity: 1; }
 .quieto .toma-foto img { transition: none; }
-.portada.con-toma { background: #0b0d10; }
+.portada.con-toma { background: #090a0c; }
 .portada.con-toma > .toma-foto { position: absolute; inset: 0; pointer-events: none; }
-.portada.con-toma::after { inset: 34% 0 -1px; background: linear-gradient(transparent, rgb(11 13 16 / 0.62) 42%, rgb(11 13 16 / 0.93) 76%, #0b0d10); }
-/* bajo la hora y la barra de la app */ .portada.con-toma::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(118px + var(--arriba)); background: linear-gradient(rgb(11 13 16 / 0.84), rgb(11 13 16 / 0.7) 40%, transparent); pointer-events: none; }
+.portada.con-toma::after { inset: 34% 0 -1px; background: linear-gradient(transparent, rgb(9 10 12 / 0.62) 42%, rgb(9 10 12 / 0.93) 76%, #090a0c); }
+/* bajo la hora y la barra de la app */ .portada.con-toma::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(118px + var(--arriba)); background: linear-gradient(rgb(9 10 12 / 0.84), rgb(9 10 12 / 0.7) 40%, transparent); pointer-events: none; }
 .portada.con-toma .portada-texto { z-index: 2; } 
 @media (max-width: 899px) {
-  .portada.con-toma { color: #f4f1ea; --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --accion: #f4f1ea; --sobre: #0f1215; --alza: rgb(28 32 37 / 0.92); --oro: #ffa24a; --linea: rgb(228 234 244 / 0.16); }
-  :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.cabecera-app, .vistas) { --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --accion: #f4f1ea; --sobre: #0f1215; --alza: #1c2025; --elegido: #1c2025; --linea: rgb(228 234 244 / 0.16); color: #f4f1ea; }
+  .portada.con-toma { color: #f5f3ee; --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --accion: #f5f3ee; --sobre: #0f1215; --alza: rgb(28 32 37 / 0.92); --oro: #ff8a4f; --linea: rgb(226 230 238 / 0.16); }
+  :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.cabecera-app, .vistas) { --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --accion: #f5f3ee; --sobre: #0f1215; --alza: #1d2024; --elegido: #1d2024; --linea: rgb(226 230 238 / 0.16); color: #f5f3ee; }
   :root:not([data-tema='oscuro']) .con-toma + .losa-hoja { border-radius: 18px 18px 0 0; margin-top: -14px; }
 }
 @media (min-width: 900px) {
@@ -20,17 +20,17 @@
 .toma-mini { flex: none; width: 60px; height: 72px; border-radius: var(--r2); } .toma-mini img { object-position: 50% 30%; }
 .avance-cuest { height: 3px; border-radius: 2px; background: var(--linea); overflow: hidden; margin-bottom: 14px; } .avance-cuest i { display: block; height: 100%; background: var(--fuego); transition: width 0.4s var(--fluye); }
 /* al bajar, las pestañas tienen fondo propio: sin fundido en los bordes, que dejaba ver la foto */ .app[data-baja]:has(.con-toma) > .vistas { -webkit-mask: none; mask: none; }
-.apertura { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; min-height: clamp(300px, 46svh, 430px); border-radius: 18px; background: #0b0d10; color: #f4f1ea; --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --accion: #f4f1ea; --sobre: #0f1215; --oro: #ffa24a; --linea: rgb(228 234 244 / 0.16); } .apertura > .toma-foto { position: absolute; inset: 0; z-index: -2; } .apertura::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(11 13 16 / 0.1) 8%, rgb(11 13 16 / 0.62) 44%, rgb(11 13 16 / 0.86) 62%, #0b0d10 96%); }
+.apertura { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; min-height: clamp(300px, 46svh, 430px); border-radius: 18px; background: #090a0c; color: #f5f3ee; --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --accion: #f5f3ee; --sobre: #0f1215; --oro: #ff8a4f; --linea: rgb(226 230 238 / 0.16); } .apertura > .toma-foto { position: absolute; inset: 0; z-index: -2; } .apertura::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(9 10 12 / 0.1) 8%, rgb(9 10 12 / 0.62) 44%, rgb(9 10 12 / 0.86) 62%, #090a0c 96%); }
 .apertura-texto { display: grid; gap: 14px; padding: 22px 20px 20px; } .apertura h1 { max-width: 12ch; } .apertura-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 20px; } .apertura-cifras dt { font-size: 14px; color: var(--media-2); } .apertura-cifras dd { font-size: 34px; line-height: 1.05; font-weight: 720; font-stretch: 68%; font-variant-numeric: tabular-nums; } .apertura-cifras small { font-size: 16px; font-weight: 500; font-stretch: 100%; color: var(--media-2); }
-@media (min-width: 900px) { .apertura { min-height: 400px; } .apertura-texto { padding: 30px; } .apertura > .toma-foto { left: 34%; } .apertura::after { background: linear-gradient(90deg, #0b0d10 34%, rgb(11 13 16 / 0.5) 62%, rgb(11 13 16 / 0.12)), linear-gradient(transparent 55%, rgb(11 13 16 / 0.7)); } .apertura-cifras { max-width: 520px; } }
+@media (min-width: 900px) { .apertura { min-height: 400px; } .apertura-texto { padding: 30px; } .apertura > .toma-foto { left: 34%; } .apertura::after { background: linear-gradient(90deg, #090a0c 34%, rgb(9 10 12 / 0.5) 62%, rgb(9 10 12 / 0.12)), linear-gradient(transparent 55%, rgb(9 10 12 / 0.7)); } .apertura-cifras { max-width: 520px; } }
 .apertura.baja { min-height: clamp(220px, 32svh, 300px); }
-/* con pestañas encima, el velo baja más: detrás puede caer piel clara */ .app:has(.vistas) .portada.con-toma::before { height: calc(168px + var(--arriba)); background: linear-gradient(rgb(11 13 16 / 0.86), rgb(11 13 16 / 0.8) 58%, transparent); }
+/* con pestañas encima, el velo baja más: detrás puede caer piel clara */ .app:has(.vistas) .portada.con-toma::before { height: calc(168px + var(--arriba)); background: linear-gradient(rgb(9 10 12 / 0.86), rgb(9 10 12 / 0.8) 58%, transparent); }
 @media (min-width: 900px) { .app:has(.vistas) .portada.con-toma::before { display: block; height: 190px; } }
-/* en ancho, el borde de la foto se apaga hacia el contenido en vez de cortarse */ @media (min-width: 900px) { .hoja.con .portada.con-toma > .toma-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 80%, #0b0d10 99%); } }
+/* en ancho, el borde de la foto se apaga hacia el contenido en vez de cortarse */ @media (min-width: 900px) { .hoja.con .portada.con-toma > .toma-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 80%, #090a0c 99%); } }
 /* en ancho la foto ocupa solo la columna izquierda: el velo no pasa de ella, y el logo y las pestañas que caen encima van en claro también con la app en claro */
 @media (min-width: 900px) {
   .app .hoja.con .portada.con-toma::before { display: block; right: max(500px, 46%); height: 190px; }
-  :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.vistas, .cabecera-app > :first-child) { --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --elegido: #1c2025; color: #f4f1ea; }
+  :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.vistas, .cabecera-app > :first-child) { --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --elegido: #1d2024; color: #f5f3ee; }
 }
 /* la revisión, en ancho: las semanas a la izquierda y lo que acompaña a la derecha */ @media (min-width: 900px) { .rev-lista { grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; } .rev-lista > aside { order: 2; position: sticky; top: 0; } .rev-lista > section { margin-top: -14px; } }
-/* el velo va con el texto, esté donde esté: así se lee igual con una foto clara y con un titular de dos líneas */ @media (max-width: 899px) { .portada.con-toma .portada-texto::before { content: ''; position: absolute; z-index: -1; inset: -72px -24px 14px; background: linear-gradient(transparent, rgb(11 13 16 / 0.6) 76px, rgb(11 13 16 / 0.66)); pointer-events: none; } }
+/* el velo va con el texto, esté donde esté: así se lee igual con una foto clara y con un titular de dos líneas */ @media (max-width: 899px) { .portada.con-toma .portada-texto::before { content: ''; position: absolute; z-index: -1; inset: -72px -24px 14px; background: linear-gradient(transparent, rgb(9 10 12 / 0.6) 76px, rgb(9 10 12 / 0.66)); pointer-events: none; } }

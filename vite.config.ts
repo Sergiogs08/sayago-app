@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
         id: '/', name: 'SAYAGO', short_name: 'SAYAGO', lang: 'es',
         description: 'Entrenamiento, nutrición y seguimiento con tu preparador.',
         start_url: '/', scope: '/', display: 'standalone', dir: 'ltr', prefer_related_applications: false, orientation: 'portrait',
-        background_color: '#0b0d10', theme_color: '#0b0d10', categories: ['fitness', 'health'],
+        background_color: '#090a0c', theme_color: '#090a0c', categories: ['fitness', 'health'],
         icons: [
           { src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' },

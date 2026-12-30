@@ -1,0 +1,104 @@
+/* Acabado de SAYAGO: cómo se ven y cómo responden las piezas que se tocan. Va detrás de base.css y marco.css, que dicen dónde está cada cosa.
+   Tres reglas:
+   · Lo que se pulsa es una tecla: luz arriba, canto abajo, y al pulsarla baja. Lo que no se pulsa no tiene canto.
+   · La brasa (naranja) es una sola por pantalla: la acción que mueve el entreno o lo ya hecho.
+   · «El corte»: la inclinación del símbolo. Está en la barra de secciones, en las series y en los avances. En ningún sitio más. */
+:root {
+  --luz: rgb(255 255 255 / 0.95); --filo: rgb(19 22 26 / 0.1); --canto: #c9cbcc; --tecla-1: #ffffff; --tecla-2: #f0f1f1; --tecla-sombra: 0 2px 5px -1px rgb(19 22 26 / 0.16);
+  --accion-1: #2a2e34; --accion-2: #121417; --accion-canto: #000; --accion-luz: rgb(255 255 255 / 0.2);
+  --brasa-1: #ff7a3d; --brasa-2: #ff5a12; --brasa-canto: #b23a05; --brasa-luz: rgb(255 255 255 / 0.42);
+  --corte: -14deg; --micro: 130ms; --paso: 240ms;
+}
+:root[data-tema='oscuro'], .cine, .acceso, .estudio, .portada.con-toma, .apertura {
+  --luz: rgb(255 255 255 / 0.085); --filo: rgb(255 255 255 / 0.05); --canto: #07080a; --tecla-1: #282c32; --tecla-2: #1d2024; --tecla-sombra: 0 3px 8px -2px rgb(0 0 0 / 0.6);
+  --accion-1: #fffdf9; --accion-2: #e9e6df; --accion-canto: #a9a59c; --accion-luz: #fff;
+}
+
+/* ——— Fondo ——— Obsidiana lisa. La luz del plató solo se enciende cuando hay algo que iluminar */
+:root[data-tema='oscuro']:not(:has(.hueco)) .sala { background: #090a0c; } :root:not([data-tema='oscuro']):not(:has(.hueco)) .sala { background: var(--fondo-2); }
+:root[data-tema='oscuro']:has(.hueco) .sala { background: radial-gradient(74% 42% at 50% 27%, #2a2d32 0%, #1b1e22 34%, #101215 62%, transparent 84%), #090a0c; }
+
+/* ——— Teclas ——— */
+.boton, .mando, .guarda-rir > div button, .ajuste button, .cantidad .mando { background: linear-gradient(var(--tecla-1), var(--tecla-2)); box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo), 0 2px 0 var(--canto), var(--tecla-sombra); transition: transform var(--micro) var(--fluye), box-shadow var(--micro) var(--fluye), filter var(--micro), background-color var(--micro); }
+.tarjeta .boton:not(.principal) { background: linear-gradient(color-mix(in srgb, var(--tinta) 15%, var(--alza)), color-mix(in srgb, var(--tinta) 9%, var(--alza))); }
+:is(.boton, .mando, .guarda-rir > div button, .ajuste button):active:not(:disabled) { transform: translateY(2px); filter: none; box-shadow: inset 0 1px 0 transparent, inset 0 0 0 1px var(--filo), inset 0 2px 6px rgb(0 0 0 / 0.28), 0 0 0 var(--canto); transition-duration: 50ms; }
+.mando:active { background: linear-gradient(color-mix(in srgb, var(--fuego) 30%, var(--tecla-1)), color-mix(in srgb, var(--fuego) 22%, var(--tecla-2))); }
+.boton.principal:not(:disabled) { background: linear-gradient(var(--accion-1), var(--accion-2)); box-shadow: inset 0 1px 0 var(--accion-luz), 0 2px 0 var(--accion-canto), 0 8px 18px -8px rgb(0 0 0 / 0.7); }
+.boton.principal:active:not(:disabled) { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.22), 0 0 0 var(--accion-canto); }
+/* la que mueve el entreno */
+.boton.principal.brasa:not(:disabled), .guardar, .guarda-rir > div .pide:not(:disabled), .cinta-bebe, .aprox li button[aria-current] { color: var(--en-fuego); background: linear-gradient(var(--brasa-1), var(--brasa-2)); box-shadow: inset 0 1px 0 var(--brasa-luz), 0 2px 0 var(--brasa-canto), 0 10px 22px -12px rgb(255 90 18 / 0.75); }
+.boton.principal.brasa:active:not(:disabled), .guarda-rir > div .pide:active { box-shadow: inset 0 2px 6px rgb(80 20 0 / 0.5), 0 0 0 var(--brasa-canto); }
+.boton.principal.brasa { font-weight: 760; letter-spacing: 0.002em; }
+.marcha.calienta .guarda-rir > div .pide { color: var(--tinta); background: linear-gradient(var(--tecla-1), var(--tecla-2)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fuego) 60%, transparent), 0 2px 0 var(--canto); }
+.marcha:not(.guardada) .guardar:disabled { background: var(--hundido); box-shadow: none; }
+.boton:disabled, .guarda-rir > div button:disabled { background: var(--hundido); box-shadow: inset 0 0 0 1px var(--filo); }
+.boton[aria-pressed='true']:not(.principal) { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3), inset 0 0 0 1.5px var(--fuego); }
+.confirma .boton { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tinta) 26%, transparent), 0 2px 0 var(--canto); }
+.tira-semana > .boton { background: none; box-shadow: none; }
+@media (hover: hover) { :is(.boton, .mando):hover:not(:disabled):not(:active) { filter: brightness(1.06); } }
+/* lo que se hunde: donde se escribe o se elige */
+.segmento, .pozo, .ajuste > div { box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px var(--filo); }
+.segmento > .corre { background: linear-gradient(var(--tecla-1), var(--tecla-2)); box-shadow: inset 0 1px 0 var(--luz), 0 1px 0 var(--canto), 0 2px 5px rgb(0 0 0 / 0.25) !important; }
+.entrada, .campo :is(input, select, textarea), .redactar textarea { box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.2), inset 0 0 0 1px var(--linea); }
+.casilla, .marcar input + i { box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.25), inset 0 0 0 1.5px color-mix(in srgb, var(--media) 62%, transparent); }
+.tarjeta { box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo); }
+
+/* ——— Marca ——— */
+.isotipo { flex: none; display: block; overflow: visible; } .marca { display: inline-flex; align-items: center; gap: 9px; } .marca .isotipo { width: 21px; height: 21px; }
+.firma-de { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 800; font-stretch: 125%; letter-spacing: 0.03em; line-height: 1; color: var(--tinta); }
+
+/* ——— Barra de secciones ——— Una placa de titanio suelta sobre la pantalla. La pieza que marca dónde estás corre por debajo, cortada como el símbolo */
+@media (max-width: 899px) {
+  :root { --nav: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .nav { inset: auto 10px calc(8px + var(--abajo)); height: 66px; padding: 0 8px; border-radius: 20px; background: linear-gradient(var(--tecla-1), var(--tecla-2)); box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo), 0 14px 34px -8px rgb(0 0 0 / 0.7), 0 2px 0 var(--canto); }
+  /* lo que pasa por debajo se apaga antes de llegar */ .app > .nav::before { content: ''; position: fixed; z-index: -2; inset: auto 0 0; height: calc(104px + var(--abajo)); background: linear-gradient(transparent, var(--fondo-2) 62%); pointer-events: none; } .nav::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(var(--tecla-1), var(--tecla-2)); box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo); } .nav { background: none; }
+  .nav a { gap: 4px; font-size: 11.5px; z-index: 1; -webkit-user-select: none; user-select: none; } .nav a svg { width: 24px; height: 24px; }
+  .nav > .corre { top: 6px !important; bottom: auto !important; height: 54px !important; } .nav > .corre::before { left: 7px; right: 7px; top: 0; bottom: 0; width: auto; height: auto; margin: 0; border-radius: 10px; transform: skewX(var(--corte)); background: linear-gradient(color-mix(in srgb, var(--tinta) 13%, var(--tecla-1)), color-mix(in srgb, var(--tinta) 6%, var(--tecla-2))); box-shadow: inset 0 1px 0 var(--luz), inset 0 -2px 0 var(--fuego), 0 2px 5px rgb(0 0 0 / 0.3); }
+  .nav .cuenta { top: 5px; left: calc(50% + 5px); }
+}
+.nav a:active svg { transform: scale(0.88); transition-duration: 60ms; }
+.cuenta { font-stretch: 86%; }
+
+/* ——— Pestañas ——— */
+.vistas > .corre::before { transform: skewX(var(--corte)); border-radius: 1px; height: 4px; inset-block: auto 3px; }
+
+/* ——— Series y avances, con el corte ——— */
+.pasos { gap: 4px; transform: skewX(var(--corte)); } .pasos i { height: 9px; border-radius: 2px; } .pasos i::after { border-radius: 2px; background: linear-gradient(90deg, var(--brasa-2), var(--brasa-1)); } .pasos .ya { outline: none; box-shadow: inset 0 0 0 1.5px var(--fuego); }
+.barra { height: 6px; border-radius: 2px; transform: skewX(var(--corte)); } .barra i { border-radius: 2px; background: linear-gradient(90deg, var(--brasa-2), var(--brasa-1)); }
+.avance-dia { display: grid; gap: 8px; } .avance-dia > i { display: flex; gap: 4px; transform: skewX(var(--corte)); margin-inline: 2px; } .avance-dia > i > b { flex: 1; height: 8px; border-radius: 2px; background: rgb(226 230 238 / 0.2); overflow: hidden; position: relative; } .avance-dia > i > b.si::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--brasa-2), var(--brasa-1)); animation: se-llena var(--paso) var(--fluye) both; animation-delay: calc(var(--i) * 45ms); } .avance-dia > span { font-size: 14px; font-weight: 560; color: var(--media-2); } @keyframes se-llena { from { transform: scaleX(0); transform-origin: left; } }
+
+/* ——— La portada del día ——— La foto manda; el texto se apoya en ella */
+.hoy-cab h1 { font-size: clamp(56px, 17.4vw, 88px) !important; font-weight: 800; font-stretch: 64%; line-height: 0.84 !important; letter-spacing: -0.018em; text-transform: uppercase; } .hoy-cab h1.larga { font-size: clamp(44px, 13.4vw, 68px) !important; line-height: 0.88 !important; }
+.linea-datos b { font-size: 1.32em; font-weight: 760; font-stretch: 72%; }
+@media (max-width: 899px) {
+  .portada.con-toma::after { inset: 46% 0 -1px; background: linear-gradient(transparent, rgb(9 10 12 / 0.5) 34%, rgb(9 10 12 / 0.9) 72%, #090a0c); }
+  .portada.con-toma::before { height: calc(96px + var(--arriba)); background: linear-gradient(rgb(9 10 12 / 0.72), rgb(9 10 12 / 0.4) 52%, transparent); }
+  .portada.con-toma .portada-texto::before { inset: -40px 0 14px; background: linear-gradient(transparent, rgb(9 10 12 / 0.42) 60px, rgb(9 10 12 / 0.6)); }
+}
+/* profundidad: al subir el contenido, la foto se queda un poco atrás. Sin guion y solo donde el navegador lo hace solo */
+@supports (animation-timeline: scroll()) { @media (max-width: 899px) and (prefers-reduced-motion: no-preference) { .cuerpo-hoja { scroll-timeline: --hoja block; } .portada.con-toma > .toma-foto img { animation: se-queda linear both; animation-timeline: --hoja; animation-range: 0 60vh; } } @keyframes se-queda { to { transform: translateY(13%) scale(1.05); } } }
+
+/* ——— Registros de Hoy ——— Cuatro indicadores, no cuatro tarjetas */
+.registros > li > button { box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo), 0 2px 0 var(--canto); transition: transform var(--micro) var(--fluye), box-shadow var(--micro); } .registros > li > button:active { transform: translateY(2px); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.3), 0 0 0 var(--canto); }
+
+/* ——— El descanso ——— Un cronógrafo de sesenta marcas que se van encendiendo */
+.descanso [role=timer] { position: relative; width: min(268px, 68vw, 34svh); aspect-ratio: 1; display: grid; place-items: center; }
+.descanso [role=timer] b { font-size: min(112px, 28vw, 14svh); }
+.descanso [role=timer]::before, .descanso [role=timer]::after { content: ''; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 50%; background: conic-gradient(rgb(245 243 238 / 0.26), rgb(245 243 238 / 0.26)); -webkit-mask: radial-gradient(closest-side, transparent 87%, #000 87.6%), repeating-conic-gradient(from -0.7deg, #000 0 1.4deg, transparent 1.4deg 6deg); mask: radial-gradient(closest-side, transparent 87%, #000 87.6%), repeating-conic-gradient(from -0.7deg, #000 0 1.4deg, transparent 1.4deg 6deg); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.descanso [role=timer]::after { background: conic-gradient(var(--fuego) calc(var(--k) * 360deg), transparent 0); }
+.descanso { align-content: center; padding: calc(56px + var(--arriba)) var(--lado) 40px; gap: 8px; background: radial-gradient(70% 60% at 50% 48%, rgb(9 10 12 / 0.9), rgb(9 10 12 / 0.62) 70%, rgb(9 10 12 / 0.75)); }
+.reposo .boton { min-height: 60px; } .hueco-guardar.reposo { box-shadow: none; background: none; }
+
+/* ——— Avisos y hojas ——— */
+.aviso-flota { border-radius: 14px; color: #f5f3ee; background: linear-gradient(#2f3339, #212429); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 3px 0 0 #ff641f, 0 18px 50px -10px rgb(0 0 0 / 0.7); } .aviso-flota button { color: #ff9b66; }
+dialog:not(.cine):not(.gloria) { box-shadow: inset 0 1px 0 var(--luz), 0 -18px 60px rgb(0 0 0 / 0.5); }
+
+/* ——— Ritmo ——— De 100 a 180 ms lo que responde a un toque; hasta 300 lo que cambia de sitio */
+.corre { transition-duration: 0.28s; } .corre[data-va='fin'] { transition-duration: 0.3s, 0.18s, 0.28s; } .corre[data-va='ini'] { transition-duration: 0.18s, 0.3s, 0.28s; }
+@media (min-width: 900px) {
+  .hoy-cab h1 { font-size: clamp(72px, 7.4vw, 120px) !important; } .hoy-cab h1.larga { font-size: clamp(54px, 5.2vw, 84px) !important; }
+  .nav > .corre { box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo); background: linear-gradient(var(--tecla-1), var(--tecla-2)); }
+  .descanso [role=timer] { width: min(440px, 52vh); } .descanso [role=timer] b { font-size: min(190px, 22vh); } .descanso { background: radial-gradient(50% 50% at 50% 50%, rgb(9 10 12 / 0.9), rgb(9 10 12 / 0.55)); padding-bottom: 60px; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .descanso { padding-top: 52px; gap: 4px; padding-bottom: 30px; } .descanso [role=timer] { width: min(200px, 32svh); } .descanso [role=timer] b { font-size: min(84px, 13svh); } }
+@media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) { .descanso { padding: 8px 12px; } .descanso [role=timer] { width: min(230px, 62svh); } .descanso [role=timer] b { font-size: min(96px, 26svh); } }

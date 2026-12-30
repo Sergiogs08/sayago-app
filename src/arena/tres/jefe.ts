@@ -49,8 +49,8 @@ const MOLDES: Record<Cuerpo, (c: string) => Molde> = {
 export interface EscenaJefe { suelta: () => void; golpe: () => void }
 export function escenaJefe(lz: HTMLCanvasElement, j: Jefe, op: { alTocar?: (i: number) => void; /** placas que se rompen delante de la persona */ nuevas?: number[] } = {}): EscenaJefe {
   const p = plato(lz, { sombra: true, luzAmbiente: 0.42 }), { escena, camara } = p, m = MOLDES[j.tipo.id](j.tipo.color), todo = new T.Group(), vencido = j.fase === 3
-  escena.fog = new T.Fog('#0b0d10', 6, 13); escena.add(todo); todo.add(m.cuerpo)
-  const cuentan = j.placas.filter((q) => q.estado !== 'neutra'), n = Math.max(1, cuentan.length), suelo = malla(new T.CircleGeometry(4.4, 48), mat('#14171b', 0.62, 0.25), [0, 0, 0, -PI / 2, 0, 0]); suelo.castShadow = false; escena.add(suelo)
+  escena.fog = new T.Fog('#090a0c', 6, 13); escena.add(todo); todo.add(m.cuerpo)
+  const cuentan = j.placas.filter((q) => q.estado !== 'neutra'), n = Math.max(1, cuentan.length), suelo = malla(new T.CircleGeometry(4.4, 48), mat('#121417', 0.62, 0.25), [0, 0, 0, -PI / 2, 0, 0]); suelo.castShadow = false; escena.add(suelo)
   const nuc = roca(m.radio, 1, 0.1, 31, mat('#2a0d04', 0.9, 0, { emissive: j.tipo.color, emissiveIntensity: 0.4 }), 0, m.y, 0.12), nm = nuc.material as T.MeshStandardMaterial, brasa = new T.PointLight(j.tipo.color, 0, 5, 1.6); brasa.position.set(0, m.y, 0.9); todo.add(nuc, brasa)
   const luz = new T.SpotLight('#fff2e0', 60, 14, 0.6, 0.6, 1.8); luz.position.set(-2.6, 4.6, 3.6); luz.target.position.set(0, 1, 0); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -0.0008; escena.add(luz, luz.target); const contra = new T.DirectionalLight(j.tipo.color, 1.7); contra.position.set(2.4, 2.2, -3); escena.add(contra)
   const cae: { o: T.Mesh; v: T.Vector3; g: T.Vector3; t: number }[] = []

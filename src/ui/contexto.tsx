@@ -16,7 +16,7 @@ const enOscuro = matchMedia('(prefers-color-scheme: dark)')
 export function aplicarTema(t = leerPref().tema) {
   const o = t === 'oscuro' || (t === 'auto' && enOscuro.matches)
   document.documentElement.dataset.tema = o ? 'oscuro' : 'claro'
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0b0d10' : '#e9eaea')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#090a0c' : '#e9eaea')
 }
 enOscuro.addEventListener('change', () => aplicarTema())
 export const guardarPref = (p: Preferencias) => { localStorage.setItem(CLAVE, JSON.stringify({ ...p, v: 2 })); aplicarTema(p.tema) }
