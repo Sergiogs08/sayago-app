@@ -29,7 +29,7 @@ export const FOTOS: Foto[] = [
   f('cuadriceps-4', Q, ['cuadriceps', 'pierna'], 'Prensa cargada con discos', PRENSA),
   f('femoral-1', H, ['femoral', 'pierna'], 'Peso muerto rumano con la barra bajo la rodilla', RUMANO),
   f('femoral-2', M, ['femoral', 'gluteo', 'pierna'], 'Una atleta en peso muerto rumano con mancuernas', RUMANO_M),
-  f('gluteo-1', M, ['gluteo', 'pierna'], 'Hip thrust con la cadera extendida', HIP),
+  f('gluteo-1', M, ['gluteo', 'pierna'], 'Una atleta con la barra en la cadera, lista para el hip thrust', HIP),
   f('gluteo-2', H, ['gluteo', 'cuadriceps', 'pierna'], 'Sentadilla búlgara con mancuernas', BULGARA),
   f('pierna-1', H, ['pierna', 'cuadriceps', 'gluteo'], 'Zancadas con dos mancuernas', ZANCADA),
   f('pierna-2', Q, ['pierna', 'fuerza', 'completo'], 'Una barra cargada en el rack', SENTADILLA),

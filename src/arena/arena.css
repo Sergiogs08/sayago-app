@@ -5,7 +5,7 @@
 .fecha-tm { font-size: 24px; font-stretch: 74%; font-weight: 700; color: var(--tinta); }
 
 /* ——— Tarjeta de la carrera ——— */
-.tarjeta-carrera { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 6px; padding: 20px 20px 18px; border-radius: 18px; color: #f4f1ea; text-decoration: none; background: #16191d; --barra: rgb(255 255 255 / 0.16); }
+.tarjeta-carrera { --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --linea: rgb(228 234 244 / 0.16); --alza: rgb(228 234 244 / 0.12); position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 6px; padding: 20px 20px 18px; border-radius: 18px; color: #f4f1ea; text-decoration: none; background: #16191d; --barra: rgb(255 255 255 / 0.16); }
 .tj-titulo { font-size: 17px; font-weight: 640; padding-right: 130px; } .tj-nivel { display: flex; align-items: baseline; gap: 10px; } .tj-nivel span { font-size: 17px; color: #c3c1ba; } .tj-nivel b { font-size: 112px; line-height: 0.8; font-stretch: 62%; font-weight: 760; letter-spacing: -0.02em; margin: 8px 0 10px; }
 .tj-prestigio { font-size: 15px; color: #ffb877; font-weight: 600; } .tj-pie { font-size: 14px; color: #c3c1ba; } .tarjeta-carrera .barra { background: rgb(255 255 255 / 0.16); } .tj-insignias { position: absolute; right: 12px; top: 10px; width: 132px; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; } .tj-insignias > :first-child { grid-column: 1 / -1; }
 /* fondos: también valen para la muestra del selector */

@@ -43,7 +43,7 @@ export function Progreso({ que }: { que?: string }) {
       <div className="pila ancha">
         {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
         {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}
-        {vista === 'fuerza' && ej && base && <Respuesta key={x.id + ej.id} id={ej.id} />}
+        {vista === 'fuerza' && ej && base && <Respuesta key={'r' + x.id + ej.id} id={ej.id} />}
         {vista === 'logros' && <Logros />}
         {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: desliza() }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
