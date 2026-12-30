@@ -44,6 +44,9 @@
   /* el preparador trabaja con todas las páginas empezando en la misma línea */
   .app[data-prep] .hoja:not(.con) .cuerpo-hoja { padding-inline: var(--lado); }
   .app[data-prep] .hoja:not(.con) .cuerpo-hoja > .entra { margin-inline: 0; }
+  /* y el asesorado, siempre que haya pestañas: título y pestañas comparten línea */
+  .app[data-vistas] .hoja:not(.con) .cuerpo-hoja { padding-inline: var(--lado); } .app[data-vistas] .hoja:not(.con) .cuerpo-hoja > .entra { margin-inline: 0; }
+  .app .hoja.con .heroe > div { max-width: 660px; margin-inline: 0 auto; }
 }
 
 /* los extremos van en la misma línea que la pista: cinco sensaciones caben de un vistazo. Sin anotar, el tirador es un aro vacío */

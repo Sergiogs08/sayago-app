@@ -31,8 +31,9 @@ export function Progreso({ que }: { que?: string }) {
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
   const conCurva = (vista === 'fuerza' || vista === 'peso') && ps.length > 1 && k !== null, valor = p ? (medias?.[k!] ?? p.v) : 0, dif = conCurva ? valor - (medias?.[0] ?? ps[0]!.v) : 0, dec = vista === 'peso' || (!porReps && valor < 60) ? 1 : 0, u = porReps ? 'repeticiones' : 'kg'
   const cabeza = vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : 'Registra tu primera sesión para ver tu evolución.'}</span></span>{ej && <Trazo n="abajo" />}</button>
-    : vista === 'logros' ? <CabeceraLogros /> : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : vista === 'comparar' ? 'Comparar periodos' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
+    : vista === 'logros' ? <CabeceraLogros /> : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
   if (vista === 'logros' && !base) return <Redirect to="/arena" replace />
+  if (vista === 'comparar') return <Lamina titulo="Progreso" ancho={1080}><div className="pila"><header><h1>Comparar periodos</h1></header><Comparar x={x} /></div></Lamina>
   return (
     <Lamina titulo="Progreso" heroe={<>{cabeza}
       {conCurva && p && <><Titular t={num(valor, dec)} como={(medias ?? ps.map((q) => q.v)).map((q) => num(q, dec)).reduce((a, q) => q.length > a.length ? q : a)} unidad={porReps ? 'reps' : 'kg'} alto={112} />
@@ -48,7 +49,6 @@ export function Progreso({ que }: { que?: string }) {
         {vista === 'fuerza' && ids.length > 1 && <Marcador x={x} ids={ids} actual={ejId} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: desliza() }) }} />}
         {vista === 'peso' && <Grafico que="peso" />}
         {vista === 'fuerza' && objs.length > 0 && <Objetivos x={x} objs={objs} />}
-        {vista === 'comparar' && <Comparar x={x} />}
         {vista === 'historial' && <Historial x={x} />}
         {elige && <Selector titulo="Elegir ejercicio" op={ids.map((id) => ({ id, nombre: d.ejercicios.get(id)?.nombre ?? id, detalle: `${evolucion(x.sesiones, id).length} sesiones` }))} elegir={(id) => { ponSel(null); ir(`${base}/progreso/${id}`) }} cerrar={() => ponE(false)} />}
       </div>
@@ -76,10 +76,14 @@ function Comparar({ x }: { x: Expediente }) {
   const ej = [...B.mejores].flatMap(([id, e]) => { const o = A.mejores.get(id); return o && o.rm && e.rm ? [{ id, o, e, pct: (e.rm / o.rm - 1) * 100 }] : [] }).sort((p, r) => r.pct - p.pct)
   return <section className="pila">
     <header><p className="suave">Del {corta(a[0])} al {corta(a[1])}, frente al {corta(b[0])} a {corta(b[1])}.</p></header>
+    <div className="compara-mando">
     <Segmento nombre="Duración" v={n} op={DUR} alCambiar={pon} />
     <Fecha etiqueta="Último día del periodo reciente" max={hoy()} v={fin} alCambiar={(q) => q && ponF(q)} />
+    </div>
+    <div className="compara-tablas">
     <table className="tabla"><thead><tr><th>Media</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{filas.map(([t, p, r, dec]) => <tr key={t}><th>{t}</th><td className="num">{p === null ? 'Sin datos' : num(p, dec)}</td><td className="num"><b>{r === null ? 'Sin datos' : num(r, dec)}</b></td></tr>)}</tbody></table>
     {ej.length > 0 && <table className="tabla"><thead><tr><th>Mejor serie</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{ej.map(({ id, o, e, pct }) => <tr key={id}><th>{d.ejercicios.get(id)?.nombre}</th><td className="num">{textoSerie(o.mejor, d.ejercicios.get(id))}</td><td className="num"><b>{textoSerie(e.mejor, d.ejercicios.get(id))}</b><br /><span className="suave">{signo(pct)} %</span></td></tr>)}</tbody></table>}
+    </div>
   </section>
 }
 function Historial({ x }: { x: Expediente }) {
