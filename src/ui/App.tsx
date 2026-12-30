@@ -183,7 +183,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta), vistas = lista ? vistasDe(ruta, prep) : null
   return (
     <CtxMarco value={marco}>
-      <div ref={caja} className="app" data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
+      <div ref={caja} className="app" data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 && !t.querySelector('.cinta') ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
         {!enMarcha && <Cabecera prep={prep} ruta={ruta} sin={sin} />}
         {vistas && <Vistas key={vistas.de} {...vistas} />}
         <Red ruta={ruta}>{!lista ? <Lamina titulo="Cargando"><h1>Trayendo tu ficha</h1><p className="suave">{d.conexion === 'sin-conexion' ? 'Necesitas conexión la primera vez.' : 'Un momento.'}</p></Lamina> : prep ? (

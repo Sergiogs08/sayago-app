@@ -77,13 +77,13 @@ function Una({ l, c, a, rol, yo }: { l: Leccion; c: Curso; a: Avance; rol: Rol; 
   return <Lamina titulo={l.t} ancho={820}><div className="pila ancha"><header className="pila junta"><Volver a={`/academia/curso/${c.id}`} t={c.t} /><h1>{l.t}</h1><p className="suave">{l.s}</p>
       <p className="linea-datos num"><span><b>{l.pasos.length}</b> pasos</span><span>{minutos(dura(l))}</span><span>{NIVELES[l.nivel ?? 1]}</span></p>
       {h && <p className="aca-hecha"><Trazo n="bien" />{h.v < (l.v ?? 1) ? `La hiciste el ${corta(h.el)}, y desde entonces ha cambiado.` : `Hecha el ${corta(h.el)}${a.solas?.includes(l.id) ? ', también sin ayudas' : ''}.`}</p>}</header>
-    <section className="aca-hacer">
+    {l.ancha && innerWidth < 900 ? <p className="suave">Esta función está en pantallas anchas. Aquí puedes leerla y practicarla en el ordenador.</p> : <section className="aca-hacer">
       <button type="button" className="boton principal lleno" onClick={() => entra({ leccion: l.id, rol, modo: 'guia', paso: k })}>{k ? `Seguir por el paso ${k + 1}` : h ? 'Repetirla' : 'Practicar con guía'}</button>
       {k ? <button type="button" className="boton lleno" onClick={() => entra({ leccion: l.id, rol, modo: 'guia' })}>Empezar de nuevo</button> : null}
       <button type="button" className="boton lleno" onClick={() => entra({ leccion: l.id, rol, modo: 'demo' })}><Trazo n="ver" />Verlo hecho</button>
       {hace && <button type="button" className="boton lleno" onClick={() => entra({ leccion: l.id, rol, modo: 'examen' })}>Hacerlo sin ayudas</button>}
       <button type="button" className="boton lleno" aria-pressed={fav} onClick={() => guarda(yo, l.id)}>{fav ? 'Quitar de guardadas' : 'Guardar para luego'}</button>
-      <p className="suave chica">Se practica con datos inventados. Al salir, vuelves aquí y tus datos siguen como estaban.</p></section>
+      <p className="suave chica">Se practica con datos inventados. Al salir, vuelves aquí y tus datos siguen como estaban.</p></section>}
     <section className="pila"><h2>Paso a paso</h2><ol className="guia aca-pasos">{lee.map((p, i) => <li key={i}><div><p>{p.t}</p>{p.pq && <p className="suave chica">{p.pq}</p>}{p.pregunta && <p className="suave chica">{p.pregunta.op[p.pregunta.bien]}. {p.pregunta.porque}</p>}</div></li>)}</ol></section>
     {(l.criterio || l.error) && <section className="pila">{l.criterio && <div><h2>Criterio</h2><p>{l.criterio}</p></div>}{l.error && <div><h2>Error habitual</h2><p>{l.error}</p></div>}</section>}
     {sig && <section className="pila junta"><h2>Después</h2><Lista ls={[sig]} a={a} /></section>}</div></Lamina>

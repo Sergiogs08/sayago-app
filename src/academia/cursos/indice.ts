@@ -18,4 +18,4 @@ export const deRol = (r: Rol) => CURSOS.filter((c) => c.rol === r)
 /** La que va después en su curso */
 export const siguienteDe = (id: string): Leccion | undefined => { const c = cursoDe(id); return c?.lecciones[c.lecciones.findIndex((l) => l.id === id) + 1] }
 /** Solo al desarrollar y en las pruebas: la lista entera, para recorrerla de punta a punta sin copiarla en otro sitio */
-if (__DEMO__ && typeof window !== 'undefined') (window as { __academia?: unknown }).__academia = CURSOS.flatMap((c) => c.lecciones.map((l) => ({ id: l.id, curso: c.id, rol: c.rol, pasos: l.pasos.length })))
+if (__DEMO__ && typeof window !== 'undefined') (window as { __academia?: unknown }).__academia = CURSOS.flatMap((c) => c.lecciones.map((l) => ({ id: l.id, curso: c.id, rol: c.rol, pasos: l.pasos.length, ancha: l.ancha })))

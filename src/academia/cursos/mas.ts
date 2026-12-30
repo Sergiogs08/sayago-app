@@ -247,7 +247,7 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Antes de aceptar ves a quién le cambia el día.', en: 'boton:Cambiar el día' },
       { t: 'Cierra sin cambiar nada.', en: 'boton:Cerrar', haz: 'pulsa' },
     ], criterio: 'Avisa a quien le cambie el día antes de aplicarlo.' },
-    { id: 'atajos', t: 'Trabajar con el teclado', s: 'Recorrer la cola sin tocar el ratón.', desde: '/equipo', sale: ['/equipo'], nivel: 2, claves: 'teclado atajos teclas rapido j k buscar ctrl', pasos: [
+    { id: 'atajos', t: 'Trabajar con el teclado', s: 'Recorrer la cola sin tocar el ratón.', ancha: true, desde: '/equipo', sale: ['/equipo'], nivel: 2, claves: 'teclado atajos teclas rapido j k buscar ctrl', pasos: [
       { t: 'En el ordenador, J y K bajan y suben por la cola. E atiende a la persona elegida.', en: 'titulo:Te esperan' },
       { t: 'F deja a una sola persona en pantalla. La barra / lleva a la pregunta.', en: 'campo:Pregunta sobre tu equipo' },
       { t: 'Ctrl y K abren el buscador desde cualquier pantalla.', pq: 'En Mac, Cmd y K.' },

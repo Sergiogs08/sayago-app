@@ -21,7 +21,7 @@ export const CENTRO: Curso = { id: 'centro', t: 'Centro de operaciones', s: 'Dec
     { t: 'Aplázalo a mañana.', en: 'boton:Mañana', haz: 'pulsa' },
     { t: '¿Cuándo es correcto descartar en lugar de posponer?', pregunta: { op: ['Cuando no hay tiempo', 'Cuando ya se ha resuelto por otra vía'], bien: 1, porque: 'Si solo falta tiempo, se pospone: el aviso regresa en su fecha.' } },
   ], criterio: 'Lo apartado queda en una lista y se puede recuperar.', error: 'Posponer molestias.' },
-  { id: 'radar-concentrar', t: 'Trabajar persona a persona', s: 'Ocultar la cola y avanzar en orden.', desde: '/equipo', sale: EQ, nivel: 2, claves: 'concentrarme foco siguiente persona', pasos: [
+  { id: 'radar-concentrar', t: 'Trabajar persona a persona', s: 'Ocultar la cola y avanzar en orden.', desde: '/equipo', sale: EQ, nivel: 2, ancha: true, claves: 'concentrarme foco siguiente persona', pasos: [
     { t: 'Oculta la cola.', en: 'boton:Concentrarme', haz: 'pulsa' },
     { t: 'Pasa a la siguiente persona.', en: 'boton:Persona siguiente', haz: 'pulsa' },
     { t: 'Recupera la vista completa.', en: 'boton:Ver la cola', haz: 'pulsa' },
@@ -30,7 +30,7 @@ export const CENTRO: Curso = { id: 'centro', t: 'Centro de operaciones', s: 'Dec
     { t: 'Escribe la pregunta.', en: 'campo:Pregunta sobre tu equipo', haz: { escribe: '¿Quién duerme poco?' } },
     { t: 'Consulta.', pq: 'Responde con cálculos sobre los registros, sin interpretación externa. Si una pregunta no está contemplada, propone las que sí.', en: 'boton:Preguntar', haz: 'pulsa' },
   ], criterio: 'Comprueba con cuántos días de datos se calcula cada respuesta.' },
-  { id: 'buscador', t: 'Ir a cualquier sitio', s: 'Buscar personas, secciones y ejercicios.', desde: '/equipo', sale: EQ, claves: 'buscar atajo ctrl k ir a rapido', pasos: [
+  { id: 'buscador', t: 'Ir a cualquier sitio', s: 'Buscar personas, secciones y ejercicios.', desde: '/clientes', sale: [...EQ, '/clientes'], claves: 'buscar atajo ctrl k ir a rapido', pasos: [
     { t: 'Abre el buscador. En ordenador también con Ctrl + K.', en: 'boton:Buscar', haz: 'pulsa', hasta: 'campo:Atleta, sección' },
     { t: 'Escribe un nombre.', en: 'campo:Atleta, sección', haz: { escribe: 'marcos' } },
     { t: 'Los resultados llevan directamente a cada sección de su ficha.', en: 'boton:Marcos Vidal' },
@@ -276,6 +276,7 @@ export const INTELIGENCIA: Curso = { id: 'intelligence', t: 'Intelligence', s: '
     { t: '«Dormir más no se ha notado en su rendimiento». ¿Qué significa?', pregunta: { op: ['Que el sueño no importa', 'Que con estos datos no se aprecia relación'], bien: 1, porque: 'Si siempre duerme parecido, no hay diferencias con las que comparar.' } },
   ], criterio: 'Son cálculos sobre sus registros. No sustituyen una valoración.' },
   { id: 'laboratorio', t: 'El laboratorio: comparar opciones', s: 'Simular dos ajustes antes de elegir.', desde: '/equipo/a01/perfil', sale: RUT, nivel: 3, claves: 'laboratorio simular opcion comparar prueba', pasos: [
+    { t: 'Pasa a la opción B.', en: 'boton:Opción B', haz: 'pulsa', opcional: true },
     { t: 'Baja la energía en la opción B.', en: 'boton:Bajar energía en la opción B', haz: 'pulsa' },
     { t: 'La estimación se da como intervalo. Si los de A y B se solapan, no hay diferencia clara.', en: 'titulo:Laboratorio' },
     { t: 'Aquí se inicia como prueba. No modifica ningún plan hasta que lo apruebes tú.', en: 'boton:Probar B' },
@@ -301,6 +302,7 @@ export const ESTUDIO: Curso = { id: 'studio', t: 'Coaching Studio', s: 'Corregir
     { t: 'Abre la serie de Carmen.', en: 'enlace:Carmen Soto', haz: 'pulsa', hasta: 'boton:Fotograma siguiente' },
     { t: 'Avanza hasta el instante que quieres señalar.', en: 'boton:Fotograma siguiente', haz: 'pulsa', veces: 2 },
     { t: 'Elige la flecha.', en: 'boton:Flecha', haz: 'pulsa' },
+    { t: 'Abre las notas.', en: 'boton:Notas', haz: 'pulsa', hasta: 'campo:Título', opcional: true },
     { t: 'Título breve.', en: 'campo:Título', haz: { escribe: 'Escápulas atrás durante toda la serie' } },
     { t: 'Una instrucción que se pueda ejecutar.', en: 'campo:Qué tiene que corregir', haz: { escribe: 'Junta las escápulas antes de sacar la barra y no las sueltes al empujar.' } },
   ], criterio: 'Un fallo por corrección, el que más cambia el ejercicio.' },

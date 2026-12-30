@@ -30,6 +30,7 @@ export interface Leccion {
   /** otras formas de pedirlo en el buscador */ claves?: string
   /** pasos que se dan solos, sin enseñarlos, para llegar al punto de partida */ previa?: Paso[]
   pasos: Paso[]
+  /** solo existe con la pantalla ancha: en el móvil se lee, pero no se practica */ ancha?: true
   /** lo que hay que saber decidir al acabar */ criterio?: string
   /** el error que más se repite */ error?: string
   /** con qué situación de partida: ver escenario.ts */ mundo?: Mundo

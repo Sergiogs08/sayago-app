@@ -3,19 +3,20 @@
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url.replace(/tests.*/, ''))('playwright'), URL_ = process.env.URL_APP ?? 'http://127.0.0.1:5180/'
 const [, , an = '390', ...solo] = process.argv, ancho = +an, [tr, de] = (process.env.TROZO ?? '1/1').split('/').map(Number)
-const b = await chromium.launch(), malas = []; let hechas = 0
-const abre = async (rol) => {
+// sin 3D por defecto: aquí se pinta por software y la espera acabaría midiendo el servidor Las que enseñan la figura sí lo llevan (CON3D=1 para todas)
+const FIGURA = ['modelo-3d', 'musculos-ejercicio', 'fallo-tipico'], sin = await chromium.launch({ args: ['--disable-3d-apis'] }), con = await chromium.launch(), malas = [], figura = (l) => !!process.env.CON3D || FIGURA.includes(l.id); let hechas = 0
+const abre = async (rol, b = sin) => {
   const c = await b.newContext({ viewport: { width: ancho, height: ancho > 900 ? 900 : 844 }, reducedMotion: 'reduce', hasTouch: ancho < 900 }), p = await c.newPage(); p.err = []; p.on('pageerror', (e) => p.err.push(String(e).slice(0, 160)))
   if (process.env.DIA) await p.clock.install({ time: new Date(process.env.DIA) }); await p.addInitScript(() => { window.__prisa = 25 }); await p.goto(URL_); await p.getByText('Entrar como ' + (rol === 'preparador' ? rol : 'atleta')).click(); await p.locator('.nav').waitFor(); await p.waitForFunction(() => window.__academia); return p
 }
-const p0 = await abre('atleta'), todas = (await p0.evaluate(() => window.__academia)).filter((l) => !solo.length || solo.includes(l.curso) || solo.includes(l.id)).filter((_, i) => i % de === tr - 1); await p0.context().close()
+const p0 = await abre('atleta'), todas = (await p0.evaluate(() => window.__academia)).filter((l) => !solo.length || solo.includes(l.curso) || solo.includes(l.id)).filter((l) => !l.ancha || ancho >= 900).filter((_, i) => i % de === tr - 1); await p0.context().close()
 let p, rol = ''
 for (const l of todas) {
-  if (rol !== l.rol) { await p?.context().close(); p = await abre(l.rol); rol = l.rol }
+  const quien = l.rol + figura(l); if (rol !== quien) { await p?.context().close(); p = await abre(l.rol, figura(l) ? con : sin); rol = quien }
   p.err.length = 0; await p.evaluate((l) => { window.__pasos = []; dispatchEvent(new CustomEvent('sayago-practica', { detail: { leccion: l.id, rol: l.rol, modo: 'demo' } })) }, l)
   const fase = await p.waitForFunction((id) => { const c = document.querySelector(`.academia-carta[data-leccion="${id}"]`), f = c?.dataset.fase; return f === 'fin' || f === 'perdido' ? f + ' ' + c.dataset.paso : null }, l.id, { timeout: 9000 + l.pasos * 2500 }).then((h) => h.jsonValue()).catch(async () => 'parada ' + await p.evaluate(() => document.querySelector('.academia-carta')?.dataset.paso))
   if (fase.startsWith('fin') && !p.err.length) hechas++
   else { const dice = await p.evaluate(() => document.querySelector('.academia-dice')?.textContent?.slice(0, 80)); malas.push(l.id); console.log(`MAL  ${l.curso}/${l.id} de ${l.pasos}: ${fase} ${p.err.join(' ')} ${fase.startsWith('fin') ? '' : dice}`); if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/${l.id}.png` }) }
   if (fase.startsWith('parada') || p.err.length) { await p.context().close(); rol = '' ; p = undefined }
 }
-await b.close(); console.log(malas.length ? `${malas.length} rotas: ${malas.join(' ')}` : `bien  ${hechas} lecciones a ${ancho}`); process.exit(malas.length ? 1 : 0)
+await sin.close(); await con.close(); console.log(malas.length ? `${malas.length} rotas: ${malas.join(' ')}` : `bien  ${hechas} lecciones a ${ancho}`); process.exit(malas.length ? 1 : 0)

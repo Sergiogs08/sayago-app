@@ -8,8 +8,7 @@
 .vistas > .corre::before { content: ''; position: absolute; inset: auto 11px 4px; height: 3px; border-radius: 2px; background: var(--fuego); }
 /* en la cabecera de la app van pegadas a ella y comparten su fondo al desplazar */
 .app > .vistas { grid-row: 2; }
-.app > .vistas::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--fondo-2); box-shadow: 0 1px 0 var(--linea); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
-.app[data-baja] > .vistas::after { opacity: 1; } .app[data-baja][data-vistas] .cabecera-app::before { box-shadow: none; }
+/* el fondo de la cabecera baja hasta las pestañas: si fuera de ellas, se iría de lado al desplazarlas */ .app[data-vistas]:not(:has(.sujeto)) .cabecera-app::before { bottom: -46px; }
 .app[data-vistas] .portada { --isla: calc(var(--arriba) + 40px); }
 .heroe { padding-top: calc(var(--cab) + var(--arriba) + 14px); }
 .sujeto > .vistas { padding-inline: 9px; }

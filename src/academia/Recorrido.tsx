@@ -108,7 +108,9 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
       const b = e?.isConnected ? e.getBoundingClientRect() : null
       f.style.opacity = b && !ciega ? '1' : '0'; host.toggleAttribute('data-sin', !b && !(ciega && fase === 'paso' && !p?.pregunta))
       let D = { x: V.w / 2, y: V.h / 2, w: 0, h: 0 }
-      if (b) { const m = e!.matches('input, textarea, select') ? 11 : 6, x0 = Math.max(4, b.left - m), y0 = Math.max(4, b.top - m); D = { x: x0, y: y0, w: Math.min(innerWidth - 4, b.right + m) - x0, h: Math.min(innerHeight - 4, b.bottom + m) - y0 } }
+      // lo que es más alto que la pantalla se recorta entre la cabecera y el menú, que no son lo que se explica
+      const dentro = b && !e!.closest('.cabecera-app, .nav, dialog') ? e!.closest('.cuerpo-hoja') : null, top = dentro ? Math.max(4, ...[...document.querySelectorAll('.app > .vistas, .sujeto > .vistas, .cabecera-app')].map((q) => q.getBoundingClientRect().bottom)) : 4, fondo = dentro && !ancho ? Math.min(innerHeight - 4, (document.querySelector('.nav')?.getBoundingClientRect().top ?? innerHeight) - 4) : innerHeight - 4
+      if (b) { const m = e!.matches('input, textarea, select') ? 11 : 6, x0 = Math.max(4, b.left - m), y0 = Math.max(Math.min(top, b.bottom), b.top - m); D = { x: x0, y: y0, w: Math.min(innerWidth - 4, b.right + m) - x0, h: Math.min(Math.max(fondo, b.top), b.bottom + m) - y0 } }
       const q = !puesto || motor.quieto ? 1 : 0.24, va = (a: number, z: number) => Math.abs(z - a) < 0.6 ? z : a + (z - a) * q
       if (b) { x = va(x, D.x); y = va(y, D.y); w = va(w, D.w); h = va(h, Math.max(0, D.h)); puesto = true; f.style.transform = `translate(${x}px, ${y}px)`; f.style.width = w + 'px'; f.style.height = h + 'px'; if (d) d.style.transform = `translate(${x + Math.min(w / 2, w - 14)}px, ${y + Math.min(h / 2, 120)}px)` }
       // la carta va al lado con más sitio y nunca encima de lo que hay que tocar
