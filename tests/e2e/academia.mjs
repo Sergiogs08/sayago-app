@@ -18,7 +18,8 @@ let p, rol = ''
 for (const l of todas) {
   const quien = l.rol + figura(l); if (rol !== quien) { await cierra(p); p = await abre(l.rol, figura(l) ? con : sin); rol = quien }
   p.err.length = 0; await p.evaluate((l) => { window.__pasos = []; dispatchEvent(new CustomEvent('sayago-practica', { detail: { leccion: l.id, rol: l.rol, modo: 'demo' } })) }, l)
-  const fase = await p.waitForFunction((id) => { const c = document.querySelector(`.academia-carta[data-leccion="${id}"]`), f = c?.dataset.fase; return f === 'fin' || f === 'perdido' ? f + ' ' + c.dataset.paso : null }, l.id, { timeout: 9000 + l.pasos * 2500 }).then((h) => h.jsonValue()).catch(async () => 'parada ' + await p.evaluate(() => document.querySelector('.academia-carta')?.dataset.paso))
+  // la figura se pinta aquí sin tarjeta gráfica: con el ordenador cargado cada paso va lento, así que esas lecciones tienen más margen
+  const fase = await p.waitForFunction((id) => { const c = document.querySelector(`.academia-carta[data-leccion="${id}"]`), f = c?.dataset.fase; return f === 'fin' || f === 'perdido' ? f + ' ' + c.dataset.paso : null }, l.id, { timeout: (9000 + l.pasos * 2500) * (figura(l) ? 3 : 1) }).then((h) => h.jsonValue()).catch(async () => 'parada ' + await p.evaluate(() => document.querySelector('.academia-carta')?.dataset.paso))
   if (fase.startsWith('fin') && !p.err.length) hechas++
   else { const dice = await p.evaluate(() => document.querySelector('.academia-dice')?.textContent?.slice(0, 80)); malas.push(l.id); console.log(`MAL  ${l.curso}/${l.id} de ${l.pasos}: ${fase} ${p.err.join(' ')} ${fase.startsWith('fin') ? '' : dice}`); if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/${l.id}.png` }) }
   if (fase.startsWith('parada') || p.err.length) { await cierra(p); rol = ''; p = undefined }

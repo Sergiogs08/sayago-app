@@ -85,11 +85,15 @@ Con el procesador cuatro veces más lento, a 390 px: entrar en la app cuesta 1,6
 | Unidad | 502 de 502 |
 | Con servidor y permisos | 68 de 68 |
 | Lecciones de Academy a 390 | 257 de 257, sin cambiar ninguno de los 7.104 datos |
-| 1.604 botones y campos pulsados uno a uno a 390 | Bien |
+| Lecciones de Academy a 1440 | 256 de 257 a la primera. La otra, «Reconocer el fallo típico», se quedó sin tiempo con el ordenador cargado; con más margen, 10 de 10 |
+| Botones y campos pulsados uno a uno | 1.604 a 390 y 1.657 a 1440, bien |
+| Contraste de los textos | 24 combinaciones de tema, pantalla y ancho sin errores; mínimo 4,58 |
 | Quince escenarios de uso | Bien a 390 y 1440 |
 | 52 pantallas a 320, 390, 768 y 1440 | Bien |
 | 210 pantallas con letra grande, zoom y apaisado | Bien |
 | Instalable, sin conexión y actualización | Bien |
+
+Las lecciones, los botones y el contraste se pasaron con la versión anterior a los dos últimos arreglos (la lista del Radar en el móvil y las revisiones de «Planificar»). Con la publicada se repitieron las seis lecciones de esas pantallas, `radar.mjs` y los anchos.
 
 La prueba del descanso entre series falla si el ordenador va saturado, porque mide segundos. Con la máquina libre pasa en los tres tamaños.
 
