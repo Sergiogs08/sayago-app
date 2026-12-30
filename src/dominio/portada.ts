@@ -73,5 +73,9 @@ export function deDia(r: Rutina, dia: DiaRutina, ej: Ejercicios, o: { fecha: str
 /** Las que verá en los próximos siete días, para tenerlas aunque no haya cobertura: antes, después y de noche */
 export function deLaSemana(x: Pick<Expediente, 'id' | 'ficha'>, r: Rutina, ej: Ejercicios, fecha: string, gusto: Gusto = 'variado'): Foto[] {
   const v = new Map<string, Foto>(); for (let i = 0; i < 7; i++) for (const [hora, hecha] of [[9, false], [18, true], [21, true]] as const) { const { foto } = portadaDe(x, r, ej, { fecha: sumar(fecha, i), hora, hecha, gusto }); v.set(foto.id, foto) }
+  // y la de la Arena, que cambia cada día igual que la portada
+  for (let i = 0; i < 7; i++) { const f = deArena(x.id, sumar(fecha, i)); v.set(f.id, f) }
   return [...v.values()]
 }
+/** El fondo del nivel en la Arena: material, sin nadie, que no compita con el número */
+export const deArena = (persona: string, fecha: string) => elige(['gimnasio'], { fecha, persona, gusto: 'material' })
