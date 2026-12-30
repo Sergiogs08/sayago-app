@@ -95,6 +95,12 @@ describe('permisos y unión', () => {
     const e = (id: string, at: number, mas = {}) => ({ id, nombre: id, kcal: 1, p: 0, h: 0, g: 0, at, ...mas }), a: Dia = { fecha: 'x', comidas: { c: true }, valores: { c: { kcal: 5, p: 0, h: 0, g: 0 } }, m: { 'c:c': 2 }, extras: { a: e('a', 1), z: e('z', 9, { borrada: true }) } }, b: Dia = { fecha: 'x', comidas: { c: false }, m: { 'c:c': 3 }, extras: { a: e('a', 4, { gramos: 7 }), b: e('b', 2), z: e('z', 3) } }
     for (const r of [unirDia(a, b), unirDia(b, a), unirDia(unirDia(a, b), b)]) { expect(Object.keys(r.extras!).sort()).toEqual(['a', 'b', 'z']); expect(r.extras!.a!.gramos).toBe(7); expect(r.extras!.z!.borrada).toBe(true); expect(r.comidas.c).toBe(false); expect(r.valores?.c).toBeUndefined() }
   })
+  it('cualquier cambio cuenta como cambio, también un nombre, una nota o cuándo toca', () => {
+    const base = (): Dieta => ({ nombre: 'C', dias: [{ id: 'e', nombre: 'Entreno', cuando: 'entreno', comidas: [{ id: 'k', nombre: 'Cena', hora: '21:00', items: [] }] }] }), con = (f: (d: Dieta) => void) => { const d = base(); f(d); return diferencias(base(), d, 'dieta', new Map(), new Map()) }
+    expect(diferencias(base(), base(), 'dieta', new Map(), new Map())).toEqual([])
+    expect(con((d) => { d.nombre = 'Otra' })).toEqual(['Pasa a llamarse «Otra».']); expect(con((d) => { d.dias[0]!.nombre = 'Gimnasio' })[0]).toContain('pasa a llamarse Gimnasio'); expect(con((d) => { d.dias[0]!.cuando = 'siempre' })[0]).toContain('cuándo toca')
+    expect(con((d) => { d.dias[0]!.comidas[0]!.nombre = 'Última comida' })[0]).toContain('Última comida'); expect(con((d) => { d.dias[0]!.comidas[0]!.nota = 'Sin prisa' })[0]).toContain('nueva indicación'); expect(con((d) => { d.dias[0]!.comidas[0]!.foto = 'x' })).toEqual(['Cambian otros detalles del plan.'])
+  })
   it('el cambio de modalidad y de objetivo se explica antes de aprobar', () => { const c: Dieta = { nombre: 'C', dias: [{ id: 'e', nombre: 'Entreno', cuando: 'entreno', comidas: [] }] }; expect(diferencias(c as never, flexible as never, 'dieta', al as never, al as never)).toEqual(expect.arrayContaining(['La dieta pasa de cerrada a flexible.', 'Entreno: objetivo de 2.600 kcal, 160 P, 200 H, 70 G.'])) })
 })
 

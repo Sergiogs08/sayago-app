@@ -400,6 +400,7 @@ const deSemanas = (ks: number[]) => { const g: [number, number][] = []; for (con
 export function diferencias(antes: Plan['contenido'] | null, desp: Plan['contenido'], tipo: Plan['tipo'], ej: Ejercicios, al: Alimentos): string[] {
   if (!antes) return ['Primera versión del plan.']
   const out: string[] = []
+  if (antes.nombre !== desp.nombre) out.push(`Pasa a llamarse «${desp.nombre}».`)
   if (tipo === 'rutina') {
     const A = antes as Rutina, B = desp as Rutina, n = (i: ItemRutina) => ej.get(i.ejercicioId)?.nombre ?? i.ejercicioId, N = semanasDe(B), mismo = N === semanasDe(A) && A.bloque?.inicio === B.bloque?.inicio
     if (!mismo && B.bloque) out.push(`${A.bloque ? 'Bloque nuevo' : 'Pasa a ser un bloque'} de ${N} semanas desde el ${corta(B.bloque.inicio)}.`)
@@ -435,6 +436,8 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
     for (const d of B.dias) {
       const v = A.dias.find((x) => x.id === d.id)
       if (!v) { out.push(`${d.nombre}: día nuevo.`); continue }
+      if (v.nombre !== d.nombre) out.push(`${v.nombre} pasa a llamarse ${d.nombre}.`)
+      if (v.cuando !== d.cuando || (v.dias ?? []).join() !== (d.dias ?? []).join()) out.push(`${d.nombre}: cambia cuándo toca.`)
       const [a, b] = [macrosDia(v, al), macrosDia(d, al)]
       const [y, z] = [v.meta, d.meta]; if (JSON.stringify(y) !== JSON.stringify(z)) out.push(z ? `${d.nombre}: objetivo de ${num(z.kcal, 0)} kcal, ${num(z.p, 0)} P, ${num(z.h, 0)} H, ${num(z.g, 0)} G${y ? ` (antes ${num(y.kcal, 0)})` : ''}.` : `${d.nombre}: ya no lleva objetivo propio.`)
       if (!!v.libre !== !!d.libre) out.push(`${d.nombre}: ${d.libre ? 'pasa a ser día libre, elige y apunta' : 'deja de ser día libre'}.`)
@@ -444,6 +447,8 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
         const w = v.comidas.find((x) => x.id === c.id)
         if (!w) { out.push(`${d.nombre}: comida nueva, ${c.nombre}.`); continue }
         if (!!w.libre !== !!c.libre) out.push(`${d.nombre}, ${c.nombre}: ${c.libre ? 'pasa a ser comida libre' : 'deja de ser comida libre'}.`)
+        if (w.nombre !== c.nombre) out.push(`${d.nombre}: ${w.nombre} pasa a llamarse ${c.nombre}.`)
+        if ((w.nota ?? '') !== (c.nota ?? '')) out.push(`${d.nombre}, ${c.nombre}: nueva indicación.`)
         if (w.hora !== c.hora) out.push(`${d.nombre}, ${c.nombre}: pasa a las ${c.hora}.`)
         for (const i of c.items) {
           const j = w.items.find((x) => x.id === i.id)
@@ -458,6 +463,8 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
     for (const v of A.dias) if (!B.dias.some((d) => d.id === v.id)) out.push(`Se elimina ${v.nombre}.`)
     if ((A.notas ?? '') !== (B.notas ?? '')) out.push('Cambian las notas generales.')
   }
+  // Lo que no tiene frase propia (una foto, el orden de las comidas) también cuenta como cambio: si no, no dejaría aprobarlo
+  if (!out.length && JSON.stringify(antes) !== JSON.stringify(desp)) out.push('Cambian otros detalles del plan.')
   return out.slice(0, 60).map((s) => s.slice(0, 300))
 }
 
