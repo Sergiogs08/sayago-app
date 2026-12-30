@@ -179,8 +179,8 @@ La pantalla del entreno se dibuja aquí por software, sin tarjeta gráfica. Con 
 
 | Qué | Por qué |
 |---|---|
-| Publicar | Cambia lo que ven los clientes |
-| Aplicar `20261231000001_directo.sql` en la base real | «Ver juntos» no funciona sin ella. Va antes de publicar |
+| Clave provisional de su cuenta de preparador y sus sesiones abiertas (P0) | Esa cuenta ve a todos los clientes. La cambia él, y entonces se cierran las sesiones |
+| Publicar los arreglos de la auditoría y de la décima pasada | Cambia lo que ven los clientes |
 | Repetidor de voz (TURN) | Cuesta dinero. Sin él, la voz puede no conectar en algunas redes |
 | Borrar `respaldo_20261229` | Es una copia de datos reales |
 

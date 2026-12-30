@@ -123,6 +123,8 @@ La prueba del descanso entre series falla si el ordenador va saturado, porque mi
 |---|---|
 | Publicar | Autorizado y hecho el 30/12/2026 |
 | Migración `directo` | Autorizada y aplicada el 30/12/2026 |
+| Publicar los arreglos de la auditoría y de la décima pasada | **Pendiente.** Están en la rama de trabajo. Sin migraciones |
+| Clave provisional de la cuenta de preparador y sesiones abiertas | **Pendiente, y lo primero.** Lo hace Sergio |
 | Repetidor de voz de pago | Pendiente |
 | Borrar `respaldo_20261229` | Pendiente. Es una copia de datos reales |
 | Aviso de contraseñas filtradas en Supabase | Pendiente |
