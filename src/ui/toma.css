@@ -32,3 +32,4 @@
   .app .hoja.con .portada.con-toma::before { display: block; right: max(500px, 46%); height: 190px; }
   :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.vistas, .cabecera-app > :first-child) { --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --elegido: #1c2025; color: #f4f1ea; }
 }
+/* la revisión, en ancho: las semanas a la izquierda y lo que acompaña a la derecha */ @media (min-width: 900px) { .rev-lista { grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; } .rev-lista > aside { order: 2; position: sticky; top: 0; } .rev-lista > section { margin-top: -14px; } }

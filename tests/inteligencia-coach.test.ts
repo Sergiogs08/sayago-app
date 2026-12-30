@@ -5,7 +5,7 @@ import { datosDemo } from '../src/datos/demo.ts'
 import { efecto, lineas } from '../src/dominio/efecto.ts'
 import { informe } from '../src/dominio/informe.ts'
 import { cuentas, describe as dice, finPrueba, medir, partida, pruebas } from '../src/dominio/laboratorio.ts'
-import { perfil } from '../src/dominio/perfil.ts'
+import { aTi, perfil } from '../src/dominio/perfil.ts'
 import { videosDe } from '../src/dominio/notas.ts'
 
 const REF = '2026-12-23', D = datosDemo(REF), EJ = new Map(EJERCICIOS.map((e) => [e.id, e])), AL = new Map(ALIMENTOS.map((e) => [e.id, e])), de = (id: string) => expediente(id, D.registros.filter((r) => r.atletaId === id), REF)!
@@ -41,4 +41,8 @@ test('aplazar una señal deja de pedir atención, pero no la esconde', () => {
 test('un vídeo contestado antes de llegar sigue pendiente', () => {
   const v = { id: 'v', atletaId: 'a', autorId: 'a', texto: '', creado: '2026-12-20T10:00:00Z', leido: null, adjunto: { tipo: 'video', ruta: 'r' } }, m = { id: 'm', atletaId: 'a', autorId: 'p', texto: 'ok', creado: '2026-12-20T09:00:00Z', leido: null }
   expect(videosDe({ notas: [] }, [m, v] as never, 'p')[0]!.estado).toBe('pendiente'); expect(videosDe({ notas: [{ id: 'video-v1-v', texto: 'otra', at: '' }] }, [v, { ...m, creado: '2026-12-21T09:00:00Z' }] as never, 'p')[0]!.estado).toBe('otra')
+})
+test('lo que lee el asesorado sobre sí mismo le habla de tú', () => {
+  const pares: [string, string][] = [['Avanza más en gemelo (+3,3 % al mes) que en pecho (+2,1 % al mes).', 'Avanzas más en gemelo (+3,3 % al mes) que en pecho (+2,1 % al mes).'], ['Cumple igual toda la semana.', 'Cumples igual toda la semana.'], ['Hace 1,2 repeticiones más cuando duerme 7 h o más.', 'Haces 1,2 repeticiones más cuando duermes 7 h o más.'], ['Falla sobre todo los lunes: hace 3 de 8.', 'Fallas sobre todo los lunes: haces 3 de 8.'], ['En pecho ha avanzado más con menos series.', 'En pecho has avanzado más con menos series.'], ['Si come algo y no lo apunta, su gasto real es mayor.', 'Si comes algo y no lo apuntas, tu gasto real es mayor.'], ['Energía con la que se mantiene', 'Energía con la que te mantienes'], ['Cómo le sienta el volumen', 'Cómo te sienta el volumen']]
+  for (const [a, b] of pares) expect(aTi(a)).toBe(b)
 })

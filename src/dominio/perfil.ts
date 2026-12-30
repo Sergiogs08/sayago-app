@@ -59,3 +59,7 @@ const calcula = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref:
 })
 const memo = new WeakMap<Alimentos, ReturnType<typeof calcula>>()
 export function perfil(x: Expediente, ej: Ejercicios, al: Alimentos, ref: string) { let f = memo.get(al); if (!f) memo.set(al, f = calcula(al)); return f(x, ej, ref) }
+// Los rasgos se escriben hablando de la persona, para el preparador. En su propia app se le habla de tú.
+const TUTEA: [RegExp, string][] = [[/\b(Avanza|avanza|Cumple|cumple|progresa|Falla)\b/g, '$1s'], [/\bCómo le sienta\b/g, 'Cómo te sienta'], [/\bse mantiene\b/g, 'te mantienes'], [/\bha (avanzado|cumplido)\b/g, 'has $1'], [/^Hace (?=[\d.,]+ repeticiones)/g, 'Haces '], [/: hace (?=\d+ de)/g, ': haces '], [/\bduerme\b/g, 'duermes'], [/\b(Come|come)\b/g, '$1s'], [/\bapunta\b/g, 'apuntas'], [/\bSu peso\b/g, 'Tu peso'], [/\bsu (primera serie|gasto)\b/g, 'tu $1']]
+export const aTi = (t: string) => TUTEA.reduce((s, [de, a]) => s.replace(de, a), t)
+export const rasgoATi = (r: Rasgo): Rasgo => ({ ...r, tema: aTi(r.tema), dice: aTi(r.dice), con: aTi(r.con), ojo: aTi(r.ojo), datos: r.datos.map((q) => ({ t: aTi(q.t), v: q.v })), ...(r.falta && { falta: aTi(r.falta) }) })

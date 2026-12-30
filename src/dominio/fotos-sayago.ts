@@ -52,7 +52,7 @@ export const FOTOS: Foto[] = [
   f('noche-1', Q, ['noche'], 'El gimnasio de noche, con una sola luz'),
   f('noche-2', Q, ['noche', 'calma'], 'Un vaso de agua y un reloj en la mesilla'),
   f('hecho-1', H, ['hecho'], 'Un atleta sentado después de entrenar', [], 32),
-  f('hecho-2', Q, ['hecho'], 'El banco después de entrenar, con la toalla encima'),
+  f('hecho-2', Q, ['hecho'], 'El banco después de entrenar, con la toalla encima', [], 6),
   f('hecho-3', M, ['hecho'], 'Una atleta sujeta su botella después de entrenar', [], 32),
   f('gimnasio-1', Q, ['gimnasio', 'completo', 'calma'], 'Un gimnasio privado, en penumbra'),
 ]

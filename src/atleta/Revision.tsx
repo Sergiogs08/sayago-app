@@ -27,11 +27,11 @@ export function Revision({ que }: { que?: string }) {
   if (soyPreparador) return <Lamina titulo="Revisiones" ancho={1240}><div className="pila ancha"><header className="cab-pagina"><div><h1>Revisiones</h1><p className="suave">{pend ? `Falta la de la semana del ${corta(pend)}.` : 'Una por semana, con tu respuesta.'}</p></div><div className="acciones-pagina"><Link href={base + '/revision/cambios'} className="boton">Cambios del plan</Link></div></header>
     <div className="dos par"><section>{hay}{nada}</section><Suspense><EnVideo /></Suspense></div></div></Lamina>
   return (
-    <Lamina titulo="Revisión" ancho={820}>
+    <Lamina titulo="Revisión" ancho={1080}>
       <div className="pila ancha"><Balance x={x} pend={pend} />
-        {x.cines.length > 0 && <Suspense><EnVideo /></Suspense>}
-        {x.planes.some((p) => p.aprobado) && <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>}
-        {hay}{nada}
+        <div className="dos rev-lista"><aside className="pila">{x.cines.length > 0 && <Suspense><EnVideo /></Suspense>}
+          {x.planes.some((p) => p.aprobado) && <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>}</aside>
+          <section>{hay}{nada}</section></div>
       </div>
     </Lamina>
   )
