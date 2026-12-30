@@ -8,6 +8,7 @@ import { ESTADOS_VIDEO, VIDEO, videosDe, type EstadoVideo } from '../dominio/not
 import { porMirar } from '../dominio/tecnica.ts'
 import { useMarco } from '../ui/contexto.tsx'
 import { Lamina, Segmento } from '../ui/piezas.tsx'
+import { Previsto } from './Previsto.tsx'
 import './planificar.css'
 
 const N = 10, DIA = (a: string, b: string) => diasEntre(a, b)
@@ -17,7 +18,7 @@ export function Planificar() {
   const borradores = xs.flatMap((x) => x.planes.filter((p) => p.estado === 'borrador').map((p) => ({ x, p }))), altas = xs.filter((x) => !x.rutina && !x.dieta), objetivos = xs.flatMap((x) => x.objetivos.flatMap((o) => o.estado === 'abierto' && o.para ? [{ x, o, n: diasEntre(ref, o.para) }] : [])).sort((a, b) => a.n - b.n)
   return <Lamina titulo="Planificar" ancho={1320}><div className="pila ancha">
     <header><h1>Planificar</h1></header>
-    {xs.length ? <Mapa xs={xs} /> : <p className="suave">Cuando tengas clientes, aquí verás cuándo termina el plan de cada uno.</p>}
+    {xs.length ? <><Previsto /><Mapa xs={xs} /></> : <p className="suave">Cuando tengas clientes, aquí verás cuándo termina el plan de cada uno.</p>}
     <div className="rev neg"><div className="pila ancha"><Series xs={xs} /><Videos /></div>
       <aside className="pila ancha">
         {borradores.length > 0 && <section className="pila junta"><h2>Borradores</h2><ul className="lista">{borradores.map(({ x, p }) => <li key={p.id}><Link className="fila-boton" href={`/equipo/${x.id}/${p.tipo}`}><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{p.tipo === 'rutina' ? 'Rutina' : 'Dieta'} empezada {hace(iso(new Date(p.creado)), ref)}</span></span></Link></li>)}</ul></section>}

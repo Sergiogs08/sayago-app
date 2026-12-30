@@ -3,7 +3,7 @@ import { useDatos } from '../datos/almacen.ts'
 import type { ClasePendiente, Pendiente } from '../dominio/pendientes.ts'
 
 export type Grupo = 'todo' | 'revisiones' | 'mensajes' | 'videos' | 'planes' | 'seguir' | 'senales' | 'cobros'
-export const DE: Record<ClasePendiente, Grupo> = { revision: 'revisiones', mensajes: 'mensajes', video: 'videos', borrador: 'planes', 'sin-plan': 'planes', caduca: 'planes', cuestionario: 'planes', 'sin-registrar': 'seguir', medidas: 'seguir', pausa: 'seguir', vuelta: 'seguir', reevaluar: 'seguir', cobro: 'cobros', validar: 'videos', tecnica: 'videos', duda: 'videos', remirar: 'videos', 'sin-grabar': 'videos' }
+export const DE: Record<ClasePendiente, Grupo> = { revision: 'revisiones', mensajes: 'mensajes', video: 'videos', borrador: 'planes', 'sin-plan': 'planes', caduca: 'planes', cuestionario: 'planes', 'sin-registrar': 'seguir', medidas: 'seguir', pausa: 'seguir', vuelta: 'seguir', reevaluar: 'seguir', cobro: 'cobros', renovar: 'cobros', validar: 'videos', tecnica: 'videos', duda: 'videos', remirar: 'videos', 'sin-grabar': 'videos' }
 
 /** Cómo está puesto el Radar. Lo comparten todas las colas: si cada una lo leyera por su cuenta, el siguiente de una no sería el de otra. */
 export interface Vista { g: Grupo; id: string; q: string; ocultos: string[] }
@@ -20,7 +20,7 @@ export const olvidaVista = () => { vista = null }
 export const useVista = () => useSyncExternalStore((f) => { oyen.add(f); return () => oyen.delete(f) }, () => vista ??= leer())
 
 /** Lo que el preparador ha pedido no ver no cuenta en ningún sitio */
-export const visibles = (ps: Pendiente[], ocultos: string[]) => ocultos.includes('cobros') ? ps.filter((p) => p.clase !== 'cobro') : ps
+export const visibles = (ps: Pendiente[], ocultos: string[]) => ocultos.includes('cobros') ? ps.filter((p) => DE[p.clase] !== 'cobros') : ps
 /** La cola con la que se está trabajando: sin lo aplazado, sin lo oculto y con el filtro del Radar. Si el filtro se queda vacío, sigue por lo demás. */
 export function enCola(ps: Pendiente[], v: Pick<Vista, 'g' | 'ocultos'>): Pendiente[] {
   const xs = visibles(ps, v.ocultos), f = v.g === 'todo' || v.g === 'senales' ? xs : xs.filter((p) => DE[p.clase] === v.g)
@@ -31,4 +31,4 @@ export function useCola() { const d = useDatos(), v = useVista(); return { todo:
 /** Las revisiones que quedan, en el orden del Radar. Se abre una apartada desde la ficha sin que por eso vuelva a la cola. */
 export const revisiones = (ps: Pendiente[]) => ps.filter((p) => p.clase === 'revision')
 /** Qué ofrecer al resolver algo: primero lo que falta de la misma persona, que ya está en la cabeza; después, el siguiente de la cola */
-export const siguiente = (ps: Pendiente[], todo: Pendiente[], persona?: string): Pendiente | undefined => todo.find((p) => p.atletaId === persona && p.clase !== 'cobro') ?? ps.find((p) => p.atletaId !== persona) ?? ps[0]
+export const siguiente = (ps: Pendiente[], todo: Pendiente[], persona?: string): Pendiente | undefined => todo.find((p) => p.atletaId === persona && DE[p.clase] !== 'cobros') ?? ps.find((p) => p.atletaId !== persona) ?? ps[0]

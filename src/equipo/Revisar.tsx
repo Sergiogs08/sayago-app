@@ -13,6 +13,7 @@ import { Lamina } from '../ui/piezas.tsx'
 import { Marca, Propuestas, RUTA } from './Analisis.tsx'
 import { revisiones, useCola } from './colas.ts'
 import { Decisiones } from './Decisiones.tsx'
+import { Memoria } from './Memoria.tsx'
 import { Responder } from './RevisionCoach.tsx'
 import './revisar.css'
 
@@ -69,6 +70,7 @@ function Una({ r, p, hecho, luego, ultima }: { r: ReturnType<typeof useSujeto>['
     {(p.molestia || r.comentario) && <div className="rev-dice">{p.molestia && <blockquote className="aviso-molestia"><b>Molestias</b><p>{p.molestia}</p></blockquote>}{r.comentario && <blockquote className={p.pregunta ? 'aviso-molestia' : ''}><b>{p.pregunta ? 'Te pregunta' : 'Su comentario'}</b><p>{r.comentario}</p></blockquote>}</div>}
     <dl className="tanda-cifras">{cifras.map(([t, v, c]) => <div key={t}><dt>{t}</dt><dd className="num">{v ? <><b>{v}</b>{c && <span className="suave chica">{c}</span>}</> : <span className="suave chica">Sin datos</span>}</dd></div>)}</dl>
     <p className="tanda-siente chica">{PREGUNTAS.map(([k, t]) => { const q = previo?.[k]; return <span key={k}>{t} <b className="num">{r[k]}</b>{q !== undefined && q !== r[k] && <span className="suave"> antes {q}</span>}</span> })}</p>
+    <Memoria breve />
     <section><h3>En qué se apoya</h3>{p.v === 'favorable' ? /* si todo va bien basta el titular; el dato está a un toque */ <ul className="tanda-bien">{p.pruebas.map((s) => <li key={s.id}><Link href={`${base}/${RUTA[s.ir]}`} title={`${s.detalle} ${s.periodo}`}>{s.titulo}</Link></li>)}</ul> : <ul className="senales">{p.pruebas.map((s) => <li key={s.id}><Link href={`${base}/${RUTA[s.ir]}`}><Marca t={s.tono} /><span><b>{s.titulo}</b><span className="chica">{s.detalle}</span><span className="suave chica">{s.periodo}</span></span></Link></li>)}</ul>}{p.falta.length > 0 && <p className="suave chica">Para fiarse más falta: {p.falta.join(', ')}.</p>}</section>
     {p.propuestas.some((q) => q.area !== 'mantener') && <details className="memoria tanda-valora"><summary><span><b>Qué valoraría</b><span className="suave chica">{p.propuestas.filter((q) => q.area !== 'mantener').map((q) => q.titulo).join('. ')}</span></span></summary><Propuestas x={x} f={{ ...p.f, propuestas: p.propuestas.filter((q) => q.area !== 'mantener') }} usar={(q) => ponS({ accion: q.area === 'dieta' ? 'Ajustar nutrición' : q.area === 'tecnica' ? 'Revisar técnica' : q.area === 'datos' ? 'Solicitar datos' : 'Ajustar entrenamiento', motivo: `${q.titulo}. ${q.porque.join(' ')}`.slice(0, 1000), k: q.id })} /></details>}
     <div className="fila envuelve"><Link className="boton chico" href={`${base}/revision/${r.semana}`}>Revisión completa</Link><Link className="boton chico" href={`${base}/rutina`}>Rutina</Link><Link className="boton chico" href={`${base}/dieta`}>Dieta</Link></div>

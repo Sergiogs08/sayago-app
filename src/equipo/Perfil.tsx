@@ -5,6 +5,7 @@ import { tecnica } from '../dominio/inteligencia.ts'
 import { Lamina } from '../ui/piezas.tsx'
 import { Rasgos } from '../ui/Rasgos.tsx'
 import { MemoriaDecisiones } from './Decisiones.tsx'
+import { Memoria } from './Memoria.tsx'
 import { Laboratorio } from './Laboratorio.tsx'
 import './revision.css'
 
@@ -13,6 +14,7 @@ export function Perfil() {
   const { x, d, base } = useSujeto(), n1 = x.ficha.nombre.split(' ')[0], cam = x.sesiones.filter((s) => s.fecha >= sumar(hoy(), -27)).flatMap((s) => Object.values(s.series).flatMap((q) => { const t = !q.borrada && tecnica(q.cam); return t ? [{ id: q.id, f: s.fecha, e: d.ejercicios.get(q.ejercicioId)?.nombre ?? 'Ejercicio', ej: q.ejercicioId, t }] : [] })).reverse().slice(0, 12)
   return <Lamina titulo={`Perfil de ${x.ficha.nombre}`} ancho={1240}><div className="pila ancha">
     <header><h1>Cómo responde {n1}</h1><p className="suave">Sale de lo que registra. Cada lectura dice con cuántos datos cuenta y qué más podría explicarla.</p></header>
+    <Memoria />
     <Rasgos coach />
     <Laboratorio />
     <MemoriaDecisiones />

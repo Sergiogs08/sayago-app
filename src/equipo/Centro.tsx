@@ -18,9 +18,9 @@ import { cambiaVista, useVista, visibles } from './colas.ts'
 import { Consulta } from './Consulta.tsx'
 import './centro.css'
 
-const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago', validar: 'Validar lo que ha grabado', tecnica: 'Corregir la serie', duda: 'Resolver su duda', remirar: 'Ver su técnica', 'sin-grabar': 'Ver la corrección' }
+const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago', renovar: 'Ver lo acordado', validar: 'Validar lo que ha grabado', tecnica: 'Corregir la serie', duda: 'Resolver su duda', remirar: 'Ver su técnica', 'sin-grabar': 'Ver la corrección' }
 const TONO = { alerta: 'alerta', revisar: 'mira', bien: 'bien', 'sin-datos': 'falta' } as const
-const BLOQUES = [['calendario', 'Calendario'], ['actividad', 'Actividad del equipo'], ['cobros', 'Pagos vencidos']] as const
+const BLOQUES = [['calendario', 'Calendario'], ['actividad', 'Actividad del equipo'], ['cobros', 'Pagos y renovaciones']] as const
 
 export function Centro() {
   const d = useDatos(), ref = hoy(), ancho = useMedia('(min-width: 1100px)'), [, ir] = useLocation(), v = useVista(), cambia = cambiaVista, [solo, concentrar] = useState(false), [quita, apartar] = useState<Pendiente | null>(null), cola = useRef<HTMLElement>(null)

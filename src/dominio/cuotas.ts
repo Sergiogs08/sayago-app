@@ -35,6 +35,8 @@ export function vencimientos(a: Acuerdo, de: string, a_: string) { const r: stri
 export const idCuota = (cliente: string, vence: string) => `${CUOTA}${cliente}-${vence}`
 /** Lleva al cobro concreto de una persona, no a la lista de todos */
 export const enlacePago = (cliente: string, vence?: string) => `/negocio?de=${encodeURIComponent(cliente)}${vence ? `&vence=${vence}` : ''}`
+/** Abre lo acordado con esa persona, para decidir si sigue */
+export const enlaceAcuerdo = (cliente: string) => `/negocio?de=${encodeURIComponent(cliente)}&acuerdo=1`
 /** Lo que debe una persona hoy, de lo más antiguo a lo más nuevo: lo apuntado sin cobrar y lo acordado que nadie apuntó. Es lo mismo que mira el Radar. */
 export type Deuda = Cuota & { id: string; /** acordado, pero sin apuntar todavía */ nueva: boolean }
 export function deudas(x: Con, hoy: string): Deuda[] {

@@ -13,7 +13,7 @@ import './negocio.css'
 const euros = (n: number, dec = n % 100 ? 2 : 0) => (n / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' as never }), mesLargo = (m: string) => aFecha(m + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }), mesCorto = (m: string) => aFecha(m + '-01').toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')
 type Abre = { que: 'cuota'; q?: CuotaDe; pago?: boolean } | { que: 'acuerdo'; cliente: string } | { que: 'deuda'; cliente: string; vence: string } | null
 /** Un aviso de pago trae de quién es y cuál: se abre ese, no la lista de todos */
-const pedido = (q: string): Abre => { const p = new URLSearchParams(q), de = p.get('de'); return de ? { que: 'deuda', cliente: de, vence: p.get('vence') ?? '' } : null }
+const pedido = (q: string): Abre => { const p = new URLSearchParams(q), de = p.get('de'); return de && p.has('acuerdo') ? { que: 'acuerdo', cliente: de } : de ? { que: 'deuda', cliente: de, vence: p.get('vence') ?? '' } : null }
 type Ve = 'mes' | 'vencidas' | 'clientes'
 
 /** Quién paga, cuánto entra y qué falta por cobrar. Se apunta a mano: la app no mueve dinero ni avisa a nadie. */

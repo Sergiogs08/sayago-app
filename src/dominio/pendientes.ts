@@ -1,7 +1,7 @@
 import type { Expediente } from './analisis.ts'
 import { corta, diasEntre, hace, iso, num } from './fechas.ts'
 import { enPausa, MOTIVOS, reciente, semanasPerdidas, tramo } from './pausas.ts'
-import { deudas, enlacePago } from './cuotas.ts'
+import { deudas, enlaceAcuerdo, enlacePago, renovaciones } from './cuotas.ts'
 import { decisiones } from './decisiones.ts'
 import { finPrueba, pruebas } from './laboratorio.ts'
 import { videosDe } from './notas.ts'
@@ -12,7 +12,7 @@ import { diasDesde, ESPERA, estadoCorreccion, evaluacionDe, fichaTecnica, porCor
 import type { Ejercicios } from './analisis.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
+export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'renovar' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string; /** qué lo provoca: apartado esto, si pasa otra cosa vuelve a salir */ huella: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -57,6 +57,8 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     for (const p of pruebas(x.notas)) if (!p.decision && finPrueba(p) <= ref) add('reevaluar', p.id, 58 + Math.min(20, diasEntre(finPrueba(p), ref) * 2), 'Prueba terminada: toca decidir', p.que, '/perfil')
     const falta = deudas(x, ref)
     if (falta.length) ps.push({ id: `${x.id}:cobro:`, atletaId: x.id, clase: 'cobro', urgencia: 34, quien, que: falta.some((q) => !q.nueva) ? 'Pago vencido' : 'Pago sin apuntar', detalle: `${num(falta.reduce((a, q) => a + q.centimos, 0) / 100, 2)} € desde el ${corta(falta[0]!.vence)}.`, ir: enlacePago(x.id, falta[0]!.vence), huella: `${falta.at(-1)!.vence}-${falta.length}` })
+    // diez días antes: da tiempo a hablarlo sin prisas
+    const ren = renovaciones([x], ref, 10)[0]; if (ren) ps.push({ id: `${x.id}:renovar:${ren.a.hasta}`, atletaId: x.id, clase: 'renovar', urgencia: ren.vencido ? 44 : 36, quien, que: ren.vencido ? 'Lo acordado ha terminado' : 'Termina lo acordado', detalle: `${ren.vencido ? 'Terminó' : 'Termina'} el ${corta(ren.a.hasta!)}. Habla con ${quien.split(' ')[0]} y apunta si sigue.`, ir: enlaceAcuerdo(x.id), huella: ren.a.hasta! })
     if (sin.length) add('mensajes', '', 60 + Math.min(35, ((ahora.getTime() - Date.parse(sin[0]!.creado)) / DIA) * 12), sin.length === 1 ? 'Mensaje sin leer' : `${sin.length} mensajes sin leer`, resumenMensaje(sin.at(-1)!, 90), '/mensajes', sin.at(-1)!.id)
     const lleva = x.ficha.servicio ?? 'completo'
     for (const tipo of ['rutina', 'dieta'] as const) {
