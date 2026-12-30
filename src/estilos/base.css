@@ -1,6 +1,9 @@
 /* Sistema de diseño de SAYAGO. Un plató a oscuras y un atleta de grafito: el color solo aparece donde hay trabajo.
    Fuego = músculo que trabaja, serie guardada, marca, objetivo cumplido. Lo demás es hueso, grafito y sombra.
    Una sola letra, Archivo: estrecha y con peso en títulos y cifras, normal en el texto. */
+/* mientras llega la letra, otra del sistema con sus mismas proporciones: el texto no salta */
+@font-face { font-family: 'Archivo respaldo'; font-weight: 100 500; src: local('Arial'), local('Roboto'), local('Liberation Sans'); size-adjust: 97.5%; }
+@font-face { font-family: 'Archivo respaldo'; font-weight: 501 900; src: local('Arial Bold'), local('Roboto Bold'), local('Liberation Sans Bold'); size-adjust: 96%; }
 :root {
   color-scheme: light;
   --tinta: #13161a; --media: #555b64; --media-2: #474d56; --fondo: #e4e5e5; --fondo-2: #e9eaea; --hoja: #f1f2f2; --alza: #fbfbfa; --linea: rgb(19 22 26 / 0.13); --hundido: rgb(19 22 26 / 0.065); --elegido: #fbfbfa; --borde: transparent; --campo: #f7f7f6; --subraya: rgb(19 22 26 / 0.32);
@@ -8,7 +11,7 @@
   --accion: #14171b; --sobre: #f6f4ef; --sobre-2: #b7b5ae; --fuego: #f5822a; --en-fuego: #1b1002; --panel: #dcdddd;
   --nav: calc(66px + env(safe-area-inset-bottom, 0px)); --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px); --lado: 20px; --fluye: cubic-bezier(0.2, 0.8, 0.2, 1); --salta: cubic-bezier(0.3, 1.35, 0.5, 1);
   --r: 14px; --r2: 10px;
-  font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; font-size: 16px; line-height: 1.45; font-variant-numeric: lining-nums; color: var(--tinta); background: var(--fondo); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+  font-family: 'Archivo Variable', 'Archivo respaldo', system-ui, sans-serif; font-size: 16px; line-height: 1.45; font-variant-numeric: lining-nums; color: var(--tinta); background: var(--fondo); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
 }
 /* los vídeos se ven siempre a oscuras, también con la app en claro */
 :root[data-tema='oscuro'], .cine, .acceso, .estudio {
