@@ -22,5 +22,5 @@
 .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 4px; } .ojo-con { margin-top: 12px; max-width: 70ch; } .paso-semana { gap: 6px; } .paso-semana .redondo { width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0; } .paso-semana span { min-width: 84px; text-align: center; font-weight: 640; }
 @media (min-width: 620px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-column: 1 / -1; } }
 /* lo que pide atención se dice con peso; el naranja se queda para los días en su sitio */
-.comensales .aviso-n { color: var(--tinta); font-weight: 640; }
+.comensales .aviso-n { color: var(--tinta); font-weight: 460; } .comensales .fila-boton b { font-size: 17px; }
 @media (max-width: 520px) { .envuelve > .comparar select { text-align: left; } }

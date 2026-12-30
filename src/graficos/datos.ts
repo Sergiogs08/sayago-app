@@ -17,7 +17,7 @@ export function constancia(x: Expediente, ej: Ejercicios, hoy: string, n = 12): 
   if (vs.length < 2) return null
   // Con peso corporal no hay kilos que sumar: cuentan las series
   const conKg = vs.filter((q) => q.kg > 0).length > vs.length / 2, m = (q: { kg: number; series: number }) => conKg ? q.kg : q.series, max = Math.max(...vs.map(m)), orden = vs.map(m).sort((a, b) => b - a), corte = orden[Math.max(0, Math.ceil(orden.length * 0.25) - 1)]!
-  return { titulo: 'Tu constancia', que: conKg ? 'Kilos movidos cada día' : 'Series de cada día', filas: DIAS.map((q) => q[0] === 'M' && q !== 'Martes' ? 'X' : q[0]!), cols: ss.map((l) => `semana del ${corta(l)}`), bajo: claros(ss.map((l) => corta(l)), Math.ceil(ss.length / 4)), max, leyenda: [[0, 'Entreno'], [1, 'Tus días más duros']],
+  return { titulo: 'Tu constancia', que: conKg ? 'Kilos movidos cada día' : 'Series de cada día', enteras: DIAS, filas: DIAS.map((q) => q[0] === 'M' && q !== 'Martes' ? 'X' : q[0]!), cols: ss.map((l) => `semana del ${corta(l)}`), bajo: claros(ss.map((l) => corta(l)), Math.ceil(ss.length / 4)), max, leyenda: [[0, 'Entreno'], [1, 'Tus días más duros']],
     celdas: DIAS.map((_, d) => ss.map((l): Celda => { const q = por.get(sumar(l, d)); return q ? { trozos: [{ v: Math.max(m(q), max * 0.05), mat: m(q) >= corte ? 1 : 0 }], texto: `${q.nombre}: ${conKg ? `${num(q.kg, 0)} kg en ` : ''}${q.series} series` } : { ...vacio, texto: 'Sin entreno' } })) }
 }
 
