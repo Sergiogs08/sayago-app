@@ -1,0 +1,60 @@
+# Publicar y volver atrás
+
+Nada de esto se hace sin el permiso expreso de Sergio.
+
+## Qué hay ahora publicado
+
+- Web: rama `claude/awesome-shannon-q0fj7m`, versión `972d76b`. Vercel publica sola cada vez que se sube a esa rama.
+- Base real: 17 migraciones registradas. La última es `arena`. Falta una: `20261231000001_directo.sql`.
+
+## 1. Antes: la migración de «Ver juntos»
+
+| | |
+|---|---|
+| Archivo | `supabase/migrations/20261231000001_directo.sql` |
+| Qué crea | Una función, `privado.en_directo(text)`, y dos reglas sobre `realtime.messages`: «oigo mi directo» y «hablo en mi directo» |
+| Qué toca de lo que ya hay | Nada. No crea ni cambia tablas, no mueve ni lee datos de clientes |
+| Requisitos | Que existan `privado.accede` y `privado.permiso`: las dos están ya en la base real |
+| Quién entra en el canal | Solo la persona y su preparador, y solo con el permiso de los vídeos de técnica |
+| Qué pasa si se publica sin ella | Todo funciona menos «Ver juntos», que no llega a conectar |
+| Qué pasa si se aplica y no se publica | Nada: la versión publicada no usa ese canal |
+| Probada en | La base local, con la prueba «ver una serie juntos» de `tests/servidor.test.ts` y `tests/e2e/juntos.mjs` |
+
+**No usar `supabase db push` contra la base real.** Las migraciones se aplicaron allí con otra numeración (por ejemplo, `estudio` figura como `20261229185547` y en el repositorio es `20261229120000`). Un `db push` las daría por pendientes e intentaría repetirlas. Se aplica solo este archivo, con ese nombre.
+
+Para volver atrás:
+
+```sql
+drop policy if exists "oigo mi directo" on realtime.messages;
+drop policy if exists "hablo en mi directo" on realtime.messages;
+drop function if exists privado.en_directo(text);
+```
+
+No se pierde ningún dato: por el canal no se guarda nada.
+
+## 2. Publicar la web
+
+1. Comprobar que nadie ha subido nada a la rama publicada desde `972d76b`. Si lo ha hecho, traerlo antes a la rama de trabajo y repetir las pruebas.
+2. `npm run build`, `npx vitest run` y `node tests/e2e/publicada.mjs` en verde.
+3. Subir la rama de trabajo a la publicada, sin forzar.
+4. Abrir la web publicada con una cuenta de prueba: entrar, abrir Hoy, Entreno, Nutrición y Mensajes, y como preparador Radar, una ficha y Planificar.
+
+Quien tenga la app instalada ve el aviso «Hay una versión nueva» y decide cuándo entrar. Nunca se recarga sola a mitad de una serie.
+
+## 3. Volver atrás
+
+En Vercel, en la lista de despliegues, elegir el de `972d76b` y promoverlo. Es inmediato y no toca la base de datos.
+
+Comprobado el 30/12/2026, leyendo con el validador de `972d76b` lo que guarda la versión nueva:
+
+| Dato nuevo | En la versión anterior |
+|---|---|
+| 1.764 registros de muestra: entrenos, dietas, medidas y revisiones | Se leen todos |
+| Vista elegida para un cliente, opción cambiada en una comida, lección unida a una tarea | El registro se lee. Si alguien lo edita mientras tanto, se pierde solo ese detalle |
+| Guías propias de Academy | No aparecen. Vuelven al publicar otra vez la versión nueva |
+
+## 4. Pendiente de decisión, sin prisa
+
+- Activar en Supabase el aviso de contraseñas filtradas. Es un ajuste del panel y puede depender del plan contratado.
+- Borrar la copia `respaldo_20261229` de la base real cuando ya no haga falta.
+- Un repetidor de pago para la voz en «Ver juntos» si alguna red bloquea la conexión directa.

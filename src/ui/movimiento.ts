@@ -6,6 +6,12 @@ import { motor } from '../escena/motor.ts'
    El texto no se funde al entrar: llega entero y se puede leer desde el primer fotograma. Con «menos movimiento», nada de esto ocurre. */
 const CURVA = 'cubic-bezier(0.32, 0.72, 0, 1)', SALE = 'cubic-bezier(0.5, 0, 0.9, 0.6)'
 const quieto = () => motor.quieto || document.hidden
+/** Lo que se despide se va cuando acaba su animación o, si el navegador la tiene parada (pestaña tapada, segundo plano), cuando debería haber acabado. Sin esto la pantalla vieja se quedaba encima de la nueva y parecía que el enlace no respondía */
+const alAcabar = (an: Animation, dur: number, fin: () => void) => {
+  let ya = false, h = 0, t = an.currentTime
+  const f = () => { if (ya) return; ya = true; clearTimeout(h); fin() }, mira = () => { const a = an.currentTime; if (a === t || an.playState !== 'running') return f(); t = a; h = window.setTimeout(mira, 400) } // en un móvil lento sigue avanzando: se espera
+  h = window.setTimeout(mira, dur + 350); an.onfinish = f
+}
 /** Cómo desplazarse hasta algo: a quien pide calma, de golpe */
 export const desliza = (): ScrollBehavior => motor.quieto ? 'auto' : 'smooth'
 const ancho = () => innerWidth >= 900
@@ -73,7 +79,7 @@ function empuja(app: HTMLElement, va: HTMLElement, viene: HTMLElement, sujetoVa?
   const pone = (p: number) => ({ transform: `translate${eje}(${p}%)`, ...(amplio && { clipPath: p < 0 ? (eje === 'X' ? `inset(0 0 0 ${-p}%)` : `inset(${-p}% 0 0 0)`) : 'inset(0 0 0 0)' }) }), mueve = (e: HTMLElement, a: number, b: number) => e.animate([pone(a), pone(b)], op)
   const fuera = [mueve(va, base, -d * 100), ...(sujetoVa ? [mueve(sujetoVa, base, -d * 100)] : [])], an = mueve(viene, base + d * 100, 0); if (sujetoViene) mueve(sujetoViene, base + d * 100, 0).onfinish = function () { (this as Animation).cancel() }
   const este = curso = { hoja: viene, eje, desde: base + d * 100, an, fin: () => { fuera.forEach((q) => q.cancel()); an.cancel(); va.remove(); sujetoVa?.remove(); if (curso === este) { curso = null; motor.hoja = null } motor.despierta() } }
-  motor.hoja = viene; motor.destello(); motor.despierta(dur + 200); an.onfinish = este.fin; posa(piezas(viene), eje === 'X' ? 'x' : 'y', d)
+  motor.hoja = viene; motor.destello(); motor.despierta(dur + 200); alAcabar(an, dur, () => { if (curso === este) este.fin(); else va.remove() }); posa(piezas(viene), eje === 'X' ? 'x' : 'y', d)
 }
 /** «Empezar» no abre una pantalla: el propio botón se pone al rojo, crece y al enfriarse es el gimnasio */
 function telon(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
@@ -84,7 +90,7 @@ function telon(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
   const op = { duration: 500, fill: 'both' as const }, an = t.animate({ clipPath: [borde, 'inset(0px 0px 0px 0px round 0px)'] }, { ...op, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' }); t.firstElementChild!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], op); t.lastElementChild!.animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], op)
   let hecho = false; const este = curso = { hoja: viene, eje: 'T', desde: 0, an, fin: () => { hecho = true; viene.style.visibility = ''; va.remove(); t.remove(); if (curso === este) curso = null; motor.despierta() } }
   setTimeout(() => { if (viene.style.visibility) este.fin() }, 1600) // pase lo que pase, el entreno se ve
-  an.onfinish = () => { if (hecho) return; viene.style.visibility = ''; va.remove(); if (curso === este) curso = null; t.animate({ opacity: [1, 0] }, { duration: 420, easing: 'ease-out', fill: 'both' }).onfinish = () => t.remove(); losas(viene).forEach((e, i) => e.animate({ translate: [`0 ${90 + i * 50}px`, '0 0'] }, { duration: 640, easing: CURVA })) }
+  an.onfinish = () => { if (hecho) return; viene.style.visibility = ''; va.remove(); if (curso === este) curso = null; t.animate({ opacity: [1, 0] }, { duration: 420, easing: 'ease-out', fill: 'both' }).onfinish = () => t.remove(); setTimeout(() => t.remove(), 800); losas(viene).forEach((e, i) => e.animate({ translate: [`0 ${90 + i * 50}px`, '0 0'] }, { duration: 640, easing: CURVA })) }
 }
 const losas = (m: HTMLElement) => [...m.querySelectorAll<HTMLElement>('.vista > .losa, :scope > .bajo')]
 /** De un ejercicio a otro: el plató se queda y cambia la losa de los kilos, hacia arriba o hacia abajo según se avance */
@@ -93,12 +99,12 @@ function relevo(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
   velo(va); va.classList.add('solo-losa'); Object.assign(va.style, { position: 'absolute', inset: '0', gridArea: 'auto' }); app.append(va)
   const op = { duration: 460, easing: CURVA, fill: 'both' as const }, h = l.offsetHeight + 60, an = l.animate({ transform: ['none', `translateY(${h}px)`] }, { ...op, duration: 300, easing: SALE })
   const nueva = losas(viene).map((e) => e.animate({ translate: [`0 ${h}px`, '0 0'] }, { ...op, delay: 170 })), este = curso = { hoja: viene, eje: 'R', desde: 0, an, fin: () => { va.remove(); nueva.forEach((q) => q.cancel()); if (curso === este) curso = null } }
-  an.onfinish = () => va.remove(); nueva[0]?.finished.then(este.fin, () => {}); posa([...viene.querySelectorAll('.losa > *')], 'y', d, 10, 9, 640)
+  alAcabar(an, 300, () => va.remove()); nueva[0]?.finished.then(este.fin, () => {}); setTimeout(() => { if (curso === este) este.fin() }, 1000); posa([...viene.querySelectorAll('.losa > *')], 'y', d, 10, 9, 640)
 }
 /** Salir del entreno: la hoja baja y detrás está todo como se dejó */
 function baja(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
   curso?.fin(); espectro(app, va, { x: 0, y: 0, w: app.clientWidth, h: app.clientHeight }, true); va.classList.add('tapa')
-  const an = va.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 460, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), este = curso = { hoja: viene, eje: 'B', desde: 0, an, fin: () => { va.remove(); if (curso === este) curso = null; motor.despierta() } }; an.onfinish = este.fin; posa(piezas(viene), 'y', -1, 16, 10)
+  const an = va.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 460, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), este = curso = { hoja: viene, eje: 'B', desde: 0, an, fin: () => { va.remove(); if (curso === este) curso = null; motor.despierta() } }; alAcabar(an, 460, este.fin); posa(piezas(viene), 'y', -1, 16, 10)
 }
 /** Barras y avisos: entran y salen por su borde */
 const BORDES: [string, (e: HTMLElement) => string][] = [['.nav', () => ancho() ? '-100% 0' : '0 100%'], ['.cabecera-app', () => '0 -100%'], ['.siguiente', () => '0 160%'], ['.aviso-flota', () => '-50% -180%']]
@@ -118,7 +124,7 @@ function mira(app: HTMLElement) {
       else empuja(app, va, viene, de(sale, '.sujeto'), de(entra, '.sujeto'))
     }
     for (const e of entra) { const b = bordeDe(e); if (b) e.animate({ translate: [b, reposo(e)] }, { duration: 520, delay: e.matches('.nav, .cabecera-app') ? 120 : 0, easing: e.matches('.aviso-flota') ? 'cubic-bezier(0.3, 1.3, 0.5, 1)' : CURVA, fill: 'backwards' }) }
-    for (const e of sale) { const b = bordeDe(e); if (!b) continue; velo(e); app.append(e); e.animate({ translate: [reposo(e), b] }, { duration: 280, easing: SALE, fill: 'both' }).onfinish = () => e.remove() }
+    for (const e of sale) { const b = bordeDe(e); if (!b) continue; velo(e); app.append(e); alAcabar(e.animate({ translate: [reposo(e), b] }, { duration: 280, easing: SALE, fill: 'both' }), 280, () => e.remove()) }
   }).observe(app, { childList: true })
 }
 /** Entrar y salir de la cuenta: la puerta baja y detrás está la app */
@@ -128,7 +134,7 @@ function puerta(raiz: HTMLElement) {
   const o = new MutationObserver((ms) => {
     const sale = ms.flatMap((m) => [...m.removedNodes]).find((e): e is HTMLElement => e instanceof HTMLElement && e.matches('.acceso, .app') && e.dataset.sale === undefined && !e.isConnected), entra = ms.flatMap((m) => [...m.addedNodes]).find((e): e is HTMLElement => e instanceof HTMLElement && e.matches('.acceso, .app') && e.dataset.sale === undefined)
     if (entra) busca(entra); if (!entra || quieto()) return
-    if (sale) { velo(sale); sale.style.zIndex = '20'; raiz.append(sale); const v = alturas.get(sale); if (v) sale.scrollTop = v; sale.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 520, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }).onfinish = () => sale.remove() }
+    if (sale) { velo(sale); sale.style.zIndex = '20'; raiz.append(sale); const v = alturas.get(sale); if (v) sale.scrollTop = v; alAcabar(sale.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 520, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), 520, () => sale.remove()) }
     const h = entra.querySelector<HTMLElement>(HOJA); if (h) posa(piezas(h), 'y', 1, 40, 22, 760); const n = entra.querySelector<HTMLElement>('.nav'); n?.animate({ translate: [ancho() ? '-100% 0' : '0 100%', '0 0'] }, { duration: 640, delay: 160, easing: CURVA, fill: 'backwards' })
   })
   o.observe(raiz, { childList: true }); return () => o.disconnect()
@@ -174,7 +180,7 @@ export function cierra(d: HTMLDialogElement, foto: HTMLElement | null) {
     const a = foto?.isConnected ? encoge(d, D, foto) : null, fin = () => { d.remove(); f.remove(); if (foto) foto.style.visibility = '' }
     f.animate({ opacity: [1, 0] }, { duration: a ? 360 : 260, easing: 'ease-out', fill: 'both' })
     const an = a ? d.animate([LLENO('22px'), a], { duration: 400, easing: CURVA, fill: 'both' }) : ancho() ? d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(14px) scale(0.97)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'both' }) : d.animate({ transform: ['none', `translateY(${innerHeight - D.top + 40}px)`] }, { duration: 280, easing: 'cubic-bezier(0.4, 0, 0.8, 0.7)', fill: 'both' })
-    an.onfinish = fin; an.oncancel = fin
+    alAcabar(an, 400, fin); an.oncancel = fin
   }
 }
 /** En el móvil la hoja se baja con el dedo: acompaña, y si se suelta lejos o con fuerza se cierra */
