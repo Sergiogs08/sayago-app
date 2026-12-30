@@ -20,7 +20,7 @@ Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la fun
 - [x] Registros deportivos: `series.mjs`, `asesoria.mjs`
 - [x] Seguimiento nutricional: `nutricion.mjs`, `asesoria.mjs`
 - [x] Sistema de revisiones: `asesoria.mjs`, `estudio.mjs`
-- [x] SAYAGO Intelligence: `tests/brain.test.ts`, `brain.mjs`, `tests/inteligencia-coach.test.ts`, 30/12/2026
+- [x] SAYAGO Intelligence: `tests/brain.test.ts`, `tests/inteligencia-coach.test.ts`, 30/12/2026
 - [x] Laboratorio de decisiones: `laboratorio.mjs`, `tests/decisiones.test.ts`, 30/12/2026
 - [x] Coach Autopilot: `copiloto.mjs`, `tanda.mjs`, `previsto.mjs`: todo queda en borrador hasta aprobarlo, 30/12/2026
 - [x] Herramientas de análisis deportivo: `progreso.mjs`, `medidas.mjs`, `tests/fuerza.test.ts`, `tests/carga.test.ts`, `tests/patron.test.ts`, 30/12/2026
@@ -43,7 +43,7 @@ Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la fun
 - [ ] Diez ciclos de perfeccionamiento terminados
 - [ ] Auditoría funcional y visual integral
 
-Lo marcado está probado en local y publicado el 29/12/2026. Falta comprobarlo en móviles de verdad.
+Lo marcado está probado en local, con datos ficticios. Lo fechado el 30/12/2026 todavía no está publicado. Falta comprobarlo en móviles de verdad.
 
 **Aplazado por una dependencia externa** (no cierra la puerta; su tutorial queda pendiente hasta que exista):
 
