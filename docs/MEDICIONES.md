@@ -40,3 +40,17 @@ Escribir un texto cuenta como una pulsación aunque lleve más. Revisar y aproba
 | Respuestas escritas a mano (las dos con molestias) | 2 | 2 |
 
 Comprobado a la vez: la pospuesta no vuelve antes de su día, a quien está de vacaciones no se le reclama entrenar, sale una respuesta por cada envío, ningún mensaje sale solo, ningún plan cambia de estado y el historial de entrenos queda igual.
+
+## Dos años de historial
+
+30/12/2026, `tests/e2e/historial.mjs`: 30 asesorados inventados con 104 semanas cada uno, 32.789 registros, a 1440 y con el equipo ocupado en otra cosa a la vez. Es un ordenador, no un móvil.
+
+| Qué | Tiempo |
+|---|---|
+| Abrir el Radar en frío | 2,5 s |
+| Clientes, ficha, seguimiento | 27 a 52 ms |
+| Progreso, Planificar, volver al Radar | 109 a 127 ms |
+| Guardar una nota y verla | 206 ms |
+| Memoria | 97 MB |
+
+Entrar por primera vez con red lenta (1,6 Mb/s, 150 ms) y el procesador frenado cuatro veces, a 390: 2,6 s hasta ver la portada y 1,8 s desde «Entrar» hasta Hoy con su foto. Sin saltos de contenido.
