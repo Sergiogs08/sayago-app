@@ -102,6 +102,17 @@ export const COMUNICA: Curso = { id: 'comunicacion', t: 'Comunicación', s: 'Pre
 ] }
 
 export const AJUSTES: Curso = { id: 'configuracion', t: 'Configuración', s: 'Aspecto, avisos, instalación y cuenta.', rol: 'atleta', lecciones: [
+  { id: 'cuanto-ver', t: 'Vista sencilla o completa', s: 'Elegir cuánto se enseña de entrada.', desde: '/ajustes', sale: ['/ajustes', '/hoy'], claves: 'vista sencilla completa simple menos cosas detalle calorias macros mucha informacion', pasos: [
+    { t: 'La vista sencilla enseña lo que tienes que hacer. La completa añade cifras y análisis.', en: 'titulo:Cuánto quieres ver' },
+    { t: 'Pasa a la completa.', en: 'boton:Completa', haz: 'pulsa' },
+    { t: 'Vuelve a la sencilla. No se pierde nada: lo demás se abre con un toque.', en: 'boton:Sencilla', haz: 'pulsa' },
+    { t: 'En la vista sencilla no ves las calorías de una comida. ¿Ha cambiado tu dieta?', pregunta: { op: ['Sí', 'No: solo cambia lo que se enseña'], bien: 1, porque: 'La vista nunca modifica tu plan ni tus registros.' } },
+  ], criterio: 'Empieza por la que te recomienda tu preparador. Se cambia cuando quieras.' },
+  { id: 'que-anoto', t: 'Elegir qué anotas en Hoy', s: 'Quitar, añadir y ordenar los registros.', desde: '/ajustes', sale: ['/ajustes', '/hoy'], claves: 'registros hoy ordenar quitar peso agua sueño pasos personalizar', pasos: [
+    { t: 'Esta lista decide qué se anota en Hoy y en qué orden.', en: 'titulo:Qué anotas en Hoy' },
+    { t: 'Sube el sueño al primer puesto.', en: 'boton:Subir sueño', haz: 'pulsa' },
+    { t: 'Si te arrepientes, vuelve al orden de tu preparador.', en: 'boton:Como venía', haz: 'pulsa' },
+  ], criterio: 'Quitar un registro solo lo esconde. Si tu preparador te lo ha pedido, coméntaselo antes.' },
   { id: 'aspecto', t: 'Aspecto claro u oscuro', s: 'Elegir el tema de la app.', desde: '/ajustes', sale: ['/ajustes'], claves: 'tema oscuro claro aspecto color modo noche', pasos: [
     { t: 'Cambia a oscuro.', en: 'boton:Oscuro', haz: 'pulsa' },
     { t: 'Prueba el claro. Se lee mejor a pleno sol.', en: 'boton:Claro', haz: 'pulsa' },

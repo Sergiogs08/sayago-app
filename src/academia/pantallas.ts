@@ -131,7 +131,7 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   { id: 'ajustes', rol: 'atleta', t: 'Mi perfil', ir: '/ajustes', r: /^\/ajustes$/, que: [
     ['boton:Preferencias', 'Aspecto, fotos, animaciones, sonidos y calidad de los vídeos.'], ['boton:Cuenta', 'Contraseña, permisos, copia de tus datos y cierre de sesión.'], ['boton:Ayuda', 'Instalar la app y resolver dudas.'],
-    ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],
+    ['titulo:Cuánto quieres ver', 'Sencilla enseña lo que hay que hacer; completa añade cifras y análisis. Tu plan no cambia.'], ['titulo:Qué anotas en Hoy', 'Qué registros salen en Hoy y en qué orden.'], ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],
   ] },
   { id: 'arena', rol: 'atleta', t: 'Arena', ir: '/arena', r: /^\/arena(\/|$)/, que: [
     ['enlace:Marcos Vidal', 'Tu nivel y lo que falta para el siguiente. Avanza al cumplir tu plan, no al entrenar de más.'],
