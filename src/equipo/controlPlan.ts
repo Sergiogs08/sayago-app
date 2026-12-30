@@ -1,4 +1,4 @@
-import {pautaDe,semanasDe} from '../dominio/bloque.ts'
+import {pautaDe,semanasDe,semanasSinCuadrar,seriesDeNota} from '../dominio/bloque.ts'
 import type {Rutina} from '../dominio/tipos.ts'
 export function control(r:Rutina){
  const avisos:string[]=[]
@@ -11,6 +11,11 @@ export function control(r:Rutina){
   const ss=r.dias.flatMap(d=>d.items.flatMap(i=>pautaDe(i,w).series))
   if(!ss.length)avisos.push('Semana '+(w+1)+' sin series.')
   if(ss.some(s=>s.repMin>s.repMax||s.rir>(s.rirMax??s.rir)))avisos.push('Semana '+(w+1)+' con un rango invertido.')
+ }
+ // una nota que habla de series se escribe para una semana y se queda en todas: se señala, no se cambia
+ for(const d of r.dias)for(const i of d.items){
+  const ks=semanasSinCuadrar(i,semanasDe(r)),n=semanasDe(r)
+  if(ks.length)avisos.push(d.nombre+': la nota «'+(i.nota??'').slice(0,60)+'» habla de '+seriesDeNota(i.nota)+' series y '+(n===1?'la pauta tiene '+pautaDe(i,0).series.length:ks.length===n?'ninguna semana las tiene':(ks.length===1?'la semana ':'las semanas ')+ks.map(k=>k+1).join(', ')+(ks.length===1?' pide otras':' piden otras'))+'.')
  }
  return avisos
 }

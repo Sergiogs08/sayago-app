@@ -268,6 +268,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   { id: 'descarga', t: 'Semana de descarga', s: 'Qué cambia y por qué conviene respetarla.', desde: '/entreno', mundo: 'descarga', nivel: 2, sale: ['/entreno'], claves: 'descarga deload recuperar semana suave', pasos: [
     { t: 'Esta práctica te sitúa en la semana de descarga. Despliega las semanas del bloque.', en: 'boton:Las semanas del bloque', haz: 'pulsa', opcional: true },
     { t: 'Hay menos series y el RIR es más alto. La carga puede ser similar.', en: 'titulo:Semana 6 de 6' },
+    { t: 'La semana pide 2 series y una nota antigua de tu preparador dice «TOP + 2 BACK-OFF». ¿Cuántas haces?', pregunta: { op: ['Tres, lo de la nota', 'Dos, lo de la semana'], bien: 1, porque: 'Manda la pauta de la semana. La app te lo avisa, y a tu preparador también, para que revise la nota.' } },
     { t: 'Te sientes muy bien a mitad de la descarga. ¿Qué haces?', pregunta: { op: ['Probar un máximo', 'Mantener lo previsto', 'Añadir las series que faltan'], bien: 1, porque: 'Encontrarse bien es el efecto buscado. Gastarlo ahora anula su propósito.' } },
   ], criterio: 'Una semana de descarga no hace perder masa ni fuerza. Permite empezar el siguiente bloque recuperado.' },
 
@@ -276,6 +277,8 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'El encabezado indica las series pendientes, si las hay.', en: 'titulo:Te faltan' },
     { t: 'Valora la sesión con un 8. Es opcional y se puede cambiar.', en: 'boton:8', haz: 'pulsa' },
     { t: 'Abre «Cómo te ha ido» para compararte con la última vez.', en: 'boton:Cómo te ha ido', haz: 'pulsa', opcional: true },
+    { t: 'Con series sin hacer se guarda como sesión parcial. ¿Hay que recuperarlas otro día?', pregunta: { op: ['Sí, sumándolas a la siguiente', 'No, salvo que lo diga tu preparador'], bien: 1, porque: 'Queda registrado cuántas hiciste y tu preparador decide con eso.' } },
+    { t: 'Haces hoy la sesión de mañana. ¿Qué cambia si dices que cuenta por esa?', pregunta: { op: ['Mañana queda libre', 'Cambia también la dieta'], bien: 0, porque: 'Se mueve el entreno y nada más. El menú solo lo cambia tu preparador.' } },
     { t: 'Cierra la sesión.', en: 'boton:Terminar', haz: 'pulsa' },
   ], criterio: 'Valora la sesión completa: 5 es moderada, 7 dura con margen, 9 casi máxima.', error: 'Dejar la sesión abierta. Sin cerrar, tu preparador no la ve terminada.' },
 

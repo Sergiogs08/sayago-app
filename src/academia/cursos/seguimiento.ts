@@ -26,6 +26,7 @@ export const DIARIO: Curso = { id: 'diario', t: 'Seguimiento diario', s: 'Regist
     { t: 'Primero las horas.', en: 'campo:Sueño', haz: { escribe: '8' } },
     { t: 'Después la calidad.', en: 'campo:Calidad del sueño', haz: { escribe: '2' } },
     { t: 'Ocho horas con varios despertares y energía baja. ¿Qué indica?', pregunta: { op: ['Que hay que dormir más', 'Que el problema es la calidad, no la cantidad', 'Que hay que entrenar más'], bien: 1, porque: 'Se actúa sobre horarios, cafeína y pantallas antes que sobre las horas.' } },
+    { t: 'Escribes 24 en vez de 7,4. ¿Qué hace la app?', pregunta: { op: ['Lo borra', 'Lo guarda y te pregunta si es correcto'], bien: 1, porque: 'Tu dato no se toca, pero no decide ninguna conclusión hasta que lo confirmes o lo corrijas.' } },
   ], criterio: 'Dos noches malas no cambian un plan. Dos semanas, sí.' },
 
   { id: 'cardio', t: 'Registrar cardio', s: 'Qué se anota y qué margen de error tiene.', desde: '/dia', sale: ['/dia'], claves: 'cardio correr bici calorias quemadas', pasos: [
@@ -55,6 +56,7 @@ export const PROGRESO: Curso = { id: 'progreso', t: 'Progreso', s: 'Interpretar 
     { t: 'Un punto naranja señala lo que conviene mirar. Abre la adherencia.', en: 'enlace:Adherencia', haz: 'pulsa', hasta: 'seccion:Cómo se calcula' },
     { t: 'La cifra grande es de la última semana completa.', pq: 'La de ahora va en discontinuo: un martes nadie ha hecho aún los entrenos del viernes.', en: 'seccion:Semana a semana' },
     { t: 'Es martes y llevas 1 de 4 entrenos. ¿Has bajado la adherencia?', pregunta: { op: ['Sí, un 75 %', 'No se sabe hasta que acabe la semana'], bien: 1, porque: 'Una semana empezada no se compara con una entera.' } },
+    { t: 'Has ido a tus 4 entrenos y has hecho 4 de 12 series. ¿Has cumplido el plan?', pregunta: { op: ['Sí, he ido a todos', 'He ido a todos, pero me faltan series'], bien: 1, porque: 'Ir y completar son dos cuentas. Las sesiones que tu preparador adapta se miden con lo que pedían ese día.' } },
   ], criterio: 'Empieza por la frase. Baja al detalle solo si algo no te cuadra.' },
 
   { id: 'recuperacion', t: 'Tu recuperación', s: 'Sueño y energía, sin sacar de más.', desde: '/seguimiento/recuperacion', sale: ['/seguimiento'], claves: 'recuperacion sueno dormir energia estres cansado descanso', pasos: [

@@ -38,7 +38,7 @@ const QUE: Record<Novedad['que'], [string, string]> = { medalla: ['Medalla', 'me
 export function Salas() {
   const { a } = useArena(), t = a.temporadas.find((q) => q.abierta && !q.f), j = a.jefe, n = a.medallas.filter((m) => m.ya).length, meds = a.h.medallas?.length ?? 0, piezasO = a.colecciones.reduce((q, c) => q + c.hechas, 0), sala = a.entornos.findLast((e) => e.ya !== null)!, sig = a.entornos.find((e) => e.ya === null)
   const HAY: Record<Sala, string> = {
-    forge: `${n} de ${a.medallas.length}`, expeditions: t ? `${t.t.nombre}, ${t.hechos} de 5` : 'Las seis, completas', boss: j ? `${j.tipo.nombre}, ${j.rotas} de ${j.de}` : a.jefes.length ? `${a.h.jefes?.length ?? 0} superados` : 'Llega con tu primer bloque', contracts: `${num(a.contratos.filter((c) => c.f).length, 0)} cumplidos`,
+    forge: `${n} de ${a.medallas.length}`, expeditions: t ? `${t.t.nombre}, ${t.hechos} de 5` : 'Las seis, completas', boss: j ? `${j.tipo.nombre}, ${j.rotas} de ${j.de}` : a.jefes.length ? `${a.h.jefes?.length ?? 0} superados` : 'Llega con tu primer bloque', contracts: ((n) => `${num(n, 0)} ${n === 1 ? 'cumplido' : 'cumplidos'} en total`)(a.contratos.filter((c) => c.f).length),
     mastery: `${a.maestria.filter((m) => m.ya).length} de ${a.maestria.length}`, signature: meds ? `${meds} ${meds === 1 ? 'medalla dedicada' : 'medallas dedicadas'}` : 'Las medallas que te dedique', hall: 'Tus hitos, sala a sala', evolution: sig ? `${sala.nombre}. Cambia en el nivel ${sig.nivel}` : sala.nombre,
     ghost: 'Tú, contra ti otro día', time: 'Cómo estabas en cualquier fecha', collections: piezasO ? `${piezasO} ${piezasO === 1 ? 'pieza encontrada' : 'piezas encontradas'}` : 'Hay algo escondido', story: 'Lo que has vivido, contado', legacy: 'Nivel, títulos y tu resumen',
   }

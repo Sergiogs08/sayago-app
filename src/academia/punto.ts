@@ -13,7 +13,7 @@ export const NOVEDADES: Novedad[] = [
   { id: 'varios-26', rol: 'preparador', f: '2026-12-30', t: 'Escribir a varios', q: 'El mismo texto, a cada persona por separado.', leccion: 'escribir-varios' },
 ]
 /** Versión de cada lección que ha cambiado lo que enseña. Quien la hizo antes la vuelve a ver como novedad: `'rir': 2` */
-export const VERSIONES: Record<string, number> = {}
+export const VERSIONES: Record<string, number> = { terminar: 2, descarga: 2, sueno: 2, 'resumen-progreso': 2 }
 /** Fecha de la última novedad sin ver, para el punto del «?». Se mira en cada arranque: por eso esto va aparte del catálogo de lecciones, que pesa. */
 export function ultima(id: string, rol: Rol): string | undefined {
   const a = leeAvance(id); if (a.callar) return undefined

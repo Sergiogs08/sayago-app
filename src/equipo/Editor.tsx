@@ -14,7 +14,7 @@ import { corta, DIAS, diasEntre, hoy, lunes, num, sumar } from '../dominio/fecha
 import { vetos } from '../dominio/completar.ts'
 import { enCocina, equivalente, plural } from '../dominio/compra.ts'
 import { IDS_MUSCULO, MUSCULOS, type Comida, type DiaRutina, type Dieta, type ItemDieta, type ItemRutina, type Meta, type Modo, type PautaSemana, type Plan, type Rutina, type SemanaBloque, type SeriePauta, type Tecnica, type TipoDia } from '../dominio/tipos.ts'
-import { conBloque, conSemanas, desdeLunes, finBloque, itemEn, pautaDe, pautaDescarga, ponerPauta, resumenItem, rutinaSemana, semanaBloque, semanasDe, sinBloque, TECNICAS, textoRir } from '../dominio/bloque.ts'
+import { conBloque, conSemanas, desdeLunes, finBloque, itemEn, notaNoCuadra, pautaDe, pautaDescarga, ponerPauta, resumenItem, rutinaSemana, semanaBloque, semanasDe, sinBloque, TECNICAS, textoRir } from '../dominio/bloque.ts'
 import { Semanas } from '../ui/Bloque.tsx'
 import { GuardarPlantilla } from './Plantillas.tsx'
 import { fotoDe, FOTOS, rutaFoto, SIN_FOTO } from '../dominio/fotos.ts'
@@ -222,7 +222,7 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
             {a && <div id="pauta-activa" className="pila detalle"><Pauta key={k} p={pautaDe(i, k)} pon={(p) => pp(i, p)} bloque={!!c.bloque} />
               {c.bloque && <p className="suave chica num">{c.bloque.semanas.map((_, w) => { const h = itemEn(i, w); return `S${w + 1}: ${h.series ? `${h.series} × RIR ${[...new Set(h.pauta.map(textoRir))].join('/')}${h.tecnica ? ` ${TECNICAS[h.tecnica.tipo].corto}` : ''}` : 'nada'}` }).join('. ')}.</p>}
               <div className="ajustes"><Ajuste nombre="Descanso" u="s" v={i.descanso} paso={15} max={600} alCambiar={(descanso) => pi(i.id, { descanso })} /></div>
-              <label className="campo"><span>Nota para el atleta</span><input value={i.nota ?? ''} maxLength={400} onChange={(e) => pi(i.id, { nota: e.target.value || undefined })} /></label>
+              <label className="campo"><span>Nota para el atleta</span><input value={i.nota ?? ''} maxLength={400} onChange={(e) => pi(i.id, { nota: e.target.value || undefined })} /></label>{notaNoCuadra(q) && <p className="ojo-con">La nota habla de {notaNoCuadra(q)!.nota} series y {c.bloque ? `la semana ${k + 1}` : 'la pauta'} tiene {notaNoCuadra(q)!.toca}. Se le avisa de que mandan las series de la semana. Mejor deja en la nota solo la técnica.</p>}
               <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => ponB(i.id)}>Cambiar ejercicio</button><button type="button" className="boton chico" aria-label="Subir en el orden" disabled={!z} onClick={() => pd({ items: mover(dia.items, z, z - 1) })}><Trazo n="arriba" /></button><button type="button" className="boton chico" aria-label="Bajar en el orden" disabled={z + 1 === dia.items.length} onClick={() => pd({ items: mover(dia.items, z, z + 1) })}><Trazo n="abajo" /></button><button type="button" className="boton chico peligro" onClick={() => pd({ items: dia.items.filter((q) => q.id !== i.id) })}>Quitar</button></div></div>}</li>) })}</ol>
         <div className="fila envuelve"><button type="button" className="boton" disabled={dia.items.length >= 20} onClick={() => ponB('nuevo')}>Añadir ejercicio</button>{c.dias.length > 1 && <button type="button" className="enlace" onClick={() => { pon({ ...c, dias: c.dias.filter((q) => q.id !== dia.id) }); ponS('') }}>Quitar este día</button>}</div>
       </>}</div>

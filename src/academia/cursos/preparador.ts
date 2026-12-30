@@ -119,7 +119,7 @@ export const PROGRAMA: Curso = { id: 'programacion', t: 'Programación', s: 'Con
     { t: 'Despliega el ejercicio.', en: 'boton:Press banca4', haz: 'pulsa', hasta: 'campo:Series' },
     { t: 'Baja a 3 series.', en: 'campo:Series', haz: { escribe: '3' } },
     { t: 'Descanso de 180 segundos.', en: 'campo:Descanso', haz: { escribe: '180' } },
-    { t: 'Añade una indicación para el cliente.', en: 'campo:Nota para el atleta', haz: { escribe: 'Pausa de un segundo en el pecho' } },
+    { t: 'Añade una indicación para el cliente.', pq: 'Mejor solo técnica. Si la nota habla de series, se queda igual en la descarga y deja de cuadrar: la app te avisa.', en: 'campo:Nota para el atleta', haz: { escribe: 'Pausa de un segundo en el pecho' } },
   ], criterio: 'Un cambio por bloque y por músculo. Si modificas series, RIR y ejercicio a la vez, no sabrás qué ha funcionado.' },
   { id: 'alcance', t: 'Una semana o el resto del bloque', s: 'Decidir hasta dónde llega un cambio.', desde: '/equipo/a01/rutina', previa: [EDITA], sale: RUT, nivel: 2, claves: 'semana adelante alcance bloque aplicar', pasos: [
     { t: 'Limita el cambio a la semana actual.', en: 'boton:Solo la semana 4', haz: 'pulsa' },

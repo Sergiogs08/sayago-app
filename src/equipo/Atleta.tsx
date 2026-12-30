@@ -5,7 +5,7 @@ import { Semana } from './RevisionCoach.tsx'
 import { Tendencias } from '../ui/Tendencias.tsx'
 import { Perfil } from './Perfil.tsx'
 import { libres } from '../dominio/notas.ts'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { adherencia, adherenciaDieta, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
@@ -84,18 +84,19 @@ function AlLado() {
 }
 
 function Resumen() {
-  const { d, x, base } = useSujeto(), ref = hoy(), f = useInforme(x), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter((s) => s.fin).at(-1)
+  // sin datos se dice una vez, arriba, y con lo que falta
+  const { d, x, base } = useSujeto(), ref = hoy(), f0 = useInforme(x), f = useMemo(() => f0.estado === 'sin-datos' ? { ...f0, senales: f0.senales.filter((q) => q.id !== 'faltan') } : f0, [f0]), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter((s) => s.fin).at(-1)
   const [nota, ponN] = useState(''), [k, semanas] = useState(1), l = sumar(lunes(ref), -7 * k), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto'), por = x.revisiones.find((r) => !x.respuestas.has(r.id))
   return (
     <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1320}>
       <div className="rev ficha">
         <header className="rev-cab"><div className="crece"><h1>{ESTADOS[f.estado]}</h1><p className="panel-frase">{f.frase}</p>{x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}</div>{por && <Link className="boton principal" href={`${base}/revision/${por.semana}`}>Responder su revisión</Link>}</header>
-        <dl className="datos kpis">
+        {(ad || dt || peso || rp) && <dl className="datos kpis">
             <Dato t="Entrenos, 4 semanas" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Comidas marcadas" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="Ritmo por semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
-        </dl>
+        </dl>}
         <div className="pila ancha">
           <Respuestas />
-          <section className="pila junta"><h2>Qué dicen sus datos</h2><Senales x={x} f={f} aplazar /></section>
+          {f.senales.length > 0 && <section className="pila junta"><h2>Qué dicen sus datos</h2><Senales x={x} f={f} aplazar /></section>}
           {f.propuestas.length > 0 && <section className="pila"><header><h2>Qué valoraría</h2><p className="suave chica">Decides tú. Abrirlo no cambia nada de su plan.</p></header><Propuestas x={x} f={f} /></section>}
           <Semana semana={l} mando={<div className="fila paso-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => semanas(k + 1)}><Trazo n="atras" /></button><span className="num">{k ? `Del ${corta(l)}` : 'En curso'}</span><button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={!k} onClick={() => semanas(k - 1)}><Trazo n="delante" /></button></div>} />
           <EnMovil t="Tendencias" q="Peso, fuerza, constancia y recuperación, semana a semana"><Tendencias x={x} hasta={l} /></EnMovil>

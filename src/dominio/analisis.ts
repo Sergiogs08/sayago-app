@@ -186,6 +186,8 @@ export function rutinaVigente(x: Pick<Expediente, 'planes' | 'rutina'>, f: strin
 }
 const desdeCuando = (p: Plan) => { const a = iso(new Date(p.aprobado!)), b = p.tipo === 'rutina' ? (p.contenido as Rutina).bloque?.inicio : undefined; return b && b > a ? b : a }
 
+/** Abrir una sesión y cerrarla sin una sola serie no es entrenar. Las que trajo el preparador de sus hojas valen como están. */
+export const conAlgo = (s: Pick<Sesion, 'series' | 'traida'>) => !!s.traida || Object.values(s.series).some((q) => !q.borrada)
 /** Sesiones terminadas frente a previstas en los últimos `n` días completos. Los días de pausa no se le exigen; si en ellos entrena, suma. */
 export function adherencia(x: Expediente, ref: string, n = 28) {
   if (!x.rutina) return null
@@ -196,7 +198,7 @@ export function adherencia(x: Expediente, ref: string, n = 28) {
   if (d < 7) return null
   let pide = 0; for (let f = ini; f < ref; f = sumar(f, 1)) if (!enPausa(x, f)) pide += diasFijos(rutinaVigente(x, f)!) // cada día con la rutina que tenía entonces
   const prev = Math.round(pide / 7)
-  const hechas = x.sesiones.filter((s) => s.fecha >= ini && s.fecha < ref && s.fin).length
+  const hechas = x.sesiones.filter((s) => s.fecha >= ini && s.fecha < ref && s.fin && conAlgo(s)).length
   return { hechas, previstas: prev, pct: prev ? Math.min(100, Math.round((hechas / prev) * 100)) : 0 }
 }
 
@@ -518,10 +520,20 @@ export function revisionPendiente(x: Expediente, ref: string): string | null {
 
 /** Lo que dura un día de la rutina: series, su descanso y unos 45 segundos por serie, redondeado a cinco minutos */
 export const minutosDe = (items: { series: number; descanso: number }[]) => Math.round(items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5
+/** Días del plan que ya están hechos porque la persona adelantó su sesión y dijo que valía por la de ese día */
+export const adelantados = (x: Pick<Expediente, 'cumplidas'>): ReadonlySet<string> => new Set([...(x.cumplidas?.values() ?? [])].filter((c) => c.tareaId === ADELANTA && c.hecha).map((c) => c.periodo))
+const ADELANTA = 'adelanta'
+export const adelanto = (atletaId: string, fecha: string, vale: boolean, at = new Date().toISOString()) => ({ id: `${atletaId}:${ADELANTA}:${fecha}`, datos: { tareaId: ADELANTA, periodo: fecha, hecha: vale, at } })
+/** Si la sesión que se hace en `f` es la de otro día que aún no ha llegado esta semana, cuál. Hacerla antes puede valer por esa o ser una de más: lo decide quien entrena. */
+export function adelanta(r: Rutina, f: string, diaId: string, ya: ReadonlySet<string> = new Set()): string | null {
+  if (planDeHoy(r, f)?.id === diaId) return null
+  for (let n = 1; diaSemana(f) + n <= 7; n++) { const q = sumar(f, n); if (planDeHoy(r, q)?.id === diaId) return ya.has(q) ? null : q }
+  return null
+}
 /** Qué sesión se enseña al entrar: la que está abierta, la de hoy, o la próxima que toca. Hoy y Entreno preguntan aquí para no decir cosas distintas. */
-export function sesionDeTurno(r: Rutina, f: string, abierta?: string, hechaHoy?: string): { id: string; cuando: 'abierta' | 'hoy' | 'proxima' | 'libre'; fecha?: string } | null {
+export function sesionDeTurno(r: Rutina, f: string, abierta?: string, hechaHoy?: string, ya: ReadonlySet<string> = new Set()): { id: string; cuando: 'abierta' | 'hoy' | 'proxima' | 'libre'; fecha?: string } | null {
   if (abierta && r.dias.some((d) => d.id === abierta)) return { id: abierta, cuando: 'abierta' }
-  const hoyToca = planDeHoy(r, f); if (hoyToca && hoyToca.id !== hechaHoy) return { id: hoyToca.id, cuando: 'hoy', fecha: f }
-  for (let n = 1; n <= 7; n++) { const q = sumar(f, n), d = planDeHoy(r, q); if (d) return { id: d.id, cuando: 'proxima', fecha: q } }
+  const hoyToca = planDeHoy(r, f); if (hoyToca && hoyToca.id !== hechaHoy && !ya.has(f)) return { id: hoyToca.id, cuando: 'hoy', fecha: f }
+  for (let n = 1; n <= 7; n++) { const q = sumar(f, n), d = ya.has(q) ? null : planDeHoy(r, q); if (d) return { id: d.id, cuando: 'proxima', fecha: q } }
   return r.dias[0] ? { id: r.dias[0].id, cuando: 'libre' } : null
 }

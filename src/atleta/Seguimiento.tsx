@@ -1,15 +1,16 @@
-import { Link, Redirect } from 'wouter'
+import { Link, Redirect, useLocation } from 'wouter'
 import { adherenciaDieta, revisionPendiente } from '../dominio/analisis.ts'
 import { corta, hoy, lunes, sumar } from '../dominio/fechas.ts'
 import { balanza, pilares, semanas, type Pilar } from '../dominio/pilares.ts'
 import { elige, temasObjetivo } from '../dominio/portada.ts'
-import { semana } from '../dominio/seguimiento.ts'
+import { ejecucion, porConfirmar, semana } from '../dominio/seguimiento.ts'
+import { ConfirmaSueno } from './MiDia.tsx'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { Apertura } from '../ui/Apertura.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Curva, type PuntoCurva } from '../ui/Curva.tsx'
 import { Trazo } from '../ui/iconos.tsx'
-import { Lamina } from '../ui/piezas.tsx'
+import { Dato, Lamina } from '../ui/piezas.tsx'
 import { Rasgos } from '../ui/Rasgos.tsx'
 import { Tendencias } from '../ui/Tendencias.tsx'
 import './progreso-inicio.css'
@@ -44,9 +45,12 @@ function Muestra({ p }: { p: Pilar }) {
 const Volver = () => <Link href="/seguimiento" className="enlace">Tu progreso</Link>
 function Detalle({ id }: { id: 'adherencia' | 'recuperacion' }) {
   const { d, x } = useSujeto(), f = hoy(), amp = d.ampliado(x.id), p = pilares(x, d.ejercicios, f, amp).find((q) => q.id === id)!, ss = semanas(x, lunes(f), 12, f), v = (g: (s: (typeof ss)[number]) => number | null): PuntoCurva[] => ss.map((s) => ({ e: corta(s.lunes), v: g(s), nota: s.dice, curso: s.marca === 'curso' }))
+  const [, ir] = useLocation(), hecho = id === 'adherencia' ? ejecucion(x, [sumar(f, -28), x.ficha.alta].sort().at(-1)!, sumar(f, -1)) : null
   const cs = (id === 'adherencia' ? [{ t: 'Entrenos', dec: 0, barras: true, xs: v((s) => s.entrenos) }, { t: 'Dieta, comidas hechas', u: '%', dec: 0, barras: true, xs: v((s) => adherenciaDieta(x, s.marca === 'curso' ? f : sumar(s.lunes, 7), s.marca === 'curso' ? s.van - 1 : 7)?.pct ?? null) }, { t: 'Pasos al día', dec: 0, xs: v((s) => s.pasos) }, { t: 'Agua', u: 'l', xs: v((s) => s.agua) }]
     : [{ t: 'Sueño', u: 'h', xs: v((s) => s.sueno) }, { t: 'Energía', u: 'de 10', xs: v((s) => s.energia) }, { t: 'Estrés', u: 'de 10', xs: v((s) => s.estres) }, { t: 'Hambre', u: 'de 10', xs: v((s) => s.hambre) }]).filter((q) => q.xs.some((k) => k.v))
   return <Lamina titulo={p.nombre} ancho={1080}><div className="pila ancha"><header className="pila junta"><Volver /><h1 className="medio">{p.nombre}</h1><p><b>{p.dice}.</b> {p.detalle}</p></header>
+    {id === 'recuperacion' && porConfirmar(x, sumar(f, -41), f).slice(-3).map((q) => <ConfirmaSueno key={q.fecha} dia={q} corrige={() => ir(q.fecha === f ? '/dia' : `/dia/${q.fecha}`)} />)}
+    {hecho && hecho.sesiones > 0 && <dl className="datos"><Dato t="Sesiones" v={hecho.sesiones} u="" />{hecho.series && <Dato t="Series de esas sesiones" v={hecho.series.hechas} u={`de ${hecho.series.previstas}`} />}<Dato t="Días con entreno" v={hecho.dias} u="" /></dl>}
     {cs.length > 0 && <section className="pila"><h2>Semana a semana</h2><div className="curvas">{cs.map((q) => <Curva key={q.t} {...q} />)}</div><p className="suave chica">Cada cifra es de la última semana completa. La que está en curso va hueca. Toca una semana para ver qué tuvo.</p></section>}
     {id === 'adherencia' && <Grafico que="constancia" />}
     {id === 'recuperacion' && (amp ? <Link className="boton" href="/dia">Anotar mi día</Link> : <Link className="boton" href="/permiso">Activar sueño y energía</Link>)}

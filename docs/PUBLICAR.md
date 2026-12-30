@@ -4,7 +4,7 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 ## Qué hay ahora publicado
 
-- Web: rama `claude/awesome-shannon-q0fj7m`, versión `73e4283`, publicada el 30/12/2026 a las 11:34 UTC con permiso de Sergio. Comprobado en la web real, entrando solo con la cuenta de ejemplo recién creada: portada a 390 y 1440 sin errores y los 93 archivos del modo sin conexión. La anterior era `972d76b`.
+- Web: rama `claude/awesome-shannon-q0fj7m`, versión `13d2bf9`, publicada el 30/12/2026 a las 12:28 UTC con permiso de Sergio (muñeco y fotos). Comprobado en la web real: los archivos del muñeco y dos fotos son los mismos que en la rama. La anterior era `73e4283`es y los 93 archivos del modo sin conexión. La anterior era `972d76b`.
 - Base real: 18 migraciones registradas. La última es `directo`, aplicada el 30/12/2026 con permiso de Sergio. No repetir.
 
 ## 1. La migración de «Ver juntos» (ya aplicada)

@@ -1,11 +1,11 @@
 import { adherencia, adherenciaDieta, entre, enSemana, nivelVolumen, porFicha, ritmoPeso, senalesFatiga, series, signo, tendencias, volumenHecho, type Alimentos, type Aviso, type Ejercicios, type Expediente } from './analisis.ts'
-import { finBloque } from './bloque.ts'
+import { finBloque, notaNoCuadra, rutinaEn } from './bloque.ts'
 import { ajusteDieta } from './copiloto.ts'
 import { decisiones } from './decisiones.ts'
 import { corta, diasEntre, lunes, num, sumar } from './fechas.ts'
 import { molestia } from './molestia.ts'
 import { enPausa } from './pausas.ts'
-import { semana, type Semana } from './seguimiento.ts'
+import { ejecucion, porConfirmar, semana, type Semana } from './seguimiento.ts'
 import { IDS_MUSCULO, MUSCULOS, type Musculo } from './tipos.ts'
 
 /* Una revisión leída por adelantado. Junta lo que ya calculan los demás módulos, dice con qué datos y hasta dónde llegan, y propone sin tocar nada:
@@ -73,7 +73,12 @@ const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: s
   else if (baja && t.length >= 3) senal('mantiene', 'bien', rp && rp.pct < -0.1 ? 'Mantiene la fuerza mientras baja de peso' : 'Mantiene la fuerza', `${t.length - caen.length} de ${mas(t.length, 'ejercicio')} se sostienen.`, tres, 'progreso')
   // Cumplimiento
   const ad = entrena ? adherencia(x, ref, 28) : null, dt = come ? adherenciaDieta(x, ref) : null
-  if (ad) senal('entrenos', ad.pct < 60 ? 'alerta' : ad.pct < 80 ? 'mira' : 'bien', `${ad.pct} % de los entrenos`, `${ad.hechas} de ${ad.previstas} sesiones previstas.`, 'Últimas 4 semanas', 'historial')
+  const ej28 = ad ? ejecucion(x, [sumar(ref, -28), x.ficha.alta].sort().at(-1)!, sumar(ref, -1)).series : null
+  if (ad) senal('entrenos', ad.pct < 60 ? 'alerta' : ad.pct < 80 ? 'mira' : 'bien', `${ad.pct} % de los entrenos`, `${ad.hechas} de ${ad.previstas} sesiones previstas.${ej28 ? ` En ellas, ${num(ej28.hechas, 0)} de ${num(ej28.previstas, 0)} series.` : ''}`, 'Últimas 4 semanas', 'historial')
+  // lo escrito a mano que ya no cuadra con la semana: lo arregla quien lo escribió
+  if (entrena && x.rutina && !parado) { const mal = [...new Set(rutinaEn(x.rutina.contenido, ref).dias.flatMap((q) => q.items.filter((i) => notaNoCuadra(i)).map((i) => ej.get(i.ejercicioId)?.nombre ?? 'un ejercicio')))]; if (mal.length) senal('nota', 'mira', mal.length === 1 ? 'Una nota no cuadra con la pauta' : `${mal.length} notas no cuadran con la pauta`, `Hablan de otras series que las de esta semana: ${y(mal.slice(0, 3).map(min))}.`, 'Esta semana', 'rutina') }
+  const raras = porConfirmar(x, sumar(ref, -13), ref)
+  if (raras.length) senal('dato', 'falta', raras.length === 1 ? 'Un dato de sueño por confirmar' : `${raras.length} datos de sueño por confirmar`, `${y(raras.slice(-3).map((q) => `${num(q.sueno!)} h el ${corta(q.fecha)}`))}. Sus medias de la semana los incluyen.`, 'Últimas 2 semanas', 'seguimiento')
   if (dt) senal('dieta', dt.pct < 60 ? 'alerta' : dt.pct < 80 ? 'mira' : 'bien', `${dt.pct} % de la dieta`, `Con ${mas(dt.dias, 'día', 'días')} apuntados.`, 'Últimas 2 semanas', 'dieta')
   // Peso
   const [lo, hi] = x.ficha.ritmo, fuera = !!rp && (rp.pct < lo - 0.15 || rp.pct > hi + 0.15)
@@ -113,7 +118,7 @@ const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: s
   const estado: Informe['estado'] = alerta.length ? 'alerta' : nada ? 'sin-datos' : mira.length ? 'revisar' : 'bien', n = x.ficha.nombre.split(' ')[0]
   // lo que pide algo va delante; si además hay algo que va bien, se dice: cambia la conversación
   const pega = (xs: Senal[]) => xs.map((q, i) => i ? q.titulo[0]!.toLowerCase() + q.titulo.slice(1) : q.titulo).join(' y '), bueno = S.find((q) => q.id === 'sube')
-  const frase = parado ? `${n} está en pausa: no se le exige lo de estos días.` : estado === 'alerta' || estado === 'revisar' ? `${pega((estado === 'alerta' ? alerta : mira).slice(0, 2))}.${bueno ? ` Aun así, ${bueno.titulo[0]!.toLowerCase()}${bueno.titulo.slice(1)}.` : ''}` : estado === 'bien' ? 'Evolución favorable: no hay nada que obligue a cambiar.' : 'Todavía no hay datos suficientes para valorar.'
+  const frase = parado ? `${n} está en pausa: no se le exige lo de estos días.` : estado === 'alerta' || estado === 'revisar' ? `${pega((estado === 'alerta' ? alerta : mira).slice(0, 2))}.${bueno ? ` Aun así, ${bueno.titulo[0]!.toLowerCase()}${bueno.titulo.slice(1)}.` : ''}` : estado === 'bien' ? 'Evolución favorable: no hay nada que obligue a cambiar.' : faltan.length ? `Para valorarlo ${faltan.length === 1 ? 'falta' : 'faltan'} ${y(faltan)}.` : 'Todavía no hay datos suficientes para valorar.'
   const orden: Record<Tono, number> = { alerta: 0, mira: 1, falta: 2, bien: 3 }
   return { estado, frase, senales: S.sort((a, b) => Number(!!a.hasta) - Number(!!b.hasta) || orden[a.tono] - orden[b.tono]), propuestas: P, semanas: Array.from({ length: 12 }, (_, i) => semana(x, sumar(lunes(ref), -7 * (11 - i)))), cobertura }
 })

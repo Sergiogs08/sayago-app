@@ -1,7 +1,7 @@
 import { cargaDe, entre, evolucion, pesos, recta, previsto, series, signo, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
 import { diasEntre, iso, num, sumar } from './fechas.ts'
 import { diasPausa } from './pausas.ts'
-import { dietaDia, entreno } from './seguimiento.ts'
+import { dietaDia, ejecucion } from './seguimiento.ts'
 import type { Dieta, Plan, Rutina } from './tipos.ts'
 
 /* Qué pasó antes y después de un cambio. Compara periodos: no demuestra que el cambio fuera la causa. */
@@ -19,7 +19,7 @@ export function ventana(x: Expediente, desde: string, hasta: string): Ventana {
   return {
     desde, hasta, dias: n, peso: media(ps.map((p) => p.v)), ritmo: r ? (r.b * 700) / r.media : null, pesajes: ps.length,
     dieta: dt.length >= 4 ? Math.round((dt.filter((q) => q === 'si').length / dt.length) * 100) : null, conDieta: dt.length,
-    entrenos: Array.from({ length: n }, (_, i) => sumar(desde, i)).filter((f) => entreno(x, f)).length / (n / 7), series: qs.length / (n / 7), rir: media(qs.map((q) => q.rir), 6),
+    entrenos: ejecucion(x, desde, hasta).sesiones / (n / 7), series: qs.length / (n / 7), rir: media(qs.map((q) => q.rir), 6),
     sueno: media(ds.map((d) => d.sueno), 4), energia: media(ds.map((d) => d.energia), 4), hambre: media(ds.map((d) => d.hambre), 4), pasos: media(ds.map((d) => d.pasos), 4), pausa: diasPausa(x, desde, hasta) > 0,
   }
 }

@@ -331,3 +331,9 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Al ajustar las calorías, las alternativas cambian en la misma proporción.** Antes se quedaban con los gramos antiguos y quien elegía pan en vez de avena no recibía el ajuste. Sigue siendo un borrador que aprueba el preparador.
 - **Las gráficas tienen un rango mínimo.** Una repetición más llenaba toda la altura y parecía un salto.
 - **El cuerpo entero en todos los ángulos se guarda después**, no en la primera visita: era lo que más pesaba y casi nadie lo gira el primer día.
+
+## Auditoría (30/12/2026)
+- **Sesiones, días y series son tres cuentas.** Antes la asistencia contaba sesiones y el resumen, días: con dos sesiones en un día decían cosas distintas. Lo que falta en una sesión se ve en las series, no se resta de la asistencia.
+- **Manda la semana, no la nota.** Una nota con series escrita para el bloque se queda igual en la descarga. Se avisa a los dos y no se cambia.
+- **Un dato raro se guarda y se pregunta.** Hasta confirmarlo no decide una conclusión.
+- **Adelantar una sesión lo decide quien entrena.** Si no contesta, ese día se le vuelve a pedir. El menú no se mueve: es del preparador.

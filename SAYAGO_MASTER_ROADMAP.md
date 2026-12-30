@@ -10,10 +10,11 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | | |
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
-| Publicado | `73e4283` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 11:34 UTC: la versión nueva entra sola al abrir la app (`version`). La anterior era `d487cb3` |
+| Publicado | `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
+| Sin publicar | Arreglos de la auditoría del 30/12: `docs/AUDITORIA_2026-12-30.md`. **Esperan el permiso de Sergio** |
 | Muñeco | Versión 27, **publicada con el visto bueno de Sergio (30/12/2026)** junto con las 238 fotos hechas de nuevo (`foto28`): brazos de escultura anatómica, cuello y cráneo de escaneo, piel mate y la cara de siempre. Se rehace con `tools/render/entrenador/densa/todo.py`. Frente a la 25, cinco roces nuevos de un centímetro con aparatos |
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 13, hechas |
-| Próxima tarea | Fase 14: diez pasadas y entrega |
+| Próxima tarea | Cerrar la batería completa de la auditoría y su P0 (claves de las cuentas de prueba, con Sergio); después, la décima pasada de la fase 14 |
 
 ## Fase de excelencia
 
@@ -30,7 +31,7 @@ Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y despu
 | 7 | Empezar jornada, prisa real y una sola cuenta de revisiones | PROBADO (`empezar`, `radar`, `colas`, `turno`, `previsto`, `tests/jornada.test.ts`, `tests/trabajo.test.ts`) a 360, 390 y 1440 |
 | 8 | Revisiones seguidas, borradores, mensajes por lotes y tiempos medidos | PROBADO (`tanda`, `varios`, `jornada`, `tests/copiloto.test.ts`, `tests/varios.test.ts`) |
 | 9 | Auditoría visual y escritorio | PROBADO (`anchos`, `contraste`) y mirado |
-| 10 | Fotos y avatar, cara incluida | VALIDADO VISUALMENTE. Falta el visto bueno de Sergio a la cara |
+| 10 | Fotos y avatar, cara incluida | COMPLETADO. Publicado con el visto bueno de Sergio |
 | 11 | Academy adaptada | PROBADO (`academia`): 257 lecciones a 390 y 259 a 1440 |
 | 12 | Rendimiento, fiabilidad y seguridad | PROBADO (`publicada`, `mochila`, `largo`, `fondo`, `tests/servidor.test.ts`). `docs/MEDICIONES.md` |
 | 13 | Quince escenarios y nueve anchos | PROBADO (`escenarios` a 390 y 1440; `anchos` a 320, 390, 768 y 1440; `lectura` con letra grande, zoom y apaisado). Falta validarlo con personas y móviles de verdad |

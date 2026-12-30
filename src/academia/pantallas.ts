@@ -7,7 +7,7 @@ export const PANTALLAS: Pantalla[] = [
   // ——— Asesorado ———
   { id: 'hoy', rol: 'atleta', t: 'Hoy', ir: '/hoy', r: /^\/hoy$/, que: [
     ['css:.portada-texto', 'Lo que toca hoy, según tu plan: la sesión, cuántas series tiene y cuánto suele durar. En un día de descanso te dice cuál es la siguiente.'],
-    [['boton:Empezar', 'boton:Seguir entrenando', 'boton:Ver el entreno de hoy'], 'Abre la sesión. Si la dejaste a medias, la retoma donde estaba.'],
+    [['boton:Empezar', 'boton:Seguir entrenando', 'boton:Ver el entreno de hoy'], 'Abre la sesión. Si la dejaste a medias, la retoma donde estaba. Si hoy tocaba otra cosa, lo dice.'],
     ['seccion:Te espera', 'Lo que necesita algo de ti: mensajes, revisión, correcciones o medidas. Cuando está todo hecho, este apartado desaparece.'],
     ['css:.comida-hoy', 'La comida que toca a esta hora, con sus cantidades. «Hecha» la marca; si te equivocas, se deshace en el aviso.'],
     ['css:.registros', 'Lo que se anota cada día. Por la mañana van delante el peso y el sueño. Lo que no sepas, déjalo sin poner.'],
@@ -33,7 +33,8 @@ export const PANTALLAS: Pantalla[] = [
     [['titulo:Supera tu marca', 'titulo:Tú contra ti'], 'Tu marca anterior en este ejercicio, serie a serie. Es una referencia, no una obligación.'],
     ['boton:Otros días', 'Lo que hiciste en sesiones anteriores.'],
     ['boton:Ejercicio siguiente', 'Pasa al siguiente. También se puede deslizar.'],
-    ['boton:Terminar entreno', 'Cierra la sesión. Puede cerrarse con series pendientes.'],
+    ['boton:Terminar entreno', 'Cierra la sesión. Puede cerrarse con series pendientes: se guarda como parcial, con cuántas has hecho.'],
+    ['titulo:¿Es la', 'Sale cuando haces la sesión de otro día. Tú dices si vale por esa, y ese día te queda libre, o si es una de más.'],
   ] },
   { id: 'sesiones', rol: 'atleta', t: 'Sesiones', ir: '/progreso/historial', r: /^\/progreso\/historial$/, que: [
     ['seccion:Tu constancia', 'Cada fila es un día de la semana y cada columna, una semana. Toca una barra para leerla.'],
@@ -65,18 +66,21 @@ export const PANTALLAS: Pantalla[] = [
     ['seccion:Peso de hoy', 'En ayunas y después de ir al baño. Un solo dato dice poco: lo que cuenta es la media.'],
     ['seccion:Pasos', 'Los que marque tu móvil o tu reloj al acabar el día.'],
     ['seccion:Cardio', 'Las kilocalorías que marque la máquina o el reloj.'],
+    ['css:.confirma', 'Has puesto unas horas muy fuera de lo normal. Se guardan igual; confírmalas o corrígelas.'],
     [['titulo:Cómo te encuentras', 'seccion:Calidad del sueño'], 'Cinco escalas de sensaciones. Sirven a tu preparador para interpretar el rendimiento de la semana.'],
   ] },
   { id: 'progreso', rol: 'atleta', t: 'Resumen de progreso', ir: '/seguimiento', r: /^\/seguimiento$/, que: [
     ['css:.apertura', 'En qué día de la semana estás y qué llevas. No se compara con semanas enteras.'],
     ['enlace:Evolución física', 'Hacia dónde va tu peso y si es lo que busca tu plan. Lleva a tu peso y tus medidas.'],
     ['enlace:Rendimiento', 'En cuántos ejercicios mejoras, te mantienes o bajas. Lleva a la curva de cada uno.'],
-    ['enlace:Adherencia', 'Lo que has hecho de lo previsto. Cada barra es una semana; la discontinua es la de ahora.'],
+    ['enlace:Adherencia', 'Lo que has hecho de lo previsto. Los entrenos y las series se cuentan aparte. Cada barra es una semana; la discontinua es la de ahora.'],
     ['enlace:Recuperación', 'Tu sueño y tu energía de dos semanas, frente a las cuatro anteriores.'],
     ['enlace:Ver análisis completo', 'Todas las curvas, la comparación de periodos y lo que se repite en tus datos.'],
   ] },
   { id: 'pilar', rol: 'atleta', t: 'Adherencia y recuperación', ir: '/seguimiento/adherencia', r: /^\/seguimiento\/(adherencia|recuperacion)$/, que: [
     ['css:main h1', 'La conclusión y las cifras de las que sale.'],
+    ['css:.confirma', 'Una noche muy fuera de lo normal. Corrígela o confírmala: hasta entonces no decide la conclusión.'],
+    ['css:.datos', 'Sesiones cerradas, series hechas en ellas y días con entreno. Son tres cuentas distintas.'],
     ['seccion:Semana a semana', 'La cifra es de la última semana completa. La semana en curso va en trazo discontinuo. Toca una para ver si fue de descarga, de pausa o sin registros.'],
     ['seccion:Cómo se calcula', 'Qué días cuentan y qué puede engañar.'],
   ] },

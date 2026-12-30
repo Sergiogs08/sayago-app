@@ -32,7 +32,7 @@ function FormClave({ listo }: { listo: () => void }) {
 
 /** Cuánto se enseña y qué se anota en Hoy. Sin tocar nada, lo que le ha recomendado su preparador. */
 function ComoLoVes() {
-  const { pref, ponerPref } = useMarco(), { d, x } = useSujeto(), amp = d.ampliado(x.id), rec = detalleDe(x.ficha), ve = detalleDe(x.ficha, pref.vista), van = registrosDe(x.ficha, pref.registros, 8, true), fuera = IDS_REGISTRO.filter((r) => !van.includes(r)), pon = (registros: Registro[]) => ponerPref({ registros }), sec = useRef<HTMLElement>(null)
+  const { pref, ponerPref } = useMarco(), { d, x } = useSujeto(), amp = d.ampliado(x.id), rec = detalleDe(x.ficha), ve = detalleDe(x.ficha, pref.vista), van = registrosDe(x.ficha, pref.registros, new Date().getHours(), true) /* en el mismo orden en que está viendo Hoy */, fuera = IDS_REGISTRO.filter((r) => !van.includes(r)), pon = (registros: Registro[]) => ponerPref({ registros }), sec = useRef<HTMLElement>(null)
   useEffect(() => { if (new URLSearchParams(location.search).get('ver') === 'hoy') sec.current?.scrollIntoView({ block: 'center' }) }, [])
   const sube = (i: number, a: number) => { const q = [...van], [r] = q.splice(i, 1); q.splice(i + a, 0, r!); pon(q) }
   return <><section className="pila"><header><h2>Cuánto quieres ver</h2><p className="suave chica">{ve === 'sencilla' ? 'Lo que tienes que hacer. Lo demás se abre con un toque.' : 'También cifras, análisis y herramientas.'}{ve === rec ? ' Es la que te recomienda tu preparador.' : ''}</p></header><Segmento nombre="Cuánto quieres ver" v={ve} op={[['sencilla', 'Sencilla'], ['completa', 'Completa']]} alCambiar={(vista) => ponerPref({ vista })} /></section>

@@ -185,7 +185,7 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--hoja); box-sha
 @media (max-width: 899px) {
   .cine .demo { gap: 0; } .cine .demo-escena { height: 100dvh; position: sticky; top: 0; border-radius: 0; } .cine .demo-escena::after { inset: 0; height: auto; background: linear-gradient(rgb(8 9 11 / 0.72), transparent 150px), linear-gradient(transparent calc(100% - 330px), rgb(8 9 11 / 0.72) calc(100% - 190px), rgb(8 9 11 / 0.94)); }
   .cine .demo-hoja { margin: -272px -22px 0; padding: 0 22px 6px; z-index: 1; min-height: 272px; }
-  .cine .demo-hoja::before { content: ''; position: absolute; inset: 200px 0 -400px; background: linear-gradient(transparent, rgb(8 9 11 / 0.94) 110px); z-index: -1; } .cine .dialogo > .fila.envuelve { position: relative; z-index: 2; } .cine .demo-dice { min-height: 50px; display: flex; flex-direction: column; justify-content: flex-end; } .cine .demo-clave { font-size: 24px; min-height: 0; text-shadow: 0 1px 14px rgb(0 0 0 / 0.7); } .cine .demo-bien { margin-top: 4px; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 10px #000; }
+  .cine .demo-hoja::before { content: ''; position: absolute; inset: 200px 0 -400px; background: linear-gradient(transparent, rgb(8 9 11 / 0.94) 110px); z-index: -1; } .cine .dialogo > .fila.envuelve { position: relative; z-index: 2; } .cine .demo-dice { min-height: 50px; display: flex; flex-direction: column; justify-content: flex-end; } /* una frase más larga crece hacia arriba: los mandos no se mueven del sitio */ .cine .demo:not([data-mal]) .demo-dice { height: 50px; } .cine .demo-clave { font-size: 24px; min-height: 0; text-shadow: 0 1px 14px rgb(0 0 0 / 0.7); } .cine .demo-bien { margin-top: 4px; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 10px #000; }
   .cine .demo-vistas button { flex: 1; padding: 0 4px; text-align: center; } .cine .demo-juicio { background: rgb(28 32 37 / 0.9); }
 }
 /* con el teléfono tumbado los mandos van al lado: encima no dejarían sitio al atleta */
@@ -515,3 +515,8 @@ details.tarjeta > summary { min-height: 26px; } details.tarjeta[open] > summary 
 .compara-mando, .compara-tablas { display: grid; gap: 18px; align-items: start; } @media (min-width: 900px) { .compara-mando { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: 44px; } .compara-tablas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; } .compara-tablas > :only-child { grid-column: 1 / -1; } }
 .arranque { max-width: 760px; } .arranque li { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 0; }
 .arranque li > :is(a, button) { width: auto; flex: none; min-height: 44px; padding: 0 4px; font-weight: 640; }
+
+.confirma { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r); background: rgba(127, 127, 127, .09); } .confirma .fila { gap: 8px; } .aprox .meta-luego { min-height: 0; margin-top: -2px; }
+
+.aviso-flota.abajo { top: auto; bottom: calc(var(--nav, 0px) + 12px); animation: none; } @media (min-width: 900px) { .aviso-flota.abajo { bottom: 24px; } }
+.escala legend small { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; }

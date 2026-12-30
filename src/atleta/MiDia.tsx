@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { mediaMovil, pesos, signo } from '../dominio/analisis.ts'
-import { DIAS, diaSemana, hoy, larga, num, sumar } from '../dominio/fechas.ts'
-import { anotado, APARTADOS, ESCALAS } from '../dominio/seguimiento.ts'
-import type { Diario } from '../dominio/tipos.ts'
+import { corta, DIAS, diaSemana, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { anotado, APARTADOS, confirmacion, confirmado, ESCALAS, suenoRaro } from '../dominio/seguimiento.ts'
+import type { Dia, Diario } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import vacia from '../assets/agua/vacia.webp'
 import llena from '../assets/agua/llena.webp'
@@ -47,6 +47,11 @@ export function Peso({ fecha, listo }: { fecha: string; listo?: () => void }) {
     <p className="antes num">{dd?.peso && m && md.length > 3 ? `Media de la semana, ${num(m.v)} kg${a ? ` (${signo(m.v - a.v)})` : ''}` : hecho ? 'Mañana, a la misma hora' : ult && !dd?.peso ? `Tu último peso, ${num(ult)} kg. Al levantarte, tras ir al baño` : 'Al levantarte, tras ir al baño'}</p>
     {!hecho && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => { sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => { pon(null); listo?.() }) }}>{v ? `Guardar ${num(v, 2)} kg` : 'Guardar'}</button>}</section>
 }
+/** Una noche muy fuera de lo normal: se guarda tal cual y se pregunta. Hasta que se confirme no decide ninguna conclusión. */
+export function ConfirmaSueno({ dia, corrige }: { dia: Dia; corrige?: () => void }) {
+  const { d, x, soyPreparador } = useSujeto(); if (soyPreparador) return null
+  return <div className="confirma" role="status"><p><b>¿{num(dia.sueno!)} h {dia.fecha === hoy() ? 'esta noche' : `el ${corta(dia.fecha)}`}?</b> Se sale de lo normal.</p><div className="fila">{corrige && <button type="button" className="boton chico" onClick={corrige}>Corregir</button>}<button type="button" className="boton chico" data-son="no" onClick={() => { const q = confirmacion(x.id, dia.fecha); void d.guardar('cumplida', q.id, x.id, q.datos) }}>Sí, es correcto</button></div></div>
+}
 /** Se anota con los mandos o escribiendo, y se guarda solo */
 export function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fecha: string; k: 'pasos' | 'cardio' | 'sueno'; titulo: string; ayuda: string; dec: number; max: number; paso: number; /** de dónde sale el primer toque: lo que suele hacer o su objetivo */ parte: number }) {
   const { d, x } = useSujeto(), v = x.dias.find((q) => q.fecha === fecha)?.[k] ?? null, [n, pon] = useState<number | null>(null), id = k + '-hoy', h = useRef(0), pend = useRef<number | null>(null), ver = n ?? v
@@ -54,7 +59,9 @@ export function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fech
   const alSalir = useRef(suelta); alSalir.current = suelta; useEffect(() => () => alSalir.current(), [])
   const elige = (q: number | null) => { if (q === null) return; pon(q); pend.current = q; clearTimeout(h.current); h.current = window.setTimeout(() => alSalir.current(), 700) }
   const mover = (s: number) => { sonar('rueda'); elige(ver === null ? parte : Math.max(0, Math.min(max, Math.round((ver + s * paso) * 100) / 100))) }
-  return <section className="cifra-dia" data-vacia={ver === null || undefined}><label htmlFor={id}><h2>{titulo}</h2><span className="suave chica num">{ayuda}</span></label><div className="pozo"><button type="button" data-son="no" aria-label={`Bajar ${titulo.toLowerCase()}`} onClick={() => mover(-1)}><Trazo n="menos" /></button><Numero id={id} v={ver} alCambiar={elige} dec={dec} max={max} placeholder="–" enterKeyHint="done" data-foco={v === null ? '' : undefined} /><button type="button" data-son="no" aria-label={`Subir ${titulo.toLowerCase()}`} onClick={() => mover(1)}><Trazo n="mas" /></button></div></section>
+  const dd = x.dias.find((q) => q.fecha === fecha), raro = k === 'sueno' && n === null && !!dd && v !== null && suenoRaro(v, x.dias.filter((q) => q.sueno !== undefined && q.fecha !== fecha).slice(-14).map((q) => q.sueno!)) && !confirmado(x, dd)
+  const caja = <section className="cifra-dia" data-vacia={ver === null || undefined}><label htmlFor={id}><h2>{titulo}</h2><span className="suave chica num">{ayuda}</span></label><div className="pozo"><button type="button" data-son="no" aria-label={`Bajar ${titulo.toLowerCase()}`} onClick={() => mover(-1)}><Trazo n="menos" /></button><Numero id={id} v={ver} alCambiar={elige} dec={dec} max={max} placeholder="–" enterKeyHint="done" data-foco={v === null ? '' : undefined} /><button type="button" data-son="no" aria-label={`Subir ${titulo.toLowerCase()}`} onClick={() => mover(1)}><Trazo n="mas" /></button></div></section>
+  return raro ? <>{caja}<ConfirmaSueno dia={dd!} /></> : caja
 }
 export const Pasos = ({ fecha }: { fecha: string }) => { const { x } = useSujeto(), m = x.ficha.pasos; return <Cifra fecha={fecha} k="pasos" paso={500} parte={m ?? x.dias.findLast((q) => q.pasos && q.fecha < fecha)?.pasos ?? 8000} titulo="Pasos" ayuda={m ? `Objetivo, ${num(m, 0)}` : 'Los que marque tu móvil o reloj'} dec={0} max={99999} /> }
 

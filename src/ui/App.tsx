@@ -217,12 +217,12 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
         )}</Red>
         {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
-        {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
+        {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota abajo t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>
     </CtxMarco>
   )
 }
-const Flota = ({ t, a, cerrar }: { t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => createPortal(<div className="aviso-flota" role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>, document.body) // en el cuerpo: también se lee y se pulsa con el estudio abierto
+const Flota = ({ t, a, cerrar, abajo }: { /** espera a que se pulse: se pone donde no tapa la cabecera */ abajo?: boolean; t: string; a?: { texto: string; hacer: () => void }; cerrar: () => void }) => createPortal(<div className={abajo ? 'aviso-flota abajo' : 'aviso-flota'} role="status"><span className="crece">{t}</span>{a && <button type="button" onClick={() => { a.hacer(); cerrar() }}>{a.texto}</button>}</div>, document.body) // en el cuerpo: también se lee y se pulsa con el estudio abierto
 
 export const ESTADO = { local: ['', 'Demostración'], 'al-dia': ['', 'Al día'], enviando: ['espera', 'Enviando'], 'sin-conexion': ['espera', 'Sin conexión'], error: ['mal', 'Sin enviar'] } as const
 function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: number }) {

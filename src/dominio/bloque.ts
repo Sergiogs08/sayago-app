@@ -70,6 +70,22 @@ export function papel(i: ItemRutina, k: number): string {
 }
 export const objetivoSerie = (i: ItemRutina, k: number) => { const s = seriesDe(i), q = s[Math.min(k, s.length - 1)]; return !q ? '' : q.amrap ? 'Todas las que puedas' : `${rango(q)} reps, RIR ${textoRir(q)}` }
 
+// ——— Notas que hablan de series ———
+/** Cuántas series de trabajo dice una nota escrita a mano: «TOP + 2 BACK-OFF» son 3; «4 x 10», 4. `null` si no habla de eso o no está claro. */
+export function seriesDeNota(nota: string | undefined): number | null {
+  const t = (nota ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\b(?:una|un|uno)\b/g, '1').replace(/\bdos\b/g, '2').replace(/\btres\b/g, '3').replace(/\bcuatro\b/g, '4').replace(/\bcinco\b/g, '5')
+  const top = t.match(/(?:(\d)\s*)?(?:x\s*)?(?:series?\s+)?(?:top(?:\s*sets?)?|principal(?:es)?)\s*(?:\+|y|mas|,)\s*(?:(\d{1,2})\s*)?(?:x\s*)?(?:series?\s+)?(?:back\s*-?\s*offs?(?:\s*sets?)?|de\s+(?:bajada|descarga))/)
+  if (top) return Number(top[1] ?? 1) + Number(top[2] ?? 1)
+  const xs = new Set([...t.matchAll(/\b(\d{1,2})\s*[x×]\s*\d{1,3}(?!\d|\s*(?:kg|kilos|s\b|seg|min|[.,]\d))/g), ...t.matchAll(/\b(\d{1,2})\s+series?\b(?!\s+(?:de\s+)?(?:aprox|calent|mas\b|menos\b|extra))/g)].map((m) => Number(m[1])).filter((n) => n > 0 && n <= 12))
+  return xs.size === 1 ? [...xs][0]! : null
+}
+/** La nota pide unas series y la semana, otras. No se cambia nada: se avisa a los dos. */
+export function notaNoCuadra(i: ItemRutina): { nota: number; toca: number } | null {
+  const nota = seriesDeNota(i.nota), toca = seriesDe(i).length; return nota !== null && toca > 0 && nota !== toca ? { nota, toca } : null
+}
+/** En qué semanas (desde 0) la nota de un ejercicio dice otra cosa que su pauta */
+export const semanasSinCuadrar = (i: ItemRutina, n: number) => Array.from({ length: n }, (_, k) => k).filter((k) => notaNoCuadra(itemEn(i, k)))
+
 // ——— Edición ———
 const limpia = (p: PautaSemana): PautaSemana => ({ series: p.series, ...(p.tecnica && { tecnica: p.tecnica }), ...(p.video !== undefined && { video: p.video }) })
 /** Guarda en un ejercicio la lista completa de semanas: quita lo repetido y deja la primera también en los campos de siempre */

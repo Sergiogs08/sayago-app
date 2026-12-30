@@ -57,8 +57,8 @@ export function elige(temas: Tema[], o: { fecha: string; hueco?: number; ids?: M
 
 export interface Portada { foto: Foto; momento: Momento; /** zona que manda, para decirlo con palabras */ tema: Tema }
 /** La foto de Hoy: según lo que toca, lo que ya se ha hecho y la hora */
-export function portadaDe(x: Pick<Expediente, 'id' | 'ficha'>, r: Rutina | null, ej: Ejercicios, o: { fecha: string; hora: number; abierta?: boolean; hecha?: boolean; parado?: boolean; gusto?: Gusto }): Portada {
-  const base = { fecha: o.fecha, persona: x.id, gusto: o.gusto ?? 'variado' as Gusto }, dia = r && planDeHoy(r, o.fecha), de = (temas: Tema[], momento: Momento, mas = {}): Portada => ({ foto: elige(temas, { ...base, ...mas }), momento, tema: temas[0]! })
+export function portadaDe(x: Pick<Expediente, 'id' | 'ficha'>, r: Rutina | null, ej: Ejercicios, o: { fecha: string; hora: number; abierta?: boolean; /** qué sesión, si no es la del día */ sesion?: string | undefined; hecha?: boolean; parado?: boolean; gusto?: Gusto }): Portada {
+  const base = { fecha: o.fecha, persona: x.id, gusto: o.gusto ?? 'variado' as Gusto }, dia = r && ((o.abierta && r.dias.find((q) => q.id === o.sesion)) || planDeHoy(r, o.fecha)), de = (temas: Tema[], momento: Momento, mas = {}): Portada => ({ foto: elige(temas, { ...base, ...mas }), momento, tema: temas[0]! })
   if (o.parado && !o.abierta) return de(['calma', 'descanso'], 'pausa')
   if (!dia) return de(o.hora >= 20 ? ['noche', 'descanso'] : ['descanso'], o.hora >= 20 ? 'noche' : 'descanso', { hueco: diasEntre('2024-01-01', o.fecha) % 7 })
   if (o.hecha && !o.abierta) return de(o.hora >= 20 ? ['noche', 'hecho'] : ['hecho'], o.hora >= 20 ? 'noche' : 'despues', { hueco: r.dias.indexOf(dia) })

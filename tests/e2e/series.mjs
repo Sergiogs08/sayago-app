@@ -43,7 +43,7 @@ await enCada('series', async ({ p, foto, w }) => {
   await p.getByRole('button', { name: 'Ver con más peso' }).click(); const otro = (await p.locator('.demo-peso b').innerText()).replace(' kg', ''); assert.notEqual(otro, puesto); await p.getByRole('button', { name: `Poner ${otro} kg en mi serie` }).click(); await p.locator('.demo-escena').waitFor({ state: 'detached' }); assert.equal((await val())[0], otro)
   await p.getByRole('button', { name: 'Ejercicio siguiente' }).click(); await p.getByText(/^2 de/).waitFor()
   // Terminar y comprobar que queda tras recargar
-  await p.getByRole('button', { name: 'Terminar entreno' }).click(); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByRole('button', { name: 'Terminar', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
+  await p.getByRole('button', { name: 'Terminar entreno' }).click(); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByRole('button', { name: 'Terminar', exact: true }).click(); await p.getByText(/^Sesión parcial guardada, \d+ de \d+ series\.$/).waitFor()
   await p.reload(); await p.getByRole('link', { name: 'Entreno', exact: true }).click(); await p.locator('.vistas').getByRole('link', { name: 'Sesiones' }).click(); await p.getByText('esfuerzo 8').first().waitFor()
 }, { tres: false })
 await fin()

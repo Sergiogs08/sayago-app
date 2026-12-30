@@ -1,5 +1,5 @@
 import type { Expediente } from '../dominio/analisis.ts'
-import { planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
+import { adelantados, planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
 import { lunes, sumar } from '../dominio/fechas.ts'
 import { enPausa } from '../dominio/pausas.ts'
 import type { Cerrada } from '../progreso/calculo.ts'
@@ -22,14 +22,17 @@ const NUM = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete']
 
 export function contratos(x: Expediente, h: Hitos, sem: Semana[], ss: Cerrada[], ref: string): Contrato[] {
   const ini = [x.ficha?.alta ?? EMPIEZAN, EMPIEZAN].sort().at(-1)!; if (ref < ini) return []
-  const out: Contrato[] = [], porDia = new Map(x.dias.map((d) => [d.fecha, d])), dieta = !!x.dieta
+  const out: Contrato[] = [], porDia = new Map(x.dias.map((d) => [d.fecha, d])), dieta = !!x.dieta, antes = adelantados(x)
   const mete = (plazo: Plazo, id: string, titulo: string, detalle: string, n: number, fs: string[], ir?: string) => out.push({ id: `${plazo}:${id}`, plazo, titulo, detalle, n, v: Math.min(n, fs.length), f: fs[n - 1] ?? null, xp: PREMIO[plazo], ...(ir && { ir }) })
   const entre = (k: string, a: string, b: string) => (h[k] ?? []).map((q) => q.f).filter((f) => f >= a && f <= b)
 
   for (let f = ini; f <= ref; f = sumar(f, 1)) {
     if (enPausa(x, f)) continue
-    const r = rutinaVigente(x, f), toca = r && planDeHoy(r, f), hoyS = ss.filter((s) => s.fecha === f), d = porDia.get(f), l = lunes(f)
+    const r = rutinaVigente(x, f), toca = antes.has(f) ? null : r && planDeHoy(r, f), hoyS = ss.filter((s) => s.fecha === f), d = porDia.get(f), l = lunes(f)
+    // lo que adelantó no se le vuelve a pedir, y entrenando lo que no tocaba no se le manda a descansar
+    const abierta = f === ref ? x.sesiones.findLast((s) => !s.fin && s.fecha === f) : undefined
     if (toca) mete('dia', f + ':plan', `Haz ${toca.nombre}`, 'Es lo que toca hoy en tu plan.', 1, hoyS.length ? [f] : [], '/entreno')
+    else if (r && abierta && !hoyS.length) mete('dia', f + ':plan', `${abierta.nombre}, en curso`, 'Hoy tenías descanso. Acabarla o dejarla vale igual.', 1, [], '/entreno/' + abierta.id)
     else if (r) {
       // descansar se cumple al acabar el día sin repetir nada; mover aquí un entreno de otro día no lo rompe
       const repite = hoyS.some((s) => s.dia && ss.some((q) => q.fecha >= l && q.fecha < f && q.dia === s.dia))

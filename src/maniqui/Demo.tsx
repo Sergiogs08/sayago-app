@@ -100,6 +100,7 @@ export function Demo({ ej, demo, kg, usar, falla = false }: { ej: Ejercicio; dem
   }, [demo, ej.id, intento]) // eslint-disable-line
 
   const mira = (v: Vista) => {
+    caja.current?.closest('dialog')?.scrollTo({ top: 0, behavior: quieto0 ? 'auto' : 'smooth' }) // con la hoja subida, los pies quedaban debajo
     const igual = vista === v; ponVista(igual ? null : v); e.tocado = true; e.vel = 0; const base = taller ? encuadre(taller.c, d, peso) : null, foco = HUESO[ej.primarios[0]!]
     if (igual) { e.mGiro = cerca(e.giro, base?.giro ?? 0.6); e.mAlza = base?.alza ?? 0.2; e.mCerca = 0; e.mZoom = 1; e.tocado = false } else if (v === 'musculo') { e.mCerca = 1; e.mZoom = 1; if (foco) { e.mGiro = cerca(e.giro, focoGiro.current[0]); e.mAlza = focoGiro.current[1] } } else { e.mCerca = 0; e.mZoom = 1; e.mGiro = cerca(e.giro, GIROS[v]); e.mAlza = 0.14 }
     e.pide()

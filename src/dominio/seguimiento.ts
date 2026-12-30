@@ -1,4 +1,4 @@
-import { cercania, adherencia, entre, extrasDe, mediaMovil, pesos, rutinaVigente, tipoEn, type Expediente } from './analisis.ts'
+import { cercania, adherencia, conAlgo, entre, extrasDe, mediaMovil, pesos, rutinaVigente, tipoEn, type Expediente } from './analisis.ts'
 import { diasEntre, hoy as deHoy, lunes, sumar } from './fechas.ts'
 import type { Dia, Diario, Foto3, Medida } from './tipos.ts'
 
@@ -68,15 +68,35 @@ export function dietaDia(x: Expediente, d: Dia): 'si' | 'parcial' | 'no' | null 
   const t = Object.keys(d.comidas).length ? tipoEn(x, d.fecha) : null; if (!t?.comidas.length) return null
   const k = Object.values(d.comidas).filter(Boolean).length / t.comidas.length; return k >= 0.99 ? 'si' : k >= 0.5 ? 'parcial' : 'no'
 }
+/** Lo que se ha entrenado entre dos fechas, en tres cuentas que no son la misma: sesiones cerradas, días con entreno y series. Las series se miden contra lo que pedía cada sesión registrada: una sesión adaptada no sale perdiendo, y las que faltan ya se ven en las sesiones. */
+export function ejecucion(x: Pick<Expediente, 'sesiones' | 'dias'>, desde: string, hasta: string) {
+  const ss = x.sesiones.filter((s) => s.fin && s.fecha >= desde && s.fecha <= hasta && conAlgo(s)), dias = new Set(ss.map((s) => s.fecha)), sueltos = x.dias.filter((d) => d.entreno && d.fecha >= desde && d.fecha <= hasta && !dias.has(d.fecha)).length, con = ss.filter((s) => s.previstas > 0)
+  const hechas = con.reduce((a, s) => a + Math.min(s.previstas, Object.values(s.series).filter((q) => !q.borrada).length), 0), previstas = con.reduce((a, s) => a + s.previstas, 0)
+  return { sesiones: ss.length + sueltos, dias: dias.size + sueltos, series: previstas ? { hechas, previstas } : null }
+}
+/** ¿Quedó a medias? Cerrarla así es válido; lo que no vale es llamarla completa. */
+export const parcial = (s: { previstas: number; series: Record<string, { borrada?: boolean }> }) => { const n = Object.values(s.series).filter((q) => !q.borrada).length; return n < s.previstas ? { hechas: n, previstas: s.previstas } : null }
+
+// ——— Datos raros ———
+/** Horas de sueño que piden una segunda mirada: casi seguro un dedo de más, pero puede ser verdad */
+export const suenoRaro = (h: number, otros: number[] = []) => { if (h < 3 || h > 12) return true; if (otros.length < 5) return false; const v = [...otros].sort((a, b) => a - b), m = v[Math.floor(v.length / 2)]!; return Math.abs(h - m) > 4 }
+const CONFIRMA = 'dato-sueno'
+/** «Sí, dormí eso»: se guarda aparte y el dato no se toca. Si luego lo cambia, hay que volver a confirmarlo. */
+export const confirmacion = (atletaId: string, fecha: string, at = new Date().toISOString()) => ({ id: `${atletaId}:${CONFIRMA}:${fecha}`, datos: { tareaId: CONFIRMA, periodo: fecha, hecha: true, at } })
+export const confirmado = (x: Pick<Expediente, 'cumplidas'>, d: Dia) => { const c = x.cumplidas?.get(`${CONFIRMA}:${d.fecha}`); return !!c?.hecha && Date.parse(c.at) >= (d.m?.sueno ?? 0) }
+/** Las noches raras sin confirmar de un periodo */
+export function porConfirmar(x: Pick<Expediente, 'cumplidas' | 'dias'>, desde: string, hasta: string): Dia[] {
+  const ds = entre(x.dias, desde, hasta).filter((d) => d.sueno !== undefined); return ds.filter((d) => suenoRaro(d.sueno!, ds.filter((q) => q !== d).map((q) => q.sueno!)) && !confirmado(x, d))
+}
 export const entreno = (x: Expediente, f: string) => x.sesiones.some((s) => s.fin && s.fecha === f) || !!x.dias.find((d) => d.fecha === f)?.entreno
 
 /** Resumen de una semana: lo que antes se copiaba a mano en el check-in */
 export function semana(x: Expediente, l: string) {
   const fin = sumar(l, 6), ds = entre(x.dias, l, fin), antes = entre(x.dias, sumar(l, -7), sumar(l, -1)), peso = media(ds.map((d) => d.peso)), pesoAntes = media(antes.map((d) => d.peso)), dietas = ds.map((d) => dietaDia(x, d)).filter((q) => q !== null)
-  const metas = ds.map((d) => cumplidos(x, d)), con = metas.reduce((a, q) => a + q.con, 0)
+  const metas = ds.map((d) => cumplidos(x, d)), con = metas.reduce((a, q) => a + q.con, 0), hecho = ejecucion(x, l, fin)
   return {
     lunes: l, peso, pesajes: ds.filter((d) => d.peso !== undefined).length, variacion: peso !== null && pesoAntes !== null ? peso - pesoAntes : null,
-    entrenos: Array.from({ length: 7 }, (_, i) => sumar(l, i)).filter((f) => entreno(x, f)).length, previstos: rutinaVigente(x, fin)?.dias.filter((d) => d.dia).length || null,
+    entrenos: hecho.sesiones, /** en cuántos días distintos */ activos: hecho.dias, /** de las sesiones registradas */ ejecutadas: hecho.series, previstos: rutinaVigente(x, fin)?.dias.filter((d) => d.dia).length || null,
     dieta: dietas.length ? { bien: dietas.filter((q) => q === 'si').length, parcial: dietas.filter((q) => q === 'parcial').length, total: dietas.length } : null,
     agua: media(ds.map((d) => d.agua)), sueno: media(ds.map((d) => d.sueno)), calidad: media(ds.map((d) => d.calidad)), pasos: media(ds.map((d) => d.pasos)), cardio: ds.some((d) => d.cardio !== undefined) ? ds.reduce((a, d) => a + (d.cardio ?? 0), 0) : null,
     energia: media(ds.map((d) => d.energia)), hambre: media(ds.map((d) => d.hambre)), estres: media(ds.map((d) => d.estres)), digestion: media(ds.map((d) => d.digestion)), molestias: ds.filter((d) => d.molestia).length,

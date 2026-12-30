@@ -70,7 +70,9 @@ export function respuestaPropuesta(x: Expediente, rev: Revision, ej: Ejercicios)
   const una = (...ops: string[]) => { const o = ops.map((_, i) => ops[(i + k) % ops.length]!); return o.find((t) => !dicho.includes(molde(t))) ?? o[0]! }
   const pon = (...ops: string[]) => p.push(una(...ops)), nota = x.ficha.servicio !== 'dieta'
   if (s.previstos && nota) {
-    if (s.entrenos >= s.previstos) pon(`${n1}, semana completa: ${s.entrenos} de ${s.previstos} entrenos.`, `${n1}, has hecho los ${s.previstos} entrenos.`, `${n1}, los ${s.previstos} entrenos de la semana, hechos.`)
+    const sr = s.ejecutadas
+    if (s.entrenos >= s.previstos && sr && sr.hechas < sr.previstas * 0.8) pon(`${n1}, has venido los ${s.previstos} días y han salido ${sr.hechas} de ${sr.previstas} series. ¿Qué te ha frenado?`, `${n1}, ${s.entrenos} entrenos y ${sr.hechas} de ${sr.previstas} series. ¿Fue por tiempo o por cómo estabas?`, `${n1}, has ido a todos los entrenos, pero con ${sr.hechas} de ${sr.previstas} series. Cuéntame qué pasó.`)
+    else if (s.entrenos >= s.previstos) pon(`${n1}, semana completa: ${s.entrenos} de ${s.previstos} entrenos.`, `${n1}, has hecho los ${s.previstos} entrenos.`, `${n1}, los ${s.previstos} entrenos de la semana, hechos.`)
     else if (s.entrenos) pon(`${n1}, esta semana han salido ${s.entrenos} de ${s.previstos} entrenos. Dime qué te lo ha complicado y lo encajamos.`, `${n1}, has hecho ${s.entrenos} de ${s.previstos} entrenos. ¿Fue por tiempo o por ganas?`, `${n1}, te ha faltado entrenar ${s.previstos - s.entrenos === 1 ? 'un día' : `${s.previstos - s.entrenos} días`}. ¿Qué pasó?`)
     else pon(`${n1}, esta semana no hay ningún entreno registrado. Cuéntame qué ha pasado.`, `${n1}, no veo entrenos esta semana. ¿No pudiste o no los apuntaste?`)
   } else p.push(`${n1}, gracias por la revisión.`)
