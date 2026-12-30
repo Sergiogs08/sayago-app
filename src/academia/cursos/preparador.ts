@@ -372,6 +372,11 @@ export const ADMIN: Curso = { id: 'administracion', t: 'Administración', s: 'Me
     { t: 'Responde.', en: 'campo:Mensaje', haz: { escribe: 'Para el press por ahora. ¿Te duele también al levantar el brazo?' } },
     { t: 'Envía. En esta práctica no llega a nadie.', en: 'boton:Enviar', haz: 'pulsa' },
   ], criterio: 'Con una molestia, primero pregunta; después decide.' },
+  { id: 'contestar-con-datos', t: 'Contestar con sus datos delante', s: 'Ver cómo va mientras escribes.', desde: '/equipo/a02/mensajes', sale: ['/equipo/a02'], nivel: 2, claves: 'mensajes ficha datos al lado contestar contexto', pasos: [
+    { t: 'En pantalla ancha, su situación queda al lado de la conversación. En el móvil está en Resumen.', en: 'titulo:Qué dicen sus datos', opcional: true },
+    { t: 'Escribe apoyándote en un dato concreto.', en: 'campo:Mensaje', haz: { escribe: 'He visto que el remo te ha bajado estas semanas. ¿Cómo estás durmiendo?' } },
+    { t: 'Envía. En esta práctica no llega a nadie.', en: 'boton:Enviar', haz: 'pulsa' },
+  ], criterio: 'El dato abre la pregunta. La causa te la dice la persona.' },
   { id: 'respuestas-guardadas', t: 'Respuestas guardadas', s: 'Reutilizar textos frecuentes.', desde: '/mensajes/a04', sale: ['/mensajes'], nivel: 2, claves: 'respuestas guardadas plantillas texto rapido', pasos: [
     { t: 'Abre tus respuestas.', en: 'boton:Respuestas guardadas', haz: 'pulsa', hasta: 'boton:Cerrar' },
     { t: 'Se insertan en el mensaje y puedes adaptarlas antes de enviar.', en: 'css:dialog h2' },

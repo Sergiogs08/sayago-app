@@ -194,6 +194,9 @@ export const PANTALLAS: Pantalla[] = [
     ['css:.apartados, nav[aria-label^="Apartados"]', 'Los apartados de la ficha. El número avisa de lo que espera respuesta.'], ['css:.cuerpo-hoja h1', 'La conclusión, en una frase.'], ['seccion:Qué dicen sus datos', 'En qué se apoya. Cada línea abre su gráfica.'], ['seccion:Qué valoraría', 'Opciones con sus límites. Abrirlas no cambia el plan.'],
     ['seccion:La semana en datos', 'La semana frente a la anterior o frente a la media.'], ['boton:Informe de cuatro semanas', 'Un PDF para la persona o para ti.'], ['seccion:Notas privadas', 'Solo las ves tú.'], ['boton:Apuntar vacaciones', 'Registra una pausa. Mientras dura, no salta ningún aviso.'], ['seccion:Historial', 'Todo lo que ha pasado, en orden.'],
   ] },
+  { id: 'ficha-mensajes', rol: 'preparador', t: 'Conversación con el cliente', ir: '/equipo/a01/mensajes', r: new RegExp(`^${ID}/mensajes$`), que: [
+    ['campo:Mensaje', 'Escribe aquí. No sale nada hasta que pulsas Enviar.'], ['boton:Respuestas guardadas', 'Tus textos frecuentes. Se pegan en la caja para que los retoques.'], ['boton:Vídeo o foto', 'Adjunta un vídeo o una foto. Se borra a los 60 días.'], ['titulo:Qué dicen sus datos', 'En pantalla ancha, cómo va la persona, para contestar sin cambiar de pestaña. Solo lo ves tú.'],
+  ] },
   { id: 'ficha-rutina', rol: 'preparador', t: 'Rutina del cliente', ir: '/equipo/a01/rutina', r: new RegExp(`^${ID}/rutina$`), que: [
     ['boton:Modificar la rutina', 'Abre un borrador. El asesorado sigue viendo la actual hasta que apruebes.'], ['boton:Empezar otra rutina', 'Desde cero, desde una plantilla, desde una versión anterior o desde Excel.'], ['enlace:Ver todas las versiones', 'Lo que ha cambiado entre versiones.'], ['boton:76 series, semana 1', 'Las semanas del bloque.'],
     ['campo:Nombre', 'En el editor, todo se guarda solo como borrador.'], ['campo:Motivo', 'El motivo es obligatorio: es lo que leerá el asesorado.'],

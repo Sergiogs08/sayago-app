@@ -9,3 +9,6 @@
 .varios-ve { padding: 14px 16px; border-radius: var(--r); background: var(--hundido); } .varios-ve p + p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cab-mensajes { display: flex; align-items: flex-end; gap: 12px; }
 .varios-datos { gap: 4px 16px; margin-top: -8px; } .varios-datos .enlace { min-height: 36px; } .varios-ve .mando { width: 40px; height: 40px; } .varios-ve .mando svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; } .varios-ve .mando:disabled { opacity: 0.35; } .varios-ve textarea { width: 100%; margin-top: 8px; }
+/* la conversación de la ficha con sus datos al lado */
+.charla-datos { grid-row: 3; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); } .charla-datos > * { min-height: 0; grid-row: auto; } .charla-datos > aside { padding: 20px var(--lado) 40px 28px; border-left: 1px solid var(--linea); }
+.charla-datos :is(.pie-hoja > *, .hoja .cuerpo-hoja > .entra) { max-width: 760px; margin-inline: 0 auto; }

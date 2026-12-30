@@ -30,8 +30,8 @@ let coach: Cuenta, otro: Cuenta, ana: Cuenta, beto: Cuenta, codigoAna: string
 
 beforeAll(async () => {
   await bd.connect()
-  await bd.query("delete from auth.users where id in (select a.id from public.perfiles a join auth.users p on p.id = a.preparador_id where p.email like '%@prueba.test')")
-  await bd.query("delete from auth.users where email like '%@prueba.test'; delete from public.invitaciones")
+  await bd.query("delete from auth.users where id in (select a.id from public.perfiles a join auth.users p on p.id = a.preparador_id where p.email like '%.test')")
+  await bd.query("delete from auth.users where email like '%.test'; delete from public.invitaciones")
   const c1 = (await bd.query("select privado.invitar_preparador('Preparador Prueba') c")).rows[0].c
   coach = await alta(c1, 'coach@prueba.test')
   const c2 = 'OTRO-PREP-ARAD-OR23-4567'
