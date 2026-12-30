@@ -40,3 +40,12 @@ export function logros(h: Hechas, rol: Rol): Logro[] {
     de('analista', 'Analista', 'Ocho lecciones de progreso', en('progreso'), 8), de('aldia', 'Al día', 'Las revisiones semanales enteras', en('revisiones')), explora, n('dominio', 'Dominio digital', 40), n('conocedor', 'Conocedor', 80), maestro,
   ]
 }
+
+/** Lo que quizá no conoce: de los cursos que menos ha tocado, tres distintas cada día. No insiste ni caduca. */
+export function descubre(a: Avance, rol: Rol, dia: string, vuelta = 0, fuera: string[] = []): Leccion[] {
+  const cs = CURSOS.filter((c) => c.rol === rol).map((c) => ({ c, van: c.lecciones.filter((l) => a.hechas[l.id]).length / c.lecciones.length })), n = Number(dia.slice(8)) + Number(dia.slice(5, 7)) * 31 + vuelta
+  const orden = cs.map((q, i) => ({ ...q, k: (i + n * 3) % cs.length })).sort((p, q) => Math.min(p.van, 0.5) - Math.min(q.van, 0.5) || p.k - q.k)
+  return orden.flatMap(({ c }) => { const ls = c.lecciones.filter((l) => !a.hechas[l.id] && !fuera.includes(l.id) && (l.nivel ?? 1) < 3); return ls.length ? [ls[(n * 7) % ls.length]!] : [] }).slice(0, 3)
+}
+/** Lo último que ha aprendido, de lo más reciente a lo más antiguo */
+export const ultimas = (a: Avance, rol: Rol, max = 8) => Object.entries(a.hechas).flatMap(([id, h]) => { const l = leccion(id); return l && CURSOS.some((c) => c.rol === rol && c.lecciones.includes(l)) ? [{ l, el: h.el }] : [] }).sort((p, q) => q.el.localeCompare(p.el)).slice(0, max)

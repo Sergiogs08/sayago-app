@@ -59,6 +59,7 @@ header > h1 + p, header > h2 + p, div > h1 + p { margin-top: 8px; } div:not(.pil
 
 /* ——— Armazón ——— */
 .app { position: fixed; inset: 0; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+::selection { background: var(--fuego); color: var(--en-fuego); }
 .app > * { grid-column: 1; }
 .cabecera-app { grid-row: 1; position: relative; z-index: 4; display: flex; align-items: center; gap: 2px; height: calc(56px + var(--arriba)); padding: var(--arriba) 10px 0 var(--lado); }
 .cabecera-app::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--fondo-2); box-shadow: 0 1px 0 var(--linea); pointer-events: none; opacity: 0; transition: opacity 0.25s; } .app[data-baja] .cabecera-app::before { opacity: 1; }

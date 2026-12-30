@@ -20,6 +20,8 @@ export interface Props {
   siguiente?: { t: string; hacer: () => void }
   explorar?: () => void
 }
+/** Un decimal, como se escribe aquí */
+const conComa = (t: string) => /^\d+\.\d+$/.test(t) ? t.replace('.', ',') : t
 const VELOCIDADES = [1, 1.5, 0.7]
 const lee = (p: Paso) => 1300 + (p.t.length + (p.pq?.length ?? 0) * 0.8) * 42
 
@@ -77,7 +79,7 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
     let faltan = p.veces ?? 1; const n = k
     const pulsa = (e: Event) => { if (mano.sola || modo === 'demo' || p.haz !== 'pulsa' || dentro(e) !== 'diana') return; if (--faltan > 0) return ponQuedan(faltan); const yo = turno.current; setTimeout(() => { if (yo !== turno.current) return; if (!p.hasta) return hecho(n); void aguarda(p.hasta, 8000, () => yo === turno.current).then((x) => { if (yo === turno.current) { if (x) hecho(n); else ponFase('perdido') } }) }, 0) }
     const escribe = (e: Event) => { if (mano.sola || modo === 'demo' || !p.haz || p.haz === 'pulsa' || dentro(e) !== 'diana') return; const x = e.target as HTMLElement; if ('escribe' in p.haz && p.haz.libre) return; if (cumple(p, x)) { ponMal(''); hecho(n) } }
-    const suelta = (e: Event) => { if (modo === 'demo' || !p.haz || p.haz === 'pulsa' || dentro(e) !== 'diana') return; const x = e.target as HTMLInputElement; if (x.value && !cumple(p, x)) ponMal('elige' in p.haz ? `Para esta práctica, elige «${p.haz.elige}».` : `Has puesto ${x.value}. Para esta práctica, escribe ${p.haz.escribe}.`) }
+    const suelta = (e: Event) => { if (modo === 'demo' || !p.haz || p.haz === 'pulsa' || dentro(e) !== 'diana') return; const x = e.target as HTMLInputElement; if (x.value && !cumple(p, x)) ponMal('elige' in p.haz ? `Para esta práctica, elige «${p.haz.elige}».` : `Has puesto ${conComa(x.value)}. Para esta práctica, escribe ${conComa(p.haz.escribe)}.`) }
     for (const t of ['pointerdown', 'click', 'touchend'] as const) addEventListener(t, guarda, { capture: true, passive: false })
     addEventListener('click', pulsa, true); addEventListener('input', escribe, true); addEventListener('change', escribe, true); addEventListener('change', suelta, true); addEventListener('focusout', suelta, true)
     return () => { for (const t of ['pointerdown', 'click', 'touchend'] as const) removeEventListener(t, guarda, true); removeEventListener('click', pulsa, true); removeEventListener('input', escribe, true); removeEventListener('change', escribe, true); removeEventListener('change', suelta, true); removeEventListener('focusout', suelta, true) }
@@ -117,7 +119,8 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
       const cw = c.offsetWidth, ch = c.offsetHeight, bajo = V.y + V.h, sep = 16; let cx = (V.w - cw) / 2, cy = bajo - ch - 14, lado = ''
       if (b && h > 0) {
         const arriba = y - V.y, abajo = bajo - (y + h)
-        if (ancho) {
+        const cabe = V.w - (x + w) > cw + sep * 2 || x > cw + sep * 2
+        if (ancho || V.h < 520 && cabe) {
           if (V.w - (x + w) > cw + sep * 2) { cx = x + w + sep; cy = y + h / 2 - ch / 2; lado = 'i' } else if (x > cw + sep * 2) { cx = x - cw - sep; cy = y + h / 2 - ch / 2; lado = 'd' }
           else if (abajo > ch + sep * 2) { cx = x + w / 2 - cw / 2; cy = y + h + sep; lado = 's' } else if (arriba > ch + sep * 2) { cx = x + w / 2 - cw / 2; cy = y - ch - sep; lado = 'n' } else { cx = V.w - cw - 24; cy = bajo - ch - 24 }
         } else if (abajo >= ch + sep || abajo >= arriba) { cy = Math.min(bajo - ch - 10, Math.max(y + h + sep, bajo - ch - 90)); lado = abajo >= ch + sep ? 's' : '' } else { cy = Math.max(V.y + 10, Math.min(y - ch - sep, V.y + 74)); lado = 'n' }
@@ -126,6 +129,17 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
     }
     id = requestAnimationFrame(paso); return () => cancelAnimationFrame(id)
   }, [fase, k, ciega]) // eslint-disable-line
+  // con la carta ya medida, se mueve la hoja hasta que lo que hay que tocar queda libre: en apaisado, con zoom o con letra grande no basta con centrarlo
+  useEffect(() => {
+    if (fase !== 'paso' || !p?.en || examen) return
+    const z = setTimeout(() => {
+      const e = diana.current, c = carta.current; if (!e?.isConnected || !c || innerWidth >= 900) return
+      let s = e.parentElement; while (s && !(/auto|scroll/.test(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight + 4)) s = s.parentElement
+      const b = e.getBoundingClientRect(), q = c.getBoundingClientRect(), pisa = Math.min(b.bottom + 8, q.bottom) - Math.max(b.top - 8, q.top) > 0 && Math.min(b.right, q.right) - Math.max(b.left, q.left) > 0; if (!s || !pisa) return
+      const bajo = visualViewport ? visualViewport.offsetTop + visualViewport.height : innerHeight, tope = s.getBoundingClientRect().top + 12, baja = b.bottom + 26 - (bajo - q.height), queda = s.scrollHeight - s.clientHeight - s.scrollTop
+      if (b.top - baja > tope && queda >= baja) s.scrollBy({ top: baja, behavior: 'instant' }); else { const sube = q.height + 34 - b.top; if (s.scrollTop >= sube && b.bottom + sube < bajo) s.scrollBy({ top: -sube, behavior: 'instant' }); else s.scrollBy({ top: Math.min(queda, Math.max(0, b.top - tope)), behavior: 'instant' }) }
+    }, motor.quieto ? 60 : 430); return () => clearTimeout(z)
+  }, [fase, k]) // eslint-disable-line
   // quien usa teclado o lector va directo a lo que toca; en el móvil no se abre el teclado sin pedirlo
   useEffect(() => { if (fase === 'paso' && modo !== 'demo' && matchMedia('(pointer: fine)').matches) (p?.haz && !examen ? diana.current : carta.current?.querySelector<HTMLElement>('.principal, .academia-op button'))?.focus({ preventScroll: true }) }, [fase, k]) // eslint-disable-line
 
@@ -134,14 +148,14 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
   return createPortal(<>
     <div className="academia-foco" ref={foco} aria-hidden="true" />
     {demo && <div className="academia-dedo" ref={dedo} aria-hidden="true"><i /></div>}
-    <div className="academia-carta" ref={carta} role="dialog" aria-label={l.t} data-fase={fase} data-leccion={l.id} data-paso={k + 1}>
+    <div className="academia-carta" ref={carta} role="dialog" aria-label={l.t} data-fase={fase} data-leccion={l.id} data-paso={k + 1} onMouseDown={(e) => { /* tocar la carta no saca de la casilla: al salir se corrige lo escrito, la carta crece y el toque caería en otro sitio */ if (!(e.target as HTMLElement).closest('audio, input')) e.preventDefault() }}>
       <div className="academia-cab"><span className="crece"><b>{l.t}</b><small>{fase === 'fin' ? 'Lección terminada' : examen ? `Sin ayudas, ${k + 1} de ${total}` : `${k + 1} de ${total}`}{repone && '. Práctica con datos ficticios'}</small></span>
         <button type="button" className="academia-x" aria-label={repone ? 'Salir de la práctica' : 'Cerrar la explicación'} onClick={cerrar}><Trazo n="cerrar" /></button></div>
       <div className="academia-barra" role="progressbar" aria-label="Avance" aria-valuemin={0} aria-valuemax={total} aria-valuenow={fase === 'fin' ? total : k}><i style={{ width: `${(fase === 'fin' ? 1 : k / total) * 100}%` }} /></div>
       <div className="academia-dice" aria-live="polite">
         {fase === 'prepara' ? <p className="suave">Preparando la práctica</p> : fase === 'fin' ? <>{examen ? <p><b>{fallos || pistas ? [fallos && `${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`, pistas && `${pistas} ${pistas === 1 ? 'pista' : 'pistas'}`].filter(Boolean).join(' y ') : 'Sin fallos ni pistas'}.</b> {fallos + pistas > 2 ? 'Repasa la versión guiada y vuelve a intentarlo.' : 'Dominas esta tarea.'}</p> : !repone && <p>Eso es todo lo que hay en esta pantalla.</p>}{l.criterio && <p><b>Criterio.</b> {l.criterio}</p>}{l.error && <p><b>Error habitual.</b> {l.error}</p>}{repone && !examen && !l.criterio && !l.error && <p>Lección completada.</p>}</>
           : fase === 'perdido' ? <p>Esto ha cambiado de sitio mientras practicabas. Vuelve a colocarte y sigue.</p>
-          : <><p>{p?.t}</p>{p?.voz && <VozCorta key={k} audio={p.voz} nombre="Explicación con voz" />}{p?.pq && !examen && <p className="academia-pq">{p.pq}</p>}{haz && 'escribe' in haz && <p className="academia-pide">{haz.libre ? 'Escribe lo que quieras' : <>Escribe <b>{haz.escribe}</b></>}</p>}{haz && 'elige' in haz && <p className="academia-pide">Elige <b>{haz.elige}</b></p>}{(p?.veces ?? 1) > 1 && !demo && quedan > 0 && <p className="academia-pide">{quedan === 1 ? 'Una vez más' : `Quedan ${quedan}`}</p>}</>}
+          : <><p>{p?.t}</p>{p?.voz && <VozCorta key={k} audio={p.voz} nombre="Explicación con voz" />}{p?.pq && !examen && <p className="academia-pq">{p.pq}</p>}{haz && 'escribe' in haz && <p className="academia-pide">{haz.libre ? 'Escribe lo que quieras' : <>Escribe <b>{conComa(haz.escribe)}</b></>}</p>}{haz && 'elige' in haz && <p className="academia-pide">Elige <b>{haz.elige}</b></p>}{(p?.veces ?? 1) > 1 && !demo && quedan > 0 && <p className="academia-pide">{quedan === 1 ? 'Una vez más' : `Quedan ${quedan}`}</p>}</>}
         {fase === 'paso' && p?.pregunta && <Pregunta key={l.id + k} q={p.pregunta} demo={demo} bien={() => entraEn(k + 1)} />}
         {mal && <p className="academia-mal" role="alert">{mal}</p>}
       </div>

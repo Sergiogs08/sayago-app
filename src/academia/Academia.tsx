@@ -7,7 +7,7 @@ import { Apertura } from '../ui/Apertura.tsx'
 import { useMarco } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Barra, Lamina } from '../ui/piezas.tsx'
-import { logros, useAprendido } from './aprende.ts'
+import { descubre, logros, ultimas, useAprendido } from './aprende.ts'
 import { buscaLeccion } from './busca.ts'
 import { caminoDe, CAMINOS } from './caminos.ts'
 import { cursoDe, deRol, leccion, siguienteDe } from './cursos/indice.ts'
@@ -44,6 +44,7 @@ export function Academia({ que, sub }: { que?: string | undefined; sub?: string 
 function Portada({ a, rol, yo }: { a: Avance; rol: Rol; yo: string }) {
   const { pref } = useMarco(), [q, ponQ] = useState(() => new URLSearchParams(location.search).get('q') ?? ''), cs = deRol(rol), todas = cs.flatMap((c) => c.lecciones), sabe = todas.filter((l) => a.hechas[l.id]).length
   const medias = a.ultima && a.aMedias[a.ultima] ? leccion(a.ultima) : undefined, camino = caminoDe(a, rol).flatMap((id) => leccion(id) ?? []), falta = camino.find((l) => !a.hechas[l.id]) ?? todas.find((l) => !a.hechas[l.id]), sig = medias ?? falta
+  const [vuelta, otras] = useState(0), nuevos = a.callar ? [] : descubre(a, rol, hoy(), vuelta, camino.map((l) => l.id))
   const nuevas = novedades(a, rol), guardadas = a.guardadas.flatMap((id) => leccion(id) ?? []).filter((l) => cursoDe(l.id)?.rol === rol), lo = logros(a.hechas, rol), hallado = q.trim() ? buscaLeccion(q, rol) : null
   return <Lamina titulo="Academy" ancho={1080}><div className="pila ancha">
     <Apertura foto={elige(['gimnasio'], { fecha: hoy(), persona: yo, gusto: pref.fotos === 'variado' ? 'material' : pref.fotos })}><header><h1>Academy</h1><p className="suave">Aprende la app usándola. Cada lección es una práctica con datos inventados: nada de lo que hagas toca los tuyos.</p></header>
@@ -53,6 +54,7 @@ function Portada({ a, rol, yo }: { a: Avance; rol: Rol; yo: string }) {
     {!hallado && <>
       {nuevas.length > 0 && <section className="pila junta"><h2>Novedades</h2><ul className="lista">{nuevas.map((n) => <li key={n.id} className="aca-nueva"><div className="crece"><b>{n.t}</b><p className="suave chica">{n.q}</p></div><div className="fila envuelve"><button type="button" className="boton chico" onClick={() => { aparta(yo, n.id); entra({ leccion: n.leccion, rol, modo: 'demo' }) }}>Verlo hecho</button><button type="button" className="boton chico" onClick={() => entra({ leccion: n.leccion, rol, modo: 'guia' })}>Practicarlo</button><button type="button" className="enlace" aria-label={`Quitar la novedad: ${n.t}`} onClick={() => aparta(yo, n.id)}>Ya lo sé</button></div></li>)}</ul></section>}
       {rol === 'atleta' && camino.length > 0 && camino.some((l) => !a.hechas[l.id]) && <section className="pila junta"><div className="fila entre"><h2>{a.camino === 'conozco' ? 'Lo que aquí es distinto' : 'Para empezar'}</h2><Link className="enlace" href="/academia/bienvenida">Cambiar recorrido</Link></div><Lista ls={camino} a={a} /></section>}
+      {nuevos.length > 0 && <section className="pila junta"><div className="fila entre"><h2>Quizá no lo conoces</h2><button type="button" className="enlace" onClick={() => otras(vuelta + 1)}>Ver otras</button></div><Lista ls={nuevos} a={a} mezcla /></section>}
       <section className="pila junta"><div className="fila entre"><h2>Cursos</h2><span className="suave num">{sabe} de {todas.length} lecciones</span></div>
         <ul className="aca-cursos">{cs.map((c) => { const n = c.lecciones.filter((l) => a.hechas[l.id]).length; return <li key={c.id}><Link href={`/academia/curso/${c.id}`}><b>{c.t}</b><span className="suave chica">{c.s}</span><span className="aca-pie"><Barra pct={(n / c.lecciones.length) * 100} /><small className="num">{n} de {c.lecciones.length}</small></span></Link></li> })}</ul></section>
       {guardadas.length > 0 && <section className="pila junta"><h2>Guardadas</h2><Lista ls={guardadas} a={a} mezcla /></section>}
@@ -61,7 +63,8 @@ function Portada({ a, rol, yo }: { a: Avance; rol: Rol; yo: string }) {
         <Mas href="/academia/dudas" t="Preguntas frecuentes" q="Respuestas cortas" />
         <li><button type="button" className="fila-boton" onClick={() => entra({ rol })}><span className="crece"><b>Modo práctica</b><span className="suave chica">Usa la app entera con datos inventados, sin guía y sin consecuencias.</span></span><Trazo n="delante" /></button></li>
         {rol === 'preparador' && <><Mas href="/academia/guias" t="Mis guías" q="Crea las tuyas y envíalas a un asesorado" /><Mas href="/academia/estado" t="Estado de Academy" q="Qué pantallas están explicadas y con cuántas lecciones" /></>}
-      </ul></section></>}
+      </ul>
+        <label className="marcar"><input type="checkbox" checked={!a.callar} onChange={(e) => { const si = e.target.checked; guardaAvance(yo, (q) => ({ ...q, callar: !si })) }} /><i /><span>Sugerirme novedades y lecciones</span></label></section></>}
   </div></Lamina>
 }
 const Mas = ({ href, t, q }: { href: string; t: string; q: string }) => <li><Link href={href} className="fila-boton"><span className="crece"><b>{t}</b><span className="suave chica">{q}</span></span><Trazo n="delante" /></Link></li>
@@ -90,9 +93,11 @@ function Una({ l, c, a, rol, yo }: { l: Leccion; c: Curso; a: Avance; rol: Rol; 
 }
 
 function Logros({ a, rol }: { a: Avance; rol: Rol }) {
-  const ls = logros(a.hechas, rol)
+  const ls = logros(a.hechas, rol), hace = ultimas(a, rol)
   return <Lamina titulo="Logros de aprendizaje" ancho={820}><div className="pila ancha"><header className="pila junta"><Volver /><h1>Logros de aprendizaje</h1><p className="suave">Cuentan lo que sabes hacer en la app. {rol === 'atleta' ? 'Tu técnica la valora tu preparador, en Arena.' : ''}</p></header>
     <ul className="aca-logros">{ls.map((l) => { const ya = l.van >= l.de; return <li key={l.id} data-ya={ya || undefined}><i aria-hidden="true" style={{ ['--va' as string]: `${(l.van / l.de) * 360}deg` }}><span>{ya ? <Trazo n="bien" /> : <small className="num">{l.van}/{l.de}</small>}</span></i><b>{l.t}</b><span className="suave chica">{l.q}</span><span className="oculto">{ya ? 'Conseguido' : `${l.van} de ${l.de}`}</span></li> })}</ul>
+    {hace.length > 0 && <section className="pila junta"><h2>Lo último que has aprendido</h2><ul className="lista aca-hace">{hace.map(({ l, el }) => <li key={l.id}><Link href={ir(l.id)} className="fila-boton"><span className="crece">{l.t}</span><span className="suave chica num">{corta(el)}</span></Link></li>)}</ul></section>}
+    {rol === 'atleta' && <p className="suave chica">Con 20 lecciones y con 120 se abre un título para tu perfil de Arena. No dan experiencia.</p>}
     {rol === 'atleta' && <Link href="/arena/mastery" className="boton lleno">Ver mis habilidades en Arena</Link>}</div></Lamina>
 }
 

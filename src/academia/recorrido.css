@@ -13,3 +13,4 @@
 .academia-libre { position: fixed; z-index: 25; left: 50%; bottom: calc(var(--nav) + 12px); translate: -50% 0; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 20px); padding: 5px 5px 5px 16px; border-radius: 26px; background: #f4f1ea; color: #14171b; font-size: 14.5px; font-weight: 650; box-shadow: 0 14px 40px -8px rgb(0 0 0 / 0.7); white-space: nowrap; } .academia-libre button { min-height: 44px; padding: 0 13px; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; font-weight: 720; cursor: pointer; } .academia-libre button:last-child { background: #14171b; color: #f4f1ea; }
 @media (min-width: 900px) { .academia-libre { bottom: 22px; } .academia-carta { width: 364px; } }
 .academia-tapa { position: fixed; inset: 0; z-index: 24; }
+@media (max-height: 520px) { .academia-carta { gap: 8px; padding: 10px 14px 12px; } .academia-carta .academia-pie .boton { min-height: 44px; } }

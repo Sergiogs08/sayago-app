@@ -12,7 +12,7 @@ export const NUTRICION: Curso = { id: 'nutricion', t: 'Nutrición', s: 'Seguir l
 
   { id: 'marcar-comida', t: 'Registrar una comida prevista', s: 'Confirmar que la has hecho como estaba indicada.', desde: '/dieta', sale: EN, claves: 'marcar comida hecha cumplir', pasos: [
     { t: 'Confirma el desayuno.', en: 'boton:Ya la he comido', haz: 'pulsa' },
-    { t: 'El total del día se actualiza con sus valores.', en: 'css:main h1' },
+    { t: 'El total del día se actualiza con sus valores.', en: ['css:.heroe-pie', 'css:main h1'] },
     { t: 'Si te equivocas, vuelve a pulsar la comida para desmarcarla.', en: 'boton:Desayuno hecha' },
   ], criterio: 'Regístralo al terminar de comer. Reconstruir el día por la noche deja olvidos.' },
 

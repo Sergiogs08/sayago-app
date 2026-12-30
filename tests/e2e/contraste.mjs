@@ -4,10 +4,12 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/'
 const RUTAS = {
   atleta: ['/', '/entreno', '/dieta', '/dia', '/medidas', '/medidas/nueva', '/cuerpo', '/progreso', '/revision', '/revision/cambios', '/mensajes', '/ajustes', '/tecnica', '/tecnica/sentadilla', '/correccion/a01-co1', '/cine/a01-ci1'],
+  academia: ['/academia', '/academia/curso/entreno', '/academia/leccion/rir', '/academia/logros', '/academia/dudas', '/academia/bienvenida'],
+  academiaprep: ['/academia', '/academia/guias', '/academia/guias/nueva', '/academia/estado', '/academia/leccion/revisar-seguidas'],
   preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/nutricion', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes', '/estudio', '/equipo/a08/tecnica', '/equipo/a08/tecnica/sentadilla', '/equipo/a01/estudio/a01-tm3', '/equipo/a08/cine/a08-ci1'],
   arena: ['', '/legacy', '/forge', '/expeditions', '/boss', '/contracts', '/mastery', '/hall', '/signature', '/ghost', '/time', '/evolution', '/collections', '/story'].map((q) => '/arena' + q),
   taller: ['/equipo/a01/progreso/logros'],
-}, ENTRA = { arena: 'atleta', taller: 'preparador' }, GRUPOS = process.env.GRUPO ? [process.env.GRUPO] : Object.keys(RUTAS)
+}, ENTRA = { academia: 'atleta', academiaprep: 'preparador', arena: 'atleta', taller: 'preparador' }, GRUPOS = process.env.GRUPO ? [process.env.GRUPO] : Object.keys(RUTAS)
 const nav = await chromium.launch()
 const mira = async (rol, tema, w) => {
   const ctx = await nav.newContext({ viewport: { width: w, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce' }), p = await ctx.newPage(), malos = new Map(), err = []

@@ -16,6 +16,7 @@ export const NOVEDADES: Novedad[] = [
 export const ultima = (id: string, rol: Rol): string | undefined => novedades(leeAvance(id), rol).map((n) => n.f).sort().at(-1)
 /** Las que faltan por ver: ni aprendidas ni apartadas. También las lecciones que han cambiado desde que se hicieron. */
 export function novedades(a: Avance, rol: Rol): Novedad[] {
+  if (a.callar) return []
   const nuevas = NOVEDADES.filter((n) => n.rol === rol && !a.vistas?.includes(n.id) && leccion(n.leccion) && (a.hechas[n.leccion]?.v ?? 0) < (leccion(n.leccion)!.v ?? 1))
   const cambian = Object.entries(a.hechas).flatMap(([id, h]) => { const l = leccion(id), k = `v-${id}-${l?.v ?? 1}`; return l && h.v < (l.v ?? 1) && !a.vistas?.includes(k) && !nuevas.some((n) => n.leccion === id) ? [{ id: k, rol, f: h.el, t: `Ha cambiado: ${l.t.toLowerCase()}`, q: 'Ya no funciona igual que cuando lo aprendiste.', leccion: id }] : [] })
   return [...nuevas, ...cambian]

@@ -280,6 +280,15 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'El motivo: un hecho concreto.', en: 'campo:Motivo', haz: { escribe: 'Paraste al notar el hombro y lo contaste' } },
       { t: 'Puedes firmarla y añadir tu voz. En esta práctica no llega a nadie.', en: 'boton:Dedicar la medalla' },
     ], criterio: 'Se premian decisiones, no resultados: parar a tiempo, preguntar, sostener una mala semana.', error: 'Dedicar una por semana. Deja de significar algo.' },
+    { id: 'validar-gesto', t: 'Validar una técnica', s: 'Reconocer que un gesto ya es suyo.', desde: '/equipo/a01/progreso/logros', sale: ['/equipo/a01/progreso', '/equipo/a01/tecnica'], nivel: 2, claves: 'validar tecnica gesto habilidad mastery nodo arena reconocer', pasos: [
+      { t: 'Cada gesto tiene su criterio escrito.', en: 'titulo:Técnica' },
+      { t: 'Ha mandado tres series de sentadilla, dos con la profundidad que le pediste. ¿La validas?', pregunta: { op: ['Sí, ya casi está', 'No, hasta que salga en todas'], bien: 1, porque: 'La validación dice que el gesto es estable, no que hoy ha salido.' } },
+      { t: 'Se puede retirar si la técnica se pierde al subir la carga.' },
+    ], criterio: 'Valida con vídeo delante, nunca de memoria.' },
+    { id: 'arena-cliente', t: 'Seguir la Arena de un cliente', s: 'Su nivel, su expedición y su jefe.', desde: '/equipo/a01/progreso/logros', sale: ['/equipo/a01/progreso'], claves: 'arena nivel expedicion jefe temporada mision reto cliente', pasos: [
+      { t: 'Su progreso sale de cumplir el plan que le pones. No hay que configurar retos.', en: 'titulo:Cómo va su Arena' },
+      { t: '¿Cómo le pones un reto propio?', pregunta: { op: ['Con un objetivo con fecha dentro del bloque', 'Subiéndole las series'], bien: 0, porque: 'Ese objetivo abre el núcleo de su jefe. Los de peso corporal no dan recompensas, a propósito.' } },
+    ] },
     { id: 'ensenar-leccion', t: 'Enseñar algo de la app', s: 'Enviar una lección y saber si la ha hecho.', desde: '/equipo/a01/tareas', sale: ['/equipo/a01/tareas', '/academia'], claves: 'enseñar leccion enviar tutorial aprender explicar guia academy', pasos: [
       { t: 'Apunta mal el RIR. Envíale la lección.', en: 'boton:Enseñarle algo', haz: 'pulsa', hasta: 'campo:Buscar una lección' },
       { t: 'Busca por el tema.', en: 'campo:Buscar una lección', haz: { escribe: 'rir' } },
@@ -309,6 +318,12 @@ export const MAS: Record<string, Leccion[]> = {
     ], criterio: 'Sirve para orientar expectativas, nunca para decirle a alguien que está por debajo de otros.' },
   ],
   'nutricion-coach': [
+    { id: 'dieta-comida', t: 'Ver lo que ha comido', s: 'Cada día, con lo previsto al lado.', desde: '/equipo/a01/dieta', sale: ['/equipo/a01/dieta'], claves: 'comido registro diario adherencia dia comidas cliente', pasos: [
+      { t: 'Los últimos días, uno a uno.', en: 'titulo:Lo que ha comido' },
+      { t: 'Abre un día para ver sus alimentos.', en: 'boton:Lunes 28 dic', haz: 'pulsa', opcional: true },
+      { t: 'La raya es el objetivo.', en: 'titulo:Calorías de cada día' },
+      { t: 'Dos comidas de cuatro apuntadas y 1.300 kcal. ¿Ha comido poco?', pregunta: { op: ['Sí', 'No se sabe'], bien: 1, porque: 'Faltan dos comidas por apuntar. Antes de tocar la dieta se completa el registro.' } },
+    ] },
     { id: 'comida-y-cuerpo', t: 'Relacionar comida y peso', s: 'Leer las dos cosas en la misma escala.', desde: '/equipo/a01/dieta', sale: ['/equipo/a01/dieta'], nivel: 2, claves: 'comida cuerpo peso calorias relacion semanas adherencia', pasos: [
       { t: 'Semana a semana, lo que comió y lo que cambió su peso.', en: 'titulo:Comida y cuerpo' },
       { t: 'El peso no baja y registra 1.700 kcal con tres días vacíos. ¿Recortas?', pregunta: { op: ['Sí, 200 kcal', 'No: primero se completa el registro'], bien: 1, porque: 'Con tres días sin datos no se sabe cuánto come.' } },
@@ -324,6 +339,23 @@ export const MAS: Record<string, Leccion[]> = {
     ], criterio: 'Para avisos y recordatorios. Una valoración personal se escribe a una persona.' },
   ],
   studio: [
+    { id: 'camara-lenta', t: 'Cámara lenta y fotograma a fotograma', s: 'Encontrar el instante exacto del fallo.', desde: '/estudio', previa: [{ t: '', en: 'enlace:Carmen Soto', haz: 'pulsa', hasta: 'boton:Velocidad' }], sale: ['/estudio', '/equipo/a04'], claves: 'camara lenta velocidad fotograma despacio repetir bucle', pasos: [
+      { t: 'Baja la velocidad.', en: 'boton:Velocidad', haz: 'pulsa' },
+      { t: 'Avanza un fotograma.', en: 'boton:Fotograma siguiente', haz: 'pulsa' },
+      { t: 'Marca un tramo para que se repita solo.', en: 'boton:Repetir desde aquí' },
+    ], criterio: 'Mira la serie una vez a velocidad normal antes de buscar el fallo: el ritmo también se corrige.' },
+    { id: 'comparar-series', t: 'Comparar dos series', s: 'La de hoy al lado de una anterior.', desde: '/estudio', previa: [{ t: '', en: 'enlace:Carmen Soto', haz: 'pulsa', hasta: 'boton:Comparar con otra serie' }], sale: ['/estudio', '/equipo/a04'], nivel: 2, claves: 'comparar series ejecucion antes despues lado', pasos: [
+      { t: 'Abre la comparación.', en: 'boton:Comparar con otra serie', haz: 'pulsa', hasta: 'campo:Buscar' },
+      { t: 'Elige una serie suya o la referencia del ejercicio.', en: 'campo:Buscar' },
+      { t: 'Dos series grabadas desde ángulos distintos. ¿Se pueden comparar?', pregunta: { op: ['Sí', 'Solo el ritmo'], bien: 1, porque: 'El ángulo cambia la profundidad y la trayectoria que se ven.' } },
+      { t: 'Cierra.', en: 'boton:Cerrar', haz: 'pulsa' },
+    ] },
+    { id: 'aprendizaje-ejercicio', t: 'Seguir cómo aprende un ejercicio', s: 'Correcciones, fallos repetidos y lo que oye al entrenar.', desde: '/equipo/a01/tecnica', previa: [{ t: '', en: 'enlace:Sentadilla trasera', haz: 'pulsa', hasta: 'titulo:Cómo va aprendiendo' }], sale: ['/equipo/a01/tecnica'], nivel: 2, claves: 'pasaporte tecnico aprendizaje criterios fallo repetido recordatorio voz indicacion', pasos: [
+      { t: 'Los fallos que más se repiten, contados.', en: 'titulo:Lo que más se repite' },
+      { t: 'Con criterios puedes puntuar cada grabación igual.', en: 'boton:Poner criterios' },
+      { t: 'Lo que escribas o grabes aquí le aparece al hacer el ejercicio.', en: 'titulo:Lo que oye al entrenar' },
+      { t: 'Y una fecha para volver a mirarla sin tener que acordarte.', en: 'boton:Poner fecha' },
+    ], criterio: 'Una indicación activa por ejercicio. Cuando la cumpla sin oírla, que deje de sonar.' },
     { id: 'directo-coach', t: 'Corregir en directo', s: 'Ver la serie a la vez que tu asesorado.', desde: '/estudio', sale: ['/estudio', '/equipo/a01/tecnica'], nivel: 3, claves: 'directo juntos videollamada en vivo hablar corregir llamada', pasos: [
       { t: 'Desde una serie abierta en el estudio puedes invitarle a verla contigo.', en: 'titulo:Por corregir' },
       { t: 'Los dos veis el mismo fotograma. Lo que dibujas aparece en su pantalla.' },
