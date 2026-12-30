@@ -23,7 +23,7 @@ Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
 | | Bloque | Estado |
 |---|---|---|
 | 0 | Continuidad: ramas y documentos | INTEGRADO. Todas las `claude/*` y `codex/*`, incluida `87c464d` (avatar) |
-| 1 | Auditoría de uso, con tiempos y pulsaciones **antes** de cambiar | EN DESARROLLO. Medidas las revisiones, sobre la versión publicada: `docs/MEDICIONES.md`. Faltan las demás tareas |
+| 1 | Auditoría de uso, con tiempos y pulsaciones **antes** de cambiar | EN DESARROLLO. Medidas revisiones, repartir, borradores, mensajes y jornada, sobre la versión publicada: `docs/MEDICIONES.md` |
 | 2 | Rediseño visual y organización | EN DESARROLLO (tabla de pasadas) |
 | 3 | Asesorado: Hoy, registro, nutrición, progreso, revisión semanal | PROBADO (`series`, `nutricion`, `progreso`, `asesoria`): la última serie se deshace de un toque, Hoy pone la acción principal arriba y la revisión llega con sus datos puestos |
 | 4.1 | Radar como centro de trabajo | PROBADO (`radar`, `vistas`): posponer y descartar, preguntas guardadas con recuento vivo e historial de lo hecho en siete días |
@@ -41,7 +41,7 @@ Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
 | 6 | Rendimiento y fiabilidad | EN DESARROLLO. Probado: cortes, 503, wifi que contesta otra cosa, acceso caducado y dos móviles (`fallos`); lo que se guarda para entrenar sin cobertura se termina al volver la señal (`mochila`); nada se da por enviado hasta que el servidor lo confirma (`fallos`). En frío, con red lenta y procesador frenado cuatro veces: 2,6 s hasta ver algo y 1,8 s de la entrada a Hoy con su foto. Falta un móvil de verdad |
 | 7 | Prueba con 30 ficticios y comparación antes/después | PROBADO (`jornada`, a 390 y 1440): 30 asesorados, 29 revisiones y 32 pulsaciones. **El 50 % de tiempo no está demostrado**: eso solo se sabe con Sergio usándola. `docs/MEDICIONES.md` |
 | 8 | Validación a 320, 360, 390, 430, 768, 1024, 1440 y 1920 | PROBADO (`anchos`): 39 pantallas en los 8 anchos, sin texto cortado ni desbordes. `contraste` en claro y oscuro: bien los cuatro grupos a 390 |
-| 9 | Academy | APARTADA. Motor y cursos en `src/academia/`, sin acceso desde la app. Los del preparador, sin validar |
+| 9 | Academy | APARTADA hasta cumplir la puerta (quedan cinco casillas en `ROADMAP.md`). Motor y cursos en `src/academia/`, sin acceso desde la app. Los del preparador, sin validar |
 
 ### Dirección artística
 
@@ -77,13 +77,13 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | | Bloque | Estado |
 |---|---|---|
 | P0 | Recuperar e integrar ramas | INTEGRADO · PROBADO (unidad y servidor) |
-| P1 | Rediseño y organización | EN DESARROLLO |
+| P1 | Rediseño y organización | Pasadas 1 a 9 cerradas. Falta la auditoría global |
 | P2 | Preparador: Radar, ficha, revisión, pagos | Hay base completa. Faltan las mejoras de abajo |
 | P3 | Asesorado: Hoy contextual y registro rápido | Hay base completa. Faltan las mejoras de abajo |
 | P4 | Nutrición y planificación | Hay base completa. Falta comprobar versión, comparación y edición masiva |
 | P5 | SAYAGO Brain | PROBADO, ver la fase 5 |
 | P6 | Innovaciones | Hechos Studio, Echo y Arena. El resto, PENDIENTE |
-| P7 | Rendimiento, accesibilidad, seguridad | PENDIENTE como bloque. Hay pruebas de contraste, móviles y permisos |
+| P7 | Rendimiento, accesibilidad, seguridad | PROBADO: `contraste`, `rls-aislado`, `servidor`, revisión automática con axe sin fallos graves, teclado, letra al doble, dos años de historial y carga con red lenta. Falta un móvil de verdad |
 | P8 | Academy | PENDIENTE. Última fase, con puerta de entrada en `ROADMAP.md` |
 
 ## Las diez pasadas de diseño
@@ -96,12 +96,25 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | 4 | Tipografía | VALIDADO VISUALMENTE | De tamaños sueltos a una escala de 14. Fuera de ella quedan Arena y Estudio, que tienen la suya. Ningún texto cortado a 320, 390 y 1440 |
 | 5 | Color y contraste | PROBADO (`contraste`) | El naranja solo dice trabajo hecho, hoy, músculo, objetivo o atención. Los enlaces pasan a tinta con subrayado fino. Campos con su propio fondo |
 | 6 | Componentes, iconos y formularios | PROBADO (`negocio`) | Fechas en dd/mm/aaaa en toda la app; a medias, no dejan guardar. Dos radios en vez de nueve |
-| 7 | Gráficos y datos | EN DESARROLLO | Gráficos planos con lectura al tocar, objetivo y tabla alternativa, en lugar de los 3D que giraban. Falta Laboratorio y Medidas en móvil |
+| 7 | Gráficos y datos | VALIDADO VISUALMENTE | Gráficos planos con lectura al tocar, objetivo y tabla alternativa, en lugar de los 3D que giraban. Laboratorio, Medidas y Análisis repasados a 390. Comparar periodos, con lámina propia |
 | 8 | Animaciones | PROBADO (`movimiento`, `tests/estilos.test.ts`) | Tres nombres de animación chocaban: al abrir Progreso, los avisos entraban agrandados y «Guardar» se desvanecía. «Sin movimiento» de Ajustes no llegaba a diálogos, avisos, cifras ni desplazamientos; ahora sí |
-| 9 | Móvil, tableta y escritorio | EN DESARROLLO | Mensajes del preparador a dos paneles desde 1100. Tabla de clientes desde 740. A 1920, el contenido del preparador se alinea con el logo |
+| 9 | Móvil, tableta y escritorio | PROBADO (`anchos`) | Mensajes del preparador a dos paneles desde 1100. Tabla de clientes desde 740. A 1920, el contenido del preparador se alinea con el logo. En tableta, todo el ancho. En escritorio, título y pestañas del asesorado en la misma línea que el logo |
 | 10 | Auditoría global | PENDIENTE | |
 
-Después, diez ciclos de excelencia: PENDIENTE.
+### Ciclos de excelencia
+
+| | Qué se buscó | Qué se encontró y se corrigió |
+|---|---|---|
+| 1 | Crear una rutina y una dieta de principio a fin | Renombrar un día o una comida no dejaba aprobar. Prueba nueva: `constructor` |
+| 2 | Lectores de pantalla (axe) | Tablas con cabeceras vacías y botones sin nombre |
+| 3 | Tableta | Contenido estrecho y centrado entre 760 y 899 |
+| 4 | Escritorio | Título, pestañas y logo en líneas distintas |
+| 5 | Tema claro en ancho | Logo y pestañas invisibles sobre la foto. `contraste` mide ya a 1440 |
+| 6 | Letra al 200 % y móvil apaisado | Sin desbordes |
+| 7 | Solo con teclado | Foco visible en todas las pantallas revisadas |
+| 8 | Textos | Frases ambiguas o que hablaban de algo que no estaba |
+| 9 | Cuentas recién creadas | Pantallas casi en blanco. Primeros pasos del preparador. Prueba nueva: `vacio` |
+| 10 | Primera carga y ficha del cliente | La portada saltaba 46 px al llegar la letra. «Le ganas», «Vas a» y «La próxima vez» le hablaban al preparador como si fuera el asesorado |
 
 ## Pruebas
 
@@ -113,13 +126,16 @@ Después, diez ciclos de excelencia: PENDIENTE.
 | `vitest`, unidad | 425 de 426. La que falta es la biblioteca de fotos, a propósito |
 | `radar`, `turno`, `copiloto`, `mensajes`, `tanda`, `ayudas`, `colas`, `negocio`, `nutricion`, `previsto`, `vistas`, `varios`, `libre`, `raro`, `medidas`, `progreso`, `pausas`, `gimnasio`, `movimiento`, `arena`, `version` | Bien |
 | `botones` | Bien: 794 mandos pulsados a 390 |
+| `constructor`, `vacio`, `mesa`, `moviles`, `laboratorio`, `escaner`, `camara`, `cine`, `historial` | Bien |
+| `servidor.test.ts`, con base de datos local | 67 de 67 |
+| axe, en todas las pantallas revisadas | Sin fallos graves, contraste aparte |
 | `asesoria`, `avisos`, `fallos`, `juntos`, `estudio`, `caida`, con servidor local | Bien |
 | `rls-aislado` | Bien: 6 identidades, 32 comprobaciones. Necesita `@electric-sql/pglite`, que no está en el proyecto |
 | `jornada`, `series`, `mochila`, `reserva3d`, `fotos` | Bien |
 | `anchos` | 39 pantallas en 8 anchos, bien |
-| `contraste` | Bien en claro y oscuro a 390. Mínimo 4,84 |
+| `contraste` | Bien en claro y oscuro, a 390 y a 1440. Mínimo 4,84 |
 
-Pendientes de repetir: `servidor.test.ts` completa, `mesa`, `moviles`, `laboratorio`, `escaner`, `camara`, `cine` y `publicada`.
+En la auditoría final se repite todo sobre el código definitivo, y `publicada` sobre el compilado.
 
 ## Problemas y deuda
 

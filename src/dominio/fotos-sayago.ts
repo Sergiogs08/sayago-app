@@ -43,7 +43,7 @@ export const FOTOS: Foto[] = [
   f('cardio-2', Q, ['cardio'], 'Cintas de correr frente a la ciudad, de noche'),
   f('carrera-1', H, ['carrera', 'cardio'], 'Un atleta corre al amanecer'),
   f('carrera-2', M, ['carrera', 'cardio'], 'Una atleta corre en la pista, bajo los focos'),
-  f('natacion-1', H, ['natacion'], 'Un nadador a crol en una piscina oscura'),
+  f('natacion-1', H, ['natacion'], 'Un nadador sale del agua en una piscina oscura'),
   f('cuerda-1', H, ['cuerda'], 'Un atleta trepa por la cuerda'),
   f('fuerza-1', H, ['fuerza', 'completo'], 'Un peso muerto pesado, ya arriba', MUERTO),
   f('descanso-1', Q, ['descanso', 'calma'], 'El gimnasio en calma con la primera luz'),
