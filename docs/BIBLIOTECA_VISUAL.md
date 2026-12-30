@@ -7,3 +7,6 @@ Las fotos de `public/foto/` son propias: generadas en nuestra máquina con FLUX.
 - **Fotos reales de Sergio.** Cuando las haya, entran en la misma biblioteca con el mismo revelado: luz, color, encuadre y fondo; nunca el cuerpo, la cara ni lo que hace.
 - **Revelado.** `node tools/foto/revela.mjs carpeta` y `node tools/foto/portada.mjs vertical.png apaisada.png`.
 - **Qué foto toca.** `src/dominio/portada.ts`: volumen real del día, ejercicios, disciplina, momento y gusto. Catálogo en `src/dominio/fotos-sayago.ts`.
+- **Limpieza.** `tools/foto/borra.py` quita rótulos deformes y `tools/foto/encuadra.py` reencuadra (una barbilla, una máquina imposible) y funde los bordes duros. Si el arreglo se nota, la foto se repite.
+- **Se rechaza** si hay más de una persona, manos o articulaciones imposibles, letras inventadas, una cara reconocible o un ejercicio mal hecho.
+- **Comprobación.** `node tests/e2e/fotos.mjs [id…]` pone cada foto en Hoy y Entreno, a 390 y 1440, y mide el contraste de todo el texto que cae encima.
