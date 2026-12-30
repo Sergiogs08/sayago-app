@@ -38,6 +38,10 @@ const DISCIPLINA: [RegExp, Tema][] = [[/\b(cuerda|trepa)/, 'cuerda'], [/\b(natac
 const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const disciplinaDe = (t: string): Tema | null => DISCIPLINA.find(([r]) => r.test(llano(t)))?.[1] ?? null
 
+/** Lo que persigue, para la foto de Progreso: sale del objetivo escrito por el preparador. Si no dice nada reconocible, trabajo de cuerpo entero. */
+export function temasObjetivo(t: string): Tema[] {
+  const q = llano(t), d = disciplinaDe(t); return d ? [d, 'completo'] : /\bfuerza\b/.test(q) ? ['fuerza', 'completo'] : /(perder|bajar|grasa|definir|definicion|adelgaz)/.test(q) ? ['cardio', 'completo'] : /(masa|volumen|hipertrofia|musculo|ganar)/.test(q) ? ['torso', 'completo'] : ['completo']
+}
 const cuenta = (t: string) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
 /** Primero que venga a cuento, luego a quién se quiere ver y, entre esas, las que enseñan un ejercicio que de verdad se hace hoy.
     La misma para el mismo día y estado, y otra la semana que viene: el turno lo da el calendario, sin guardar nada. */

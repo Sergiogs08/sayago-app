@@ -63,6 +63,7 @@ export function Entreno() {
             {ab === q.id && <div className="pila detalle">
               <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre">{ej && <BotonVideo ej={ej} foto />}<span className="crece"><b>{ej?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span>{q.id === de?.id && !otra && consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{i.video && !otra && <BotonPedido item={i} redondo />}</li> })}</ol>
               {!abierta && !otra && q.items.length > 0 && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
+              {q.items.length > 0 && <Link href="/cuerpo" className="enlace">Ver en 3D los músculos de tu semana</Link>}
             </div>}
           </li>))}</ul>
         <Pedidos />

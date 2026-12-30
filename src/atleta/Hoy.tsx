@@ -124,5 +124,6 @@ function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Ses
     <div aria-live="polite"><div className="fila entre">{!esHoy && plan && <Toma key={dia} oculta clase="toma-mini" medidas="64px" foto={deDia(rutinaVigente(x, dia) ?? r, plan, d.ejercicios, { fecha: dia, persona: x.id, gusto: pref.fotos }).foto} />}<h3 className="crece">{ses?.nombre ?? plan?.nombre ?? 'Descanso'}</h3>{ses ? <Link className="enlace" href={'/progreso/historial?sesion=' + encodeURIComponent(ses.id)}>Ver {series(ses).length} series</Link> : <span className="suave chica">{esHoy ? 'Hoy' : corta(dia)}</span>}</div>
       {plan && !(ses && !esHoy) ? <ol className="lista ejes">{plan.items.map((i) => { const n = va ? series(va).filter((s) => s.itemId === i.id).length : 0, dice = <><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}</span><span className="suave num chica fijo">{va ? `${n} de ${i.series}` : resumenItem(i)}</span></>; return <li key={i.id}>{esHoy ? <button type="button" data-hecho={n >= i.series || undefined} onClick={() => comenzar(i.id)}>{dice}</button> : <div>{dice}</div>}</li> })}</ol>
         : !ses && <p className="suave">Sin sesión programada.</p>}</div>
+    {tocan > 0 && <Link href="/cuerpo" className="enlace">Ver en 3D los músculos de tu semana</Link>}
   </section>
 }

@@ -6,6 +6,8 @@ import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { Apertura } from '../ui/Apertura.tsx'
+import { elige } from '../dominio/portada.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 
 // solo la usa el preparador: el atleta no se la descarga
@@ -26,8 +28,7 @@ export function Revision({ que }: { que?: string }) {
     <div className="dos par"><section>{hay}{nada}</section><Suspense><EnVideo /></Suspense></div></div></Lamina>
   return (
     <Lamina titulo="Revisión" ancho={820}>
-      <div className="pila ancha"><section className="pila"><header><h1>Revisión semanal</h1><p className="suave">Cuéntale a tu preparador cómo ha ido. Tardas un minuto.</p></header>
-        {pend && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}</section>
+      <div className="pila ancha"><Balance x={x} pend={pend} />
         {x.cines.length > 0 && <Suspense><EnVideo /></Suspense>}
         <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
         {hay}{nada}
@@ -36,6 +37,14 @@ export function Revision({ que }: { que?: string }) {
   )
 }
 
+/** Abre con lo que de verdad ha pasado esa semana. Lo que no se ha apuntado no sale: ni cero ni guion. */
+function Balance({ x, pend }: { x: Expediente; pend: string | null }) {
+  const { pref } = useMarco(), l = pend ?? x.revisiones.at(-1)?.semana, s = l ? resumen(x, l) : null, v = s?.variacion ?? null
+  const cifras: [string, string, string][] = !s ? [] : [...(s.entrenos ? [['Entrenos', String(s.entrenos), s.previstos ? `de ${s.previstos}` : ''] as [string, string, string]] : []), ...(s.dieta ? [['Días de dieta', String(s.dieta.bien), `de ${s.dieta.total}`] as [string, string, string]] : []), ...(v !== null ? [['Peso medio', signo(v), 'kg'] as [string, string, string]] : [])]
+  return <Apertura foto={elige(s?.entrenos ? ['hecho'] : ['calma', 'descanso'], { fecha: l ?? hoy(), persona: x.id, gusto: pref.fotos })}><header><h1>Revisión semanal</h1><p className="suave">{pend ? 'Cuéntale a tu preparador cómo ha ido. Tardas un minuto.' : l ? `Tu semana del ${corta(l)}, en datos.` : 'Una por semana. Tardas un minuto.'}</p></header>
+    {cifras.length > 0 && <dl className="apertura-cifras">{cifras.map(([t, n, c]) => <div key={t}><dt>{t}</dt><dd>{n} <small>{c}</small></dd></div>)}</dl>}
+    {pend && <Link href="/revision/enviar" className="boton principal lleno">Enviar la semana del {corta(pend)}</Link>}</Apertura>
+}
 // Fuera de Revision a propósito: dentro se volverían a crear con cada dato que llega y borrarían lo que se está escribiendo
 function Enviar({ semana, previa }: { semana: string; previa?: Rev }) {
   const { d, x } = useSujeto(), [, ir] = useLocation()

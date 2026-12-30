@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Link, Redirect } from 'wouter'
-import { corta, hace, num } from '../../dominio/fechas.ts'
+import { corta, hace, hoy, num } from '../../dominio/fechas.ts'
+import { elige } from '../../dominio/portada.ts'
 import { enPausa } from '../../dominio/pausas.ts'
+import { Toma } from '../../ui/Toma.tsx'
 import { Barra, Lamina } from '../../ui/piezas.tsx'
 import { sonar } from '../../ui/sonido.ts'
 import { cerca, prestigioDe, PRESTIGIOS, type Novedad } from '../estado.ts'
@@ -23,8 +25,9 @@ export default function Arena({ que, sub }: { que?: string; sub?: string }) {
 
 /** Tarjeta de la carrera: lo que cada persona ha elegido llevar puesto */
 export function Tarjeta({ enlace }: { enlace?: boolean }) {
-  const { a, estilo, x } = useArena(), p = prestigioDe(a.nivel)
-  const cuerpo = <><span className="tj-titulo">{estilo.titulo.nombre}</span><span className="tj-nivel"><span>Nivel</span><b className="num">{a.nivel}</b></span>{p > 0 && <span className="tj-prestigio">Prestigio {a.prestigio}, {PRESTIGIOS[p]!.toLowerCase()}</span>}<Barra pct={a.en / 10} /><span className="tj-pie num">{a.xp ? `${num(1000 - a.en, 0)} puntos para el ${a.nivel + 1}` : 'Empieza con tu primer entreno'}</span>{estilo.insignias.length > 0 && <span className="tj-insignias">{estilo.insignias.map((m, i) => <Medallon key={m.id} p={piezaDe(m)} t={i ? 58 : 98} />)}</span>}</>
+  const { a, estilo, x } = useArena(), p = prestigioDe(a.nivel), foto = estilo.fondo.id === 'grafito' && !!enlace
+  // los fondos ganados se respetan; el de serie se viste con el sitio donde entrena
+  const cuerpo = <>{foto && <Toma clase="tj-foto" oculta prisa foto={elige(['gimnasio'], { fecha: hoy(), persona: x.id, gusto: 'material' })} />}<span className="tj-titulo">{estilo.titulo.nombre}</span><span className="tj-nivel"><span>Nivel</span><b className="num">{a.nivel}</b></span>{p > 0 && <span className="tj-prestigio">Prestigio {a.prestigio}, {PRESTIGIOS[p]!.toLowerCase()}</span>}<Barra pct={a.en / 10} /><span className="tj-pie num">{a.xp ? `${num(1000 - a.en, 0)} puntos para el ${a.nivel + 1}` : 'Empieza con tu primer entreno'}</span>{estilo.insignias.length > 0 && <span className="tj-insignias">{estilo.insignias.map((m, i) => <Medallon key={m.id} p={piezaDe(m)} t={i ? 58 : 98} />)}</span>}</>
   return enlace ? <Link href="/arena/legacy" className="tarjeta-carrera" data-marco={estilo.marco.id} data-fondo={estilo.fondo.id} aria-label={`${x.ficha.nombre}, ${estilo.titulo.nombre}, nivel ${a.nivel}. Ver tu carrera`}>{cuerpo}</Link> : <div className="tarjeta-carrera" data-marco={estilo.marco.id} data-fondo={estilo.fondo.id}>{cuerpo}</div>
 }
 const QUE: Record<Novedad['que'], [string, string]> = { medalla: ['Medalla', 'medalla'], jefe: ['Jefe vencido', 'yelmo'], temporada: ['Reliquia', 'brujula'], entorno: ['Gimnasio nuevo', 'gimnasio'], coleccion: ['Colección completa', 'copo'], pieza: ['Pieza oculta', 'interroga'], capitulo: ['Capítulo', 'mapa'], firma: ['De tu preparador', 'firma'], prestigio: ['Prestigio', 'llama'], maestria: ['Técnica validada', 'diana'], nivel: ['Nivel', 'flecha'] }

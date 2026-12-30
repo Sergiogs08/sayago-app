@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { existsSync } from 'node:fs'
 import { EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { FOTOS, rutaToma } from '../src/dominio/fotos-sayago.ts'
-import { deDia, deLaSemana, disciplinaDe, elige, portadaDe, temasDe, type Gusto } from '../src/dominio/portada.ts'
+import { deDia, deLaSemana, disciplinaDe, elige, portadaDe, temasDe, temasObjetivo, type Gusto } from '../src/dominio/portada.ts'
 import type { DiaRutina, Ejercicio, Rutina } from '../src/dominio/tipos.ts'
 
 const EJ = new Map<string, Ejercicio>(EJERCICIOS.map((e) => [e.id, e]))
@@ -61,4 +61,8 @@ test('la biblioteca está entera: textos, ejercicios que existen y archivos', ()
 test('para ir sin cobertura se guardan justo las que va a ver, sin repetir', () => {
   const fs = deLaSemana(quien('ana'), R, EJ, LUN).map((f) => f.id); expect(new Set(fs).size).toBe(fs.length); expect(fs.length).toBeLessThan(16)
   for (const [fecha, hora, hecha] of [[LUN, 9, false], [MAR, 9, false], [LUN, 18, true], [MAR, 21, true], [MIE, 9, false]] as const) expect(fs).toContain(portadaDe(quien('ana'), R, EJ, { fecha, hora, hecha }).foto.id)
+})
+
+test('la foto de Progreso sale del objetivo escrito, sin inventar uno', () => {
+  expect([temasObjetivo('Perder grasa sin perder fuerza en los básicos')[0], temasObjetivo('Ganar masa muscular')[0], temasObjetivo('Mi primera maratón')[0], temasObjetivo('Más fuerza')[0], temasObjetivo('')[0]]).toEqual(['fuerza', 'torso', 'carrera', 'fuerza', 'completo'])
 })
