@@ -1,71 +1,131 @@
-# Entrega: rediseño, SAYAGO COACH y dirección artística
+# Entrega de la fase de excelencia
 
-30/12/2026. Rama `claude/blissful-cori-spzm8r`. **Nada de esto está publicado**: la app que usan los clientes sigue en `972d76b`.
+30/12/2026. «Antes» es siempre la versión `972d76b`. Encargo: `docs/DIRECTIVA_EXCELENCIA.md`. Si está ya en la web pública lo dice `docs/PUBLICAR.md`.
 
-## Lo que cambia para el asesorado
+## 1. Resumen
 
-- **Portada nueva**, con foto propia, ver y ocultar la contraseña y carga más rápida.
-- **Hoy** abre con una foto que depende de lo que toca: el grupo que más series lleva, la disciplina, el descanso, la hora y si ya ha terminado. La misma todo el día y nunca la misma dos semanas seguidas. El botón de empezar se ve sin desplazarse.
-- **El muñeco ya no decora.** Está donde enseña algo: técnica, músculos, demostraciones y el entreno en marcha. En las otras 30 pantallas ni se descarga.
-- **Brazos y espalda del avatar rehechos**, en reposo y al moverse. La cara es la misma.
-- Entreno, Nutrición, Progreso y la revisión van en apartados, con lo principal arriba. La última serie se deshace de un toque.
-- Sin cobertura sigue estando la semana entera: fotos, demostraciones y cuerpo.
+La app enseña primero lo que toca y guarda lo demás a un toque. No se ha quitado ninguna función.
 
-## Lo que cambia para el preparador
+- **Asesorado.** Hoy, Entreno y Nutrición abren por lo siguiente que hay que hacer. La revisión semanal empieza por las seis preguntas. Hay vista sencilla y completa.
+- **Preparador.** «Empezar jornada» lleva de una persona a otra con todo su contexto. El Radar separa lo urgente de lo que puede esperar.
+- **Nada se decide solo.** Ningún mensaje sale sin pulsarlo y ningún plan cambia sin aprobarlo.
 
-- **Radar** es el centro: una sola cola, preguntas guardadas, posponer, descartar e historial de lo hecho.
-- **Revisar seguidas**: una revisión detrás de otra, ya analizada y con un borrador escrito con sus datos. Sale solo cuando lo pulsas. Si hay molestias, la caja empieza vacía.
-- **Borradores de los planes que se acaban**, de una vez. Se aprueban uno a uno.
-- **Escribir a varios** por separado, cada uno con su nombre y viendo cómo queda.
-- **Ficha del cliente** de 12 pestañas a 7 apartados. **Memoria** privada con lo que se repite, si tú lo confirmas.
-- Trabajo previsto a 7, 14 y 30 días, y revisiones repartidas entre semana con vista previa y deshacer.
+## 2. Problemas encontrados y solucionados
 
-## Medido, antes y después
+Los que más pesaban:
 
-Con 30 asesorados inventados. «Antes» es la versión publicada. El detalle está en `docs/MEDICIONES.md`.
+- Al ajustar calorías, las alternativas de cada alimento se quedaban con los gramos antiguos.
+- En el móvil, la semana de comidas no se deslizaba: no se llegaba a Merienda ni a Cena.
+- Sin cobertura no salían el cuerpo ni las demostraciones, aunque estuvieran guardados.
+- La primera visita descargaba 5,2 MB por detrás. Ahora, 1,9 MB.
+- Con la app en segundo plano, la pantalla anterior podía quedarse encima de la nueva.
+- El reparto de revisiones contaba a quien no tiene plan. En «Planificar», la misma persona salía dos veces sin explicación.
+- Las gráficas exageraban: una repetición más llenaba toda la altura.
+- Repetir un envío a varios que había fallado a medias duplicaba mensajes.
+- Al cerrar sesión quedaban en el aparato las búsquedas del preparador.
+- A 320 px, con letra grande y con el móvil apaisado había botones montados, cifras partidas y pestañas tapadas.
+
+## 3. Comparativas visuales
+
+En `docs/comparativa/`: asesorado y preparador, a 390 y a 1440, y el avatar relajado, en curl y en dominada.
+
+## 4. Móvil
+
+| Pantalla a 390, asesorado | Antes | Ahora |
+|---|---|---|
+| Alto de Hoy, en pantallas | 3,2 | 2,3 a 2,5 |
+| Palabras en Hoy | 278 | 181 a 195 |
+| Primera pregunta de la revisión | fuera de la pantalla | las seis se ven sin deslizar |
+
+Comprobado a 320, 360 y 390, con letra grande, zoom y apaisado. En el Radar del móvil, la lista empieza ahora unos 100 px más abajo que en la versión anterior: es lo que ocupan «Empezar jornada» y la cuenta de urgentes.
+
+## 5. Escritorio
+
+Hoy y la revisión van a dos columnas. Clientes es una tabla que se ordena. Mensajes tiene la lista y la conversación a la vista. «Planificar» enseña el trabajo de los próximos días. Comprobado a 768 y 1440.
+
+## 6. Pulsaciones y desplazamientos
+
+A 390 px. Detalle y forma de repetirlo en `docs/MEDICIONES.md`.
+
+| Tarea | Toques | Desplazamiento |
+|---|---|---|
+| Empezar el entreno | 1, igual | 0, igual |
+| Guardar una serie como la última | 1, igual | 0, igual |
+| Ver la próxima comida con cantidades | 1, igual | de 640 a 74 px |
+| Marcar una comida | 1, igual | de 2.228 a 0 px |
+| Anotar el peso | de 4 a 3 | de 155 a 0 px |
+| Peso, sueño, agua y pasos | de 11 a 8 | de 155 a 0 px |
+| Enviar la revisión con un comentario | 5, igual | de 1.808 a 474 px |
+
+Son interacciones contadas por un programa, no tiempos de personas.
+
+## 7. Con 30 asesorados
+
+Inventados, a 390 y a 1440.
 
 | Tarea | Antes | Ahora |
 |---|---|---|
 | Responder las 30 revisiones, en pulsaciones | 91 | 33 |
-| Texto en pantalla por cliente, a 390, en palabras | 534 | 165 |
-| Desplazamiento por cliente, a 390, en píxeles | 4.334 | 778 |
+| Texto por cliente, en palabras | 534 | 165 |
+| Desplazamiento por cliente, en píxeles | 4.334 | 778 |
 | Pasar 20 revisiones del domingo a otros días | 100 | 5 |
 | Dejar en borrador 4 planes que se acaban | 16 | 3 |
 | Escribir lo mismo a 3 personas | 13 | 7 |
 
-**El objetivo de llevar 30 con el tiempo de 15 no está demostrado.** Esto cuenta pulsaciones y lectura, no minutos tuyos. «Revisar seguidas» mide los segundos de cada revisión y enseña la media al acabar: con dos domingos de uso se sabrá.
+**Llevar 30 en el tiempo de 15 no está demostrado.** Se han contado pulsaciones, no minutos de Sergio. La jornada mide los tiempos reales en su dispositivo: con unas semanas de uso se sabrá.
 
-## Comparativas
+## 8. Rendimiento
 
-En `docs/comparativa/`: el avatar relajado, en curl y en dominada, y las pantallas a 390 y a 1440.
+Con el procesador cuatro veces más lento, a 390 px: entrar en la app cuesta 1,6 s con 4G normal, igual que antes, y 1,6 s con 4G lento, frente a 1,9 s. Reabrir, 0,7 s. La primera descarga pesa algo más, 519 KB frente a 462 KB. Tras 240 pantallas seguidas la memoria sube poco más de 1 MB.
 
-## Pruebas, 30/12/2026
+## 9. Pruebas
 
-455 de unidad y 67 con servidor, todas bien. En navegador, sobre el código final: 962 mandos pulsados, 39 pantallas en ocho anchos (de 320 a 1920), contraste en claro y oscuro, 49 fotos con texto encima, 30 asesorados en una jornada, cortes de red, dos móviles a la vez, sin conexión y la versión compilada. La lista completa está en `SAYAGO_MASTER_ROADMAP.md`.
+| Prueba | Resultado |
+|---|---|
+| Unidad | 502 de 502 |
+| Con servidor y permisos | 68 de 68 |
+| Lecciones de Academy a 390 | 257 de 257, sin cambiar ninguno de los 7.104 datos |
+| Quince escenarios de uso | Bien a 390 y 1440 |
+| 52 pantallas a 320, 390, 768 y 1440 | Bien |
+| 210 pantallas con letra grande, zoom y apaisado | Bien |
+| Instalable, sin conexión y actualización | Bien |
 
-## Fallos encontrados y corregidos
+La prueba del descanso entre series falla si el ordenador va saturado, porque mide segundos. Con la máquina libre pasa en los tres tamaños.
 
-- Sin cobertura no salían el cuerpo ni las demostraciones, aunque estuvieran guardados. Era de esta versión; no llegó a publicarse.
-- Renombrar un día o una comida no dejaba aprobar el plan.
-- Si un envío a varios fallaba a medias, repetirlo duplicaba los mensajes que ya habían salido.
-- Al cerrar sesión quedaban en el aparato la búsqueda y las preguntas guardadas del preparador.
-- «Sin movimiento» de Ajustes no llegaba a diálogos, avisos ni cifras.
-- En tema claro y pantalla ancha, el logo no se veía sobre la foto.
-- La portada saltaba 46 píxeles al llegar la letra.
-- Una cuenta recién creada se encontraba pantallas casi en blanco.
+## 10. Funciones conservadas, reorganizadas y mejoradas
 
-## Lo que solo puedes comprobar tú
+- **Conservadas:** todas. Lo que ya no está de entrada se abre con «Más» o en su apartado.
+- **Reorganizadas:** la ficha del cliente pasa de 12 pestañas a 7. Entreno, Nutrición y Progreso van por apartados. Arena habla español.
+- **Mejoradas:** revisión, jornada, borradores, mensajes a varios, medidas de cocina, alternativas y Academy.
+
+## 11. Riesgos y límites
+
+- El plan gratuito de Vercel admite 100 despliegues al día y ya ha retrasado una publicación.
+- La voz de «Ver juntos» puede no conectar en algunas redes sin un repetidor de pago.
+- Todo se ha probado en Chromium. No hay prueba en un iPhone.
+
+## 12. Qué necesita validación de personas
 
 - La app en un iPhone y en un Android de verdad: cámara, avisos, batería y fluidez del avatar.
-- El tiempo real por cliente.
-- Si las fotos te representan. No sale ninguna cara: está previsto que entren fotos tuyas, 8 o 10 en vertical.
-- El tono de los borradores y los umbrales de aviso del Radar.
+- Los objetivos de segundos: entender Hoy, empezar, apuntar una serie. Aquí solo se han contado interacciones.
+- «Ver juntos» entre dos redes distintas.
+- La cara del avatar, el tono de los borradores y los umbrales del Radar, a juicio de Sergio.
+- Fotos reales de Sergio, 8 o 10 en vertical. En las actuales no sale ninguna cara.
 
-## Lo que necesita tu permiso
+## 13. Qué necesita autorización
 
-| Qué | Qué pasa si no |
+| Qué | Estado |
 |---|---|
-| Publicar | Todo sigue solo en la rama |
-| Aplicar `20261231000001_directo.sql` en la base real, antes de publicar | «Ver juntos» no funciona |
-| Contratar un repetidor de voz (TURN) | La voz de «Ver juntos» puede no conectar en algunas redes |
-| Borrar `respaldo_20261229` | Sigue ahí una copia de datos reales |
+| Publicar | Autorizado el 30/12/2026 |
+| Migración `directo` | Autorizada y aplicada el 30/12/2026 |
+| Repetidor de voz de pago | Pendiente |
+| Borrar `respaldo_20261229` | Pendiente. Es una copia de datos reales |
+| Aviso de contraseñas filtradas en Supabase | Pendiente |
+
+## 14. Versión final
+
+<https://sayago-app.vercel.app>, con la cuenta de cada uno. La demostración con datos inventados solo está en la compilación de pruebas (`npm run build:pruebas`), no en la web pública.
+
+## 15. Publicación y reversión
+
+`docs/PUBLICAR.md`.
