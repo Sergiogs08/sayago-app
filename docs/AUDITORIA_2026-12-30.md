@@ -1,6 +1,6 @@
 # Auditoría del 30/12/2026 sobre `73e4283`
 
-Respuesta punto por punto. Los arreglos están en la rama de trabajo, **sin publicar**. Sin migraciones: las confirmaciones usan el registro `cumplida`, que el servidor ya admite.
+Respuesta punto por punto. Los arreglos están **publicados** desde el 30/12/2026 a las 13:55 UTC (`2c277fc`). Sin migraciones: las confirmaciones usan el registro `cumplida`, que el servidor ya admite.
 
 | Prioridad | Hallazgo | Estado | Prueba |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Respuesta punto por punto. Los arreglos están en la rama de trabajo, **sin publ
 
 ## Lo que apareció al repetir las pruebas
 
-Todo arreglado en la rama de trabajo. Ninguna prueba se ha quitado ni recortado.
+Todo arreglado y publicado. Ninguna prueba se ha quitado ni recortado.
 
 | Qué fallaba | Arreglo | Prueba |
 |---|---|---|

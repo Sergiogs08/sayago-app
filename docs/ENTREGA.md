@@ -2,7 +2,7 @@
 
 30/12/2026. «Antes» es siempre la versión `972d76b`. Encargo: `docs/DIRECTIVA_EXCELENCIA.md`.
 
-**Publicado hoy:** `13d2bf9` (30/12/2026, 12:28 UTC): la fase de excelencia y el muñeco 27. **Sin publicar:** la auditoría del 30/12 y la décima pasada, en `claude/blissful-cori-spzm8r`. Sin migraciones. Esperan a Sergio.
+**Publicada entera** el 30/12/2026: la fase de excelencia y el muñeco 27 (`13d2bf9`), y a las 13:55 UTC la auditoría y la décima pasada (`2c277fc`). Sin migraciones nuevas.
 
 ## 1. Resumen
 
@@ -30,7 +30,7 @@ Los que más pesaban:
 
 ### Auditoría y décima pasada
 
-Todavía sin publicar. Detalle en `docs/AUDITORIA_2026-12-30.md`.
+Detalle en `docs/AUDITORIA_2026-12-30.md`.
 
 - Una nota escrita para otras series mandaba más que la semana de descarga. Ahora manda la semana y se avisa a los dos.
 - Asistencia, días y series se mezclaban: ir a todo sin hacer las series parecía cumplir.
@@ -145,7 +145,7 @@ Revisado también con reglas externas: la base local no tiene tablas sin permiso
 |---|---|
 | Publicar la fase de excelencia y el muñeco | Autorizado y hecho el 30/12/2026 |
 | Migración `directo` | Autorizada y aplicada el 30/12/2026 |
-| Publicar los arreglos de la auditoría y de la décima pasada | **Pendiente.** Están en la rama de trabajo. Sin migraciones |
+| Publicar los arreglos de la auditoría y de la décima pasada | Autorizado y hecho el 30/12/2026 |
 | Clave provisional de la cuenta de preparador y sesiones abiertas | **Pendiente, y lo primero.** Lo hace Sergio |
 | Repetidor de voz de pago | Pendiente |
 | Borrar `respaldo_20261229` | Pendiente. Es una copia de datos reales |

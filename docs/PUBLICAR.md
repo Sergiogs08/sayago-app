@@ -4,7 +4,7 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 ## Qué hay ahora publicado
 
-- Web: rama `claude/awesome-shannon-q0fj7m`, versión `13d2bf9`, publicada el 30/12/2026 a las 12:28 UTC con permiso de Sergio (muñeco y fotos). Comprobado en la web real: los archivos del muñeco y dos fotos son los mismos que en la rama. La anterior era `73e4283`.
+- Web: rama `claude/awesome-shannon-q0fj7m`, versión `2c277fc`, publicada el 30/12/2026 a las 13:55 UTC con permiso de Sergio (auditoría y décima pasada). Sin migraciones. Comprobado en la web real, sin entrar con ninguna cuenta: lleva el código nuevo y la portada abre a 390 y 1440 sin errores. La anterior era `13d2bf9`.
 - Base real: 18 migraciones registradas. La última es `directo`, aplicada el 30/12/2026 con permiso de Sergio. No repetir.
 
 ## 1. La migración de «Ver juntos» (ya aplicada)
@@ -47,7 +47,7 @@ Quien tenga la app instalada ve el aviso «Hay una versión nueva» y decide cu�
 
 ## 3. Volver atrás
 
-En Vercel, en la lista de despliegues, elegir el anterior (`73e4283`) y promoverlo. Para volver a antes de la fase de excelencia, el de `972d76b`. Es inmediato y no toca la base de datos.
+En Vercel, en la lista de despliegues, elegir el anterior (`13d2bf9`) y promoverlo. Para volver a antes de la fase de excelencia, el de `972d76b`. Es inmediato y no toca la base de datos.
 
 Comprobado el 30/12/2026, leyendo con el validador de `972d76b` lo que guarda la versión nueva:
 

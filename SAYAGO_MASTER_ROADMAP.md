@@ -10,11 +10,11 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | | |
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
-| Publicado | `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
-| Sin publicar | Auditoría del 30/12 (`docs/AUDITORIA_2026-12-30.md`) y décima pasada. Sin migraciones. **Esperan el permiso de Sergio** |
+| Publicado | `2c277fc` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 13:55 UTC: auditoría del 30/12 y décima pasada. La anterior era `13d2bf9` |
+| Sin publicar | Nada de la app. Solo documentos |
 | Muñeco | Versión 27, **publicada con el visto bueno de Sergio (30/12/2026)** junto con las 238 fotos hechas de nuevo (`foto28`): brazos de escultura anatómica, cuello y cráneo de escaneo, piel mate y la cara de siempre. Se rehace con `tools/render/entrenador/densa/todo.py`. Frente a la 25, cinco roces nuevos de un centímetro con aparatos |
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 14, hechas |
-| Próxima tarea | De Sergio: cambiar la clave provisional de su cuenta de preparador (P0) y decidir si se publica. Después, probar en un iPhone y un Android de verdad |
+| Próxima tarea | De Sergio: cambiar la clave provisional de su cuenta de preparador (P0). Después, probar en un iPhone y un Android de verdad |
 
 ## Fase de excelencia
 
@@ -184,7 +184,6 @@ Toda la batería repetida sobre la rama de trabajo: 604 de unidad y servidor, 25
 | Qué | Por qué |
 |---|---|
 | Clave provisional de su cuenta de preparador y sus sesiones abiertas (P0) | Esa cuenta ve a todos los clientes. La cambia él, y entonces se cierran las sesiones |
-| Publicar los arreglos de la auditoría y de la décima pasada | Cambia lo que ven los clientes |
 | Repetidor de voz (TURN) | Cuesta dinero. Sin él, la voz puede no conectar en algunas redes |
 | Borrar `respaldo_20261229` | Es una copia de datos reales |
 
