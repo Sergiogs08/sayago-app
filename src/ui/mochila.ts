@@ -1,10 +1,11 @@
 import { CAPAS, conDemo, SALA, tieneDemo, VER, VER_FOTO } from '../maniqui/indice.ts'
 import { fotoDe, rutaFoto as rutaPlato } from '../dominio/fotos.ts'
 import type { Dieta, Rutina } from '../dominio/tipos.ts'
+import { FIGURA } from '../escena/partes.ts'
 import { rutaFoto } from './FotoEj.tsx'
 
 declare const __CATALOGO__: string
-const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-12', 'foto-2'], DE = /^(fotos?|maniqui|figura-hd)-/
+const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-12', 'foto-2', 'figura-12'], DE = /^(fotos?|maniqui|figura(-hd)?)-/
 /** Guarda lo que falte. Una que falle no deja al resto fuera, y una página en lugar de una imagen no se guarda como si lo fuera. */
 const mete = async (nombre: string, us: string[]) => {
   const c = await caches.open(nombre), ya = new Set((await c.keys()).map((r) => { const u = new URL(r.url); return u.pathname + u.search })), faltan = us.filter((u) => !ya.has(u)); let mal = 0
@@ -32,6 +33,8 @@ export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () =
     if (vivo && dt && (dt.modo ?? 'cerrada') !== 'cerrada') await mete(`alimentos-${__CATALOGO__}`, [`/alimentos/1.txt?v=${__CATALOGO__}`])
     // y las demás fotos, que juntas pesan poco más de un mega: la técnica se consulta en el gimnasio
     if (vivo) await mete(VIVAS[0]!, conDemo().map(rutaFoto))
+    // el cuerpo, para girarlo entero sin red; de frente y de espaldas ya está desde el principio
+    if (vivo) await mete('figura-12', Array.from({ length: 32 }, (_, k) => String(k).padStart(2, '0')).filter((k) => k !== '02' && k !== '18').flatMap((k) => ['m', 'o', 'x'].map((q) => `${FIGURA}/${q}${k}.webp`)))
   })().catch(() => { cortado = true }).finally(() => { corre = false }), 1500) }
   addEventListener('online', vuelve); sale()
   return () => { vivo = false; clearTimeout(h); removeEventListener('online', vuelve) }

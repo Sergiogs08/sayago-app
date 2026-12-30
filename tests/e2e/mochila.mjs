@@ -14,4 +14,5 @@ corta = false; await p.evaluate(() => dispatchEvent(new Event('online')))
 let xs = []; for (let i = 0; i < 60 && xs.length < 5; i++) { await p.waitForTimeout(250); xs = await hay('foto-2') }
 assert.ok(xs.length >= 5, 'al volver la señal sigue: ' + xs.length); assert.ok(html && !xs.includes(html), 'guarda una página como si fuera una foto')
 assert.ok((await p.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('fotos-')))).length, 'las fotos de los ejercicios también')
+let fs = []; for (let i = 0; i < 240 && fs.length < 90; i++) { await p.waitForTimeout(250); fs = await hay('figura-12') } assert.equal(fs.length, 90, 'los 30 ángulos del cuerpo quedan guardados')
 await b.close(); console.log(`bien  ${xs.length} fotos de la semana guardadas tras un corte`)

@@ -13,9 +13,10 @@ await p.goto('http://localhost:4199/'); await p.evaluate(() => navigator.service
 const m = JSON.parse(readFileSync('dist-pruebas/manifest.webmanifest', 'utf8')); for (const i of m.icons) assert.ok(existsSync('dist-pruebas' + i.src), i.src)
 // Se pregunta cada poco: `waitForFunction` da por buena cualquier promesa, aunque acabe en falso
 const guardado = (q) => p.evaluate(async (q) => { let n = 0; for (const k of await caches.keys()) if (k.startsWith(q)) n += (await (await caches.open(k)).keys()).length; return n }, q), espera = async (q, n) => { for (let i = 0; await guardado(q) < n; i++) { assert.ok(i < 80, `${q}: guardados ${await guardado(q)} de ${n}`); await p.waitForTimeout(400) } }
-await espera('workbox-precache', 100)
+// todo lo que promete el sw.js, y no una cantidad a ojo
+const promete = new Set([...readFileSync('dist-pruebas/sw.js', 'utf8').matchAll(/url:"([^"]+)"/g)].map((q) => q[1])).size; assert.ok(promete > 60); await espera('workbox-precache', promete)
 // Las fotos de su rutina y el atleta en 3D quedan guardados sin haberlos abierto
-await espera('maniqui-', 8); await espera('fotos-', 238)
+await espera('maniqui-', 8); await espera('fotos-', 238); await espera('figura-12', 90)
 await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller); await c.setOffline(true); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor(); await p.getByRole('heading').first().waitFor()
 // la foto de la cabecera de Hoy y las demostraciones salen de lo guardado
 await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.waitForFunction(() => { const i = document.querySelector('.toma-foto[data-lista] img'); return i && i.naturalWidth > 0 })
