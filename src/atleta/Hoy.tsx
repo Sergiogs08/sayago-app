@@ -29,6 +29,8 @@ import { cuando } from './Medidas.tsx'
 import { ejecucion, ESCALAS, parcial, proximoControl } from '../dominio/seguimiento.ts'
 import { REGISTROS, registrosDe, type Registro } from '../dominio/vista.ts'
 import { Mas, useDetalle } from '../ui/vista.tsx'
+import { Cartelon } from '../ui/Cartelon.tsx'
+import { Instrumento } from './Instrumento.tsx'
 import { correccionesDe } from '../dominio/tecnica.ts'
 import { minutos, sinVer } from '../dominio/cine.ts'
 import { entra } from '../academia/puerta.ts'
@@ -78,7 +80,7 @@ export function Hoy() {
   }
   const come1 = async () => { if (!sig) return; await guardarDia(d, x, f, { comida: [sig.id, true] }); avisar(`${sig.nombre}, hecha`, { texto: 'Deshacer', hacer: () => void guardarDia(d, x, f, { comida: [sig.id, false] }) }) }
   const registros = <section className="pila junta" key="reg"><div className="fila entre"><h2>{tramo(hora, !!abierta, !!completada)}</h2><Link className="enlace" href={amp ? '/dia' : '/permiso'}>{amp ? 'Todo el día' : 'Activar sueño y agua'}</Link></div>
-    <ul className="registros">{regs.map((k) => { const q = REG[k]; return <li key={k}><button type="button" id={k === 'peso' ? 'peso-hoy' : undefined} data-hecho={q.v !== null || undefined} aria-label={q.di ?? `Anotar: ${REGISTROS[k].toLowerCase()}`} data-son={q.hace ? 'no' : undefined} onClick={q.hace ?? (() => abrirCampo(k))}><span>{REGISTROS[k]}</span><b className="num">{q.v ?? (k === 'agua' ? '0 l' : 'Anotar')}</b><small className="suave num">{q.q}</small>{q.pct !== undefined && <i style={{ ['--k' as string]: Math.min(1, q.pct) }} />}</button></li> })}</ul></section>
+    <ul className="registros">{regs.map((k) => { const q = REG[k]; return <li key={k} data-k={k}><button type="button" id={k === 'peso' ? 'peso-hoy' : undefined} data-hecho={q.v !== null || undefined} aria-label={q.di ?? `Anotar: ${REGISTROS[k].toLowerCase()}`} data-son={q.hace ? 'no' : undefined} onClick={q.hace ?? (() => abrirCampo(k))}><span>{REGISTROS[k]}</span><Instrumento k={k} x={x} pct={q.pct} dd={dd} /><b className="num">{q.v ?? (k === 'agua' ? '0 l' : 'Anotar')}</b><small className="suave num">{q.q}</small></button></li> })}</ul></section>
   const mesa = !nutre ? null : come ? <Come key="mesa" f={f} /> : sig ? <section className="comida-hoy" key="mesa"><Link href="/dieta" className="crece"><h2>{sig.nombre}{sig.hora && <span className="suave num">, {sig.hora}</span>}</h2><p className="suave">{itemsDe(sig, dd).map((i) => d.alimentos.get(i.alimentoId)?.nombre.split(',')[0]).filter((q): q is string => !!q).slice(0, 4).map((q, i) => i ? q[0]!.toLowerCase() + q.slice(1) : q).join(', ')}</p>{atras > 0 && <p className="suave chica">{atras === 1 ? 'Hay una comida anterior' : `Hay ${atras} comidas anteriores`} sin marcar</p>}{!sencilla && <p className="suave chica num">{num(macros(itemsDe(sig, dd), d.alimentos).kcal, 0)} kcal, {num(macros(itemsDe(sig, dd), d.alimentos).p, 0)} g de proteína</p>}</Link><button type="button" className="boton chico" data-son="no" aria-label={`${sig.nombre}: comida hecha`} onClick={() => void come1()}>Hecha</button></section>
     : comidas?.comidas.length ? <section className="comida-hoy" key="mesa"><Link href="/dieta" className="crece"><h2>Comidas</h2><p className="suave num">{hechas} de {comidas.comidas.length}, todas las del plan</p></Link></section> : null
   const parado = r ? enPausa(x, f) : null
@@ -93,7 +95,7 @@ export function Hoy() {
   const marcas = [...(dia || abierta || fin ? [!!fin] : []), ...(comidas && !come ? comidas.comidas.map((c) => !!dd?.comidas[c.id]) : []), ...regs.map((k) => k === 'agua' && REG.agua.pct !== undefined ? REG.agua.pct >= 1 : REG[k].v !== null)], hechasHoy = marcas.filter(Boolean).length
   return (
     <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={dia && !fin && !parado ? 62 : abierta ? 54 : 40} portada={<>
-          <header className="hoy-cab"><h1 className={titular.length > 15 ? 'larga' : undefined}>{titular}</h1>
+          <header className="hoy-cab"><Cartelon t={titular} />
             {abierta ? <p className="linea-datos num"><span><b>{series(abierta).length}</b> de {abierta.previstas} series</span><span><b>{Math.max(1, Math.round((Date.now() - abierta.inicio) / 60000))}</b> {planea > 0 ? `min de unos ${planea}` : 'minutos en marcha'}</span></p>
               : fin && !parado ? <Logro s={fin} />
               : dia && !parado ? <p className="linea-datos num"><span><b>{dia.items.length}</b> {dia.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span><span><b>{minutosDe(dia.items)}</b> minutos</span></p> : null}
@@ -137,11 +139,12 @@ function Logro({ s }: { s: Sesion & { id: string } }) {
 function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Sesion | undefined; comenzar: (item: string) => void }) {
   const { d, x } = useSujeto(), { pref } = useMarco(), ya = adelantados(x), l = semanaDe(f), { sencilla } = useDetalle(), [fecha, ver] = useState<string | null>(sencilla ? null : f)
   const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: ya.has(q) ? null : planDeHoy(rutinaVigente(x, q) ?? r, q), antes: ya.has(q), ses: x.sesiones.filter((s) => s.fecha === q && entrenada(s)).at(-1) } }), tocan = dias.filter((q) => q.plan || q.antes).length, { sesiones: van, dias: enDias } = ejecucion(x, l, sumar(l, 6))
+  const tope = Math.max(1, ...dias.map((q) => q.ses ? series(q.ses).length : q.plan?.items.reduce((a, z) => a + z.series, 0) ?? 0))
   const { plan, ses, q: dia } = dias.find((q) => q.q === fecha) ?? dias.find((q) => q.q === f)!, abre = fecha !== null, esHoy = dia === f, va = esHoy ? hoyVa : undefined
   return <section className="pila junta">
     <div className="fila entre"><h2>Tu semana</h2><span className="chica suave num">{van} de {Math.max(tocan, van)} entrenos{van > enDias ? `, en ${enDias} ${enDias === 1 ? 'día' : 'días'}` : ''}</span></div>
     <div className="sg-cal">{dias.map(({q,plan,ses,antes},i)=><button type="button" key={q} aria-current={q===f?'date':undefined} aria-pressed={abre&&q===dia} onClick={()=>ver(abre&&q===dia&&sencilla?null:q)}>
-      <span className="oculto">{corta(q)}, {ses?'entrenado, '+ses.nombre:plan?.nombre??(antes?'adelantado':'descanso')}. </span><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small><b>{Number(q.slice(-2))}</b><i className={ses ? 'hecho' : plan ? 'plan' : ''} />
+      <span className="oculto">{corta(q)}, {ses?'entrenado, '+ses.nombre:plan?.nombre??(antes?'adelantado':'descanso')}. </span><i className={ses ? 'hecho' : plan ? 'plan' : ''} style={{ ['--h' as string]: ses || plan ? 0.35 + 0.65 * Math.min(1, (ses ? series(ses).length : plan!.items.reduce((a, z) => a + z.series, 0)) / tope) : 0.12 }} /><b>{Number(q.slice(-2))}</b><small>{q===f?'Hoy':DIAS[i]!.slice(0,3)}</small>
     </button>)}</div>
     <div aria-live="polite">{abre && <><div className="fila entre">{!esHoy && plan && <Toma key={dia} oculta clase="toma-mini" medidas="64px" foto={deDia(rutinaVigente(x, dia) ?? r, plan, d.ejercicios, { fecha: dia, persona: x.id, gusto: pref.fotos }).foto} />}<h3 className="crece">{ses?.nombre ?? plan?.nombre ?? (ya.has(dia) ? 'Hecha antes' : 'Descanso')}</h3>{ses ? <Link className="enlace" href={'/progreso/historial?sesion=' + encodeURIComponent(ses.id)}>Ver {series(ses).length} series</Link> : <span className="suave chica">{esHoy ? 'Hoy' : corta(dia)}</span>}</div>
       {plan && !(ses && !esHoy) ? <ol className="lista ejes">{plan.items.map((i) => { const n = va ? series(va).filter((s) => s.itemId === i.id).length : 0, dice = <><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}</span><span className="suave num chica fijo">{va ? `${n} de ${i.series}` : resumenItem(i)}</span></>; return <li key={i.id}>{esHoy ? <button type="button" data-hecho={n >= i.series || undefined} onClick={() => comenzar(i.id)}>{dice}</button> : <div>{dice}</div>}</li> })}</ol>

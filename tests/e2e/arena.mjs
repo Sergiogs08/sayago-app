@@ -4,7 +4,7 @@ const ir = (p, q) => p.evaluate((q) => { history.pushState({}, '', q); dispatchE
 const SALAS = [['legacy', 'Tu carrera'], ['forge', 'Medallas'], ['expeditions', 'El paso del norte'], ['boss', 'Óxido'], ['contracts', 'Retos semanales'], ['mastery', 'Habilidades'], ['hall', 'Museo'], ['signature', 'De tu preparador'], ['ghost', 'Supera tu marca'], ['time', 'Tu historia'], ['evolution', 'La sala de hierro'], ['collections', 'Colecciones secretas'], ['story', 'Tu relato'], ['explorar', 'Explorar Arena']]
 const SOLO = process.env.SOLO
 /** Entra y va a Arena desde el menú */
-const entra = async (p) => { await p.goto(URL_); await p.getByText('Entrar como atleta').click(); await p.getByRole('link', { name: 'Arena', exact: true }).first().click(); await p.locator('.tarjeta-carrera').waitFor() }
+const entra = async (p) => { await p.goto(URL_); await p.getByText('Entrar como atleta').click(); await p.getByRole('link', { name: 'Arena', exact: true }).first().click(); await p.locator('.ar-portada').waitFor() }
 /** Lo mínimo de cada pantalla: nada cortado, nada que no se pueda tocar con el pulgar y nada que huela a competir */
 async function revisa(p, sala) {
   const m = await p.evaluate(() => {
@@ -19,7 +19,7 @@ async function revisa(p, sala) {
 if (!SOLO || SOLO === 'salas') await enCada('arena-salas', async ({ p, foto }) => {
   await entra(p); await p.getByText('te ha dedicado una medalla').waitFor(); await revisa(p, 'inicio'); await foto('arena')
   // La portada enseña un reto, una medalla y un logro; las trece salas están en Explorar, con nombres en español
-  assert.ok(await p.locator('.cuerpo-hoja a').count() <= 9, 'portada cargada'); for (const h of ['Tu reto', 'Tu próxima medalla', 'Tu último logro']) await p.getByRole('heading', { name: h }).waitFor()
+  assert.ok(await p.locator('.cuerpo-hoja a').count() <= 9, 'portada cargada'); for (const h of ['Tu reto', 'Tu próxima medalla', 'Tu vitrina']) await p.getByRole('heading', { name: h }).waitFor()
   await p.getByRole('link', { name: 'Explorar Arena' }).click(); await p.locator('.ar-salas li').first().waitFor(); assert.equal(await p.locator('.ar-salas li').count(), 13); assert.doesNotMatch(await p.locator('.hoja').innerText(), /forge|boss|mastery|contracts|hall of fame|en construcción/i)
   for (const [q, h] of SALAS) { await ir(p, '/arena/' + q); await p.getByRole('heading', { level: 1, name: h }).waitFor(); if (['boss', 'hall', 'evolution'].includes(q)) await p.locator('.escenario[data-e="ya"]').waitFor({ timeout: 45000 }); await p.waitForTimeout(250); await revisa(p, q); await foto('arena-' + q) }
   await ir(p, '/arena/no-existe'); await p.waitForFunction(() => location.pathname === '/arena')
@@ -27,7 +27,7 @@ if (!SOLO || SOLO === 'salas') await enCada('arena-salas', async ({ p, foto }) =
 if (!SOLO || SOLO === 'usa') await enCada('arena-usa', async ({ p, foto }) => {
   await entra(p)
   // La medalla del preparador se abre desde la portada, y al volver ya no se anuncia como nueva
-  await p.getByRole('link', { name: /te ha dedicado una medalla/ }).click(); const dlg = p.getByRole('dialog'); await dlg.getByText('Has sostenido el plan entero').waitFor(); await dlg.getByRole('button', { name: 'Ver el dorso' }).click(); await p.waitForTimeout(300); await foto('dedicada'); await dlg.getByRole('button', { name: 'Cerrar' }).click(); await ir(p, '/arena'); await p.locator('.tarjeta-carrera').waitFor(); assert.equal(await p.getByText('te ha dedicado una medalla').count(), 0)
+  await p.getByRole('link', { name: /te ha dedicado una medalla/ }).click(); const dlg = p.getByRole('dialog'); await dlg.getByText('Has sostenido el plan entero').waitFor(); await dlg.getByRole('button', { name: 'Ver el dorso' }).click(); await p.waitForTimeout(300); await foto('dedicada'); await dlg.getByRole('button', { name: 'Cerrar' }).click(); await ir(p, '/arena'); await p.locator('.ar-portada').waitFor(); assert.equal(await p.getByText('te ha dedicado una medalla').count(), 0)
   // Lo elegido se queda, y lo que no se ha ganado no se puede poner
   await ir(p, '/arena/legacy'); await p.getByRole('button', { name: 'Mano firme' }).click(); await p.getByRole('button', { name: 'Eslabones' }).click(); await p.getByRole('button', { name: 'Brasa' }).click(); await p.locator('.tarjeta-carrera[data-marco="eslabon"][data-fondo="brasa"]').waitFor(); assert.ok(await p.getByRole('button', { name: /^Legado/ }).isDisabled()); await foto('legacy-puesto')
   await p.getByRole('button', { name: 'Elegir', exact: true }).click(); await dlg.locator('.forja button[aria-pressed="false"]').first().click(); assert.equal(await dlg.locator('.forja button[aria-pressed="true"]').count(), 3); await dlg.getByRole('button', { name: 'Cerrar' }).click()

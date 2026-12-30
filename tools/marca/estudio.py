@@ -147,4 +147,26 @@ def e_piscina():
             bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=.075, depth=.13, location=(x, -3.2 + i * .17, .03 + .012 * math.sin(i * .5)), rotation=(math.pi / 2, 0, 0)) if i < 90 or not i % 1 else None; o = bpy.context.object; o.data.materials.append(na if (i // 6) % 2 else bl); o.data.shade_smooth()
     for y in (4, 12, 20): luz(0, y, -1.5, 90, 0, y, 3, '#7fe3ff', 5, .5)
     luz(-5, 9, 5, 260, 0, 7, 0, '#dfeaff', .5, 6); luz(5, 15, 5, 300, 0, 8, 0, '#ff8a4a', .5, 7); camara((.0, -4.6, 1.25), (0, 4.4, -.1), 36, 5, (0, 2, 0))
+# ——— objetos sueltos, sin fondo: para que asomen por fuera de su caja ———
+def suelto(k=1.): neutro(); S.render.film_transparent = True; mundo('#1a2028', .7); luz(-3, -3.4, 4.2, 330 * k, 0, 0, 0, '#f2f6ff', 2.6, 1.4); luz(3.6, 1.8, 1.4, 130 * k, 0, 0, 0, '#ff7a35', .6, 3); luz(-.6, -5.4, 1.6, 230 * k, 0, 0, 0, '#ffffff', 3.4, 2); luz(.4, 3.4, 3.2, 200 * k, 0, 0, 0, '#dfe8ff', 3.2, .5)
+def e_s_disco(): suelto(); d = disco(1, .2); d.rotation_euler = (math.radians(74), 0, math.radians(30)); camara((0, -7, .5), (0, 0, 0), 112)
+def mancuerna():
+    G = vacio(); ne, ac = mat('nm', '#0e1013', 0, .5, grano=.4, esc=110), mat('am', '#cfd4db', 1, .22, grano=.5, esc=160)
+    hx = [(.46 * math.cos(math.pi / 6 + i * math.pi / 3), .46 * math.sin(math.pi / 6 + i * math.pi / 3)) for i in range(6)]
+    for s in (-1, 1):
+        a = prisma('h', hx, .42, .98, ne, .05); b = prisma('c', [(x * .74, y * .74) for x, y in hx], .97, 1.0, mat('an', '#ff5206', .3, .35, em=('#ff5a08', .1)), .008); c = prisma('c2', [(x * .7, y * .7) for x, y in hx], .99, 1.012, ne, .004); g = iso(plata, fuego, .02, .004, .42); g.location = (0, 0, 1.01); H = vacio()
+        for o in (a, b, c, g): o.parent = H
+        H.rotation_euler = (0, math.pi if s < 0 else 0, 0); H.parent = G
+    m = torno('mango', [(.0, -.46), (.105, -.46), (.12, -.3), (.135, 0), (.12, .3), (.105, .46), (0, .46)], ac, 96); m.parent = G; return G
+def e_s_mancuerna(): suelto(1.1); g = mancuerna(); g.rotation_euler = (math.radians(66), math.radians(38), math.radians(18)); camara((0, -7, .6), (0, 0, 0), 100)
+def e_s_barra():
+    suelto(1.1); ac = mat('ac', '#cfd4db', 1, .16, grano=.05, esc=40); G = vacio(); b = barra(3.2, ac, .036); b.location = (1.9, 0, 0); t = torno('m', [(.02, -.62), (.066, -.62), (.066, .62), (.02, .62)], ac, 64, .004); t.rotation_euler = (0, math.pi / 2, 0); t.location = (-.2, 0, 0); c = torno('ci', [(.06, -.05), (.12, -.05), (.12, .05), (.06, .05)], fuego, 64, .01); c.rotation_euler = (0, math.pi / 2, 0); c.location = (-.36, 0, 0)
+    for o in (b, t, c): o.parent = G
+    for R, p, x in ((.92, '20', .24), (.92, '20', .03), (.62, '10', -.17)): d = disco(R, .2, p); d.rotation_euler = (math.radians(90), 0, math.radians(-90)); d.location = (x, 0, 0); d.parent = G
+    G.rotation_euler = (0, math.radians(-8), math.radians(38)); camara((0, -7.4, .7), (.25, 0, 0), 96)
+def e_s_pesa():
+    suelto(1.1); ne = mat('np', '#101215', .2, .42, grano=.35, esc=120); G = vacio(); bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=64, radius=.72, location=(0, 0, 0)); o = bpy.context.object; o.data.materials.append(ne); o.data.shade_smooth(); o.scale = (1, 1, .96); o.parent = G; b = torno('ba', [(0, -.7), (.42, -.7), (.42, -.6), (0, -.6)], ne, 80, .02); b.parent = G
+    c = bpy.data.curves.new('as', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .105; c.bevel_resolution = 8; c.materials.append(mat('aa', '#cfd4db', 1, .24, grano=.3, esc=120)); q = c.splines.new('BEZIER'); ps = [(-.34, .5), (-.46, .98), (0, 1.24), (.46, .98), (.34, .5)]; q.bezier_points.add(4)
+    for a, (x, z) in zip(q.bezier_points, ps): a.co = (x, 0, z); a.handle_left_type = a.handle_right_type = 'AUTO'
+    k = bpy.data.objects.new('as', c); C.objects.link(k); k.parent = G; aro = torno('ar', [(.60, .40), (.625, .40), (.605, .43), (.585, .43)], fuego, 120); aro.parent = G; g = iso(plata, fuego, .05, .008, .62); g.rotation_euler = (math.radians(90), 0, 0); g.location = (0, -.70, .02); g.parent = G; G.location = (0, 0, -.2); G.rotation_euler = (math.radians(6), 0, math.radians(-20)); camara((0, -7, .6), (0, 0, .05), 100)
 if __name__ == '__main__': globals()['e_' + ESC](); bpy.ops.render.render(write_still=True); print('HECHO', SAL)

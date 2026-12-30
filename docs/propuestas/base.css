@@ -1,0 +1,2 @@
+@font-face { font-family: Archivo; src: url(/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+* { box-sizing: border-box; margin: 0; } body { background: #55585d; font-family: Archivo, sans-serif; display: flex; gap: 24px; padding: 24px; width: max-content; -webkit-font-smoothing: antialiased; } .t { position: relative; width: 390px; height: 844px; overflow: hidden; flex: none; } b, h1, h2 { font-weight: 700; } .iso { width: 1em; height: 1em; } svg { display: block; }
