@@ -30,7 +30,7 @@ export function Revision({ que }: { que?: string }) {
     <Lamina titulo="Revisión" ancho={820}>
       <div className="pila ancha"><Balance x={x} pend={pend} />
         {x.cines.length > 0 && <Suspense><EnVideo /></Suspense>}
-        <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>
+        {x.planes.some((p) => p.aprobado) && <Link href={base + '/revision/cambios'} className="boton lleno">Qué ha cambiado en el plan y por qué</Link>}
         {hay}{nada}
       </div>
     </Lamina>

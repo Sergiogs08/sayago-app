@@ -16,7 +16,7 @@ export function Seguimiento() {
   return <Lamina titulo="Progreso" ancho={1080}><div className="pila ancha"><Apertura clase="baja" foto={elige(temasObjetivo(x.ficha.objetivo), { fecha, persona: x.id, gusto: pref.fotos })}><header><h1>Tu progreso</h1><p className="suave num">{van}</p></header>
     {pend && <Link className="boton principal lleno" href="/revision/enviar">Enviar la revisión de la semana</Link>}</Apertura>
       <Tendencias x={x} hasta={inicio} />
-      <div className="fila envuelve"><Link className="boton" href="/progreso/comparar">Comparar dos periodos</Link>{!amp && <Link className="boton" href="/permiso">Activar medidas, sueño y agua</Link>}</div>
+      <div className="fila envuelve">{x.sesiones.length > 0 && <Link className="boton" href="/progreso/comparar">Comparar dos periodos</Link>}{!amp && <Link className="boton" href="/permiso">Activar medidas, sueño y agua</Link>}</div>
       <section className="pila junta"><h2>Cómo respondes</h2><p className="suave chica">Sale de lo que registras. Toca cada frase para ver con qué datos.</p><Rasgos /></section>
     </div>
   </Lamina>
