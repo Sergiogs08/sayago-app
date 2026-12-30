@@ -4,12 +4,13 @@ import {Maquina} from './Maquina.tsx'
 import { Guia } from '../ui/Guia.tsx'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'wouter'
-import { cargaDe, kilosDe, marcasDe, mejorMarca, pesoRaro, planDeHoy, propuesta, series, superaMarca, textoSerie, ultimaVez, valoresSerie } from '../dominio/analisis.ts'
-import { itemEn, objetivoSerie, papel, resumenItem, rutinaEn, rutinaSemana, semanaBloque, seriesDe, TECNICAS, type Donde, type ItemSemana } from '../dominio/bloque.ts'
-import { Semanas } from '../ui/Bloque.tsx'
+import { cargaDe, kilosDe, marcasDe, mejorMarca, minutosDe, pesoRaro, propuesta, series, sesionDeTurno, superaMarca, textoSerie, ultimaVez, valoresSerie } from '../dominio/analisis.ts'
+import { itemEn, objetivoSerie, papel, resumenFacil, resumenItem, rutinaEn, rutinaSemana, semanaBloque, seriesDe, TECNICAS, type Donde, type ItemSemana } from '../dominio/bloque.ts'
+import { Semanas, tituloSemana } from '../ui/Bloque.tsx'
+import { Mas, useDetalle } from '../ui/vista.tsx'
 import { explica } from '../dominio/carga.ts'
 import { enPausa } from '../dominio/pausas.ts'
-import { DIAS, hace, hoy, num, sumar } from '../dominio/fechas.ts'
+import { DIAS, diaSemana, hace, hoy, num, sumar } from '../dominio/fechas.ts'
 import type { Ejercicio, Rutina, Serie, Sesion } from '../dominio/tipos.ts'
 import { MUSCULOS } from '../dominio/tipos.ts'
 import { Hueco, poseMusculo, type Oro } from '../escena/Escena.tsx'
@@ -19,12 +20,13 @@ import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { Cifra, Mando, Regla, type Campo } from '../ui/Dial.tsx'
 import { Trazo } from '../ui/iconos.tsx'
-import { Ajuste, Cuenta, Dialogo, Lamina } from '../ui/piezas.tsx'
+import { Ajuste, Cuenta, Dialogo, Lamina, Segmento } from '../ui/piezas.tsx'
 import { BotonVideo } from '../ui/Video.tsx'
 import { aproxima, frio } from '../dominio/aproximacion.ts'
 import { EcoSerie } from '../estudio/Eco.tsx'
 import { correccionViva } from '../dominio/tecnica.ts'
 import { BotonPedido, Pedidos } from '../ui/Pedidos.tsx'
+import { pedidos } from '../dominio/envios.ts'
 import { tieneDemo } from '../maniqui/indice.ts'
 import { useDespierta } from '../ui/despierta.ts'
 import { Cambio, Comparado, guardaCambio, leeCambios, olvidaCambios } from './Cambio.tsx'
@@ -32,7 +34,7 @@ import { Tecnica } from './Tecnica.tsx'
 import { Cartel } from '../ui/Cartel.tsx'
 import { Toma } from '../ui/Toma.tsx'
 import { deDia, elige } from '../dominio/portada.ts'
-import { editarSesion, empezar, enCurso, ponerSerie } from './acciones.ts'
+import { editarSesion, empezar, guardarDia, enCurso, ponerSerie } from './acciones.ts'
 import { descanso, useDescanso } from './descanso.ts'
 import { patronDe, resume, type Repe } from '../dominio/repes.ts'
 import { Barras } from '../camara/Barras.tsx'
@@ -42,32 +44,36 @@ import type { Premio } from '../progreso/Gloria.tsx'
 import { avanza } from '../progreso/calculo.ts'
 import { desliza } from '../ui/movimiento.ts'
 
+/** «El sábado», «Mañana» o «Hoy», y en qué semana del bloque está */
+const cuandoToca = (f: string | undefined, id: string, r: Rutina) => { const n = f ? Math.round((Date.parse(f) - Date.parse(hoy())) / 864e5) : null, d = r.dias.find((q) => q.id === id)?.dia; return n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : n ? `El ${DIAS[diaSemana(f!) - 1]!.toLowerCase()}` : d ? `Los ${DIAS[d - 1]!.toLowerCase().replace(/(sábado|domingo)$/, '$1s')}` : 'Sin día fijo' }
+
 export function Entreno() {
-  const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), de = entera && planDeHoy(entera, hoy()), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
-  const { pref } = useMarco(), [ab, ponAb] = useState<string | null>(de?.id ?? r?.dias[0]?.id ?? null)
-  if (!r || !entera) return <Lamina titulo="Entreno" alto={56} toma={elige(['gimnasio'], { fecha: hoy(), persona: x.id })} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
+  const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
+  const { pref } = useMarco(), { sencilla } = useDetalle(), hechaHoy = x.sesiones.findLast((s) => s.fecha === hoy() && s.fin)?.diaId, turno = entera ? sesionDeTurno(entera, hoy(), abierta?.diaId, hechaHoy) : null, [elegida, elige_] = useState<string | null>(null)
+  if (!r || !entera) return <Lamina titulo="Entreno" alto={40} toma={elige(['gimnasio'], { fecha: hoy(), persona: x.id })} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
+  const ab = elegida ?? turno?.id ?? null, ver = r.dias.find((q) => q.id === ab) ?? r.dias[0], esTurno = !elegida || elegida === turno?.id, esHoy = esTurno && turno?.cuando === 'hoy'
   // cuánto pesar, ya antes de empezar: según su última vez y solo con la sesión de hoy por hacer
-  const hecha = x.sesiones.some((s) => s.fecha === hoy() && s.fin && s.diaId === de?.id), consejo = (i: ItemSemana) => { const e = d.ejercicios.get(i.ejercicioId); return e && !hecha && !abierta && !aqui?.despues && !enPausa(x, hoy()) ? propuesta(i, e, ultimaVez(x.sesiones.filter((s) => s.fin && s.fecha < hoy()), e.id), 0, { descarga: !!aqui?.descarga }).texto : '' }
+  const consejo = (i: ItemSemana) => { const e = d.ejercicios.get(i.ejercicioId); return !sencilla && esHoy && !otra && e && !aqui?.despues && !enPausa(x, hoy()) ? propuesta(i, e, ultimaVez(x.sesiones.filter((s) => s.fin && s.fecha < hoy()), e.id), 0, { descarga: !!aqui?.descarga }).texto : '' }
   const foto = (q: typeof r.dias[number]) => { const n = q.dia ? ((q.dia - (new Date(hoy() + 'T12:00').getDay() || 7) + 7) % 7) : 0; return deDia(entera, entera.dias.find((z) => z.id === q.id) ?? q, d.ejercicios, { fecha: sumar(hoy(), n), persona: x.id, gusto: pref.fotos }).foto }
   const iniciar = async (id: string) => { const n = abierta?.id ?? await empezar(d, x, r.dias.find((q) => q.id === id)!); if (n) ir('/entreno/' + n) }
-  const ver = r.dias.find((q) => q.id === ab)
+  const cambia = (id: string) => { elige_(id); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: desliza() }) }, total = ver?.items.reduce((a, i) => a + i.series, 0) ?? 0, resto = r.dias.filter((q) => q.id !== ver?.id), pide = pedidos(x, d.charla(x.id), hoy()).filter((p) => !p.enviado && !p.toma).length
   return (
-    <Lamina titulo="Entreno" alto={abierta ? 50 : 44} toma={foto(ver ?? r.dias[0]!)} portada={<>
-        <header><h1>{aqui ? `Semana ${k + 1}` : 'Entreno'}</h1><p className="linea-datos"><b>{r.nombre}</b></p>{r.notas && <p className="suave">{r.notas}</p>}</header>
-        {abierta && <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>}</>}>
+    <Lamina titulo="Entreno" alto={abierta ? 34 : 38} toma={foto(ver ?? r.dias[0]!)} portada={<>
+        <header><h1>{abierta && esTurno ? abierta.nombre : ver?.nombre ?? 'Entreno'}</h1>
+          {ver && <p className="linea-datos num"><span><b>{ver.items.length}</b> {ver.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span>{total > 0 && <span><b>{minutosDe(ver.items)}</b> minutos</span>}</p>}
+          <p className="suave">{[abierta && esTurno ? 'A medias' : otra ? `Como será en la semana ${k + 1}` : ver && cuandoToca(esTurno ? turno?.fecha : undefined, ver.id, r), aqui && !otra ? tituloSemana(entera, k) : !aqui ? r.nombre : ''].filter(Boolean).join('. ')}.</p></header>
+        {abierta ? <Link href={'/entreno/' + abierta.id} className="boton principal lleno" data-son="abre">Seguir con {abierta.nombre}</Link>
+          : !otra && ver && ver.items.length > 0 && <button type="button" className={'boton lleno' + (esHoy ? ' principal' : '')} data-son="abre" onClick={() => void iniciar(ver.id)}>{esHoy ? `Empezar ${ver.nombre}` : `Hacer hoy ${ver.nombre}`}</button>}</>}>
       <div className="pila ancha">
-        <Semanas r={entera} k={k} pon={ponK} hoy={aqui} />
-        <ul className="lista">{r.dias.map((q) => (
-          <li key={q.id}>
-            <button type="button" className="fila-boton" aria-expanded={ab === q.id} onClick={() => ponAb(ab === q.id ? null : q.id)}><Toma foto={foto(q)} oculta medidas="64px" clase="toma-mini" /><span className="crece"><h2>{q.nombre}</h2><span className="suave chica">{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === de?.id && !otra && <span className="pastilla oro">Hoy</span>}</button>
-            {ab === q.id && <div className="pila detalle">
-              <ol className="pila junta">{q.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre">{ej && <BotonVideo ej={ej} foto />}<span className="crece"><b>{ej?.nombre}</b><br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span>{q.id === de?.id && !otra && consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{i.video && !otra && <BotonPedido item={i} redondo />}</li> })}</ol>
-              {!abierta && !otra && q.items.length > 0 && <button type="button" className="boton principal lleno" data-son="abre" onClick={() => void iniciar(q.id)}>Empezar {q.nombre}</button>}
-              {q.items.length > 0 && <Link href="/cuerpo" className="enlace">Ver en 3D los músculos de tu semana</Link>}
-            </div>}
-          </li>))}</ul>
-        <Pedidos />
-        <details className="tarjeta"><summary>Técnica y recursos</summary><Tecnica /></details>
+        {ver && <section className="pila junta" aria-label={ver.nombre}>
+          {(aqui?.nota ?? r.notas) && !otra && <p>{aqui?.nota ?? r.notas}</p>}
+          <ol className="pila junta">{ver.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre">{ej && <BotonVideo ej={ej} foto />}<span className="crece"><b>{ej?.nombre}</b><br /><span className="suave num chica">{sencilla ? resumenFacil(i) : resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span>{consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{i.video && !otra && <BotonPedido item={i} redondo />}</li> })}</ol>
+          <Link href="/cuerpo" className="enlace">Ver en 3D los músculos de tu semana</Link></section>}
+        {resto.length > 0 && <section className="pila junta"><h2>Los otros días</h2><ul className="lista">{resto.map((q) => (
+          <li key={q.id}><button type="button" className="fila-boton" onClick={() => cambia(q.id)}><Toma foto={foto(q)} oculta medidas="64px" clase="toma-mini" /><span className="crece"><b>{q.nombre}</b><span className="suave chica" style={{ display: 'block' }}>{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === turno?.id && turno.cuando === 'hoy' ? <span className="pastilla oro">Hoy</span> : <Trazo n="delante" />}</button></li>))}</ul></section>}
+        {aqui && <Mas t="Las semanas del bloque" q={`Vas por la ${aqui.k + 1} de ${aqui.n}`}><Semanas r={entera} k={k} pon={ponK} hoy={aqui} />{r.notas && aqui.nota && <p className="suave">{r.notas}</p>}</Mas>}
+        {pide > 0 && <Mas siempre t="Vídeos que te pide" q={`${pide} por mandar esta semana`}><Pedidos /></Mas>}
+        <Mas siempre t="Todos los ejercicios en 3D" q="Busca cualquiera y mira cómo se hace"><Tecnica /></Mas>
       </div>
     </Lamina>
   )
@@ -76,7 +82,7 @@ export function Entreno() {
 /** Si el plan de esa sesión ya no está, los ejercicios salen de lo que se registró */
 const deLoHecho = (s: Sesion): ItemSemana[] => [...new Set(series(s).map((q) => q.itemId))].map((id) => { const qs = series(s).filter((q) => q.itemId === id), rs = qs.map((q) => q.reps); return itemEn({ id, ejercicioId: qs[0]!.ejercicioId, series: qs.length, repMin: Math.min(...rs), repMax: Math.max(...rs), rir: Math.min(6, qs[0]!.rir ?? 1), descanso: 120 }) })
 export function EnCurso({ id }: { id: string }) {
-  const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar, celebrar, pref } = useMarco()
+  const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar, celebrar } = useMarco()
   const s = x.sesiones.find((q) => q.id === id), plan = x.planes.find((p) => p.id === s?.planId)?.contenido as Rutina | undefined
   const [cambios, ponCambios] = useState(() => leeCambios(id)), [cambia, ponCambia] = useState(false), /** los que hoy no se hacen porque molestan */ [saltados, ponSaltados] = useState<string[]>([])
   const pauta = useMemo(() => s ? (plan && rutinaEn(plan, s.fecha).dias.find((q) => q.id === s.diaId)?.items) ?? deLoHecho(s) : [], [plan, s?.diaId, s?.fecha]) // eslint-disable-line
@@ -84,24 +90,12 @@ export function EnCurso({ id }: { id: string }) {
   const items = useMemo(() => pauta.map((i) => { const id = cambios[i.id] ?? (s && series(s).filter((q) => q.itemId === i.id).at(-1)?.ejercicioId); return id && id !== i.ejercicioId && d.ejercicios.has(id) ? { ...i, ejercicioId: id } : i }), [pauta, cambios, s, d.ejercicios])
   const hechas = (i: ItemSemana) => s ? series(s).filter((q) => q.itemId === i.id) : []
   const [n, ponN] = useState(() => { const h = items.findIndex((i) => '#' + i.id === location.hash); if (h >= 0) return h; const p = items.findIndex((i) => hechas(i).length < i.series); return p < 0 ? 0 : p })
-  const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId), [fin, ponFin] = useState(false), [cartel, ponCartel] = useState(false)
+  const item = items[n], ej = item && d.ejercicios.get(item.ejercicioId), [fin, ponFin] = useState(false)
   useDespierta(!!s && !s.fin)
   if (!s) return <Lamina titulo="Entreno"><h1>Este entreno no está en el dispositivo</h1><Link href="/entreno" className="enlace">Volver a la rutina</Link></Lamina>
-  const total = series(s).length
-  const terminar = async (esfuerzo?: number) => { descanso.parar(); const ps = premiosDe(x, d.ejercicios, s); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(esfuerzo && { esfuerzo }) })) { olvidaCambios(s.id); avisar('Entreno guardado.'); ir('/hoy'); if (ps.length) celebrar(ps) } }
+  const terminar = async (c: { esfuerzo?: number; nota?: string; molestia?: boolean } = {}) => { descanso.parar(); const ps = premiosDe(x, d.ejercicios, s); if (await editarSesion(d, x, s, { fin: s.fin ?? Date.now(), ...(c.esfuerzo && { esfuerzo: c.esfuerzo }), ...(c.nota && { nota: c.nota }) })) { if (c.molestia && d.ampliado(x.id)) void guardarDia(d, x, s.fecha, { molestia: true }); olvidaCambios(s.id); avisar('Entreno guardado.'); ir('/hoy'); if (ps.length) celebrar(ps) } }
   const oro = oroDe(items, d.ejercicios, (i) => Math.min(1, hechas(i).length / i.series))
-  if (fin || !item || !ej) return (
-    <Lamina titulo="Terminar entreno" ancho={520} alto={62} toma={elige(['hecho'], { fecha: s.fecha, persona: x.id, gusto: pref.fotos, hueco: s.previstas })} portada={<><h1 className="medio">{total >= s.previstas ? 'Entreno completo' : `Te ${s.previstas - total === 1 ? 'falta' : 'faltan'} ${s.previstas - total} series`.replace(/ 1 series$/, ' 1 serie')}</h1><Balance s={s} /></>}>
-      <div className="pila ancha">
-        <Comparado s={s} /><AlCerrar s={s} />
-        <header className="pila junta"><h2>¿Cuánto te ha costado?</h2><p className="suave">De 1, muy fácil, a 10, el máximo. Al elegir se cierra el entreno.</p></header>
-        <div className="esfuerzo">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" className={'boton' + (s.esfuerzo === i + 1 ? ' principal' : '')} onClick={() => void terminar(i + 1)}>{i + 1}</button>)}</div>
-        {total > 0 && <button type="button" className="boton lleno" onClick={() => ponCartel(true)}><Trazo n="compartir" />Compartir en una imagen</button>}
-        <div className="fila"><button type="button" className="boton crece" onClick={() => ponFin(false)}>Volver</button><button type="button" className="boton crece" onClick={() => void terminar()}>Terminar sin valorar</button></div>
-      </div>
-      {cartel && <Cartel e={{ nombre: s.nombre, fecha: s.fecha, series: total, kilos: Math.round(kilosDe(series(s), d.ejercicios)), marcas: marcasDe(s, x, d.ejercicios).map((z) => ({ nombre: d.ejercicios.get(z.ejercicioId)?.nombre ?? 'Ejercicio', serie: textoSerie(z, d.ejercicios.get(z.ejercicioId)) })), oro }} cerrar={() => ponCartel(false)} />}
-    </Lamina>
-  )
+  if (fin || !item || !ej) return <Final s={s} oro={oro} volver={() => ponFin(false)} terminar={terminar} />
   const propio = d.ejercicios.get(pauta[n]!.ejercicioId) ?? ej
   const siguiente = (sin = saltados) => { const falta = (i: ItemSemana) => !sin.includes(i.id) && hechas(i).length < i.series, p = items.findIndex((i, k) => k > n && falta(i)), q = p >= 0 ? p : items.findIndex((i, k) => k !== n && falta(i)); if (q >= 0) ponN(q); else ponFin(true) }
   return <><Registro key={item.id + ej.id} enVezDe={propio.id !== ej.id ? propio.nombre : undefined} cambiar={() => ponCambia(true)} semana={plan ? semanaBloque(plan, s.fecha) : null} inicio={plan?.bloque?.inicio} oro={oro} item={item} ej={ej} hechas={hechas(item)} sesion={s} n={n} de={items.length} ir={ponN} terminar={() => ponFin(true)}
@@ -109,11 +103,32 @@ export function EnCurso({ id }: { id: string }) {
     {cambia && <Cambio ej={ej} propio={propio} hoy={new Set(items.map((i) => i.ejercicioId))} sesion={s} cerrar={() => ponCambia(false)} saltar={() => { const q = [...saltados, item.id]; ponSaltados(q); ponCambia(false); siguiente(q) }} elegir={(id) => { ponCambios(guardaCambio(s.id, item.id, id)); ponCambia(false); avisar(id === propio.id ? 'Vuelves al de tu rutina.' : `Hoy, ${d.ejercicios.get(id)?.nombre.toLowerCase()}.`) }} />}</>
 }
 
+/** El final: qué se ha hecho, dos preguntas y lo siguiente. Nada se cierra hasta pulsar «Terminar». */
+function Final({ s, oro, volver, terminar }: { s: Sesion & { id: string }; oro: Oro; volver: () => void; terminar: (c?: { esfuerzo?: number; nota?: string; molestia?: boolean }) => Promise<void> }) {
+  const { d, x } = useSujeto(), { pref } = useMarco(), { sencilla } = useDetalle(), [cartel, ponCartel] = useState(false), [esf, ponEsf] = useState(s.esfuerzo ?? 0), [duele, ponDuele] = useState<'no' | 'si' | ''>(''), [nota, ponNota] = useState(s.nota ?? ''), [va, ocupa] = useState(false), [escribe, ponEscribe] = useState(!!s.nota)
+  const total = series(s).length, faltan = s.previstas - total, r = x.rutina?.contenido, sig = r ? sesionDeTurno(r, hoy(), undefined, s.diaId) : null, nom = sig && r!.dias.find((q) => q.id === sig.id)?.nombre
+  const cierra = () => { ocupa(true); void terminar({ ...(esf && { esfuerzo: esf }), ...(nota.trim() && { nota: nota.trim() }), molestia: duele === 'si' }).finally(() => ocupa(false)) }
+  return (
+    <Lamina titulo="Terminar entreno" ancho={520} alto={34} toma={elige(['hecho'], { fecha: s.fecha, persona: x.id, gusto: pref.fotos, hueco: s.previstas })} portada={<><header><h1 className="medio">{faltan <= 0 ? `${s.nombre}, completo` : faltan === 1 ? 'Te falta 1 serie' : `Te faltan ${faltan} series`}</h1>{faltan > 0 && <p className="suave">Si hoy lo dejas aquí, no hace falta que las recuperes otro día.</p>}</header><Balance s={s} /></>}
+      pie={<div className="fila"><button type="button" className="boton chico" onClick={volver}>Volver</button><button type="button" className="boton principal chico crece" disabled={va} onClick={cierra}>Terminar</button></div>}>
+      <div className="pila ancha">
+        <section className="pila junta"><div className="fila entre"><h2>¿Cuánto te ha costado?</h2><span className="suave chica">{esf ? esf >= 10 ? 'Al máximo' : esf >= 8 ? 'Duro' : esf >= 5 ? 'Normal' : 'Suave' : 'Opcional'}</span></div>
+          <div className="esfuerzo" role="group" aria-label="Esfuerzo, de 1 a 10">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" aria-pressed={esf === i + 1} className={'boton' + (esf === i + 1 ? ' principal' : '')} onClick={() => ponEsf(esf === i + 1 ? 0 : i + 1)}>{i + 1}</button>)}</div></section>
+        <section className="pila junta"><h2>¿Alguna molestia?</h2><Segmento nombre="Alguna molestia" v={duele as 'no'} op={[['no', 'No'], ['si', 'Sí']]} alCambiar={ponDuele} />
+          {!(duele === 'si' || escribe) ? <button type="button" className="enlace" onClick={() => ponEscribe(true)}>Añadir una nota</button> : <label className="campo"><span>{duele === 'si' ? 'Dónde y en qué ejercicio' : 'Algo que tu preparador deba saber'}</span><textarea maxLength={1000} rows={2} value={nota} onChange={(e) => ponNota(e.target.value)} /></label>}{duele === 'si' && <p className="suave chica">Tu preparador lo verá. Si es fuerte o no se va, consulta a un profesional sanitario.</p>}</section>
+        {sencilla ? <Mas t="Cómo te ha ido" q="Frente a la última vez y lo que ganas en Arena"><Comparado s={s} /><AlCerrar s={s} /></Mas> : <><Comparado s={s} /><AlCerrar s={s} /></>}
+        {nom && sig?.fecha && <p className="suave">Lo siguiente es <b>{nom}</b>, {cuandoToca(sig.fecha, sig.id, r!).toLowerCase()}.</p>}
+        {total > 0 && <button type="button" className="boton lleno" onClick={() => ponCartel(true)}><Trazo n="compartir" />Compartir en una imagen</button>}
+      </div>
+      {cartel && <Cartel e={{ nombre: s.nombre, fecha: s.fecha, series: total, kilos: Math.round(kilosDe(series(s), d.ejercicios)), marcas: marcasDe(s, x, d.ejercicios).map((z) => ({ nombre: d.ejercicios.get(z.ejercicioId)?.nombre ?? 'Ejercicio', serie: textoSerie(z, d.ejercicios.get(z.ejercicioId)) })), oro }} cerrar={() => ponCartel(false)} />}
+    </Lamina>
+  )
+}
 /** Lo que se ha movido hoy, contando hacia arriba mientras la estatua da una vuelta */
 function Balance({ s }: { s: Parameters<typeof ponerSerie>[2] }) {
-  const { d, x } = useSujeto(), q = series(s), kg = kilosDe(q, d.ejercicios), marcas = marcasDe(s, x, d.ejercicios).length
+  const { d, x } = useSujeto(), q = series(s), kg = kilosDe(q, d.ejercicios), marcas = marcasDe(s, x, d.ejercicios).length, min = Math.round(((s.fin ?? Date.now()) - s.inicio) / 60000)
   useEffect(() => { sonar('final'); motor.gira(360); const h = [500, 1900].map((t, i) => setTimeout(() => motor.destello(!i), t)); return () => h.forEach(clearTimeout) }, [])
-  return <dl className="resumen"><div><dt>Series</dt><dd><Cuenta v={q.length} /></dd></div><div><dt>Kilos movidos</dt><dd><Cuenta v={Math.round(kg)} /></dd></div>{marcas > 0 && <div><dt>{marcas === 1 ? 'Marca nueva' : 'Marcas nuevas'}</dt><dd className="oro"><Cuenta v={marcas} /></dd></div>}</dl>
+  return <dl className="resumen"><div><dt>Series</dt><dd><Cuenta v={q.length} /></dd></div>{min > 0 && min < 300 && <div><dt>Minutos</dt><dd><Cuenta v={min} /></dd></div>}<div><dt>Kilos movidos</dt><dd><Cuenta v={Math.round(kg)} /></dd></div>{marcas > 0 && <div><dt>{marcas === 1 ? 'Marca nueva' : 'Marcas nuevas'}</dt><dd className="oro"><Cuenta v={marcas} /></dd></div>}</dl>
 }
 
 type Valores = Record<Campo, number | null>

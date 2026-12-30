@@ -25,17 +25,21 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'Cada fecha recoge sus series, con carga, repeticiones y RIR. Ciérralo.', en: 'boton:Cerrar', haz: 'pulsa' },
     { t: 'Al acabar el trabajo previsto, cierra la sesión.', pq: 'Puede cerrarse con series pendientes. Quedarán como no hechas, que también es información útil para tu preparador.', en: 'boton:Terminar entreno', haz: 'pulsa', hasta: 'boton:7' },
     { t: 'Valora la sesión en conjunto, de 1 a 10. En esta práctica, 7.', pq: 'Es una medida distinta del RIR: recoge la fatiga global, no la de una serie.', en: 'boton:7', haz: 'pulsa' },
+    { t: 'Indica si has tenido alguna molestia. Si respondes que sí, se abre una casilla para decir dónde.', en: 'boton:No', haz: 'pulsa' },
+    { t: 'Nada queda cerrado hasta que pulsas Terminar.', en: 'boton:Terminar', haz: 'pulsa' },
   ], criterio: 'Un registro sirve si otra persona puede reconstruir la serie con él: carga, repeticiones reales y margen.', error: 'Copiar las repeticiones de la pauta en lugar de las hechas.' },
 
   { id: 'leer-rutina', t: 'Interpretar la rutina', s: 'Qué indica cada línea de la programación.', desde: '/entreno', sale: EN, claves: 'plan rutina ejercicios series ver dias torso pierna', pasos: [
-    { t: 'Arriba, la semana del bloque en la que estás y cuántas quedan.', en: 'titulo:Semana 4' },
+    { t: 'Se abre siempre en la sesión que toca: la que tienes a medias, la de hoy o la próxima. Debajo, ejercicios, series y tiempo aproximado.', en: 'titulo:Torso A' },
+    { t: 'Despliega las semanas del bloque.', en: 'boton:Las semanas del bloque', haz: 'pulsa', opcional: true },
     { t: 'Cada barra es una semana. Su altura representa las series totales.', pq: 'Permite anticipar las semanas de más trabajo y la de descarga.', en: 'boton:semana 4' },
-    { t: 'Los días se ordenan según tu calendario. Abre Pierna A.', en: 'boton:Pierna A', haz: 'pulsa' },
-    { t: 'Cada ejercicio indica series × repeticiones y RIR. «4 × 6–8 RIR 1» son cuatro series de entre 6 y 8 repeticiones, dejando una en reserva.', en: 'titulo:Pierna A' },
+    { t: 'Los demás días están debajo. Abre Pierna A.', en: 'boton:Pierna A', haz: 'pulsa' },
+    { t: 'Cada ejercicio indica series × repeticiones y RIR. En la vista completa verás «4 × 6–8 RIR 1»: cuatro series de entre 6 y 8 repeticiones, dejando una en reserva. En la sencilla se lee «4 series de 6 a 8» y el RIR aparece al entrenar.', en: 'titulo:Pierna A' },
     { t: 'La pauta es «3 × 10–12 RIR 2». Completas 12 y podías hacer 4 más. ¿Cómo ha quedado la serie?', pregunta: { op: ['Correcta: he llegado a 12', 'Demasiado ligera', 'Demasiado pesada'], bien: 1, porque: 'Has cumplido repeticiones, pero con RIR 4 en vez de 2. La carga se queda corta.' } },
   ], criterio: 'La pauta tiene dos condiciones, repeticiones y RIR. Una serie se ajusta cuando cumple las dos.' },
 
   { id: 'semanas-bloque', t: 'Semanas y bloque de entrenamiento', s: 'Cómo evoluciona la exigencia a lo largo del bloque.', desde: '/entreno', nivel: 2, claves: 'mesociclo bloque semana fase consolidacion pico progresion', pasos: [
+    { t: 'Despliega las semanas del bloque.', en: 'boton:Las semanas del bloque', haz: 'pulsa', opcional: true },
     { t: 'Consulta la semana 1.', en: 'boton:semana 1', haz: 'pulsa' },
     { t: 'Es la semana de referencias: se fijan las cargas de partida con margen amplio.', en: 'titulo:Semana 1 de 6' },
     { t: 'Ahora la semana 5.', en: 'boton:semana 5', haz: 'pulsa' },
@@ -262,7 +266,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   ], criterio: 'Empieza siempre por el lado más débil.' },
 
   { id: 'descarga', t: 'Semana de descarga', s: 'Qué cambia y por qué conviene respetarla.', desde: '/entreno', mundo: 'descarga', nivel: 2, sale: ['/entreno'], claves: 'descarga deload recuperar semana suave', pasos: [
-    { t: 'Esta práctica te sitúa en la semana de descarga.', en: 'titulo:Semana 6' },
+    { t: 'Esta práctica te sitúa en la semana de descarga. Despliega las semanas del bloque.', en: 'boton:Las semanas del bloque', haz: 'pulsa', opcional: true },
     { t: 'Hay menos series y el RIR es más alto. La carga puede ser similar.', en: 'titulo:Semana 6 de 6' },
     { t: 'Te sientes muy bien a mitad de la descarga. ¿Qué haces?', pregunta: { op: ['Probar un máximo', 'Mantener lo previsto', 'Añadir las series que faltan'], bien: 1, porque: 'Encontrarse bien es el efecto buscado. Gastarlo ahora anula su propósito.' } },
   ], criterio: 'Una semana de descarga no hace perder masa ni fuerza. Permite empezar el siguiente bloque recuperado.' },
@@ -270,8 +274,9 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   { id: 'terminar', t: 'Cerrar la sesión', s: 'Finalizar, valorar el esfuerzo y leer el resumen.', desde: '/hoy', previa: [...LISTO, ...pon('72.5', '8'), serie('1')], sale: EN, claves: 'terminar acabar finalizar resumen sesion', pasos: [
     { t: 'Cierra el entrenamiento.', en: 'boton:Terminar entreno', haz: 'pulsa', hasta: 'boton:8' },
     { t: 'El encabezado indica las series pendientes, si las hay.', en: 'titulo:Te faltan' },
-    { t: 'Debajo, la comparación con la última vez que hiciste esta sesión.', en: ['titulo:Frente a la última vez'], opcional: true },
-    { t: 'Valora la sesión con un 8. Al elegir, se cierra.', en: 'boton:8', haz: 'pulsa' },
+    { t: 'Valora la sesión con un 8. Es opcional y se puede cambiar.', en: 'boton:8', haz: 'pulsa' },
+    { t: 'Abre «Cómo te ha ido» para compararte con la última vez.', en: 'boton:Cómo te ha ido', haz: 'pulsa', opcional: true },
+    { t: 'Cierra la sesión.', en: 'boton:Terminar', haz: 'pulsa' },
   ], criterio: 'Valora la sesión completa: 5 es moderada, 7 dura con margen, 9 casi máxima.', error: 'Dejar la sesión abierta. Sin cerrar, tu preparador no la ve terminada.' },
 
   { id: 'retomar', t: 'Recuperar una sesión interrumpida', s: 'Continuar donde la dejaste.', desde: '/hoy', mundo: 'a-medias', sale: ['/hoy', '/entreno'], claves: 'recuperar sesion retomar seguir continuar cerre la app', pasos: [

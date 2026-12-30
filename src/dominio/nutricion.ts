@@ -131,3 +131,5 @@ export function balance(x: Expediente, ref: string, al: Alimentos, n = 7): Balan
   const con = dias.length, md = (q: (d: (typeof dias)[number]) => number, l = dias) => l.length ? l.reduce((a, d) => a + q(d), 0) / l.length : 0, cm = dias.filter((d) => d.meta)
   return { con, de: n, dias, media: con ? { kcal: md((d) => d.v.kcal), p: md((d) => d.v.p), h: md((d) => d.v.h), g: md((d) => d.v.g) } : null, meta: cm.length ? { kcal: md((d) => d.meta!.kcal, cm), p: md((d) => d.meta!.p, cm), h: md((d) => d.meta!.h, cm), g: md((d) => d.meta!.g, cm) } : null, kcalBien: cm.filter((d) => d.bien).length, protBien: cm.filter((d) => d.v.p >= d.meta!.p * 0.9).length }
 }
+/** De las que faltan, la que toca a esta hora: hasta dos horas después de la suya sigue siendo «ahora». Si ya han pasado todas, la última. */
+export const tocaComer = <C extends { hora: string }>(faltan: C[], ahora: string): C | undefined => { const m = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3, 5), t = m(ahora); return faltan.find((c) => !c.hora || m(c.hora) + 120 >= t) ?? faltan.at(-1) }

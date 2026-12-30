@@ -1,3 +1,4 @@
+import { IDS_PERFIL } from './vista.ts'
 import { diasEntre } from './fechas.ts'
 import { MAX_PAUSA } from './pausas.ts'
 import type { Clase, Figura, Pausa } from './tipos.ts'
@@ -109,6 +110,7 @@ const ESQUEMAS: Record<Clase, V> = {
     objetivo: txt(300), alta: fecha, nacimiento: opc(nro(1920, 2020)), alturaCm: opc(nro(100, 230)), limitaciones: opc(txt(1000)), sexo: opc(uno('hombre', 'mujer')),
     ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha), diaRevision: opc(nro(1, 7)), servicio: opc(uno('completo', 'entreno', 'dieta')),
     metas: opc(obj({ agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 30000)), peso: opc(nro(25, 350)), inicio: opc(fecha), cada: opc(nro(0, 26)) })),
+    vista: opc(obj({ perfil: opc(uno(...IDS_PERFIL)), detalle: opc(uno('sencilla', 'completa')) })),
   }),
   plan,
   sesion: obj({

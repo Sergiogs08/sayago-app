@@ -511,3 +511,13 @@ export function revisionPendiente(x: Expediente, ref: string): string | null {
   const s = diaSemana(ref) >= (x.ficha.diaRevision ?? 7) ? lunes(ref) : sumar(lunes(ref), -7), desde = conPlanDesde(x)
   return !desde || s < lunes(desde) || diasPausa(x, s, sumar(s, 6)) > 3 || x.revisiones.some((r) => r.semana === s) ? null : s
 }
+
+/** Lo que dura un día de la rutina: series, su descanso y unos 45 segundos por serie, redondeado a cinco minutos */
+export const minutosDe = (items: { series: number; descanso: number }[]) => Math.round(items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5
+/** Qué sesión se enseña al entrar: la que está abierta, la de hoy, o la próxima que toca. Hoy y Entreno preguntan aquí para no decir cosas distintas. */
+export function sesionDeTurno(r: Rutina, f: string, abierta?: string, hechaHoy?: string): { id: string; cuando: 'abierta' | 'hoy' | 'proxima' | 'libre'; fecha?: string } | null {
+  if (abierta && r.dias.some((d) => d.id === abierta)) return { id: abierta, cuando: 'abierta' }
+  const hoyToca = planDeHoy(r, f); if (hoyToca && hoyToca.id !== hechaHoy) return { id: hoyToca.id, cuando: 'hoy', fecha: f }
+  for (let n = 1; n <= 7; n++) { const q = sumar(f, n), d = planDeHoy(r, q); if (d) return { id: d.id, cuando: 'proxima', fecha: q } }
+  return r.dias[0] ? { id: r.dias[0].id, cuando: 'libre' } : null
+}

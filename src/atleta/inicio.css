@@ -12,8 +12,15 @@
 .sg-cal [aria-pressed=true]{background:var(--accion);color:var(--sobre);box-shadow:none}
 @media(max-height:700px){.hoja[aria-label=Hoy] .portada-texto h1{font-size:34px}}
 
-/* lo del día en una sola lista: qué es, cómo va y el gesto para anotarlo */
-.del-dia li{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 0}.del-dia .crece{display:grid;gap:2px}.del-dia strong{font-size:21px;font-weight:700;font-stretch:74%;white-space:nowrap}.del-dia .boton{min-width:96px;flex:none}
+/* lo que se anota cada día: cada casilla entera es el botón */
+.registros{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.registros button{position:relative;overflow:hidden;width:100%;min-height:92px;padding:12px 14px 14px;border-radius:var(--r2);display:grid;align-content:center;gap:2px;text-align:left;background:color-mix(in srgb,var(--tinta) 6%,transparent);color:var(--tinta)}
+.registros span{font-size:15px;font-weight:600}.registros b{font-size:24px;line-height:1.1;font-weight:700;font-stretch:78%}.registros button:not([data-hecho]) b{color:var(--media)}.registros small{font-size:13px}
+.registros i{position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--fuego) calc(var(--k)*100%),color-mix(in srgb,var(--tinta) 12%,transparent) 0)}
+.comida-hoy{display:flex;align-items:center;gap:14px}.comida-hoy a{display:grid;gap:3px;min-height:52px;align-content:center;color:inherit;text-decoration:none}.comida-hoy .suave{line-height:1.35}.comida-hoy h2 .suave{font-weight:500}.comida-hoy .boton{flex:none;min-width:88px}
+.mas-de .fila-boton{min-height:60px}.mas-de .fila-boton .suave{display:block}.mas-de .fila-boton svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2;transition:rotate .2s}.mas-de [aria-expanded=true] svg{rotate:90deg}.mas-dentro{padding-top:12px}
 .espera-hoy svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2}
+
+:where(.fila-boton)>svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fila-boton.baja{min-height:56px}.fila-boton.baja svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2}
 .ejes li>*{width:100%;min-height:48px;padding:8px 0;display:flex;align-items:center;gap:12px;text-align:left;font-weight:560;line-height:1.3}.ejes [data-hecho]{color:var(--media)}
+.ordena li{display:flex;align-items:center;gap:4px;min-height:54px}.ordena .icono svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.ordena .icono:disabled{opacity:.25}

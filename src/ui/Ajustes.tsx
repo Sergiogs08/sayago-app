@@ -7,7 +7,8 @@ import { hoy } from '../dominio/fechas.ts'
 import { SeccionAvisos } from './Avisos.tsx'
 import { SeccionInstalar } from './Instalar.tsx'
 import { EnlacePrivacidad, FormResponsable, Quien, useResponsable } from './Privacidad.tsx'
-import { useMarco } from './contexto.tsx'
+import { useMarco, useSujeto } from './contexto.tsx'
+import { detalleDe, IDS_REGISTRO, REGISTROS, registrosDe, type Registro } from '../dominio/vista.ts'
 import { Trazo } from './iconos.tsx'
 import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
 
@@ -26,6 +27,17 @@ function FormClave({ listo }: { listo: () => void }) {
     <Clave rotulo="Contraseña actual" v={actual} alCambiar={ponA} />
     <Clave rotulo="Contraseña nueva, 10 caracteres o más" v={nueva} alCambiar={ponN} nueva />
     {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : 'Guardar contraseña'}</button></form>
+}
+
+/** Cuánto se enseña y qué se anota en Hoy. Sin tocar nada, lo que le ha recomendado su preparador. */
+function ComoLoVes() {
+  const { pref, ponerPref } = useMarco(), { d, x } = useSujeto(), amp = d.ampliado(x.id), rec = detalleDe(x.ficha), ve = detalleDe(x.ficha, pref.vista), van = registrosDe(x.ficha, pref.registros, 8, true), fuera = IDS_REGISTRO.filter((r) => !van.includes(r)), pon = (registros: Registro[]) => ponerPref({ registros }), sec = useRef<HTMLElement>(null)
+  useEffect(() => { if (new URLSearchParams(location.search).get('ver') === 'hoy') sec.current?.scrollIntoView({ block: 'center' }) }, [])
+  const sube = (i: number, a: number) => { const q = [...van], [r] = q.splice(i, 1); q.splice(i + a, 0, r!); pon(q) }
+  return <><section className="pila"><header><h2>Cuánto quieres ver</h2><p className="suave chica">{ve === 'sencilla' ? 'Lo que tienes que hacer. Lo demás se abre con un toque.' : 'También cifras, análisis y herramientas.'}{ve === rec ? ' Es la que te recomienda tu preparador.' : ''}</p></header><Segmento nombre="Cuánto quieres ver" v={ve} op={[['sencilla', 'Sencilla'], ['completa', 'Completa']]} alCambiar={(vista) => ponerPref({ vista })} /></section>
+    <section className="pila junta" ref={sec}><div className="fila entre"><h2>Qué anotas en Hoy</h2>{pref.registros && <button type="button" className="enlace" onClick={() => ponerPref({ registros: undefined })}>Como venía</button>}</div>
+      <ul className="lista ordena">{van.map((r, i) => <li key={r}><label className="marcar crece"><input type="checkbox" checked disabled={van.length === 1} onChange={() => pon(van.filter((q) => q !== r))} /><i /><span>{REGISTROS[r]}{!amp && r !== 'peso' && r !== 'pasos' && <span className="suave chica"> (necesita tu permiso)</span>}</span></label><button type="button" className="icono" aria-label={`Subir ${REGISTROS[r].toLowerCase()}`} disabled={!i} onClick={() => sube(i, -1)}><Trazo n="arriba" /></button><button type="button" className="icono" aria-label={`Bajar ${REGISTROS[r].toLowerCase()}`} disabled={i === van.length - 1} onClick={() => sube(i, 1)}><Trazo n="abajo" /></button></li>)}
+        {fuera.map((r) => <li key={r}><label className="marcar crece"><input type="checkbox" checked={false} onChange={() => pon([...van, r])} /><i /><span className="suave">{REGISTROS[r]}</span></label></li>)}</ul></section></>
 }
 
 export function Ajustes() {
@@ -47,6 +59,7 @@ export function Ajustes() {
         {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
         {!prep&&<ul className="lista" aria-label="Mi asesoría"><li><Link className="fila-boton baja" href="/mensajes"><b className="crece">Mensajes con tu preparador</b><Trazo n="delante" /></Link></li><li><Link className="fila-boton baja" href="/revision/cambios"><b className="crece">Qué ha cambiado en tu plan</b><Trazo n="delante" /></Link></li></ul>}
         {!prep && <Segmento nombre="Apartados del perfil" v={String(seccion) as '0' | '1' | '2'} op={[['0', 'Preferencias'], ['1', 'Cuenta'], ['2', 'Ayuda']]} alCambiar={(v) => elegirSeccion(+v)} />}
+        {!prep && seccion === 0 && <ComoLoVes />}
         {(prep||seccion===0)&&<><section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>{!prep && <section className="pila"><header><h2>Fotos</h2><p className="suave chica">Quién sale en las de tus entrenos.</p></header><Segmento nombre="Quién sale en las fotos" v={pref.fotos} op={[['variado', 'Variado'], ['hombre', 'Hombres'], ['mujer', 'Mujeres'], ['material', 'Material']]} alCambiar={(fotos) => ponerPref({ fotos })} /></section>}
         <section className="pila"><div className="fila entre"><div className="crece"><h2>Animaciones</h2><p className="suave chica">Giros de la figura y cambios de pantalla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Animaciones" v={pref.movimiento} op={SINO} alCambiar={(movimiento) => ponerPref({ movimiento })} /></div></div>
           <div className="fila entre"><div className="crece"><h2>Sonidos</h2><p className="suave chica">Botones, series, marcas y fin del descanso. En iPhone, el modo silencio también los calla.</p></div><div style={{ width: 150, flex: 'none' }}><Segmento nombre="Sonido" v={pref.sonido ? 'auto' : 'no'} op={SINO} alCambiar={(s) => ponerPref({ sonido: s === 'auto' })} /></div></div></section>

@@ -1,3 +1,4 @@
+import type { Detalle, Perfil } from './vista.ts'
 export type Rol = 'preparador' | 'atleta'
 export interface Usuario { id: string; rol: Rol; nombre: string; atletaId: string | null }
 
@@ -60,6 +61,8 @@ export interface Atleta {
   diaRevision?: number
   /** Objetivos del seguimiento. Los pasos van aparte, en `pasos`. */
   metas?: Metas
+  /** Cómo ve la app. Sin fijar, sale de su nivel y su fase. */
+  vista?: { perfil?: Perfil; detalle?: Detalle }
 }
 export interface Metas { /** litros al día */ agua?: number; /** horas por noche */ sueno?: number; /** kcal por semana */ cardio?: number; /** peso al que se quiere llegar */ peso?: number; /** día del primer control de medidas; sin él, el del alta */ inicio?: string; /** semanas entre controles; 0 = sin medidas */ cada?: number }
 

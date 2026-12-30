@@ -19,7 +19,7 @@ export function Lamina({ titulo, ancho, pie, pose, portada, heroe, arriba, toma,
   )
   if (toma) return (
     <main className="hoja con" aria-label={titulo} style={{ ['--portada' as string]: alto + 'svh', ...(ancho && { ['--ancho' as string]: ancho + 'px' }) }}>
-      <div className="cuerpo-hoja"><section className="portada con-toma"><Toma foto={toma} prisa /><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>
+      <div className="cuerpo-hoja"><section className="portada con-toma" data-corta={alto <= 40 || undefined}><Toma foto={toma} prisa /><div className="portada-texto">{portada}</div></section><div className="losa-hoja"><div className="entra">{children}</div></div></div>{pie && <div className="pie-hoja">{pie}</div>}
     </main>
   )
   if (pose) return (

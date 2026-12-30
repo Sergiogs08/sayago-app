@@ -42,6 +42,7 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Tienes ganas de entrenar el día libre. ¿Qué conviene?', pregunta: { op: ['Repetir la sesión de ayer', 'Caminar y consultar antes de añadir trabajo'], bien: 1, porque: 'El descanso forma parte del plan: es cuando te recuperas del estímulo anterior.' } },
     ], criterio: 'Entrenar más de lo previsto no suma ni en tu plan ni en Arena.' },
     { id: 'empezar-ejercicio', t: 'Empezar por un ejercicio distinto', s: 'Cuando la máquina está ocupada.', desde: '/hoy', sale: [...HOY, ...SESION], claves: 'orden maquina ocupada empezar otro ejercicio cambiar orden', pasos: [
+      { t: 'Toca el día de hoy en tu semana para ver sus ejercicios.', en: 'boton:Torso A', haz: 'pulsa', opcional: true },
       { t: 'El press banca está ocupado. Empieza por el press inclinado: tócalo en la lista de hoy.', en: 'boton:Press inclinado', haz: 'pulsa', hasta: 'boton:Ejercicio siguiente' },
       { t: 'La sesión se abre directamente en él. Los demás siguen en su sitio.', en: 'titulo:Press inclinado' },
       { t: 'Vuelve al que te falta cuando quede libre.', en: 'boton:Ejercicio anterior' },
@@ -49,8 +50,8 @@ export const MAS: Record<string, Leccion[]> = {
   ],
   entreno: [
     { id: 'otro-dia', t: 'Entrenar en un día distinto', s: 'Adelantar o retrasar una sesión.', desde: '/entreno', sale: [...HOY, '/entreno'], claves: 'adelantar retrasar mover cambiar dia sesion otro dia', pasos: [
-      { t: 'Hoy toca Torso A, pero quieres hacer Torso B. Ábrelo.', en: 'boton:Torso B', haz: 'pulsa', hasta: 'boton:Empezar Torso B' },
-      { t: 'Cualquier sesión se puede empezar el día que quieras.', en: 'boton:Empezar Torso B' },
+      { t: 'Hoy toca Torso A, pero quieres hacer Torso B. Ábrelo.', en: 'boton:Torso B', haz: 'pulsa', hasta: 'boton:Hacer hoy Torso B' },
+      { t: 'Cualquier sesión se puede empezar el día que quieras.', en: 'boton:Hacer hoy Torso B' },
       { t: 'Ayer hiciste pierna y mañana no puedes entrenar. ¿Qué adelantas hoy?', pregunta: { op: ['Otra de pierna', 'Una de torso'], bien: 1, porque: 'Conviene no repetir los mismos músculos dos días seguidos.' } },
     ], criterio: 'Mover una sesión es mejor que perderla. Hacer dos en un día, casi nunca.' },
     { id: 'propuesta-carga', t: 'De dónde sale la carga propuesta', s: 'Qué mira la app y cuándo no hacerle caso.', desde: '/hoy', previa: LISTO, sale: SESION, nivel: 2, claves: 'carga recomendada propuesta cuanto peso pongo sugerida live coach', pasos: [
@@ -73,8 +74,8 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Ocurre tres sesiones seguidas. ¿A quién se lo cuentas?', pregunta: { op: ['A nadie: ya pasará', 'A tu preparador, con lo que has dormido y comido'], bien: 1, porque: 'Un día malo no significa nada. Tres seguidos piden revisar descanso, comida o volumen.' } },
     ], criterio: 'Un mal día se registra tal cual. Mareo, dolor en el pecho o dolor intenso: se para y se consulta con un médico.' },
     { id: 'recursos', t: 'Tu técnica, desde la rutina', s: 'Correcciones y ejercicios a mano antes de entrenar.', desde: '/entreno', sale: ['/entreno'], claves: 'tecnica recursos indicaciones material repasar', pasos: [
-      { t: 'Al final de la rutina hay un apartado de técnica. Ábrelo.', en: 'boton:Técnica y recursos', haz: 'pulsa' },
-      { t: 'Reúne lo necesario para repasar la ejecución sin salir de la rutina.', en: 'boton:Técnica y recursos' },
+      { t: 'Al final de la rutina están todos los ejercicios. Ábrelo.', en: 'boton:Todos los ejercicios en 3D', haz: 'pulsa' },
+      { t: 'Reúne lo necesario para repasar la ejecución sin salir de la rutina.', en: 'boton:Todos los ejercicios en 3D' },
     ], criterio: 'Repasa una sola indicación por ejercicio. Con cinco en la cabeza no se cumple ninguna.' },
   ],
   nutricion: [

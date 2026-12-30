@@ -38,14 +38,14 @@ export function Agua({ fecha }: { fecha: string }) {
   )
 }
 /** Peso del día frente a la media de la semana, que es lo que cuenta */
-export function Peso({ fecha }: { fecha: string }) {
+export function Peso({ fecha, listo }: { fecha: string; listo?: () => void }) {
   const { d, x } = useSujeto(), dd = x.dias.find((q) => q.fecha === fecha), [peso, pon] = useState<number | null>(null), md = mediaMovil(pesos(x.dias.filter((q) => q.fecha <= fecha))), m = md.at(-1), a = md.findLast((q) => q.fecha <= sumar(fecha, -7))
   const ult = dd?.peso ?? pesos(x.dias.filter((q) => q.fecha < fecha)).at(-1)?.v ?? null, v = peso ?? ult, hecho = !!dd?.peso && (peso === null || peso === dd.peso), mover = (n: number) => { sonar('rueda'); pon((a) => Math.max(25, Math.min(350, Math.round(((a ?? ult ?? 70) + n * 0.1) * 100) / 100))) }
   return <section className="peso-dia" aria-label={fecha === hoy() ? 'Peso de hoy' : 'Peso'}><header className="fila entre"><h2>{fecha === hoy() ? 'Peso de hoy' : 'Peso'}</h2>{hecho && <span className="pastilla bien">Anotado</span>}</header>
     <div className={'kg' + (peso === null && !dd?.peso ? ' tenue' : '')}><Mando nombre="Bajar peso" mover={() => mover(-1)} /><CifraGrande c="kg" nombre="Peso en kilos" v={v} unidad="kg" alCambiar={pon} /><Mando mas nombre="Subir peso" mover={() => mover(1)} /></div>
     <Regla v={v ?? 70} paso={0.1} mover={mover} />
     <p className="antes num">{dd?.peso && m && md.length > 3 ? `Media de la semana, ${num(m.v)} kg${a ? ` (${signo(m.v - a.v)})` : ''}` : hecho ? 'Mañana, a la misma hora' : ult && !dd?.peso ? `Tu último peso, ${num(ult)} kg. Al levantarte, tras ir al baño` : 'Al levantarte, tras ir al baño'}</p>
-    {!hecho && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => { sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => pon(null)) }}>{v ? `Guardar ${num(v, 2)} kg` : 'Guardar'}</button>}</section>
+    {!hecho && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => { sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => { pon(null); listo?.() }) }}>{v ? `Guardar ${num(v, 2)} kg` : 'Guardar'}</button>}</section>
 }
 /** Se anota con los mandos o escribiendo, y se guarda solo */
 export function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fecha: string; k: 'pasos' | 'cardio' | 'sueno'; titulo: string; ayuda: string; dec: number; max: number; paso: number; /** de dónde sale el primer toque: lo que suele hacer o su objetivo */ parte: number }) {
@@ -59,7 +59,7 @@ export function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fech
 export const Pasos = ({ fecha }: { fecha: string }) => { const { x } = useSujeto(), m = x.ficha.pasos; return <Cifra fecha={fecha} k="pasos" paso={500} parte={m ?? x.dias.findLast((q) => q.pasos && q.fecha < fecha)?.pasos ?? 8000} titulo="Pasos" ayuda={m ? `Objetivo, ${num(m, 0)}` : 'Los que marque tu móvil o reloj'} dec={0} max={99999} /> }
 
 /** De 0 a 10. Sin tocar no hay dato: no se supone un cinco. */
-function Escala({ fecha, k, titulo, a, b }: { fecha: string; k: (typeof ESCALAS)[number][0]; titulo: string; a: string; b: string }) {
+export function Escala({ fecha, k, titulo, a, b }: { fecha: string; k: (typeof ESCALAS)[number][0]; titulo: string; a: string; b: string }) {
   const { d, x } = useSujeto(), v = x.dias.find((q) => q.fecha === fecha)?.[k], [n, pon] = useState<number | null>(null), h = useRef(0), pend = useRef<number | null>(null), ver = n ?? v ?? null
   const suelta = () => { clearTimeout(h.current); if (pend.current === null) return; const q = pend.current; pend.current = null; void guardarDia(d, x, fecha, { [k]: q }).then(() => { if (pend.current === null) pon(null) }) }
   const alSalir = useRef(suelta); alSalir.current = suelta; useEffect(() => () => alSalir.current(), [])

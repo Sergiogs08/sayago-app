@@ -3,6 +3,7 @@ import { useLocation } from 'wouter'
 import { explicar, llamar, vaciarEnvios } from '../datos/servidor.ts'
 import { DIAS, hoy } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Atleta, type Metas } from '../dominio/tipos.ts'
+import { IDS_PERFIL, PERFILES, perfilDe, type Detalle, type Perfil } from '../dominio/vista.ts'
 import { CADA } from '../dominio/seguimiento.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Confirmar, descargar, Dialogo, Fecha, Lamina, Numero } from '../ui/piezas.tsx'
@@ -12,6 +13,7 @@ export function Ficha() {
   const { d, x } = useSujeto(), { avisar } = useMarco(), [, ir] = useLocation(), [f, pon] = useState<Atleta>(x.ficha), [vol, ponV] = useState(false), [codigo, ponC] = useState(''), [borra, ponB] = useState(false)
   const cambio = JSON.stringify(f) !== JSON.stringify(x.ficha), p = (c: Partial<Atleta>) => pon({ ...f, ...c }), real = d.modo === 'servidor', rit = f.ritmo[0] <= f.ritmo[1]
   const meta = (c: Partial<Metas>) => { const m = { ...f.metas, ...c }; for (const k of Object.keys(m) as (keyof Metas)[]) if (m[k] === undefined) delete m[k]; const g = { ...f }; if (Object.keys(m).length) g.metas = m; else delete g.metas; pon(g) }
+  const vista = (c: { perfil?: Perfil | undefined; detalle?: Detalle | undefined }) => { const v = { ...f.vista, ...c }; for (const k of ['perfil', 'detalle'] as const) if (!v[k]) delete v[k]; const g = { ...f }; if (v.perfil || v.detalle) g.vista = v as NonNullable<Atleta['vista']>; else delete g.vista; pon(g) }
   const probar = async (h: () => Promise<unknown>) => { try { await h(); return true } catch (e) { avisar(explicar(e)); return false } }
   // El signo no cabe en un teclado numérico: se elige si busca subir, bajar o mantener
   const ritmo = (i: 0 | 1, t: string) => { const n = parseFloat(t.replace(',', '.')); if (!isNaN(n) && Math.abs(n) <= 3) p({ ritmo: i ? [f.ritmo[0], n] : [n, f.ritmo[1]] }) }
@@ -33,6 +35,9 @@ export function Ficha() {
           <label className="campo"><span>Peso objetivo (kg)</span><Numero v={f.metas?.peso ?? null} dec={1} max={350} alCambiar={(n) => meta({ peso: n && n >= 25 ? n : undefined })} /></label>
           <Fecha etiqueta="Competición" v={f.competicion ?? ''} alCambiar={(q) => p({ competicion: q || undefined })} />
         </section>
+        <section className="pila"><header><h2>Cómo ve la app</h2><p className="suave chica">Sale solo de su nivel y su fase. Cambia qué se enseña primero, nunca su plan ni sus datos. Puede elegir otra vista en su perfil.</p></header>
+          <div className="rejilla"><label className="campo"><span>Pensada para</span><select value={f.vista?.perfil ?? ''} onChange={(e) => vista({ perfil: (e.target.value || undefined) as Perfil | undefined })}><option value="">Según su ficha: {PERFILES[perfilDe({ ...f, vista: undefined })].t.toLowerCase()}</option>{IDS_PERFIL.map((q) => <option key={q} value={q}>{PERFILES[q].t}</option>)}</select></label>
+          <label className="campo"><span>De entrada ve</span><select value={f.vista?.detalle ?? ''} onChange={(e) => vista({ detalle: (e.target.value || undefined) as Detalle | undefined })}><option value="">Lo recomendado: {PERFILES[perfilDe(f)].detalle}</option><option value="sencilla">Sencilla: lo que tiene que hacer</option><option value="completa">Completa: también análisis</option></select></label></div></section>
         <section className="pila"><header><h2>Seguimiento diario</h2><p className="suave chica">Los objetivos que verá cada día. Vacío es sin objetivo.</p></header><div className="rejilla">
           <label className="campo"><span>Agua (litros al día)</span><Numero v={f.metas?.agua ?? null} dec={1} max={15} alCambiar={(n) => meta({ agua: n || undefined })} /></label>
           <label className="campo"><span>Sueño (horas)</span><Numero v={f.metas?.sueno ?? null} dec={1} max={14} alCambiar={(n) => meta({ sueno: n || undefined })} /></label>

@@ -14,7 +14,7 @@ try {
   await p.goto(U + 'mensajes'); await p.locator('.nav').waitFor(); await p.getByRole('textbox').first().fill('Antes de la caída'); await p.getByRole('button', { name: 'Enviar' }).click(); await p.getByText('Antes de la caída').waitFor()
   await p.evaluate(() => { const m = Map.prototype.get; window.__arregla = () => { Map.prototype.get = m }; Map.prototype.get = function (k) { if (typeof k === 'string' && /^(press|remo|jalon|sentadilla|elevacion)/.test(k)) throw Error('rota a propósito'); return m.call(this, k) } })
   await ir(p, 'Entreno'); await p.getByRole('heading', { name: 'Esta pantalla ha fallado' }).waitFor(); await p.getByText('rota a propósito').waitFor(); assert.ok(await p.locator('.nav').isVisible(), 'la barra sigue')
-  await p.evaluate(() => window.__arregla()); await p.getByRole('button', { name: 'Probar otra vez' }).click(); await p.getByRole('heading', { name: 'Esta pantalla ha fallado' }).waitFor({ state: 'detached' }); await p.locator('.bloque-semanas').waitFor()
+  await p.evaluate(() => window.__arregla()); await p.getByRole('button', { name: 'Probar otra vez' }).click(); await p.getByRole('heading', { name: 'Esta pantalla ha fallado' }).waitFor({ state: 'detached' }); await p.getByText('Las semanas del bloque').waitFor()
   await p.goto(U + 'mensajes'); await p.getByText('Antes de la caída').waitFor(); console.log('bien  un error al pintar se queda en su pantalla y no pierde nada')
   // 2. Trozo de código que ya no existe tras publicar: pide recargar y se arregla
   const q = await abre(); await q.route(/assets\/Rutas-.*\.js/, (r) => r.abort()); await q.getByRole('button', { name: 'Entrar como preparador' }).click(); await q.getByRole('heading', { name: 'Hay una versión nueva' }).waitFor()

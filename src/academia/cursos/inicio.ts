@@ -3,7 +3,7 @@ import type { Curso } from '../tipos.ts'
 export const PRIMEROS: Curso = { id: 'primeros', t: 'Primeros pasos', s: 'Qué es cada parte de SAYAGO y cómo organizar tu primera semana.', rol: 'atleta', lecciones: [
   { id: 'orientarse', t: 'Las secciones de la app', s: 'Dónde está cada cosa y para qué sirve.', desde: '/hoy', sale: ['/hoy'], claves: 'menu navegar secciones donde esta empezar', pasos: [
     { t: 'Hoy reúne lo que tienes pendiente en el día. Es el punto de partida.', en: 'titulo:Torso A' },
-    { t: 'Entreno contiene la rutina, el historial y la técnica. Ábrelo.', en: 'enlace:Entreno', haz: 'pulsa', hasta: 'titulo:Semana 4' },
+    { t: 'Entreno contiene la rutina, el historial y la técnica. Ábrelo.', en: 'enlace:Entreno', haz: 'pulsa', hasta: 'boton:Empezar Torso A' },
     { t: 'Nutrición muestra el menú o los objetivos de cada día.', en: 'enlace:Nutrición', haz: 'pulsa', hasta: 'boton:Apuntar comida' },
     { t: 'Progreso resume tu evolución y da acceso a la revisión semanal.', en: 'enlace:Progreso', haz: 'pulsa', hasta: 'enlace:Revisión' },
     { t: 'Vuelve a Hoy.', en: 'enlace:Hoy', haz: 'pulsa', hasta: 'boton:Empezar' },
@@ -92,6 +92,7 @@ export const INICIO: Curso = { id: 'inicio', t: 'La pantalla Hoy', s: 'Resolver 
   ] },
 
   { id: 'ausencia', t: 'Comunicar una ausencia', s: 'Viaje, enfermedad o lesión.', desde: '/hoy', sale: ['/hoy'], claves: 'vacaciones viaje enfermo lesion pausa baja no puedo entrenar', pasos: [
+    { t: 'Al final de Hoy están las opciones menos frecuentes. Ábrelas.', en: 'boton:Más opciones', haz: 'pulsa' },
     { t: 'Abre el aviso de ausencia.', en: ['boton:¿Vacaciones', 'enlace:¿Vacaciones'], haz: 'pulsa', hasta: 'boton:Enfermedad' },
     { t: 'Indica el motivo.', en: 'boton:Vacaciones o viaje', haz: 'pulsa' },
     { t: 'Concreta lo que tendrás disponible.', en: 'campo:Si tendrás gimnasio', haz: { escribe: 'Hotel con mancuernas hasta 20 kg' } },

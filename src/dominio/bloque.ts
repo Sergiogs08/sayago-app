@@ -56,6 +56,12 @@ export function resumenItem(i: ItemRutina): string {
   const r = s.map(textoRir), uno = r.every((q) => q === r[0])
   return `${s.length} × ${juntos(s.map(rango)).join(' / ')}${s.every((q) => q.amrap) ? '' : `  RIR ${uno ? r[0] : r.join(' / ')}`}`
 }
+/** Lo mismo, dicho para quien no conoce la jerga: «4 series de 8 a 10» */
+export function resumenFacil(i: ItemRutina): string {
+  const s = seriesDe(i); if (!s.length) return 'No toca esta semana'
+  if (s.every((q) => q.amrap)) return `${s.length} ${s.length === 1 ? 'serie' : 'series'}, todas las que puedas`
+  const v = s.filter((q) => !q.amrap), a = Math.min(...v.map((q) => q.repMin)), b = Math.max(...v.map((q) => q.repMax)); return `${s.length} ${s.length === 1 ? 'serie' : 'series'} de ${a === b ? a : `${a} a ${b}`}`
+}
 /** «Top set» y «Back-off» solo cuando la primera serie es más pesada que las demás */
 export function papel(i: ItemRutina, k: number): string {
   const s = seriesDe(i), a = s[0], b = s[Math.min(k, s.length - 1)]; if (!a || !b) return ''

@@ -17,7 +17,7 @@ const atleta = async () => {
   await p.reload(); await p.locator('.cab h1').filter({ hasText: otro }).waitFor(); assert.equal(await p.locator('.series .hecha').count(), 1)
   // vuelve al suyo y lo hecho no se pierde
   await p.locator('.cambia').click(); await p.locator('dialog .fila-boton').filter({ hasText: 'El de tu rutina' }).click(); await p.locator('.cab h1').filter({ hasText: antes }).waitFor(); assert.equal(await p.locator('.series .hecha').count(), 1)
-  await p.getByRole('button', { name: 'Terminar entreno' }).click(); assert.match(await p.locator('.comparado').innerText(), new RegExp(otro)); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
+  await p.getByRole('button', { name: 'Terminar entreno' }).click(); { const v = p.getByRole('button', { name: /^Cómo te ha ido/ }); if (await v.count() && await v.getAttribute('aria-expanded') !== 'true') await v.click() } assert.match(await p.locator('.comparado').innerText(), new RegExp(otro)); await p.getByRole('button', { name: '8', exact: true }).click(); await p.getByRole('button', { name: 'Terminar', exact: true }).click(); await p.getByText('Entreno guardado.').waitFor()
   // si trae trofeo o nivel, se cierra como lo cerraría una persona
   { const g = p.locator('dialog.gloria'); await g.waitFor({ timeout: 3000 }).catch(() => {}); while (await g.count()) { await g.getByRole('button', { name: /^(Siguiente|Seguir)$/ }).click(); await p.waitForTimeout(500) } }
   console.log('bien: ejercicio cambiado, sin ceros, descanso y cierre')
