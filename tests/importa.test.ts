@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { leerHoja } from '../src/datos/hoja.ts'
+import { desdeTabla } from '../src/dominio/deporte/tabla.ts'
 import { describe, expect, test } from 'vitest'
 import { ALIMENTOS, EJERCICIOS as BASE, ESPECIFICOS } from '../src/dominio/biblioteca.ts'
 import { pautaDe, resumenItem, itemEn } from '../src/dominio/bloque.ts'
@@ -32,3 +35,7 @@ describe('lo que no cuadra', () => {
   test('sin fecha o con un ejercicio desconocido, no deja crear', () => { const m = muestra(); m.fechaDeInicio = 'pronto'; ((m.gym as { ejercicios: Record<string, unknown>[] }[])[0]!).ejercicios[1]!.nombre = 'Xilófono invertido'; expect(lee(m).dudas.filter((q) => q.frena).map((q) => q.que)).toEqual(['No entiendo la fecha de inicio. Ponla antes de crear el borrador.', '¿Qué ejercicio es «Xilófono invertido»?', ...DUDOSOS]) })
 })
 test('copiar una semana la deja igual que la otra y no toca las demás', () => { const r = copiaSemana(t.rutina, 4, 1), i = (q: typeof r, k: number) => q.dias[0]!.items.map((z) => pautaDe(z, k)), s = (q: typeof r, k: number) => q.otras!.map((z) => pautaEn(z, k + 1)); expect(i(r, 4)).toEqual(i(t.rutina, 1)); expect(s(r, 4)).toEqual(s(t.rutina, 1)); for (const k of [0, 1, 2, 3, 5]) { expect(i(r, k), `semana ${k + 1}`).toEqual(i(t.rutina, k)); expect(s(r, k)).toEqual(s(t.rutina, k)) } })
+test('una tabla de Excel de verdad entra por el mismo camino', async () => {
+  const b = readFileSync(new URL('./tabla-inventada.xlsx', import.meta.url)), o = desdeTabla((await leerHoja(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)).paginas, 'Tabla'), r = lee({ ...o, fechaDeInicio: '2027-01-04' })
+  expect(r.cuenta).toMatchObject({ semanas: 2, ejercicios: 2, pautas: 4, cardio: 2, pruebas: 2 }); expect(resumenItem(itemEn(r.rutina.dias[0]!.items[1]!, 0))).toBe('2 × 30–40 s  RPE 6'); expect(pautaDe(r.rutina.dias[0]!.items[0]!, 1).series).toHaveLength(4); expect(metrosDe(pautaEn(r.rutina.otras![0]!, 2)).total).toBe(2000); expect(r.convocatorias[0]!.datos.pruebas).toMatchObject([{ corte: 12, sentido: 'menos' }, { corte: 240, sentido: 'mas' }])
+})
