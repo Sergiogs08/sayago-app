@@ -15,3 +15,15 @@ Lo que cuesta cada tarea en pulsaciones, texto y desplazamiento, con un equipo i
 | Píxeles de desplazamiento por cliente | 4.334 | 778 | 529 | 0 |
 
 En el «antes» del móvil no se usó el enlace «Ir a responder», que ahorra desplazamiento a cambio de una pulsación más por cliente. En las dos de atención prioritaria el borrador no viene escrito a propósito; la medición lo pide con un botón, pero lo previsto es escribirlas.
+
+## Tareas de grupo
+
+`tools/medir/tareas.mjs`, 30/12/2026, a 390, con el mismo equipo de 30. Las cifras del «antes» marcadas con * salen de hacerlo de verdad con tres personas y multiplicar, porque el camino es igual para todas.
+
+| Tarea | Antes | Ahora |
+|---|---|---|
+| Pasar 20 revisiones del domingo a otros dos días | 100 * | 5 |
+| Dejar en borrador los 4 planes que se acaban | 16 * | 3 |
+| Escribir lo mismo a 3 personas | 13 | 7 |
+
+Escribir un texto cuenta como una pulsación aunque lleve más. Revisar y aprobar cada borrador sigue costando lo mismo que antes, y es así a propósito.
