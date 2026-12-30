@@ -41,6 +41,8 @@ No se pierde ningún dato: por el canal no se guarda nada.
 
 Quien tenga la app instalada ve el aviso «Hay una versión nueva» y decide cuándo entrar. Nunca se recarga sola a mitad de una serie.
 
+**Límite de compilaciones.** El plan gratuito de Vercel admite un número limitado al día y cada subida a cualquier rama gasta una. El 30/12/2026 rechazó la de producción (`9b8ac1f`, `2a3f224`, `6fde73f`) con «build-rate-limit»: el código está en la rama, pero la web sigue en `972d76b` hasta que entre una nueva. Antes de publicar, subir a la rama de trabajo con `[skip vercel]` en el mensaje. «Subido» no es «publicado»: se comprueba en la web real.
+
 ## 3. Volver atrás
 
 En Vercel, en la lista de despliegues, elegir el de `972d76b` y promoverlo. Es inmediato y no toca la base de datos.
