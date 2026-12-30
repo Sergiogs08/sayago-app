@@ -11,6 +11,9 @@ import { enPalabras, llevas } from '../forja.ts'
 import { GRUPOS, SALA, type Sala } from '../salas.ts'
 import { useDetalle } from '../../ui/vista.tsx'
 import { piezaDe, piezaFirma } from './forjado.ts'
+import { Detalle } from './Detalle.tsx'
+import { Firma } from '../../ui/Isotipo.tsx'
+import type { Medalla } from '../forja.ts'
 import { Cabeza, Glifo, leeVistos, mayus, Medallon, Placas, ponVistos, useArena } from './piezas.tsx'
 
 const A = () => import('./Salas1.tsx'), B = () => import('./Salas2.tsx'), C = () => import('./Salas3.tsx')
@@ -27,6 +30,18 @@ export default function Arena({ que, sub }: { que?: string; sub?: string }) {
 
 /** Tarjeta de la carrera: lo que cada persona ha elegido llevar puesto */
 export function Tarjeta({ enlace }: { enlace?: boolean }) {
+  if (enlace) return <Portada />
+  return <TarjetaPuesta />
+}
+/** La entrada de Arena: el trofeo de la casa en su vitrina, con la luz de la temporada en marcha */
+function Portada() {
+  const { a, estilo, x } = useArena(), t = a.temporadas.find((q) => q.abierta && !q.f) ?? a.temporadas.at(-1)!, u = `/marca/vitrina-${t.t.id}`
+  if (estilo.fondo.id !== 'grafito') return <TarjetaPuesta enlace />
+  return <Link href="/arena/legacy" className="ar-portada" data-marco={estilo.marco.id} aria-label={`${x.ficha.nombre}, ${estilo.titulo.nombre}, nivel ${a.nivel}. Ver tu carrera`}>
+    <img className="ar-trofeo" src={`${u}-832.webp`} srcSet={`${u}-480.webp 480w, ${u}-832.webp 832w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width={832} height={1040} fetchPriority="high" draggable={false} />
+    <span className="ar-pie"><Firma de="ARENA" /><span className="ar-nivel"><span><small>Nivel</small><b className="num">{a.nivel}</b></span>{estilo.insignias.length > 0 && <span className="ar-insignias">{estilo.insignias.map((m) => <Medallon key={m.id} p={piezaDe(m)} t={62} />)}</span>}</span><Barra pct={a.en / 10} /><span className="ar-dice num"><b>{estilo.titulo.nombre}</b>{a.xp ? `${num(1000 - a.en, 0)} puntos para el ${a.nivel + 1}` : 'Empieza con tu primer entreno'}</span></span></Link>
+}
+function TarjetaPuesta({ enlace }: { enlace?: boolean }) {
   const { a, estilo, x } = useArena(), p = prestigioDe(a.nivel), foto = estilo.fondo.id === 'grafito' && !!enlace
   // los fondos ganados se respetan; el de serie se viste con el sitio donde entrena
   const cuerpo = <>{foto && <Toma clase="tj-foto" oculta prisa foto={deArena(x.id, hoy())} />}<span className="tj-titulo">{estilo.titulo.nombre}</span><span className="tj-nivel"><span>Nivel</span><b className="num">{a.nivel}</b></span>{p > 0 && <span className="tj-prestigio">Prestigio {a.prestigio}, {PRESTIGIOS[p]!.toLowerCase()}</span>}<Barra pct={a.en / 10} /><span className="tj-pie num">{a.xp ? `${num(1000 - a.en, 0)} puntos para el ${a.nivel + 1}` : 'Empieza con tu primer entreno'}</span>{estilo.insignias.length > 0 && <span className="tj-insignias">{estilo.insignias.map((m, i) => <Medallon key={m.id} p={piezaDe(m)} t={i ? 58 : 98} />)}</span>}</>
@@ -46,13 +61,19 @@ export function Salas() {
 }
 const Explorar = () => <Lamina titulo="Explorar Arena" arriba heroe={<Cabeza nombre="Explorar Arena" dice="Todo sale de cumplir tu plan. Nada caduca." />}><div className="pila ancha arena"><Salas /></div></Lamina>
 
+/** Las últimas que has ganado, en su estante. Se abren y se giran aquí mismo */
+function Estante({ ms }: { ms: Medalla[] }) {
+  const [m, pon] = useState<Medalla | null>(null)
+  return <section className="pila junta"><div className="fila entre"><h2>Tu vitrina</h2><Link href="/arena/forge" className="enlace">Ver las {ms.length}</Link></div>
+    <ul className="estante">{ms.slice(0, 9).map((q) => <li key={q.id}><button type="button" onClick={() => pon(q)} aria-label={`${q.nombre}, girar la medalla`}><Medallon p={piezaDe(q)} t={104} /><span>{q.nombre}</span></button></li>)}</ul>{m && <Detalle m={m} cerrar={() => pon(null)} />}</section>
+}
 function Inicio() {
   const { a, x, ref } = useArena(), parado = enPausa(x, ref), hoyC = a.contratos.filter((c) => c.plazo === 'dia' && c.id.includes(ref)), semC = a.contratos.filter((c) => c.plazo === 'semana' && c.id.includes(a.sem.at(-1)?.l ?? '—')), t = a.temporadas.find((q) => q.abierta && !q.f), cap = t?.capitulos.find((c) => !c.f), j = a.jefe
   // La primera vez no se anuncia todo lo que ya había: solo lo que le haya dedicado su preparador
   const [antes] = useState(() => { const v = leeVistos(x.id, 'vistos'), ids = a.novedades.map((n) => n.id); if (!v) { const firmas = a.novedades.filter((n) => n.que === 'firma').map((n) => n.id), base = ids.filter((i) => !firmas.includes(i)); ponVistos(x.id, 'vistos', base); return new Set(base) } return new Set(v) })
   const nuevas = useMemo(() => a.novedades.filter((n) => !antes.has(n.id)), [a, antes]), firma = nuevas.find((n) => n.que === 'firma')
   useEffect(() => { if (nuevas.length) { sonar('record'); ponVistos(x.id, 'vistos', a.novedades.filter((n) => n.id !== firma?.id).map((n) => n.id).concat(firma ? [...antes].filter((i) => i === firma.id) : [])) } }, []) // eslint-disable-line
-  const rf = firma && x.reconocimientos.find((r) => 'firma:' + r.id === firma.id), prox = cerca(a)[0], { sencilla } = useDetalle(), otras = nuevas.filter((q) => q.que !== 'firma'), ult = otras[0] ?? a.novedades.find((q) => q.que !== 'firma'), sem = a.sem.at(-1), accion = hoyC.find((c) => !c.f), hechosSem = semC.filter((c) => c.f).length
+  const rf = firma && x.reconocimientos.find((r) => 'firma:' + r.id === firma.id), prox = cerca(a)[0], { sencilla } = useDetalle(), otras = nuevas.filter((q) => q.que !== 'firma'), ult = otras[0] ?? a.novedades.find((q) => q.que !== 'firma'), sem = a.sem.at(-1), ganadas = a.medallas.filter((q) => q.ya).sort((p, q) => q.ya!.f.localeCompare(p.ya!.f)), accion = hoyC.find((c) => !c.f), hechosSem = semC.filter((c) => c.f).length
   return <Lamina titulo="Arena" arriba heroe={<div className="ar-inicio"><h1 className="oculto">Arena</h1><Tarjeta enlace /></div>}>
     <div className="pila ancha arena">
       {rf?.tipo === 'medalla' && <Link href={'/arena/signature/' + encodeURIComponent(rf.id)} className="entrega"><Medallon p={piezaFirma(rf)} t={92} /><span className="crece"><b>{rf.de} te ha dedicado una medalla</b><span className="suave">{rf.titulo}. Ábrela.</span></span></Link>}
@@ -63,8 +84,9 @@ function Inicio() {
         {accion && <ul className="contratos">{<Contrato c={accion} />}</ul>}
         {hoyC.length + semC.length > 0 && <Link href="/arena/contracts" className="enlace">{accion ? 'Todos tus retos' : 'Hoy, todo hecho. Ver tus retos'}{semC.length > 0 && `, ${hechosSem} de ${semC.length} esta semana`}</Link>}
       </section>
+      {ganadas.length > 0 && <Estante ms={ganadas} />}
       {prox && <section className="pila junta"><h2>Tu próxima medalla</h2><Link href="/arena/forge" className="fila-boton"><Medallon p={piezaDe(prox)} ya={false} t={72} /><span className="crece"><b>{prox.nombre}</b><br /><span className="suave chica">{mayus(enPalabras(prox))}. Llevas {llevas(prox)}.</span><Barra pct={(prox.v / prox.meta) * 100} /></span></Link></section>}
-      {ult && <section className="pila junta"><h2>Tu último logro</h2><Link href={ult.ir} className="fila-boton"><Glifo n={QUE[ult.que][1]} t={30} /><span className="crece"><b>{ult.nombre}</b><br /><span className="suave chica">{QUE[ult.que][0]}, {hace(ult.f, ref)}{otras.length > 1 && `. Y ${otras.length - 1} ${otras.length === 2 ? 'nuevo' : 'nuevos'} más desde la última vez`}</span></span></Link></section>}
+      {ult && ult.que !== 'medalla' && <section className="pila junta"><h2>Tu último logro</h2><Link href={ult.ir} className="fila-boton"><Glifo n={QUE[ult.que][1]} t={30} /><span className="crece"><b>{ult.nombre}</b><br /><span className="suave chica">{QUE[ult.que][0]}, {hace(ult.f, ref)}{otras.length > 1 && `. Y ${otras.length - 1} ${otras.length === 2 ? 'nuevo' : 'nuevos'} más desde la última vez`}</span></span></Link></section>}
       {sencilla ? <Link href="/arena/explorar" className="boton lleno">Explorar Arena</Link> : <Salas />}
       <p className="suave chica">Tu Arena es privada: solo la ves tú, y tu preparador. No hay clasificaciones ni comparaciones con nadie.</p>
     </div>

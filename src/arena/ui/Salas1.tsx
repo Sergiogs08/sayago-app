@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation } from 'wouter'
+import { useLocation } from 'wouter'
 import { corta, num } from '../../dominio/fechas.ts'
 import { Barra, Dialogo, Lamina, Segmento } from '../../ui/piezas.tsx'
 import { VozCorta } from '../../ui/VozCorta.tsx'
@@ -8,11 +8,12 @@ import { Pasaporte } from '../../progreso/Pasaporte.tsx'
 import { Resumido } from '../../progreso/Resumen.tsx'
 import { Temporada } from '../../progreso/Temporada.tsx'
 import { CADA, POR, PRESTIGIOS, type Gana, type Lucible } from '../estado.ts'
-import { enPalabras, FAMILIAS, llevas, type Medalla } from '../forja.ts'
+import { FAMILIAS, llevas, type Medalla } from '../forja.ts'
 import { SALA } from '../salas.ts'
 import { Tarjeta } from './Arena.tsx'
+import { Detalle } from './Detalle.tsx'
 import { piezaDe, piezaFirma } from './forjado.ts'
-import { Cabeza, Glifo, largaCon, leeVistos, mayus, MedallaViva, Medallon, ponVistos, useArena } from './piezas.tsx'
+import { Cabeza, Glifo, largaCon, leeVistos, MedallaViva, Medallon, ponVistos, useArena } from './piezas.tsx'
 
 // ——— Legacy ———
 const Elige = ({ nombre, xs, v, elegir, muestra }: { nombre: string; xs: Lucible[]; v: string; elegir: (id: string) => void; muestra?: 'marco' | 'fondo' }) => <section className="pila junta"><h2>{nombre}</h2><ul className={'elige' + (muestra ? ' con-muestra' : '')}>{[...xs].sort((p, q) => +q.ya - +p.ya).map((q) => <li key={q.id}><button type="button" aria-pressed={v === q.id} disabled={!q.ya} onClick={() => elegir(q.id)}>{muestra && <i className="muestra" aria-hidden="true" {...{ ['data-' + muestra]: q.id }} />}<b>{q.nombre}</b>{!q.ya && <span className="suave chica">{q.como}</span>}</button></li>)}</ul></section>
@@ -37,10 +38,10 @@ export function Legacy() {
 // ——— Forge ———
 export function Forge() {
   const { a } = useArena(), [m, pon] = useState<Medalla | null>(null), [ver, ponV] = useState<'todas' | 'mias'>('todas'), ya = a.medallas.filter((q) => q.ya), ult = [...ya].sort((p, q) => q.ya!.f.localeCompare(p.ya!.f))[0]
-  return <Lamina titulo={SALA.forge} arriba heroe={<><Cabeza nombre={SALA.forge} dice={ya.length ? `${ya.length} de ${a.medallas.length} medallas forjadas. Cada una guarda el día en que la ganaste.` : 'Tu primera medalla se forja con tu primer entreno.'} />{ult && <button type="button" className="ultima" onClick={() => pon(ult)}><Medallon p={piezaDe(ult)} t={210} /><b>{ult.nombre}</b><span className="suave">{largaCon(ult.ya!.f)}</span></button>}</>}><div className="pila ancha arena">
+  return <Lamina titulo={SALA.forge} arriba heroe={<><Cabeza nombre={SALA.forge} dice={ya.length ? `${ya.length} de ${a.medallas.length} medallas forjadas. Cada una guarda el día en que la ganaste.` : 'Tu primera medalla se forja con tu primer entreno.'} />{ult && <button type="button" className="ultima" onClick={() => pon(ult)}><Medallon p={piezaDe(ult)} t={236} /><b>{ult.nombre}</b><span className="suave">{largaCon(ult.ya!.f)}</span></button>}</>}><div className="pila ancha arena">
     <Segmento nombre="Qué medallas ver" v={ver} op={[['todas', 'Todas'], ['mias', 'Conseguidas']]} alCambiar={ponV} />
     {FAMILIAS.map((f) => { const ms = a.medallas.filter((q) => q.familia.id === f.id && (ver === 'todas' || q.ya)), sig = a.medallas.find((q) => q.familia.id === f.id && !q.ya); if (!ms.length) return null; return <section key={f.id} className="pila junta familia"><header><h2>{f.nombre}</h2><p className="suave chica">{f.dice}{sig && sig.v > 0 && ` Llevas ${llevas(sig)}.`}</p></header><ul className="forja">{ms.map((q) => <li key={q.id}><button type="button" data-ya={!!q.ya || undefined} onClick={() => pon(q)} aria-label={`${q.nombre}, ${q.ya ? 'conseguida' : 'sin conseguir'}`}><Medallon p={piezaDe(q)} ya={!!q.ya} t={92} /><span className="chica">{q.nombre}</span></button></li>)}</ul></section> })}
-    {m && <Dialogo titulo={m.nombre} cerrar={() => pon(null)}>{m.ya ? <MedallaViva p={piezaDe(m)} /> : <div className="medalla-viva"><Medallon p={piezaDe(m)} ya={false} t={180} /></div>}<p className="grande">{mayus(enPalabras(m))}.</p>{m.ya ? <><p className="suave">Desde el {largaCon(m.ya.f)}{m.ya.t && !m.ya.t.startsWith('Semana del') ? `, con ${m.ya.t}` : ''}.</p>{m.ya.ir && <Link href={m.ya.ir} className="boton lleno">Ver ese día</Link>}</> : <><Barra pct={(m.v / m.meta) * 100} /><p className="suave">Llevas {llevas(m)}. {m.familia.dice}</p></>}</Dialogo>}
+    {m && <Detalle m={m} cerrar={() => pon(null)} />}
   </div></Lamina>
 }
 

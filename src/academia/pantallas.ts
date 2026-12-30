@@ -47,7 +47,7 @@ export const PANTALLAS: Pantalla[] = [
     ['seccion:Por ejercicio', 'Tus series grabadas, agrupadas por ejercicio, para ver cómo cambia la ejecución.'],
   ] },
   { id: 'dieta', rol: 'atleta', t: 'Nutrición', ir: '/dieta', r: /^\/dieta$/, que: [
-    ['css:.toca', 'La comida que toca a esta hora. El aro es el día entero: cada tramo es una comida.'],
+    ['css:.toca', 'La comida que toca a esta hora. Debajo de la foto está el día entero: cada tramo es una comida y se toca para verla.'],
     ['css:.se-come', 'Qué lleva y cuánto. Toca un alimento para ver cómo medirlo y qué cambios te ha dejado tu preparador.'],
     ['boton:Ya la he comido', 'La registra con sus cantidades. Se puede deshacer.'],
     ['seccion:El resto del día', 'Las demás comidas. Se abren al tocarlas y se marcan en su casilla.'],

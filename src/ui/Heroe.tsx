@@ -39,15 +39,13 @@ export function Curva({ ps, sel, elegir, nombre, unidad, suave, marcas }: { ps: 
   </div>
 }
 
-const P = (a: number, r: number) => `${(170 + r * Math.sin(a)).toFixed(2)} ${(170 - r * Math.cos(a)).toFixed(2)}`
-/** El día en un plato: cada tramo del aro es una comida, tan largo como sus calorías, y arde cuando está hecha. En el centro, la que toca */
+/** La comida que toca, a sangre, y debajo el día entero: cada tramo es una comida, tan largo como sus calorías, y se enciende al hacerla */
 export function Plato({ comidas, kcal, hechas, sel, elegir }: { comidas: Comida[]; kcal: number[]; hechas: Record<string, boolean>; sel: number; elegir: (i: number) => void }) {
-  const t = kcal.reduce((a, b) => a + Math.max(b, 60), 0), hueco = comidas.length > 1 ? 0.05 : 0; let a = 0
-  const arcos = comidas.map((c, i) => { const l = (Math.max(kcal[i]!, 60) / t) * Math.PI * 2, d = a + hueco / 2, h = a + l - hueco / 2; a += l; return { c, d: `M${P(d, 156)}A156 156 0 ${h - d > Math.PI ? 1 : 0} 1 ${P(Math.min(h, d + 6.28), 156)}` } })
   const ini = useRef<number | null>(null), mueve = (n: number) => { sonar('muesca'); elegir((sel + n + comidas.length) % comidas.length) }
   useEffect(() => { for (const q of [comidas[(sel + 1) % comidas.length]]) if (q) void import('../dominio/fotos.ts').then(({ fotoDe, rutaFoto }) => { const f = fotoDe(q); if (f) new Image().src = rutaFoto(f) }) }, [sel, comidas])
-  return <div className="esfera" onPointerDown={(e) => { ini.current = e.clientX }} onPointerUp={(e) => { const d = e.clientX - (ini.current ?? e.clientX); ini.current = null; if (Math.abs(d) > 40) mueve(d < 0 ? 1 : -1) }}>
-    <svg viewBox="0 0 340 340" role="group" aria-label="Comidas del día">{arcos.map(({ c, d }, i) => <g key={c.id} className={(hechas[c.id] ? 'hecha' : '') + (i === sel ? ' ya' : '')} role="button" tabIndex={0} aria-label={`${c.nombre}${hechas[c.id] ? ', hecha' : ''}`} aria-pressed={i === sel} onClick={() => { if (i !== sel) { sonar('muesca'); elegir(i) } }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(i) } }}><path className="toca" d={d} /><path className="via" d={d} /><path className="lleno" pathLength={1} d={d} /></g>)}</svg>
-    <div className="plato-centro" key={comidas[sel]?.id}>{comidas[sel] && (comidas[sel].libre && !comidas[sel].items.length ? <b>Comida libre</b> : <Foto c={comidas[sel]} />)}</div>
+  const c = comidas[sel], hora = +(c?.hora ?? '12').slice(0, 2)
+  return <div className="plato-dia" data-momento={hora < 11 ? 'manana' : hora < 16 ? 'mediodia' : hora < 20 ? 'tarde' : 'noche'} onPointerDown={(e) => { ini.current = e.clientX }} onPointerUp={(e) => { const d = e.clientX - (ini.current ?? e.clientX); ini.current = null; if (Math.abs(d) > 40) mueve(d < 0 ? 1 : -1) }}>
+    <div className="plato-foto" key={c?.id}>{c && (c.libre && !c.items.length ? <b>Comida libre</b> : <Foto c={c} />)}</div>
+    {comidas.length > 1 && <div className="plato-tramos" role="group" aria-label="Comidas del día">{comidas.map((q, i) => <button key={q.id} type="button" data-son="no" className={hechas[q.id] ? 'hecha' : ''} style={{ flexGrow: Math.max(kcal[i]!, 200) }} aria-label={`${q.nombre}${hechas[q.id] ? ', hecha' : ''}`} aria-pressed={i === sel} onClick={() => { if (i !== sel) { sonar('muesca'); elegir(i) } }}><i /><span className="num" aria-hidden="true">{q.hora}</span></button>)}</div>}
   </div>
 }

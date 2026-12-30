@@ -34,7 +34,7 @@ export function temasDe(d: Pick<DiaRutina, 'items'>, ej: Ejercicios): Tema[] {
   pon(uno.t, 'gimnasio'); return r
 }
 /** Otra forma de entrenar que no pasa por las pesas. Sale del objetivo que ha escrito el preparador y de lo que pone el día. */
-const DISCIPLINA: [RegExp, Tema][] = [[/\b(cuerda|trepa)/, 'cuerda'], [/\b(nataci|nadar|piscina)/, 'natacion'], [/\b(correr|carrera|running|maraton|10k|5k|series de \d+ ?m)/, 'carrera'], [/\b(bici|ciclis|spinning|bicicleta)/, 'cardio'], [/\b(powerlifting|fuerza maxima)/, 'fuerza']]
+const DISCIPLINA: [RegExp, Tema][] = [[/\b(oposici|bomber|policia|guardia civil|pruebas fisicas|circuito de agilidad)/, 'oposicion'], [/\b(cuerda|trepa)/, 'cuerda'], [/\b(nataci|nadar|piscina)/, 'natacion'], [/\b(correr|carrera|running|maraton|10k|5k|series de \d+ ?m)/, 'carrera'], [/\b(bici|ciclis|spinning|bicicleta)/, 'cardio'], [/\b(powerlifting|fuerza maxima)/, 'fuerza']]
 const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const disciplinaDe = (t: string): Tema | null => DISCIPLINA.find(([r]) => r.test(llano(t)))?.[1] ?? null
 

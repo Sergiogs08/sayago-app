@@ -38,7 +38,7 @@ vec3 sala(vec3 d,float ru_){float s=.05+.5*ru_;vec3 c=mix(vec3(.018,.019,.022),v
   c+=vec3(1.5,1.5,1.55)*smoothstep(s,-s,abs(d.x+.42)-.16)*smoothstep(s,-s,abs(d.y-.45)-.36)*step(0.,d.z+.6);
   c+=vec3(.62,.66,.75)*smoothstep(s,-s,abs(d.x-.72)-.08)*smoothstep(s,-s,abs(d.y-.1)-.6);
   c+=vec3(1.7,.74,.22)*.5*smoothstep(s,-s,abs(d.y+.52)-.07);return c;}
-vec3 brasa(float h){return vec3(4.2,1.05,.16)*pow(h,2.2)+vec3(1.6,1.5,1.1)*pow(max(0.,h-.55),2.)*6.;}
+vec3 brasa(float h){return vec3(4.4,.66,.05)*pow(h,2.2)+vec3(1.6,1.2,.8)*pow(max(0.,h-.62),2.)*6.;}
 const vec3 M[7]=vec3[7](vec3(.10,.102,.108),vec3(.40,.41,.43),vec3(.62,.64,.67),vec3(.66,.36,.22),vec3(.76,.50,.22),vec3(1.0,.70,.29),vec3(1.0,.93,.80));
 const float R[7]=float[7](.62,.44,.27,.30,.25,.20,.13);
 void main(){vec2 uv=(gl_FragCoord.xy*2.-uR)/min(uR.x,uR.y)*1.2;
@@ -72,7 +72,7 @@ void main(){vec2 uv=(gl_FragCoord.xy*2.-uR)/min(uR.x,uR.y)*1.2;
     }else if(uForma<.5){vec3 p=ro-rd*(ro.z/rd.z);float c;float v=ventana(p.xy,c),en=clamp(uLuces-c,0.,1.);float d=smoothstep(.05,-.05,v)*step(length(p.xy),.8);col+=brasa(.52)*en*d*(.7+.3*fbm(p.xy*9.+uT*.5));}
   }
   // halo
-  float hr=length(uv),ha=(.10*smoothstep(0.,6.,uLuces)*uLuces/6.+.75*uCalor)*exp(-max(0.,hr-.78)*4.2)*smoothstep(1.18,.84,hr)*smoothstep(.62,.95,hr)*uFuera;col+=vec3(1.,.42,.12)*ha*(1.-al);
+  float hr=length(uv),ha=(.10*smoothstep(0.,6.,uLuces)*uLuces/6.+.75*uCalor)*exp(-max(0.,hr-.78)*4.2)*smoothstep(1.18,.84,hr)*smoothstep(.62,.95,hr)*uFuera;col+=vec3(1.,.30,.05)*ha*(1.-al);
   col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);col=pow(clamp(col,0.,1.),vec3(.4545));o=vec4(col,max(al,max(col.r,max(col.g,col.b))));}`
 
 export interface Estado { giro: number; alza: number; calor: number; /** ventanas encendidas, 0 a 6 */ luces: number; /** metal, 0 a 6, con decimales entre dos */ metal: number; t: number }

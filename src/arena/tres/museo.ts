@@ -1,5 +1,6 @@
 import type { Cuerpo } from '../jefes.ts'
 import type { Pieza } from '../ui/forjado.ts'
+import { medallaReal } from './medalla.ts'
 import { medallaMalla, reliquiaJefe, RELIQUIAS } from './objetos.ts'
 import { az, caja, conGrano, en, junta, M, malla, mat, plato, T, tira } from './plato.ts'
 
@@ -19,7 +20,7 @@ export function escenaMuseo(lz: HTMLCanvasElement, obras: Obra[], op: { en: numb
     const o = obras[i]!, s = sitio(i), g = new T.Group(), gira = new T.Group(); g.position.copy(s); g.rotation.y = -lado(i) * 0.62; gira.name = 'gira'
     if (o.clase === 'placa') g.add(en(placaTexto(o.lineas), 0, 1.45, 0), caja(0.05, 1.2, 0.05, M.hierro(), 0, 0.6, -0.04), caja(0.5, 0.05, 0.4, M.hierro(), 0, 0.03, 0)); else {
       g.add(malla(new T.CylinderGeometry(0.4, 0.46, 0.94, 6), M.piedra('#393c42'), [0, 0.47, 0]), malla(new T.CylinderGeometry(0.43, 0.41, 0.05, 6), M.hierro(), [0, 0.965, 0])); gira.position.y = 1
-      if (o.clase === 'medalla') gira.add(en(medallaMalla(o.pieza), 0, 0.52, 0, 0, 0.42)); else gira.add(en(o.clase === 'jefe' ? reliquiaJefe(o.cuerpo) : RELIQUIAS[o.reliquia]!(), 0, 0, 0, 0, 0.86)); g.add(gira) }
+      if (o.clase === 'medalla') { const pon = (q: T.Object3D) => { gira.add(en(q, 0, 0.52, 0, 0, 0.44)); p.pide() }; if (o.pieza.foto) void medallaReal(o.pieza).then(pon).catch(() => pon(medallaMalla(o.pieza))); else pon(medallaMalla(o.pieza)) } else gira.add(en(o.clase === 'jefe' ? reliquiaJefe(o.cuerpo) : RELIQUIAS[o.reliquia]!(), 0, 0, 0, 0, 0.86)); g.add(gira) }
     const c = cartela(o); c.position.set(0, o.clase === 'placa' ? 0.98 : 0.78, o.clase === 'placa' ? 0.06 : 0.44); c.rotation.x = o.clase === 'placa' ? 0 : -0.12; g.add(c); g.userData.toca = true; g.userData.i = i; escena.add(g); vivos.set(i, g)
   }
   let meta = op.en, pos = op.en, arrastra: [number, number, number] | null = null

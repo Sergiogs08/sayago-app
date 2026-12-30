@@ -1,5 +1,5 @@
 /* Biblioteca fotográfica propia de SAYAGO. Cómo se hizo cada una y con qué condiciones: docs/BIBLIOTECA_VISUAL.md */
-export type Tema = 'pecho' | 'espalda' | 'hombro' | 'brazos' | 'core' | 'cuadriceps' | 'femoral' | 'gluteo' | 'pierna' | 'torso' | 'completo' | 'fuerza' | 'cardio' | 'carrera' | 'natacion' | 'cuerda' | 'descanso' | 'calma' | 'noche' | 'hecho' | 'gimnasio'
+export type Tema = 'pecho' | 'espalda' | 'hombro' | 'brazos' | 'core' | 'cuadriceps' | 'femoral' | 'gluteo' | 'pierna' | 'torso' | 'completo' | 'fuerza' | 'cardio' | 'carrera' | 'natacion' | 'cuerda' | 'descanso' | 'calma' | 'noche' | 'hecho' | 'logro' | 'oposicion' | 'gimnasio'
 export interface Foto { id: string; temas: Tema[]; quien: 'hombre' | 'mujer' | 'material'; /** ejercicios que de verdad enseña */ ejs?: string[]; /** qué se ve, para quien no la ve */ alt: string; /** qué parte manda al recortar, en % desde arriba */ y?: number }
 const f = (id: string, quien: Foto['quien'], temas: Tema[], alt: string, ejs: string[] = [], y = 40): Foto => ({ id, quien, temas, alt, y, ...(ejs.length && { ejs }) })
 const H = 'hombre', M = 'mujer', Q = 'material'
@@ -52,6 +52,11 @@ export const FOTOS: Foto[] = [
   f('hecho-1', H, ['hecho'], 'Un atleta sentado después de entrenar', [], 32),
   f('hecho-2', Q, ['hecho'], 'El banco después de entrenar, con la toalla encima', [], 6),
   f('hecho-3', M, ['hecho'], 'Una atleta sujeta su botella después de entrenar', [], 32),
+  f('hecho-4', Q, ['logro', 'hecho'], 'Dos discos de SAYAGO en el suelo, con la luz encima', [], 24),
+  f('logro-1', Q, ['logro'], 'Un trofeo con el símbolo de SAYAGO junto a un disco', [], 40),
+  f('barra-1', Q, ['logro', 'fuerza', 'completo'], 'Una barra cargada con discos de SAYAGO, a ras de suelo', MUERTO, 34),
+  f('oposicion-1', Q, ['oposicion'], 'Un cronómetro sobre la pista de atletismo, con los conos detrás', [], 46),
+  f('natacion-2', Q, ['natacion'], 'Las calles de una piscina, de noche', [], 56),
   f('gimnasio-1', Q, ['gimnasio', 'completo', 'calma'], 'Un gimnasio privado, en penumbra'),
 ]
 /** Cambia al rehacer las fotos: los móviles guardan las anteriores */

@@ -100,8 +100,8 @@ def trofeo(z=0., m1=None, m2=None, base=None):
     g = iso(m1 or plata, m2 or fuego, .22, .02, 1.25); g.rotation_euler = (math.radians(90), 0, math.radians(-20)); g.location = (.04, .11, z + 1.09); t = letras('SAYAGO', None, mat('rot', '#e9ebee', .3, .35, em=('#ffffff', .12)), .1, .004, 0, sep=.2); t.rotation_euler = (math.radians(90), 0, 0); t.location = (0, -.62 * math.cos(math.pi / 6) - .004, z + .046); return g
 def e_trofeo():
     """la vitrina de Arena"""
-    mundo('#0b0e13', .3); luz(-2.2, -2.8, 4.4, 330, 0, 0, 1, '#eef3ff', 1.2, 1.2); luz(2.8, 1.4, 2.2, 260, 0, 0, 1, '#ff7a35', .4, 3); luz(0, 2.6, 4.2, 220, 0, 0, 1, '#dbe6ff', 3, .4); suelo(mat('piso', '#08090b', .2, .2, grano=.1, esc=120)); trofeo()
-    lama = mat('lama', '#0e1013', .4, .45); tira = mat('tira', '#ff5a16', 0, .5, em=('#ff5a16', 7))
+    mundo('#0b0e13', .3); luz(-2.2, -2.8, 4.4, 330, 0, 0, 1, '#eef3ff', 1.2, 1.2); luz(2.8, 1.4, 2.2, 260, 0, 0, 1, os.environ.get('TIRA', '#ff7a35'), .4, 3); luz(0, 2.6, 4.2, 220, 0, 0, 1, '#dbe6ff', 3, .4); suelo(mat('piso', '#08090b', .2, .2, grano=.1, esc=120)); trofeo()
+    lama = mat('lama', '#0e1013', .4, .45); col = os.environ.get('TIRA', '#ff5a16'); tira = mat('tira', col, 0, .5, em=(col, 7)) # cada temporada, su luz
     for i in range(-7, 8):
         x = i * .62; prisma('l', [(x - .22, 3.1), (x + .22, 3.1), (x + .22, 3.32), (x - .22, 3.32)], 0, 5, lama, .02)
     for s in (-1, 1): prisma('t', [(s * 2.02 - .02, 2.9), (s * 2.02 + .02, 2.9), (s * 2.02 + .02, 2.94), (s * 2.02 - .02, 2.94)], 0, 5, tira)

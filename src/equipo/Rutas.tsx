@@ -16,6 +16,7 @@ import Oficio from '../estudio/Oficio.tsx'
 import { Revisar } from './Revisar.tsx'
 import { Jornada, Pulso, VolverAJornada } from './Jornada.tsx'
 import { Buscador, Siguiente } from './Turno.tsx'
+import { Atajos } from './Atajos.tsx'
 
 const Academia = lazy(() => import('../academia/Academia.tsx').then((m) => ({ default: m.Academia })))
 /** Sin clientes todavía no hay nada que organizar: se empieza por invitar */
@@ -37,6 +38,6 @@ export default function Rutas() {
       <Route path="/academia/:que?/:sub?">{(p: { que?: string; sub?: string }) => <Suspense fallback={<Lamina titulo="Academy"><p className="suave" role="status">Abriendo</p></Lamina>}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
       <Route path="/ajustes"><Ajustes /></Route>
       <Route><Redirect to="/equipo" replace /></Route>
-    </Switch><Siguiente /><Pulso /><VolverAJornada /><Buscador /></>
+    </Switch><Siguiente /><Pulso /><VolverAJornada /><Buscador /><Atajos /></>
   )
 }

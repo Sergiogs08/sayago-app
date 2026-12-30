@@ -24,3 +24,6 @@
 /* lo que pide atención se dice con peso; el naranja se queda para los días en su sitio */
 .comensales .aviso-n { color: var(--tinta); font-weight: 460; } .comensales .fila-boton b { font-size: 17px; }
 @media (max-width: 520px) { .envuelve > .comparar select { text-align: left; } }
+
+/* de una persona a otra sin salir del apartado */ .otra-persona { flex: none; display: flex; align-items: center; margin-left: 4px; } .otra-persona .icono { width: 44px; height: 44px; color: var(--media-2); } .otra-persona .icono:active { transform: scale(0.9); }
+.atajos { display: grid; gap: 2px; } .atajos > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 40px; border-top: 1px solid var(--linea); } .atajos dt { display: flex; gap: 6px; } kbd { display: inline-block; padding: 3px 8px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 640; background: linear-gradient(var(--tecla-1), var(--tecla-2)); box-shadow: inset 0 1px 0 var(--luz), inset 0 0 0 1px var(--filo), 0 2px 0 var(--canto); }

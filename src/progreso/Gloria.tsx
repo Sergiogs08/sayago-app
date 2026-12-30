@@ -6,6 +6,7 @@ import { GOLPE, sonar } from '../ui/sonido.ts'
 import type { Jefe } from '../arena/jefes.ts'
 import { enPalabras, type Medalla } from '../arena/forja.ts'
 import { METAL, piezaDe, traje } from '../arena/ui/forjado.ts'
+import { fotoMedalla } from '../arena/ui/piezas.tsx'
 import { PASOS, type Avance } from './calculo.ts'
 import { disco, type Disco, type Estado, type Traje } from './disco.ts'
 import { METAL_NIVEL } from './metal.ts'
@@ -67,7 +68,7 @@ export function Gloria({ ps, cerrar }: { ps: Premio[]; cerrar: () => void }) {
   }, [i]) // eslint-disable-line
   const pasa = () => { if (i + 1 < ps.length) ponI(i + 1); else cerrar() }
   return <dialog ref={dlg} className="gloria" data-fase={fase} aria-label={`${g.sobre}: ${g.grande}`} onCancel={(e) => { e.preventDefault(); pasa() }} onClick={(e) => { if (fase === 'forja' && !(e.target as Element).closest('button')) salta.current = true }}>
-    <canvas ref={cc} className="gloria-chispas" aria-hidden /><canvas key={i} ref={cd} className="gloria-disco" aria-hidden />{sin && <img className="gloria-disco" src={`/rango/n${Math.min(6, Math.round(g.a))}.webp`} alt="" />}
+    <canvas ref={cc} className="gloria-chispas" aria-hidden /><canvas key={i} ref={cd} className="gloria-disco" aria-hidden />{sin && <img className="gloria-disco" src={`/rango/n${Math.min(6, Math.round(g.a))}.webp`} alt="" />}{p.tipo === 'medalla' && <img className="gloria-disco gloria-foto" src={fotoMedalla(piezaDe(p.m)) ?? ''} alt="" />}
     <div className="gloria-texto" key={'t' + i} role="status">{fase === 'ya' && <><p className="gloria-sobre">{g.sobre}</p><h2 style={{ ['--n' as string]: g.grande.length }}>{g.grande}</h2><p className="gloria-marca num">{g.debajo}</p>{g.sigue && <p className="suave">{g.sigue}.</p>}</>}</div>
     <div className="gloria-pie">{fase === 'ya' && <><button type="button" className="boton principal lleno" autoFocus onClick={pasa}>{i + 1 < ps.length ? 'Siguiente' : 'Seguir'}</button>{p.tipo === 'avance' && <button type="button" className="boton lleno" onClick={() => ponPostal(true)}>Compartir en una imagen</button>}</>}</div>
     {postal && p.tipo === 'avance' && <Postal que={{ tipo: 'avance', a: p.a }} cerrar={() => ponPostal(false)} />}

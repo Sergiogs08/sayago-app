@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { motor } from '../../escena/motor.ts'
 
 /* Base de las tres escenas de Arena (museo, gimnasio y jefe). Pensada para el móvil:
@@ -10,8 +9,8 @@ export interface Plato { escena: T.Scene; camara: T.PerspectiveCamera; lz: HTMLC
 export function plato(lz: HTMLCanvasElement, op: { sombra?: boolean; luzAmbiente?: number } = {}): Plato {
   const r = new T.WebGLRenderer({ canvas: lz, antialias: devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' })
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = !!op.sombra; r.shadowMap.type = T.PCFShadowMap
-  const escena = new T.Scene(), camara = new T.PerspectiveCamera(38, 1, 0.05, 80), pm = new T.PMREMGenerator(r), sala = new RoomEnvironment(), env = pm.fromScene(sala, 0.04)
-  escena.environment = env.texture; escena.environmentIntensity = op.luzAmbiente ?? 0.35; sala.dispose(); pm.dispose()
+  const escena = new T.Scene(), camara = new T.PerspectiveCamera(38, 1, 0.05, 80), pm = new T.PMREMGenerator(r), sala = estudio(), env = pm.fromScene(sala, 0.04)
+  escena.environment = env.texture; escena.environmentIntensity = op.luzAmbiente ?? 0.35; tira(sala); pm.dispose()
   let raf = 0, vivo = true, visto = true, antes = 0, t = 0, dpr = Math.min(devicePixelRatio, 1.6), lentos = 0, sucio = true; const fs: ((t: number, dt: number) => boolean)[] = [], ms: ((w: number, h: number) => void)[] = []
   const mide = () => { const w = lz.clientWidth || 1, h = lz.clientHeight || 1; r.setPixelRatio(dpr); r.setSize(w, h, false); camara.aspect = w / h; for (const f of ms) f(w, h); camara.updateProjectionMatrix(); sucio = true }
   const cuadro = (ahora: number) => {
@@ -32,6 +31,12 @@ export function plato(lz: HTMLCanvasElement, op: { sombra?: boolean; luzAmbiente
     vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', pide); lz.removeEventListener('pointerdown', pd); lz.removeEventListener('pointerup', pu); lz.removeEventListener('webglcontextlost', perdido)
     tira(escena); env.dispose(); r.dispose(); r.forceContextLoss(); motor.duerme(false)
   } }
+}
+/** Un estudio de fotografía: dos cajas de luz grandes, una tira cálida y todo lo demás a oscuras. Es lo que se refleja en el metal, igual que en las fotos de `tools/marca` */
+function estudio() {
+  const s = new T.Scene(), pon = (w: number, h: number, x: number, y: number, z: number, c: string, k: number) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
+  s.add(new T.Mesh(new T.SphereGeometry(12, 24, 16), new T.MeshBasicMaterial({ color: '#1a1e24', side: T.BackSide })))
+  pon(6, 2.6, -2, 3.4, 6.5, '#f4f7ff', 5); pon(2.4, 2.6, 5, 2.6, 5, '#ffffff', 7); pon(3, 2, -4, 4, 2, '#eef3ff', 5); pon(5, 0.8, 0, 5, -3, '#dfe8ff', 5); pon(0.8, 4, 4, -3.4, 1, '#ff7a35', 4); pon(0.7, 5, -5, -1, -2, '#ff6a20', 4); return s
 }
 /** Suelta geometrías, materiales y texturas de todo lo que cuelga de aquí */
 export function tira(o: T.Object3D) { o.traverse((q) => { const m = q as T.Mesh; m.geometry?.dispose(); for (const z of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) { for (const v of Object.values(z)) if (v instanceof T.Texture && !v.userData.comun) v.dispose(); z.dispose() } }) }

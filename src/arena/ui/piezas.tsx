@@ -9,6 +9,8 @@ import { arena, estiloDe, idEstilo, type Estilo } from '../estado.ts'
 import type { Jefe } from '../jefes.ts'
 import { METAL, miniatura, traje, yaHecha, type Pieza } from './forjado.ts'
 import { GLIFOS } from './glifos.ts'
+import type { VistaMedalla } from '../tres/medalla.ts'
+import { VER_MEDALLA } from './forjado.ts'
 import '../arena.css'
 
 export const Glifo = ({ n, t = 24 }: { n: string; t?: number }) => <svg className="glifo" viewBox="0 0 24 24" width={t} height={t} aria-hidden="true"><path d={GLIFOS[n] ?? GLIFOS.aro} /></svg>
@@ -27,14 +29,32 @@ const LLAVE = 'sayago-arena:'
 export const leeVistos = (id: string, que: string): string[] | null => { try { const v = localStorage.getItem(LLAVE + que + ':' + id); return v ? JSON.parse(v) as string[] : null } catch { return null } }
 export const ponVistos = (id: string, que: string, v: string[]) => { try { localStorage.setItem(LLAVE + que + ':' + id, JSON.stringify(v)) } catch { /* sin sitio: volverá a salir como nuevo, nada más */ } }
 
-/** Medalla en pequeño. La imagen se hace en el móvil la primera vez que asoma por la pantalla; mientras, y si no hay WebGL2, su silueta con el dibujo. */
+export const fotoMedalla = (p: Pieza) => p.foto && `/medallas/${VER_MEDALLA}/${p.foto.replace('/', '-')}.webp`
+/** Medalla en pequeño: su foto. La que falta por ganar se ve apagada, con su forma y su dibujo. La firma de cada preparador se graba encima. Si la foto no llega, se forja en el móvil. */
 export function Medallon({ p, ya = true, t = 96 }: { p: Pieza; ya?: boolean; t?: number }) {
+  const [falla, ponF] = useState(''), u = fotoMedalla(p); if (!u || falla === u) return <MedallonGrabado p={p} ya={ya} t={t} />
+  return <span className={'medallon foto ' + p.forma} data-metal={ya ? p.metal : 'sin'} style={{ width: t, height: t }} aria-hidden="true"><img src={u} alt="" width={t} height={t} loading="lazy" decoding="async" draggable={false} onError={() => ponF(u)} />{p.firma && <svg className="firma-metal" viewBox="0 0 300 120"><path d={p.firma} /></svg>}</span>
+}
+/** Medalla en grande, para girarla con el dedo y leer el dorso. Mientras llega la geometría se ve la foto, en la misma postura. */
+export function MedallaViva({ p }: { p: Pieza }) {
+  const r = useRef<HTMLCanvasElement>(null), v = useRef<VistaMedalla | null>(null), [e, pon] = useState<'abre' | 'ya' | 'sin'>('abre'), [vuelta, ponV] = useState(false)
+  useEffect(() => {
+    if (!p.foto) return; let vivo = true; const lz = r.current!, f = (q: Event) => ponV((q as CustomEvent<boolean>).detail); pon('abre'); ponV(false); lz.addEventListener('girada', f)
+    void import('../tres/medalla.ts').then((m) => vivo ? m.vistaMedalla(lz, p) : null).then((q) => { if (!q) return; if (!vivo) return q.suelta(); v.current = q; pon('ya') }).catch(() => { if (vivo) pon('sin') })
+    return () => { vivo = false; lz.removeEventListener('girada', f); v.current?.suelta(); v.current = null }
+  }, [p.clave]) // eslint-disable-line
+  if (!p.foto) return <MedallaGrabada p={p} />
+  return <div className="medalla-viva" data-e={e}><div className="medalla-caja"><Medallon p={p} t={300} /><canvas key={p.clave} ref={r} aria-hidden="true" /></div>{e !== 'sin' && <button type="button" className="boton chico" disabled={e === 'abre'} onClick={() => ponV(v.current?.gira() ?? false)}>{vuelta ? 'Ver el anverso' : 'Ver el dorso'}</button>}<p className="oculto">{[p.pie, p.cifra, ...p.dorso].filter(Boolean).join('. ')}</p></div>
+}
+// ——— La misma medalla hecha por entero en la tarjeta gráfica, para las formas que no tienen foto ———
+/** Medalla en pequeño. La imagen se hace en el móvil la primera vez que asoma por la pantalla; mientras, y si no hay WebGL2, su silueta con el dibujo. */
+function MedallonGrabado({ p, ya = true, t = 96 }: { p: Pieza; ya?: boolean; t?: number }) {
   const [u, pon] = useState<string | null>(() => yaHecha(p.clave) ?? null), r = useRef<HTMLSpanElement>(null)
   useEffect(() => { if (u || !ya) return; let v = true; const o = new IntersectionObserver((e) => { if (!e.some((q) => q.isIntersecting)) return; o.disconnect(); void miniatura(p).then((q) => { if (v && q) pon(q) }) }, { rootMargin: '120px' }); o.observe(r.current!); return () => { v = false; o.disconnect() } }, [p.clave, ya]) // eslint-disable-line
   return <span ref={r} className={'medallon ' + p.forma} data-metal={ya ? p.metal : 'sin'} style={{ width: t, height: t }} aria-hidden="true">{u && ya ? <img src={u} alt="" width={t} height={t} decoding="async" /> : <span className="hueca"><Glifo n={p.glifo} t={Math.round(t * 0.34)} /></span>}</span>
 }
 /** Medalla en grande, para girarla con el dedo y leer el dorso */
-export function MedallaViva({ p }: { p: Pieza }) {
+function MedallaGrabada({ p }: { p: Pieza }) {
   const r = useRef<HTMLCanvasElement>(null), [sin, ponSin] = useState(false), [vuelta, ponV] = useState(false), gira = useRef<(n: number) => void>(() => {})
   useEffect(() => {
     const lz = r.current!; let D: Disco | null = null, raf = 0, vivo = true, giro = motor.quieto ? -0.3 : -2.2, meta: number | null = -0.3, v = 0, cogido = false, x0 = 0, movio = 0
@@ -45,7 +65,7 @@ export function MedallaViva({ p }: { p: Pieza }) {
     lz.addEventListener('pointerdown', dn); lz.addEventListener('pointermove', mv); lz.addEventListener('pointerup', up); lz.addEventListener('pointercancel', up); const o = new ResizeObserver(pide); o.observe(lz)
     return () => { vivo = false; cancelAnimationFrame(raf); o.disconnect(); D?.suelta(); motor.duerme(false) }
   }, [p.clave]) // eslint-disable-line
-  return <div className="medalla-viva">{sin ? <Medallon p={p} t={200} /> : <canvas ref={r} aria-hidden="true" />}{!sin && <button type="button" className="boton chico" onClick={() => gira.current(1)}>{vuelta ? 'Ver el anverso' : 'Ver el dorso'}</button>}<p className="oculto">{[p.pie, p.cifra, ...p.dorso].filter(Boolean).join('. ')}</p></div>
+  return <div className="medalla-viva">{sin ? <MedallonGrabado p={p} t={200} /> : <canvas ref={r} aria-hidden="true" />}{!sin && <button type="button" className="boton chico" onClick={() => gira.current(1)}>{vuelta ? 'Ver el anverso' : 'Ver el dorso'}</button>}<p className="oculto">{[p.pie, p.cifra, ...p.dorso].filter(Boolean).join('. ')}</p></div>
 }
 
 /** Las placas de un jefe: una por semana del bloque */

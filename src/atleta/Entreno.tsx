@@ -39,6 +39,7 @@ import { editarSesion, empezar, guardarDia, enCurso, ponerSerie } from './accion
 import { descanso, useDescanso } from './descanso.ts'
 import { patronDe, resume, type Repe } from '../dominio/repes.ts'
 import { Barras } from '../camara/Barras.tsx'
+import { alCerrar } from '../arena/cierre.ts'
 import { AlCerrar, premiosDe } from '../progreso/Cierre.tsx'
 import { EnCarrera } from '../progreso/Fantasma.tsx'
 import type { Premio } from '../progreso/Gloria.tsx'
@@ -110,13 +111,16 @@ export function EnCurso({ id }: { id: string }) {
 function Final({ s, oro, volver, terminar }: { s: Sesion & { id: string }; oro: Oro; volver: () => void; terminar: (c?: { esfuerzo?: number; nota?: string; molestia?: boolean }) => Promise<void> }) {
   const { d, x } = useSujeto(), { pref } = useMarco(), { sencilla } = useDetalle(), [cartel, ponCartel] = useState(false), [esf, ponEsf] = useState(s.esfuerzo ?? 0), [duele, ponDuele] = useState<'no' | 'si' | ''>(''), [nota, ponNota] = useState(s.nota ?? ''), [va, ocupa] = useState(false), [escribe, ponEscribe] = useState(!!s.nota)
   const total = series(s).length, faltan = s.previstas - total, r = x.rutina?.contenido, ya = adelantados(x), dela = r && total ? adelanta(r, s.fecha, s.diaId, ya) : null, [vale, ponVale] = useState<'si' | 'no' | ''>(''), sig = r ? sesionDeTurno(r, hoy(), undefined, s.diaId, vale === 'si' && dela ? new Set([...ya, dela]) : ya) : null, nom = sig && r!.dias.find((q) => q.id === sig.id)?.nombre
+  const marcas = marcasDe(s, x, d.ejercicios), sem = useMemo(() => alCerrar(x, d.ejercicios, s, hoy())?.semana ?? null, [x, s, d.ejercicios]) // rehace toda la Arena: una vez, no por cada letra de la nota
   // si la app se cierra a mitad de contestar, al volver sigue contestado
   const medias = useRef(false), clave = 'final:' + s.id
   useEffect(() => { let vivo = true; void d.borradorRevision(clave).then((t) => { if (vivo && t) { const q = JSON.parse(t) as { esf: number; duele: '' | 'no' | 'si'; nota: string }; ponEsf(q.esf); ponDuele(q.duele); ponNota(q.nota); if (q.nota) ponEscribe(true) } }).catch(() => {}).finally(() => { medias.current = true }); return () => { vivo = false } }, [clave]) // eslint-disable-line
   useEffect(() => { if (medias.current && (esf || duele || nota)) void d.borradorRevision(clave, JSON.stringify({ esf, duele, nota })).catch(() => {}) }, [esf, duele, nota]) // eslint-disable-line
   const cierra = () => { ocupa(true); void d.borradorRevision(clave, null).catch(() => {}); if (dela && vale) { const q = adelanto(x.id, dela, vale === 'si'); void d.guardar('cumplida', q.id, x.id, q.datos) } void terminar({ ...(esf && { esfuerzo: esf }), ...(nota.trim() && { nota: nota.trim() }), molestia: duele === 'si' }).finally(() => ocupa(false)) }
   return (
-    <Lamina titulo="Terminar entreno" ancho={520} alto={34} toma={elige(['hecho'], { fecha: s.fecha, persona: x.id, gusto: pref.fotos, hueco: s.previstas })} portada={<><header><h1 className="medio">{faltan <= 0 ? `${s.nombre}, completo` : faltan === 1 ? 'Te falta 1 serie' : `Te faltan ${faltan} series`}</h1>{faltan > 0 && <p className="suave">{total ? 'Si hoy lo dejas aquí, no hace falta que las recuperes otro día.' : 'Sin ninguna serie no cuenta como entreno. Podrás empezarlo otra vez cuando quieras.'}</p>}</header><Balance s={s} /></>}
+    <Lamina titulo="Terminar entreno" ancho={520} alto={faltan <= 0 ? 60 : 38} toma={elige(faltan <= 0 ? ['logro'] : ['hecho'], { fecha: s.fecha, persona: x.id, gusto: pref.fotos, hueco: faltan <= 0 ? series(s).length : s.previstas })} portada={<><header className={faltan <= 0 ? 'fin-cab' : undefined}>{faltan <= 0 && <p>Completo</p>}<h1 className={faltan <= 0 ? s.nombre.length > 15 ? 'larga' : undefined : 'medio'}>{faltan <= 0 ? s.nombre : faltan === 1 ? 'Te falta 1 serie' : `Te faltan ${faltan} series`}</h1>{faltan > 0 && <p className="suave">{total ? 'Si hoy lo dejas aquí, no hace falta que las recuperes otro día.' : 'Sin ninguna serie no cuenta como entreno. Podrás empezarlo otra vez cuando quieras.'}</p>}</header><Balance s={s} />
+        {total > 0 && <div className="fin-datos">{marcas.length > 0 && <ul className="fin-marcas" aria-label={marcas.length === 1 ? 'Marca nueva' : 'Marcas nuevas'}>{marcas.slice(0, 3).map((z) => <li key={z.id}><b>{d.ejercicios.get(z.ejercicioId)?.nombre ?? 'Ejercicio'}</b><span className="num">{textoSerie(z, d.ejercicios.get(z.ejercicioId))}</span></li>)}</ul>}
+          {sem && sem.de > 0 && <div className="avance-dia"><i aria-hidden="true">{Array.from({ length: sem.de }, (_, i) => <b key={i} className={i < sem.hechos ? 'si' : ''} style={{ ['--i' as string]: i }} />)}</i><span className="num">{sem.hechos >= sem.de ? 'Semana cumplida' : `${sem.hechos} de ${sem.de} entrenos esta semana`}{nom && sig?.fecha && `. Siguiente, ${nom}, ${cuandoToca(sig.fecha, sig.id, r!).toLowerCase()}`}</span></div>}</div>}</>}
       pie={<div className="fila"><button type="button" className="boton chico" onClick={volver}>Volver</button><button type="button" className="boton principal chico crece" disabled={va} onClick={cierra}>Terminar</button></div>}>
       <div className="pila ancha">
         <section className="pila junta"><div className="fila entre"><h2>¿Cuánto te ha costado?</h2><span className="suave chica">{esf ? esf >= 10 ? 'Al máximo' : esf >= 8 ? 'Duro' : esf >= 5 ? 'Normal' : 'Suave' : 'Opcional'}</span></div>
@@ -125,10 +129,9 @@ function Final({ s, oro, volver, terminar }: { s: Sesion & { id: string }; oro: 
         <section className="pila junta"><h2>¿Alguna molestia?</h2><Segmento nombre="Alguna molestia" v={duele as 'no'} op={[['no', 'No'], ['si', 'Sí']]} alCambiar={ponDuele} />
           {!(duele === 'si' || escribe) ? <button type="button" className="enlace" onClick={() => ponEscribe(true)}>Añadir una nota</button> : <label className="campo"><span>{duele === 'si' ? 'Dónde y en qué ejercicio' : 'Algo que tu preparador deba saber'}</span><textarea maxLength={1000} rows={2} value={nota} onChange={(e) => ponNota(e.target.value)} /></label>}{duele === 'si' && <p className="suave chica">Tu preparador lo verá. Si es fuerte o no se va, consulta a un profesional sanitario.</p>}</section>
         {sencilla ? <Mas t="Cómo te ha ido" q="Frente a la última vez y lo que ganas en Arena"><Comparado s={s} /><AlCerrar s={s} /></Mas> : <><Comparado s={s} /><AlCerrar s={s} /></>}
-        {nom && sig?.fecha && <p className="suave">Lo siguiente es <b>{nom}</b>, {cuandoToca(sig.fecha, sig.id, r!).toLowerCase()}.</p>}
         {total > 0 && <button type="button" className="boton lleno" onClick={() => ponCartel(true)}><Trazo n="compartir" />Compartir en una imagen</button>}
       </div>
-      {cartel && <Cartel e={{ nombre: s.nombre, fecha: s.fecha, series: total, kilos: Math.round(kilosDe(series(s), d.ejercicios)), marcas: marcasDe(s, x, d.ejercicios).map((z) => ({ nombre: d.ejercicios.get(z.ejercicioId)?.nombre ?? 'Ejercicio', serie: textoSerie(z, d.ejercicios.get(z.ejercicioId)) })), oro }} cerrar={() => ponCartel(false)} />}
+      {cartel && <Cartel e={{ nombre: s.nombre, fecha: s.fecha, series: total, kilos: Math.round(kilosDe(series(s), d.ejercicios)), marcas: marcas.map((z) => ({ nombre: d.ejercicios.get(z.ejercicioId)?.nombre ?? 'Ejercicio', serie: textoSerie(z, d.ejercicios.get(z.ejercicioId)) })), oro }} cerrar={() => ponCartel(false)} />}
     </Lamina>
   )
 }
@@ -179,7 +182,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
     if (!edita) medida.current = null
     const lectura=edita?'':lecturaSerie(s,pide,previa?.series[k],k+1>=item.series,!!semana?.descarga)
     const siguientePauta=seriesDe(item)[k+1]
-    orientar(edita?'':lectura+(siguientePauta?' Siguiente: '+(siguientePauta.amrap?'AMRAP':siguientePauta.repMin+'–'+siguientePauta.repMax+' reps, RIR '+siguientePauta.rir+(siguientePauta.rirMax!==undefined?'–'+siguientePauta.rirMax:'')):'')+(tecnica(s.cam)?' Cámara, '+tecnica(s.cam):''))
+    orientar(edita?'':lectura+(siguientePauta?' Siguiente: '+(sencilla?objetivoFacil(item,k+1):siguientePauta.amrap?'AMRAP':siguientePauta.repMin+'–'+siguientePauta.repMax+' reps, RIR '+siguientePauta.rir+(siguientePauta.rirMax!==undefined?'–'+siguientePauta.rirMax:'')):'')+(tecnica(s.cam)?' Cámara, '+tecnica(s.cam):''))
     if(!edita&&!marca&&!sube&&k+1<item.series&&s.rir!==null&&!pide.amrap&&(s.rir<pide.rir||s.reps<pide.repMin))avisar(lectura)
     if (sube) ponGloria([{ tipo: 'avance', a: sube }]); else if (marca) { sonar('serie', k); setTimeout(() => sonar('record'), 180) } else if (edita) sonar('marca'); else sonar(k + 1 === item.series ? 'ejercicio' : 'serie', k)
     if (!edita) { motor.destello(true); ponGolpe((q) => q + 1) }

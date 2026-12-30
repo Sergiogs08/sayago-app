@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { series, ultimaVez } from '../dominio/analisis.ts'
 import type { Ejercicios, Expediente } from '../dominio/analisis.ts'
 import { hoy, num } from '../dominio/fechas.ts'
@@ -17,7 +18,7 @@ export const premiosDe = (x: Expediente, ej: Ejercicios, s: Expediente['sesiones
   return [...[...b.jefes.map((j): Premio => ({ tipo: 'jefe', j })), ...altas(b.medallas).filter((m) => m.familia.id !== 'jefes').map((m): Premio => ({ tipo: 'medalla', m }))].slice(0, 3 - nivel.length), ...nivel]
 }
 export function AlCerrar({ s }: { s: Expediente['sesiones'][number] }) {
-  const { x, d } = useSujeto(), b = alCerrar(x, d.ejercicios, s, hoy()); if (!b) return null
+  const { x, d } = useSujeto(), b = useMemo(() => alCerrar(x, d.ejercicios, s, hoy()), [x, s, d.ejercicios]); if (!b) return null
   const hechas=series(s), anteriores=x.sesiones.filter(q=>q.fin&&!q.traida&&q.fecha<s.fecha&&q.inicio<s.inicio)
   const mejoras=hechas.filter((q,k)=>{
     if(s.traida||q.kg<=0||q.rir==null||q.extra||hechas.findIndex(t=>t.ejercicioId===q.ejercicioId)!==k)return false
@@ -31,7 +32,7 @@ export function AlCerrar({ s }: { s: Expediente['sesiones'][number] }) {
       return <div key={q.id}><b>{d.ejercicios.get(q.ejercicioId)?.nombre}, +{q.reps-previa.reps} rep.</b><p className="chica suave">{q.kg} kg, RIR {q.rir}, {previa.reps} → {q.reps} rep.</p></div>
     })}
     <div className="fila entre"><h2>{b.xp > 0 ? `+${num(b.xp, 0)} puntos` : 'Semana completa'}</h2><span className="suave">Nivel {b.nivel ?? b.antes.nivel}</span></div><Barra pct={b.en / 10} />
-    {b.semana && b.semana.de > 0 && <p className="chica">{b.semana.hechos >= b.semana.de ? 'Ya has cumplido tu semana. Lo que venga después no suma más: ahora toca descansar.' : `${b.semana.hechos} de ${b.semana.de} días de tu plan esta semana.`}</p>}
+    {b.semana && b.semana.de > 0 && b.semana.hechos >= b.semana.de && <p className="chica">Lo que venga después no suma más: ahora toca descansar.</p>}
     {b.placa && <p className="chica">{b.placa.tipo.nombre} pierde una placa. {b.placa.rotas} de {b.placa.de}.</p>}
     <p className="suave chica">{[...b.jefes.map((j) => `Vences a ${j.tipo.nombre}.`), b.medallas.length ? `Al cerrar ganas ${altas(b.medallas).map((m) => `${m.nombre} (${enPalabras(m)})`).join(' y ')}.` : b.nivel ? 'Al cerrar subes de nivel.' : ''].join(' ').trim()}</p></section>
 }

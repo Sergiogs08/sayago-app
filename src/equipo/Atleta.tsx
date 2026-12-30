@@ -5,8 +5,8 @@ import { Semana } from './RevisionCoach.tsx'
 import { Tendencias } from '../ui/Tendencias.tsx'
 import { Perfil } from './Perfil.tsx'
 import { libres } from '../dominio/notas.ts'
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'wouter'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { adherencia, adherenciaDieta, entrenada, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hace, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
@@ -29,6 +29,7 @@ import { nuevoId } from '../datos/almacen.ts'
 import { EditorPlan } from './Editor.tsx'
 import { Respuestas } from './Respuestas.tsx'
 import { Ficha } from './Ficha.tsx'
+import { OtraPersona } from './Atajos.tsx'
 import { Seguimiento } from './Seguimiento.tsx'
 import { Tareas } from './Tareas.tsx'
 import { porCorregir, estadoCorreccion } from '../dominio/tecnica.ts'
@@ -51,6 +52,9 @@ const GRUPOS: readonly { t: string; op: readonly (readonly [string, string])[] }
 export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: string }) {
   const d = useDatos(), x = d.expediente(id), base = '/equipo/' + id, entera = que === 'progreso' && ['historial', 'peso', 'comparar', 'logros'].includes(sub ?? '') ? `progreso/${sub}` : que === 'cine' ? 'revision' : que, grupo = GRUPOS.find((g) => g.op.some(([k]) => k === entera)) ?? GRUPOS[0]!, tira = useRiel<HTMLElement>(grupo.t), vuelta = origen(), sin = d.noLeidos(id)
   useEffect(() => { const t = tira.current, a = t?.querySelector<HTMLElement>('[aria-current]'); if (t && a) t.scrollTo({ left: a.offsetLeft - (t.clientWidth - a.clientWidth) / 2, behavior: motor.quieto || !t.scrollLeft ? 'auto' : 'smooth' }) }, [grupo.t]) // eslint-disable-line
+  const [, irA] = useLocation(), salta = useRef<(e: KeyboardEvent) => void>(() => {})
+  salta.current = (e) => { if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input,textarea,select,dialog') || document.querySelector('dialog[open]')) return; const g = /^[1-7]$/.test(e.key) ? GRUPOS[+e.key - 1] : undefined; if (g) { e.preventDefault(); irA(hacia(base, g.op[0]![0])) } }
+  useEffect(() => { const f = (e: KeyboardEvent) => salta.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   if (!x) return <Lamina titulo="Atleta"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al Radar</Link></Lamina>
   const por = x.revisiones.filter((r) => !x.respuestas.has(r.id)).length, tec = porCorregir(x).length + x.correcciones.filter((c) => estadoCorreccion(x, c) === 'por-validar').length
   if (que === 'estudio' && sub) return <Sujeto id={id}><Estudio key={sub} que={sub} /></Sujeto>
@@ -58,7 +62,7 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
   if (guion && d.tecnica(id)) return <Sujeto id={id}><Montaje key={guion.id} c={guion} /></Sujeto>
   return (
     <Sujeto id={id}>
-      <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href={vuelta.ir} className="icono" aria-label={`Volver a ${vuelta.t}`}><Trazo n="atras" /></Link><p className="nombre crece recorta">{x.ficha.nombre}</p><p className="suave chica solo-ancho">{enQueAnda(x)}</p></div>
+      <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href={vuelta.ir} className="icono" aria-label={`Volver a ${vuelta.t}`}><Trazo n="atras" /></Link><p className="nombre crece recorta">{x.ficha.nombre}</p><p className="suave chica solo-ancho">{enQueAnda(x)}</p><OtraPersona id={id} que={entera} /></div>
         <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{GRUPOS.map((g) => { const n = g.t === 'Mensajes' ? sin : g.t === 'Entreno' ? tec : g.t === 'Revisiones' ? por : 0; return <Link key={g.t} href={hacia(base, g.op[0]![0])} aria-current={g === grupo ? 'page' : undefined}>{g.t}{n > 0 && <b className="cuenta">{n}</b>}</Link> })}</nav>
         {grupo.op.length > 1 && <Vistas key={grupo.t} nombre={`Vistas de ${grupo.t}`} v={hacia(base, entera)} op={grupo.op.map(([k, t]) => ({ ir: hacia(base, k), t, n: k === 'tecnica' ? tec : 0 }))} />}</section>
       {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'revision' ? <Revision que={sub} /> : que === 'cine' ? sub ? <PaginaCine id={sub} /> : <Revision /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Conversacion id={id} sub={sub} /> : que === 'ficha' ? <Ficha /> : <Resumen />}

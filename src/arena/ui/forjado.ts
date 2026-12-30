@@ -4,7 +4,9 @@ import type { Forma, Medalla, Metal } from '../forja.ts'
 import { GLIFOS } from './glifos.ts'
 
 /* Cada medalla se forja en la tarjeta gráfica: silueta, relieve, grabado y dorso con la fecha. Las miniaturas se hacen una vez, de una en una, y se guardan en memoria. */
-export interface Pieza { clave: string; forma: Forma; metal: Metal; glifo: string; /** número o palabra corta bajo el dibujo */ cifra: string; /** nombre, grabado abajo */ pie: string; /** líneas del dorso */ dorso: string[]; /** trazo de la firma, en 300 × 120 */ firma?: string }
+export interface Pieza { clave: string; /** «familia/cifra»: su foto y su geometría en `public/medallas` */ foto?: string; forma: Forma; metal: Metal; glifo: string; /** número o palabra corta bajo el dibujo */ cifra: string; /** nombre, grabado abajo */ pie: string; /** líneas del dorso */ dorso: string[]; /** trazo de la firma, en 300 × 120 */ firma?: string }
+/** Cambia al rehacer las medallas: los móviles guardan las anteriores */
+export const VER_MEDALLA = 1
 const FORMA: Record<Forma, Traje['forma']> = { disco: 1, hexagono: 2, engranaje: 3, escudo: 4, estrella: 5, octogono: 6 }
 export const METAL: Record<Metal, number> = { hierro: 1, bronce: 3.7, plata: 2, oro: 5, fuego: 0.35 }
 const N = 1024
@@ -31,8 +33,8 @@ function dorso(p: Pieza) {
 }
 export const traje = (p: Pieza, chica = false): Traje => ({ forma: FORMA[p.forma], cara: cara(p, chica), dorso: dorso(p), ascua: p.metal === 'fuego' })
 const fecha = (f: string) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(f + 'T12:00'))
-export const piezaDe = (m: Medalla): Pieza => ({ clave: m.id + (m.ya?.f ?? ''), forma: m.familia.forma, metal: m.metal, glifo: m.familia.glifo, cifra: m.grabado, pie: m.familia.nombre, dorso: [m.nombre, ...(m.ya?.f ? [fecha(m.ya.f)] : []), ...(m.ya?.t ? [m.ya.t.replace(/^Semana del (\d{4})-(\d\d)-(\d\d)$/, (_, a, b, c) => `Semana del ${+c}/${+b}/${a}`)] : [])] })
-export const piezaFirma = (r: { id: string; titulo: string; forma: Forma | 'escudo'; metal: Metal; fecha: string; de: string; firma?: string }): Pieza => ({ clave: 'firma:' + r.id, forma: r.forma, metal: r.metal, glifo: 'firma', cifra: '', pie: r.titulo, dorso: [fecha(r.fecha), r.de], ...(r.firma && { firma: r.firma }) })
+export const piezaDe = (m: Medalla): Pieza => ({ clave: m.id + (m.ya?.f ?? ''), foto: `${m.familia.id}/${m.meta}`, forma: m.familia.forma, metal: m.metal, glifo: m.familia.glifo, cifra: m.grabado, pie: m.familia.nombre, dorso: [m.nombre, ...(m.ya?.f ? [fecha(m.ya.f)] : []), ...(m.ya?.t ? [m.ya.t.replace(/^Semana del (\d{4})-(\d\d)-(\d\d)$/, (_, a, b, c) => `Semana del ${+c}/${+b}/${a}`)] : [])] })
+export const piezaFirma = (r: { id: string; titulo: string; forma: Forma | 'escudo'; metal: Metal; fecha: string; de: string; firma?: string }): Pieza => ({ clave: 'firma:' + r.id, ...(['escudo', 'disco', 'hexagono', 'estrella'].includes(r.forma) && r.metal !== 'hierro' && { foto: `${r.firma ? 'lisa' : 'firma'}-${r.forma}/${r.metal}` }), forma: r.forma, metal: r.metal, glifo: 'firma', cifra: '', pie: r.titulo, dorso: [fecha(r.fecha), r.de], ...(r.firma && { firma: r.firma }) })
 export { num }
 
 const hechas = new Map<string, string>(); let D: Disco | null | undefined, lz: HTMLCanvasElement, cola: { p: Pieza; ok: (u: string | null) => void }[] = [], ocupada = false
