@@ -52,7 +52,7 @@ export const DIARIO: Curso = { id: 'diario', t: 'Seguimiento diario', s: 'Regist
 
 export const PROGRESO: Curso = { id: 'progreso', t: 'Progreso', s: 'Interpretar tendencias sin sacar conclusiones precipitadas.', rol: 'atleta', lecciones: [
   { id: 'resumen-progreso', t: 'El resumen de progreso', s: 'Cuatro frases: cuerpo, rendimiento, adherencia y recuperación.', desde: '/seguimiento', sale: ['/seguimiento'], claves: 'progreso resumen evolucion pilares adherencia recuperacion rendimiento', pasos: [
-    { t: 'Cada pilar da su conclusión en una frase y, debajo, las cifras.', en: 'enlace:Evolución física' },
+    { t: 'Cada pilar enseña su cifra principal, la conclusión en una frase y cómo ha ido semana a semana.', en: 'enlace:Evolución física' },
     { t: 'Un punto naranja señala lo que conviene mirar. Abre la adherencia.', en: 'enlace:Adherencia', haz: 'pulsa', hasta: 'seccion:Cómo se calcula' },
     { t: 'La cifra grande es de la última semana completa.', pq: 'La de ahora va en discontinuo: un martes nadie ha hecho aún los entrenos del viernes.', en: 'seccion:Semana a semana' },
     { t: 'Es martes y llevas 1 de 4 entrenos. ¿Has bajado la adherencia?', pregunta: { op: ['Sí, un 75 %', 'No se sabe hasta que acabe la semana'], bien: 1, porque: 'Una semana empezada no se compara con una entera.' } },

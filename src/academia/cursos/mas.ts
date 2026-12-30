@@ -258,6 +258,7 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'En el ordenador, J y K bajan y suben por la cola. E atiende a la persona elegida.', en: 'titulo:Te esperan' },
       { t: 'F deja a una sola persona en pantalla. La barra / lleva a la pregunta.', en: 'campo:Pregunta sobre tu equipo' },
       { t: 'Ctrl y K abren el buscador desde cualquier pantalla.', pq: 'En Mac, Cmd y K.' },
+      { t: 'Dentro de una ficha, J y K pasan a otra persona sin salir del apartado, y del 1 al 7 cambian de apartado. Con ? ves la lista entera.', pq: 'Así revisas la rutina de todos, uno detrás de otro, sin volver a la lista.' },
     ] },
   ],
   clientes: [

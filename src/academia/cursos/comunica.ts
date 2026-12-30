@@ -87,6 +87,7 @@ export const COMUNICA: Curso = { id: 'comunicacion', t: 'Comunicación', s: 'Pre
 
   { id: 'nota-voz', t: 'Notas de voz', s: 'Cuándo convienen y cuándo no.', desde: '/mensajes', sale: ['/mensajes'], claves: 'voz audio nota grabar', pasos: [
     { t: 'Desde aquí se graba una nota de voz. El navegador pedirá permiso para el micrófono la primera vez.', en: 'boton:Grabar nota de voz' },
+    { t: 'Al recibir una, el botón la reproduce, la onda te deja saltar a cualquier punto y a la derecha cambias la velocidad: 1, 1,5 o 2.' },
     { t: 'Tienes que indicar tres cargas y un horario. ¿Texto o voz?', pregunta: { op: ['Voz', 'Texto'], bien: 1, porque: 'Los datos concretos se consultan mejor por escrito. La voz es útil para describir una sensación.' } },
   ] },
 
@@ -119,9 +120,21 @@ export const AJUSTES: Curso = { id: 'configuracion', t: 'Configuración', s: 'As
     { t: 'Prueba el claro. Se lee mejor a pleno sol.', en: 'boton:Claro', haz: 'pulsa' },
     { t: 'Automático sigue la configuración de tu móvil.', en: 'boton:Automático', haz: 'pulsa' },
   ] },
-  { id: 'movimiento-sonido', t: 'Animaciones y sonidos', s: 'Reducir el movimiento o silenciar la app.', desde: '/ajustes', sale: ['/ajustes'], claves: 'animaciones sonido silencio movimiento mareo', pasos: [
+  { id: 'color-acento', t: 'Tu color de acento', s: 'Cambiar el color del botón principal y de lo ya hecho.', desde: '/ajustes', sale: ['/ajustes', '/hoy'], claves: 'color acento personalizar naranja azul rojo cobalto carmesi ambar titanio', pasos: [
+    { t: 'Aquí eliges el color de la acción principal.', en: 'titulo:Color de acento' },
+    { t: 'Prueba el cobalto.', en: 'boton:Cobalto', haz: 'pulsa' },
+    { t: 'Vuelve a la brasa, el color de SAYAGO.', en: 'boton:Brasa', haz: 'pulsa' },
+  ], criterio: 'El color no cambia el significado de nada: un aviso se reconoce también por su texto.' },
+  { id: 'accesos-rapidos', t: 'Accesos rápidos en Hoy', s: 'Tener a un toque lo que más usas.', desde: '/ajustes', sale: ['/ajustes', '/hoy'], claves: 'accesos atajos rapidos hoy personalizar compra medidas', pasos: [
+    { t: 'Puedes poner hasta cuatro atajos debajo de tu entreno.', en: 'titulo:Accesos rápidos' },
+    { t: 'Añade la lista de la compra.', en: 'boton:Lista de la compra', haz: 'pulsa' },
+    { t: 'Ve a Hoy para verlo en su sitio.', en: 'enlace:Hoy', haz: 'pulsa', hasta: 'enlace:Lista de la compra' },
+  ], criterio: 'Pon solo lo que abras a diario. Si no usas ninguno, déjalo vacío: Hoy se lee mejor.' },
+  { id: 'movimiento-sonido', t: 'Animaciones, efectos, sonidos y vibración', s: 'Reducir el movimiento, aligerar la app o silenciarla.', desde: '/ajustes', sale: ['/ajustes'], claves: 'animaciones sonido silencio movimiento mareo efectos bateria vibracion vibrar', pasos: [
     { t: 'Sin animaciones, los cambios de pantalla son inmediatos. También reduce el consumo de batería.', en: 'titulo:Animaciones' },
+    { t: 'Efectos quita relieves, brillos y objetos en 3D. Útil en un móvil antiguo.', en: 'titulo:Efectos' },
     { t: 'Los sonidos marcan el final del descanso y el registro de cada serie.', en: 'titulo:Sonidos' },
+    { t: 'La vibración avisa al guardar una serie y al acabar el descanso. Solo aparece si tu móvil vibra desde la web: el iPhone no lo permite.', en: 'titulo:Vibración', opcional: true },
   ] },
   { id: 'calidad-video', t: 'Calidad de los vídeos', s: 'Equilibrar nitidez y consumo de datos.', desde: '/ajustes', sale: ['/ajustes'], claves: 'calidad video datos megas ahorro', pasos: [
     { t: 'Selecciona Normal.', en: 'boton:Normal', haz: 'pulsa' },

@@ -8,6 +8,7 @@ export const CENTRO: Curso = { id: 'centro', t: 'Centro de operaciones', s: 'Dec
   { id: 'radar', t: 'El radar: a quién atender primero', s: 'Cómo se ordena la cola y por qué.', desde: '/equipo', sale: EQ, claves: 'radar cola prioridad quien primero', pasos: [
     { t: 'El encabezado indica cuántas personas requieren algo de ti.', en: 'css:main h1' },
     { t: 'Debajo, cuántas cosas son urgentes, cuáles son para hoy y cuáles pueden esperar.', en: 'css:.centro-prisas' },
+    { t: 'Todo tu equipo de un vistazo: cuanto más alta la barra, más ha cumplido en cuatro semanas. En color, quien tiene algo urgente.', pq: 'Van de menos a más. Toca a cualquiera para abrir su ficha.', en: 'css:.pulso', opcional: true },
     { t: 'La cola se ordena por urgencia. Las molestias van delante de los mensajes, y estos de los asuntos administrativos.', en: 'enlace:Carmen Soto' },
     { t: 'A la derecha, el motivo, los datos que lo sostienen y las acciones posibles.', en: ['enlace:Responder la revisión', 'enlace:Carmen Soto'] },
     { t: 'Una revisión con molestias y un pago vencido hace diez días. ¿Qué resuelves antes?', pregunta: { op: ['El pago', 'La revisión'], bien: 1, porque: 'La molestia puede cambiar la próxima sesión. El pago no empeora en una hora.' } },

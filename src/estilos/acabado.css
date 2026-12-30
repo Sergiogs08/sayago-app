@@ -126,7 +126,7 @@ h1 { font-size: clamp(50px, 14.6vw, 72px); font-weight: 800; font-stretch: 63%; 
 .marcha h1, .estudio h1, .cine h1, h1.h1-firma { text-transform: none; } h1.h1-firma .firma-de { text-transform: uppercase; }
 h2 { font-size: 25px; font-weight: 760; font-stretch: 70%; }
 .cartelon { display: grid; justify-items: start; gap: 0; width: 100%; font-size: 60px !important; line-height: 0.8 !important; font-stretch: 62% !important; letter-spacing: -0.022em; white-space: nowrap; } .cartelon .linea { display: block; margin-left: -0.035em; padding: 0.02em 0 0.05em; }
-/* la letra del día, en segundo plano, a la espalda de quien entrena */ .cartelon .segunda { position: absolute; z-index: -1; right: calc(var(--lado) - 4px); bottom: calc(100% - 46px); font-size: clamp(124px, 39vw, 200px); line-height: 0.72; color: var(--fuego); mix-blend-mode: screen; pointer-events: none; }
+/* la letra del día, en segundo plano, a la espalda de quien entrena */ .cartelon .segunda { position: absolute; z-index: -1; right: calc(var(--lado) - 4px); bottom: calc(100% - 46px); font-size: clamp(124px, 39vw, 200px); line-height: 0.72; color: var(--fuego); pointer-events: none; } .cartelon .segunda::before { content: ''; position: absolute; z-index: -1; inset: -0.2em -0.24em; background: radial-gradient(50% 50% at 50% 50%, rgb(9 10 12 / 0.9) 40%, rgb(9 10 12 / 0.72) 68%, transparent); }
 .portada-texto:has(.cartelon) { gap: 14px; } @media (min-width: 900px) { .cartelon .segunda { font-size: 190px; bottom: calc(100% - 128px); right: calc(var(--lado) + 4px); } }
 
 /* ——— Datos ——— tres columnas con filete, no una frase */
@@ -135,7 +135,7 @@ h2 { font-size: 25px; font-weight: 760; font-stretch: 70%; }
 
 /* ——— La acción ——— el nombre a la izquierda y el arranque al otro lado del corte */
 .boton.principal.brasa.lleno { min-height: 70px; justify-content: flex-start; padding: 0 92px 0 22px; font-size: 23px; font-weight: 780; font-stretch: 76%; line-height: 1; text-align: left; overflow: hidden; max-width: none; }
-.boton.principal.brasa.lleno::before { content: ''; position: absolute; inset: 0 -20px 0 auto; width: 96px; transform: skewX(var(--corte)); background: rgb(60 14 0 / 0.17); box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.22); } .boton.principal.brasa.lleno::after { content: ''; position: absolute; right: 26px; top: 50%; width: 20px; height: 24px; margin-top: -12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform var(--paso) var(--fluye); } .boton.principal.brasa.lleno:active::after { transform: translateX(5px); }
+.boton.principal.brasa.lleno::before { content: ''; position: absolute; inset: 0 0 0 auto; width: 88px; clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%); background: rgb(60 14 0 / 0.17); } .boton.principal.brasa.lleno::after { content: ''; position: absolute; right: 26px; top: 50%; width: 20px; height: 24px; margin-top: -12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: transform var(--paso) var(--fluye); } .boton.principal.brasa.lleno:active::after { transform: translateX(5px); }
 
 /* ——— Secciones ——— una línea y aire. La caja se reserva para lo que se toca o avisa */
 .losa-hoja .pila.ancha > section:not(.tarjeta, .comida-hoy, .agua, .entrega), .hoja:not(.con) .pila.ancha > section:not(.tarjeta, .agua) { padding-top: 20px; border-top: 1px solid var(--linea); } .losa-hoja .pila.ancha, .hoja:not(.con) .pila.ancha { gap: 34px; } .losa-hoja .pila.ancha > section:first-child, .hoja .pila.ancha > header + section:not(.tarjeta) { border-top: 0; padding-top: 0; }
@@ -158,13 +158,13 @@ h2 { font-size: 25px; font-weight: 760; font-stretch: 70%; }
 @media (max-width: 899px) { :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.ar-portada) .cabecera-app { --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --accion: #f5f3ee; --sobre: #0f1215; --elegido: #2f3339; --linea: rgb(226 230 238 / 0.16); --bien: #8ed8ac; color: #f5f3ee; } }
 
 /* ——— Hoy: la foto se ve ——— el velo empieza donde empiezan los datos, no encima del titular */
-@media (max-width: 899px) { .portada.con-toma:has(.cartelon) > .toma-foto { filter: brightness(1.42) contrast(1.04); } .portada.con-toma:has(.cartelon)::after { inset: 34% 0 -1px; } .portada.con-toma .portada-texto:has(.cartelon)::before { inset: 150px 0 0; background: linear-gradient(transparent, rgb(9 10 12 / 0.66) 60px, rgb(9 10 12 / 0.8)); } .cartelon { text-shadow: 0 2px 30px rgb(9 10 12 / 0.55); } }
+@media (max-width: 899px) { .portada.con-toma:has(.cartelon) > .toma-foto { filter: brightness(1.12); } .portada.con-toma:has(.cartelon)::after { inset: 14% 0 -1px; background: linear-gradient(transparent, rgb(9 10 12 / 0.34) 14%, rgb(9 10 12 / 0.52) 34%, rgb(9 10 12 / 0.86) 62%, #090a0c); } .portada.con-toma .portada-texto:has(.cartelon)::before { inset: -50px 0 0; background: linear-gradient(transparent, rgb(9 10 12 / 0.3) 70px, rgb(9 10 12 / 0.56) 190px, rgb(9 10 12 / 0.8)); } .cartelon { text-shadow: 0 2px 30px rgb(9 10 12 / 0.55); } }
 .registros > li[data-k='agua'] > button { padding-right: 42%; } .registros > li[data-k='agua'] small { text-wrap: balance; } .ins.agua { right: 10px; }
 .registros > li[data-k='sueno'] .ins.sueno { width: 84px; right: 8px; top: 10px; } .registros > li > button { min-height: 116px; }
 
 /* ——— Objetos ——— material real que se sale de la rejilla. Decora: ni tapa ni se toca */
 .objeto { position: absolute; z-index: 0; pointer-events: none; user-select: none; filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.55)); } .con-objeto { position: relative; } .con-objeto > :not(.objeto) { position: relative; z-index: 1; }
-.con-objeto > .objeto { right: -30px; top: -62px; width: 172px; } :root[data-tema='oscuro'] .objeto { filter: brightness(1.55) drop-shadow(0 18px 22px rgb(0 0 0 / 0.55)); }
+.con-objeto > .objeto { right: -30px; top: -24px; width: 138px; } :root[data-tema='oscuro'] .objeto { filter: brightness(1.55) drop-shadow(0 18px 22px rgb(0 0 0 / 0.55)); }
 .objeto.asoma { position: static; width: 190px; justify-self: center; margin: 0 0 6px; }
 :root[data-efectos='pocos'] .objeto { display: none; } :root[data-efectos='pocos'] :is(.boton, .mando, .nav, .registros > li > button, .tarjeta, .aviso-flota) { box-shadow: inset 0 0 0 1px var(--filo) !important; } :root[data-efectos='pocos'] .toma-foto img { animation: none !important; }
 
@@ -209,3 +209,10 @@ aside .cab-pagina h1, .app aside h1, .app .bandeja h1 { font-size: 46px; }
 
 /* los cursos son un índice, no un escaparate de cajas iguales */
 .aca-cursos { gap: 0 40px; } .aca-cursos li { border-top: 1px solid var(--linea); } .hoja .aca-cursos a { padding: 18px 26px 18px 0; border-radius: 0; background: none; } .hoja .aca-cursos b { font-size: 27px; font-weight: 760; font-stretch: 66%; line-height: 1; }
+
+/* un titular grande y su estado no caben siempre en la misma línea: el estado baja */ .fila:has(> h1) { flex-wrap: wrap; row-gap: 8px; } .fila > h1 { min-width: 0; }
+
+.gloria-texto h2 { font-weight: 800; font-stretch: 62%; text-transform: uppercase; line-height: 0.9; }
+.app[data-vistas] .cartelon .segunda { font-size: clamp(90px, 27vw, 130px); bottom: calc(100% - 40px); } @media (min-width: 900px) { .app[data-vistas] .cartelon .segunda { font-size: 130px; bottom: calc(100% - 70px); } }
+
+.cinta [aria-pressed='true'] > span { color: var(--tinta); font-weight: 700; }

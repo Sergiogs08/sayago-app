@@ -135,7 +135,7 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   { id: 'ajustes', rol: 'atleta', t: 'Mi perfil', ir: '/ajustes', r: /^\/ajustes$/, que: [
     ['boton:Preferencias', 'Aspecto, fotos, animaciones, sonidos y calidad de los vídeos.'], ['boton:Cuenta', 'Contraseña, permisos, copia de tus datos y cierre de sesión.'], ['boton:Ayuda', 'Instalar la app, traer la última versión y resolver dudas.'],
-    ['titulo:Cuánto quieres ver', 'Sencilla enseña lo que hay que hacer; completa añade cifras y análisis. Tu plan no cambia.'], ['titulo:Qué anotas en Hoy', 'Qué registros salen en Hoy y en qué orden.'], ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],
+    ['titulo:Cuánto quieres ver', 'Sencilla enseña lo que hay que hacer; completa añade cifras y análisis. Tu plan no cambia.'], ['titulo:Qué anotas en Hoy', 'Qué registros salen en Hoy y en qué orden.'], ['titulo:Accesos rápidos', 'Hasta cuatro atajos que salen en Hoy, debajo de tu entreno.'], ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Color de acento', 'El color del botón principal y de lo que ya has hecho.'], ['titulo:Efectos', 'Relieves, brillos y objetos en 3D. Quitarlos aligera la app.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],
   ] },
   { id: 'arena', rol: 'atleta', t: 'Arena', ir: '/arena', r: /^\/arena(\/|$)/, que: [
     ['enlace:Marcos Vidal', 'Tu nivel y lo que falta para el siguiente. Avanza al cumplir tu plan, no al entrenar de más.'],
@@ -153,7 +153,7 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   // ——— Preparador ———
   { id: 'radar', rol: 'preparador', t: 'Radar', ir: '/equipo', r: /^\/equipo$/, que: [
-    ['titulo:Te esperan', 'Cuántas personas necesitan algo de ti hoy.'], ['css:.centro-prisas', 'Cuántas cosas corren prisa, cuáles son para hoy y cuáles pueden esperar.'], [['enlace:Empezar jornada', 'enlace:Seguir la jornada'], 'Te lleva de una cosa a la siguiente, con lo necesario para resolver cada una.'], ['enlace:Revisar', 'Responde las revisiones una detrás de otra, sin volver a la lista.'],
+    ['titulo:Te esperan', 'Cuántas personas necesitan algo de ti hoy.'], ['css:.centro-prisas', 'Cuántas cosas corren prisa, cuáles son para hoy y cuáles pueden esperar.'], ['css:.pulso', 'Cuánto ha cumplido cada persona en cuatro semanas, de menos a más. En color, quien tiene algo urgente.'], [['enlace:Empezar jornada', 'enlace:Seguir la jornada'], 'Te lleva de una cosa a la siguiente, con lo necesario para resolver cada una.'], ['enlace:Revisar', 'Responde las revisiones una detrás de otra, sin volver a la lista.'],
     ['campo:Pregunta sobre tu equipo', 'Pregunta con frases normales, como «quién duerme menos de seis horas». Responde con sus datos y se puede guardar.'],
     ['boton:9Todo', 'Los tipos de tarea. Toca uno para ver solo esos casos.'], [['css:.cola li', 'enlace:Carmen Soto'], 'Una fila por persona, con lo más urgente. El orden es de más a menos prioridad.'],
     ['boton:Posponer o descartar', 'Aparta un aviso hasta otro día o quítalo. Se puede recuperar.'], ['boton:Concentrarme', 'Deja una sola persona en pantalla.'],

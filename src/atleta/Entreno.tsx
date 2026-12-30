@@ -1,4 +1,5 @@
 import {tecnica} from '../dominio/inteligencia.ts'
+import { Cartelon } from '../ui/Cartelon.tsx'
 import { Objeto } from '../ui/Objeto.tsx'
 import {lecturaSerie} from './lecturaSerie.ts'
 import {Maquina} from './Maquina.tsx'
@@ -64,7 +65,7 @@ export function Entreno() {
   const cambia = (id: string) => { elige_(id); document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0, behavior: desliza() }) }, total = ver?.items.reduce((a, i) => a + i.series, 0) ?? 0, resto = r.dias.filter((q) => q.id !== ver?.id), pide = pedidos(x, d.charla(x.id), hoy()).filter((p) => !p.enviado && !p.toma).length
   return (
     <Lamina titulo="Entreno" alto={abierta ? 34 : 38} toma={foto(ver ?? r.dias[0]!)} portada={<>
-        <header><h1>{abierta && esTurno ? abierta.nombre : ver?.nombre ?? 'Entreno'}</h1>
+        <header><Cartelon tope={118} t={abierta && esTurno ? abierta.nombre : ver?.nombre ?? 'Entreno'} />
           {ver && <p className="linea-datos num"><span><b>{ver.items.length}</b> {ver.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span><span><b>{total}</b> series</span>{total > 0 && <span><b>{minutosDe(ver.items)}</b> minutos</span>}</p>}
           <p className="suave">{[abierta && esTurno ? 'A medias' : otra ? `Como será en la semana ${k + 1}` : ver && cuandoToca(esTurno ? turno?.fecha : undefined, ver.id, r), aqui && !otra ? tituloSemana(entera, k) : !aqui ? r.nombre : ''].filter(Boolean).join('. ')}.</p></header>
         {abierta ? <Link href={'/entreno/' + abierta.id} className="boton principal brasa lleno" data-son="abre">Seguir con {abierta.nombre}</Link>

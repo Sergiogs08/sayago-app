@@ -74,6 +74,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'La cifra remarcada es la que pide tu preparador. Registra la tuya, coincida o no.', en: ['css:.guarda-rir'] },
     { t: 'Terminas una serie de 10 con la última lenta pero limpia. Crees que salía una más. ¿RIR?', pregunta: { op: ['0', '1', '3'], bien: 1, porque: 'Una en reserva es RIR 1.' } },
     { t: 'Intentas la undécima y se queda a mitad. ¿RIR de la serie?', pregunta: { op: ['0', '1', 'No se registra'], bien: 0, porque: 'Has llegado al fallo. Se registran 10 repeticiones con RIR 0.' } },
+    { t: '¿Podías hacer cuatro o más? Pulsa 4+ y elige la cifra exacta, hasta 7.', pq: 'Un RIR 6 y un RIR 4 no son lo mismo: dicen cuánto se ha quedado corta la carga.', en: 'css:.guarda-rir' },
     { t: 'La señal más fiable es la velocidad: a medida que te acercas al fallo, la fase de subida se frena sin que tú lo decidas.' },
     { t: 'Guarda con RIR 1.', en: 'boton:Guardar con RIR 1', haz: 'pulsa', hasta: 'boton:Editar serie 1' },
   ], criterio: 'Decide el RIR al soltar la carga, no minutos después, y a partir de la velocidad de la última repetición.', error: 'Registrar siempre el RIR pautado. Impide detectar que una carga se ha quedado corta o larga.' },

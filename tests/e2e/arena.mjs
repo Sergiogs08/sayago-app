@@ -9,7 +9,7 @@ const entra = async (p) => { await p.goto(URL_); await p.getByText('Entrar como 
 async function revisa(p, sala) {
   const m = await p.evaluate(() => {
     const W = innerWidth, corta = [], chicos = []
-    for (const e of document.querySelectorAll('.hoja .cuerpo-hoja :is(h1,h2,b,p,span,button,a,td)')) { const r = e.getBoundingClientRect(); if (!r.width || e.closest('.oculto,.escenario,.mapa')) continue; if (r.right > W + 1 || r.left < -1) corta.push(e.textContent.slice(0, 40)) }
+    for (const e of document.querySelectorAll('.hoja .cuerpo-hoja :is(h1,h2,b,p,span,button,a,td)')) { const r = e.getBoundingClientRect(); if (!r.width || e.closest('.oculto,.escenario,.mapa,.estante' /* se desliza a lo ancho */)) continue; if (r.right > W + 1 || r.left < -1) corta.push(e.textContent.slice(0, 40)) }
     for (const e of document.querySelectorAll('.hoja .cuerpo-hoja :is(button,a)')) { const r = e.getBoundingClientRect(); if (r.width && r.height < 40 && !e.closest('p') && !e.classList.contains('en-linea')) chicos.push(`${e.textContent.slice(0, 30)} ${Math.round(r.height)}`) }
     return { corta, chicos, texto: document.querySelector('.hoja').innerText }
   })

@@ -4,7 +4,7 @@ import { siembra } from './equipo30.mjs'
 await enCada('tanda', async ({ p, foto, movil }) => {
   await p.goto(URL_); await p.getByText('Entrar como preparador').click(); await p.locator('.pendientes a').first().waitFor(); await siembra(p)
   await p.locator('.centro-revisa').click(); const una = p.locator('.tanda-una'), caja = una.locator('.rev-responde textarea'), nombre = una.locator('.tanda-lee h2'), va = () => p.locator('.tanda-cab h1').innerText(), lista = () => p.locator('.tanda-una .rev-responde textarea:not([disabled])').waitFor(), envia = una.getByRole('button', { name: 'Enviar y siguiente' })
-  await lista(); assert.equal(await va(), '1 de 30'); await foto('tanda-atencion')
+  await lista(); assert.equal((await va()).toLowerCase(), '1 de 30'); await foto('tanda-atencion')
   // lo delicado va primero y sin borrador: no se puede despachar sin escribir
   assert.match(await una.locator('.tanda-v').innerText(), /Atención prioritaria/); assert.equal(await caja.inputValue(), ''); assert.ok(await envia.isDisabled()); assert.ok(await una.locator('.senales a').count() > 0)
   // «luego» la aparta sin responderla
