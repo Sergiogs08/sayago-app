@@ -5,9 +5,11 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 ## Qué hay ahora publicado
 
 - Web: rama `claude/awesome-shannon-q0fj7m`, versión `972d76b`. Vercel publica sola cada vez que se sube a esa rama.
-- Base real: 17 migraciones registradas. La última es `arena`. Falta una: `20261231000001_directo.sql`.
+- Base real: 18 migraciones registradas. La última es `directo`, aplicada el 30/12/2026 con permiso de Sergio. No repetir.
 
-## 1. Antes: la migración de «Ver juntos»
+## 1. La migración de «Ver juntos» (ya aplicada)
+
+Comprobado en la base real: las dos reglas existen, sin sesión no se puede usar y un canal con otro nombre se rechaza.
 
 | | |
 |---|---|
@@ -41,7 +43,7 @@ No se pierde ningún dato: por el canal no se guarda nada.
 
 Quien tenga la app instalada ve el aviso «Hay una versión nueva» y decide cuándo entrar. Nunca se recarga sola a mitad de una serie.
 
-**Límite de compilaciones.** El plan gratuito de Vercel admite un número limitado al día y cada subida a cualquier rama gasta una. El 30/12/2026 rechazó la de producción (`9b8ac1f`, `2a3f224`, `6fde73f`) con «build-rate-limit»: el código está en la rama, pero la web sigue en `972d76b` hasta que entre una nueva. Antes de publicar, subir a la rama de trabajo con `[skip vercel]` en el mensaje. «Subido» no es «publicado»: se comprueba en la web real.
+**Límite de compilaciones.** El plan gratuito de Vercel admite un número limitado al día y cada subida a cualquier rama gasta una. El 30/12/2026 rechazó la de producción (`9b8ac1f`, `2a3f224`, `6fde73f`) con «build-rate-limit»: el código está en la rama, pero la web sigue en `972d76b` hasta que entre una nueva. Antes de publicar, no gastarlas: `vercel.json` ya apaga las de la rama de trabajo. «Subido» no es «publicado»: se comprueba en la web real.
 
 ## 3. Volver atrás
 
