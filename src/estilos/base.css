@@ -520,3 +520,5 @@ details.tarjeta > summary { min-height: 26px; } details.tarjeta[open] > summary 
 
 .aviso-flota.abajo { top: auto; bottom: calc(var(--nav, 0px) + 12px); animation: none; } @media (min-width: 900px) { .aviso-flota.abajo { bottom: 24px; } }
 .escala legend small { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; }
+/* enlace dentro de una frase: se ve igual y responde en 44 px de alto */
+.dedo { position: relative; } .dedo::after { content: ''; position: absolute; inset: -13px -6px; }
