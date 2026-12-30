@@ -222,7 +222,8 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Has activado los avisos y no llegan. ¿Qué miras primero?', pregunta: { op: ['Volver a instalar la app', 'El permiso de notificaciones del móvil'], bien: 1, porque: 'El móvil puede bloquearlos aunque la app los tenga activados.' } },
     ] },
     { id: 'actualizar', t: 'Actualizar la app', s: 'Qué hacer cuando sale una versión nueva.', desde: '/ajustes', sale: ['/ajustes'], claves: 'actualizar version nueva novedades update', pasos: [
-      { t: 'No hay que ir a ninguna tienda. Cuando hay una versión nueva aparece un aviso con el botón «Actualizar».' },
+      { t: 'No hay que ir a ninguna tienda. La versión nueva entra sola al abrir la app. Si sale mientras la usas, aparece un aviso con el botón «Actualizar».' },
+      { t: '¿Crees que tienes la antigua? En los ajustes, «Versión de la app» dice de qué día es la tuya. «Buscar versión nueva» trae la última en el momento.' },
       { t: '¿Se pierden tus datos al actualizar?', pregunta: { op: ['Sí', 'No'], bien: 1, porque: 'Tus registros no se tocan. A mitad de un entreno el aviso espera a que termines.' } },
       { t: 'Lo que cambia se explica en Academy, en «Novedades».' },
     ] },

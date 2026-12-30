@@ -11,6 +11,7 @@ import { useMarco, useSujeto } from './contexto.tsx'
 import { detalleDe, IDS_REGISTRO, REGISTROS, registrosDe, type Registro } from '../dominio/vista.ts'
 import { Trazo } from './iconos.tsx'
 import { Confirmar, descargar, Lamina, Segmento } from './piezas.tsx'
+import { buscaVersion, HECHA } from './version.ts'
 
 const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']] as const, SINO = [['auto', 'Sí'], ['no', 'No']] as const
 const COPIA = 'sayago-ultima-copia'
@@ -40,6 +41,13 @@ function ComoLoVes() {
         {fuera.map((r) => <li key={r}><label className="marcar crece"><input type="checkbox" checked={false} onChange={() => pon([...van, r])} /><i /><span className="suave">{REGISTROS[r]}</span></label></li>)}</ul></section></>
 }
 
+/** Qué versión está abierta y un botón para pedir la última sin esperar al aviso */
+function Version() {
+  const { avisar } = useMarco(), [mira, ponM] = useState(false), f = new Date(HECHA)
+  const buscar = async () => { ponM(true); try { const entra = await buscaVersion(); if (entra) return entra(); avisar('Ya tienes la última versión.') } catch { avisar('No se ha podido comprobar. Mira tu conexión y vuelve a probar.') } ponM(false) }
+  return <section className="pila"><header><h2>Versión de la app</h2><p className="suave">La que tienes abierta es del {f.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}, a las {f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.</p></header>
+    <button type="button" className="boton lleno" disabled={mira} onClick={() => void buscar()}>{mira ? 'Buscando la última versión' : 'Buscar versión nueva'}</button></section>
+}
 export function Ajustes() {
   const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
   const [seccion,elegirSeccion]=useState(0)
@@ -88,6 +96,7 @@ export function Ajustes() {
           <button type="button" className="boton lleno" onClick={() => ponPide('retirar')}>Retirar mi permiso</button>
           <button type="button" className="boton lleno peligro" onClick={() => ponPide('borrar')}>Borrar mi cuenta y mis datos</button></section>}
         </>}
+        {(prep||seccion===2)&&<Version />}
         {(prep||seccion===2)&&<section className="pila junta"><h2>Créditos</h2><p className="suave chica">El entrenador está modelado para SAYAGO sobre el cuerpo articulado MHR (© Meta Platforms, Apache 2.0). Su anatomía parte de Z-Anatomy y BodyParts3D (© The Database Center for Life Science), con licencia <a className="en-linea" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Las obras derivadas se comparten con la misma licencia.</p><p className="suave chica">Los productos de supermercado vienen de <a className="en-linea" href="https://es.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, con licencia <a className="en-linea" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a>. Los escribe su comunidad y pueden tener errores. El código de barras se lee con zxing-cpp (Apache 2.0) y zxing-wasm (MIT); las etiquetas, con Tesseract (Apache 2.0). Los dos funcionan dentro de tu móvil.</p></section>}
         <button type="button" className="boton lleno" disabled={ocupado === 'salir'} onClick={() => demo || !d.pendientes ? (ponO('salir'), void salir()) : ponPide('salir')}>{ocupado === 'salir' ? 'Cerrando sesión' : demo ? 'Salir de la demostración' : 'Cerrar sesión'}</button>
       </div>

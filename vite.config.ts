@@ -17,7 +17,7 @@ const vision = (): Plugin => ({
 const CATALOGO = '2'
 
 export default defineConfig(({ mode }) => ({
-  define: { __DEMO__: JSON.stringify(mode !== 'production'), __CATALOGO__: JSON.stringify(CATALOGO), __VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)) },
+  define: { __DEMO__: JSON.stringify(mode !== 'production'), __CATALOGO__: JSON.stringify(CATALOGO), __VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)), __HECHA__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(), vision(),
     VitePWA({

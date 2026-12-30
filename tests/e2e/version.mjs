@@ -19,6 +19,12 @@ try {
   // con un entreno en marcha espera a que acabe
   await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.nav').waitFor({ state: 'detached' }); v = 3; await p.evaluate(() => { sale(); vuelve(10) }); await p.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting); await p.waitForTimeout(2200); assert.equal(await aviso.count(), 0, 'avisa a mitad de un entreno')
   await p.goBack(); await p.locator('.nav').waitFor(); await aviso.waitFor()
+  // sin hacer caso al aviso: al volver a abrir entra sola, una vez, y no se queda recargando
+  assert.equal(await version(), '2'); await p.reload(); await p.waitForFunction(() => document.documentElement.dataset.v === '3'); await p.locator('.nav').waitFor(); let cargas = 0; p.on('load', () => cargas++); await p.waitForTimeout(8000); assert.equal(cargas, 0, 'se queda recargando'); assert.equal(await aviso.count(), 0)
+  // y desde Ajustes se pide en el momento
+  await p.goto('http://localhost:4197/ajustes'); await p.getByRole('button', { name: 'Ayuda', exact: true }).or(p.getByRole('radio', { name: 'Ayuda' })).or(p.getByText('Ayuda', { exact: true })).first().click(); const busca = p.getByRole('button', { name: 'Buscar versión nueva' }); await busca.click(); await p.getByText('Ya tienes la última versión.').waitFor()
+  if (process.env.FOTOS) { await busca.scrollIntoViewIfNeeded(); await p.screenshot({ path: process.env.FOTOS + '/version-ajustes.png' }) }
+  v = 4; await busca.click(); await p.waitForFunction(() => document.documentElement.dataset.v === '4')
   assert.deepEqual(err, []); console.log('bien  las actualizaciones llegan a quien ya la tiene instalada')
 } catch (e) { process.exitCode = 1; console.log('MAL   ' + String(e.stack).slice(0, 700)) }
 await b.close(); s.close(); process.exit()

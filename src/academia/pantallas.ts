@@ -130,7 +130,7 @@ export const PANTALLAS: Pantalla[] = [
     ['campo:Mensaje', 'Escribe aquí. Si sales a medias, el texto te espera.'], ['boton:Grabar nota de voz', 'Notas de voz de hasta tres minutos.'],
   ] },
   { id: 'ajustes', rol: 'atleta', t: 'Mi perfil', ir: '/ajustes', r: /^\/ajustes$/, que: [
-    ['boton:Preferencias', 'Aspecto, fotos, animaciones, sonidos y calidad de los vídeos.'], ['boton:Cuenta', 'Contraseña, permisos, copia de tus datos y cierre de sesión.'], ['boton:Ayuda', 'Instalar la app y resolver dudas.'],
+    ['boton:Preferencias', 'Aspecto, fotos, animaciones, sonidos y calidad de los vídeos.'], ['boton:Cuenta', 'Contraseña, permisos, copia de tus datos y cierre de sesión.'], ['boton:Ayuda', 'Instalar la app, traer la última versión y resolver dudas.'],
     ['titulo:Cuánto quieres ver', 'Sencilla enseña lo que hay que hacer; completa añade cifras y análisis. Tu plan no cambia.'], ['titulo:Qué anotas en Hoy', 'Qué registros salen en Hoy y en qué orden.'], ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],
   ] },
   { id: 'arena', rol: 'atleta', t: 'Arena', ir: '/arena', r: /^\/arena(\/|$)/, que: [
@@ -188,7 +188,7 @@ export const PANTALLAS: Pantalla[] = [
     ['boton:Registrar un pago', 'Anota un pago ya recibido. La app no cobra.'], ['boton:Apuntar una cuota', 'Anota lo que alguien tiene que pagar.'], ['css:.datos, dl', 'Lo cobrado, lo pendiente y lo vencido del mes.'], ['boton:Vencidas', 'Las cuotas fuera de plazo.'], ['titulo:Toca apuntar', 'Lo que corresponde según lo acordado con cada persona.'], ['boton:Descargar esta lista', 'La lista en un archivo para tu contabilidad.'],
   ] },
   { id: 'ajustes-coach', rol: 'preparador', t: 'Ajustes', ir: '/ajustes', r: /^\/ajustes$/, que: [
-    ['titulo:Aspecto', 'Claro, oscuro o el que use tu equipo.'], ['titulo:App en tu móvil', 'Los pasos para instalarla.'], ['titulo:Protección de datos', 'El responsable y la política que ven tus asesorados.'],
+    ['titulo:Aspecto', 'Claro, oscuro o el que use tu equipo.'], ['titulo:App en tu móvil', 'Los pasos para instalarla.'], ['titulo:Versión de la app', 'De qué día es la tuya. El botón trae la última.'], ['titulo:Protección de datos', 'El responsable y la política que ven tus asesorados.'],
   ] },
   { id: 'ficha-situacion', rol: 'preparador', t: 'Situación del cliente', ir: '/equipo/a01', r: new RegExp(`^${ID}$`), que: [
     ['css:.apartados, nav[aria-label^="Apartados"]', 'Los apartados de la ficha. El número avisa de lo que espera respuesta.'], ['css:.cuerpo-hoja h1', 'La conclusión, en una frase.'], ['seccion:Qué dicen sus datos', 'En qué se apoya. Cada línea abre su gráfica.'], ['seccion:Qué valoraría', 'Opciones con sus límites. Abrirlas no cambia el plan.'],
