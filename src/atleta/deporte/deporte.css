@@ -47,3 +47,4 @@
 @media (max-width: 400px) { .dia-multi .hora { width: 46px; font-size: 19px; } .dia-multi[data-hora] > li > .enlace { margin-left: 60px; } }
 .tabla-ancha { overflow-x: auto; } .tabla-ancha .baremo { min-width: 460px; } .tabla-ancha .baremo th, .tabla-ancha .baremo td { text-align: left; padding-right: 14px; vertical-align: top; } .tabla-ancha .baremo th:last-child, .tabla-ancha .baremo td:last-child { text-align: left; }
 @media (max-width: 899px) { .portada-texto header > .enlace:first-child { color: #f5f3ee; background: rgb(9 10 12 / 0.62); text-decoration-color: rgb(245 243 238 / 0.5); } }
+.avisos-carga .enlace, .semana-dep .enlace { min-width: 44px; text-align: center; }

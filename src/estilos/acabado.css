@@ -199,7 +199,7 @@ h2 { font-size: 25px; font-weight: 760; font-stretch: 70%; }
 
 /* ——— La barra lateral ——— en pantallas anchas se lee, no se adivina */
 @media (min-width: 1200px) {
-  .app { grid-template-columns: 216px minmax(0, 1fr); } .nav { justify-content: flex-start; gap: 2px; padding: 104px 14px 0; } .nav a { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 52px; padding: 0 14px; font-size: 16px; font-weight: 600; } .nav a svg { width: 23px; height: 23px; } .nav .cuenta { position: static; margin-left: auto; }
+  .app { grid-template-columns: 216px minmax(0, 1fr); } /* la barra pasa por encima de la marca: su hueco no puede quedarse con el toque */ .nav { pointer-events: none; } .nav > * { pointer-events: auto; } .nav { justify-content: flex-start; gap: 2px; padding: 104px 14px 0; } .nav a { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 52px; padding: 0 14px; font-size: 16px; font-weight: 600; } .nav a svg { width: 23px; height: 23px; } .nav .cuenta { position: static; margin-left: auto; }
   .app > .cabecera-app { grid-column: 1 / -1; padding-left: 26px; } .cabecera-app .marca { font-size: 19px; } .nav > .corre::before { transform: skewX(var(--corte)); left: 3px; border-radius: 1px; width: 4px; height: 24px; margin-top: -12px; }
 }
 
