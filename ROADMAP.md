@@ -33,15 +33,15 @@ Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la fun
 - [x] Gestión económica: `negocio.mjs`, `colas.mjs`, `tests/cuotas.test.ts`, 30/12/2026. Sin cobros reales, a propósito
 - [x] Notificaciones: `avisos.mjs`, 30/12/2026
 - [x] Funciones añadidas durante el desarrollo: `turno.mjs`, `juntos.mjs`, `escaner.mjs`, `camara.mjs`, `mochila.mjs`, 30/12/2026
-- [ ] Diseño visual estable
+- [x] Diseño visual estable: `contraste.mjs` (16 combinaciones de tema y ancho), `fotos.mjs` (49 fotos), `anchos.mjs` y repaso a la vista de todas las pantallas, con comparativa en `docs/comparativa/`, 30/12/2026
 - [x] Navegación estable: `vistas.mjs`, `botones.mjs` (794 mandos), `ayudas.mjs`, 30/12/2026
-- [ ] Componentes estables
+- [x] Componentes estables: `botones.mjs`, 962 mandos sin fallos, `constructor.mjs`, `tests/estilos.test.ts`, 30/12/2026
 - [x] Móvil y escritorio optimizados: `anchos.mjs` en ocho anchos, `contraste.mjs`, `moviles.mjs`, 30/12/2026. En navegador; falta un teléfono de verdad
 - [x] Privacidad y permisos revisados: `tests/servidor.test.ts`, 66 de 66, y `tests/rls-aislado.mjs`
 - [x] Sincronización comprobada: `fallos.mjs`, `caida.mjs`, `asesoria.mjs`
-- [ ] Errores importantes resueltos
-- [ ] Diez ciclos de perfeccionamiento terminados
-- [ ] Auditoría funcional y visual integral
+- [x] Errores importantes resueltos: 455 de unidad, 67 de servidor y todas las de navegador en verde sobre el mismo código, 30/12/2026. Ninguno conocido abierto
+- [x] Diez ciclos de perfeccionamiento terminados: once, en `SAYAGO_MASTER_ROADMAP.md`, 30/12/2026
+- [x] Auditoría funcional y visual integral: `docs/ENTREGA.md`, 30/12/2026. Queda fuera lo que necesita un teléfono de verdad o permiso de Sergio
 
 Lo marcado está probado en local, con datos ficticios. Lo fechado el 30/12/2026 todavía no está publicado. Falta comprobarlo en móviles de verdad.
 
@@ -59,4 +59,12 @@ Lo marcado está probado en local, con datos ficticios. Lo fechado el 30/12/2026
 
 ## Avance de Academy
 
-Sin empezar. Al arrancar, anotar aquí la fase del apartado 24 en la que se está, lo hecho y lo siguiente, para poder seguir en otra sesión.
+Puerta cumplida el 30/12/2026. Fases del apartado 24 del plan:
+
+| Fase | Estado |
+|---|---|
+| 1 y 2. Auditoría e inventario | EN CURSO |
+| 3 a 6. Motor, práctica aislada y primer recorrido | Hechos y comprobados con `academia.mjs`: 186 de 189 lecciones llegan al final solas |
+| 7 a 20 | PENDIENTE |
+
+Siguiente: arreglar las tres rotas, matriz de cobertura y centro SAYAGO Academy.

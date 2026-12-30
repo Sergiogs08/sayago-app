@@ -39,6 +39,10 @@ Con 30 asesorados inventados. «Antes» es la versión publicada. El detalle est
 
 En `docs/comparativa/`: el avatar relajado, en curl y en dominada, y las pantallas a 390 y a 1440.
 
+## Pruebas, 30/12/2026
+
+455 de unidad y 67 con servidor, todas bien. En navegador, sobre el código final: 962 mandos pulsados, 39 pantallas en ocho anchos (de 320 a 1920), contraste en claro y oscuro, 49 fotos con texto encima, 30 asesorados en una jornada, cortes de red, dos móviles a la vez, sin conexión y la versión compilada. La lista completa está en `SAYAGO_MASTER_ROADMAP.md`.
+
 ## Fallos encontrados y corregidos
 
 - Sin cobertura no salían el cuerpo ni las demostraciones, aunque estuvieran guardados. Era de esta versión; no llegó a publicarse.

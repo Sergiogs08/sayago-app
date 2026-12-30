@@ -11,8 +11,8 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
-| Fase | Dirección artística (faltan fotos) y repaso final (F6 a F8, D9) |
-| Próxima tarea | Terminar las fotos: revisar cada una, limpiar rótulos (`tools/foto/borra.py`), revelar (`tools/foto/revela.mjs`) y pasar `fotos`. Después, repaso visual completo con las definitivas (D9) y auditoría global |
+| Fase | Todo lo anterior a Academy está cerrado y probado. En curso: SAYAGO Academy |
+| Próxima tarea | Seguir `ROADMAP.md`, «Avance de Academy» |
 
 ## Encargos vigentes
 
@@ -41,7 +41,7 @@ Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
 | 6 | Rendimiento y fiabilidad | EN DESARROLLO. Probado: cortes, 503, wifi que contesta otra cosa, acceso caducado y dos móviles (`fallos`); lo que se guarda para entrenar sin cobertura se termina al volver la señal (`mochila`); nada se da por enviado hasta que el servidor lo confirma (`fallos`). En frío, con red lenta y procesador frenado cuatro veces: 2,6 s hasta ver algo y 1,8 s de la entrada a Hoy con su foto. Falta un móvil de verdad |
 | 7 | Prueba con 30 ficticios y comparación antes/después | PROBADO (`jornada`, a 390 y 1440): 30 asesorados, 29 revisiones y 32 pulsaciones. **El 50 % de tiempo no está demostrado**: eso solo se sabe con Sergio usándola. `docs/MEDICIONES.md` |
 | 8 | Validación a 320, 360, 390, 430, 768, 1024, 1440 y 1920 | PROBADO (`anchos`): 39 pantallas en los 8 anchos, sin texto cortado ni desbordes. `contraste` en claro y oscuro: bien los cuatro grupos a 390 |
-| 9 | Academy | APARTADA hasta cumplir la puerta (quedan cinco casillas en `ROADMAP.md`). Motor y cursos en `src/academia/`, sin acceso desde la app. Los del preparador, sin validar |
+| 9 | Academy | EN DESARROLLO. Puerta cumplida el 30/12/2026. Avance en `ROADMAP.md` |
 
 ### Dirección artística
 
@@ -54,10 +54,10 @@ La fotografía hace la identidad diaria; el avatar pasa a ser una herramienta qu
 | D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | VALIDADO VISUALMENTE |
 | D4 | Quitar el avatar de donde solo decora | PROBADO (`reserva3d`): 30 pantallas del día a día ni encienden el motor ni descargan el cuerpo. Desde Hoy y Entreno se abre con un enlace |
 | D5 | Biblioteca visual propia, varias por categoría | PROBADO (`tests/portada.test.ts`, `fotos`). 49 fotos, generadas en local y miradas una a una; ninguna enseña una cara. `fotos` mide, píxel a píxel, que el texto se lee encima de cada una en Hoy, Entreno, Progreso, Arena y la revisión |
-| D6 | Hoy con cabecera editorial según plan, disciplina y momento del día | IMPLEMENTADO (`tests/portada.test.ts`). Falta verlo con las fotos definitivas |
-| D7 | Imagen contextual en Nutrición, Entreno, calendario, Progreso, Arena y revisión | IMPLEMENTADO en las seis. Nutrición abre con el plato que toca; Progreso, con el objetivo; la revisión, con los resultados reales de la semana |
+| D6 | Hoy con cabecera editorial según plan, disciplina y momento del día | VALIDADO VISUALMENTE (`tests/portada.test.ts`, `fotos`). Visto con las fotos definitivas, a 390 y 1440 |
+| D7 | Imagen contextual en Nutrición, Entreno, calendario, Progreso, Arena y revisión | VALIDADO VISUALMENTE en las seis. Nutrición abre con el plato que toca; Progreso, con el objetivo; la revisión, con los resultados reales de la semana |
 | D8 | Rendimiento: 3D solo a demanda, imágenes adaptadas, sin conexión | PROBADO (`reserva3d`, `mochila`) |
-| D9 | Repaso visual completo, antes y después | PENDIENTE |
+| D9 | Repaso visual completo, antes y después | VALIDADO VISUALMENTE. Comparativa en `docs/comparativa/` |
 
 ## Ramas recuperadas
 
@@ -77,14 +77,14 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | | Bloque | Estado |
 |---|---|---|
 | P0 | Recuperar e integrar ramas | INTEGRADO · PROBADO (unidad y servidor) |
-| P1 | Rediseño y organización | Pasadas 1 a 9 cerradas. Falta la auditoría global |
+| P1 | Rediseño y organización | Las diez pasadas cerradas |
 | P2 | Preparador: Radar, ficha, revisión, pagos | PROBADO, ver la fase 4 |
 | P3 | Asesorado: Hoy contextual y registro rápido | PROBADO, ver la fase 3 y D6 |
 | P4 | Nutrición y planificación | PROBADO (`constructor`): versiones, qué cambia, recuperar la anterior y editar varios ejercicios o un día entero con un solo deshacer |
 | P5 | SAYAGO Brain | PROBADO, ver la fase 5 |
 | P6 | Innovaciones | Hechos Studio, Echo y Arena. El resto, PENDIENTE |
 | P7 | Rendimiento, accesibilidad, seguridad | PROBADO: `contraste`, `rls-aislado`, `servidor`, revisión automática con axe sin fallos graves, teclado, letra al doble, dos años de historial y carga con red lenta. Falta un móvil de verdad |
-| P8 | Academy | PENDIENTE. Última fase, con puerta de entrada en `ROADMAP.md` |
+| P8 | Academy | EN DESARROLLO |
 
 ## Las diez pasadas de diseño
 
@@ -99,7 +99,7 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | 7 | Gráficos y datos | VALIDADO VISUALMENTE | Gráficos planos con lectura al tocar, objetivo y tabla alternativa, en lugar de los 3D que giraban. Laboratorio, Medidas y Análisis repasados a 390. Comparar periodos, con lámina propia |
 | 8 | Animaciones | PROBADO (`movimiento`, `tests/estilos.test.ts`) | Tres nombres de animación chocaban: al abrir Progreso, los avisos entraban agrandados y «Guardar» se desvanecía. «Sin movimiento» de Ajustes no llegaba a diálogos, avisos, cifras ni desplazamientos; ahora sí |
 | 9 | Móvil, tableta y escritorio | PROBADO (`anchos`) | Mensajes del preparador a dos paneles desde 1100. Tabla de clientes desde 740. A 1920, el contenido del preparador se alinea con el logo. En tableta, todo el ancho. En escritorio, título y pestañas del asesorado en la misma línea que el logo |
-| 10 | Auditoría global | PENDIENTE | |
+| 10 | Auditoría global | PROBADO | Toda la suite sobre el mismo código. Portada cuadrada con sus campos, revisión a dos columnas en ancho, «Cómo respondes» en segunda persona, nombre y diagnóstico con distinto peso en Nutrición del equipo |
 
 ### Ciclos de excelencia
 
@@ -124,9 +124,9 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | Prueba | Resultado |
 |---|---|
 | `npm run typecheck` | Bien |
-| `vitest`, unidad | 425 de 426. La que falta es la biblioteca de fotos, a propósito |
+| `vitest`, unidad | 455 de 455 |
 | `radar`, `turno`, `copiloto`, `mensajes`, `tanda`, `ayudas`, `colas`, `negocio`, `nutricion`, `previsto`, `vistas`, `varios`, `libre`, `raro`, `medidas`, `progreso`, `pausas`, `gimnasio`, `movimiento`, `arena`, `version` | Bien |
-| `botones` | Bien: 794 mandos pulsados a 390 |
+| `botones` | Bien: 962 mandos pulsados |
 | `constructor`, `vacio`, `mesa`, `moviles`, `laboratorio`, `escaner`, `camara`, `cine`, `historial` | Bien |
 | `servidor.test.ts`, con base de datos local | 67 de 67 |
 | axe, en todas las pantallas revisadas | Sin fallos graves, contraste aparte |
@@ -134,9 +134,10 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | `rls-aislado` | Bien: 6 identidades, 32 comprobaciones. Necesita `@electric-sql/pglite`, que no está en el proyecto |
 | `jornada`, `series`, `mochila`, `reserva3d`, `fotos` | Bien |
 | `anchos` | 39 pantallas en 8 anchos, bien |
-| `contraste` | Bien en claro y oscuro, a 390 y a 1440. Mínimo 4,84 |
+| `contraste` | Bien en claro y oscuro, a 390 y a 1440. Mínimo 4,58 en texto; 4,24 en un titular sobre foto, donde basta 3 |
+| `publicada`, sobre el compilado | Bien: cabeceras, instalable y sin conexión |
 
-En la auditoría final se repite todo sobre el código definitivo, y `publicada` sobre el compilado.
+La pantalla del entreno se dibuja aquí por software, sin tarjeta gráfica. Con otras pruebas a la vez, un toque puede tardar más de 12 s y la prueba cae. El código propio de la app ocupa unos 200 ms de ese tiempo.
 
 ## Problemas y deuda
 
