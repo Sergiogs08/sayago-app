@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!maniqui/|rango/|vision/|assets/|figura/|comidas/|alimentos/).*)",
+      "source": "/((?!maniqui/|rango/|vision/|assets/|figura/|foto/|comidas/|alimentos/).*)",
       "destination": "/index.html"
     }
   ],
@@ -73,6 +73,15 @@
     },
     {
       "source": "/figura/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/foto/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

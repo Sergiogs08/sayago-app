@@ -5,12 +5,20 @@ import { rutaFoto } from './FotoEj.tsx'
 
 declare const __CATALOGO__: string
 const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-12'], DE = /^(fotos|maniqui|figura-hd)-/
-const mete = async (nombre: string, us: string[]) => { const c = await caches.open(nombre); const ya = new Set((await c.keys()).map((r) => new URL(r.url).pathname)), faltan = us.filter((u) => !ya.has(u)); for (let i = 0; i < faltan.length; i += 6) await Promise.all(faltan.slice(i, i + 6).map((u) => c.add(u))) }
+/** Guarda lo que falte. Una que falle no deja al resto fuera, y una página en lugar de una imagen no se guarda como si lo fuera. */
+const mete = async (nombre: string, us: string[]) => {
+  const c = await caches.open(nombre), ya = new Set((await c.keys()).map((r) => { const u = new URL(r.url); return u.pathname + u.search })), faltan = us.filter((u) => !ya.has(u)); let mal = 0
+  for (let i = 0; i < faltan.length && navigator.onLine; i += 6) await Promise.all(faltan.slice(i, i + 6).map(async (u) => { try { const r = await fetch(u); if (r.ok && !/text\/html/.test(r.headers.get('content-type') ?? '')) await c.put(u, r); else mal++ } catch { mal++ } }))
+  if (mal || !navigator.onLine) cortado = true
+}
+let cortado = false
 /** Antes de salir hacia el gimnasio: guarda las fotos de su rutina y su dieta y el atleta en 3D, para que el entreno se vea igual sin cobertura. De paso tira lo de versiones anteriores */
 export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () => Promise<string[]>): () => void {
   if (!('caches' in window) || !navigator.serviceWorker) return () => {}
-  let vivo = true
-  const h = setTimeout(() => void (async () => {
+  let vivo = true, h = 0
+  // si la cobertura se fue a medias, al volver sigue por donde iba: lo guardado no se baja otra vez
+  let corre = false; const vuelve = () => { if (cortado || corre) sale() }, sale = () => { clearTimeout(h); cortado = false; h = window.setTimeout(() => void (async () => {
+    if (!navigator.onLine) { cortado = true; return } corre = true
     await navigator.serviceWorker.ready; if (!vivo) return
     for (const k of await caches.keys()) if (DE.test(k) && !VIVAS.includes(k)) await caches.delete(k)
     const ids = [...new Set((r?.dias ?? []).flatMap((d) => d.items.map((i) => i.ejercicioId)))].filter(tieneDemo)
@@ -24,6 +32,7 @@ export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () =
     if (vivo && dt && (dt.modo ?? 'cerrada') !== 'cerrada') await mete(`alimentos-${__CATALOGO__}`, [`/alimentos/1.txt?v=${__CATALOGO__}`])
     // y las demás fotos, que juntas pesan poco más de un mega: la técnica se consulta en el gimnasio
     if (vivo) await mete(VIVAS[0]!, conDemo().map(rutaFoto))
-  })().catch(() => { /* sin red: otra vez será */ }), 1500)
-  return () => { vivo = false; clearTimeout(h) }
+  })().catch(() => { cortado = true }).finally(() => { corre = false }), 1500) }
+  addEventListener('online', vuelve); sale()
+  return () => { vivo = false; clearTimeout(h); removeEventListener('online', vuelve) }
 }
