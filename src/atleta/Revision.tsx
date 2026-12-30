@@ -6,6 +6,7 @@ import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { desliza } from '../ui/movimiento.ts'
 import { Apertura } from '../ui/Apertura.tsx'
 import { elige } from '../dominio/portada.ts'
 import { Dato, Lamina } from '../ui/piezas.tsx'
@@ -78,17 +79,18 @@ function Enviar({ semana, previa }: { semana: string; previa?: Rev }) {
   }
   if(!lista)return <Lamina titulo="Revisión"><p>Recuperando tu revisión…</p></Lamina>
   return (
-    <Lamina titulo="Enviar revisión"><div className="pila ancha">
+    <Lamina titulo="Enviar revisión" ancho={1080}><div className="pila ancha">
       <header><Link href="/revision" className="enlace">Todas las semanas</Link><h1>Semana del {corta(semana)} al {corta(sumar(semana, 6))}</h1></header>
+      <div className="dos par rev-enviar"><div className="pila">
+        <div className="pila junta"><h2>Cómo te has encontrado</h2><p className="suave chica">Del 1, lo mínimo, al 5, lo máximo.{traidas && ' Lo marcado sale de lo que has anotado cada día: cámbialo si no te encaja.'}</p></div>
+        <div className="escalas">{PREGUNTAS.map(([k, t, a, b]) => <fieldset key={k} className="escala" data-falta={n[k] ? undefined : ''}><legend>{t}</legend><div>{[1, 2, 3, 4, 5].map((v) => <button key={v} type="button" aria-pressed={n[k] === v} aria-label={`${t}: ${v} de 5`} title={v === 1 ? a : v === 5 ? b : undefined} onClick={() => ponN({ ...n, [k]: v })}>{v}</button>)}</div></fieldset>)}</div></div>
+      <div className="pila">
+        <label className="campo"><span>Molestias o dolor, si hay</span><textarea value={mol} rows={2} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Dónde, cuándo y con qué ejercicio" /></label>
+        <label className="campo"><span>Cómo ha ido la semana</span><textarea value={com} rows={2} maxLength={2000} onChange={(e) => ponC(e.target.value)} placeholder="Lo que no se ve en los datos" /></label>
+        <p className="suave chica">Si una molestia es fuerte o no se va, consulta a un profesional sanitario. SAYAGO no hace diagnósticos.</p>
+        <button type="button" className={falta ? 'boton lleno' : 'boton principal lleno'} disabled={ocupado} onClick={(e) => { if (!falta) return void enviar(); const q = e.currentTarget.closest('.rev-enviar')?.querySelector<HTMLElement>('[data-falta] button'); q?.scrollIntoView({ block: 'center', behavior: desliza() }); q?.focus({ preventScroll: true }) }}>{falta ? `Te ${falta === 1 ? 'falta una respuesta' : `faltan ${falta} respuestas`}` : 'Enviar revisión'}</button>
+        <p className="suave chica" role="status">{estado}</p></div></div>
       <EnDatos x={x} semana={semana} />
-      <div className="fila entre"><label htmlFor="sg-revision">Sensaciones, {PREGUNTAS.length-falta} de {PREGUNTAS.length}</label><progress id="sg-revision" max={PREGUNTAS.length} value={PREGUNTAS.length-falta}/></div>
-      <p className="suave chica">{estado}</p>
-      {traidas && <p className="suave chica">Algunas respuestas ya salen de lo que has anotado cada día. Cámbialas si no te encajan.</p>}
-      {PREGUNTAS.map(([k, t, a, b]) => <fieldset key={k} className="escala"><legend>{t}</legend><div>{[1, 2, 3, 4, 5].map((v) => <button key={v} type="button" aria-pressed={n[k] === v} aria-label={`${t}: ${v} de 5`} onClick={() => ponN({ ...n, [k]: v })}>{v}</button>)}</div><p className="fila entre suave chica"><span>{a}</span><span>{b}</span></p></fieldset>)}
-      <label className="campo"><span>Molestias o dolor, si hay</span><textarea value={mol} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Dónde, cuándo y con qué ejercicio" /></label>
-      <label className="campo"><span>Cómo ha ido la semana</span><textarea value={com} maxLength={2000} onChange={(e) => ponC(e.target.value)} /></label>
-      <p className="suave chica">Si una molestia es fuerte o no se va, consulta a un profesional sanitario. SAYAGO no hace diagnósticos.</p>
-      <button type="button" className="boton principal lleno" disabled={ocupado||falta > 0} onClick={() => void enviar()}>{falta ? `Te ${falta === 1 ? 'falta una respuesta' : `faltan ${falta} respuestas`}` : 'Enviar revisión'}</button>
     </div></Lamina>
   )
 }

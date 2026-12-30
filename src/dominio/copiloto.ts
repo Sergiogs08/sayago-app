@@ -3,7 +3,7 @@ import { efecto } from './efecto.ts'
 import { diasEntre, iso, num, sumar } from './fechas.ts'
 import { molestia } from './molestia.ts'
 import { semana } from './seguimiento.ts'
-import type { Dieta, ItemDieta, Revision } from './tipos.ts'
+import type { Alimento, Dieta, ItemDieta, Revision } from './tipos.ts'
 
 /* Lo que un preparador hace a mano cada semana con la calculadora y la hoja: aquí sale hecho, con sus cuentas a la vista, y siempre como borrador.
    Son estimaciones con lo que la persona apunta. Nada se aplica sin que él lo apruebe. */
@@ -37,7 +37,10 @@ export function ajusteDieta(x: Expediente, al: Alimentos, ref: string): Ajuste |
   if (delta < 0 && plan + delta < SUELO * r.media) return { ...base, estado: 'limite', texto: `Haría falta bajar más, pero quedaría por debajo de ${SUELO} kcal por kilo. Mejor más pasos o unas semanas a mantenimiento: lo decides tú.` }
   return { ...base, delta, estado: 'ajustar', texto: `${n1} va a ${signo(pct, 2)} % por semana y buscas de ${signo(lo)} a ${signo(hi)} %. Con ${signo(delta, 0)} kcal al día debería entrar en el margen.` }
 }
-/** Suma o quita energía solo con los hidratos, repartida entre las comidas que los llevan. Proteína, grasa y verdura no se tocan. */
+/** De cuánto en cuánto se mueve: media pieza en lo que va por piezas, 5 g en lo demás */
+const paso_ = (a: Alimento | undefined) => a?.unidad ? a.unidad.gramos / 2 : 5
+/** Suma o quita energía solo con los hidratos, repartida entre las comidas que los llevan. Proteína, grasa y verdura no se tocan.
+    Las alternativas de cada alimento van en la misma proporción: si no, quien elige pan en vez de avena se queda sin el ajuste. */
 export function aplicaAjuste(dieta: Dieta, delta: number, al: Alimentos): { dieta: Dieta; delta: number } {
   let hecho = 0
   if ((dieta.modo ?? 'cerrada') !== 'cerrada') { const g = Math.round(delta / 4 / 5) * 5, dias = dieta.dias.map((d) => { if (!d.meta) return d; const h = Math.max(0, d.meta.h + g); hecho += ((h - d.meta.h) * 4) / dieta.dias.length; return { ...d, meta: { ...d.meta, h, kcal: d.meta.kcal + (h - d.meta.h) * 4 } } }); return { dieta: { ...dieta, dias }, delta: Math.round(hecho) } }
@@ -45,7 +48,7 @@ export function aplicaAjuste(dieta: Dieta, delta: number, al: Alimentos): { diet
     if (d.libre) { if (!d.meta) return d; const h = Math.max(0, d.meta.h + Math.round(delta / 20) * 5), k = (h - d.meta.h) * 4; hecho += k / dieta.dias.length; return { ...d, meta: { ...d.meta, h, kcal: d.meta.kcal + k } } }
     const es = (i: ItemDieta) => al.get(i.alimentoId)?.grupo === 'hidratos', kcal = (i: ItemDieta) => (al.get(i.alimentoId)!.kcal * i.gramos) / 100, tot = d.comidas.flatMap((c) => c.items).filter(es).reduce((a, i) => a + kcal(i), 0); if (!tot) return d
     const f = Math.max(-0.5, Math.min(1, delta / tot)); let debe = 0
-    const comidas = d.comidas.map((c) => ({ ...c, items: c.items.map((i) => { if (!es(i)) return i; const a = al.get(i.alimentoId)!, paso = a.unidad ? a.unidad.gramos / 2 : 5, quiere = i.gramos * f + debe / (a.kcal / 100), g = Math.max(paso, Math.round((i.gramos + quiere) / paso) * paso); debe += ((i.gramos * f - (g - i.gramos)) * a.kcal) / 100; return { ...i, gramos: Math.round(g * 10) / 10 } }) }))
+    const comidas = d.comidas.map((c) => ({ ...c, items: c.items.map((i) => { if (!es(i)) return i; const a = al.get(i.alimentoId)!, paso = paso_(a), quiere = i.gramos * f + debe / (a.kcal / 100), g = Math.max(paso, Math.round((i.gramos + quiere) / paso) * paso); debe += ((i.gramos * f - (g - i.gramos)) * a.kcal) / 100; const n = Math.round(g * 10) / 10; return { ...i, gramos: n, ...(i.cambios && n !== i.gramos && { cambios: i.cambios.map((q) => { const p = paso_(al.get(q.alimentoId)); return { ...q, gramos: Math.round(Math.max(p, Math.round((q.gramos * n) / i.gramos / p) * p) * 10) / 10 } }) }) } }) }))
     hecho += (macrosDia({ ...d, comidas }, al).kcal - macrosDia(d, al).kcal) / dieta.dias.length; return { ...d, comidas }
   })
   return { dieta: { ...dieta, dias }, delta: Math.round(hecho) }

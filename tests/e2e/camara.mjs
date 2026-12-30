@@ -15,7 +15,7 @@ const abre = async (rol, mas = {}) => { const c = await b.newContext({ viewport:
 const ir = (p, r) => p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r)
 const casos = {
   async serie() {
-    const p = await abre('atleta'); await ir(p, '/entreno'); await p.locator('.fila-boton').filter({ hasText: /^Pierna/ }).first().click(); await p.locator('.detalle').getByRole('button', { name: /^Empezar/ }).click(); await p.locator('.cab h1').filter({ hasText: 'Sentadilla' }).waitFor()
+    const p = await abre('atleta'); await ir(p, '/entreno'); await p.locator('.fila-boton').filter({ hasText: /^Pierna/ }).first().click(); await p.getByRole('button', { name: /^(Empezar|Hacer hoy) Pierna/ }).click(); await p.locator('.cab h1').filter({ hasText: 'Sentadilla' }).waitFor()
     const fuera = []; p.on('request', (r) => { if (!r.url().startsWith('http://localhost:4198/') && !/^(blob|data):/.test(r.url())) fuera.push(r.url()) })
     await p.locator('.cuenta-ojo').click(); await p.locator('.ojo.cuenta').waitFor(); await p.locator('.ojo-barras li').nth(1).waitFor(); await p.getByRole('button', { name: 'Terminar la serie' }).click()
     const n = await p.locator('.ojo-barras li').count(), g = +(await p.locator('.ojo-losa dd').first().innerText()).replace('°', ''); assert.ok(n >= 2, 'no ha contado'); assert.ok(g > 60 && g < 118, 'recorrido raro: ' + g) /* aquí se ven 3 o 4 imágenes por segundo y se pierde el punto más bajo */

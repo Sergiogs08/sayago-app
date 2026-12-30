@@ -39,8 +39,8 @@ export const TECNICA: Curso = { id: 'tecnica', t: 'Vídeos y correcciones', s: '
 
 export const REVISIONES: Curso = { id: 'revisiones', t: 'Revisiones', s: 'Preparar, enviar y aprovechar la revisión semanal.', rol: 'atleta', lecciones: [
   { id: 'enviar-revision', t: 'Enviar la revisión semanal', s: 'Sensaciones, molestias y comentario.', desde: '/revision', mundo: 'sin-revision', sale: ['/revision'], claves: 'revision semanal enviar reporte check', pasos: [
-    { t: 'La semana cerrada está pendiente. Ábrela.', en: 'enlace:Enviar la semana', haz: 'pulsa', hasta: 'titulo:La semana en datos' },
-    { t: 'Los datos objetivos ya están calculados. No hace falta copiarlos.', en: 'titulo:La semana en datos' },
+    { t: 'La semana cerrada está pendiente. Ábrela.', en: 'enlace:Enviar la semana', haz: 'pulsa', hasta: 'titulo:Cómo te has encontrado' },
+    { t: 'Seis preguntas, del 1 al 5. Lo que ya has anotado cada día viene marcado.', en: 'titulo:Cómo te has encontrado' },
     { t: 'Valora la energía.', en: 'boton:Energía: 4 de 5', haz: 'pulsa' },
     { t: 'El sueño.', en: 'boton:Sueño: 3 de 5', haz: 'pulsa' },
     { t: 'El hambre.', en: 'boton:Hambre: 2 de 5', haz: 'pulsa' },
@@ -49,6 +49,7 @@ export const REVISIONES: Curso = { id: 'revisiones', t: 'Revisiones', s: 'Prepar
     { t: 'Y el seguimiento de la dieta.', en: 'boton:He seguido la dieta: 4 de 5', haz: 'pulsa' },
     { t: 'Si hay molestias, detállalas.', en: 'campo:Molestias', haz: { escribe: 'Rodilla izquierda cargada tras la sentadilla del miércoles. Dos días.' } },
     { t: 'Aporta lo que no se ve en los datos.', en: 'campo:Cómo ha ido la semana', haz: { escribe: 'Semana de turnos. Entreno del viernes a última hora y con prisa.' } },
+    { t: 'Los datos objetivos ya están calculados y también le llegan. No hace falta copiarlos.', en: 'titulo:La semana en datos' },
     { t: 'Envía la revisión.', en: 'boton:Enviar revisión', haz: 'pulsa' },
   ], criterio: 'Envíala el día acordado aunque la semana haya sido mala: es cuando más falta hace.', error: 'Escribir solo «todo bien».' },
 

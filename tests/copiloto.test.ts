@@ -28,6 +28,12 @@ describe('ajuste de la dieta con sus datos', () => {
     const b = ajusteDieta(persona(0, { dias: 7 }), AL, ref)!; expect(b.estado).toBe('faltan-datos'); expect(b.mantiene).toBeUndefined()
   })
   test('nunca propone bajar de 24 kcal por kilo', () => { const p = persona(0); p.dias.forEach((d) => { d.peso! += 25 }); expect(ajusteDieta(p, AL, ref)!.estado).toBe('limite') })
+  test('las alternativas del alimento cambian en la misma proporción', () => {
+    const con: Dieta = { ...dieta, dias: dieta.dias.map((d) => ({ ...d, comidas: d.comidas.map((c) => ({ ...c, items: c.items.map((i) => AL.get(i.alimentoId)!.grupo === 'hidratos' ? { ...i, cambios: [{ alimentoId: 'arroz', gramos: 200 }] } : i) })) })) }
+    const r = aplicaAjuste(con, -200, AL).dieta; let n = 0
+    r.dias.forEach((d, a) => d.comidas.forEach((c, b) => c.items.forEach((i, k) => { const o = con.dias[a]!.comidas[b]!.items[k]!; if (!o.cambios) return expect(i).toEqual(o); if (i.gramos !== o.gramos) { n++; expect(Math.abs(i.cambios![0]!.gramos / 200 - i.gramos / o.gramos)).toBeLessThan(0.015) } })))
+    expect(n).toBeGreaterThan(0)
+  })
   test('el cambio va a los hidratos y sale lo pedido', () => {
     for (const q of [-200, -100, 150, 250]) { const r = aplicaAjuste(dieta, q, AL), a = macrosDia(dieta.dias[0]!, AL), b = macrosDia(r.dieta.dias[0]!, AL); expect(Math.abs(r.delta - q), String(q)).toBeLessThan(30); expect(b.kcal - a.kcal).toBeCloseTo(r.delta, -1)
       r.dieta.dias[0]!.comidas.forEach((c, i) => c.items.forEach((x, k) => { const o = dieta.dias[0]!.comidas[i]!.items[k]!; if (AL.get(x.alimentoId)!.grupo !== 'hidratos') expect(x).toEqual(o); else expect(x.gramos).toBeGreaterThan(0) })) }

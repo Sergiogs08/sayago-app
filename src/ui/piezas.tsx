@@ -77,7 +77,7 @@ export function Segmento<T extends string>({ nombre, v, op, ceñido, alCambiar }
 export function Dialogo({ titulo, cerrar, cine, children }: { titulo: string; cerrar: () => void; /** la imagen manda: ocupa el borde superior y el título va encima */ cine?: boolean; children: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null)
   const salir = useRef(cerrar); salir.current = cerrar
-  useLayoutEffect(() => { const d = r.current!; if (!d.open) d.showModal(); if (cine) motor.duerme(true); const foto = abre(d), suelta = tira(d, () => salir.current()); return () => { const luego = cierra(d, foto); suelta(); d.close(); if (cine) motor.duerme(false); queueMicrotask(luego) } }, []) // eslint-disable-line
+  useLayoutEffect(() => { const d = r.current!; if (!d.open) d.showModal(); /* un campo vacío que es lo único que se viene a rellenar queda listo para escribir */ d.querySelector<HTMLElement>('[data-foco]')?.focus(); if (cine) motor.duerme(true); const foto = abre(d), suelta = tira(d, () => salir.current()); return () => { const luego = cierra(d, foto); suelta(); d.close(); if (cine) motor.duerme(false); queueMicrotask(luego) } }, []) // eslint-disable-line
   return (
     <dialog ref={r} className={cine ? 'cine' : undefined} aria-label={titulo} onCancel={(e) => { e.preventDefault(); cerrar() }} onClick={(e) => { if (e.target === r.current) cerrar() }}>
       <i className="asa" aria-hidden="true" /><div className="dialogo pila"><div className="fila entre"><h2>{titulo}</h2><button type="button" className="boton chico" onClick={cerrar}>Cerrar</button></div>{children}</div>

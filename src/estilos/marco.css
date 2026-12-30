@@ -85,3 +85,9 @@
   .sobre-escena { top: calc(8px + var(--arriba)); } .aprox { padding-bottom: 26px; } .aprox .monta { min-height: 32px; } .aprox li button { min-height: 48px; }
 }
 .kg .valor { white-space: nowrap; } @media (max-width: 340px) { .kg .valor { font-size: 88px; } }
+/* ——— Enviar la revisión ——— Las seis preguntas se ven de una vez: la pregunta a un lado y sus cinco botones al otro */
+.escalas { display: grid; } .escalas .escala { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 62%); align-items: center; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--linea); } .escalas .escala:last-child { border: 0; }
+.escalas legend { float: left; padding: 0; font-size: 16px; line-height: 1.25; } .escalas .escala > div { padding: 3px; } .escalas button { height: 46px; font-size: 22px; } .rev-enviar .campo textarea { min-height: 78px; }
+/* la hoja ya lleva el nombre arriba: dentro solo lo oye el lector de pantalla */
+.una-cosa :is(.cifra-dia, .peso-dia) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .una-cosa .peso-dia > header:not(:has(.pastilla)) { display: contents; }
+.cifra-dia .pozo input:focus { outline-offset: -6px; }

@@ -2,6 +2,7 @@
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 await enCada('empezar', async ({ p, foto }) => {
   const una = p.locator('.jor-una'), que = async () => (await una.locator('h2').first().innerText()) + '|' + (await una.locator('.jor-cab .panel-frase').count() ? await una.locator('.jor-cab .panel-frase').innerText() : 'revision'), cambia = (q) => p.waitForFunction((q) => { const u = document.querySelector('.jor-una'); if (!u) return true; const f = u.querySelector('.jor-cab .panel-frase'); return u.querySelector('h2').innerText + '|' + (f ? f.innerText : 'revision') !== q }, q), quedan = async () => Number(/\d+/.exec(await p.locator('.tanda-cab h1').innerText())?.[0] ?? 1), va = (r) => p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r)
+  await p.clock.install({ time: new Date('2026-12-30T08:00:00+01:00') }) // un mensaje sube de prioridad con las horas: con hora fija el orden es siempre el mismo
   await p.goto(URL_); await p.getByText('Entrar como preparador').click(); await p.locator('.centro-cola').waitFor()
   // el Radar y la jornada cuentan lo mismo
   const total = (await p.locator('.centro-prisas dd').allInnerTexts()).reduce((a, b) => a + Number(b), 0); assert.equal(await p.locator('.cola-grupo').first().innerText(), 'Urgente'); await p.getByRole('link', { name: 'Empezar jornada' }).click(); await una.waitFor(); assert.equal(await quedan(), total); await foto('jornada')
