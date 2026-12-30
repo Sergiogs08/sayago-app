@@ -63,8 +63,12 @@ Puerta cumplida el 30/12/2026. Fases del apartado 24 del plan:
 
 | Fase | Estado |
 |---|---|
-| 1 y 2. Auditoría e inventario | EN CURSO |
-| 3 a 6. Motor, práctica aislada y primer recorrido | Hechos y comprobados con `academia.mjs`: 186 de 189 lecciones llegan al final solas |
-| 7 a 20 | PENDIENTE |
+| 1 y 2. Auditoría e inventario | HECHO. `cobertura.ts` lo vigila en cada prueba |
+| 3 a 6. Motor, práctica aislada y primer recorrido | HECHO |
+| 7, 8 y 11. Centro, bienvenida y ayuda en cada pantalla | HECHO (`academy.mjs`) |
+| 9 y 10. Lecciones de los dos perfiles | HECHO: 160 del asesorado y 90 del preparador, hechas enteras a 390 y a 1440 con `academia.mjs`. Dos solo existen en pantalla ancha |
+| 12 a 15. Arena, envío, editor y novedades | HECHO |
+| 16 a 18. Cobertura, accesibilidad y pruebas | HECHO |
+| 19 y 20. Auditoría integral y entrega | EN CURSO: `docs/ACADEMY.md` y `docs/ENTREGA.md` |
 
-Siguiente: arreglar las tres rotas, matriz de cobertura y centro SAYAGO Academy.
+Siguiente: afinar un poco más la cara del avatar (petición de Sergio, 30/12/2026). Mismo parecido, mejor acabado.

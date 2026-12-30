@@ -267,6 +267,10 @@ Sergio pidió que el entrenador tuviera una cara concreta y elegida por él. Va 
 - **Academy es la última fase.** Enseñar pantallas que aún cambian obligaría a rehacer cada tutorial. Orden y condiciones: `ROADMAP.md`.
 - **Arena es solo individual, de forma permanente** (decisión de Sergio). Sin rankings, comparaciones entre asesorados, clasificaciones públicas, competición, retos colectivos ni presión social. Prevalece sobre cualquier documento anterior que hable de rankings opcionales, como `CONTINUIDAD_CLAUDE.md`.
 - **Aprender a usar la app no acredita técnica.** Los logros de Academy van en su propia categoría.
+- **La práctica es la app de verdad con otra base de datos**, no una copia de las pantallas. Así una lección no puede quedarse antigua sin que lo diga una prueba.
+- **Una guía propia señala por nombre, nunca por código.** Se elige de lo que hay en la pantalla.
+- **La voz de una guía va dentro de su registro**, con un tope de unos 45 segundos. Evita otra tabla y otra migración, y así llega sin cobertura.
+- **El «?» decide su punto con una lista mínima** (`punto.ts`). El catálogo entero no se baja hasta abrir Academy.
 
 ## Arena es de una sola persona (29/12/2026)
 Decisión de Sergio, por encima de cualquier otra anterior sobre competición. Detalle en `docs/ARENA.md`.

@@ -34,7 +34,7 @@ export interface Leccion {
   /** lo que hay que saber decidir al acabar */ criterio?: string
   /** el error que más se repite */ error?: string
   /** con qué situación de partida: ver escenario.ts */ mundo?: Mundo
-  /** sube al cambiar lo que se enseña: quien ya la hizo la ve como novedad */ v?: number
+  /** se pone en `VERSIONES` (punto.ts) al cambiar lo que se enseña: quien ya la hizo la ve como novedad */ v?: number
 }
 export interface Curso { id: string; t: string; s: string; rol: Rol; lecciones: Leccion[] }
 /** Guiado, reproducido solo, o la misma tarea sin ninguna ayuda */

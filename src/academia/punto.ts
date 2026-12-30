@@ -1,0 +1,20 @@
+import type { Rol } from './tipos.ts'
+import { leeAvance } from './progreso.ts'
+
+/** Al publicar algo nuevo se añade aquí una línea con la lección que lo enseña. Quien ya conoce la app aprende solo esto. */
+export interface Novedad { id: string; rol: Rol; f: string; t: string; q: string; leccion: string }
+export const NOVEDADES: Novedad[] = [
+  { id: 'hoy-26', rol: 'atleta', f: '2026-12-30', t: 'Hoy, reordenado', q: 'Primero lo que te espera, después lo que se anota y tu semana.', leccion: 'hoy-lectura' },
+  { id: 'comparar-26', rol: 'atleta', f: '2026-12-30', t: 'Compara dos etapas', q: 'Enfrenta dos periodos de la misma duración.', leccion: 'comparar-periodos' },
+  { id: 'cambios-26', rol: 'atleta', f: '2026-12-30', t: 'Qué ha cambiado y por qué', q: 'Cada versión de tu plan, con el motivo.', leccion: 'cambios-plan' },
+  { id: 'seguidas-26', rol: 'preparador', f: '2026-12-30', t: 'Revisar seguidas', q: 'Una revisión detrás de otra, con su análisis y un borrador.', leccion: 'revisar-seguidas' },
+  { id: 'renovar-26', rol: 'preparador', f: '2026-12-30', t: 'Borradores de los planes que se acaban', q: 'Se preparan de una vez y se aprueban uno a uno.', leccion: 'renovar-planes' },
+  { id: 'varios-26', rol: 'preparador', f: '2026-12-30', t: 'Escribir a varios', q: 'El mismo texto, a cada persona por separado.', leccion: 'escribir-varios' },
+]
+/** Versión de cada lección que ha cambiado lo que enseña. Quien la hizo antes la vuelve a ver como novedad: `'rir': 2` */
+export const VERSIONES: Record<string, number> = {}
+/** Fecha de la última novedad sin ver, para el punto del «?». Se mira en cada arranque: por eso esto va aparte del catálogo de lecciones, que pesa. */
+export function ultima(id: string, rol: Rol): string | undefined {
+  const a = leeAvance(id); if (a.callar) return undefined
+  return [...NOVEDADES.filter((n) => n.rol === rol && !a.vistas?.includes(n.id) && (a.hechas[n.leccion]?.v ?? 0) < (VERSIONES[n.leccion] ?? 1)).map((n) => n.f), ...Object.entries(a.hechas).filter(([k, h]) => h.v < (VERSIONES[k] ?? 1) && !a.vistas?.includes(`v-${k}-${VERSIONES[k] ?? 1}`)).map(([, h]) => h.el)].sort().at(-1)
+}

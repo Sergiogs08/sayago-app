@@ -76,7 +76,7 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 - [ ] Activar en el panel de Supabase la comprobación de contraseñas filtradas (si el plan lo permite)
 
 ## Última fase del proyecto: SAYAGO Academy
-- [ ] **Pendiente, sin empezar.** Aprendizaje interactivo de toda la app. Va después de todo lo demás: la condición para arrancar está en `ROADMAP.md` y el encargo íntegro, en `SAYAGO_ACADEMY_MASTER_PLAN.md`. Se empieza sin que Sergio lo vuelva a pedir, y el proyecto no se cierra sin ella.
+- [x] **Hecha, sin publicar.** 250 lecciones interactivas en 20 cursos, ayuda en cada pantalla, guías propias de Sergio y novedades. Cómo se mantiene: `docs/ACADEMY.md`.
 
 ## Límites conocidos
 - La base gratuita (500 MB) da para unas 115 personas con un año de datos y siete copias diarias. La copia completa de 100 clientes tarda 5,5 s y el límite es 8.

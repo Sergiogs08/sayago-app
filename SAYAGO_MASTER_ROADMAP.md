@@ -11,8 +11,8 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
-| Fase | Todo lo anterior a Academy está cerrado y probado. En curso: SAYAGO Academy |
-| Próxima tarea | Seguir `ROADMAP.md`, «Avance de Academy» |
+| Fase | Todo lo anterior a Academy está cerrado y probado. SAYAGO Academy, implementada y probada; queda la auditoría de toda la app |
+| Próxima tarea | Auditoría final y cara del avatar: `ROADMAP.md`, «Avance de Academy» |
 
 ## Encargos vigentes
 
@@ -41,7 +41,7 @@ Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
 | 6 | Rendimiento y fiabilidad | EN DESARROLLO. Probado: cortes, 503, wifi que contesta otra cosa, acceso caducado y dos móviles (`fallos`); lo que se guarda para entrenar sin cobertura se termina al volver la señal (`mochila`); nada se da por enviado hasta que el servidor lo confirma (`fallos`). En frío, con red lenta y procesador frenado cuatro veces: 2,6 s hasta ver algo y 1,8 s de la entrada a Hoy con su foto. Falta un móvil de verdad |
 | 7 | Prueba con 30 ficticios y comparación antes/después | PROBADO (`jornada`, a 390 y 1440): 30 asesorados, 29 revisiones y 32 pulsaciones. **El 50 % de tiempo no está demostrado**: eso solo se sabe con Sergio usándola. `docs/MEDICIONES.md` |
 | 8 | Validación a 320, 360, 390, 430, 768, 1024, 1440 y 1920 | PROBADO (`anchos`): 39 pantallas en los 8 anchos, sin texto cortado ni desbordes. `contraste` en claro y oscuro: bien los cuatro grupos a 390 |
-| 9 | Academy | EN DESARROLLO. Puerta cumplida el 30/12/2026. Avance en `ROADMAP.md` |
+| 9 | Academy | PROBADO (`academia`, `academy`, `tests/academia.test.ts`): 250 lecciones en 20 cursos. Mantenimiento en `docs/ACADEMY.md` |
 
 ### Dirección artística
 
@@ -84,7 +84,7 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | P5 | SAYAGO Brain | PROBADO, ver la fase 5 |
 | P6 | Innovaciones | Hechos Studio, Echo y Arena. El resto, PENDIENTE |
 | P7 | Rendimiento, accesibilidad, seguridad | PROBADO: `contraste`, `rls-aislado`, `servidor`, revisión automática con axe sin fallos graves, teclado, letra al doble, dos años de historial y carga con red lenta. Falta un móvil de verdad |
-| P8 | Academy | EN DESARROLLO |
+| P8 | Academy | PROBADO. `docs/ACADEMY.md` |
 
 ## Las diez pasadas de diseño
 

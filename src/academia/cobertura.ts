@@ -1,7 +1,7 @@
 import { CAMINOS } from './caminos.ts'
 import { CURSOS, cursoDe, leccion } from './cursos/indice.ts'
 import { DUDAS } from './dudas.ts'
-import { NOVEDADES } from './novedades.ts'
+import { NOVEDADES } from './punto.ts'
 import { PANTALLAS, type Pantalla } from './pantallas.ts'
 import type { Leccion, Paso } from './tipos.ts'
 

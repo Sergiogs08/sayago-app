@@ -60,6 +60,10 @@ describe('progreso permanente y recuperable', () => {
   it('sin haber empezado no falla nada y todo está a cero', () => { const x = { ...ficha(3, []), planes: [], rutina: null } as unknown as Expediente, a = de(x); expect(a.nivel).toBe(1); expect(a.medallas.some((m) => m.ya)).toBe(false); expect(a.entornos[0]!.ya).toBeTruthy(); expect(historiaDe(x, a, [], null).length).toBeLessThanOrEqual(1); expect(instante(x, EJ, a, a.ss, LUNES).dias).toBe(0) })
 })
 describe('lo que se lleva puesto', () => {
+  it('aprender a usar la app da un título, nunca experiencia, y repetir una lección no cuenta dos veces', () => {
+    const v = (n: number, k = '') => Array.from({ length: n }, (_, i) => ({ id: `l${i}${k}`, tipo: 'leccion', leccion: `app:l${i}${k}`, fecha: LUNES })) as unknown as Expediente['vitrina'], una = ficha(3, semanas(3, [0])), ya = (vitrina: Expediente['vitrina']) => { const a = de({ ...una, vitrina }); return { xp: a.xp, da: a.titulos.find((t) => t.id === 'manual')!.ya } }, nada = ya([])
+    expect(nada.da).toBe(false); expect(ya(v(19)).da).toBe(false); expect(ya([...v(19), ...v(19, ':2')]).da).toBe(false); expect(ya(v(20))).toEqual({ xp: nada.xp, da: true })
+  })
   it('no se puede lucir algo sin ganarlo, y al faltar un permiso se vuelve a lo de serie', () => { const x = ficha(3, semanas(3, [0]), { vitrina: [{ id: 'v', tipo: 'estilo', titulo: 'legado', marco: 'plata', entorno: 'santuario', piezas: { centro: 'yunque' } }] as unknown as Expediente['vitrina'] }), e = estiloDe(x, de(x)); expect(e.titulo.id).toBe('obra'); expect(e.marco.id).toBe('liso'); expect(e.entorno).toBe('garaje'); expect(e.piezas.centro).toBe('banco') })
   it('cada adorno dice qué logro lo da, y ninguno depende del azar ni del dinero', () => { for (const a of ADORNOS) if (a.por) expect(a.como, a.id).toBeTruthy(); const f = readdirSync('src/arena').filter((q) => q.endsWith('.ts')).map((q) => readFileSync('src/arena/' + q, 'utf8')).join('').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); expect(/Math\.random|crypto|\bprecio\b|€/i.test(f)).toBe(false) })
 })
