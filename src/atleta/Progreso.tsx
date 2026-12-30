@@ -17,7 +17,7 @@ import { desliza } from '../ui/movimiento.ts'
 type Vista = 'fuerza' | 'logros' | 'peso' | 'comparar' | 'historial'
 
 export function Progreso({ que }: { que?: string }) {
-  const { d, x, base } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'logros' || que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
+  const { d, x, base, soyPreparador } = useSujeto(), [, ir] = useLocation(), vista: Vista = que === 'logros' || que === 'peso' || que === 'comparar' || que === 'historial' ? que : 'fuerza'
   const ids = useMemo(() => { const n = new Map<string, number>(); x.sesiones.forEach((s) => new Set(series(s).map((q) => q.ejercicioId)).forEach((id) => n.set(id, (n.get(id) ?? 0) + 1))); return [...n].sort((a, b) => b[1] - a[1]).map(([id]) => id) }, [x.sesiones])
   const ejId = que && d.ejercicios.has(que) ? que : ids[0], ej = ejId ? d.ejercicios.get(ejId) : undefined, [elige, ponE] = useState(false), [sel, ponSel] = useState<number | null>(null)
   const ev = useMemo(() => ejId ? evolucion(x.sesiones, ejId, cargaDe(x, ej)) : [], [ejId, ej, x.sesiones, x.dias]) // eslint-disable-line
@@ -31,7 +31,7 @@ export function Progreso({ que }: { que?: string }) {
   const rit = ritmoPeso(x, hoy()), objs = x.objetivos.filter((o) => o.estado !== 'cerrado')
   const conCurva = (vista === 'fuerza' || vista === 'peso') && ps.length > 1 && k !== null, valor = p ? (medias?.[k!] ?? p.v) : 0, dif = conCurva ? valor - (medias?.[0] ?? ps[0]!.v) : 0, dec = vista === 'peso' || (!porReps && valor < 60) ? 1 : 0, u = porReps ? 'repeticiones' : 'kg'
   const cabeza = vista === 'fuerza' ? <button type="button" className="fila-boton cabecera" onClick={() => ponE(true)} disabled={!ids.length}><span className="crece"><h1>{ej?.nombre ?? 'Sin entrenos todavía'}</h1><span className="suave">{ej ? 'Cambiar ejercicio' : base ? 'Aquí verás su evolución en cuanto registre la primera sesión.' : 'Registra tu primera sesión para ver tu evolución.'}</span></span>{ej && <Trazo n="abajo" />}</button>
-    : vista === 'logros' ? <CabeceraLogros /> : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">Vas a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
+    : vista === 'logros' ? <CabeceraLogros /> : <header className="heroe-cab"><h1>{vista === 'peso' ? 'Peso corporal' : 'Sesiones'}</h1>{vista === 'peso' && rit && <p className="suave num">{soyPreparador ? 'Va' : 'Vas'} a {signo(rit.pct, 2)} % por semana. Objetivo, de {signo(x.ficha.ritmo[0])} a {signo(x.ficha.ritmo[1])} %.</p>}</header>
   if (vista === 'logros' && !base) return <Redirect to="/arena" replace />
   if (vista === 'comparar') return <Lamina titulo="Progreso" ancho={1080}><div className="pila"><header><h1>Comparar periodos</h1></header><Comparar x={x} /></div></Lamina>
   return (

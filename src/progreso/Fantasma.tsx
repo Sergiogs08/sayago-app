@@ -28,7 +28,7 @@ export function EnCarrera({ minimo,maximo,margen,sesion, ej, kg, hechas, va, des
 }
 /** En el historial: el último día frente al anterior o al mejor */
 export function DueloPasado({ filas, ej }: { filas: Fila[]; ej: Ejercicio }) {
-  const { x } = useSujeto(), [modo, pon] = useState<Modo>('ultima'), hoy = filas.at(-1), f = fantasma(filas.slice(0, -1), modo), c = cargaDe(x, ej); if (!hoy || !f) return null
-  const m = marcador(f, hoy.filas, c), t = m.gana > m.pierde ? `Le ganas ${m.gana} de ${m.hechas}` : m.gana < m.pierde ? `Te gana ${m.pierde} de ${m.hechas}` : 'Empate', dis = m.series.includes('distinto')
+  const { x, soyPreparador: suyo } = useSujeto(), [modo, pon] = useState<Modo>('ultima'), hoy = filas.at(-1), f = fantasma(filas.slice(0, -1), modo), c = cargaDe(x, ej); if (!hoy || !f) return null
+  const m = marcador(f, hoy.filas, c), t = m.gana > m.pierde ? `${suyo ? 'Mejora' : 'Le ganas'} ${m.gana} de ${m.hechas}` : m.gana < m.pierde ? `${suyo ? 'Empeora' : 'Te gana'} ${m.pierde} de ${m.hechas}` : 'Empate', dis = m.series.includes('distinto')
   return <section className="pila fantasma"><header><h2>Ghost. {t}</h2><p className="suave chica">El {corta(hoy.fecha)} contra el {corta(f.fecha)}{m.reps ? `. ${m.reps > 0 ? '+' : '−'}${Math.abs(m.reps)} ${Math.abs(m.reps) === 1 ? 'repetición' : 'repeticiones'}` : ''}.</p></header><Segmento nombre="Contra quién" v={modo} op={MODOS} alCambiar={pon} /><Pista f={f.series} hoy={hoy.filas} c={c} ej={ej} />{m.series.some((q, i) => q === 'gana' && f.series[i]!.kg === hoy.filas[i]!.kg && f.series[i]!.reps === hoy.filas[i]!.reps) && <p className="suave chica">Con el mismo peso y repeticiones, gana la serie que deja más en reserva.</p>}{dis && <p className="suave chica">Las series rayadas salieron con menos reserva: cuentan como más apretadas, no como ganadas.</p>}</section>
 }
