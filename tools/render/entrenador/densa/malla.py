@@ -4,7 +4,7 @@ class Malla:
         b=s.b=bytearray(open(f,'rb').read()); n=struct.unpack('<I',b[:4])[0]; s.c=json.loads(b[4:4+n]); o=4+n; v=s.c['v']; s.of={}
         def t(k,dt,cnt,sh=None):
             nonlocal o; a=np.frombuffer(b,dt,cnt,o).copy(); s.of[k]=(o,dt); o+=a.nbytes; return a.reshape(sh) if sh else a
-        s.pos=t('pos','<i2',v*4,(-1,4)); s.peso=t('peso','u1',v*8,(-1,8)); s.trato=t('trato','u1',v*4,(-1,4)); s.dato=t('dato','i1',v*4,(-1,4)); s.uv=t('uv','<u2',v*2,(-1,2)); s.tri=t('tri','<u2',s.c['t']*3,(-1,3)); o+=-o&3; g=s.c['gesto']['n']; o+=g*4+g*15; o+=-o&3
+        s.pos=t('pos','<i2',v*4,(-1,4)); s.peso=t('peso','u1',v*8,(-1,8)); s.trato=t('trato','u1',v*4,(-1,4)); s.dato=t('dato','i1',v*4,(-1,4)); s.uv=t('uv','<u2',v*2,(-1,2)); s.tri=t('tri','<u4' if s.c.get('ancho')==4 else '<u2',s.c['t']*3,(-1,3)); o+=-o&3; g=s.c['gesto']['n']; o+=g*4+g*15; o+=-o&3
         N=127; r=s.c['rig']
         def p(k,dt,cnt,sh=None):
             nonlocal o; a=t(k,dt,cnt,sh); o+=-o&3; return a

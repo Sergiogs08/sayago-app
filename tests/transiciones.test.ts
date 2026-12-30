@@ -6,7 +6,7 @@ import { leerCuerpo } from '../src/maniqui/motor.ts'
 import { largo, menos } from '../src/maniqui/mates.ts'
 import { aire, apoyo, Cambio, CICLO, escalaTiempo, esfuerzo, luzDeLado, momento } from '../src/maniqui/vida.ts'
 
-const datos = readFileSync('public/maniqui/atleta24.bin')
+const datos = readFileSync('public/maniqui/atleta25.bin')
 const cuerpo = leerCuerpo(datos.buffer.slice(datos.byteOffset, datos.byteOffset + datos.byteLength))
 function muestra(id: string, segundos: number) {
   const d = DEMOS[id]!, t = segundos * escalaTiempo(id)
