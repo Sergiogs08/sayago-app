@@ -1,4 +1,5 @@
 import type { Detalle, Perfil } from './vista.ts'
+import type { Actividad, Ajuste, Autorizacion, Convocatoria, Deporte, Marca, Referencia, SesionDeporte, Temporada, Variante } from './deporte/tipos.ts'
 export type Rol = 'preparador' | 'atleta'
 export interface Usuario { id: string; rol: Rol; nombre: string; atletaId: string | null }
 
@@ -63,17 +64,19 @@ export interface Atleta {
   metas?: Metas
   /** Cómo ve la app. Sin fijar, sale de su nivel y su fase. */
   vista?: { perfil?: Perfil; detalle?: Detalle }
+  /** Qué modalidades, herramientas y registros usa. Sin él, la app de siempre: gimnasio, dieta y seguimiento. */
+  deporte?: Deporte
 }
 export interface Metas { /** litros al día */ agua?: number; /** horas por noche */ sueno?: number; /** kcal por semana */ cardio?: number; /** peso al que se quiere llegar */ peso?: number; /** día del primer control de medidas; sin él, el del alta */ inicio?: string; /** semanas entre controles; 0 = sin medidas */ cada?: number }
 
 export type Tecnica = 'rp' | 'myo' | 'drop' | 'parciales'
-export interface SeriePauta { repMin: number; repMax: number; rir: number; /** «RIR 1–2» */ rirMax?: number; /** todas las repeticiones posibles */ amrap?: boolean }
+export interface SeriePauta { repMin: number; repMax: number; rir: number; /** «RIR 1–2» */ rirMax?: number; /** todas las repeticiones posibles */ amrap?: boolean; /** esfuerzo pedido en RPE: cuando está, es lo que se enseña, y el RIR solo queda como equivalente para las cuentas */ rpe?: [number, number]; /** por tiempo, en segundos: isométricos, planchas */ seg?: [number, number]; papel?: 'top' | 'backoff' | 'aprox' | 'tecnica'; /** repeticiones por cada lado */ lado?: boolean; /** «3-1-1-0» */ tempo?: string; kg?: number }
 /** Lo que pide un ejercicio una semana. Sin series, esa semana no toca. */
 export interface PautaSemana { series: SeriePauta[]; /** se hace en la última serie */ tecnica?: { tipo: Tecnica; detalle?: string }; /** manda sobre el vídeo fijo del ejercicio */ video?: boolean }
 export interface SemanaBloque { nombre?: string; nota?: string; descarga?: boolean }
-export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; nota?: string; /** el atleta tiene que mandar un vídeo de este ejercicio cada semana */ video?: boolean; /** pauta por semanas del bloque; null hereda la anterior. Sin ella valen los campos de arriba */ semanas?: (PautaSemana | null)[] }
-export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = domingo */ dia: number | null; items: ItemRutina[] }
-export interface Rutina { nombre: string; dias: DiaRutina[]; notas?: string; /** `inicio` es el lunes de la primera semana */ bloque?: { inicio: string; semanas: SemanaBloque[] } }
+export interface ItemRutina { id: string; ejercicioId: string; series: number; repMin: number; repMax: number; rir: number; descanso: number; /** gesto técnico, prueba o calentamiento: se hace, pero no es volumen de hipertrofia */ tecnico?: boolean; /** la pauta de cada semana, como venía escrita */ textos?: string[]; nota?: string; /** el atleta tiene que mandar un vídeo de este ejercicio cada semana */ video?: boolean; /** pauta por semanas del bloque; null hereda la anterior. Sin ella valen los campos de arriba */ semanas?: (PautaSemana | null)[] }
+export interface DiaRutina { id: string; nombre: string; /** 1 = lunes … 7 = domingo */ dia: number | null; items: ItemRutina[]; hora?: string; /** qué tener en cuenta ese día */ intro?: string; /** otras formas de hacerlo, ya autorizadas */ variantes?: Variante[] }
+export interface Rutina { nombre: string; dias: DiaRutina[]; /** carrera, natación, pádel, pruebas…: todo lo que no es gimnasio. Puede haber varias el mismo día */ otras?: SesionDeporte[]; notas?: string; /** `inicio` es el lunes de la primera semana */ bloque?: { inicio: string; semanas: SemanaBloque[] } }
 
 export interface ItemDieta { id: string; alimentoId: string; gramos: number; cambios?: { alimentoId: string; gramos: number }[] }
 export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string; /** foto elegida a mano; sin ella se busca la que más se parece */ foto?: string; /** el atleta come lo que quiera y lo apunta */ libre?: boolean }
@@ -87,8 +90,8 @@ export interface Dieta { nombre: string; /** sin fijar, cerrada */ modo?: Modo; 
 export type EstadoPlan = 'borrador' | 'activo' | 'anterior' | 'descartado'
 export interface Plan<C = Rutina | Dieta> { tipo: 'rutina' | 'dieta'; estado: EstadoPlan; version: number; motivo: string; contenido: C; basadoEn: string | null; creado: string; aprobado?: string; cambios?: string[]; /** último día previsto; sin él no caduca */ hasta?: string }
 
-export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; /** lo que midió la cámara en cada repetición: grados de recorrido y segundos de subida */ cam?: { g: number[]; s: number[] }; borrada?: boolean; /** repeticiones de más con la técnica de la última serie */ extra?: number }
-export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number>; /** la pasó el preparador desde sus hojas: se sabe la semana, no la hora */ traida?: true }
+export interface Serie { id: string; ejercicioId: string; itemId: string; orden: number; kg: number; reps: number; rir: number | null; at: number; /** lo que midió la cámara en cada repetición: grados de recorrido y segundos de subida */ cam?: { g: number[]; s: number[] }; borrada?: boolean; /** repeticiones de más con la técnica de la última serie */ extra?: number; /** esfuerzo dicho en RPE, si la pauta va en RPE */ rpe?: number; /** segundos aguantados */ seg?: number }
+export interface Sesion { planId: string; diaId: string; nombre: string; fecha: string; inicio: number; fin: number | null; esfuerzo?: number; nota?: string; series: Record<string, Serie>; previstas: number; m: Record<string, number>; /** la pasó el preparador desde sus hojas: se sabe la semana, no la hora */ traida?: true; /** la variante que se eligió al empezar */ variante?: string }
 /** Lo que el atleta anota de su día. Sin dato no es lo mismo que cero. */
 export interface Diario {
   /** kg, en ayunas */ peso?: number; pasos?: number; /** litros */ agua?: number; /** horas */ sueno?: number; /** kcal */ cardio?: number
@@ -145,7 +148,7 @@ export interface Inicial {
 /** Coach DNA: con cuántas sesiones, qué caída y qué esfuerzo un preparador quiere que se le avise */
 export interface Criterio { /** sesiones seguidas que se miran */ sesiones: 3 | 4 | 5; /** repeticiones de menos con el mismo peso */ caida: 1 | 2 | 3; /** RIR igual o por debajo de este en todas */ rir: 0 | 1 | 2 }
 /** Trabajo del preparador para usar con cualquiera: planes enteros y respuestas escritas. Los clientes no la ven. */
-export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'guia'; guia: GuiaPropia; archivada?: boolean } | { tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } } | { tipo: 'indicacion'; /** la voz vive en la carpeta del preparador y vale para todos sus clientes */ texto: string; voz?: Archivo; ejercicioId?: string; error?: string })
+export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'guia'; guia: GuiaPropia; archivada?: boolean } | { tipo: 'rutina'; contenido: Rutina } | { tipo: 'convocatoria'; /** para reutilizarla con otras personas */ contenido: Convocatoria } | { tipo: 'sesion'; contenido: SesionDeporte } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } } | { tipo: 'indicacion'; /** la voz vive en la carpeta del preparador y vale para todos sus clientes */ texto: string; voz?: Archivo; ejercicioId?: string; error?: string })
 
 // ——— Coaching Studio ———
 /** Archivo privado del estudio. Nunca se reescribe: lo que se dibuja o se dice encima va aparte. */
@@ -189,6 +192,7 @@ export interface Contenidos {
   toma: Toma; correccion: Correccion; acuse: Acuse; evaluacion: Evaluacion; pasaporte: Pasaporte; eco: Eco; cine: Cine
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
+  actividad: Actividad; marca: Marca; convocatoria: Convocatoria; referencia: Referencia; temporada: Temporada; ajuste: Ajuste; autorizacion: Autorizacion
   tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa; despensa: Despensa; excepcion: Excepcion; reconocimiento: Reconocimiento; vitrina: Vitrina
 }
 export type Clase = keyof Contenidos

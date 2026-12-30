@@ -10,7 +10,7 @@ export const TECNICAS: Record<Tecnica, { nombre: string; corto: string; detalle:
   parciales: { nombre: 'Parciales', corto: 'Parciales', detalle: 'Hasta no poder más', como: 'Cuando ya no salga una repetición completa, sigue con medio recorrido en la parte estirada.' },
 }
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-export const mismoRango = (a: SeriePauta, b: SeriePauta) => a.repMin === b.repMin && a.repMax === b.repMax && !a.amrap === !b.amrap
+export const mismoRango = (a: SeriePauta, b: SeriePauta) => a.repMin === b.repMin && a.repMax === b.repMax && !a.amrap === !b.amrap && a.seg?.[0] === b.seg?.[0] && a.seg?.[1] === b.seg?.[1]
 const serieDe = (i: ItemRutina): SeriePauta => ({ repMin: i.repMin, repMax: i.repMax, rir: i.rir })
 
 /** Lo que pide un ejercicio en la semana `k` (desde 0) */
@@ -47,19 +47,23 @@ export const rutinaEn = (r: Rutina, fecha: string) => rutinaSemana(r, semanaBloq
 export const semanasDe = (r: Rutina) => Math.max(1, r.bloque?.semanas.length ?? 1)
 
 // ——— Texto ———
-const rango = (s: SeriePauta) => s.amrap ? 'máx.' : s.repMin === s.repMax ? `${s.repMin}` : `${s.repMin}–${s.repMax}`
+const dos = (r: [number, number]) => r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`, rango = (s: SeriePauta) => s.amrap ? 'máx.' : s.seg ? `${dos(s.seg)} s` : s.repMin === s.repMax ? `${s.repMin}` : `${s.repMin}–${s.repMax}`
+/** «RIR 2» o «RPE 7», según cómo lo pida la pauta: son dos escalas y no se mezclan */
+export const textoEsfuerzo = (s: SeriePauta) => s.amrap ? '' : s.rpe ? `RPE ${dos(s.rpe).replace(/\./g, ',')}` : `RIR ${textoRir(s)}`
+const cuantas = (s: SeriePauta) => s.seg ? rango(s) : `${rango(s)} reps${s.lado ? ' por lado' : ''}`
 export const textoRir = (s: SeriePauta) => s.amrap ? '–' : s.rirMax !== undefined && s.rirMax > s.rir ? `${s.rir}–${s.rirMax}` : `${s.rir}`
 const juntos = (xs: string[]) => xs.filter((q, i) => q !== xs[i - 1])
 /** «3 × 5–7 / 7–9  RIR 1 / 1 / 0» */
 export function resumenItem(i: ItemRutina): string {
   const s = seriesDe(i); if (!s.length) return 'No toca esta semana'
-  const r = s.map(textoRir), uno = r.every((q) => q === r[0])
-  return `${s.length} × ${juntos(s.map(rango)).join(' / ')}${s.every((q) => q.amrap) ? '' : `  RIR ${uno ? r[0] : r.join(' / ')}`}`
+  const r = s.map(textoRir), uno = r.every((q) => q === r[0]), rp = s.some((q) => q.rpe), e = s.map(textoEsfuerzo)
+  return `${s.length} × ${juntos(s.map(rango)).join(' / ')}${s.some((q) => q.lado) ? ' por lado' : ''}${s.every((q) => q.amrap) ? '' : rp ? `  ${juntos(e).join(' / ')}` : `  RIR ${uno ? r[0] : r.join(' / ')}`}`
 }
 /** Lo mismo, dicho para quien no conoce la jerga: «4 series de 8 a 10» */
 export function resumenFacil(i: ItemRutina): string {
   const s = seriesDe(i); if (!s.length) return 'No toca esta semana'
   if (s.every((q) => q.amrap)) return `${s.length} ${s.length === 1 ? 'serie' : 'series'}, todas las que puedas`
+  if (s.every((q) => q.seg)) return `${s.length} ${s.length === 1 ? 'serie' : 'series'} de ${rango(s[0]!)}`
   const v = s.filter((q) => !q.amrap), a = Math.min(...v.map((q) => q.repMin)), b = Math.max(...v.map((q) => q.repMax)); return `${s.length} ${s.length === 1 ? 'serie' : 'series'} de ${a === b ? a : `${a} a ${b}`}`
 }
 /** «Top set» y «Back-off» solo cuando la primera serie es más pesada que las demás */
@@ -68,12 +72,13 @@ export function papel(i: ItemRutina, k: number): string {
   if (b.amrap) return 'AMRAP'
   return s.some((q) => !q.amrap && q.repMax > a.repMax) ? mismoRango(a, b) ? 'Top set' : 'Back-off' : ''
 }
-export const objetivoSerie = (i: ItemRutina, k: number) => { const s = seriesDe(i), q = s[Math.min(k, s.length - 1)]; return !q ? '' : q.amrap ? 'Todas las que puedas' : `${rango(q)} reps, RIR ${textoRir(q)}` }
+export const objetivoSerie = (i: ItemRutina, k: number) => { const s = seriesDe(i), q = s[Math.min(k, s.length - 1)]; return !q ? '' : q.amrap ? 'Todas las que puedas' : `${cuantas(q)}, ${textoEsfuerzo(q)}` }
 
 /** Lo mismo sin siglas: «6–8 reps, y que aún puedas 2 más» */
 export function objetivoFacil(i: ItemRutina, k: number): string {
   const s = seriesDe(i), q = s[Math.min(k, s.length - 1)]; if (!q) return ''; if (q.amrap) return 'Todas las que puedas'
-  const m = Math.max(q.rir, q.rirMax ?? 0); return `${rango(q)} reps, ${m === 0 ? 'hasta no poder más' : `y que aún puedas ${m > q.rir ? `${q.rir} o ${m}` : m} más`}`
+  if (q.rpe) return `${cuantas(q)}, esfuerzo ${dos(q.rpe).replace(/\./g, ',')} de 10`
+  const m = Math.max(q.rir, q.rirMax ?? 0); return `${cuantas(q)}, ${m === 0 ? 'hasta no poder más' : `y que aún puedas ${m > q.rir ? `${q.rir} o ${m}` : m} más`}`
 }
 
 // ——— Notas que hablan de series ———

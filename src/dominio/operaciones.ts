@@ -1,16 +1,17 @@
+import type { Actividad, Marca, Parcial } from './deporte/tipos.ts'
 import type { Clase, Correccion, Dia, Medida, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Toma, Usuario } from './tipos.ts'
 import { validar } from './validar.ts'
 
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
 export class Rechazo extends Error {}
 
-const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial', 'vitrina', 'acuse']
+const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial', 'vitrina', 'acuse', 'actividad']
 /** También los puede escribir el preparador: las medidas que toma él, los días que trae de sus hojas y las pausas que le cuentan de palabra */
-const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa', 'toma']
+const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa', 'toma', 'marca']
 /** Lo del estudio que el atleta no ve hasta que está enviado y sus archivos han llegado */
 const CON_BORRADOR: Clase[] = ['correccion', 'cine']
 /** Lo que el preparador puede retirar */
-const BORRABLES: Clase[] = ['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion', 'toma', 'correccion', 'evaluacion', 'eco', 'cine', 'reconocimiento']
+const BORRABLES: Clase[] = ['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion', 'toma', 'correccion', 'evaluacion', 'eco', 'cine', 'reconocimiento', 'marca', 'convocatoria', 'referencia', 'temporada', 'ajuste', 'autorizacion']
 /** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
 export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
@@ -54,7 +55,7 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    const suya = ['medida', 'pausa', 'despensa', 'toma'].includes(previo.clase) && previo.atletaId === u.atletaId
+    const suya = ['medida', 'pausa', 'despensa', 'toma', 'marca', 'actividad'].includes(previo.clase) && previo.atletaId === u.atletaId
     if (!suya && (u.rol !== 'preparador' || !BORRABLES.includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
     return [{ ...previo, ...firma, borrado: true }]
   }
@@ -80,16 +81,18 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
   // El vídeo original no se cambia por otro: una grabación nueva es otra toma
   if (clase === 'toma' && previo && !previo.borrado && (previo.datos as Toma).archivo.ruta !== (datos as Toma).archivo.ruta) throw new Rechazo('El vídeo original no se puede sustituir')
   if (clase === 'sesion' && u.rol === 'atleta' && !previo) delete (datos as Sesion).traida
+  if (clase === 'marca') datos = conVisto(previo && !previo.borrado ? previo.datos as Marca : null, datos as Marca, u.rol)
   if (clase === 'dia' && u.rol === 'preparador') datos = traido(datos as Dia)
   if (previo && clase === 'sesion') datos = unirSesion(previo.datos as Sesion, datos as Sesion)
   else if (previo && clase === 'dia') datos = unirDia(previo.datos as Dia, datos as Dia)
+  else if (previo && !previo.borrado && clase === 'actividad') datos = unirActividad(previo.datos as Actividad, datos as Actividad)
   else if (previo && !previo.borrado && clase === 'medida') datos = unirMedida(previo.datos as Medida, datos as Medida)
   else if (previo && previo.at > op.at) return [] // había una escritura posterior
   return [{ clase, id, atletaId, datos, ...firma, at: Math.max(op.at, previo?.at ?? 0) } as Registro]
 }
 
 const contenidoCompleto = (p: Plan) => p.tipo === 'rutina'
-  ? (p.contenido as Rutina).dias.some((d) => d.items.length)
+  ? (p.contenido as Rutina).dias.some((d) => d.items.length) || !!(p.contenido as Rutina).otras?.length
   : (p.contenido as Dieta).dias.some((d) => (d.meta?.kcal ?? 0) > 0 || d.comidas.some((c) => c.items.length))
 
 /** Une dos copias campo a campo: gana la marca de tiempo más reciente de cada uno, no la copia entera. */
@@ -99,7 +102,7 @@ function unirCampos<T extends { m: Record<string, number> }>(a: T, b: T, campos:
   return r
 }
 export function unirSesion(a: Sesion, b: Sesion): Sesion {
-  const r = unirCampos(a, b, ['fin', 'esfuerzo', 'nota'])
+  const r = unirCampos(a, b, ['fin', 'esfuerzo', 'nota', 'variante'])
   r.inicio = Math.min(a.inicio, b.inicio)
   r.series = { ...a.series }
   for (const s of Object.values(b.series)) if (!r.series[s.id] || s.at > r.series[s.id].at) r.series[s.id] = s
@@ -127,4 +130,17 @@ export function unirMedida(a: Medida, b: Medida): Medida {
     Object.assign(r, { [g]: q })
   }
   return r
+}
+/** Quien revisa una marca es el preparador. El atleta la puede corregir, y entonces vuelve a quedar por revisar. */
+export function conVisto(previa: Marca | null, m: Marca, rol: Usuario['rol']): Marca {
+  if (rol === 'preparador') return m
+  const { visto: _, ...suya } = m, igual = previa && JSON.stringify([previa.valor, previa.apto, previa.valida, previa.clase, previa.fecha, previa.pruebaId]) === JSON.stringify([m.valor, m.apto, m.valida, m.clase, m.fecha, m.pruebaId])
+  return igual && previa.visto ? { ...suya, visto: previa.visto } : suya
+}
+/** Cada dato lleva su hora y cada parcial la suya: lo apuntado en dos móviles se suma, no se pisa ni se repite. */
+export function unirActividad(a: Actividad, b: Actividad): Actividad {
+  const r = unirCampos(a, b, ['fin', 'variante', 'hora', 'no', 'inicio']), v: Record<string, number | string> = { ...a.v }, ps: Record<string, Parcial> = { ...a.parciales }
+  for (const [c, t] of Object.entries(b.m)) if (c.startsWith('v:') && t > (a.m[c] ?? 0)) { const k = c.slice(2); if (b.v[k] === undefined) delete v[k]; else v[k] = b.v[k]!; r.m[c] = t }
+  for (const p of Object.values(b.parciales)) if (!ps[p.id] || p.at > ps[p.id]!.at) ps[p.id] = p
+  return { ...r, v, parciales: ps }
 }

@@ -1,4 +1,5 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
+import type { Actividad, Ajuste, Autorizacion, Convocatoria, Marca, Referencia, Temporada } from './deporte/tipos.ts'
 import type { ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
@@ -6,6 +7,7 @@ import { molestia } from './molestia.ts'
 import { proximoControl } from './seguimiento.ts'
 import { diasPausa, enPausa } from './pausas.ts'
 
+type Con<T> = T & { id: string }
 /** Todo lo que se sabe de un atleta, ordenado de antiguo a reciente. */
 export interface Expediente {
   id: string; ficha: Atleta
@@ -17,6 +19,7 @@ export interface Expediente {
   medidas: (Medida & { id: string })[]; /** cuestionario de entrada, también a medias */ inicial: Inicial | null
   /** vacaciones, bajas y viajes, por fecha */ pausas: (Pausa & { id: string })[]
   /** medallas y validaciones de su preparador, por fecha */ reconocimientos: (Reconocimiento & { id: string })[]; /** lo que el atleta elige y aprende en Arena */ vitrina: (Vitrina & { id: string })[]
+  /** Preparación multidisciplinar: lo hecho fuera del gimnasio, sus marcas, sus convocatorias y lo que se calcula con ellas */ actividades: Con<Actividad>[]; marcas: Con<Marca>[]; convocatorias: Con<Convocatoria>[]; referencias: Con<Referencia>[]; temporadas: Con<Temporada>[]; ajustes: Con<Ajuste>[]; autorizaciones: Con<Autorizacion>[]
   /** Coaching Studio, de antiguo a reciente */ tomas: (Toma & { id: string })[]; correcciones: (Correccion & { id: string })[]; evaluaciones: (Evaluacion & { id: string })[]; ecos: (Eco & { id: string })[]; cines: (Cine & { id: string })[]
   /** por lo que se ha visto */ acuses: Map<string, Acuse>; /** por ejercicio */ pasaportes: Map<string, Pasaporte & { id: string }>
 }
@@ -46,6 +49,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
     reconocimientos: sacar<Reconocimiento>('reconocimiento').sort((a, b) => a.fecha.localeCompare(b.fecha)), vitrina: sacar<Vitrina>('vitrina'),
     pausas: sacar<Pausa>('pausa').sort((a, b) => a.desde.localeCompare(b.desde)),
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
+    actividades: sacar<Actividad>('actividad').sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.inicio ?? a.fin ?? 0) - (b.inicio ?? b.fin ?? 0)), marcas: sacar<Marca>('marca').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.creada.localeCompare(b.creada)), convocatorias: sacar<Convocatoria>('convocatoria').sort((a, b) => a.creada.localeCompare(b.creada)), referencias: sacar<Referencia>('referencia').sort((a, b) => a.creada.localeCompare(b.creada)), temporadas: sacar<Temporada>('temporada').sort((a, b) => a.desde.localeCompare(b.desde)), ajustes: sacar<Ajuste>('ajuste').sort((a, b) => a.creado.localeCompare(b.creado)), autorizaciones: sacar<Autorizacion>('autorizacion').sort((a, b) => a.creada.localeCompare(b.creada)),
     tomas: sacar<Toma>('toma').sort((a, b) => a.creada.localeCompare(b.creada)), correcciones: sacar<Correccion>('correccion').sort((a, b) => a.creada.localeCompare(b.creada)), evaluaciones: sacar<Evaluacion>('evaluacion').sort((a, b) => a.at.localeCompare(b.at)),
     ecos: sacar<Eco>('eco').sort((a, b) => a.creada.localeCompare(b.creada)), cines: sacar<Cine>('cine').sort((a, b) => a.semana.localeCompare(b.semana) || a.creada.localeCompare(b.creada)),
     acuses: new Map(sacar<Acuse>('acuse').map((a) => [a.sobre, a])), pasaportes: new Map(sacar<Pasaporte>('pasaporte').map((p) => [p.ejercicioId, p])),

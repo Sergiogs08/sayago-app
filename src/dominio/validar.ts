@@ -3,6 +3,8 @@ import { diasEntre } from './fechas.ts'
 import { MAX_PAUSA } from './pausas.ts'
 import type { Clase, Figura, Pausa } from './tipos.ts'
 import { MUSCULOS } from './tipos.ts'
+import { IDS_MODALIDAD } from './deporte/modalidades.ts'
+import { usa } from './deporte/referencias.ts'
 import { Rechazo } from './operaciones.ts'
 
 /** Validación de forma y límites. Lo que no está en el esquema se elimina. */
@@ -32,13 +34,22 @@ const ruta: V = (x, r) => typeof x === 'string' && /^[\w-]{1,40}\/[0-9a-f-]{36}\
 const id = txt(80), tiempo = nro(0, 4e12), musc = uno(...Object.keys(MUSCULOS))
 const par = (a: number, b: number): V => (x, r) => { const l = lista(nro(a, b), 2)(x, r) as number[]; return l.length === 2 && l[0] <= l[1] ? l : no(r, 'rango no válido') }
 
-const pauta = obj({ series: lista(obj({ repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), rirMax: opc(nro(0, 6)), amrap: opc(bool) }), 12), tecnica: opc(obj({ tipo: uno('rp', 'myo', 'drop', 'parciales'), detalle: opc(txt(80)) })), video: opc(bool) })
+// ——— Preparación multidisciplinar ———
+const hora: V = (x, r) => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x) ? x : no(r, 'hora no válida'), modalidad = uno(...IDS_MODALIDAD), rpe2 = par(0, 10), seg2 = par(0, 36000)
+const formula: V = (x, r) => { const t = txt(80)(x, r) as string; try { usa(t); return t } catch (e) { return no(r, (e as Error).message) } }
+const enlace: V = (x, r) => typeof x === 'string' && x.length <= 500 && /^https:\/\/[^\s<>"]+$/.test(x) ? x : no(r, 'enlace no válido')
+const pausaP = obj({ segundos: opc(nro(0, 7200)), metros: opc(nro(0, 50000)), activa: opc(bool) })
+const paso = obj({ id: txt(40), tipo: uno('trabajo', 'pausa'), que: opc(txt(120)), veces: nro(1, 100), metros: opc(nro(1, 300000)), segundos: opc(nro(1, 36000)), meta: opc(obj({ rpe: opc(rpe2), tiempo: opc(seg2), ritmo: opc(par(1, 3600)), formula: opc(formula), pulso: opc(par(30, 250)), texto: opc(txt(200)) })), pausa: opc(pausaP), estilo: opc(txt(30)), nota: opc(txt(300)) })
+const pautaS = obj({ tramos: lista(obj({ id: txt(40), fase: uno('calentamiento', 'movilidad', 'tecnica', 'principal', 'vuelta'), veces: nro(1, 60), pasos: lista(paso, 24), pausa: opc(pausaP), nota: opc(txt(300)) }), 24), objetivo: opc(txt(600)), ajuste: opc(txt(1000)), minutos: opc(nro(1, 1440)), rpe: opc(rpe2), libre: opc(bool), texto: opc((x, r) => { if (!esObj(x) || Object.keys(x).length > 12) return no(r, 'texto no válido'); return Object.fromEntries(Object.entries(x).filter(([k]) => k !== '__proto__' && k.length <= 60).map(([k, q]) => [k, txt(1500)(q, r)])) }) })
+const pauta = obj({ series: lista(obj({ repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), rirMax: opc(nro(0, 6)), amrap: opc(bool), rpe: opc(rpe2), seg: opc(seg2), papel: opc(uno('top', 'backoff', 'aprox', 'tecnica')), lado: opc(bool), tempo: opc(txt(20)), kg: opc(nro(0, 1000)) }), 12), tecnica: opc(obj({ tipo: uno('rp', 'myo', 'drop', 'parciales'), detalle: opc(txt(80)) })), video: opc(bool) })
+const item = obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), tecnico: opc(bool), textos: opc(lista(txt(1000), 16)), video: opc(bool), nota: opc(txt(1500)), semanas: opc(lista(nulo(pauta), 16)) })
+const variante = obj({ id: txt(40), nombre: txt(80), tipo: uno('reducida', 'alternativa', 'recuperacion', 'sin-material', 'sin-tiempo', 'fatiga', 'previa', 'autorizacion', 'ensayo'), cuando: txt(600), semanas: opc(lista(nro(1, 16), 16)), items: opc(lista(item, 20)), quita: opc(lista(id, 20)), pone: opc(lista(item, 20)), pauta: opc(pautaS), requiere: opc(txt(80)), condicion: opc(txt(600)) })
+const sesionD = obj({ id, nombre: txt(60), modalidad, dia: nulo(nro(1, 7)), hora: opc(hora), intro: opc(txt(1500)), nota: opc(txt(1000)), complementaria: opc(bool), importante: opc(bool), piscina: opc(nro(10, 100)), material: opc(txt(300)), pauta: pautaS, semanas: opc(lista(nulo(pautaS), 16)), variantes: opc(lista(variante, 8)), requiere: opc(txt(80)) })
 const rutina = obj({
-  nombre: txt(80), notas: opc(txt(2000)), bloque: opc(obj({ inicio: fecha, semanas: lista(obj({ nombre: opc(txt(60)), nota: opc(txt(300)), descarga: opc(bool) }), 16) })),
+  nombre: txt(80), notas: opc(txt(4000)), bloque: opc(obj({ inicio: fecha, semanas: lista(obj({ nombre: opc(txt(60)), nota: opc(txt(300)), descarga: opc(bool) }), 16) })),
   dias: lista(obj({
-    id, nombre: txt(60), dia: nulo(nro(1, 7)),
-    items: lista(obj({ id, ejercicioId: id, series: nro(1, 12), repMin: nro(1, 60), repMax: nro(1, 60), rir: nro(0, 6), descanso: nro(0, 600), video: opc(bool), nota: opc(txt(400)), semanas: opc(lista(nulo(pauta), 16)) }), 20),
-  }), 7),
+    id, nombre: txt(60), dia: nulo(nro(1, 7)), hora: opc(hora), intro: opc(txt(1500)), variantes: opc(lista(variante, 8)), items: lista(item, 20),
+  }), 7), otras: opc(lista(sesionD, 21)),
 })
 const resto = { fib: opc(nro(0, 1500)), az: opc(nro(0, 1500)), sat: opc(nro(0, 1000)), sal: opc(nro(0, 1000)) }, valores = { kcal: nro(0, 10000), p: nro(0, 1000), h: nro(0, 1500), g: nro(0, 1000), ...resto }, sin = opc(lista(uno('p', 'h', 'g'), 3)), codigo = opc(txt(14))
 const meta = obj({ kcal: nro(500, 10000), p: nro(0, 600), h: nro(0, 1500), g: nro(0, 500), fib: opc(nro(0, 150)) })
@@ -86,7 +97,23 @@ const escena: V = (x, r) => {
     : b.tipo === 'video' ? { tomaId: id, con: opc(id) } : { puntos: lista(txt(200), 6) })(x, r) as object) }
 }
 
+const campoP = obj({ id: clave, t: txt(60), tipo: uno('tiempo', 'numero', 'texto', 'opcion', 'escala', 'si'), u: opc(txt(12)), min: opc(nro(-1e6, 1e7)), max: opc(nro(-1e6, 1e7)), dec: opc(nro(0, 3)), op: opc(lista(txt(40), 12)), mejor: opc(uno('menos', 'mas')), ayuda: opc(txt(200)), pide: opc(bool) })
+const cifraP = nro(0, 1e6), claveMarca = uno('ensayo', 'simulacro', 'submaximo', 'parcial', 'entrenamiento', 'declarada', 'historica', 'estimada')
+const prueba = obj({ id: clave, nombre: txt(80), tipo: uno('carrera', 'natacion', 'buceo', 'cuerda', 'salto', 'barra', 'paleado', 'torre', 'equilibrio', 'vertigo', 'dominadas', 'arrastre', 'agilidad', 'otra'), unidad: uno('s', 'cm', 'kg', 'reps', 'l', 'm', 'apto'), sentido: uno('menos', 'mas', 'apto'), corte: opc(cifraP), objetivo: opc(cifraP), maxima: opc(cifraP), protocolo: opc(txt(2000)), elimina: opc(txt(1000)), intentos: opc(nro(1, 20)), material: opc(txt(500)), metros: opc(nro(1, 100000)), eliminatoria: opc(bool), baremo: opc(lista(obj({ v: cifraP, p: nro(-1000, 1000) }), 60)), lineal: opc(bool), campos: opc(lista(campoP, 20)), exigente: opc(bool), requiere: opc(txt(80)), inicial: opc(obj({ valor: cifraP, origen: txt(300) })), nota: opc(txt(1000)) })
+const convocatoria = obj({ nombre: txt(120), organismo: opc(txt(120)), localidad: opc(txt(80)), prevista: opc(fecha), confirmada: opc(fecha), bases: obj({ version: txt(80), url: opc(enlace), fecha: opc(fecha), contrastada: opc(instante) }), documentos: opc(lista(obj({ t: txt(120), url: enlace }), 20)), pruebas: lista(prueba, 40), nota: opc(txt(2000)), creada: instante, archivada: opc(bool) })
+const dato: V = (x, r) => typeof x === 'boolean' ? x : typeof x === 'string' ? txt(1000)(x, r) : nro(-1e6, 1e7)(x, r)
+const orden: (a: string, b: string) => (f: V) => V = (a, b) => (f) => (x, r) => { const q = f(x, r) as Record<string, string>; return q[b]! < q[a]! ? no(r, 'termina antes de empezar') : q }
+
 const ESQUEMAS: Record<Clase, V> = {
+  actividad: obj({ planId: nulo(id), sesionId: nulo(id), modalidad, nombre: txt(60), fecha, hora: opc(hora), inicio: nulo(tiempo), fin: nulo(tiempo), variante: opc(id), no: opc(txt(300)), v: mapa((x, r) => typeof x === 'string' ? txt(1000)(x, r) : nro(-1000, 1e6)(x, r), 40),
+    parciales: mapa(obj({ id: txt(80), orden: nro(0, 1e6), k: opc(txt(120)), metros: opc(nro(0, 300000)), segundos: opc(nro(0, 86400)), pausa: opc(nro(0, 86400)), rpe: opc(nro(0, 10)), brazadas: opc(nro(0, 2000)), nota: opc(txt(300)), malo: opc(bool), at: tiempo, borrada: opc(bool) }), 300), m: mapa(tiempo, 80) }),
+  marca: obj({ convocatoriaId: id, pruebaId: clave, clase: claveMarca, fecha, hora: opc(hora), valor: nulo(cifraP), apto: opc(bool), valida: bool, porque: opc(txt(300)), intentos: opc(lista(obj({ v: nulo(cifraP), valido: bool, nota: opc(txt(200)) }), 20)), datos: mapa(dato, 40), rpe: opc(nro(0, 10)), nota: opc(txt(1000)), actividadId: opc(id), tomaId: opc(id), creada: instante, visto: opc(obj({ at: instante, valida: bool, nota: opc(txt(500)) })) }),
+  convocatoria,
+  referencia: obj({ clave: (x, r) => typeof x === 'string' && /^[A-Za-zÁÉÍÓÚÑáéíóúñ][A-Za-z0-9ÁÉÍÓÚÑáéíóúñ_]{0,19}$/.test(x) ? x : no(r, 'la clave es una palabra corta, sin espacios'), nombre: txt(120), por: opc(nro(1, 100000)), unidad: uno('s', 'kg', 'cm'), valor: opc(cifraP), confirmada: opc(obj({ at: instante, valor: cifraP })), nota: opc(txt(500)), creada: instante,
+    fuente: (x, r) => { const b = obj({ tipo: uno('manual', 'parciales', 'total', 'ritmo', 'marca', 'carga') })(x, r) as { tipo: string }, sm = nro(1, 16); return { ...b, ...(obj(b.tipo === 'parciales' ? { sesionId: id, semana: sm, metros: nro(1, 100000), como: uno('mediana', 'media', 'mejor') } : b.tipo === 'total' ? { sesionId: id, semana: sm, metros: nro(1, 100000) } : b.tipo === 'ritmo' ? { sesionId: id, semanas: lista(sm, 16) } : b.tipo === 'marca' ? { convocatoriaId: id, pruebaId: clave, cual: uno('mejor', 'ultima') } : b.tipo === 'carga' ? { ejercicioId: id, reps: nro(1, 60) } : {})(x, r) as object) } } }),
+  temporada: orden('desde', 'hasta')(obj({ nombre: txt(100), desde: fecha, hasta: fecha, objetivo: opc(txt(600)), creada: instante, etapas: lista(orden('desde', 'hasta')(obj({ id: txt(40), nivel: uno('macro', 'meso', 'puesta', 'descarga', 'competicion', 'recuperacion'), nombre: txt(80), desde: fecha, hasta: fecha, objetivo: opc(txt(400)) })), 40), hitos: lista(obj({ id: txt(40), tipo: uno('prueba', 'control', 'simulacro', 'competicion', 'revision'), nombre: txt(100), fecha, hora: opc(hora), convocatoriaId: opc(id), pruebaId: opc(clave), nota: opc(txt(400)) }), 80), reglas: opc(obj({ ensayos: opc(nro(0, 14)), horas: opc(nro(0, 336)) })) })),
+  ajuste: (x, r) => { const q = obj({ fecha, sesionId: opc(id), accion: uno('mover', 'quitar', 'variante', 'anadir'), a: opc(fecha), hora: opc(hora), variante: opc(id), sesion: opc(sesionD), motivo: txt(400), creado: instante })(x, r) as { accion: string; a?: string; variante?: string; sesion?: unknown; sesionId?: string }; return (q.accion === 'mover' && !q.a) || (q.accion === 'variante' && !q.variante) || (q.accion === 'anadir' && !q.sesion) || (q.accion !== 'anadir' && !q.sesionId) ? no(r, 'al cambio le falta un dato') : q },
+  autorizacion: obj({ que: lleno(80), estado: uno('si', 'no', 'pendiente'), desde: opc(fecha), hasta: opc(fecha), quien: opc(txt(120)), condiciones: opc(txt(600)), creada: instante }),
   toma: obj({ ejercicioId: id, archivo, mini: opc(txt(16000)), fps: opc(nro(1, 480)), angulo: opc(uno('lado', 'frente', 'detras', 'diagonal')), fecha, creada: instante, serie: opc(obj({ kg: nro(0, 1000), reps: nro(0, 200), rir: opc(nro(0, 10)) })), sesionId: opc(id), itemId: opc(id), nota: opc(txt(500)), de: opc(id), lista: opc(instante), sinVideo: opc(instante) }),
   correccion: obj({ ejercicioId: id, tomaId: id, con: opc(id), modo: opc(modo2), desfase: opc(nro(-7200, 7200)), compas: opc(nro(0.1, 10)), opacidad: opc(nro(0, 1)), titulo: txt(80), texto: txt(1500), errores: lista(txt(60), 8), figuras, apuntes: lista(obj({ id: txt(40), en: nro(0, 7200), texto: txt(300) }), 40), narracion: opc(narracion), sigue: opc(id), estado: uno('borrador', 'enviada', 'cerrada'), creada: instante, enviada: opc(instante), para: opc(fecha), lista: opc(instante) }),
   acuse: obj({ sobre: id, tipo: uno('correccion', 'eco', 'cine'), primera: instante, ultima: instante, veces: nro(0, 1e5), respuesta: opc(uno('entendida', 'duda')), texto: opc(txt(500)), at: opc(instante) }),
@@ -99,11 +126,11 @@ const ESQUEMAS: Record<Clase, V> = {
     lesiones: opc(txt(500)), salud: opc(txt(450)), comidas: opc(nro(1, 8)), horario: opc(uno('mañana', 'mediodía', 'tarde', 'noche')), alergias: opc(txt(500)), noCome: opc(txt(500)), trabajo: opc(uno('sentado', 'de pie', 'físico')), sueno: opc(nro(0, 24)), alturaCm: opc(nro(100, 230)), nacimiento: opc(nro(1920, 2020)), sexo: opc(uno('hombre', 'mujer')), mas: opc(txt(1000)), enviada: opc(instante),
   }),
   plantilla: (x, r) => {
-    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio', 'indicacion', 'guia') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
+    const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio', 'indicacion', 'guia', 'convocatoria', 'sesion') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
     if (b.tipo === 'criterio') return { ...b, criterio: obj({ sesiones: uno(3, 4, 5), caida: uno(1, 2, 3), rir: uno(0, 1, 2) })(o.criterio, 'criterio'), ...(o.para !== undefined && { para: obj({ atletaId: id, ejercicioId: opc(id) })(o.para, 'para') }) }
     if (b.tipo === 'guia') return { ...b, ...(obj({ guia: cabe(guiaPropia), archivada: opc(bool) })(o, r) as object) }
     if (b.tipo === 'indicacion') return { ...b, ...(obj({ texto: txt(300), voz: opc(archivo), ejercicioId: opc(id), error: opc(txt(60)) })(o, r) as object) }
-    return b.tipo === 'mensaje' ? { ...b, texto: txt(2000)(o.texto, 'texto') } : { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)(o.contenido, 'contenido') }
+    return b.tipo === 'mensaje' ? { ...b, texto: txt(2000)(o.texto, 'texto') } : { ...b, contenido: (b.tipo === 'rutina' ? rutina : b.tipo === 'convocatoria' ? convocatoria : b.tipo === 'sesion' ? sesionD : dieta)(o.contenido, 'contenido') }
   },
   atleta: obj({
     nombre: txt(80), nivel: uno('principiante', 'intermedio', 'avanzado', 'competición'), fase: uno('definición', 'volumen', 'mantenimiento', 'preparación', 'aprendizaje'),
@@ -111,11 +138,12 @@ const ESQUEMAS: Record<Clase, V> = {
     ritmo: par(-3, 3), volumen: mapa((x, r) => { musc(r.split('.').pop(), r); return par(0, 40)(x, r) }, 30), pasos: opc(nro(0, 60000)), activo: bool, competicion: opc(fecha), diaRevision: opc(nro(1, 7)), servicio: opc(uno('completo', 'entreno', 'dieta')),
     metas: opc(obj({ agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 30000)), peso: opc(nro(25, 350)), inicio: opc(fecha), cada: opc(nro(0, 26)) })),
     vista: opc(obj({ perfil: opc(uno(...IDS_PERFIL)), detalle: opc(uno('sencilla', 'completa')) })),
+    deporte: opc(obj({ modulos: lista(uno('gimnasio', 'deporte', 'pruebas', 'carga', 'nutricion', 'medidas', 'arena'), 7), disciplinas: lista(modalidad, 30), registros: opc(mapa(uno('diario', 'semanal', 'nunca'), 30)), seguimiento: opc(obj({ inicio: fecha, semanas: nro(1, 104) })), revisiones: opc(lista(nro(1, 16), 16)) })),
   }),
   plan,
   sesion: obj({
-    planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200), traida: opc(uno(true)),
-    series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool), extra: opc(nro(0, 60)), cam: opc(obj({ g: lista(nro(0, 360), 100), s: lista(nro(0, 60), 100) })) }), 200), m: mapa(tiempo, 10),
+    planId: id, diaId: id, nombre: txt(60), fecha, inicio: tiempo, fin: nulo(tiempo), esfuerzo: opc(nro(1, 10)), nota: opc(txt(1000)), previstas: nro(0, 200), traida: opc(uno(true)), variante: opc(id),
+    series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), rpe: opc(nro(0, 10)), seg: opc(nro(0, 7200)), at: tiempo, borrada: opc(bool), extra: opc(nro(0, 60)), cam: opc(obj({ g: lista(nro(0, 360), 100), s: lista(nro(0, 60), 100) })) }), 200), m: mapa(tiempo, 10),
   }),
   dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 10000)), calidad: opc(nota10), energia: opc(nota10), hambre: opc(nota10), estres: opc(nota10), digestion: opc(nota10),
     molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), valores: opc(mapa(obj(valores), 30)), cambios: opc(mapa(id, 60)), m: mapa(tiempo, 120),
