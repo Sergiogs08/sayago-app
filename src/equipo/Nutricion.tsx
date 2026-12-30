@@ -18,10 +18,10 @@ function Siete({ v }: { v: Vistazo }) {
 /** La alimentación de todos los clientes de un vistazo: primero quien necesita algo */
 export function Nutricion() {
   const d = useDatos(), ref = hoy(), xs = d.atletas.map((x) => ({ x, v: vistazo(x, d.alimentos, ref) })).sort((a, b) => b.v.peso - a.v.peso || a.x.ficha.nombre.localeCompare(b.x.ficha.nombre)), bien = xs.filter((q) => q.v.peso <= 10).length
-  return <Lamina titulo="Nutrición" ancho={1000}><div className="pila ancha">
+  return <Lamina titulo="Nutrición" ancho={1320}><div className="pila ancha">
     <header><h1>Nutrición</h1><p className="suave">{xs.length ? `Los últimos siete días. ${bien ? `${bien} de ${xs.length} ${bien === 1 ? 'va' : 'van'} en su objetivo.` : 'Nadie va todavía en su objetivo.'}` : 'Cuando tengas clientes, aquí verás qué comen frente a lo previsto.'}</p></header>
     <ul className="lista comensales">{xs.map(({ x, v }) => <li key={x.id}><Link href={`/equipo/${x.id}/dieta`} className="fila-boton"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className={v.peso >= 70 ? 'aviso-n' : 'suave'}>{v.aviso}</span><br /><span className="suave chica num">{[x.dieta ? MODO[v.modo] : '', v.media !== null ? `${num(v.media, 0)}${v.meta ? ` de ${num(v.meta, 0)}` : ''} kcal` : '', v.ritmo !== null ? `peso ${signo(v.ritmo, 1)} % por semana` : ''].filter(Boolean).join(', ')}</span></span><Siete v={v} /></Link></li>)}</ul>
-    {xs.length > 0 && <p className="suave chica">La raya es el objetivo de cada día. En naranja, a menos de un 10 %; en gris, más lejos; el punto es un día sin apuntar.</p>}
+    {xs.length > 0 && <p className="suave chica">La raya es el objetivo de cada día. Las barras claras están a menos de un 10 %; las apagadas, más lejos; el punto es un día sin apuntar.</p>}
   </div></Lamina>
 }
 

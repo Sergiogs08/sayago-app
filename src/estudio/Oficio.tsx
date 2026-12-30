@@ -25,7 +25,7 @@ export default function Oficio() {
   const indic = d.plantillas.flatMap((p) => p.tipo === 'indicacion' ? [p] : []), prox = xs.flatMap((x) => [...x.pasaportes.values()].flatMap((p) => p.reevaluar && p.reevaluar <= sumar(ref, 45) && fichaTecnica(x, p.ejercicioId) ? [{ x, p }] : [])).sort((p, q) => p.p.reevaluar!.localeCompare(q.p.reevaluar!))
   const copiar = async () => { try { await navigator.clipboard.writeText(`${nombreMes(mes)[0]!.toUpperCase()}${nombreMes(mes).slice(1)}\n${frases.join('\n')}`); avisar('Resumen copiado.') } catch { avisar('El navegador no deja copiar.') } }
   const comparado = (v: number, w: number) => w || v ? `${nombreMes(mesAntes(mes), true)}, ${w}` : ''
-  return <Lamina titulo="Estudio" ancho={1120}><div className="pila ancha">
+  return <Lamina titulo="Estudio" ancho={1760}><div className="pila ancha">
     <header><h1>Estudio</h1><p className="suave">{cola.length ? `${cola.length} ${cola.length === 1 ? 'serie espera' : 'series esperan'} tu corrección.` : 'No hay ninguna serie esperando.'}{seg.some((s) => s.estado === 'por-validar') ? ` Y ${seg.filter((s) => s.estado === 'por-validar').length === 1 ? 'una respuesta' : `${seg.filter((s) => s.estado === 'por-validar').length} respuestas`} por validar.` : ''}</p></header>
     {cola.length > 0 && <section className="pila junta"><h2>Por corregir</h2><ul className="tomas">{cola.map(({ t, x }) => <li key={t.id}><Link href={`/equipo/${x.id}/estudio/${t.id}`} className="serie-toma"><Mini t={t} /><b>{x.ficha.nombre}</b><span className="suave chica">{ej(t.ejercicioId)}, {hace(t.fecha)}</span></Link></li>)}</ul></section>}
     <div className="dos par"><div className="pila ancha">

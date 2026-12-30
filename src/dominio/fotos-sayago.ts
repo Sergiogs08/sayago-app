@@ -15,6 +15,7 @@ export const FOTOS: Foto[] = [
   f('espalda-3', M, ['espalda', 'torso'], 'Una atleta en jalón al pecho, de espaldas', JALON, 32),
   f('espalda-4', Q, ['espalda', 'torso'], 'Barra de jalón colgada de su cable', JALON),
   f('espalda-5', H, ['espalda', 'torso'], 'Remo en polea con el agarre en la cintura', POLEA),
+  f('espalda-6', H, ['espalda', 'torso'], 'Jalón al pecho con la espalda contraída', JALON, 34),
   f('hombro-1', H, ['hombro', 'torso'], 'Elevaciones laterales con mancuernas', LATERAL, 34),
   f('hombro-2', M, ['hombro', 'torso'], 'Una atleta en press de hombro con mancuernas', PRESS_H, 34),
   f('hombro-3', Q, ['hombro', 'brazos', 'torso'], 'Un mancuernero en penumbra', [...LATERAL, ...PRESS_H, ...CURL_M]),

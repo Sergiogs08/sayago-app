@@ -38,7 +38,7 @@ export function Equipo() {
             {invs.map((i) => { const cad = i.caduca < new Date().toISOString(); return <li key={i.id} className="fila-boton"><span className="crece"><b>{i.nombre}</b><br /><span className="suave chica">{cad ? 'Invitación caducada' : `Invitación válida hasta el ${new Date(i.caduca).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`}</span></span><button type="button" className="boton chico" onClick={() => void anular(i)}>{cad ? 'Quitar' : 'Anular'}</button></li> })}
           </ul></section>}
       </div>, dialogos = <>{invita && resp === null && d.modo === 'servidor' ? <Dialogo titulo="Antes de invitar" cerrar={() => ponI(false)}><p>Tus clientes tienen que saber quién responde de sus datos. Rellénalo una vez; lo puedes cambiar en Ajustes.</p><FormResponsable r={null} listo={ponResp} /></Dialogo> : invita && <Invitar cerrar={() => { ponI(false); otra(n + 1) }} />}</>
-  return <Lamina titulo="Clientes" ancho={1520}>{vacio ? <div className="pila ancha">{cab}{dentro}</div> : dentro}{dialogos}</Lamina>
+  return <Lamina titulo="Clientes" ancho={1760}>{vacio ? <div className="pila ancha">{cab}{dentro}</div> : dentro}{dialogos}</Lamina>
 }
 type Orden = 'atender' | 'nombre' | 'entreno' | 'cumple' | 'peso' | 'plan'
 const COLS: readonly [Orden, string][] = [['nombre', 'Nombre'], ['atender', 'Qué le pasa'], ['entreno', 'Último entreno'], ['cumple', 'Cumple'], ['peso', 'Peso por semana'], ['plan', 'Fin de rutina']]

@@ -7,3 +7,4 @@
 .varios-grupos { display: flex; flex-wrap: wrap; gap: 8px; } .varios-grupos button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--hundido); font-size: 15px; } .varios-grupos [aria-pressed='true'] { background: var(--accion); color: var(--sobre); }
 .varios-quien { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 16px; max-height: 26dvh; overflow-y: auto; margin-top: 6px; } .varios-quien .marcar { align-items: center; min-height: 44px; }
 .varios-ve { padding: 14px 16px; border-radius: var(--r); background: var(--hundido); } .varios-ve p + p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cab-mensajes { display: flex; align-items: flex-end; gap: 12px; }

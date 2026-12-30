@@ -17,7 +17,7 @@ const N = 10, DIA = (a: string, b: string) => diasEntre(a, b)
 export function Planificar() {
   const d = useDatos(), ref = hoy(), xs = d.atletas
   const borradores = xs.flatMap((x) => x.planes.filter((p) => p.estado === 'borrador').map((p) => ({ x, p }))), altas = xs.filter((x) => !x.rutina && !x.dieta), objetivos = xs.flatMap((x) => x.objetivos.flatMap((o) => o.estado === 'abierto' && o.para ? [{ x, o, n: diasEntre(ref, o.para) }] : [])).sort((a, b) => a.n - b.n)
-  return <Lamina titulo="Planificar" ancho={1320}><div className="pila ancha">
+  return <Lamina titulo="Planificar" ancho={1760}><div className="pila ancha">
     <header><h1>Planificar</h1></header>
     {xs.length ? <><Previsto /><Renovar /><Mapa xs={xs} /></> : <p className="suave">Cuando tengas clientes, aquí verás cuándo termina el plan de cada uno.</p>}
     <div className="rev neg"><div className="pila ancha"><Series xs={xs} /><Videos /></div>
