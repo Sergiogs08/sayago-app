@@ -48,6 +48,7 @@ const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
 const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeArena(), traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
 const Abriendo = () => <Lamina titulo="Abriendo"><p className="suave" role="status">Abriendo</p></Lamina>
 const Guiado = lazy(() => import('../academia/Guiado.tsx').then((m) => ({ default: m.Guiado })))
+const Academia = lazy(() => import('../academia/Academia.tsx').then((m) => ({ default: m.Academia })))
 const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
@@ -126,7 +127,7 @@ function Raiz() {
   useEffect(() => {
     const f = (ev: Event) => {
       const e = (ev as CustomEvent<Practica>).detail; if (!almacen) return
-      if (e.pantalla !== undefined) return ponRecorre(e)
+      if (e.pantalla !== undefined) return abierta.current ? undefined : ponRecorre(e)
       if (!abierta.current) { antes.current = { ruta: location.pathname + location.search, y: document.querySelector('.cuerpo-hoja')?.scrollTop ?? 0 }; aparta() }
       ponRecorre(null); void siembra(e, Date.now())
     }
@@ -140,7 +141,7 @@ function Raiz() {
   if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
   const vivo = practica?.a ?? almacen
   return <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} />
-    {(practica || recorre) && <Suspense fallback={null}><Guiado key={practica?.n ?? 'aqui'} e={practica?.e ?? recorre!} yo={almacen.usuario.id} practica={!!practica} repone={() => siembra(practica!.e, practica!.n)} cerrar={() => practica ? dejar() : ponRecorre(null)} /></Suspense>}</>
+    {(practica || recorre) && <Suspense fallback={null}><Guiado key={practica?.n ?? 'aqui'} e={practica?.e ?? recorre!} real={almacen} practica={!!practica} repone={() => siembra(practica!.e, practica!.n)} cerrar={() => practica ? dejar() : ponRecorre(null)} /></Suspense>}</>
 }
 
 type Destino = readonly [string, string, Icono_]
@@ -192,6 +193,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             <Switch>
               <Route path="/seguimiento"><Seguimiento /></Route>
               <Route path="/arena/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Arena que={p.que} sub={p.sub} /></Suspense>}</Route>
+              <Route path="/academia/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
               <Route path="/hoy"><Hoy /></Route>
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
@@ -228,7 +230,7 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
     <header className="cabecera-app">
       <Link href="/" className="marca" aria-label="SAYAGO, inicio">SAYAGO</Link>
       <span className="estado" role="status" data-bien={d.conexion === 'al-dia' && !d.pendientes || undefined}><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
-      <Guia automatico={prep?ruta==='/equipo':ruta==='/hoy'} key={ruta} ruta={ruta} id={d.usuario.id} />
+      <Guia avisa={d.nombre !== BASE_PRACTICA && ruta === (prep ? '/equipo' : '/hoy') ? prep ? 'preparador' : 'atleta' : undefined} key={ruta} ruta={ruta} id={d.usuario.id} />
       {prep && ruta !== '/equipo' && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}
       {prep&&<Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.slice(0,1).toUpperCase()}</span></Link>}
       {!prep && <><Link href="/mensajes" className="icono" aria-label={sin ? `Mensajes, ${sin} sin leer` : 'Mensajes'} aria-current={aqui('/mensajes')}><Icono n="mensajes" />{sin > 0 && <b className="cuenta">{sin}</b>}</Link><Link href="/ajustes" className="icono" aria-label="Perfil y ajustes" aria-current={aqui('/ajustes')}><span className="sg-avatar">{d.usuario.nombre.trim().slice(0,1).toUpperCase()||'S'}</span></Link></>}

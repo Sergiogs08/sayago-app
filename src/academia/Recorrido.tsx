@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Trazo } from '../ui/iconos.tsx'
+import { VozCorta } from '../ui/VozCorta.tsx'
 import { motor } from '../escena/motor.ts'
 import { actua, aguarda, busca, cumple, encima, espera, llano, mano, nombre } from './localiza.ts'
 import type { Leccion, Modo, Paso } from './tipos.ts'
@@ -14,7 +15,7 @@ export interface Props {
   ir: (ruta: string) => void
   /** se avisa en cada paso para poder seguir otro día */
   alAvanzar?: (k: number) => void
-  alAcabar?: () => void
+  /** `limpia`: sin ayudas y sin fallos */ alAcabar?: (limpia?: boolean) => void
   cerrar: () => void
   siguiente?: { t: string; hacer: () => void }
   explorar?: () => void
@@ -25,7 +26,8 @@ const lee = (p: Paso) => 1300 + (p.t.length + (p.pq?.length ?? 0) * 0.8) * 42
 /** El guion no se guarda en ningún sitio: para volver atrás o seguir otro día, se restaura la práctica y los pasos anteriores se dan solos hasta llegar al punto. */
 export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanzar, alAcabar, cerrar, siguiente, explorar }: Props) {
   const [k, ponK] = useState(0), [fase, ponFase] = useState<Fase>('prepara'), [modo, ponModo] = useState(m0), [quieta, ponQuieta] = useState(false), [vel, ponVel] = useState(0), [mal, ponMal] = useState(''), [quedan, ponQuedan] = useState(1)
-  const [fallos, ponFallos] = useState(0), [pistas, ponPistas] = useState(0), [pista, ponPista] = useState(false), examen = modo === 'examen', ciega = examen && !pista
+  const [fallos, ponFallos] = useState(0), [pistas, ponPistas] = useState(0), [pista, ponPista] = useState(false), cuenta = useRef(0), examen = modo === 'examen', ciega = examen && !pista
+  cuenta.current = fallos + pistas
   const p = l.pasos[k], turno = useRef(0), host = useMemo(() => { const h = document.createElement('div'); h.dataset.academia = ''; h.popover = 'manual'; return h }, [])
   const foco = useRef<HTMLDivElement>(null), dedo = useRef<HTMLDivElement>(null), carta = useRef<HTMLDivElement>(null), diana = useRef<HTMLElement | null>(null), sigue = useRef(alAvanzar), modoYa = useRef(modo); sigue.current = alAvanzar; modoYa.current = modo
 
@@ -46,7 +48,7 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
   }
   function entraEn(n: number) {
     ponPista(false); while (modoYa.current === 'examen' && l.pasos[n] && !l.pasos[n]!.haz && !l.pasos[n]!.pregunta) { const r = l.pasos[n]!.ir; if (r) ir(r); n++ }
-    if (n >= l.pasos.length) { ++turno.current; diana.current = null; ponFase('fin'); alAcabar?.(); return }
+    if (n >= l.pasos.length) { ++turno.current; diana.current = null; ponFase('fin'); alAcabar?.(modoYa.current === 'examen' && !cuenta.current); return }
     const yo = ++turno.current, vivo = () => yo === turno.current, q = l.pasos[n]!; ponK(n); ponMal(''); ponQuedan(q.veces ?? 1); sigue.current?.(n)
     if (q.ir) ir(q.ir)
     if (!q.en) { diana.current = null; ponFase('paso'); return }
@@ -137,7 +139,7 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
       <div className="academia-dice" aria-live="polite">
         {fase === 'prepara' ? <p className="suave">Preparando la práctica</p> : fase === 'fin' ? <>{examen ? <p><b>{fallos || pistas ? [fallos && `${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`, pistas && `${pistas} ${pistas === 1 ? 'pista' : 'pistas'}`].filter(Boolean).join(' y ') : 'Sin fallos ni pistas'}.</b> {fallos + pistas > 2 ? 'Repasa la versión guiada y vuelve a intentarlo.' : 'Dominas esta tarea.'}</p> : !repone && <p>Eso es todo lo que hay en esta pantalla.</p>}{l.criterio && <p><b>Criterio.</b> {l.criterio}</p>}{l.error && <p><b>Error habitual.</b> {l.error}</p>}{repone && !examen && !l.criterio && !l.error && <p>Lección completada.</p>}</>
           : fase === 'perdido' ? <p>Esto ha cambiado de sitio mientras practicabas. Vuelve a colocarte y sigue.</p>
-          : <><p>{p?.t}</p>{p?.pq && !examen && <p className="academia-pq">{p.pq}</p>}{haz && 'escribe' in haz && <p className="academia-pide">{haz.libre ? 'Escribe lo que quieras' : <>Escribe <b>{haz.escribe}</b></>}</p>}{haz && 'elige' in haz && <p className="academia-pide">Elige <b>{haz.elige}</b></p>}{(p?.veces ?? 1) > 1 && !demo && quedan > 0 && <p className="academia-pide">{quedan === 1 ? 'Una vez más' : `Quedan ${quedan}`}</p>}</>}
+          : <><p>{p?.t}</p>{p?.voz && <VozCorta key={k} audio={p.voz} nombre="Explicación con voz" />}{p?.pq && !examen && <p className="academia-pq">{p.pq}</p>}{haz && 'escribe' in haz && <p className="academia-pide">{haz.libre ? 'Escribe lo que quieras' : <>Escribe <b>{haz.escribe}</b></>}</p>}{haz && 'elige' in haz && <p className="academia-pide">Elige <b>{haz.elige}</b></p>}{(p?.veces ?? 1) > 1 && !demo && quedan > 0 && <p className="academia-pide">{quedan === 1 ? 'Una vez más' : `Quedan ${quedan}`}</p>}</>}
         {fase === 'paso' && p?.pregunta && <Pregunta key={l.id + k} q={p.pregunta} demo={demo} bien={() => entraEn(k + 1)} />}
         {mal && <p className="academia-mal" role="alert">{mal}</p>}
       </div>

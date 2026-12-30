@@ -1,6 +1,8 @@
 /** Dónde está algo en la pantalla: «boton:Guardar», «enlace:Revisión», «campo:Peso», «titulo:Tu semana», «seccion:Tu semana», «css:.curva» o «#identificador» (data-tour-id). Se busca por lo que se lee, como haría una persona. */
 export type Sitio = string
 export interface Paso {
+  /** Explicación grabada por el preparador */
+  voz?: string
   /** Lo que se dice. Una idea por paso. */
   t: string
   /** El motivo o el criterio que hay detrás: qué cambia si se hace mal, cuándo conviene */

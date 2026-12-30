@@ -1,8 +1,8 @@
 import type { Curso, Paso } from '../tipos.ts'
 
 const ABRE: Paso = { t: 'Abrir la sesión.', en: 'boton:Empezar', haz: 'pulsa', hasta: 'boton:Ejercicio siguiente' }
-const LISTO: Paso[] = [ABRE, { t: 'Saltar la aproximación.', en: 'boton:Saltar', haz: 'pulsa', opcional: true }]
-const pon = (kg: string, reps: string): Paso[] => [{ t: 'Carga.', en: ['campo:Kilos', 'campo:Lastre'], haz: { escribe: kg } }, { t: 'Repeticiones.', en: 'campo:Repeticiones', haz: { escribe: reps } }]
+export const LISTO: Paso[] = [ABRE, { t: 'Saltar la aproximación.', en: 'boton:Saltar', haz: 'pulsa', opcional: true }]
+export const pon = (kg: string, reps: string): Paso[] => [{ t: 'Carga.', en: ['campo:Kilos', 'campo:Lastre'], haz: { escribe: kg } }, { t: 'Repeticiones.', en: 'campo:Repeticiones', haz: { escribe: reps } }]
 const serie = (rir = '2'): Paso => ({ t: 'Guardar.', en: `boton:Guardar con RIR ${rir}`, haz: 'pulsa', hasta: 'boton:Editar serie 1' })
 const EN = ['/entreno/', '/entreno']
 

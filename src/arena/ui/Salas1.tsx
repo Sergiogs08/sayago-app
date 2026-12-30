@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { corta, num } from '../../dominio/fechas.ts'
 import { Barra, Dialogo, Lamina, Segmento } from '../../ui/piezas.tsx'
+import { VozCorta } from '../../ui/VozCorta.tsx'
 import { Anuario, useCarrera } from '../../progreso/Logros.tsx'
 import { Pasaporte } from '../../progreso/Pasaporte.tsx'
 import { Resumido } from '../../progreso/Resumen.tsx'
@@ -53,7 +54,7 @@ export function Signature({ sub }: { sub?: string }) {
   </div></Lamina>
 }
 export function Dedicada({ m }: { m: { id: string; titulo: string; motivo: string; dedicatoria?: string; fecha: string; de: string; forma: 'escudo' | 'disco' | 'hexagono' | 'estrella'; metal: 'bronce' | 'plata' | 'oro'; firma?: string; audio?: string } }) {
-  return <div className="pila dedicada"><MedallaViva p={piezaFirma(m)} /><p className="grande">{m.motivo}</p>{m.dedicatoria && <blockquote>{m.dedicatoria}</blockquote>}{m.audio && <audio controls preload="metadata" src={m.audio} aria-label={`Nota de voz de ${m.de}`} />}<footer>{m.firma && <svg viewBox="0 0 300 120" role="img" aria-label={`Firma de ${m.de}`}><path d={m.firma} /></svg>}<p className="suave">{m.de}, {largaCon(m.fecha)}</p></footer></div>
+  return <div className="pila dedicada"><MedallaViva p={piezaFirma(m)} /><p className="grande">{m.motivo}</p>{m.dedicatoria && <blockquote>{m.dedicatoria}</blockquote>}{m.audio && <VozCorta audio={m.audio} nombre={`Nota de voz de ${m.de}`} />}<footer>{m.firma && <svg viewBox="0 0 300 120" role="img" aria-label={`Firma de ${m.de}`}><path d={m.firma} /></svg>}<p className="suave">{m.de}, {largaCon(m.fecha)}</p></footer></div>
 }
 
 // ——— Secret Collections ———

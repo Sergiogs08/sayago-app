@@ -103,7 +103,12 @@ export interface Revision { semana: string; energia: number; sueno: number; hamb
 export interface Respuesta { revisionId: string; texto: string; at: string }
 export interface Nota { texto: string; at: string }
 /** Encargo del preparador. El atleta marca cada periodo en un registro `cumplida` propio. */
-export interface Tarea { titulo: string; detalle?: string; repetir: 'una' | 'diaria' | 'semanal'; para?: string; creada: string; activa: boolean }
+/** Un paso de una guía hecha por el preparador. `en` señala algo que ya existe en la pantalla; no hay código. */
+export interface PasoGuia { t: string; en?: string; haz?: 'pulsa' | { escribe: string }; /** explicación grabada */ voz?: string }
+export interface GuiaPropia { titulo: string; /** pantalla en la que empieza */ ruta: string; v: number; pasos: PasoGuia[] }
+/** Lo que el preparador le enseña a alguien: una lección de Academy o una guía suya */
+export type GuiaTarea = { leccion: string; voz?: string } | { propia: GuiaPropia; voz?: string }
+export interface Tarea { /** se cumple al acabar la lección */ guia?: GuiaTarea; titulo: string; detalle?: string; repetir: 'una' | 'diaria' | 'semanal'; para?: string; creada: string; activa: boolean }
 export interface Cumplida { tareaId: string; /** fecha del día, lunes de la semana, o 'una' */ periodo: string; hecha: boolean; at: string }
 export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; meta?: number; reps?: number; ejercicioId?: string; desde?: number; para?: string; estado: 'abierto' | 'logrado' | 'cerrado'; creado: string; /** día en que se dio por logrado; los de antes no lo llevan */ logrado?: string }
 /** Vídeo propio del preparador que sustituye al de la biblioteca. `ruta` en el almacén privado. */
@@ -137,7 +142,7 @@ export interface Inicial {
 /** Coach DNA: con cuántas sesiones, qué caída y qué esfuerzo un preparador quiere que se le avise */
 export interface Criterio { /** sesiones seguidas que se miran */ sesiones: 3 | 4 | 5; /** repeticiones de menos con el mismo peso */ caida: 1 | 2 | 3; /** RIR igual o por debajo de este en todas */ rir: 0 | 1 | 2 }
 /** Trabajo del preparador para usar con cualquiera: planes enteros y respuestas escritas. Los clientes no la ven. */
-export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } } | { tipo: 'indicacion'; /** la voz vive en la carpeta del preparador y vale para todos sus clientes */ texto: string; voz?: Archivo; ejercicioId?: string; error?: string })
+export type Plantilla = { nombre: string; creada: string } & ({ tipo: 'guia'; guia: GuiaPropia; archivada?: boolean } | { tipo: 'rutina'; contenido: Rutina } | { tipo: 'dieta'; contenido: Dieta } | { tipo: 'mensaje'; texto: string } | { tipo: 'criterio'; /** qué mira el preparador para revisar un ejercicio; con `para`, solo en ese cliente o en ese ejercicio */ criterio: Criterio; para?: { atletaId: string; ejercicioId?: string } } | { tipo: 'indicacion'; /** la voz vive en la carpeta del preparador y vale para todos sus clientes */ texto: string; voz?: Archivo; ejercicioId?: string; error?: string })
 
 // ——— Coaching Studio ———
 /** Archivo privado del estudio. Nunca se reescribe: lo que se dibuja o se dice encima va aparte. */

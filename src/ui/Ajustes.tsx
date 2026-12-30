@@ -43,7 +43,7 @@ export function Ajustes() {
     <Lamina titulo="Ajustes" ancho={560}>
       <div className="pila ancha">
         <header><h1>{prep?'Ajustes':'Mi perfil'}</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
-        {!prep&&seccion===2&&<p>El botón ? de cada pantalla abre su guía. La del entreno trae una práctica corta para acertar con el RIR.</p>}
+        {(prep||seccion===2)&&<ul className="lista" aria-label="Aprender"><li><Link className="fila-boton" href="/academia"><span className="crece"><b>SAYAGO Academy</b><span className="suave chica" style={{ display: 'block' }}>{prep ? 'Lecciones, práctica y guías para tus asesorados.' : 'Lecciones prácticas de todo lo que hace la app.'}</span></span><Trazo n="delante" /></Link></li></ul>}{!prep&&seccion===2&&<p className="suave">El botón «?» de cada pantalla te la explica en el momento.</p>}
         {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
         {!prep&&<ul className="lista" aria-label="Mi asesoría"><li><Link className="fila-boton baja" href="/mensajes"><b className="crece">Mensajes con tu preparador</b><Trazo n="delante" /></Link></li><li><Link className="fila-boton baja" href="/revision/cambios"><b className="crece">Qué ha cambiado en tu plan</b><Trazo n="delante" /></Link></li></ul>}
         {!prep && <Segmento nombre="Apartados del perfil" v={String(seccion) as '0' | '1' | '2'} op={[['0', 'Preferencias'], ['1', 'Cuenta'], ['2', 'Ayuda']]} alCambiar={(v) => elegirSeccion(+v)} />}

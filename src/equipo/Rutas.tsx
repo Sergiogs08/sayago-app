@@ -2,7 +2,9 @@ import {Planificar} from './Planificar.tsx'
 import { Intervenciones } from './Intervenciones.tsx'
 import {Negocio} from './Negocio.tsx'
 import { Nutricion } from './Nutricion.tsx'
+import { lazy, Suspense } from 'react'
 import { Redirect, Route, Switch } from 'wouter'
+import { Lamina } from '../ui/piezas.tsx'
 import { Ajustes } from '../ui/Ajustes.tsx'
 import { Atleta } from './Atleta.tsx'
 import { Biblioteca } from './Biblioteca.tsx'
@@ -14,6 +16,7 @@ import Oficio from '../estudio/Oficio.tsx'
 import { Revisar } from './Revisar.tsx'
 import { Buscador, Siguiente } from './Turno.tsx'
 
+const Academia = lazy(() => import('../academia/Academia.tsx').then((m) => ({ default: m.Academia })))
 /** Sin clientes todavía no hay nada que organizar: se empieza por invitar */
 const Inicio = () => useDatos().atletas.length ? <Centro /> : <Equipo />
 /** Todo lo del preparador, en su propio trozo: el cliente no se lo descarga */
@@ -29,6 +32,7 @@ export default function Rutas() {
       <Route path="/estudio"><Oficio /></Route>
       <Route path="/mensajes/:id?">{(p: { id?: string }) => <Mensajes id={p.id} />}</Route>
       <Route path="/biblioteca"><Biblioteca /></Route>
+      <Route path="/academia/:que?/:sub?">{(p: { que?: string; sub?: string }) => <Suspense fallback={<Lamina titulo="Academy"><p className="suave" role="status">Abriendo</p></Lamina>}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
       <Route path="/ajustes"><Ajustes /></Route>
       <Route><Redirect to="/equipo" replace /></Route>
     </Switch><Siguiente /><Buscador /></>

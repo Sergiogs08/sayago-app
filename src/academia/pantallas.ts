@@ -104,6 +104,7 @@ export const PANTALLAS: Pantalla[] = [
     ['enlace:Semana del', 'Tus revisiones enviadas y la respuesta a cada una.'],
   ] },
   { id: 'cambios', rol: 'atleta', t: 'Cambios del plan', ir: '/revision/cambios', r: /^\/revision\/cambios$/, que: [
+    ['titulo:Qué ha cambiado', 'Todos los cambios de tu rutina y de tu dieta, del más reciente al más antiguo.'],
     [['seccion:Dieta, versión', 'seccion:Rutina, versión'], 'Cada versión, con su fecha, el motivo y lo que cambia respecto a la anterior.'],
   ] },
   { id: 'mensajes', rol: 'atleta', t: 'Mensajes', ir: '/mensajes', r: /^\/mensajes$/, que: [
@@ -118,6 +119,15 @@ export const PANTALLAS: Pantalla[] = [
     ['enlace:Marcos Vidal', 'Tu nivel y lo que falta para el siguiente. Avanza al cumplir tu plan, no al entrenar de más.'],
     ['seccion:Hoy', 'Compromisos pequeños sacados de tu plan de hoy.'], ['seccion:Lo más cercano', 'Lo próximo que puedes conseguir.'],
     ['seccion:Salas', 'Todo Arena: medallas, temporadas, jefes, habilidades y tu museo. No hay clasificaciones ni otras personas.'], ['seccion:Lo último', 'Lo que has conseguido hace poco.'],
+  ] },
+  { id: 'cuestionario', rol: 'atleta', t: 'Cuestionario inicial', ir: '/cuestionario', r: /^\/cuestionario$/, que: [
+    ['titulo:Qué quieres', 'Una pregunta por pantalla. De tus respuestas sale el plan.'], ['boton:Siguiente', 'Puedes volver atrás y cambiar lo que quieras antes de enviarlo.'], ['enlace:Seguir en otro momento', 'Lo contestado se guarda y te espera.'],
+  ] },
+  { id: 'cine', rol: 'atleta', t: 'Revisión en vídeo', ir: '/revision', r: /^\/cine\//, que: [
+    [['boton:Reproducir', 'boton:Pausar'], 'Tu preparador la explica con su voz. Puedes pararla y volver a cualquier escena.'],
+  ] },
+  { id: 'academia', rol: 'atleta', t: 'Academy', ir: '/academia', r: /^\/academia/, que: [
+    ['campo:Qué quieres aprender', 'Escribe tu duda con tus palabras.'], ['titulo:Cursos', 'Todas las lecciones, por temas. Ninguna es obligatoria.'], ['boton:Modo práctica', 'La app entera con datos inventados.'],
   ] },
   // ——— Preparador ———
   { id: 'radar', rol: 'preparador', t: 'Radar', ir: '/equipo', r: /^\/equipo$/, que: [
@@ -186,6 +196,12 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   { id: 'ficha-perfil', rol: 'preparador', t: 'Cómo responde', ir: '/equipo/a01/perfil', r: new RegExp(`^${ID}/perfil$`), que: [
     ['titulo:Para tener presente', 'Lo que se repite en esta persona. Solo queda guardado lo que tú confirmas.'], ['boton:Dónde progresa más', 'Cada frase dice con cuántos datos cuenta y qué puede engañar.'], ['titulo:Laboratorio', 'Compara dos opciones sobre su plan antes de decidir. No cambia nada.'],
+  ] },
+  { id: 'ficha-tecnica', rol: 'preparador', t: 'Técnica del cliente', ir: '/equipo/a01/tecnica', r: new RegExp(`^${ID}/(tecnica|estudio)`), que: [
+    ['titulo:Por corregir', 'Los vídeos suyos que esperan respuesta. Al tocarlos se abren en el estudio.'], ['titulo:Por ejercicio', 'Sus series grabadas, por ejercicio, con la última corrección.'],
+  ] },
+  { id: 'academia-coach', rol: 'preparador', t: 'Academy', ir: '/academia', r: /^\/academia/, que: [
+    ['campo:Qué quieres aprender', 'Escribe qué necesitas hacer.'], ['titulo:Cursos', 'Las lecciones para tu trabajo.'], ['enlace:Mis guías', 'Crea explicaciones tuyas y envíalas a un asesorado.'],
   ] },
 ]
 export const pantallaDe = (ruta: string, rol: Rol) => PANTALLAS.find((p) => p.rol === rol && p.r.test(ruta))

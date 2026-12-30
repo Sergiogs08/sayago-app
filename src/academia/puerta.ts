@@ -1,7 +1,8 @@
+import type { GuiaPropia } from '../dominio/tipos.ts'
 import type { Modo, Rol } from './tipos.ts'
 
 /** Lo mínimo para entrar en la práctica: es lo único de Academy que se carga con la app */
-export interface Entrada { /** sin lección: práctica libre */ leccion?: string; /** recorrido de una pantalla, sobre lo que hay delante y sin tocar nada */ pantalla?: string; modo?: Modo; rol: Rol; paso?: number }
+export interface Entrada { /** una guía hecha por el preparador */ propia?: GuiaPropia; /** la tarea que se cumple al acabarla */ tarea?: string; /** sin lección: práctica libre */ leccion?: string; /** recorrido de una pantalla, sobre lo que hay delante y sin tocar nada */ pantalla?: string; modo?: Modo; rol: Rol; paso?: number | undefined }
 export const BASE_PRACTICA = 'sayago-practica'
 export const entra = (e: Entrada) => dispatchEvent(new CustomEvent<Entrada>('sayago-practica', { detail: e }))
 

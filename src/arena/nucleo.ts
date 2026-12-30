@@ -127,7 +127,7 @@ export function hitosDe(x: Expediente, ej: Ejercicios, ref: string, ss: Cerrada[
   if (x.pausas.length) for (const p of x.pausas) if (p.desde <= ref) mete('pausas', p.desde, 'Avisaste a tiempo de una pausa')
   // aprender y ser reconocido
   const lec = new Set<string>()
-  for (const v of (x.vitrina ?? []).filter((q) => q.tipo === 'leccion').sort((a, b) => a.fecha.localeCompare(b.fecha))) if (!lec.has(v.leccion)) { lec.add(v.leccion); mete('lecciones', v.fecha, undefined, '/arena/mastery'); una('lec-' + v.leccion, v.fecha) }
+  for (const v of (x.vitrina ?? []).flatMap((q) => q.tipo === 'leccion' && !q.leccion.startsWith('app:') /* saber usar la app no es saber entrenar */ ? [q] : []).sort((a, b) => a.fecha.localeCompare(b.fecha))) if (!lec.has(v.leccion)) { lec.add(v.leccion); mete('lecciones', v.fecha, undefined, '/arena/mastery'); una('lec-' + v.leccion, v.fecha) }
   const nodos = new Set<string>()
   for (const r of x.reconocimientos ?? []) { if (r.tipo === 'medalla') mete('medallas', r.fecha, r.titulo, '/arena/signature'); else if (!nodos.has(r.nodo)) { nodos.add(r.nodo); mete('tecnica', r.fecha, undefined, '/arena/mastery'); una(r.nodo, r.fecha, r.nota) } }
   // los de peso corporal se quedan fuera a propósito: adelgazar o engordar no se premia

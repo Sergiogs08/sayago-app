@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as Puntero } from 'react'
 import { nuevoId } from '../../datos/almacen.ts'
 import { corta, hoy } from '../../dominio/fechas.ts'
-import { MAX_AUDIO } from '../../dominio/validar.ts'
 import type { Contenidos } from '../../dominio/tipos.ts'
-import { grabarVoz } from '../../media/comprimir.ts'
 import { Confirmar, Dialogo, Segmento } from '../../ui/piezas.tsx'
+import { GrabaCorta } from '../../ui/VozCorta.tsx'
 import { FASES } from '../jefes.ts'
 import { piezaFirma } from './forjado.ts'
 import { Glifo, Medallon, Placas, useArena } from './piezas.tsx'
@@ -50,7 +49,7 @@ function Dedicar({ cerrar }: { cerrar: () => void }) {
     <label className="campo"><span>Título</span><input maxLength={40} autoComplete="off" placeholder="Volvió más fuerte" {...campo('titulo')} /></label>
     <label className="campo"><span>Motivo</span><textarea rows={2} maxLength={300} placeholder="Qué ha hecho para merecerla" {...campo('motivo')} /></label>
     <label className="campo"><span>Dedicatoria, si quieres</span><textarea rows={3} maxLength={600} {...campo('dedicatoria')} /></label>
-    <Firma v={firma} alCambiar={ponFirma} /><Voz v={voz} alCambiar={ponVoz} />
+    <Firma v={firma} alCambiar={ponFirma} /><GrabaCorta v={voz} alCambiar={ponVoz} tope={TOPE} />
     <button type="button" className="boton principal lleno" disabled={!!falta || sale} onClick={() => void dar()}>Dedicar la medalla</button>{falta && <p className="suave chica">{falta}</p>}
   </div></Dialogo>
 }
@@ -62,11 +61,4 @@ function Firma({ v, alCambiar }: { v: string; alCambiar: (t: string) => void }) 
   const acaba = () => { const t = trazo(viva.current); viva.current = []; pon(''); if (t && v.length + t.length <= 12000) alCambiar(v + t) }
   return <div className="campo"><div className="fila entre"><span id="t-firma">Firma, con el dedo</span>{v && <button type="button" className="enlace" onClick={() => alCambiar('')}>Borrar</button>}</div>
     <svg ref={r} className="firmar" viewBox="0 0 300 120" role="img" aria-labelledby="t-firma" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); viva.current = [sitio(e)] }} onPointerMove={(e) => { const p = viva.current; if (!p.length) return; const q = sitio(e), u = p.at(-1)!; if (Math.hypot(q[0] - u[0], q[1] - u[1]) < 3) return; p.push(q); pon(trazo(p)) }} onPointerUp={acaba} onPointerCancel={acaba}><path d="M20 92L280 92" className="raya" /><path d={v + ahora || 'M0 0'} /></svg></div>
-}
-function Voz({ v, alCambiar }: { v: { audio: string; dur: number } | null; alCambiar: (q: { audio: string; dur: number } | null) => void }) {
-  const { avisar } = useArena(), g = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [s, pon] = useState<number | null>(null), reloj = useRef<ReturnType<typeof setInterval>>(undefined)
-  useEffect(() => () => { clearInterval(reloj.current); g.current?.tirar() }, [])
-  const para = async () => { clearInterval(reloj.current); const q = g.current; g.current = null; pon(null); if (!q) return; const { blob, dur } = await q.parar(), audio = await new Promise<string>((ok) => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.readAsDataURL(blob) }); if (dur < 0.6) return; if (audio.length > MAX_AUDIO) { avisar('La nota ha salido demasiado larga. Prueba con una más corta.'); return } alCambiar({ audio, dur: Math.round(Math.min(60, dur) * 10) / 10 }) }
-  const graba = async () => { try { g.current = await grabarVoz(); const ini = Date.now(); pon(0); reloj.current = setInterval(() => { const q = (Date.now() - ini) / 1000; pon(Math.floor(q)); if (q >= TOPE) void para() }, 200) } catch (e) { avisar((e as Error).message) } }
-  return <div className="campo"><span>Tu voz, hasta {TOPE} segundos</span>{v ? <div className="fila"><audio controls preload="metadata" src={v.audio} className="crece" /><button type="button" className="enlace" onClick={() => alCambiar(null)}>Borrar</button></div> : s === null ? <button type="button" className="boton" onClick={() => void graba()}>Grabar</button> : <button type="button" className="boton" onClick={() => void para()}>Parar, {s} s</button>}</div>
 }
