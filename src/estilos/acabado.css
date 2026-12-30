@@ -77,6 +77,9 @@ h1.h1-firma { font-size: 34px; } .h1-firma .firma-de { font-size: 1em; gap: 12px
   .portada.con-toma::before { height: calc(96px + var(--arriba)); background: linear-gradient(rgb(9 10 12 / 0.72), rgb(9 10 12 / 0.4) 52%, transparent); }
   .portada.con-toma .portada-texto::before { inset: -40px 0 14px; background: linear-gradient(transparent, rgb(9 10 12 / 0.42) 60px, rgb(9 10 12 / 0.6)); }
 }
+/* la portada mide lo pedido o lo que ocupe su texto, lo que sea más: un titular de dos líneas no se mete bajo la cabecera */
+@media (max-width: 899px) { .hoja.con .portada.con-toma { height: auto; min-height: calc(var(--portada, 46svh) + var(--isla)); padding-top: calc(66px + var(--arriba)); } .app[data-vistas] .hoja.con .portada.con-toma { padding-top: calc(112px + var(--arriba)); }
+  .hoja.con .portada.con-toma:has(.fin-cab) { padding-top: 29svh; } .portada.con-toma:has(.fin-cab)::after { inset: 24% 0 -1px; } .portada:has(.fin-cab) > .toma-foto { bottom: 24% !important; } }
 /* profundidad: al subir el contenido, la foto se queda un poco atrás. Sin guion y solo donde el navegador lo hace solo */
 @supports (animation-timeline: scroll()) { @media (max-width: 899px) and (prefers-reduced-motion: no-preference) { .cuerpo-hoja { scroll-timeline: --hoja block; } .portada.con-toma > .toma-foto img { animation: se-queda linear both; animation-timeline: --hoja; animation-range: 0 60vh; } } @keyframes se-queda { to { transform: translateY(13%) scale(1.05); } } }
 
@@ -112,3 +115,5 @@ dialog:not(.cine):not(.gloria) { box-shadow: inset 0 1px 0 var(--luz), 0 -18px 6
 }
 @media (max-width: 899px) and (max-height: 700px) { .descanso { padding-top: 52px; gap: 4px; padding-bottom: 30px; } .descanso [role=timer] { width: min(200px, 32svh); } .descanso [role=timer] b { font-size: min(84px, 13svh); } }
 @media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) { .descanso { padding: 8px 12px; } .descanso [role=timer] { width: min(230px, 62svh); } .descanso [role=timer] b { font-size: min(96px, 26svh); } }
+
+/* entrenando no hay barra de secciones: el pie de la pantalla baja hasta su sitio */ @media (max-width: 899px) { .app[data-marcha] .pie-hoja { padding-bottom: calc(14px + var(--abajo)); } .app[data-marcha] .losa-hoja { padding-bottom: 28px; } }

@@ -85,14 +85,14 @@ export function Hoy() {
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
   const ps = r ? null : pasosPrimeros(d, x), sigue = ps?.[0]!.hecho === false ? ps[0]! : null
   // La foto y el tono del día salen del plan de verdad: qué toca, qué se ha hecho ya y qué hora es
-  const fin = hecha ?? completada, toma = portadaDe(x, r, ej, { fecha: f, hora, abierta: !!abierta, sesion: abierta?.diaId, hecha: !!fin, parado: !!parado, gusto: pref.fotos }), manana = r && (hora >= 20 || !dia) ? ya.has(sumar(f, 1)) ? null : planDeHoy(rutinaVigente(x, sumar(f, 1)) ?? r, sumar(f, 1)) : null
+  const fin = hecha ?? completada, toma = portadaDe(x, r, ej, { fecha: f, hora, abierta: !!abierta, sesion: abierta?.diaId, hecha: !!fin, parado: !!parado, logro: x.objetivos.some((o) => o.estado === 'logrado' && o.logrado === f), gusto: pref.fotos }), manana = r && (hora >= 20 || !dia) ? ya.has(sumar(f, 1)) ? null : planDeHoy(rutinaVigente(x, sumar(f, 1)) ?? r, sumar(f, 1)) : null
   // entrenando lo que hoy no tocaba: se dice, sin regañar y sin tocar el menú
   const fuera = abierta && r && !parado && abierta.diaId !== previsto?.id ? `Hoy estaba previsto ${previsto && !ya.has(f) ? previsto.nombre : 'descansar'}.${x.dieta && !previsto ? ' El menú sigue siendo el de descanso.' : ''}` : '', planea = abierta && r ? minutosDe((x.planes.find((p) => p.id === abierta.planId)?.contenido as Rutina | undefined ?? r).dias.find((q) => q.id === abierta.diaId)?.items ?? []) : 0
   const titular = abierta?.nombre ?? (parado ? MOTIVOS[parado.motivo].estado : fin ? parcial(fin) ? `${fin.nombre}, a medias` : `${fin.nombre}, hecho` : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')
   // el día de un vistazo: entreno, comidas del plan y lo que se anota, cada cosa una marca
   const marcas = [...(dia || abierta || fin ? [!!fin] : []), ...(comidas && !come ? comidas.comidas.map((c) => !!dd?.comidas[c.id]) : []), ...regs.map((k) => k === 'agua' && REG.agua.pct !== undefined ? REG.agua.pct >= 1 : REG[k].v !== null)], hechasHoy = marcas.filter(Boolean).length
   return (
-    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={abierta || (dia && !fin && !parado) ? 64 : 50} portada={<>
+    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={dia && !fin && !parado ? 62 : abierta ? 54 : 40} portada={<>
           <header className="hoy-cab"><h1 className={titular.length > 15 ? 'larga' : undefined}>{titular}</h1>
             {abierta ? <p className="linea-datos num"><span><b>{series(abierta).length}</b> de {abierta.previstas} series</span><span><b>{Math.max(1, Math.round((Date.now() - abierta.inicio) / 60000))}</b> {planea > 0 ? `min de unos ${planea}` : 'minutos en marcha'}</span></p>
               : fin && !parado ? <Logro s={fin} />

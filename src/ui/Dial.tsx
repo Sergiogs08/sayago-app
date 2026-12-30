@@ -9,13 +9,13 @@ const ADMITE = { kg: /^\d{0,3}([.,]\d{0,2})?$/, reps: /^\d{0,2}$/, rir: /^(\d|10
 const plano = (v: number | null) => v === null ? '–' : num(v, 2).replace(/\./g, '')
 
 /** Cifra grande: se mueve con los mandos y se puede tocar para escribirla */
-export function Cifra({ v, c, nombre, alCambiar, unidad }: { v: number | null; c: Campo; nombre: string; alCambiar: (n: number | null) => void; unidad?: string }) {
+export function Cifra({ v, c, nombre, alCambiar, unidad, foco }: { /** en una ventana, queda lista para escribir al abrirla */ foco?: boolean; v: number | null; c: Campo; nombre: string; alCambiar: (n: number | null) => void; unidad?: string }) {
   const t = plano(v), antes = useRef({ t, v }), [escribe, ponE] = useState<string | null>(null), a = antes.current
   useEffect(() => { antes.current = { t, v } }, [t, v])
   const sentido = a.t === t ? '' : (v ?? -1) > (a.v ?? -1) ? ' sube' : ' baja', previo = a.t.length === t.length ? a.t : ''
   return (
     <div className={'valor' + (t.length > 4 ? ' xl' : t.length > 3 && c === 'kg' && !t.includes(',') ? ' l' : '')}>
-      <input aria-label={nombre} inputMode={c === 'kg' ? 'decimal' : 'numeric'} autoComplete="off" value={escribe ?? (v === null ? '' : t)} onFocus={(e) => { ponE(v === null ? '' : t); e.target.select() }} onBlur={() => ponE(null)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+      <input aria-label={nombre} data-foco={foco ? '' : undefined} inputMode={c === 'kg' ? 'decimal' : 'numeric'} autoComplete="off" value={escribe ?? (v === null ? '' : t)} onFocus={(e) => { ponE(v === null ? '' : t); e.target.select() }} onBlur={() => ponE(null)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onChange={(e) => { const s = e.target.value; if (!ADMITE[c].test(s)) return; ponE(s); alCambiar(leeNumero(s).n) }} />
       <span key={t} className={sentido.trim()} aria-hidden="true">{[...t].map((q, i) => q === ',' ? <span key={i} className="coma">,</span> : <span key={i} className={'cifra' + (previo[i] !== q ? ' n' : '')}>{q}</span>)}</span>
       {unidad && <span className="unidad" aria-hidden="true">{unidad}</span>}

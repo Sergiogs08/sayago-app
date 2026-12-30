@@ -46,8 +46,8 @@ const recuerda = () => {
 /* ——— Cascada: lo que llega se va posando pieza a pieza ——— */
 const enVista = (e: Element) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0 }
 const abre1 = (es: Element[]): Element[] => es.length === 1 && es[0]!.children.length > 1 && !es[0]!.matches('ul, ol, dl, form') ? [...es[0]!.children] : es
-function posa(es: Element[], eje: 'x' | 'y', d: Lado, base = 22, mas = 15, dur = 620) {
-  es.filter((e) => e instanceof HTMLElement && !e.matches('.hueco, dialog, [data-sale]') && enVista(e)).slice(0, 10).forEach((e, i) => { const q = d * (base + i * mas) + 'px'; e.animate({ translate: [eje === 'x' ? `${q} 0` : `0 ${q}`, '0 0'] }, { duration: dur + i * 25, easing: CURVA }) })
+function posa(es: Element[], eje: 'x' | 'y', d: Lado, base = 22, mas = 15, dur = 300) {
+  es.filter((e) => e instanceof HTMLElement && !e.matches('.hueco, dialog, [data-sale]') && enVista(e)).slice(0, 10).forEach((e, i) => { const q = d * (base + i * mas) + 'px'; e.animate({ translate: [eje === 'x' ? `${q} 0` : `0 ${q}`, '0 0'] }, { duration: dur + i * 14, easing: CURVA }) })
 }
 const piezas = (h: HTMLElement) => [...abre1([...h.querySelectorAll(':scope .portada-texto > *')]), ...h.querySelectorAll(':scope .heroe > div > *'), ...abre1([...h.querySelectorAll(':scope .losa-hoja > .entra > *, :scope > .cuerpo-hoja > .entra > *')]), ...h.querySelectorAll(':scope > .pie-hoja > *')]
 let ultimoCambio = 0
@@ -55,7 +55,7 @@ let ultimoCambio = 0
 export function cambia(desde: HTMLElement, d: Lado) {
   if (quieto()) return; ultimoCambio = performance.now(); const es: Element[] = []; let e: HTMLElement | null = desde
   while (e && !e.matches('main, dialog, .app')) { let s = e.nextElementSibling; while (s) { es.push(...abre1([s])); s = s.nextElementSibling } e = e.parentElement }
-  posa(es, 'x', d, 26, 10, 480)
+  posa(es, 'x', d, 22, 8, 240)
 }
 
 /* ——— De una pantalla a otra ——— */
@@ -74,7 +74,7 @@ function empuja(app: HTMLElement, va: HTMLElement, viene: HTMLElement, sujetoVa?
   let base = 0; if (curso) { if (curso.hoja === va && curso.eje === eje) base = curso.desde * (1 - progreso(curso.an)); curso.fin() }
   const c = suya && antes.caja ? antes.caja : cajaDe(viene), habia = !!sujetoVa || !!app.querySelector(':scope > .sujeto:not([data-sale])') && !sujetoViene
   if (sujetoVa) espectro(app, sujetoVa, antes.sujeto, true); espectro(app, va, c, habia)
-  const dur = amplio ? 620 : 500, op = { duration: dur, easing: CURVA, fill: 'both' as const }
+  const dur = amplio ? 320 : 280, op = { duration: dur, easing: CURVA, fill: 'both' as const }
   // en el ordenador la hoja no puede pasar por encima del menú ni de la cabecera: se recorta en su propio borde
   const pone = (p: number) => ({ transform: `translate${eje}(${p}%)`, ...(amplio && { clipPath: p < 0 ? (eje === 'X' ? `inset(0 0 0 ${-p}%)` : `inset(${-p}% 0 0 0)`) : 'inset(0 0 0 0)' }) }), mueve = (e: HTMLElement, a: number, b: number) => e.animate([pone(a), pone(b)], op)
   const fuera = [mueve(va, base, -d * 100), ...(sujetoVa ? [mueve(sujetoVa, base, -d * 100)] : [])], an = mueve(viene, base + d * 100, 0); if (sujetoViene) mueve(sujetoViene, base + d * 100, 0).onfinish = function () { (this as Animation).cancel() }
@@ -87,24 +87,24 @@ function telon(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
   espectro(app, va, antes.hoja === va ? antes.caja : null, true); viene.style.visibility = 'hidden'; t.className = 'telon'; velo(t); app.append(t)
   const borde = `inset(${b.top}px ${innerWidth - b.right}px ${innerHeight - b.bottom}px ${b.left}px round 16px)`
   t.style.setProperty('--x', b.left + b.width / 2 + 'px'); t.style.setProperty('--y', b.top + b.height / 2 + 'px'); t.innerHTML = '<i></i><i></i>'
-  const op = { duration: 500, fill: 'both' as const }, an = t.animate({ clipPath: [borde, 'inset(0px 0px 0px 0px round 0px)'] }, { ...op, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' }); t.firstElementChild!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], op); t.lastElementChild!.animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], op)
+  const op = { duration: 300, fill: 'both' as const }, an = t.animate({ clipPath: [borde, 'inset(0px 0px 0px 0px round 0px)'] }, { ...op, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' }); t.firstElementChild!.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], op); t.lastElementChild!.animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], op)
   let hecho = false; const este = curso = { hoja: viene, eje: 'T', desde: 0, an, fin: () => { hecho = true; viene.style.visibility = ''; va.remove(); t.remove(); if (curso === este) curso = null; motor.despierta() } }
   setTimeout(() => { if (viene.style.visibility) este.fin() }, 1600) // pase lo que pase, el entreno se ve
-  an.onfinish = () => { if (hecho) return; viene.style.visibility = ''; va.remove(); if (curso === este) curso = null; t.animate({ opacity: [1, 0] }, { duration: 420, easing: 'ease-out', fill: 'both' }).onfinish = () => t.remove(); setTimeout(() => t.remove(), 800); losas(viene).forEach((e, i) => e.animate({ translate: [`0 ${90 + i * 50}px`, '0 0'] }, { duration: 640, easing: CURVA })) }
+  an.onfinish = () => { if (hecho) return; viene.style.visibility = ''; va.remove(); if (curso === este) curso = null; t.animate({ opacity: [1, 0] }, { duration: 280, easing: 'ease-out', fill: 'both' }).onfinish = () => t.remove(); setTimeout(() => t.remove(), 800); losas(viene).forEach((e, i) => e.animate({ translate: [`0 ${90 + i * 50}px`, '0 0'] }, { duration: 300, easing: CURVA })) }
 }
 const losas = (m: HTMLElement) => [...m.querySelectorAll<HTMLElement>('.vista > .losa, :scope > .bajo')]
 /** De un ejercicio a otro: el plató se queda y cambia la losa de los kilos, hacia arriba o hacia abajo según se avance */
 function relevo(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
   curso?.fin(); const d: Lado = +(viene.dataset.n ?? 0) < +(va.dataset.n ?? 0) ? -1 : 1, l = va.querySelector<HTMLElement>('.vista > .losa'); if (!l) return
   velo(va); va.classList.add('solo-losa'); Object.assign(va.style, { position: 'absolute', inset: '0', gridArea: 'auto' }); app.append(va)
-  const op = { duration: 460, easing: CURVA, fill: 'both' as const }, h = l.offsetHeight + 60, an = l.animate({ transform: ['none', `translateY(${h}px)`] }, { ...op, duration: 300, easing: SALE })
+  const op = { duration: 280, easing: CURVA, fill: 'both' as const }, h = l.offsetHeight + 60, an = l.animate({ transform: ['none', `translateY(${h}px)`] }, { ...op, duration: 300, easing: SALE })
   const nueva = losas(viene).map((e) => e.animate({ translate: [`0 ${h}px`, '0 0'] }, { ...op, delay: 170 })), este = curso = { hoja: viene, eje: 'R', desde: 0, an, fin: () => { va.remove(); nueva.forEach((q) => q.cancel()); if (curso === este) curso = null } }
   alAcabar(an, 300, () => va.remove()); nueva[0]?.finished.then(este.fin, () => {}); setTimeout(() => { if (curso === este) este.fin() }, 1000); posa([...viene.querySelectorAll('.losa > *')], 'y', d, 10, 9, 640)
 }
 /** Salir del entreno: la hoja baja y detrás está todo como se dejó */
 function baja(app: HTMLElement, va: HTMLElement, viene: HTMLElement) {
   curso?.fin(); espectro(app, va, { x: 0, y: 0, w: app.clientWidth, h: app.clientHeight }, true); va.classList.add('tapa')
-  const an = va.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 460, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), este = curso = { hoja: viene, eje: 'B', desde: 0, an, fin: () => { va.remove(); if (curso === este) curso = null; motor.despierta() } }; alAcabar(an, 460, este.fin); posa(piezas(viene), 'y', -1, 16, 10)
+  const an = va.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 280, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), este = curso = { hoja: viene, eje: 'B', desde: 0, an, fin: () => { va.remove(); if (curso === este) curso = null; motor.despierta() } }; alAcabar(an, 460, este.fin); posa(piezas(viene), 'y', -1, 16, 10)
 }
 /** Barras y avisos: entran y salen por su borde */
 const BORDES: [string, (e: HTMLElement) => string][] = [['.nav', () => ancho() ? '-100% 0' : '0 100%'], ['.cabecera-app', () => '0 -100%'], ['.siguiente', () => '0 160%'], ['.aviso-flota', () => '-50% -180%']]
@@ -123,7 +123,7 @@ function mira(app: HTMLElement) {
       else if (m0 && m1) relevo(app, va, viene); else if (m1) telon(app, va, viene); else if (m0) baja(app, va, viene)
       else empuja(app, va, viene, de(sale, '.sujeto'), de(entra, '.sujeto'))
     }
-    for (const e of entra) { const b = bordeDe(e); if (b) e.animate({ translate: [b, reposo(e)] }, { duration: 520, delay: e.matches('.nav, .cabecera-app') ? 120 : 0, easing: e.matches('.aviso-flota') ? 'cubic-bezier(0.3, 1.3, 0.5, 1)' : CURVA, fill: 'backwards' }) }
+    for (const e of entra) { const b = bordeDe(e); if (b) e.animate({ translate: [b, reposo(e)] }, { duration: 300, delay: e.matches('.nav, .cabecera-app') ? 120 : 0, easing: e.matches('.aviso-flota') ? 'cubic-bezier(0.3, 1.3, 0.5, 1)' : CURVA, fill: 'backwards' }) }
     for (const e of sale) { const b = bordeDe(e); if (!b) continue; velo(e); app.append(e); alAcabar(e.animate({ translate: [reposo(e), b] }, { duration: 280, easing: SALE, fill: 'both' }), 280, () => e.remove()) }
   }).observe(app, { childList: true })
 }
@@ -134,8 +134,8 @@ function puerta(raiz: HTMLElement) {
   const o = new MutationObserver((ms) => {
     const sale = ms.flatMap((m) => [...m.removedNodes]).find((e): e is HTMLElement => e instanceof HTMLElement && e.matches('.acceso, .app') && e.dataset.sale === undefined && !e.isConnected), entra = ms.flatMap((m) => [...m.addedNodes]).find((e): e is HTMLElement => e instanceof HTMLElement && e.matches('.acceso, .app') && e.dataset.sale === undefined)
     if (entra) busca(entra); if (!entra || quieto()) return
-    if (sale) { velo(sale); sale.style.zIndex = '20'; raiz.append(sale); const v = alturas.get(sale); if (v) sale.scrollTop = v; alAcabar(sale.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 520, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), 520, () => sale.remove()) }
-    const h = entra.querySelector<HTMLElement>(HOJA); if (h) posa(piezas(h), 'y', 1, 40, 22, 760); const n = entra.querySelector<HTMLElement>('.nav'); n?.animate({ translate: [ancho() ? '-100% 0' : '0 100%', '0 0'] }, { duration: 640, delay: 160, easing: CURVA, fill: 'backwards' })
+    if (sale) { velo(sale); sale.style.zIndex = '20'; raiz.append(sale); const v = alturas.get(sale); if (v) sale.scrollTop = v; alAcabar(sale.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 300, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }), 520, () => sale.remove()) }
+    const h = entra.querySelector<HTMLElement>(HOJA); if (h) posa(piezas(h), 'y', 1, 40, 22, 760); const n = entra.querySelector<HTMLElement>('.nav'); n?.animate({ translate: [ancho() ? '-100% 0' : '0 100%', '0 0'] }, { duration: 300, delay: 160, easing: CURVA, fill: 'backwards' })
   })
   o.observe(raiz, { childList: true }); return () => o.disconnect()
 }
@@ -148,7 +148,7 @@ export function arrancar() {
 /** Misma pantalla con otra dirección (una pestaña de Progreso): cambia el contenido, no la hoja */
 export function mismaHoja() {
   const h = antes.hoja; if (quieto() || !h?.isConnected || h.dataset.sale !== undefined || performance.now() - ultimoCambio < 80) return
-  posa(piezas(h).filter((e) => !e.matches('.segmento')), 'x', camino.d, 26, 10, 480)
+  posa(piezas(h).filter((e) => !e.matches('.segmento')), 'x', camino.d, 22, 8, 240)
 }
 
 /* ——— Diálogos ——— */
@@ -164,8 +164,8 @@ const LLENO = (r: string) => ({ transform: 'none', clipPath: `inset(0px 0px 0px 
 export function abre(d: HTMLDialogElement): HTMLElement | null {
   if (quieto()) return null
   const foto = d.matches('.cine') && toque && performance.now() - toque.t < 1500 ? toque.el.closest('.ver-foto')?.querySelector<HTMLElement>('img, canvas') ?? null : null, D = d.getBoundingClientRect(), de = foto && encoge(d, D, foto)
-  if (foto && de) { d.style.transformOrigin = '0 0'; foto.style.visibility = 'hidden'; d.animate([de, LLENO(ancho() ? '22px' : '22px 22px 0px 0px')], { duration: 520, easing: CURVA }).onfinish = () => { d.style.transformOrigin = '' }; return foto }
-  if (ancho()) d.animate([{ transform: 'translateY(26px) scale(0.95)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none' }], { duration: 440, easing: CURVA }); else d.animate({ transform: ['translateY(100%)', 'none'] }, { duration: 500, easing: CURVA })
+  if (foto && de) { d.style.transformOrigin = '0 0'; foto.style.visibility = 'hidden'; d.animate([de, LLENO(ancho() ? '22px' : '22px 22px 0px 0px')], { duration: 300, easing: CURVA }).onfinish = () => { d.style.transformOrigin = '' }; return foto }
+  if (ancho()) d.animate([{ transform: 'translateY(26px) scale(0.95)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none' }], { duration: 280, easing: CURVA }); else d.animate({ transform: ['translateY(100%)', 'none'] }, { duration: 300, easing: CURVA })
   return null
 }
 /** Se llama con el diálogo aún en pantalla; lo devuelto se ejecuta cuando React ya lo ha soltado */
@@ -178,8 +178,8 @@ export function cierra(d: HTMLDialogElement, foto: HTMLElement | null) {
     const f = document.createElement('div'); f.className = 'velo-sale'; velo(f); velo(d); d.style.cssText = estilo; Object.assign(d.style, { position: 'fixed', zIndex: '41', inset: 'auto', margin: '0', left: D.left + 'px', top: D.top + 'px', width: D.width + 'px', height: D.height + 'px', maxHeight: 'none', translate: 'none', transformOrigin: '0 0' })
     d.querySelector('.demo-escena')?.removeAttribute('data-listo'); d.setAttribute('open', ''); document.body.append(f, d); d.scrollTop = y
     const a = foto?.isConnected ? encoge(d, D, foto) : null, fin = () => { d.remove(); f.remove(); if (foto) foto.style.visibility = '' }
-    f.animate({ opacity: [1, 0] }, { duration: a ? 360 : 260, easing: 'ease-out', fill: 'both' })
-    const an = a ? d.animate([LLENO('22px'), a], { duration: 400, easing: CURVA, fill: 'both' }) : ancho() ? d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(14px) scale(0.97)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'both' }) : d.animate({ transform: ['none', `translateY(${innerHeight - D.top + 40}px)`] }, { duration: 280, easing: 'cubic-bezier(0.4, 0, 0.8, 0.7)', fill: 'both' })
+    f.animate({ opacity: [1, 0] }, { duration: a ? 280 : 220, easing: 'ease-out', fill: 'both' })
+    const an = a ? d.animate([LLENO('22px'), a], { duration: 260, easing: CURVA, fill: 'both' }) : ancho() ? d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(14px) scale(0.97)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'both' }) : d.animate({ transform: ['none', `translateY(${innerHeight - D.top + 40}px)`] }, { duration: 280, easing: 'cubic-bezier(0.4, 0, 0.8, 0.7)', fill: 'both' })
     alAcabar(an, 400, fin); an.oncancel = fin
   }
 }
@@ -195,7 +195,7 @@ export function tira(d: HTMLDialogElement, cerrar: () => void) {
     if (e.cancelable) e.preventDefault(); dy = Math.max(0, p.clientY - y0); d.style.translate = `0 ${dy}px`; d.style.setProperty('--ida', String(Math.min(1, dy / 420)))
   }, fin = (e: TouchEvent) => {
     if (va !== true) return; va = false; const v = dy / Math.max(1, e.timeStamp - t0); if (dy > 130 || (dy > 30 && v > 0.55)) return cerrar()
-    const de = d.style.translate; d.style.translate = ''; d.style.removeProperty('--ida'); if (!quieto()) d.animate({ translate: [de, '0 0'] }, { duration: 380, easing: CURVA })
+    const de = d.style.translate; d.style.translate = ''; d.style.removeProperty('--ida'); if (!quieto()) d.animate({ translate: [de, '0 0'] }, { duration: 260, easing: CURVA })
   }
   d.addEventListener('touchstart', ini, { passive: true }); d.addEventListener('touchmove', mueve, { passive: false }); d.addEventListener('touchend', fin); d.addEventListener('touchcancel', fin)
   return () => { d.removeEventListener('touchstart', ini); d.removeEventListener('touchmove', mueve); d.removeEventListener('touchend', fin); d.removeEventListener('touchcancel', fin) }

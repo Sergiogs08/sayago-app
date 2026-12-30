@@ -58,7 +58,7 @@ const VIBRA: Partial<Record<Son, number | number[]>> = { rueda: 5, serie: 18, ej
 export function sonar(q: Son, k?: number) {
   const t = performance.now(); if ((q === 'rueda' || q === 'muesca') && t - ultimo < 28) return; if (q === 'rueda' || q === 'muesca') ultimo = t
   if (q === 'aviso' && t - grande < 900) return; if (q === 'ascenso' || q === 'record' || q === 'final' || q === 'ejercicio' || q === 'serie') grande = t // un aviso no pisa una celebración
-  const v = VIBRA[q]; if (v) navigator.vibrate?.(v); if (!leerPref().sonido) return
+  const v = VIBRA[q], pr = leerPref(); if (v && pr.vibra) navigator.vibrate?.(v); if (!pr.sonido) return
   try {
     const c = abre(), toca = () => (SONES[q] as (k?: number) => void)(k)
     if (vivo()) toca(); else void c.resume().then(() => { if (c === ctx && performance.now() - t < 700) toca() }).catch(() => {}) // dormido no se encola: al despertar sonaría todo de golpe

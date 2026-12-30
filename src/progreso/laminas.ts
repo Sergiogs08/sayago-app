@@ -2,7 +2,7 @@ import type { Oro } from '../escena/Escena.tsx'
 import { textoSerie } from '../dominio/analisis.ts'
 import { aFecha, corta, diaSemana, iso, lunes, num, sumar } from '../dominio/fechas.ts'
 import { MUSCULOS } from '../dominio/tipos.ts'
-import { figura, H, letra, W } from '../ui/Cartel.tsx'
+import { isoEn, figura, H, letra, W } from '../ui/Cartel.tsx'
 import { ESCALA, PASOS, type Avance, type Carrera, type Resumen } from './calculo.ts'
 import { disco } from './disco.ts'
 import { METAL_NIVEL } from './metal.ts'
@@ -16,7 +16,7 @@ const HUESO = '#f5f3ee', GRIS = '#a9afb6', FUEGO = '#ff641f', NOCHE = '#090a0c',
 const e3 = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3
 const uno = (n: number, a: string, b: string) => `${num(n, 0)} ${n === 1 ? a : b}`
 function fondo(g: G, cy = 620, k = 1) { g.globalAlpha = 1; g.fillStyle = NOCHE; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(W * 0.56, cy, 0, W * 0.56, cy, 1050); l.addColorStop(0, `rgba(52,59,68,${k})`); l.addColorStop(0.55, `rgba(20,24,29,${k})`); l.addColorStop(1, 'rgba(9,10,12,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.textAlign = 'left' }
-function firma(g: G, der: string) { g.globalAlpha = 1; g.fillStyle = HUESO; g.font = letra(800, 46, 'expanded'); g.fillText('SAYAGO', M, 190); g.fillStyle = GRIS; g.font = letra(560, 36, 'normal'); g.textAlign = 'right'; g.fillText(der, W - M, 188); g.textAlign = 'left' }
+function firma(g: G, der: string) { g.globalAlpha = 1; g.fillStyle = HUESO; g.font = letra(800, 46, 'expanded'); isoEn(g, M, 144, 56); g.fillText('SAYAGO', M + 76, 190); g.fillStyle = GRIS; g.font = letra(560, 36, 'normal'); g.textAlign = 'right'; g.fillText(der, W - M, 188); g.textAlign = 'left' }
 /** Texto que ocupa el ancho que haya, sin pasar de `max` */
 function ancho(g: G, t: string, y: number, max: number, color = HUESO, x = M, w = W - 2 * M) { let px = max; g.font = letra(720, px); const m = g.measureText(t).width; if (m > w) px = (px * w) / m; g.font = letra(720, px); g.fillStyle = color; g.fillText(t, x - px * 0.02, y); return px }
 /** Sube desde abajo destapándose, como los titulares de la app */
