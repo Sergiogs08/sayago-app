@@ -95,12 +95,12 @@ export function Hoy() {
             <p className="suave">{parado && !abierta ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.`
               : !r ? sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'
               : [`${DIAS[(aFecha(f).getDay() + 6) % 7]}, ${corta(f)}`, dia && sem ? tituloSemana(r, sem.k) : '', !abierta && manana ? `Mañana, ${manana.nombre}` : !dia && proximo ? `Lo siguiente es ${proximo.nombre}, el ${DIAS[(aFecha(proximo.fecha).getDay() + 6) % 7]!.toLowerCase()}` : !abierta && fin && hora >= 20 ? 'Mañana descansas' : ''].filter(Boolean).join('. ') + '.'}</p></header>
-          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : 'Empezar'}</button>}
+          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : parado ? `Entrenar igualmente, ${dia!.nombre}` : 'Empezar'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
         {!r && <Primeros />}
-        {parado && <MiPausa />}
+        {parado && <MiPausa breve />}
         {nuevo && <section className="tarjeta pila junta"><h2>Conoce la app en cinco minutos</h2><p className="suave">Practicas con datos inventados, así que puedes tocarlo todo.</p><div className="fila"><Link href="/academia/bienvenida" className="boton chico">Empezar</Link><button type="button" className="enlace" onClick={() => { guardaAvance(d.usuario.id, (a) => ({ ...a, camino: 'luego' })); ponNuevo(false) }}>Ahora no</button></div></section>}
         {hora < 11 && !dd?.peso && !abierta ? [registros, mesa] : [mesa, registros]}
         <Espera>

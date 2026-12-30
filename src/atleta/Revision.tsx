@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'wouter'
-import { diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
-import { corta, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { conPlanDesde, diferencias, revisionPendiente, signo, type Expediente } from '../dominio/analisis.ts'
+import { corta, DIAS, hoy, larga, num, sumar } from '../dominio/fechas.ts'
 import { aCinco, semana as resumen } from '../dominio/seguimiento.ts'
 import type { Revision as Rev } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
@@ -23,7 +23,7 @@ export function Revision({ que }: { que?: string }) {
   if (que === 'cambios') return <Cambios />
   if (enviando && pend) return <Enviar key={pend} semana={pend} previa={undefined} />
   if (rev) return soyPreparador ? <Suspense fallback={<Lamina titulo="Revisión"><p className="suave">Reuniendo sus datos</p></Lamina>}><RevisionCoach key={rev.id} rev={rev} /></Suspense> : <Una key={rev.id} rev={rev} />
-  const hay = <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>, nada = !x.revisiones.length && <p className="suave">Todavía no hay ninguna revisión enviada.</p>
+  const hay = <ul className="lista">{[...x.revisiones].reverse().map((r) => <li key={r.id}><Link href={`${base}/revision/${r.semana}`} className="fila-boton"><span className="crece"><h2>Semana del {corta(r.semana)}</h2><span className="suave recorta">{r.molestias || r.comentario || 'Sin comentarios'}</span></span>{x.respuestas.has(r.id) ? <span className="oculto">Respondida</span> : <span className="pastilla oro">{soyPreparador ? 'Por responder' : 'Enviada'}</span>}</Link></li>)}</ul>, nada = !x.revisiones.length && <p className="suave">{soyPreparador || pend ? 'Todavía no hay ninguna revisión enviada.' : conPlanDesde(x) ? `La primera se abre el ${DIAS[(x.ficha.diaRevision ?? 7) - 1]!.toLowerCase()}, con tu semana ya apuntada.` : 'La primera llega con tu plan: en cuanto tu preparador lo apruebe, se abre una cada semana.'}</p>
   if (soyPreparador) return <Lamina titulo="Revisiones" ancho={1240}><div className="pila ancha"><header className="cab-pagina"><div><h1>Revisiones</h1><p className="suave">{pend ? `Falta la de la semana del ${corta(pend)}.` : 'Una por semana, con tu respuesta.'}</p></div><div className="acciones-pagina"><Link href={base + '/revision/cambios'} className="boton">Cambios del plan</Link></div></header>
     <div className="dos par"><section>{hay}{nada}</section><Suspense><EnVideo /></Suspense></div></div></Lamina>
   return (

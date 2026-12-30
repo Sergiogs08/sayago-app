@@ -18,13 +18,13 @@ export function Titular({ t, como = t, alto, unidad }: { t: string; como?: strin
 /** La evolución de lado a lado. Se recorre con el dedo y la cifra grande cambia con ella; los puntos encendidos son las veces que se batió todo lo anterior */
 export function Curva({ ps, sel, elegir, nombre, unidad, suave, marcas }: { ps: Punto[]; sel: number; elegir: (i: number) => void; nombre: string; unidad: string; suave?: number[]; marcas?: boolean }) {
   const g = useMemo(() => {
-    const vs = ps.map((p) => p.v), to = [...vs, ...(suave ?? [])], a = Math.min(...to), b = Math.max(...to), t = (f: string) => new Date(f).getTime(), t0 = t(ps[0]!.fecha), t1 = t(ps.at(-1)!.fecha)
+    const vs = ps.map((p) => p.v), to = [...vs, ...(suave ?? [])], a0 = Math.min(...to), b0 = Math.max(...to), aire = Math.max(0, (unidad === 'repeticiones' ? 4 : Math.abs(b0) * (suave ? 0.02 : 0.08)) - (b0 - a0)) / 2, /* una repetición arriba o abajo no se dibuja como un desplome */ a = a0 - aire, b = b0 + aire, t = (f: string) => new Date(f).getTime(), t0 = t(ps[0]!.fecha), t1 = t(ps.at(-1)!.fecha)
     const X = ps.map((p) => 5 + ((t(p.fecha) - t0) / (t1 - t0 || 1)) * 89), Y = (v: number) => 86 - ((v - a) / (b - a || 1)) * 70
     // curva monótona: pasa por todos los puntos y no inventa subidas ni bajadas entre ellos
     const camino = (v: number[]) => { const y = v.map(Y), n = y.length, d = y.slice(1).map((q, i) => (q - y[i]!) / (X[i + 1]! - X[i]! || 1)), m = y.map((_, i) => i === 0 ? d[0]! : i === n - 1 ? d[n - 2]! : d[i - 1]! * d[i]! <= 0 ? 0 : (2 * d[i - 1]! * d[i]!) / (d[i - 1]! + d[i]!)); return y.map((q, i) => { if (!i) return `M${X[0]} ${q}`; const h = (X[i]! - X[i - 1]!) / 3; return `C${X[i - 1]! + h} ${y[i - 1]! + m[i - 1]! * h} ${X[i]! - h} ${q - m[i]! * h} ${X[i]} ${q}` }).join('') }
     let tope = -Infinity; const top = ps.flatMap((p, i) => { const si = p.v > tope + 1e-6; tope = Math.max(tope, p.v); return si && i ? [i] : [] })
     return { X, Y, l: camino(suave ?? vs), fina: suave ? camino(vs) : '', top }
-  }, [ps, suave])
+  }, [ps, suave, unidad])
   const cerca = (e: PE<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 100; let k = 0; g.X.forEach((q, i) => { if (Math.abs(q - x) < Math.abs(g.X[k]! - x)) k = i }); if (k !== sel) { sonar('rueda'); elegir(k) } }
   // el dedo busca el registro más cercano por fecha; el control nativo de debajo solo atiende al teclado y al lector de pantalla
   const dedo = useRef(false), suelta = () => setTimeout(() => { dedo.current = false }, 0)

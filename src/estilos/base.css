@@ -88,6 +88,7 @@ header > h1 + p, header > h2 + p, div > h1 + p { margin-top: 8px; } div:not(.pil
 .cuerpo-hoja > .entra { max-width: var(--ancho, 720px); margin-inline: auto; }
 .hoja.con .cuerpo-hoja { padding: 0; display: flex; flex-direction: column; }
 .losa-hoja { position: relative; z-index: 1; flex: 1 0 auto; padding: 22px var(--lado) calc(var(--nav) + 36px); background: linear-gradient(var(--fondo-2), var(--fondo-2)) /* no «opaco» para el navegador: si no, Chromium deja de pintar la estatua por debajo */; }
+/* bajo una cabecera corta el fondo se funde: a poca altura el cambio de tono se veía como un corte */ @media (max-width: 899px) { .heroe.arriba ~ .losa-hoja { background: linear-gradient(transparent, var(--fondo-2) 140px); } }
 .losa-hoja > * { max-width: var(--ancho, 720px); margin-inline: auto; }
 .pie-hoja { flex: none; padding: 10px 16px calc(var(--nav) + 10px); } .pie-hoja > * { max-width: var(--ancho, 720px); margin-inline: auto; }
 @keyframes entra { from { transform: translateY(14px); } }
@@ -108,7 +109,7 @@ header > h1 + p, header > h2 + p, div > h1 + p { margin-top: 8px; } div:not(.pil
 .mando svg { width: 24px; height: 24px; stroke: var(--tinta); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .mando:active { transform: scale(0.92); background: color-mix(in srgb, var(--fuego) 26%, var(--alza)); transition-duration: 0.06s; }
 .pozo { border-radius: var(--r); background: var(--hundido); }
-.segmento { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: var(--r); background: var(--hundido); }
+.segmento { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: var(--r); background: var(--hundido); overflow-x: auto; scrollbar-width: none; } .segmento::-webkit-scrollbar { display: none; } .segmento button { min-width: max-content; }
 .segmento button { position: relative; flex: 1; min-height: 44px; border-radius: var(--r2); text-align: center; font-size: 15px; font-weight: 560; color: var(--media); padding: 0 6px; transition: color 0.25s; }
 .segmento button[aria-pressed='true'] { color: var(--tinta); font-weight: 640; } @media (max-width: 359px) { .segmento:has(> button:nth-of-type(5)) button { padding: 0 2px; font-size: 13px; } }
 /* lo elegido se desliza: el borde que va por delante corre más y la pastilla se estira */
@@ -307,7 +308,7 @@ textarea { field-sizing: content; min-height: 5lh; max-height: 60vh; }
 .zonas.menu-dias button { display: grid; justify-items: center; gap: 1px; min-height: 54px; padding: 6px 16px; border-radius: var(--r); } .menu-dias .num { font-size: 13px; font-weight: 500; opacity: 0.8; }
 .datos.menudos.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 620px) { .datos.menudos.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .comidas { display: grid; gap: 12px; } .comidas > li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 12px 16px 12px 12px; border-radius: var(--r); background: var(--alza);  align-items: start; } .comidas > li > :only-child { grid-column: 1 / -1; padding-left: 4px; } .comidas > li > .foto { width: 104px; height: 100%; min-height: 104px; max-height: 190px; aspect-ratio: auto; border-radius: var(--r); } .comidas > li > div { display: grid; gap: 7px; padding: 3px 0; } .comidas ul { display: grid; gap: 4px; font-size: 14px; line-height: 1.35; } .comidas ul .fila { gap: 12px; align-items: baseline; }
 @media (min-width: 1100px) { .comidas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.menu-semana { display: grid; gap: 18px; } .menu-semana > li { border-bottom: 1px solid var(--linea); padding-bottom: 18px; } .menu-semana > li:last-child { border: 0; }
+.menu-semana { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; } .menu-semana > li { border-bottom: 1px solid var(--linea); padding-bottom: 18px; } .menu-semana > li:last-child { border: 0; }
 .menu-semana ul { display: grid; grid-auto-flow: column; grid-auto-columns: 142px; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--lado)); padding: 0 var(--lado); scroll-snap-type: x proximity; scroll-padding: var(--lado); } .menu-semana ul li { scroll-snap-align: start; display: grid; align-content: start; gap: 3px; } .menu-semana .foto { border-radius: var(--r); aspect-ratio: 1.7; margin-bottom: 4px; } .menu-semana svg { width: 20px; height: 20px; fill: none; stroke: var(--media); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .pastilla.libre { min-height: 24px; padding: 0 10px; margin-left: 8px; color: var(--oro); font-size: 13px; } .menu-semana .pastilla { min-height: 24px; margin-left: 8px; color: var(--oro); }
 .cantidad { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 8px; } .cantidad input { width: 100%; border: 0; background: none; text-align: center; font-size: 84px; line-height: 0.95; font-weight: 700; font-stretch: 66%; letter-spacing: -0.012em; padding: 0; min-width: 0; } .cantidad input:focus { outline: none; box-shadow: 0 2px 0 var(--oro); }

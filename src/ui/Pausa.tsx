@@ -33,10 +33,11 @@ const useVolver = () => { const { d, x } = useSujeto(), { avisar } = useMarco();
 } }
 
 /** Lo que ve el atleta en Hoy: su pausa en marcha, o cómo avisar de una */
-export function MiPausa() {
+/** `breve`: la pantalla ya dice el motivo y hasta cuándo */
+export function MiPausa({ breve }: { breve?: boolean }) {
   const { d, x } = useSujeto(), p = enPausa(x) ?? proxima(x), volver = useVolver(), [ab, abrir] = useState<'nueva' | Con | null>(null)
   if (!d.ampliado(x.id)) return null
-  return <>{p ? <section className="tarjeta pila junta"><h2>{MOTIVOS[p.motivo].estado}, {tramo(p)}</h2><p className="suave">Tu preparador lo sabe. No cuentan como faltas y, si un día entrenas, suma igual.</p>
+  return <>{p ? <section className={breve ? 'pila junta' : 'tarjeta pila junta'} aria-label={breve ? 'Tu pausa' : undefined}>{!breve && <h2>{MOTIVOS[p.motivo].estado}, {tramo(p)}</h2>}<p className="suave">Tu preparador lo sabe. No cuentan como faltas y, si un día entrenas, suma igual.</p>
     <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => void volver(p)}>{p.desde > hoy() ? 'Al final no paro' : 'Ya he vuelto'}</button><button type="button" className="enlace" onClick={() => abrir(p)}>Cambiar fechas</button></div></section>
     : <button type="button" className="enlace" onClick={() => abrir('nueva')}>¿Vacaciones, una lesión? Avisa de unos días sin entrenar</button>}
     {ab && <AvisarPausa p={ab === 'nueva' ? undefined : ab} cerrar={() => abrir(null)} />}</>

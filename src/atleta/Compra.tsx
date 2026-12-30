@@ -23,7 +23,7 @@ export function Compra() {
   if (!todas.length) return <p className="suave">Tu dieta no tiene alimentos que comprar.</p>
   return (
     <section className="pila compra" aria-label="Lista de la compra">
-      <div className="pila junta"><div className="fila entre"><h2>{n === todas.length ? 'Todo en la bolsa' : n ? `Te faltan ${todas.length - n}` : `${todas.length} cosas`}</h2><span className="suave num">{corta(l.desde)} – {corta(hasta)}</span></div><Barra pct={(n / todas.length) * 100} /></div>
+      <div className="pila junta"><div className="fila entre"><h1>{n === todas.length ? 'Todo en la bolsa' : n ? `Te faltan ${todas.length - n}` : `${todas.length} cosas`}</h1><span className="suave num">{corta(l.desde)} – {corta(hasta)}</span></div><Barra pct={(n / todas.length) * 100} /></div>
       <Segmento nombre="Para cuántos días" v={String(l.dias) as '3' | '7' | '14'} op={[['3', '3 días'], ['7', 'Una semana'], ['14', 'Dos semanas']]} alCambiar={(q) => guarda({ ...l, dias: Number(q) })} />
       <div className="pasillos">{grupos.map((g) => <section key={g.pasillo}><h3>{g.pasillo}</h3><ul>{g.cosas.map((c) => { const si = ya.has(c.id); return (
         <li key={c.id}><button type="button" role="checkbox" aria-checked={si} data-son="no" onClick={() => tacha(c.id)}><i className="casilla" aria-hidden="true" /><span className="crece"><b>{c.nombre}</b><span className="suave chica num">{c.veces === 1 ? 'En una comida' : `En ${c.veces} comidas`}{/\d (k?g|ml|l)$/.test(c.cuanto) ? '' : `, ${num(c.gramos, 0)} g`}</span></span><b className="num fijo">{c.cuanto}</b></button></li>) })}</ul></section>)}</div>
