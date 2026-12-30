@@ -1,3 +1,4 @@
+import { alcance } from '../academia/punto.ts'
 import { conModulo } from '../dominio/vista.ts'
 import { conPruebas, esMulti } from '../dominio/deporte/agenda.ts'
 import { Seguimiento } from '../atleta/Seguimiento.tsx'
@@ -123,7 +124,7 @@ function Raiz() {
   const [practica, ponPractica] = useState<{ a: Almacen; e: Practica; n: number; /** cada vez que se siembra */ s: number } | null>(null), [recorre, ponRecorre] = useState<Practica | null>(null), antes = useRef({ ruta: '/', y: 0 }), abierta = useRef<Almacen | null>(null)
   const siembra = useCallback(async (e: Practica, n: number) => {
     const [m, q] = await Promise.all([import('../datos/demo.ts'), import('../academia/escenario.ts')]); abierta.current?.cerrar()
-    const a = await Almacen.abrir('demo', usuarioDemo(e.rol), () => q.escenario(m.datosDemo(), e.leccion), m.MUESTRAS, BASE_PRACTICA); abierta.current = a; localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')); fijarAlmacen(a); ponPractica({ a, e, n, s: Date.now() })
+    const a = await Almacen.abrir('demo', usuarioDemo(e.rol), () => q.escenario(m.datosDemo(), e.leccion, m.hibrido), m.MUESTRAS, BASE_PRACTICA); abierta.current = a; localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')); fijarAlmacen(a); ponPractica({ a, e, n, s: Date.now() })
   }, [])
   const dejar = useCallback(() => {
     abierta.current?.cerrar(); abierta.current = null; devuelve(); dispatchEvent(new Event('sayago-releer')); aplicarTema(); descanso.releer(); fijarAlmacen(almacen); ponPractica(null); ir(antes.current.ruta, { replace: true })
@@ -182,6 +183,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => { const s = navigator.serviceWorker, f = (e: MessageEvent<{ sayago?: string; ir?: string }>) => { if (e.data?.sayago === 'ir' && e.data.ir?.startsWith('/')) irA(e.data.ir) }; s?.addEventListener('message', f); return () => s?.removeEventListener('message', f) }, [irA])
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; document.documentElement.classList.toggle('quieto', pref.movimiento === 'no') /* en la raíz: los diálogos y avisos cuelgan del cuerpo */; motor.despierta() }, [pref.movimiento])
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep || almacen.nombre === BASE_PRACTICA ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido, async () => { if (!suyo?.rutina) return []; const [{ deLaSemana }, { rutaToma }] = await Promise.all([import('../dominio/portada.ts'), import('../dominio/fotos-sayago.ts')]); return deLaSemana(suyo, suyo.rutina.contenido, d.ejercicios, hoy(), pref.fotos).map((f) => rutaToma(f.id, 832)) }, async () => suyo ? (await import('../arena/llevar.ts')).paraLlevar(suyo, d.ejercicios, hoy()) : { medallas: [], marca: [] }), [prep, planes, pref.fotos]) // eslint-disable-line
+  alcance.multi = !suyo || esMulti(suyo) || conPruebas(suyo)
   // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
   const [premios, celebrar] = useState<Premio[]>([])
   const marco = useMemo<Marco>(() => ({ pref, avisar, avisarEnvio, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, avisarEnvio, salir])

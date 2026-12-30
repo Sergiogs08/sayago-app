@@ -36,10 +36,10 @@ export interface Leccion {
   /** con qué situación de partida: ver escenario.ts */ mundo?: Mundo
   /** se pone en `VERSIONES` (punto.ts) al cambiar lo que se enseña: quien ya la hizo la ve como novedad */ v?: number
 }
-export interface Curso { id: string; t: string; s: string; rol: Rol; lecciones: Leccion[] }
+export interface Curso { id: string; t: string; s: string; rol: Rol; /** solo para quien usa esa parte de la app */ para?: 'multi'; lecciones: Leccion[] }
 /** Guiado, reproducido solo, o la misma tarea sin ninguna ayuda */
 export type Modo = 'guia' | 'demo' | 'examen'
-export type Mundo = 'a-medias' | 'sin-revision' | 'rp' | 'myo' | 'drop' | 'parciales' | 'amrap' | 'lastre' | 'asistida' | 'unilateral' | 'descarga' | 'flexible' | 'sin-plan'
+export type Mundo = 'a-medias' | 'sin-revision' | 'rp' | 'myo' | 'drop' | 'parciales' | 'amrap' | 'lastre' | 'asistida' | 'unilateral' | 'descarga' | 'flexible' | 'sin-plan' | 'hibrido'
 export const NIVELES = ['', 'Básico', 'Intermedio', 'Avanzado'] as const
 /** Segundos que lleva una lección: leer y hacer */
 export const dura = (l: Leccion) => l.pasos.reduce((a, p) => a + 2 + (p.t.length + (p.pq?.length ?? 0)) / 16 + (p.haz ? 2 : 0) + (p.pregunta ? 6 : 0), 6)

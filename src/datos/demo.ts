@@ -15,6 +15,7 @@ import corta1 from './demo-video/sentadilla-corta.webm?url'
 import honda from './demo-video/sentadilla-entera.webm?url'
 import press from './demo-video/press.webm?url'
 import { conSemanas, pautaDescarga, sinBloque } from '../dominio/bloque.ts'
+export { hibrido }
 const EJ = new Map(EJERCICIOS.map((e) => [e.id, e])), AL = new Map(ALIMENTOS.map((a) => [a.id, a]))
 const azar = (s: number) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 
