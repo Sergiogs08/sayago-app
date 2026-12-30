@@ -114,7 +114,7 @@ export function Fecha({ etiqueta, v, min, max, alCambiar }: { etiqueta: string; 
 }
 
 export interface Punto { id: string; fecha: string; v: number; texto: string }
-export function descargar(nombre: string, datos: unknown) {
-  const u = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }))
+export function descargar(nombre: string, datos: unknown, /** con tipo, `datos` ya es el texto del archivo */ tipo?: string) {
+  const u = URL.createObjectURL(new Blob([tipo ? String(datos) : JSON.stringify(datos, null, 1)], { type: tipo ?? 'application/json' }))
   Object.assign(document.createElement('a'), { href: u, download: nombre }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000)
 }

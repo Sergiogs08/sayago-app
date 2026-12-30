@@ -63,7 +63,7 @@ export interface Prueba {
 export interface Convocatoria {
   nombre: string; organismo?: string; localidad?: string; /** todavía sin confirmar */ prevista?: string; confirmada?: string
   bases: { version: string; url?: string; fecha?: string; /** cuándo comprobó el preparador que coinciden con las bases vigentes */ contrastada?: string }
-  documentos?: { t: string; url: string }[]; pruebas: Prueba[]; nota?: string; creada: string; archivada?: boolean
+  documentos?: { t: string; url: string }[]; pruebas: Prueba[]; /** cómo estaban las pruebas antes de cada cambio */ anteriores?: { at: string; version: string; pruebas: Prueba[] }[]; nota?: string; creada: string; archivada?: boolean
 }
 export type ClaseMarca = 'ensayo' | 'simulacro' | 'submaximo' | 'parcial' | 'entrenamiento' | 'declarada' | 'historica' | 'estimada'
 export interface Intento { v: number | null; valido: boolean; nota?: string }

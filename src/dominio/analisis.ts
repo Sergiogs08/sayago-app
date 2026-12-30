@@ -1,4 +1,5 @@
-import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
+import { DIAS, corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
+import { pautaEn, resumenPauta } from './deporte/tramos.ts'
 import type { Actividad, Ajuste, Autorizacion, Convocatoria, Marca, Referencia, Temporada } from './deporte/tipos.ts'
 import type { ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
@@ -412,6 +413,9 @@ export function resumenPeriodo(x: Expediente, a: string, b: string, ej: Ejercici
 const desc = (i: ItemRutina, k = 0) => { const q = itemEn(i, k); return q.series ? resumenItem(q).replace('  ', ', ') + (q.tecnica ? `, ${TECNICAS[q.tecnica.tipo].nombre.toLowerCase()}` : '') : 'nada' }
 /** «Semanas 3 a 5: » de una lista de semanas desde 0 */
 const deSemanas = (ks: number[]) => { const g: [number, number][] = []; for (const k of ks) { const u = g.at(-1); if (u && u[1] === k - 1) u[1] = k; else g.push([k, k]) } return `${ks.length > 1 ? 'Semanas' : 'Semana'} ${g.map(([a, b]) => a === b ? a + 1 : b === a + 1 ? `${a + 1} y ${b + 1}` : `${a + 1} a ${b + 1}`).join(', ')}` }
+/** Iguales aunque cambie el orden de las claves: guardar y volver a leer lo cambia */
+const orden = (x: unknown): unknown => Array.isArray(x) ? x.map(orden) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => [k, orden(v)])) : x
+const mismoDato = (a: unknown, b: unknown) => JSON.stringify(orden(a)) === JSON.stringify(orden(b))
 export function diferencias(antes: Plan['contenido'] | null, desp: Plan['contenido'], tipo: Plan['tipo'], ej: Ejercicios, al: Alimentos): string[] {
   if (!antes) return ['Primera versión del plan.']
   const out: string[] = []
@@ -444,6 +448,16 @@ export function diferencias(antes: Plan['contenido'] | null, desp: Plan['conteni
       if (o !== p) out.push(`${d.nombre}: cambia el orden.`)
     }
     for (const v of A.dias) if (!B.dias.some((d) => d.id === v.id)) out.push(`Se elimina ${v.nombre}.`)
+    for (const d of B.dias) { const v = A.dias.find((x) => x.id === d.id); if (v && !mismoDato(v.variantes ?? [], d.variantes ?? [])) out.push(`${d.nombre}: cambian sus otras versiones.`) }
+    for (const s of B.otras ?? []) {
+      const v = A.otras?.find((x) => x.id === s.id), dia = (q: typeof s) => q.dia ? DIAS[q.dia - 1]!.toLowerCase() : 'sin día fijo'
+      if (!v) { out.push(`Entra ${s.nombre}, ${dia(s)}.`); continue }
+      if (v.dia !== s.dia || v.hora !== s.hora) out.push(`${s.nombre}: pasa a ${dia(s)}${s.hora ? ` a las ${s.hora}` : ''}.`)
+      const van = new Map<string, number[]>(); for (let k = 0; k < N; k++) { const a = pautaEn(v, k + 1), b = pautaEn(s, k + 1), t = (p: typeof a) => p.libre ? 'no toca' : resumenPauta(p, s.modalidad) || (p.minutos ? `${p.minutos} min` : 'sin pauta'); if (!mismoDato(a, b)) { const q = t(a) === t(b) ? 'cambian los detalles' : `de ${t(a)} a ${t(b)}`; van.set(q, [...(van.get(q) ?? []), k]) } }
+      for (const [t, ks] of van) out.push(`${s.nombre}: ${t}${ks.length < N ? `. ${deSemanas(ks)}` : ''}.`.slice(0, 300))
+      if (!mismoDato(v.variantes ?? [], s.variantes ?? [])) out.push(`${s.nombre}: cambian sus otras versiones.`)
+    }
+    for (const v of A.otras ?? []) if (!B.otras?.some((s) => s.id === v.id)) out.push(`Sale ${v.nombre}.`)
     if ((A.notas ?? '') !== (B.notas ?? '')) out.push('Cambian las notas generales.')
   } else {
     const A = antes as Dieta, B = desp as Dieta, n = (id: string) => al.get(id)?.nombre ?? id

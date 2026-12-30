@@ -1,3 +1,7 @@
+import { OtrasSesiones } from './deporte/OtrasSesiones.tsx'
+import { VariantesDia } from './deporte/Variantes.tsx'
+import { PautaEscrita } from './deporte/PautaEscrita.tsx'
+import { pautaEn, resumenPauta } from '../dominio/deporte/tramos.ts'
 import {Tabla} from './Tabla.tsx'
 import {Energia} from './Energia.tsx'
 import {Lote} from './Lote.tsx'
@@ -31,6 +35,7 @@ import { desliza, useRiel } from '../ui/movimiento.ts'
 import { Ajuste, Confirmar, Dialogo, Fecha, Lamina, Numero, Segmento, Selector } from '../ui/piezas.tsx'
 
 type Tipo = Plan['tipo']
+const TraerPlan = lazy(() => import('./deporte/TraerPlan.tsx').then((m) => ({ default: m.TraerPlan })))
 const TraerDieta = lazy(() => import('./TraerDieta.tsx').then((m) => ({ default: m.TraerDieta })))
 const TraerRutina = lazy(() => import('./TraerRutina.tsx').then((m) => ({ default: m.TraerRutina })))
 const VACIO = { rutina: (): Rutina => ({ nombre: 'Rutina nueva', dias: [{ id: nuevoId(), nombre: 'Día 1', dia: 1, items: [] }] }), dieta: (): Dieta => ({ nombre: 'Dieta nueva', dias: [{ id: nuevoId(), nombre: 'Todos los días', cuando: 'siempre', comidas: [] }] }) }
@@ -44,14 +49,15 @@ export function EditorPlan({ tipo }: { tipo: Tipo }) {
 
 /** Lo que ve ahora el atleta. Modificarlo crea un borrador: lo aprobado nunca se edita. */
 function Vigente({ tipo }: { tipo: Tipo }) {
-  const { d, x, base } = useSujeto(), act = tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, [copia, ponC] = useState(false), [hoja, ponHoja] = useState(false), [menu, ponMenu] = useState(false), rut = tipo === 'rutina' && act ? act.contenido as Rutina : null, aqui = rut ? semanaBloque(rut, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), n1 = x.ficha.nombre.split(' ')[0]
+  const { d, x, base } = useSujeto(), act = tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, [copia, ponC] = useState(false), [hoja, ponHoja] = useState(false), [todo, ponTodo] = useState(false), [menu, ponMenu] = useState(false), rut = tipo === 'rutina' && act ? act.contenido as Rutina : null, aqui = rut ? semanaBloque(rut, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), n1 = x.ficha.nombre.split(' ')[0]
   const crear = async (contenido: Rutina | Dieta, motivo = '', hasta = tipo === 'rutina' ? finBloque(contenido as Rutina) : undefined) => { const id = nuevoId(); return await d.guardar('plan', id, x.id, { tipo, estado: 'borrador', version: 0, motivo, contenido, basadoEn: act?.id ?? null, creado: new Date().toISOString(), ...(hasta && { hasta }) }) ? id : null }
   const otros = d.atletas.flatMap((q) => { const p = tipo === 'rutina' ? q.rutina : q.dieta; return p && q.id !== x.id ? [{ id: q.id, nombre: p.contenido.nombre, detalle: `${q.ficha.nombre}, ${q.ficha.fase}`, c: p.contenido }] : [] })
   const deNuevo = (c: Rutina | Dieta) => tipo === 'rutina' ? desdeLunes(c as Rutina, hoy()) : c, sig = rut?.bloque && [sumar(finBloque(rut)!, 1), lunes(hoy())].sort().at(-1)!
   const opciones: [string, string, () => void][] = [
     ...x.planes.filter(p=>p.tipo===tipo&&p.estado==='anterior').sort((a,b)=>b.version-a.version).map(p=>['Recuperar versión '+p.version,p.contenido.nombre+'. Abre una copia como borrador para revisar.',()=>void crear(deNuevo(structuredClone(p.contenido)))] as [string,string,()=>void]),
     ...(rut && sig ? [['Preparar el siguiente bloque', `Parte de este y empieza el ${corta(sig)}. Cambias lo que quieras.`, () => void crear(desdeLunes(rut, hoy(), sig))] as [string, string, () => void]] : []),
-    tipo === 'rutina' ? ['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] : ['Traer una dieta de Excel', 'Tu plan nutricional, con los siete días.', () => ponHoja(true)],
+    tipo === 'rutina' ? ['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] as [string, string, () => void] : ['Traer una dieta de Excel', 'Tu plan nutricional, con los siete días.', () => ponHoja(true)],
+    ...(tipo === 'rutina' ? [['Traer una planificación completa', 'Gimnasio, carrera, natación, pruebas y menú, desde un archivo JSON, Excel o CSV.', () => ponTodo(true)] as [string, string, () => void]] : []),
     ...d.plantillas.flatMap((p) => p.tipo === tipo ? [[p.nombre, 'Tu plantilla.', () => void crear(deNuevo(p.contenido))] as [string, string, () => void]] : []),
     ...(otros.length ? [[`Copiar la de otro atleta`, 'Y la adaptas a su caso.', () => ponC(true)] as [string, string, () => void]] : []),
     ...(rut ? [['Preparar una descarga', 'La de ahora con un 40 % menos de series y más margen.', () => void crear(descarga(rut), 'Semana de descarga: menos series y más margen para recuperar.')] as [string, string, () => void]] : []),
@@ -65,6 +71,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
         </div></header>
         {rut && <Semanas r={rut} k={k} pon={ponK} hoy={aqui} />}
         {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}<br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span></li>)}</ul></section>)}</div>}
+        {rut && !!rut.otras?.length && <section className="pila junta"><h2>Otras sesiones</h2><ul className="lista">{[...rut.otras].sort((a, b) => (a.dia ?? 9) - (b.dia ?? 9)).map((s) => { const p = pautaEn(s, rut.bloque ? k + 1 : null); return <li key={s.id} style={{ padding: '10px 0' }}><b>{s.nombre}</b>{s.dia && <span className="suave">, {DIAS[s.dia - 1]!.toLowerCase()}{s.hora && ` a las ${s.hora}`}</span>}<br /><span className="suave chica num">{p.libre ? 'Esta semana no toca' : resumenPauta(p, s.modalidad) || (p.minutos ? `${p.minutos} min` : '')}</span></li> })}</ul></section>}
         {act && tipo === 'dieta' && <AjusteDatos dieta={act.contenido as Dieta} crear={(c, m) => void crear(c, m, act.hasta)} />}
         {act && tipo === 'dieta' && <MenuActivo dieta={act.contenido as Dieta} />}
         {act && tipo === 'dieta' && modoDe(act.contenido as Dieta) !== 'cerrada' && <Excepciones />}
@@ -72,6 +79,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
       </div>
       {copia && <Selector titulo={`Copiar una ${tipo}`} op={otros} elegir={(id) => void crear(deNuevo(otros.find((o) => o.id === id)!.c))} cerrar={() => ponC(false)} />}
       {menu && <Dialogo titulo={`${act ? 'Otra' : 'Crear la'} ${tipo}`} cerrar={() => ponMenu(false)}><p className="suave">Siempre se crea un borrador. {n1} no ve nada hasta que lo apruebes.</p><div className="opciones">{opciones.map(([t, q, hacer]) => <button key={t} type="button" onClick={() => { ponMenu(false); hacer() }}><b>{t}</b><span className="suave chica">{q}</span></button>)}</div></Dialogo>}
+      {todo && <Suspense><TraerPlan cerrar={() => ponTodo(false)} /></Suspense>}
       {hoja && <Suspense>{tipo === 'rutina' ? <TraerRutina cerrar={() => ponHoja(false)} crear={crear} /> : <TraerDieta cerrar={() => ponHoja(false)} crear={crear} />}</Suspense>}
     </Lamina>
   )
@@ -104,7 +112,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
   useEffect(() => { const f = () => { if (vivo.current.sucio && !vivo.current.cerrado) void guardar() }; addEventListener('pagehide', f); return () => { removeEventListener('pagehide', f); f() } }, [guardar])
   const cs = useMemo(() => [...diferencias(base, c, plan.tipo, d.ejercicios, d.alimentos), ...(base && (act?.hasta ?? '') !== hasta ? [hasta ? `Dura hasta el ${corta(hasta)}` : 'Sin fecha de fin'] : [])], [base, c, plan.tipo, d.ejercicios, d.alimentos, act?.hasta, hasta])
   const aprobar = async () => { ponO(true); vivo.current.cerrado = true; if (await guardar(cs.slice(0, 60).map((q) => q.slice(0, 300))) && await d.aprobar(plan.id)) avisarEnvio(`${plan.tipo === 'rutina' ? 'Rutina' : 'Dieta'} aprobada. ${plan.tipo === 'rutina' && act && (c as Rutina).bloque && (c as Rutina).bloque!.inicio > hoy() ? `${n1} la empieza el ${corta((c as Rutina).bloque!.inicio)}` : `${n1} ya la tiene`}.`); else { vivo.current.cerrado = false; ponO(false) } }
-  const lleno = plan.tipo === 'rutina' ? (c as Rutina).dias.some((q) => q.items.length) : (c as Dieta).dias.some((q) => ((q.libre || modoDe(c as Dieta) !== 'cerrada') && q.meta) || q.comidas.some((m) => m.items.length || m.libre)), falta = !lleno ? 'Añade contenido antes de aprobar' : motivo.trim().length < 8 ? 'Escribe el motivo para aprobar' : base && !cs.length ? 'Todavía no hay cambios' : ''
+  const lleno = plan.tipo === 'rutina' ? (c as Rutina).dias.some((q) => q.items.length) || !!(c as Rutina).otras?.length : (c as Dieta).dias.some((q) => ((q.libre || modoDe(c as Dieta) !== 'cerrada') && q.meta) || q.comidas.some((m) => m.items.length || m.libre)), falta = !lleno ? 'Añade contenido antes de aprobar' : motivo.trim().length < 8 ? 'Escribe el motivo para aprobar' : base && !cs.length ? 'Todavía no hay cambios' : ''
   const irADecidir = () => { decision.current?.scrollIntoView({ behavior: desliza(), block: 'start' }); decision.current?.querySelector('textarea')?.focus({ preventScroll: true }) }
   return (
     <Lamina titulo={`Borrador de ${plan.tipo}`} ancho={1480} pie={<div className="fila"><span className="crece suave chica" role="status">{guardado ? 'Borrador guardado.' : 'Guardando.'} {cs.length ? `${cs.length} ${cs.length === 1 ? 'cambio' : 'cambios'}` : 'Sin cambios'}</span><button type="button" className="boton chico" onClick={irADecidir}>Revisar y aprobar</button></div>}>
@@ -221,11 +229,13 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
           <li key={i.id}><div className="fila con-camara"><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : i.id)}><FotoEj ej={ej} /><span className="crece"><b>{ej?.nombre ?? 'Ejercicio retirado'}</b><br /><span className="suave num chica">{resumenItem(q)}, descanso {i.descanso} s</span>{q.tecnica && <span className="oro chica"><br />{TECNICAS[q.tecnica.tipo].nombre}</span>}</span><span className="abre-fila"><span>{a ? 'Cerrar' : 'Cambiar'}</span><Trazo n="delante" /></span></button><button type="button" className="camara" aria-pressed={!!q.video} aria-label={`Pedir vídeo de ${ej?.nombre ?? 'este ejercicio'}`} onClick={() => video(i)}><Trazo n="camara" /></button></div>
             {a && <div id="pauta-activa" className="pila detalle"><Pauta key={k} p={pautaDe(i, k)} pon={(p) => pp(i, p)} bloque={!!c.bloque} />
               {c.bloque && <p className="suave chica num">{c.bloque.semanas.map((_, w) => { const h = itemEn(i, w); return `S${w + 1}: ${h.series ? `${h.series} × RIR ${[...new Set(h.pauta.map(textoRir))].join('/')}${h.tecnica ? ` ${TECNICAS[h.tecnica.tipo].corto}` : ''}` : 'nada'}` }).join('. ')}.</p>}
-              <div className="ajustes"><Ajuste nombre="Descanso" u="s" v={i.descanso} paso={15} max={600} alCambiar={(descanso) => pi(i.id, { descanso })} /></div>
+              <div className="ajustes"><Ajuste nombre="Descanso" u="s" v={i.descanso} paso={15} max={600} alCambiar={(descanso) => pi(i.id, { descanso })} /></div><PautaEscrita key={'e' + k} i={q} pon={(p) => pp(i, p)} tecnico={!!i.tecnico} ponTecnico={(v) => pi(i.id, { tecnico: v || undefined })} original={i.textos?.[Math.min(k, i.textos.length - 1)]} />
               <label className="campo"><span>Nota para el atleta</span><input value={i.nota ?? ''} maxLength={400} onChange={(e) => pi(i.id, { nota: e.target.value || undefined })} /></label>{notaNoCuadra(q) && <p className="ojo-con">La nota habla de {notaNoCuadra(q)!.nota} series y {c.bloque ? `la semana ${k + 1}` : 'la pauta'} tiene {notaNoCuadra(q)!.toca}. Se le avisa de que mandan las series de la semana. Mejor deja en la nota solo la técnica.</p>}
               <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => ponB(i.id)}>Cambiar ejercicio</button><button type="button" className="boton chico" aria-label="Subir en el orden" disabled={!z} onClick={() => pd({ items: mover(dia.items, z, z - 1) })}><Trazo n="arriba" /></button><button type="button" className="boton chico" aria-label="Bajar en el orden" disabled={z + 1 === dia.items.length} onClick={() => pd({ items: mover(dia.items, z, z + 1) })}><Trazo n="abajo" /></button><button type="button" className="boton chico peligro" onClick={() => pd({ items: dia.items.filter((q) => q.id !== i.id) })}>Quitar</button></div></div>}</li>) })}</ol>
         <div className="fila envuelve"><button type="button" className="boton" disabled={dia.items.length >= 20} onClick={() => ponB('nuevo')}>Añadir ejercicio</button>{c.dias.length > 1 && <button type="button" className="enlace" onClick={() => { pon({ ...c, dias: c.dias.filter((q) => q.id !== dia.id) }); ponS('') }}>Quitar este día</button>}</div>
+        {dia.items.length > 0 && <VariantesDia key={dia.id} dia={dia} pon={(variantes) => pd({ variantes })} />}
       </>}</div>
+      <OtrasSesiones r={c} pon={pon} k={k} n={n} sigue={sigue} />
       {busca && <Selector titulo={busca === 'nuevo' ? 'Añadir ejercicio' : 'Cambiar ejercicio'} op={orden} filtra={(q) => buscarEjercicios(q, d.ejercicios.values()).map((e) => e.id)} foto={(id) => <FotoEj ej={d.ejercicios.get(id)} />} elegir={elegir} cerrar={() => ponB(null)} />}
     </section>
   )

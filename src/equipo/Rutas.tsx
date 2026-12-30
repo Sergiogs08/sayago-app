@@ -31,7 +31,7 @@ export default function Rutas() {
       <Route path="/equipo/revisar"><Revisar /></Route>
       <Route path="/equipo/jornada"><Jornada /></Route>
       <Route path="/equipo/nutricion"><Nutricion /></Route>
-      <Route path="/equipo/:id/:que?/:sub?">{(p: { id?: string; que?: string; sub?: string }) => <Atleta key={p.id} id={p.id!} que={p.que} sub={p.sub} />}</Route>
+      <Route path="/equipo/:id/:que?/:sub?/:mas?">{(p: { id?: string; que?: string; sub?: string; mas?: string }) => { const de = (q?: string) => { try { return q && decodeURIComponent(q) } catch { return q } }; return <Atleta key={p.id} id={p.id!} que={p.que} sub={de(p.sub)} mas={de(p.mas)} /> }}</Route>
       <Route path="/estudio"><Oficio /></Route>
       <Route path="/mensajes/:id?">{(p: { id?: string }) => <Mensajes id={p.id} />}</Route>
       <Route path="/biblioteca"><Biblioteca /></Route>

@@ -1,3 +1,4 @@
+import { conModulo } from '../dominio/vista.ts'
 import { conPruebas, esMulti } from '../dominio/deporte/agenda.ts'
 import { Seguimiento } from '../atleta/Seguimiento.tsx'
 import { Guia } from './Guia.tsx'
@@ -225,7 +226,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA.filter(([r]) => !suyo || (r === '/dieta' ? conModulo(suyo.ficha, 'nutricion') || !!suyo.dieta : r === '/arena' ? conModulo(suyo.ficha, 'arena') : r === '/entreno' ? conModulo(suyo.ficha, 'gimnasio') || !!suyo.rutina : true))).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota abajo t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>

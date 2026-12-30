@@ -1,6 +1,6 @@
 import type { Expediente } from '../analisis.ts'
-import { corta, diasEntre, lunes, num, sumar } from '../fechas.ts'
-import { choques, cumple } from './agenda.ts'
+import { corta, diasEntre, diaSemana, lunes, num, sumar } from '../fechas.ts'
+import { choques, cumple, semanaPlan } from './agenda.ts'
 import { partes, salto, semanasCarga } from './carga.ts'
 import { mod } from './modalidades.ts'
 import { diceMargen, fechaDe, mejorQue, resumen } from './pruebas.ts'
@@ -32,6 +32,7 @@ export function avisosCarga(x: Expediente, ref: string): AvisoCarga[] {
   const mol = x.dias.filter((d) => d.molestia && d.fecha > desde(14) && d.fecha <= ref); if (mol.length >= 2) pon({ id: `molestias:${mol.at(-1)!.fecha}`, tipo: 'molestias', t: 'Molestias repetidas', q: `${mol.length} días con molestias en dos semanas. Pregúntale antes de mantener lo exigente.`, de: mol.map((d) => corta(d.fecha)), ir: 'seguimiento', peso: 80 })
   const c = cumple(x, desde(14), desde(1)), imp = c.faltan.filter((q) => q.toca.importante && q.toca.tipo === 'deporte'); if (imp.length >= 2) pon({ id: `faltan:${imp.at(-1)!.fecha}`, tipo: 'faltan', t: `${imp.length} sesiones sin hacer en dos semanas`, q: 'Solo cuenta lo previsto, sin lo que sustituye una variante ni las complementarias.', de: imp.map((q) => `${corta(q.fecha)}: ${q.toca.nombre}`), ir: 'calendario', peso: 55 })
   for (const q of choques(x, ref, sumar(ref, 21))) pon({ id: `choque:${q.tipo}:${q.de.map((e) => e.id).join('+')}`.slice(0, 150), tipo: 'choque', t: q.tipo === 'muchos' ? 'Demasiados ensayos en una semana' : 'Ensayos muy juntos', q: q.texto, de: q.de.map((e) => `${corta(e.fecha)}${e.hora ? `, ${e.hora}` : ''}: ${e.nombre}`), ir: 'calendario', peso: 75 })
+  const sem = x.rutina ? semanaPlan(x.rutina.contenido, sumar(ref, -1)) : null, toca = x.ficha.deporte?.revisiones?.find((k) => sem !== null && (k === sem ? diaSemana(ref) >= 6 : k === sem - 1)); if (toca) pon({ id: `bloque:${x.rutina!.id}:${toca}`, tipo: 'revisar', t: `Toca revisar el bloque: semana ${toca}`, q: 'Es una de las semanas que marcaste para revisarlo a fondo: referencias, marcas y carga.', de: [`Semana ${toca} del bloque`], ir: 'calendario', peso: 58 })
   const sin = partes(x.sesiones, x.actividades, desde(13), ref).filter((p) => p.falta.length); if (sin.length >= 3) pon({ id: `sin-datos:${lunes(ref)}`, tipo: 'sin-datos', t: `${sin.length} sesiones sin duración o esfuerzo`, q: 'La carga de esos días se queda corta. No se rellena con estimaciones.', de: sin.map((p) => `${corta(p.fecha)}: ${p.nombre}, falta ${p.falta.join(' y ')}`), ir: 'carga', peso: 30 })
   return out.sort((a, b) => b.peso - a.peso)
 }

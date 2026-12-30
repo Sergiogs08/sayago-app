@@ -174,7 +174,7 @@ export function interpreta(crudo: unknown, o: { atletaId: string; ejercicios: It
   } else if (crudo.consejos) guarda('consejos', crudo.consejos)
 
   // ——— Seguimiento ———
-  const deporte: Partial<Deporte> = { modulos: ['gimnasio', 'deporte', ...(convs.size ? ['pruebas' as const] : []), 'carga', ...(dieta ? ['nutricion' as const] : []), 'medidas'], disciplinas: [...new Set<IdModalidad>([...(dias.length ? ['musculacion' as const] : []), ...otras.map((s) => s.modalidad)])] }; let metas: Atleta['metas']
+  const deporte: Partial<Deporte> = { modulos: ['gimnasio', 'deporte', ...(convs.size ? ['pruebas' as const] : []), 'carga', ...(dieta ? ['nutricion' as const] : []), 'medidas', 'arena'], disciplinas: [...new Set<IdModalidad>([...(dias.length ? ['musculacion' as const] : []), ...otras.map((s) => s.modalidad)])] }; let metas: Atleta['metas']
   if (esO(crudo.seguimiento)) {
     const s = crudo.seguimiento; sobra(s, ['inicioDiario', 'semanasDeRegistro', 'metasParaRevisar', 'campos', 'sesiones', 'revision', 'controles', 'medidas', 'fotos', 'revisionesDelBloque'], 'Seguimiento')
     const ini = /^\d{4}-\d\d-\d\d/.exec(String(s.inicioDiario ?? ''))?.[0], n = Number(s.semanasDeRegistro) || Number(/\d+/.exec(enTexto(s.semanasDeRegistro))?.[0] ?? 0); if (ini && n > 0) deporte.seguimiento = { inicio: ini, semanas: Math.min(104, n) }; else if (s.inicioDiario || s.semanasDeRegistro) duda('Seguimiento', 'No entiendo cuándo empieza o cuánto dura el registro.', { inicioDiario: s.inicioDiario, semanasDeRegistro: s.semanasDeRegistro })

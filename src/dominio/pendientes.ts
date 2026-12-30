@@ -1,3 +1,5 @@
+import { conPruebas, esMulti } from './deporte/agenda.ts'
+import { avisosCarga } from './deporte/avisos.ts'
 import type { Expediente } from './analisis.ts'
 import { corta, diasEntre, hace, iso, num } from './fechas.ts'
 import { enPausa, MOTIVOS, reciente, semanasPerdidas, tramo } from './pausas.ts'
@@ -12,7 +14,7 @@ import { diasDesde, ESPERA, estadoCorreccion, evaluacionDe, fichaTecnica, porCor
 import type { Ejercicios } from './analisis.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'video' | 'reevaluar' | 'cobro' | 'renovar' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
+export type ClasePendiente = 'carga' | 'video' | 'reevaluar' | 'cobro' | 'renovar' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string; /** qué lo provoca: apartado esto, si pasa otra cosa vuelve a salir */ huella: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -75,10 +77,12 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     }
     // Una persona sin plan es una sola cosa que hacer, no una por plan. Con el cuestionario por leer, eso va antes; sin cuestionario no se le puede preparar nada, así que no corre tanta prisa.
     if (faltan.length && !leer) { const ya = x.inicial?.enviada, lleva = Math.max(0, diasEntre(ya ? iso(new Date(ya)) : x.ficha.alta, ref)); add('sin-plan', faltan.length > 1 ? 'plan' : faltan[0]!, ya ? 78 + Math.min(14, lleva * 2) : 52 + Math.min(20, lleva * 2), `Sin ${faltan.join(' ni ')}`, `Cliente desde ${hace(x.ficha.alta, ref)}. ${ya ? 'Ya ha respondido el cuestionario.' : 'Todavía no ha respondido el cuestionario.'}`, `/${faltan[0]}`) }
+    // quien entrena más de un deporte: lo que dicen su carga y sus marcas. Como mucho dos, las que más pesan
+    if (esMulti(x) || conPruebas(x)) for (const a of avisosCarga(x, ref).filter((q) => q.peso >= 55 && !vista(`rad:carga:${q.id}`.slice(0, 80))).slice(0, 2)) add('carga', a.id, a.peso, a.t, a.q, `/${a.ir}`)
     // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.
     const desde = [x.rutina?.aprobado, x.dieta?.aprobado].filter((q): q is string => !!q).map((q) => iso(new Date(q))).sort()[0]
     if (desde) {
-      const ult = [x.sesiones.at(-1)?.fecha, x.dias.findLast((q) => anotado(q) > 0 || Object.values(q.comidas).some(Boolean) || Object.keys(q.extras ?? {}).length)?.fecha, desde, x.pausas.findLast((p) => p.hasta < ref)?.hasta].filter((q): q is string => !!q).sort().at(-1)!
+      const ult = [x.sesiones.at(-1)?.fecha, x.actividades?.at(-1)?.fecha, x.dias.findLast((q) => anotado(q) > 0 || Object.values(q.comidas).some(Boolean) || Object.keys(q.extras ?? {}).length)?.fecha, desde, x.pausas.findLast((p) => p.hasta < ref)?.hasta].filter((q): q is string => !!q).sort().at(-1)!
       const n = diasEntre(ult, ref), escrito = ms.findLast((m) => m.autorId === yo)
       if (n >= SILENCIO && !parado && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes', ult)
     }

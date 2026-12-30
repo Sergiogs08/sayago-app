@@ -3,15 +3,16 @@ import { cargaDe, diasFijos, entrenada, planDeHoy, rutinaVigente, series, type E
 import { itemEn, semanaBloque } from '../bloque.ts'
 import { diasEntre, diaSemana, iso, lunes, sumar } from '../fechas.ts'
 import { enPausa } from '../pausas.ts'
+import { conModulo } from '../vista.ts'
 import { mod, type IdModalidad } from './modalidades.ts'
 import { valores, type Datos, type Valor } from './referencias.ts'
 import { minutosPauta, pautaEn } from './tramos.ts'
 import type { Actividad, Ajuste, Autorizacion, PautaSesion, SesionDeporte, Variante } from './tipos.ts'
 
 /** ¿Lleva algo más que gimnasio? De esto depende que vea la agenda de varias sesiones o la app de siempre. */
-export const esMulti = (x: Pick<Expediente, 'ficha' | 'rutina' | 'actividades' | 'ajustes'>) => !!x.rutina?.contenido.otras?.length || !!x.ficha.deporte?.modulos.includes('deporte') || x.actividades.length > 0 || x.ajustes.some((a) => a.accion === 'anadir')
+export const esMulti = (x: Pick<Expediente, 'ficha' | 'rutina' | 'actividades' | 'ajustes'>) => !!x.rutina?.contenido?.otras?.length || conModulo(x.ficha, 'deporte') || (x.actividades?.length ?? 0) > 0 || !!x.ajustes?.some((a) => a.accion === 'anadir')
 /** Con qué pruebas se mide */
-export const conPruebas = (x: Pick<Expediente, 'ficha' | 'convocatorias'>) => x.convocatorias.some((c) => !c.archivada) || !!x.ficha.deporte?.modulos.includes('pruebas')
+export const conPruebas = (x: Pick<Expediente, 'ficha' | 'convocatorias'>) => !!x.convocatorias?.some((c) => !c.archivada) || conModulo(x.ficha, 'pruebas')
 
 const plan = (x: Pick<Expediente, 'planes'>, id: string | null) => id ? x.planes.find((p) => p.id === id && p.tipo === 'rutina') as (Plan<Rutina> & { id: string }) | undefined : undefined
 /** Semana del bloque a la que pertenece una fecha: 1 la primera. Sin bloque, o fuera de él, null. */

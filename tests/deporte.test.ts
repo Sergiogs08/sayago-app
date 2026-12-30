@@ -1,3 +1,4 @@
+import { leeTramos } from '../src/dominio/deporte/lee.ts'
 import { describe, expect, test } from 'vitest'
 import { diceTiempo, equivale, escribeTiempo, leeTiempo, mediana, regularidad, ritmo } from '../src/dominio/deporte/tiempo.ts'
 import { aPiscina, despliega, diceTramo, metrosDe, pautaEn } from '../src/dominio/deporte/tramos.ts'
@@ -97,4 +98,11 @@ describe('dos móviles a la vez', () => {
   })
   test('revisar una marca es del preparador', () => { const v = marca({ visto: { at: '', valida: true } }); expect(conVisto(null, v, 'atleta').visto).toBeUndefined(); expect(conVisto(v, { ...v, nota: 'x' }, 'atleta').visto).toBeDefined(); expect(conVisto(v, { ...v, valor: 11 }, 'atleta').visto).toBeUndefined() })
   test('lo que no tiene sentido no entra', () => { expect(() => validar('referencia', { clave: 'P', nombre: '', unidad: 's', fuente: { tipo: 'manual' }, valor: -4, creada: '2027-01-01' })).toThrow(); expect(() => validar('ajuste', { fecha: '2027-01-01', accion: 'mover', sesionId: 'a', motivo: '', creado: '2027-01-01' })).toThrow(); expect(validar('actividad', { ...act(), sobra: 1 })).not.toHaveProperty('sobra') })
+})
+describe('lo que se escribe se entiende', () => {
+  const lee = (t: string) => { const r = leeTramos(t, 'principal'); return r.tramos.map((q) => diceTramo(q)).join(' | ') + (r.dudas.length ? ' DUDA' : '') }
+  test.each([
+    ['30 minutos de carrera continua a RPE 3', '30 min de carrera continua, a RPE 3'], ['3.000 m controlados', '3.000 m controlados'], ['1.500 m cronometrados', '1.500 m cronometrados'], ['5×(2 minutos corriendo + 1 minuto caminando)', '5 vueltas de (2 min corriendo + 1 min caminando)'], ['2×(3×50 metros)', '2 vueltas de (3 × 50 m)'], ['6×50 metros a RPE 5–6', '6 × 50 m, a RPE 5–6'], ['4×100 metros alternando intensidades', '4 × 100 m alternando intensidades'],
+    ['5×400 m a P + 3 s con 90 s de recuperación andando', '5 × 400 m, a P + 3, con 1:30 en movimiento de recuperación'], ['6×300 m a P × 0,75 con 2 min andando', '6 × 300 m, a P × 0,75, con 2:00 en movimiento de recuperación'], ['3×600 a 1,5 × P', '3 × 600 m, a 1,5 × P'], ['4×50 m crol a T100 / 2 + 6 s, descanso 30 s', '4 × 50 m crol, a T100 / 2 + 6, con 30 s de recuperación'], ['4×600 m a 1,5 × P + 2×200 m', '4 × 600 m, a 1,5 × P | 2 × 200 m'], ['Rodaje libre por sensaciones', 'Rodaje libre por sensaciones DUDA'],
+  ])('%s', (t, q) => expect(lee(t)).toBe(q))
 })

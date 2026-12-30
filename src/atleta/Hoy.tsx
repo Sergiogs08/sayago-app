@@ -32,7 +32,7 @@ import { Come } from './Come.tsx'
 import { Cifra, Escala, Pasos, Peso } from './MiDia.tsx'
 import { cuando } from './Medidas.tsx'
 import { ejecucion, ESCALAS, parcial, proximoControl } from '../dominio/seguimiento.ts'
-import { REGISTROS, registrosDe, type Registro } from '../dominio/vista.ts'
+import { conModulo, REGISTROS, registrosDe, type Registro } from '../dominio/vista.ts'
 import { Mas, useDetalle } from '../ui/vista.tsx'
 import { Cartelon } from '../ui/Cartelon.tsx'
 import { Instrumento } from './Instrumento.tsx'
@@ -80,7 +80,7 @@ export function Hoy() {
   const turno = r && sesionDeTurno(r, f, abierta?.diaId, hecha?.diaId, ya), proximo = turno?.cuando === 'proxima' ? { nombre: r!.dias.find((q) => q.id === turno.id)!.nombre, fecha: turno.fecha! } : null
   // lo que se anota hoy, en una sola lista: por la mañana manda cómo se ha dormido y el peso; después, la comida y el agua
   const amp = d.ampliado(x.id), control = proximoControl(x, f), metas = x.ficha.metas, hechas = comidas?.comidas.filter((q) => dd?.comidas[q.id]).length ?? 0
-  const estado = ESCALAS.filter(([k]) => dd?.[k] !== undefined).length, regs = registrosDe(x.ficha, pref.registros, hora, amp), nutre = x.ficha.servicio !== 'entreno' || !!x.dieta
+  const estado = ESCALAS.filter(([k]) => dd?.[k] !== undefined).length, regs = registrosDe(x.ficha, pref.registros, hora, amp, f), nutre = conModulo(x.ficha, 'nutricion') && (x.ficha.servicio !== 'entreno' || !!x.dieta)
   const REG: Record<Registro, { v: string | null; q: string; di?: string; hace?: () => void; pct?: number | undefined }> = {
     peso: { v: dd?.peso ? `${num(dd.peso, 2)} kg` : null, q: 'En ayunas' }, sueno: { v: dd?.sueno == null ? null : `${num(dd.sueno)} h`, q: metas?.sueno ? `Objetivo, ${num(metas.sueno)} h` : 'Horas dormidas' },
     agua: { v: dd?.agua ? `${num(dd.agua, 2)} l` : null, q: metas?.agua ? `+ 250 ml, de ${num(metas.agua, 1)} l` : '+ 250 ml', di: 'Beber 250 ml de agua', hace: () => void agua(), pct: metas?.agua ? (dd?.agua ?? 0) / metas.agua : undefined },
