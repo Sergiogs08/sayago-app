@@ -80,7 +80,7 @@ export function cargaDe(x: Pick<Expediente, 'dias'>, e?: Ejercicio): Carga {
 /** Kilos movidos. La ayuda de una máquina no se levanta: no suma. */
 export const kilosDe = (xs: Serie[], ej: Ejercicios) => xs.reduce((a, z) => conAyuda(ej.get(z.ejercicioId)) ? a : a + z.kg * (z.reps + (z.extra ?? 0)), 0)
 /** Una serie, dicha sin que se confunda con «series × repeticiones» */
-export const textoSerie = (s: Pick<Serie, 'kg' | 'reps'>, e?: Ejercicio) => { const kg = `${num(s.kg, 2)}\u00a0kg`, por = `\u00a0×\u00a0${s.reps}`; return conAyuda(e) ? `${kg} de ayuda${por}` : e?.equipo !== 'peso corporal' ? kg + por : s.kg ? `+${kg}${por}` : `${s.reps}\u00a0reps` }
+export const textoSerie = (s: Pick<Serie, 'kg' | 'reps' | 'seg'>, e?: Ejercicio) => { if (s.seg) return s.kg ? `${num(s.kg, 2)}\u00a0kg\u00a0×\u00a0${s.seg}\u00a0s` : `${s.seg}\u00a0s`; const kg = `${num(s.kg, 2)}\u00a0kg`, por = `\u00a0×\u00a0${s.reps}`; return conAyuda(e) ? `${kg} de ayuda${por}` : e?.equipo !== 'peso corporal' ? kg + por : s.kg ? `+${kg}${por}` : `${s.reps}\u00a0reps` }
 /** Estimación de 1RM (Epley con repeticiones en reserva; una sola al fallo es ella misma). Es una referencia para comparar series, no una medida. */
 export const rmEstimado = (s: Pick<Serie, 'kg' | 'reps' | 'rir'>, c = TAL) => { const kg = c.de(s.kg), n = s.reps + Math.min(s.rir ?? 0, 5); return kg <= 0 ? 0 : n <= 1 ? kg : kg * (1 + n / 30) }
 
@@ -91,14 +91,16 @@ function sumarVolumen(v: Volumen, ej: Ejercicio | undefined, n: number) {
   ej?.primarios.forEach((m) => { v[m] += n })
   ej?.secundarios.forEach((m) => { v[m] += n / 2 })
 }
+/** ¿Cuenta como serie de trabajo? Lo técnico no, y lo que se queda muy lejos del límite tampoco: RIR de más de 4 o RPE por debajo de 6 */
+export const esVolumen = (x: Pick<Serie, 'rir' | 'rpe' | 'tec'>) => !x.tec && (x.rpe !== undefined ? x.rpe >= 6 : (x.rir ?? 0) <= 4)
 export function volumenHecho(ss: Sesion[], ej: Ejercicios): Volumen {
   const v = vacio()
-  for (const s of ss) for (const x of series(s)) if ((x.rir ?? 0) <= 4) sumarVolumen(v, ej.get(x.ejercicioId), 1)
+  for (const s of ss) for (const x of series(s)) if (esVolumen(x)) sumarVolumen(v, ej.get(x.ejercicioId), 1)
   return v
 }
 export function volumenPrevisto(r: Rutina, ej: Ejercicios): Volumen {
   const v = vacio()
-  for (const d of r.dias) for (const i of d.items) if (i.rir <= 4) sumarVolumen(v, ej.get(i.ejercicioId), i.series)
+  for (const d of r.dias) for (const i of d.items) if (!i.tecnico && i.rir <= 4) sumarVolumen(v, ej.get(i.ejercicioId), i.series)
   return v
 }
 export type Nivel = 'nada' | 'bajo' | 'rango' | 'alto' | 'libre'
@@ -128,9 +130,9 @@ export const ultimaVez = (ss: (Sesion & { id: string })[], ejercicioId: string, 
 
 /** Con qué se rellena la serie n: lo que se hizo en esa misma serie la última vez. Sin historial, lo de hoy o lo que pide el plan. */
 export function valoresSerie(item: ItemRutina, previa: Previa | null, n: number, deHoy: Serie[]): Pick<Serie, 'reps' | 'rir'> & { kg: number | null } {
-  const ps = seriesDe(item), p: SeriePauta = ps[Math.min(n, ps.length - 1)] ?? item, s = previa?.series[Math.min(n, previa.series.length - 1)], a = deHoy.at(-1), pa = ps[Math.min(n - 1, ps.length - 1)]
-  if (s) return { kg: s.kg, reps: s.reps, rir: s.rir }
-  return a && (!pa || mismoRango(pa, p)) ? { kg: a.kg, reps: a.reps, rir: a.rir } : { kg: a?.kg ?? null, reps: p.repMin, rir: p.rir }
+  const ps = seriesDe(item), p: SeriePauta = ps[Math.min(n, ps.length - 1)] ?? item, sg = (q: Serie | undefined) => p.seg ? q?.seg ?? p.seg[0] : q!.reps, s = previa?.series[Math.min(n, previa.series.length - 1)], a = deHoy.at(-1), pa = ps[Math.min(n - 1, ps.length - 1)]
+  if (s) return { kg: s.kg, reps: sg(s), rir: s.rir }
+  return a && (!pa || mismoRango(pa, p)) ? { kg: a.kg, reps: sg(a), rir: a.rir } : { kg: a?.kg ?? null, reps: p.seg ? p.seg[0] : p.repMin, rir: p.rir }
 }
 
 /** Fuerza de una serie solo con lo levantado (kg y repeticiones), sin contar el RIR, que es una apreciación */
@@ -148,7 +150,8 @@ export function mejorMarca(ss: Sesion[], ejercicioId: string, c = TAL, salvo?: s
 }
 /** Hay marca nueva con más peso que nunca o con una serie mejor que la mejor. La primera vez no cuenta. */
 export function superaMarca(ss: Sesion[], s: Serie, c = TAL): { antes: Serie; tipo: 'peso' | 'serie' } | null {
-  const otras = ss.flatMap(series).filter((q) => q.ejercicioId === s.ejercicioId && q.id !== s.id && q.at < s.at)
+  if (s.tec || s.seg) return null
+  const otras = ss.flatMap(series).filter((q) => q.ejercicioId === s.ejercicioId && q.id !== s.id && q.at < s.at && !q.seg)
   if (!otras.length) return null
   const antes = otras.reduce((a, b) => fuerzaDe(b, c) > fuerzaDe(a, c) ? b : a)
   if (fuerzaDe(s, c) > fuerzaDe(antes, c) + 1e-6) return { antes, tipo: 'serie' }

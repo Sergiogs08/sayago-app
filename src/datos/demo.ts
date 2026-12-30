@@ -9,6 +9,7 @@ import type { Atleta, Clase, Contenidos, Dia, Dieta, ItemRutina, Musculo, Plan, 
 
 /** Datos inventados. Ninguna persona, medida o historia es real. */
 import { PREPARADOR } from './demo-ids.ts'
+import { hibrido } from './demoHibrido.ts'
 import { MINI1, MINI2, MINI3 } from './demo-video/minis.ts'
 import corta1 from './demo-video/sentadilla-corta.webm?url'
 import honda from './demo-video/sentadilla-entera.webm?url'
@@ -91,7 +92,7 @@ interface Perfil { id: string; n: string; kg: number; fuerza: number; nivel: Atl
 const CADUCA: Record<string, number> = { a01: 24, a06: 5, a11: -2 }
 /** Series de muestra: el modelo en 3D de la app, sin ninguna persona real */
 export const MUESTRAS: Record<string, string> = { 'a01/muestra-1.webm': corta1, 'a01/muestra-2.webm': honda, 'a01/muestra-3.webm': press, 'a04/muestra-4.webm': press, 'a08/muestra-5.webm': honda, 'a08/muestra-6.webm': corta1 }
-export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensaje[] } {
+export function datosDemo(ref = hoy(), /** con la persona que prepara oposiciones */ conHibrido = false): { registros: Registro[]; mensajes: Mensaje[] } {
   const mensajes: Mensaje[] = []
   const w = (o: number) => ((diaSemana(ref) - 1 + o) % 7) + 1
   const P: Perfil[] = [
@@ -226,6 +227,7 @@ export function datosDemo(ref = hoy()): { registros: Registro[]; mensajes: Mensa
     if (p.id === 'a02') { valida('tec:sentadilla', 21, 'Profundidad estable en las cuatro series.'); lee('rir') }
   })
   estudioDemo(ref, ts, poner); cineDemo(ref, ts, poner, out)
+  if (conHibrido) out.push(...hibrido(ref))
   return { registros: out, mensajes }
 }
 /** Coaching Studio en marcha: un ciclo a medias en Marcos, otro cerrado en Elena y una serie sin mirar en Carmen */

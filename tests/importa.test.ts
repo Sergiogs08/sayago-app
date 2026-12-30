@@ -5,7 +5,7 @@ import { compara, huella, interpreta, NoVale, resuelve } from '../src/dominio/de
 import { despliega, metrosDe, pautaEn } from '../src/dominio/deporte/tramos.ts'
 import { validar } from '../src/dominio/validar.ts'
 import type { Expediente } from '../src/dominio/analisis.ts'
-import { muestra } from './muestras/bloque.ts'
+import { muestra } from '../src/datos/muestraBloque.ts'
 
 const EJERCICIOS = [...BASE, ...ESPECIFICOS], DUDOSOS = ['Avena sin gluten', 'Yogur griego', 'Pan sin gluten'].map((q) => `¿Qué alimento es «${q}»?`) // «sin gluten» nunca se da por bueno solo
 

@@ -9,7 +9,7 @@ type Vista = 'entrar' | 'invitacion' | 'recuperar'
 /** Los códigos viajan detrás de la almohadilla del enlace: el navegador no los envía a ningún servidor */
 const delEnlace = (): [Vista, string] => { const h = location.hash.slice(1); return h.startsWith('invitacion=') ? ['invitacion', h.slice(11)] : h.startsWith('acceso=') ? ['recuperar', h.slice(7)] : ['entrar', ''] }
 
-export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en las pruebas */ demo?: (rol: Usuario['rol']) => void; entrar: (u: Usuario) => void }) {
+export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en las pruebas */ demo?: (rol: Usuario['rol'] | 'opositor') => void; entrar: (u: Usuario) => void }) {
   const [[vista, inicial], ponV] = useState(delEnlace), [codigo, ponC] = useState(inicial), [correo, ponCorreo] = useState(''), [clave, ponClave] = useState('')
   const [error, ponE] = useState(''), [ocupado, ponO] = useState(false), [inv, ponInv] = useState<Awaited<ReturnType<typeof verInvitacion>>>(null)
   const limpio = codigo.replace(/[^A-Za-z0-9]/g, '')
@@ -42,7 +42,7 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
           <button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : vista === 'entrar' ? 'Entrar' : vista === 'invitacion' ? 'Crear cuenta' : 'Guardar y entrar'}</button>
           <div className="enlaces">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
         </form>}
-        {__DEMO__ && demo && <div className="fila"><button type="button" className="boton crece" onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>}
+        {__DEMO__ && demo && <div className="fila"><button type="button" className="boton crece" onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button><button type="button" className="boton crece" onClick={() => demo('opositor')}>Entrar como opositor</button></div>}
         <p className="legal"><EnlacePrivacidad r={inv?.responsable} /></p>
       </div>
     </main>

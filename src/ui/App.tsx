@@ -1,3 +1,4 @@
+import { conPruebas, esMulti } from '../dominio/deporte/agenda.ts'
 import { Seguimiento } from '../atleta/Seguimiento.tsx'
 import { Guia } from './Guia.tsx'
 import { createPortal } from 'react-dom'
@@ -5,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import type { Premio } from '../progreso/Gloria.tsx'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
-import { ATLETA_DEMO, PREPARADOR } from '../datos/demo-ids.ts'
+import { ATLETA_DEMO, HIBRIDO, PREPARADOR } from '../datos/demo-ids.ts'
 import { configurado, servidor, quienSoy, cerrarSesion, olvidarSesion } from '../datos/servidor.ts'
 import { hoy } from '../dominio/fechas.ts'
 import type { Usuario } from '../dominio/tipos.ts'
@@ -45,6 +46,7 @@ const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ defaul
 const traeArena = () => import('../arena/ui/Arena.tsx'), Arena = lazy(traeArena)
 const traeCine = () => import('../estudio/Cine.tsx'), traeTecnica = () => import('../estudio/Tecnica.tsx')
 const PaginaCine = lazy(() => traeCine().then((m) => ({ default: m.PaginaCine })))
+const SesionDeporte = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.SesionDeporte }))), NuevaActividad = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.NuevaActividad }))), Pruebas = lazy(() => import('../progreso/Pruebas.tsx').then((m) => ({ default: m.Pruebas }))), Carga = lazy(() => import('../progreso/Carga.tsx').then((m) => ({ default: m.Carga })))
 const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
 /** Con la app ya quieta se adelanta el código de Arena y del estudio: al tocarlos no hay pantalla en blanco */
 const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeArena(), traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
@@ -57,7 +59,8 @@ type Entrada = { modo: Modo; usuario: Usuario }
 const leerAcceso = () => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; return a && a.usuario.id + a.modo } catch { return null } }
 /** Salir nunca se queda esperando: cada paso tiene un tope y un fallo no detiene los demás */
 const comoMucho = (ms: number, p: Promise<unknown>) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, ms))])
-const usuarioDemo = (rol: Usuario['rol']): Usuario => rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
+const LLAVE_H = 'sayago-demo-h', conOpositor = () => localStorage.getItem(LLAVE_H) === '1' || /[?&]hibrido\b/.test(location.search)
+const usuarioDemo = (rol: Usuario['rol'] | 'opositor'): Usuario => rol === 'opositor' ? { id: HIBRIDO, rol: 'atleta', nombre: 'Noa Rivas', atletaId: HIBRIDO } : rol === 'preparador' ? { id: PREPARADOR, rol, nombre: 'Sergio Sayago', atletaId: null } : { id: ATLETA_DEMO, rol, nombre: 'Marcos Vidal', atletaId: ATLETA_DEMO }
 
 /** El lienzo de la estatua queda por debajo de todo y sobrevive a los cambios de pantalla */
 export function App() {
@@ -67,7 +70,7 @@ export function App() {
 function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
-    const m = __DEMO__ && a.modo === 'demo' ? await import('../datos/demo.ts') : undefined, s = await Almacen.abrir(a.modo, a.usuario, m?.datosDemo, m?.MUESTRAS)
+    const m = __DEMO__ && a.modo === 'demo' ? await import('../datos/demo.ts') : undefined, op = !!m && conOpositor(), s = await Almacen.abrir(a.modo, a.usuario, m && (op ? () => m.datosDemo(undefined, true) : m.datosDemo), m?.MUESTRAS, undefined, op ? 'sayago-demo-h1' : undefined)
     localStorage.setItem(ACCESO, JSON.stringify(a)); localStorage.removeItem('sayago-salida'); fijarAlmacen(s); ponAlmacen(s)
   }, [])
   const [fallo, errorLocal] = useState(false)
@@ -107,7 +110,7 @@ function Raiz() {
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
     if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda'); localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')) }
-    localStorage.removeItem('sayago-descanso'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
+    localStorage.removeItem('sayago-descanso'); localStorage.removeItem('sayago-crono'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
   // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes
   useEffect(() => {
@@ -140,7 +143,7 @@ function Raiz() {
   if (!listo) return <Lamina titulo="Cargando"><p role="status" className="suave tarda">Abriendo tu sesión</p></Lamina>
   if (fallo) return <Lamina titulo="Recuperar acceso"><h1>No se pudo abrir la sesión</h1><p>Comprueba la conexión y el espacio disponible. Conservamos los registros pendientes.</p><button className="boton principal" onClick={() => location.reload()}>Reintentar</button><button className="boton" onClick={() => errorLocal(false)}>Volver al acceso</button></Lamina>
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
-  if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
+  if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => { if (rol === 'opositor') localStorage.setItem(LLAVE_H, '1'); pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) } : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
   const vivo = practica?.a ?? almacen
   return <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} />
     {(practica || recorre) && <Suspense fallback={null}><Guiado key={practica?.n ?? 'aqui'} e={practica?.e ?? recorre!} real={almacen} practica={!!practica} repone={() => siembra(practica!.e, practica!.n)} cerrar={() => practica ? dejar() : ponRecorre(null)} /></Suspense>}</>
@@ -149,6 +152,8 @@ function Raiz() {
 type Destino = readonly [string, string, Icono_]
 const ATLETA: Destino[] = [['/hoy','Hoy','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
 function activa(ruta: string, r: string, prep: boolean) {
+  if (!prep && /^\/(pruebas|carga)(\/|$)/.test(ruta)) return r === '/seguimiento'
+  if (/^\/sesion(\/|$)/.test(ruta)) return r === '/hoy'
   const v = vistasDe(ruta, prep); if (v) return r === (ruta === '/estudio' && innerWidth >= 900 ? ruta : v.de)
   if (/^\/equipo\/[^/]+\/estudio/.test(ruta)) return r === '/estudio'
   if (ruta === '/equipo/jornada' || ruta === '/equipo/revisar') return r === '/equipo'
@@ -182,7 +187,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => prep ? undefined : adelanta(), [prep])
   const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
-  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta), pest = lista ? vistasDe(ruta, prep) : null, vistas = pest?.de === '/dieta' && !(lista && lista !== true && modoDe(lista.dieta?.contenido) === 'cerrada' && lista.dieta) ? null : pest
+  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta), pest = lista ? vistasDe(ruta, prep, suyo ? { pruebas: conPruebas(suyo), multi: esMulti(suyo) } : {}) : null, vistas = pest?.de === '/dieta' && !(lista && lista !== true && modoDe(lista.dieta?.contenido) === 'cerrada' && lista.dieta) ? null : pest
   return (
     <CtxMarco value={marco}>
       <div ref={caja} className="app" data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 && !t.querySelector('.cinta') ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
@@ -199,6 +204,10 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/hoy"><Hoy /></Route>
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
+              <Route path="/sesion/nueva"><Suspense fallback={<Abriendo />}><NuevaActividad /></Suspense></Route>
+              <Route path="/sesion/:fecha/:clave">{(p) => <Suspense fallback={<Abriendo />}><SesionDeporte fecha={p.fecha} clave={decodeURIComponent(p.clave)} /></Suspense>}</Route>
+              <Route path="/pruebas/:conv?/:prueba?">{(p) => <Suspense fallback={<Abriendo />}><Pruebas conv={p.conv && decodeURIComponent(p.conv)} prueba={p.prueba && decodeURIComponent(p.prueba)} /></Suspense>}</Route>
+              <Route path="/carga"><Suspense fallback={<Abriendo />}><Carga /></Suspense></Route>
               <Route path="/cuestionario"><Cuestionario /></Route>
               <Route path="/dieta/:que?">{(p) => <Dieta key={location.search} que={p.que} />}</Route>
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>

@@ -9,11 +9,11 @@ export const enCurso = (x: Expediente) => x.sesiones.findLast((s) => !s.fin && D
 
 let abriendo: Promise<string | null> | null = null
 /** Dos toques seguidos, o una sesión que acaba de llegar de otro móvil, no abren un segundo entreno: se sigue con el que hay */
-export const empezar = (d: Almacen, x: Expediente, dia: DiaRutina) => abriendo ??= abre(d, x, dia).finally(() => { abriendo = null })
-async function abre(d: Almacen, x: Expediente, dia: DiaRutina) {
+export const empezar = (d: Almacen, x: Expediente, dia: DiaRutina, /** versión elegida; el día ya viene con ella puesta */ variante?: string) => abriendo ??= abre(d, x, dia, variante).finally(() => { abriendo = null })
+async function abre(d: Almacen, x: Expediente, dia: DiaRutina, variante?: string) {
   const ya = enCurso(d.expediente(x.id) ?? x); if (ya) return ya.id
   const id = nuevoId(), t = Date.now()
-  const s: Sesion = { planId: x.rutina!.id, diaId: dia.id, nombre: dia.nombre, fecha: hoy(), inicio: t, fin: null, series: {}, previstas: dia.items.reduce((a, i) => a + i.series, 0), m: {} }
+  const s: Sesion = { planId: x.rutina!.id, diaId: dia.id, nombre: dia.nombre, fecha: hoy(), inicio: t, fin: null, series: {}, previstas: dia.items.reduce((a, i) => a + i.series, 0), m: {}, ...(variante && { variante }) }
   return (await d.guardar('sesion', id, x.id, s)) ? id : null
 }
 const quitarId = ({ id: _i, ...s }: Sesion & { id: string }): Sesion => s

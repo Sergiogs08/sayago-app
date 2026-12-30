@@ -72,8 +72,8 @@ export class Almacen {
 
   private constructor(readonly modo: Modo, readonly usuario: Usuario, private db: IDBDatabase, readonly nombre: string) {}
 
-  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }, /** vídeos de muestra de la demostración: ruta → dirección */ muestras: Record<string, string> = {}, /** la práctica: base propia que empieza de cero cada vez */ aparte?: string) {
-    const nombre = aparte ?? (modo === 'demo' ? 'sayago-demo-3' : `sayago-${usuario.id}`)
+  static async abrir(modo: Modo, usuario: Usuario, semilla?: () => { registros: Registro[]; mensajes: Mensaje[] }, /** vídeos de muestra de la demostración: ruta → dirección */ muestras: Record<string, string> = {}, /** la práctica: base propia que empieza de cero cada vez */ aparte?: string, /** otro nombre para la base de la demostración */ base?: string) {
+    const nombre = aparte ?? (modo === 'demo' ? base ?? 'sayago-demo-3' : `sayago-${usuario.id}`)
     const db = await abrirBase(nombre), a = new Almacen(modo, usuario, db, nombre); a.muestras = muestras
     if (aparte) { const t = db.transaction([...db.objectStoreNames], 'readwrite'), fin = hecho(t); for (const n of db.objectStoreNames) t.objectStore(n).clear(); await fin }
     if (semilla && !(await pedir(db.transaction('meta').objectStore('meta').get('sembrado')))) {

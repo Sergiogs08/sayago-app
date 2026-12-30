@@ -1,6 +1,6 @@
 import type { DiaRutina, ItemRutina, Plan, Rutina, Sesion } from '../tipos.ts'
 import { cargaDe, diasFijos, entrenada, planDeHoy, rutinaVigente, series, type Ejercicios, type Expediente } from '../analisis.ts'
-import { semanaBloque } from '../bloque.ts'
+import { itemEn, semanaBloque } from '../bloque.ts'
 import { diasEntre, diaSemana, iso, lunes, sumar } from '../fechas.ts'
 import { enPausa } from '../pausas.ts'
 import { mod, type IdModalidad } from './modalidades.ts'
@@ -33,17 +33,19 @@ export function permitido(as: Autorizacion[], que: string | undefined, fecha: st
 export type Situacion = 'pendiente' | 'en-curso' | 'hecha' | 'no-hecha'
 export interface Toca {
   clave: string; tipo: 'gym' | 'deporte'; id: string; nombre: string; modalidad: IdModalidad; hora?: string | undefined; minutos: number | null; rpe?: [number, number] | undefined
-  dia?: DiaRutina; sesion?: SesionDeporte; pauta?: PautaSesion; variante?: Variante | undefined; /** las que se pueden elegir hoy */ variantes: Variante[]
+  dia?: DiaRutina; /** el día sin variante */ entero?: DiaRutina; sesion?: SesionDeporte; pauta?: PautaSesion; variante?: Variante | undefined; /** las que se pueden elegir hoy */ variantes: Variante[]
   situacion: Situacion; registro?: string; /** cambio del preparador que la ha puesto aquí */ ajuste?: Ajuste & { id: string }; complementaria: boolean; importante: boolean; /** falta una autorización */ espera?: string
 }
 const valeEn = (v: Variante, semana: number | null) => !v.semanas?.length || (semana !== null && v.semanas.includes(semana))
 /** La lista de gimnasio con la variante puesta: lo que se quita desaparece y lo que se añade va detrás */
 export function conVariante(items: ItemRutina[], v: Variante | undefined): ItemRutina[] { return !v ? items : v.items ? v.items : [...items.filter((i) => !v.quita?.includes(i.id)), ...(v.pone ?? [])] }
+/** El día resuelto con esa variante, listo para abrirlo */
+export const diaCon = (dia: DiaRutina, v: Variante | undefined, semana: number | null): DiaRutina => !v ? dia : { ...dia, items: conVariante(dia.items, v).map((i) => 'pauta' in i ? i : itemEn(i, (semana ?? 1) - 1)).filter((i) => i.series > 0) }
 export const previstasDe = (items: ItemRutina[]) => items.reduce((a, i) => a + i.series, 0)
 
 function gimnasio(x: Expediente, r: Rutina, f: string, semana: number | null, dia: DiaRutina, aj?: Ajuste & { id: string }): Toca {
-  const original = r.dias.find((q) => q.id === dia.id), vs = (original?.variantes ?? []).filter((v) => valeEn(v, semana) && permitido(x.autorizaciones, v.requiere, f) === 'si'), s = x.sesiones.findLast((q) => q.fecha === f && q.diaId === dia.id && (entrenada(q) || !q.fin)), v = vs.find((q) => q.id === (s?.variante ?? aj?.variante)), items = conVariante(dia.items, v)
-  return { clave: 'g:' + dia.id, tipo: 'gym', id: dia.id, nombre: dia.nombre, modalidad: 'musculacion', ...((aj?.hora ?? original?.hora) && { hora: aj?.hora ?? original?.hora }), minutos: null, dia: { ...dia, items }, variante: v, variantes: vs, situacion: s ? s.fin ? 'hecha' : 'en-curso' : 'pendiente', ...(s && { registro: s.id }), ...(aj && { ajuste: aj }), complementaria: false, importante: true }
+  const original = r.dias.find((q) => q.id === dia.id), vs = (original?.variantes ?? []).filter((v) => valeEn(v, semana) && permitido(x.autorizaciones, v.requiere, f) === 'si'), s = x.sesiones.findLast((q) => q.fecha === f && q.diaId === dia.id && (entrenada(q) || !q.fin)), v = vs.find((q) => q.id === (s?.variante ?? aj?.variante))
+  return { clave: 'g:' + dia.id, tipo: 'gym', id: dia.id, nombre: dia.nombre, modalidad: 'musculacion', ...((aj?.hora ?? original?.hora) && { hora: aj?.hora ?? original?.hora }), minutos: null, dia: diaCon(dia, v, semana), entero: dia, variante: v, variantes: vs, situacion: s ? s.fin ? 'hecha' : 'en-curso' : 'pendiente', ...(s && { registro: s.id }), ...(aj && { ajuste: aj }), complementaria: false, importante: true }
 }
 function deporte(x: Expediente, f: string, semana: number | null, s: SesionDeporte, aj?: Ajuste & { id: string }): Toca {
   const a = x.actividades.findLast((q) => q.sesionId === s.id && q.fecha === f), vs = (s.variantes ?? []).filter((v) => valeEn(v, semana) && permitido(x.autorizaciones, v.requiere, f) === 'si'), v = vs.find((q) => q.id === (a?.variante ?? aj?.variante)), base = pautaEn(s, semana), pauta = v?.pauta ?? base, falta = permitido(x.autorizaciones, s.requiere, f)

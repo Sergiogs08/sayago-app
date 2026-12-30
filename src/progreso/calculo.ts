@@ -12,8 +12,8 @@ export const cerradas = (ss: Expediente['sesiones'], ref: string): Cerrada[] => 
   const vistas = new Set<string>()
   return [...ss].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio).flatMap((s) => {
     if (!s.fin || s.fecha > ref || vistas.has(s.id)) return []
-    vistas.add(s.id); const filas = series(s).filter((q) => Number.isFinite(q.kg) && q.kg >= 0)
-    return filas.length ? [{ id: s.id, fecha: s.fecha, plan: s.planId, dia: s.diaId, completa: s.previstas > 0 && filas.length >= s.previstas, traida: !!s.traida, filas }] : []
+    vistas.add(s.id); const todas = series(s), filas = todas.filter((q) => Number.isFinite(q.kg) && q.kg >= 0 && !q.tec && !q.seg)
+    return filas.length ? [{ id: s.id, fecha: s.fecha, plan: s.planId, dia: s.diaId, completa: s.previstas > 0 && todas.length >= s.previstas, traida: !!s.traida, filas }] : []
   })
 }
 
