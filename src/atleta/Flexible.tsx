@@ -85,7 +85,7 @@ function DeToma({ c, f, cerrar }: { c: Hueco; f: string; cerrar: () => void }) {
       <button type="button" className="boton principal lleno" disabled={!nombre.trim() || !partes.length} onClick={() => void d.guardar('despensa', nuevoId(), x.id, { tipo: 'comida', nombre: nombre.trim(), partes, creado: new Date().toISOString() }).then((ok) => { if (ok) { avisar('Guardada. La tienes en «Míos».'); cerrar() } })}>Guardar comida</button></section>
     <section className="pila junta"><h3>Llevarla a otro día</h3><Fecha etiqueta="Día" v={otro} min={sumar(h, -14)} max={sumar(h, 30)} alCambiar={ponO} />
       <button type="button" className="boton lleno" disabled={!otro || otro === f} onClick={() => void guardarDia(d, x, otro, { extras: es.map((e) => ({ ...comoNuevo(e), id: nuevoId(), ...(otro > h && { previsto: true }) })) }).then((ok) => { if (ok) { avisar(otro > h ? 'Preparada. Ese día solo tendrás que marcarla.' : 'Copiada.'); cerrar() } })}>Copiar</button></section>
-    <button type="button" className="boton lleno peligro" onClick={() => void guardarDia(d, x, f, { extras: es.map(({ at: _, ...e }) => ({ ...e, borrada: true })) }).then((ok) => { if (ok) { avisar(`${c.nombre} vacía.`); cerrar() } })}>Vaciar {c.nombre.toLowerCase()}</button>
+    <button type="button" className="boton lleno peligro" onClick={() => void guardarDia(d, x, f, { extras: es.map(({ at: _, ...e }) => ({ ...e, borrada: true })) }).then((ok) => { if (ok) { avisar(`${c.nombre} vacía.`, { texto: 'Deshacer', hacer: () => void guardarDia(d, x, f, { extras: es.map(({ at: _, ...e }) => e) }) }); cerrar() } })}>Vaciar {c.nombre.toLowerCase()}</button>
   </Dialogo>
 }
 /** Traer aquí lo de otro día, o dejar este preparado en otro */

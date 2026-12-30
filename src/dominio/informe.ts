@@ -54,7 +54,7 @@ const GUIA: Record<string, Guia> = {
   datos: ['Pedirle un solo dato, el que más falta hace.', ['Dejarlo para la próxima revisión si lo demás va bien'], 7, 'si ya hay datos para decidir'],
   bloque: ['Repetir el bloque con fechas nuevas y cambiar solo lo que no avanza.', ['Una semana de descarga antes de empezar otro', 'Partir de una de tus plantillas'], 7, 'que el siguiente esté aprobado antes de que acabe este'],
   reevaluar: ['Apuntar qué pasó y cerrarla.', ['Alargar el plazo si todavía faltan datos'], 7, 'que no quede abierta'],
-  mantener: ['Ninguna.', [], 14, 'que siga igual de bien'], 'mantener-mira': ['Ninguna.', [], 7, 'si lo que hoy llama la atención se repite'],
+  mantener: ['No cambiar nada.', [], 14, 'que siga igual de bien'], 'mantener-mira': ['No cambiar nada.', [], 7, 'si lo que hoy llama la atención se repite'],
 }
 const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: string): Informe => {
   const S: Senal[] = [], P: Propuesta[] = [], parado = enPausa(x, ref), servicio = x.ficha.servicio ?? 'completo', entrena = servicio !== 'dieta', come = servicio !== 'entreno'

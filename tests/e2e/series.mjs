@@ -1,6 +1,6 @@
 /* Registro de series en la demostración: rellena con la última vez, repetir es un toque, ajustar no guarda, marca, corrección y recarga. */
 import { assert, enCada, fin, URL_ } from './comun.mjs'
-await enCada('series', async ({ p, foto }) => {
+await enCada('series', async ({ p, foto, w }) => {
   await p.goto(URL_); if (process.env.TEMA) { await p.evaluate((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), process.env.TEMA); await p.reload() } await p.getByText('Entrar como atleta').click()
   await p.getByRole('link', { name: 'Entreno', exact: true }).click()
   if (await p.getByRole('button', { name: /^Empezar/ }).count() === 0) await p.locator('.fila-boton').first().click()
@@ -22,13 +22,16 @@ await enCada('series', async ({ p, foto }) => {
   // Ajustar no guarda; al recargar sigue la serie 1 y se descarta el ajuste
   await p.getByRole('button', { name: 'Subir kilos' }).click(); assert.notEqual((await val())[0], r2[0]); assert.equal(await hechas(), 1)
   await p.reload(); await p.locator('.losa').waitFor(); assert.equal(await hechas(), 1); assert.deepEqual(await val(), r2)
+  // Una serie guardada sin querer se deshace de un toque, para el descanso y todavía se puede recuperar
+  await G.click(); await reloj.waitFor(); assert.equal(await hechas(), 2); await p.getByRole('button', { name: 'Deshacer', exact: true }).click(); await p.locator('.guarda-rir').waitFor(); assert.equal(await hechas(), 1); if (w < 500) await foto('deshecha') // en grande la captura tarda más de lo que dura el aviso
+  await p.getByRole('button', { name: 'Recuperar' }).dispatchEvent('click'); await p.waitForFunction(() => document.querySelectorAll('.series .hecha').length === 2); await p.getByRole('button', { name: 'Borrar serie 2' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Borrar serie' }).click(); await p.waitForFunction(() => document.querySelectorAll('.series .hecha').length === 1)
   // Marca nueva, escribiendo el peso
   await p.getByRole('textbox', { name: 'Kilos' }).fill('300'); await p.locator('.cab').click(); await G.click()
   await p.getByRole('heading', { name: '¿Seguro que son 300 kg?' }).waitFor(); assert.equal(await hechas(), 1); await p.waitForTimeout(350); await foto('duda'); await p.getByRole('button', { name: 'Corregir el peso' }).click(); await p.waitForFunction(() => document.activeElement.getAttribute('aria-label') === 'Kilos', null, { timeout: 4000 })
   // Un peso alto pero posible no pregunta y sí es marca. Sin cruzar un escalón, basta un aviso
   await p.getByRole('textbox', { name: 'Kilos' }).fill('74'); await p.locator('.cab').click(); await G.click(); await p.getByRole('status').filter({ hasText: /mejor marca|mayor peso/ }).waitFor(); await foto('marca'); assert.equal(await p.locator('.marca-nueva').count(), 1)
   // Corregirla quita la marca
-  await reloj.waitFor(); await p.getByRole('button', { name: 'Editar o borrar' }).click(); await p.waitForTimeout(350); await foto('editar'); await p.getByRole('textbox', { name: 'Kilos' }).fill('70'); await p.locator('.cab').click(); await p.getByRole('button', { name: 'Guardar', exact: true }).click()
+  await reloj.waitFor(); await p.getByRole('button', { name: 'Editar', exact: true }).click(); await p.waitForTimeout(350); await foto('editar'); await p.getByRole('textbox', { name: 'Kilos' }).fill('70'); await p.locator('.cab').click(); await p.getByRole('button', { name: 'Guardar', exact: true }).click()
   await p.locator('.marca-nueva').waitFor({ state: 'detached' }); assert.equal(await hechas(), 2)
   // Borrarla pide confirmación y queda borrada tras recargar
   await p.waitForTimeout(650); await p.getByRole('button', { name: 'Borrar serie 2' }).click(); await p.waitForTimeout(350); await foto('tabla'); await p.getByRole('dialog').getByRole('button', { name: 'Borrar serie' }).click(); await p.getByText('Serie borrada.').waitFor(); assert.equal(await hechas(), 1); await p.reload(); await p.locator('.losa').waitFor(); assert.equal(await hechas(), 1)

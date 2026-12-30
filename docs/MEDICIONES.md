@@ -27,3 +27,16 @@ En el «antes» del móvil no se usó el enlace «Ir a responder», que ahorra d
 | Escribir lo mismo a 3 personas | 13 | 7 |
 
 Escribir un texto cuenta como una pulsación aunque lleve más. Revisar y aprobar cada borrador sigue costando lo mismo que antes, y es así a propósito.
+
+## Una jornada entera
+
+`tests/e2e/jornada.mjs`, 30/12/2026, a 390 y a 1440. Los mismos 30 con casos raros encima: uno de vacaciones, uno con dos semanas sin apuntar nada, un vídeo por corregir, dos mensajes y una revisión pospuesta.
+
+| | 390 | 1440 |
+|---|---|---|
+| Abrir el Radar con 30 personas, aquí | 1,1 s | 1,2 s |
+| Revisiones respondidas | 29 | 29 |
+| Pulsaciones | 32 | 32 |
+| Respuestas escritas a mano (las dos con molestias) | 2 | 2 |
+
+Comprobado a la vez: la pospuesta no vuelve antes de su día, a quien está de vacaciones no se le reclama entrenar, sale una respuesta por cada envío, ningún mensaje sale solo, ningún plan cambia de estado y el historial de entrenos queda igual.

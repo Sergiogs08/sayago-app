@@ -13,7 +13,7 @@ export async function empezar(d: Almacen, x: Expediente, dia: DiaRutina) {
   return (await d.guardar('sesion', id, x.id, s)) ? id : null
 }
 const quitarId = ({ id: _i, ...s }: Sesion & { id: string }): Sesion => s
-export const ponerSerie = (d: Almacen, x: Expediente, s: Sesion & { id: string }, serie: Serie) => d.guardar('sesion', s.id, x.id, { ...quitarId(s), series: { ...s.series, [serie.id]: serie } })
+export const ponerSerie = (d: Almacen, x: Expediente, s: Sesion & { id: string }, serie: Serie) => { const a = d.expediente(x.id)?.sesiones.find((q) => q.id === s.id) ?? s /* la de ahora, no la de cuando se pintó: deshacer puede llegar tarde */; return d.guardar('sesion', s.id, x.id, { ...quitarId(a), series: { ...a.series, [serie.id]: serie } }) }
 export const editarSesion = (d: Almacen, x: Expediente, s: Sesion & { id: string }, c: Partial<Pick<Sesion, 'fin' | 'esfuerzo' | 'nota'>>) => {
   const t = Date.now()
   return d.guardar('sesion', s.id, x.id, { ...quitarId(s), ...c, m: { ...s.m, ...Object.fromEntries(Object.keys(c).map((k) => [k, t])) } })
