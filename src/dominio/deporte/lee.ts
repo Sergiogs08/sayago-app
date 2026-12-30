@@ -60,7 +60,7 @@ export function leeTramos(texto: string, fase: FaseTramo, pre = fase.slice(0, 3)
       const dentro = trozos(v[2]!).map((q, i) => ({ q, p: unPaso(q, `${id}p${i + 1}`) })), malos = dentro.filter((q) => !q.p), pausa = leePausa(v[3]!)
       if (!malos.length && dentro.length) { const mt = meta(v[3]!); tramos.push({ id, fase, veces: +v[1]!, pasos: dentro.map((q) => ({ ...q.p!, ...(mt && !q.p!.meta && { meta: mt }) })), ...(pausa && { pausa }) }); continue }
     }
-    const p = unPaso(t, `${id}p1`); if (p) { tramos.push({ id, fase, veces: 1, pasos: [p] }); continue }
+    const p = unPaso(t, `${id}p1`); if (p) { tramos.push({ id, fase, veces: 1, pasos: [fase === 'principal' ? p : { ...p, tipo: 'trabajo' }] }); continue } // andar es descansar entre series; en el calentamiento, es el calentamiento
     // un trozo sin distancia ni tiempo se conserva como paso para leerlo, y se avisa
     tramos.push({ id, fase, veces: 1, pasos: [{ id: `${id}p1`, tipo: 'trabajo', veces: 1, que: t.slice(0, 120) }], ...(t.length > 120 && { nota: t.slice(0, 300) }) }); if (fase === 'principal') dudas.push(t)
   }
