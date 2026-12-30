@@ -6,7 +6,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awes
 
 **Rediseño «Obsidiana editorial» publicado** (30/12/2026), en `claude/inspiring-darwin-8nmq92`. Qué cambia, pruebas y límites: `docs/AUDITORIA_REDISENO_2026-12-30.md`. Reglas de estilo: `docs/SISTEMA_DISENO.md`. Volver a la versión anterior: `docs/VOLVER_ATRAS.md`.
 
-**Preparación híbrida y oposiciones publicada, con su migración aplicada** (30/12/2026), en la misma rama. Informe: `docs/ENTREGA_HIBRIDO.md`. Requisito por requisito: `docs/HIBRIDO_SEGUIMIENTO.md`. Necesita la migración `20261231000002_deporte.sql` **antes** de publicar la web; las dos cosas esperan el permiso de Sergio.
+**Preparación híbrida y oposiciones publicada, con su migración aplicada** (30/12/2026), en la misma rama. Informe: `docs/ENTREGA_HIBRIDO.md`. Requisito por requisito: `docs/HIBRIDO_SEGUIMIENTO.md`.
 
 ## Qué hace hoy
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
