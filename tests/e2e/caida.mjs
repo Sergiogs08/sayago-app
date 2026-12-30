@@ -22,7 +22,7 @@ try {
   // 3. La hoja de estilos o el programa faltan un momento mientras se publica: se vuelven a pedir solos
   const c3 = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', serviceWorkers: 'block', reducedMotion: 'reduce' }), h = await c3.newPage(); h.setDefaultTimeout(15000); let css = 0, js = 0
   await h.route(/assets\/index-.*\.css/, (r) => css++ < 2 ? r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' }) : r.continue()); await h.route(/assets\/index-.*\.js/, (r) => js++ < 1 ? r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' }) : r.continue())
-  await h.goto(U).catch(() => {}); await h.getByRole('button', { name: 'Entrar como atleta' }).waitFor(); await h.waitForFunction(() => getComputedStyle(document.querySelector('.lienzo') ?? document.body).position === 'fixed'); assert.ok(css >= 3 && js >= 2, `peticiones ${css} ${js}`); console.log('bien  si falta la hoja de estilos o el programa al publicar, se recupera sin tocar nada')
+  await h.goto(U).catch(() => {}); await h.getByRole('button', { name: 'Entrar como atleta' }).waitFor(); await h.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--tinta').trim() !== ''); assert.ok(css >= 3 && js >= 2, `peticiones ${css} ${js}`); console.log('bien  si falta la hoja de estilos o el programa al publicar, se recupera sin tocar nada')
 } catch (e) { process.exitCode = 1; console.log('MAL   ' + String(e.stack).slice(0, 900)) }
 await nav.close(); try { process.kill(-v.pid) } catch { /* ya cerrado */ }
 process.exit()

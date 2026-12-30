@@ -49,8 +49,9 @@ export function elige(temas: Tema[], o: { fecha: string; hueco?: number; ids?: M
   const { fecha, hueco = 0, ids = new Map<string, number>(), gusto = 'variado', persona = '' } = o
   const deGusto = (xs: Foto[]) => { if (gusto === 'variado') return xs; const a = xs.filter((f) => f.quien === gusto), b = xs.filter((f) => f.quien === 'material'); return a.length ? a : b.length ? b : xs }
   const tema = temas.find((t) => FOTOS.some((f) => f.temas.includes(t))) ?? 'gimnasio', xs = deGusto(FOTOS.filter((f) => f.temas.includes(tema))), peso = (f: Foto) => Math.max(0, ...(f.ejs ?? []).map((e) => ids.get(e) ?? 0)), con = xs.filter((f) => peso(f) > 0)
-  // con ejercicios de hoy en la foto mandan esas; las de los que más series llevan entran dos veces en el turno
-  const top = Math.max(0, ...con.map(peso)), turno = con.length ? con.flatMap((f) => (peso(f) === top && con.length > 2 ? [f, f] : [f])) : xs, semana = Math.floor(diasEntre('2024-01-01', fecha) / 7)
+  // con ejercicios de hoy en la foto mandan esas; las de los que más series llevan salen una de cada dos veces, nunca dos semanas seguidas la misma. Si solo hay una, se turna con las de su zona
+  const top = Math.max(0, ...con.map(peso)), unas = con.length === 1 ? con : con.filter((f) => peso(f) === top), otras = (con.length === 1 ? xs : con).filter((f) => !unas.includes(f)), semana = Math.floor(diasEntre('2024-01-01', fecha) / 7)
+  const turno = !con.length ? xs : !otras.length ? unas : Array.from({ length: Math.max(unas.length, otras.length) }, (_, i) => i < otras.length ? [unas[i % unas.length]!, otras[i]!] : [unas[i]!]).flat()
   return turno[(semana + hueco + cuenta(persona)) % turno.length]!
 }
 

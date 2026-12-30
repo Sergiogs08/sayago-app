@@ -43,6 +43,8 @@ test('si el preparador mueve la sesión, la foto va con ella', () => {
 })
 test('varía de una semana a otra sin dejar de venir a cuento', () => {
   const xs = Array.from({ length: 6 }, (_, i) => HOY({ fecha: new Date(Date.parse(LUN) + i * 7 * 864e5).toISOString().slice(0, 10) }).foto); expect(new Set(xs.map((f) => f.id)).size).toBeGreaterThan(1); for (const f of xs) expect(f.temas).toContain('pecho')
+  const una = [['press-banca', 4], ['press-inclinado-manc', 3], ['cruce-polea', 3]] as const, anio = (r: Rutina) => Array.from({ length: 30 }, (_, i) => HOY({ fecha: new Date(Date.parse(LUN) + i * 7 * 864e5).toISOString().slice(0, 10) }, r).foto.id)
+  for (const r of [R, rutina(dia('Empuje', 1, ...una.map((q) => [...q] as [string, number])))]) { const y = anio(r); for (let i = 1; i < y.length; i++) expect(y[i], `semana ${i}`).not.toBe(y[i - 1]) }
   const libres = Array.from({ length: 4 }, (_, i) => HOY({ fecha: new Date(Date.parse(MIE) + i * 864e5).toISOString().slice(0, 10) }).foto.id); expect(new Set(libres).size).toBeGreaterThan(1)
 })
 test('respeta a quién se quiere ver, y nunca se queda sin foto', () => {
