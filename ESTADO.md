@@ -2,7 +2,7 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awesome-shannon-q0fj7m`. Rama de integración: `claude/optimistic-newton-pr3yp3` (`COORDINACION.md`). Las dos llevan lo mismo desde el 29/12/2026. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. Orden de las fases: `ROADMAP.md`. El historial está en los commits.
 
-**Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar con cada push. Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
+**Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar al subir a la rama publicada, si Vercel tiene compilaciones libres (`docs/PUBLICAR.md`). Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
 ## Qué hace hoy
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
@@ -25,7 +25,7 @@ Viene de la rama `claude/nifty-rubin-jryvtq`. Cómo se integra, qué cambia y qu
 - [x] Pasaporte técnico, Echo dentro del entreno y ciclo completo hasta «conseguida»
 - [x] Coaching Cinema: revisión semanal narrada, por capítulos. Página Estudio con lo pendiente y lo conseguido
 - [x] Integrado con las demás ramas
-- [x] Ver una serie juntos a distancia, con dibujos y voz (fase 1 de `docs/LIVE_SESSION.md`). Falta aplicar su migración y probarlo en dos redes distintas
+- [x] Ver una serie juntos a distancia, con dibujos y voz (fase 1 de `docs/LIVE_SESSION.md`). Migración aplicada en la base real el 30/12/2026. Falta probarlo en dos redes distintas
 - [ ] Cámara en directo y citas: diseñadas en `docs/LIVE_SESSION.md`
 - [ ] Probar en un iPhone y un Android de verdad
 
