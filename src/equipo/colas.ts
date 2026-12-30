@@ -6,14 +6,15 @@ export type Grupo = 'todo' | 'revisiones' | 'mensajes' | 'videos' | 'planes' | '
 export const DE: Record<ClasePendiente, Grupo> = { revision: 'revisiones', mensajes: 'mensajes', video: 'videos', borrador: 'planes', 'sin-plan': 'planes', caduca: 'planes', cuestionario: 'planes', 'sin-registrar': 'seguir', medidas: 'seguir', pausa: 'seguir', vuelta: 'seguir', reevaluar: 'seguir', cobro: 'cobros', renovar: 'cobros', validar: 'videos', tecnica: 'videos', duda: 'videos', remirar: 'videos', 'sin-grabar': 'videos' }
 
 /** Cómo está puesto el Radar. Lo comparten todas las colas: si cada una lo leyera por su cuenta, el siguiente de una no sería el de otra. */
-export interface Vista { g: Grupo; id: string; q: string; ocultos: string[] }
-const CLAVE = 'sayago-centro', BASE: Vista = { g: 'todo', id: '', q: '', ocultos: [] }, oyen = new Set<() => void>()
-const leer = (): Vista => { try { return { ...BASE, ...JSON.parse(sessionStorage.getItem(CLAVE) ?? '{}') as Partial<Vista>, ocultos: JSON.parse(localStorage.getItem(CLAVE) ?? '[]') as string[] } } catch { return BASE } }
+export interface Vista { g: Grupo; id: string; q: string; ocultos: string[]; /** preguntas al equipo que se tienen a mano */ guardadas: string[] }
+const CLAVE = 'sayago-centro', BASE: Vista = { g: 'todo', id: '', q: '', ocultos: [], guardadas: [] }, oyen = new Set<() => void>()
+const lista = (k: string) => JSON.parse(localStorage.getItem(k) ?? '[]') as string[]
+const leer = (): Vista => { try { return { ...BASE, ...JSON.parse(sessionStorage.getItem(CLAVE) ?? '{}') as Partial<Vista>, ocultos: lista(CLAVE), guardadas: lista(CLAVE + '-preguntas') } } catch { return BASE } }
 let vista: Vista | null = null
 /** El filtro, la persona y la pregunta sobreviven a entrar en una ficha y volver; lo que se oculta, también a cerrar la app */
 export function cambiaVista(p: Partial<Vista>) {
   vista = { ...vista ?? leer(), ...p }
-  try { sessionStorage.setItem(CLAVE, JSON.stringify({ g: vista.g, id: vista.id, q: vista.q })); localStorage.setItem(CLAVE, JSON.stringify(vista.ocultos)) } catch { /* sin espacio: vale mientras dure la sesión */ }
+  try { sessionStorage.setItem(CLAVE, JSON.stringify({ g: vista.g, id: vista.id, q: vista.q })); localStorage.setItem(CLAVE, JSON.stringify(vista.ocultos)); localStorage.setItem(CLAVE + '-preguntas', JSON.stringify(vista.guardadas)) } catch { /* sin espacio: vale mientras dure la sesión */ }
   oyen.forEach((f) => f())
 }
 export const olvidaVista = () => { vista = null }

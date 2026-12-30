@@ -16,6 +16,7 @@ import { Calendario } from './Calendario.tsx'
 import { cuentas, GRUPOS, turnos, type Turno } from './centro.ts'
 import { cambiaVista, useVista, visibles } from './colas.ts'
 import { Consulta } from './Consulta.tsx'
+import { Hechos } from './Hechos.tsx'
 import './centro.css'
 
 const HACER: Record<ClasePendiente, string> = { revision: 'Responder la revisión', mensajes: 'Leer y contestar', video: 'Corregir el vídeo', borrador: 'Revisar el borrador', 'sin-plan': 'Preparar el plan', caduca: 'Renovar el plan', cuestionario: 'Leer el cuestionario', 'sin-registrar': 'Escribirle', medidas: 'Ver las medidas', pausa: 'Decidir qué hace', vuelta: 'Decidir por dónde sigue', reevaluar: 'Reevaluar la decisión', cobro: 'Ver el pago', renovar: 'Ver lo acordado', validar: 'Validar lo que ha grabado', tecnica: 'Corregir la serie', duda: 'Resolver su duda', remirar: 'Ver su técnica', 'sin-grabar': 'Ver la corrección' }
@@ -53,6 +54,7 @@ export function Centro() {
     </div> : <p role="status" className="grande">Sin tareas pendientes. Ninguna señal que mirar.</p>}
     {!solo && <><Apartados />{ve('calendario') && <Calendario />}
       {ve('actividad') && <GraficoEquipo />}
+      <Hechos />
       <details className="centro-ajustes"><summary>Qué se ve en esta pantalla</summary><div className="fila envuelve">{BLOQUES.map(([k, tx]) => <label key={k} className="marcar"><input type="checkbox" checked={ve(k)} onChange={() => cambia({ ocultos: ve(k) ? [...v.ocultos, k] : v.ocultos.filter((q) => q !== k) })} /><i />{tx}</label>)}</div></details></>}
     {quita && <Apartar p={quita} cerrar={() => apartar(null)} />}
   </div></Lamina>
