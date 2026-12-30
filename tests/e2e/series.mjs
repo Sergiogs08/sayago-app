@@ -23,7 +23,7 @@ await enCada('series', async ({ p, foto, w }) => {
   await p.getByRole('button', { name: 'Subir kilos' }).click(); assert.notEqual((await val())[0], r2[0]); assert.equal(await hechas(), 1)
   await p.reload(); await p.locator('.losa').waitFor(); assert.equal(await hechas(), 1); assert.deepEqual(await val(), r2)
   // Una serie guardada sin querer se deshace de un toque, para el descanso y todavía se puede recuperar
-  await G.click(); await reloj.waitFor(); assert.equal(await hechas(), 2); await p.getByRole('button', { name: 'Deshacer', exact: true }).click(); await p.locator('.guarda-rir').waitFor(); assert.equal(await hechas(), 1); if (w < 500) await foto('deshecha') // en grande la captura tarda más de lo que dura el aviso
+  await G.click(); await reloj.waitFor(); assert.equal(await hechas(), 2); await p.getByRole('button', { name: 'Deshacer', exact: true }).click(); await p.waitForFunction(() => document.querySelectorAll('.series .hecha').length === 1); await p.locator('.guarda-rir').waitFor(); if (w < 500) await foto('deshecha') // en grande la captura tarda más de lo que dura el aviso
   await p.getByRole('button', { name: 'Recuperar' }).dispatchEvent('click'); await p.waitForFunction(() => document.querySelectorAll('.series .hecha').length === 2); await p.getByRole('button', { name: 'Borrar serie 2' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Borrar serie' }).click(); await p.waitForFunction(() => document.querySelectorAll('.series .hecha').length === 1)
   // Marca nueva, escribiendo el peso
   await p.getByRole('textbox', { name: 'Kilos' }).fill('300'); await p.locator('.cab').click(); await G.click()
