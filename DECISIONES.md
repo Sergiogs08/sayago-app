@@ -337,3 +337,5 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Manda la semana, no la nota.** Una nota con series escrita para el bloque se queda igual en la descarga. Se avisa a los dos y no se cambia.
 - **Un dato raro se guarda y se pregunta.** Hasta confirmarlo no decide una conclusión.
 - **Adelantar una sesión lo decide quien entrena.** Si no contesta, ese día se le vuelve a pedir. El menú no se mueve: es del preparador.
+- **Entrenar es cerrar una sesión con al menos una serie.** Una sola regla, `entrenada`, para Hoy, Entreno, asistencia, «días sin entrenar», clientes, Radar y mensajes a varios. Quien abre el entreno sin querer lo cierra y puede empezarlo otra vez.
+- **Un día adelantado queda libre mientras el plan pida esa misma sesión.** Si después se aprueba otra rutina y ese día toca otra cosa, se le pide.

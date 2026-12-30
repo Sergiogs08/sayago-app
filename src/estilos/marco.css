@@ -82,7 +82,7 @@
 @media (max-width: 899px) and (max-height: 700px) { .portada.con-toma { min-height: 302px; } .app[data-vistas] .portada.con-toma { min-height: 338px; } }
 @media (max-width: 899px) and (max-height: 620px) and (orientation: portrait) {
   .marcha { --alto: 352px; } .marcha .vista { min-height: 568px; } .marcha .losa { padding: 12px var(--lado) 8px; } .losa .kg { margin-top: 2px; } .losa .kg .valor { height: 70px; line-height: 70px; font-size: 84px; } .losa .regla { height: 34px; } .losa .pozos { margin-top: 6px; } .losa .pozos .pozo { height: 60px; }
-  .sobre-escena { top: calc(8px + var(--arriba)); } .aprox { padding-bottom: 26px; } .aprox .monta { min-height: 32px; } .aprox li button { min-height: 48px; }
+  .sobre-escena { top: calc(8px + var(--arriba)); } .aprox { padding-bottom: 26px; } .aprox .monta { min-height: 32px; } .aprox .meta-luego { display: none; } /* sin sitio: el objetivo sale en cuanto empieza la serie 1 */ .aprox li button { min-height: 48px; }
 }
 .kg .valor { white-space: nowrap; } @media (max-width: 340px) { .kg .valor { font-size: 88px; } }
 /* ——— Enviar la revisión ——— Las seis preguntas se ven de una vez: la pregunta a un lado y sus cinco botones al otro */

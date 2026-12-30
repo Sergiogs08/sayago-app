@@ -7,24 +7,24 @@ Se aprende la app usándola: cada lección se hace sobre la propia pantalla, con
 | | Asesorado | Preparador |
 |---|---|---|
 | Cursos | 11 | 9 |
-| Lecciones | 160 | 90 |
-| Pasos | 550 | 296 |
+| Lecciones | 166 | 93, dos de ellas solo en ordenador |
+| Pasos | 590 | 312 |
 
 | Asesorado | Lecciones | Preparador | Lecciones |
 |---|---|---|---|
 | Entrenamiento | 45 | Clientes | 20 |
-| Nutrición | 24 | Programación | 20 |
-| Progreso | 19 | Centro de operaciones | 10 |
+| Nutrición | 26 | Programación | 20 |
+| Progreso | 21 | Centro de operaciones | 12 |
 | Arena | 15 | Nutrición | 10 |
 | La pantalla Hoy | 11 | Coaching Studio | 10 |
 | Primeros pasos | 10 | Revisiones | 6 |
 | Seguimiento diario | 10 | Economía | 6 |
-| Configuración | 8 | Intelligence | 4 |
-| Vídeos y correcciones | 7 | Administración | 4 |
+| Configuración | 10 | Administración | 5 |
+| Vídeos y correcciones | 7 | Intelligence | 4 |
 | Revisiones | 6 | | |
 | Comunicación | 5 | | |
 
-Además: 44 dudas frecuentes, ayuda propia en cada pantalla, buscador que perdona faltas, bienvenida según experiencia, novedades, sugerencias, y guías que hace Sergio y envía a quien quiera.
+Además: 17 dudas frecuentes, ayuda propia en cada pantalla, buscador que perdona faltas, bienvenida según experiencia, novedades, sugerencias, y guías que hace Sergio y envía a quien quiera.
 
 **Cuatro formas de hacer una lección:** verla hecha, practicar con guía, practicar sin ayuda y práctica libre.
 
