@@ -53,7 +53,7 @@ La fotografía hace la identidad diaria; el avatar pasa a ser una herramienta qu
 | D2 | Deformación y movimiento muscular | Mirado en curl, extensión, dominada, jalón, remo, press banca, elevación y pullover. Cuesta entre un 30 y un 55 % más de cálculo por fotograma (de 1,3-2 a 1,7-3,1 ms aquí, con la máquina ocupada). Sin medir en un móvil |
 | D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | VALIDADO VISUALMENTE |
 | D4 | Quitar el avatar de donde solo decora | PROBADO (`reserva3d`): 30 pantallas del día a día ni encienden el motor ni descargan el cuerpo. Desde Hoy y Entreno se abre con un enlace |
-| D5 | Biblioteca visual propia, varias por categoría | EN DESARROLLO. 50 fotos, generadas en local y miradas una a una; las que salen mal se rehacen. Ninguna enseña una cara. `fotos` comprueba, píxel a píxel, que el texto se lee encima de cada una. Hasta tenerlas todas, `tests/portada.test.ts` falla a propósito |
+| D5 | Biblioteca visual propia, varias por categoría | PROBADO (`tests/portada.test.ts`, `fotos`). 49 fotos, generadas en local y miradas una a una; ninguna enseña una cara. `fotos` mide, píxel a píxel, que el texto se lee encima de cada una en Hoy, Entreno, Progreso, Arena y la revisión |
 | D6 | Hoy con cabecera editorial según plan, disciplina y momento del día | IMPLEMENTADO (`tests/portada.test.ts`). Falta verlo con las fotos definitivas |
 | D7 | Imagen contextual en Nutrición, Entreno, calendario, Progreso, Arena y revisión | IMPLEMENTADO en las seis. Nutrición abre con el plato que toca; Progreso, con el objetivo; la revisión, con los resultados reales de la semana |
 | D8 | Rendimiento: 3D solo a demanda, imágenes adaptadas, sin conexión | PROBADO (`reserva3d`, `mochila`) |
@@ -78,9 +78,9 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 |---|---|---|
 | P0 | Recuperar e integrar ramas | INTEGRADO · PROBADO (unidad y servidor) |
 | P1 | Rediseño y organización | Pasadas 1 a 9 cerradas. Falta la auditoría global |
-| P2 | Preparador: Radar, ficha, revisión, pagos | Hay base completa. Faltan las mejoras de abajo |
-| P3 | Asesorado: Hoy contextual y registro rápido | Hay base completa. Faltan las mejoras de abajo |
-| P4 | Nutrición y planificación | Hay base completa. Falta comprobar versión, comparación y edición masiva |
+| P2 | Preparador: Radar, ficha, revisión, pagos | PROBADO, ver la fase 4 |
+| P3 | Asesorado: Hoy contextual y registro rápido | PROBADO, ver la fase 3 y D6 |
+| P4 | Nutrición y planificación | PROBADO (`constructor`): versiones, qué cambia, recuperar la anterior y editar varios ejercicios o un día entero con un solo deshacer |
 | P5 | SAYAGO Brain | PROBADO, ver la fase 5 |
 | P6 | Innovaciones | Hechos Studio, Echo y Arena. El resto, PENDIENTE |
 | P7 | Rendimiento, accesibilidad, seguridad | PROBADO: `contraste`, `rls-aislado`, `servidor`, revisión automática con axe sin fallos graves, teclado, letra al doble, dos años de historial y carga con red lenta. Falta un móvil de verdad |
@@ -115,6 +115,7 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | 8 | Textos | Frases ambiguas o que hablaban de algo que no estaba |
 | 9 | Cuentas recién creadas | Pantallas casi en blanco. Primeros pasos del preparador. Prueba nueva: `vacio` |
 | 10 | Primera carga y ficha del cliente | La portada saltaba 46 px al llegar la letra. «Le ganas», «Vas a» y «La próxima vez» le hablaban al preparador como si fuera el asesorado |
+| 11 | Compilado sin conexión y edición en bloque | Sin cobertura no salían el cuerpo ni las demostraciones: la caché que buscaba la app no era la que se llenaba. En «Editar varios ejercicios», casillas de la app, elegir un día y el botón siempre a la vista. La misma foto podía salir dos semanas seguidas |
 
 ## Pruebas
 
