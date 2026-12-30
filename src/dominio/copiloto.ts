@@ -1,5 +1,6 @@
 import { adherenciaDieta, cargaDe, comido, dietaDe, evolucion, macrosDia, modoDia, pesos, previsto, recta, series, signo, textoSerie, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
-import { diasEntre, num, sumar } from './fechas.ts'
+import { efecto } from './efecto.ts'
+import { diasEntre, iso, num, sumar } from './fechas.ts'
 import { molestia } from './molestia.ts'
 import { semana } from './seguimiento.ts'
 import type { Dieta, ItemDieta, Revision } from './tipos.ts'
@@ -56,17 +57,35 @@ export function mejoras(x: Expediente, lunes: string, ej: Ejercicios) {
   const fin = sumar(lunes, 6), ids = new Set(x.sesiones.filter((s) => s.fecha >= lunes && s.fecha <= fin).flatMap((s) => series(s).map((q) => q.ejercicioId)))
   return [...ids].flatMap((id) => { const ev = evolucion(x.sesiones, id, cargaDe(x, ej.get(id))), ahora = ev.filter((e) => e.fecha >= lunes && e.fecha <= fin && e.rm > 0), antes = ev.filter((e) => e.fecha < lunes && e.rm > 0); if (!ahora.length || !antes.length) return []; const m = ahora.reduce((a, e) => e.rm > a.rm ? e : a), p = Math.max(...antes.map((e) => e.rm)); return m.rm > p * 1.004 ? [{ id, nombre: ej.get(id)?.nombre ?? id, serie: textoSerie(m.mejor, ej.get(id)), pct: (m.rm / p - 1) * 100 }] : [] }).sort((a, b) => b.pct - a.pct)
 }
-/** Primera versión de la respuesta a una revisión. Solo dice lo que está en los datos; el preparador la corrige y la firma. */
+/** Lo que no son cifras ni nombres propios de la semana, para ver si una frase ya se dijo */
+const molde = (t: string) => t.replace(/[\d.,:]+/g, '#').toLowerCase()
+/** Primera versión de la respuesta a una revisión. Solo dice lo que está en los datos, pregunta donde no los hay y no cambia nada del plan: eso lo decide quien firma. No repite las frases de las tres últimas. */
 export function respuestaPropuesta(x: Expediente, rev: Revision, ej: Ejercicios): string {
-  const s = semana(x, rev.semana), n1 = x.ficha.nombre.split(' ')[0], p: string[] = [], me = mejoras(x, rev.semana, ej).slice(0, 3)
-  if (s.previstos) p.push(s.entrenos >= s.previstos ? `${n1}, semana completa: ${s.entrenos} de ${s.previstos} entrenos.` : s.entrenos ? `${n1}, esta semana han salido ${s.entrenos} de ${s.previstos} entrenos. Dime qué te lo ha complicado y lo encajamos.` : `${n1}, esta semana no hay ningún entreno registrado. Cuéntame qué ha pasado.`)
-  else p.push(`${n1}, gracias por la revisión.`)
-  if (me.length) p.push(`Marca nueva en ${lista(me.map((m) => `${m.nombre.toLowerCase()} (${m.serie})`))}.`)
-  if (s.peso !== null) { const pct = s.variacion !== null ? (s.variacion / s.peso) * 100 : null, [lo, hi] = x.ficha.ritmo; p.push(`Peso medio de ${num(s.peso)} kg${s.variacion !== null ? `, ${Math.abs(s.variacion) < 0.05 ? 'igual que' : `${num(Math.abs(s.variacion))} kg ${s.variacion > 0 ? 'más' : 'menos'} que`} la semana anterior` : ''}${pct === null ? '.' : pct >= lo - 0.15 && pct <= hi + 0.15 ? ': vamos al ritmo que buscamos.' : '. Una semana suelta no dice mucho; miro la tendencia antes de tocar nada.'}`) }
-  if (s.dieta && s.dieta.total >= 4) p.push(s.dieta.bien >= s.dieta.total - 1 ? 'La dieta, muy bien cumplida.' : `Dieta completa ${s.dieta.bien} de ${s.dieta.total} días. Dime en qué comida se te escapa y la cambiamos por algo más fácil.`)
-  if (rev.sueno <= 2 || (s.sueno !== null && s.sueno < 6.5)) p.push(`El sueño es lo que más te puede dar ahora${s.sueno !== null ? `: ${num(s.sueno)} h de media` : ''}. Prueba a acostarte media hora antes.`)
-  if (rev.hambre >= 4) p.push('Con tanta hambre, dime a qué horas aprieta y muevo comida hacia ahí.')
-  if (rev.agujetas >= 4 || rev.energia <= 2) p.push('Llegas con cansancio a los entrenos: esta semana deja una repetición más en reserva en los básicos.')
+  const s = semana(x, rev.semana), n1 = x.ficha.nombre.split(' ')[0], p: string[] = [], me = mejoras(x, rev.semana, ej).slice(0, 3), fin = sumar(rev.semana, 7)
+  const dicho = molde(x.revisiones.filter((r) => r.semana < rev.semana).slice(-3).map((r) => x.respuestas.get(r.id)?.texto ?? '').join(' ')), k = Math.round(Date.parse(rev.semana) / 6048e5)
+  // la que toque esta semana, saltando las que ya ha leído hace poco
+  const una = (...ops: string[]) => { const o = ops.map((_, i) => ops[(i + k) % ops.length]!); return o.find((t) => !dicho.includes(molde(t))) ?? o[0]! }
+  const pon = (...ops: string[]) => p.push(una(...ops)), nota = x.ficha.servicio !== 'dieta'
+  if (s.previstos && nota) {
+    if (s.entrenos >= s.previstos) pon(`${n1}, semana completa: ${s.entrenos} de ${s.previstos} entrenos.`, `${n1}, has hecho los ${s.previstos} entrenos.`, `${n1}, los ${s.previstos} entrenos de la semana, hechos.`)
+    else if (s.entrenos) pon(`${n1}, esta semana han salido ${s.entrenos} de ${s.previstos} entrenos. Dime qué te lo ha complicado y lo encajamos.`, `${n1}, has hecho ${s.entrenos} de ${s.previstos} entrenos. ¿Fue por tiempo o por ganas?`, `${n1}, te ha faltado entrenar ${s.previstos - s.entrenos === 1 ? 'un día' : `${s.previstos - s.entrenos} días`}. ¿Qué pasó?`)
+    else pon(`${n1}, esta semana no hay ningún entreno registrado. Cuéntame qué ha pasado.`, `${n1}, no veo entrenos esta semana. ¿No pudiste o no los apuntaste?`)
+  } else p.push(`${n1}, gracias por la revisión.`)
+  if (me.length) { const l = lista(me.map((m) => `${m.nombre.toLowerCase()} (${m.serie})`)); const v = me.length > 1; pon(`${v ? 'Marcas nuevas' : 'Marca nueva'} en ${l}.`, `Has subido en ${l}.`, `${v ? 'Tus mejores series' : 'Tu mejor serie'} hasta ahora en ${l}.`) }
+  // si se cambió la dieta hace poco, lo que importa es qué ha hecho el peso desde entonces, no la semana suelta
+  const c = x.planes.filter((q) => q.tipo === 'dieta' && q.aprobado && q.estado !== 'borrador').slice(1).map((q) => iso(new Date(q.aprobado!))).findLast((f) => f <= sumar(fin, -7) && f >= sumar(fin, -28)), e = c ? efecto(x, c, fin, ej) : null
+  const cambio = e && e.antes.ritmo !== null && e.despues.ritmo !== null && e.antes.pesajes >= 5 && e.despues.pesajes >= 5 && !e.antes.pausa && !e.despues.pausa ? `Desde que cambiamos la dieta, el ${new Date(c + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}, el peso va a ${signo(e.despues.ritmo, 2)} % por semana; antes iba a ${signo(e.antes.ritmo, 2)} %.` : ''
+  if (s.peso !== null) {
+    const pct = s.variacion !== null ? (s.variacion / s.peso) * 100 : null, [lo, hi] = x.ficha.ritmo, dif = s.variacion === null ? '' : Math.abs(s.variacion) < 0.05 ? ', igual que la semana anterior' : `, ${num(Math.abs(s.variacion))} kg ${s.variacion > 0 ? 'más' : 'menos'} que la semana anterior`, va = pct !== null && pct >= lo - 0.15 && pct <= hi + 0.15
+    if (cambio) p.push(`Peso medio de ${num(s.peso)} kg${dif}. ${cambio}`)
+    else if (pct === null) p.push(`Peso medio de ${num(s.peso)} kg.`)
+    else if (va) pon(`Peso medio de ${num(s.peso)} kg${dif}: vamos al ritmo que buscamos.`, `El peso, en ${num(s.peso)} kg de media${dif}. Es lo que queremos.`, `${num(s.peso)} kg de media${dif}. Buen ritmo.`)
+    else pon(`Peso medio de ${num(s.peso)} kg${dif}. Una semana suelta no dice mucho; miro la tendencia antes de tocar nada.`, `${num(s.peso)} kg de media${dif}. Se sale un poco de lo previsto, pero con una semana no saco conclusiones.`, `El peso está en ${num(s.peso)} kg de media${dif}. Con dos semanas lo veré más claro.`)
+  }
+  if (s.dieta && s.dieta.total >= 4) { const { bien, total } = s.dieta; if (bien >= total - 1) pon('La dieta, muy bien cumplida.', `Dieta completa ${bien} de ${total} días.`, 'Con la comida has cumplido casi todo.'); else pon(`Dieta completa ${bien} de ${total} días. Dime en qué comida se te escapa y la cambiamos por algo más fácil.`, `La dieta ha salido entera ${bien} de ${total} días. ¿Qué comida te cuesta más?`, `${bien} de ${total} días con la dieta completa. ¿Es siempre a la misma hora o va cambiando?`) }
+  if (rev.sueno <= 2 || (s.sueno !== null && s.sueno < 6.5)) { const h = s.sueno !== null ? `${num(s.sueno)} h de media` : ''; pon(`Has dormido poco${h ? `: ${h}` : ''}. ¿Qué te está quitando horas?`, `El sueño flojea${h ? `, ${h}` : ''}. ¿Ha sido una semana rara o vienes así?`, `Me fijo en el sueño${h ? `, ${h}` : ''}. ¿Puedes sacar media hora más?`) }
+  if (rev.hambre >= 4) pon('Dices que has pasado hambre. ¿A qué horas aprieta?', '¿El hambre te llega a alguna hora concreta o es todo el día?', 'Apúntame cuándo tienes más hambre y lo miramos con la dieta delante.')
+  if (nota && (rev.agujetas >= 4 || rev.energia <= 2)) pon('Vienes con cansancio. ¿Lo notas en algún entreno en concreto?', 'Me dices que llegas sin fuerzas. ¿Desde el primer ejercicio o según avanza la sesión?', 'Andas justo de energía. Si en la próxima sesión sigue igual, dímelo ese mismo día.')
   if (molestia(rev.molestias)) p.push('Sobre la molestia que cuentas: no subas peso en lo que la provoque y mándame un vídeo de esa serie. Si es fuerte o no se va, que la vea un profesional sanitario.')
   return p.join(' ')
 }

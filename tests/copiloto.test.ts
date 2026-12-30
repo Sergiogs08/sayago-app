@@ -38,5 +38,11 @@ describe('respuesta propuesta', () => {
   test('todas las revisiones de la demostración tienen la suya, sin huecos', () => {
     let n = 0; for (const x of xs) for (const r of x.revisiones) { const t = respuestaPropuesta(x, r, EJ); n++; expect(t).not.toMatch(/undefined|NaN|null|\s{2}/); expect(t).toContain(x.ficha.nombre.split(' ')[0]!); expect(t.length).toBeLessThan(1400); if (r.molestias.trim()) expect(t).toContain('profesional sanitario') } expect(n).toBeGreaterThan(5)
   })
+  test('no repite las frases de las últimas semanas y no promete cambios que nadie ha decidido', () => {
+    for (const x of xs) { const rs = x.revisiones.slice(-4), y = { ...x, respuestas: new Map() } as typeof x; let antes = ''
+      for (const r of rs) { const t = respuestaPropuesta(y, r, EJ); expect(t).not.toMatch(/subimos|bajamos|quitamos|añadimos|deja una repetición|acostarte/i); if (antes) expect(t).not.toBe(antes); antes = t; y.respuestas.set(r.id, { revisionId: r.id, texto: t, at: r.enviada }) } }
+    const x = xs.find((q) => q.revisiones.length > 5)!, r = x.revisiones.at(-1)!, prev = x.revisiones.at(-2)!, a = respuestaPropuesta({ ...x, respuestas: new Map() } as typeof x, r, EJ), b = respuestaPropuesta({ ...x, respuestas: new Map([[prev.id, { revisionId: prev.id, texto: a, at: '' }]]) } as typeof x, r, EJ), molde = (t: string) => t.replace(/[\d.,:]+/g, '#')
+    expect(molde(b.split('. ')[0]!)).not.toBe(molde(a.split('. ')[0]!))
+  })
   test('imprime', () => { if (process.env.VER) for (const x of xs) { const a = ajusteDieta(x, AL, ref); console.log(x.ficha.nombre, a?.estado, a?.texto, a?.delta, a && a.mantiene && Math.round(a.mantiene.kcal), '\n  ', x.revisiones.at(-1) && respuestaPropuesta(x, x.revisiones.at(-1)!, EJ)) } })
 })

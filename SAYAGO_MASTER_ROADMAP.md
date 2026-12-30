@@ -11,8 +11,36 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
-| Fase | Todo lo anterior a Academy está cerrado y probado. SAYAGO Academy, implementada y probada; queda la auditoría de toda la app |
-| Próxima tarea | Auditoría final y cara del avatar: `ROADMAP.md`, «Avance de Academy» |
+| Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 8, hechas |
+| Próxima tarea | Fase 9: auditoría visual de todas las pantallas y escritorio propio |
+
+## Fase de excelencia
+
+Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y después, abajo.
+
+| | Fase | Estado |
+|---|---|---|
+| 1 | Vista sencilla y completa, perfiles | IMPLEMENTADO (`tests/vista.test.ts`). Falta su prueba en navegador |
+| 2 | Hoy: qué toca, a un toque | PROBADO (lecciones `hoy-*` y `tests/portada.test.ts`) |
+| 3 | Entreno: la sesión de turno y cierre en una pantalla | PROBADO (`series`) |
+| 4 | Nutrición: la comida que toca, medidas de cocina y alternativas | PROBADO (`dieta`, `nutricion`, `libre`, `tests/cocina.test.ts`) |
+| 5 | Progreso en cuatro pilares | PROBADO (`pilares`, `medidas`, `progreso`, `tests/pilares.test.ts`) |
+| 6 | Arena en español y con una sola cosa que hacer | PROBADO (`arena`) |
+| 7 | Empezar jornada, prisa real y una sola cuenta de revisiones | PROBADO (`empezar`, `radar`, `colas`, `turno`, `previsto`, `tests/jornada.test.ts`, `tests/trabajo.test.ts`) a 360, 390 y 1440 |
+| 8 | Revisiones seguidas, borradores, mensajes por lotes y tiempos medidos | PROBADO (`tanda`, `varios`, `jornada`, `tests/copiloto.test.ts`, `tests/varios.test.ts`) |
+| 9 | Auditoría visual y escritorio | EN DESARROLLO |
+| 10 | Fotos y avatar, cara incluida | PENDIENTE |
+| 11 | Academy adaptada | EN DESARROLLO: cada cambio lleva ya su lección |
+| 12 | Rendimiento, fiabilidad y seguridad | PENDIENTE |
+| 13 | Quince escenarios y nueve anchos | PENDIENTE |
+| 14 | Diez pasadas y entrega | PENDIENTE |
+
+| Pantalla a 390, cliente | Alto antes, en pantallas | Ahora | Palabras antes | Ahora |
+|---|---|---|---|---|
+| Hoy | 3,2 | 2,3 a 2,5 | 278 | 181 a 195 |
+| Nutrición | 4,3 | 2,1 | 271 | 160 |
+| Progreso | 3,3 | 1,5 | 241 | 101 |
+| Arena | 3,2 | 1,8 | 228 | 102 |
 
 ## Encargos vigentes
 

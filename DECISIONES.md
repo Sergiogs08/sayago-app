@@ -313,3 +313,15 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 ## Caras: la del avatar se queda, en las fotos no hay ninguna (29/12/2026)
 - **Avatar.** Sergio confirma la cara esculpida el 27/12: es la definitiva. Al rehacer brazos, espalda o deformaciones no se cambia. Las fotos de referencia no se guardan en el repositorio, que es público.
 - **Fotos.** Sergio no quiere caras de desconocidos, y no se fabrican fotos realistas de personas reales. Las generadas van sin rostro; las suyas serán fotos hechas de verdad (`docs/BIBLIOTECA_VISUAL.md`).
+
+## Fase de excelencia (30/12/2026)
+- **Dos vistas, no dos aplicaciones.** La sencilla pliega; no borra datos, no cambia el plan y no esconde una instrucción del preparador. Se elige en Ajustes y, si no se elige, sale del perfil.
+- **Nutrición abre con la comida que toca**, no con el día entero. Los gramos del plan no se redondean nunca: la medida de cocina va al lado, y si un huevo sale partido se avisa al preparador, que decide.
+- **Una alternativa de un alimento la pone el preparador.** Si no iguala las calorías, se le dice cuánto se aparta y se le ofrece igualarla; no se recalcula sola.
+- **Progreso responde a cuatro preguntas**: cuerpo, rendimiento, constancia y recuperación. La semana en curso va discontinua: a medias parecía una caída.
+- **Arena habla español.** Los nombres propios de las salas cambian en pantalla; las direcciones siguen iguales para no romper enlaces ni registros.
+- **Una sola cuenta de revisiones, en `dominio/trabajo.ts`.** Se espera la de quien tiene plan, no está en pausa y no la ha enviado. El reparto contaba también a quien no tiene plan: de ahí el «5 de 5» frente a 3. Cuando los números difieren, la pantalla dice por qué, con nombres.
+- **Una persona sin plan es un solo aviso.** Antes salían hasta tres: cuestionario, rutina y dieta. Sin cuestionario no se le puede preparar nada, así que tampoco es urgente.
+- **La jornada va por personas y no por tipos de tarea.** Cambiar de persona es lo que más cuesta; quien prefiera ir por tipos tiene los filtros y «Revisar seguidas». Abrir un mensaje en la jornada no lo marca como leído: contestar o «Visto», sí.
+- **Los tiempos se miden, no se suponen.** En el dispositivo, sin nombres, con la app delante y sin contar minuto y medio parado. Con menos de cinco medidas de una clase no se estima. Los de la demostración y la práctica no se mezclan con los reales.
+- **Los borradores preguntan; no prometen.** Se quitaron los consejos que cambiaban el entreno o la comida sin que nadie lo hubiera decidido, y no repiten las frases de las tres últimas respuestas.
