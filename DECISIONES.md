@@ -339,3 +339,4 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Adelantar una sesión lo decide quien entrena.** Si no contesta, ese día se le vuelve a pedir. El menú no se mueve: es del preparador.
 - **Entrenar es cerrar una sesión con al menos una serie.** Una sola regla, `entrenada`, para Hoy, Entreno, asistencia, «días sin entrenar», clientes, Radar y mensajes a varios. Quien abre el entreno sin querer lo cierra y puede empezarlo otra vez.
 - **Un día adelantado queda libre mientras el plan pida esa misma sesión.** Si después se aprueba otra rutina y ese día toca otra cosa, se le pide.
+- **Un peso que no cuadra se pregunta antes de guardarlo; una noche rara, después.** El peso mueve el ritmo y las calorías que se proponen, así que no llega a guardarse sin un «sí». El sueño solo orienta: se guarda y espera confirmación.

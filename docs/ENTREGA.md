@@ -1,6 +1,8 @@
 # Entrega de la fase de excelencia
 
-30/12/2026. «Antes» es siempre la versión `972d76b`. Encargo: `docs/DIRECTIVA_EXCELENCIA.md`. **Publicada** el 30/12/2026, versión `d487cb3`.
+30/12/2026. «Antes» es siempre la versión `972d76b`. Encargo: `docs/DIRECTIVA_EXCELENCIA.md`.
+
+**Publicado hoy:** `13d2bf9` (30/12/2026, 12:28 UTC): la fase de excelencia y el muñeco 27. **Sin publicar:** la auditoría del 30/12 y la décima pasada, en `claude/blissful-cori-spzm8r`. Sin migraciones. Esperan a Sergio.
 
 ## 1. Resumen
 
@@ -9,6 +11,7 @@ La app enseña primero lo que toca y guarda lo demás a un toque. No se ha quita
 - **Asesorado.** Hoy, Entreno y Nutrición abren por lo siguiente que hay que hacer. La revisión semanal empieza por las seis preguntas. Hay vista sencilla y completa.
 - **Preparador.** «Empezar jornada» lleva de una persona a otra con todo su contexto. El Radar separa lo urgente de lo que puede esperar.
 - **Nada se decide solo.** Ningún mensaje sale sin pulsarlo y ningún plan cambia sin aprobarlo.
+- **Las cuentas cuadran.** Asistencia, días y series van aparte, y un dato mal tecleado no cambia una conclusión.
 
 ## 2. Problemas encontrados y solucionados
 
@@ -24,6 +27,18 @@ Los que más pesaban:
 - Repetir un envío a varios que había fallado a medias duplicaba mensajes.
 - Al cerrar sesión quedaban en el aparato las búsquedas del preparador.
 - A 320 px, con letra grande y con el móvil apaisado había botones montados, cifras partidas y pestañas tapadas.
+
+### Auditoría y décima pasada
+
+Todavía sin publicar. Detalle en `docs/AUDITORIA_2026-12-30.md`.
+
+- Una nota escrita para otras series mandaba más que la semana de descarga. Ahora manda la semana y se avisa a los dos.
+- Asistencia, días y series se mezclaban: ir a todo sin hacer las series parecía cumplir.
+- Una noche de 24 h cambiaba la conclusión sobre el descanso. Se guarda, se pregunta y no decide hasta confirmarla.
+- Un peso mal tecleado movía la media y el ritmo con el que se ajusta la dieta. Se pregunta antes de guardarlo.
+- Abrir el entreno sin querer y cerrarlo vacío contaba como entrenado y no dejaba empezarlo.
+- Adelantar una sesión no se podía decir. Ahora se pregunta al cerrar, y el día adelantado queda libre mientras el plan siga pidiendo lo mismo.
+- Con letra grande y con mucho zoom había un botón fuera de la pantalla y textos montados.
 
 ## 3. Comparativas visuales
 
@@ -80,22 +95,28 @@ Con el procesador cuatro veces más lento, a 390 px: entrar en la app cuesta 1,6
 
 ## 9. Pruebas
 
+Repetidas el 30/12/2026 sobre la rama de trabajo, en local y con datos ficticios. No se ha quitado ni recortado ninguna.
+
 | Prueba | Resultado |
 |---|---|
-| Unidad | 502 de 502 |
-| Con servidor y permisos | 68 de 68 |
-| Lecciones de Academy a 390 | 257 de 257, sin cambiar ninguno de los 7.104 datos |
-| Lecciones de Academy a 1440 | 256 de 257 a la primera. La otra, «Reconocer el fallo típico», se quedó sin tiempo con el ordenador cargado; con más margen, 10 de 10 |
-| Botones y campos pulsados uno a uno | 1.604 a 390 y 1.657 a 1440, bien |
+| Tipos y unidad | 536 de 536 |
+| Con servidor y permisos, base local | 68 de 68 |
+| Lecciones de Academy a 390 | 257 de 257, sin cambiar ninguno de los datos guardados |
+| Lecciones de Academy a 1440 | 259 de 259, igual |
+| Academy por fuera: ayuda, buscador, bienvenida, envío e imprevistos | Bien |
+| Botones y campos pulsados uno a uno | 1.605 a 390 y 1.659 a 1440, bien |
 | Contraste de los textos | 24 combinaciones de tema, pantalla y ancho sin errores; mínimo 4,58 |
-| Quince escenarios de uso | Bien a 390 y 1440 |
-| 52 pantallas a 320, 390, 768 y 1440 | Bien |
-| 210 pantallas con letra grande, zoom y apaisado | Bien |
-| Instalable, sin conexión y actualización | Bien |
+| 52 pantallas a 320, 375, 390, 430, 768, 1024, 1440 y 1920 | Bien |
+| Letra un 30 % mayor, zoom y apaisado, 70 pantallas cada uno | Bien, tras corregir dos fallos |
+| Quince escenarios de uso, a 390 y 1440 | Bien |
+| Recorridos del asesorado y del preparador, a 360, 390 y 1440 | Bien |
+| Entreno con 3D, cámara, animaciones y memoria | Bien |
+| Instalable, sin conexión, actualización y caída de una pantalla | Bien |
+| Tres cuentas de principio a fin, avisos, cortes de red, «Ver juntos» y Estudio, con servidor local | Bien |
 
-Las lecciones, los botones y el contraste se pasaron con la versión anterior a los dos últimos arreglos (la lista del Radar en el móvil y las revisiones de «Planificar»). Con la publicada se repitieron las seis lecciones de esas pantallas, `radar.mjs` y los anchos.
+Algunas pruebas con 3D fallan si el ordenador va saturado: aquí se dibuja sin tarjeta gráfica. Las que cayeron por eso se repitieron solas y pasaron. `botones` se pasó antes de tres cambios pequeños (la pregunta del peso, el contorno de sus botones y los dos botones del Radar); esas pantallas se repitieron después con sus propias pruebas.
 
-La prueba del descanso entre series falla si el ordenador va saturado, porque mide segundos. Con la máquina libre pasa en los tres tamaños.
+Revisado también con reglas externas: la base local no tiene tablas sin permisos por fila, índices que falten ni funciones abiertas de más, y las dependencias no tienen fallos conocidos.
 
 ## 10. Funciones conservadas, reorganizadas y mejoradas
 
@@ -108,6 +129,7 @@ La prueba del descanso entre series falla si el ordenador va saturado, porque mi
 - El plan gratuito de Vercel admite 100 despliegues al día y ya ha retrasado una publicación.
 - La voz de «Ver juntos» puede no conectar en algunas redes sin un repetidor de pago.
 - Todo se ha probado en Chromium. No hay prueba en un iPhone.
+- La pregunta por un peso raro mira los cinco últimos. Quien lleve más de seis meses sin pesarse no la verá.
 
 ## 12. Qué necesita validación de personas
 
@@ -121,7 +143,7 @@ La prueba del descanso entre series falla si el ordenador va saturado, porque mi
 
 | Qué | Estado |
 |---|---|
-| Publicar | Autorizado y hecho el 30/12/2026 |
+| Publicar la fase de excelencia y el muñeco | Autorizado y hecho el 30/12/2026 |
 | Migración `directo` | Autorizada y aplicada el 30/12/2026 |
 | Publicar los arreglos de la auditoría y de la décima pasada | **Pendiente.** Están en la rama de trabajo. Sin migraciones |
 | Clave provisional de la cuenta de preparador y sesiones abiertas | **Pendiente, y lo primero.** Lo hace Sergio |

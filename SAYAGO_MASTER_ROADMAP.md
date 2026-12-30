@@ -11,10 +11,10 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
-| Sin publicar | Arreglos de la auditoría del 30/12: `docs/AUDITORIA_2026-12-30.md`. **Esperan el permiso de Sergio** |
+| Sin publicar | Auditoría del 30/12 (`docs/AUDITORIA_2026-12-30.md`) y décima pasada. Sin migraciones. **Esperan el permiso de Sergio** |
 | Muñeco | Versión 27, **publicada con el visto bueno de Sergio (30/12/2026)** junto con las 238 fotos hechas de nuevo (`foto28`): brazos de escultura anatómica, cuello y cráneo de escaneo, piel mate y la cara de siempre. Se rehace con `tools/render/entrenador/densa/todo.py`. Frente a la 25, cinco roces nuevos de un centímetro con aparatos |
-| Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 13, hechas |
-| Próxima tarea | Cerrar la batería completa de la auditoría y su P0 (claves de las cuentas de prueba, con Sergio); después, la décima pasada de la fase 14 |
+| Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 14, hechas |
+| Próxima tarea | De Sergio: cambiar la clave provisional de su cuenta de preparador (P0) y decidir si se publica. Después, probar en un iPhone y un Android de verdad |
 
 ## Fase de excelencia
 
@@ -35,7 +35,7 @@ Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y despu
 | 11 | Academy adaptada | PROBADO (`academia`): 257 lecciones a 390 y 259 a 1440 |
 | 12 | Rendimiento, fiabilidad y seguridad | PROBADO (`publicada`, `mochila`, `largo`, `fondo`, `tests/servidor.test.ts`). `docs/MEDICIONES.md` |
 | 13 | Quince escenarios y nueve anchos | PROBADO (`escenarios` a 390 y 1440; `anchos` a 320, 390, 768 y 1440; `lectura` con letra grande, zoom y apaisado). Falta validarlo con personas y móviles de verdad |
-| 14 | Diez pasadas y entrega | PENDIENTE |
+| 14 | Diez pasadas y entrega | COMPLETADO (`docs/ENTREGA.md`). Falta lo que necesita personas, móviles de verdad o permiso de Sergio |
 
 | Pantalla a 390, cliente | Alto antes, en pantallas | Ahora | Palabras antes | Ahora |
 |---|---|---|---|---|
@@ -168,6 +168,10 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | `publicada`, sobre el compilado | Bien: cabeceras, instalable y sin conexión |
 
 La pantalla del entreno se dibuja aquí por software, sin tarjeta gráfica. Con otras pruebas a la vez, un toque puede tardar más de 12 s y la prueba cae. El código propio de la app ocupa unos 200 ms de ese tiempo.
+
+### Décima pasada de la fase 14 (30/12/2026)
+
+Toda la batería repetida sobre la rama de trabajo: 604 de unidad y servidor, 259 lecciones, 3.264 mandos y todas las de navegador. Resultados en `docs/ENTREGA.md`; lo que se encontró y se arregló, en `docs/AUDITORIA_2026-12-30.md`.
 
 ## Problemas y deuda
 
