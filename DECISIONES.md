@@ -312,6 +312,8 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 
 ## Caras: la del avatar se queda, en las fotos no hay ninguna (29/12/2026)
 - **Avatar.** Sergio confirma la cara esculpida el 27/12: es la definitiva. Al rehacer brazos, espalda o deformaciones no se cambia. Las fotos de referencia no se guardan en el repositorio, que es público.
+- **Se probó otra cara y se descartó (30/12/2026).** Salía de cabezas escaneadas y se parecía menos: «la cara se parecía más antes». Del escaneo se quedan solo el cuello y el fondo del cráneo.
+- **Los brazos salen de una escultura anatómica, no de fórmulas.** Los músculos calculados quedaban falsos. La piel es mate: el brillo de antes parecía plástico.
 - **Fotos.** Sergio no quiere caras de desconocidos, y no se fabrican fotos realistas de personas reales. Las generadas van sin rostro; las suyas serán fotos hechas de verdad (`docs/BIBLIOTECA_VISUAL.md`).
 
 ## Fase de excelencia (30/12/2026)
