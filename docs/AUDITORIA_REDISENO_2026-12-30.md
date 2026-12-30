@@ -57,7 +57,21 @@ Aparecidos durante el trabajo:
 
 Todas con datos inventados y sobre la misma compilación.
 
-PRUEBAS_AQUI
+| Grupo | Resultado |
+|---|---|
+| Unidad y servidor (`vitest`, con Supabase local de verdad) | 615 de 615. Las 68 de servidor comprueban permisos, copias, borrado y dos cuentas |
+| Recorridos en navegador a 390 px | 42 de 42 |
+| Los mismos a 1440 px | 42 de 42 |
+| A 360 px, siete recorridos | 7 de 7, uno tras un arreglo de la foto de Nutrición |
+| Con servidor local y cuentas ficticias: asesoría entera, técnica, en directo, avisos y caídas | 5 de 5 |
+| Contraste AA y tamaño de toque, seis grupos, dos temas, 390 y 1440 | 12 de 12, dos tras ensanchar los meses de «Tu carrera» |
+| Fotos con texto encima | 52 fotos, sin texto por debajo del mínimo |
+| 52 pantallas en ocho anchos, de 320 a 1920; letra grande, zoom y apaisado | Bien |
+| Botones: 1.649 pulsados a 390 px | Ningún error |
+| Academy: 261 lecciones hechas de principio a fin a 390 px | Bien. A 1440 no se han repetido |
+| Compilación publicable: cabeceras, instalable y sin conexión | Bien |
+
+Dos pruebas (`version` y una de `externa`) fallan si la máquina va muy cargada; solas pasan siempre.
 
 ## 6. Rendimiento, 7. Tiempos y pulsaciones
 
@@ -91,7 +105,21 @@ Tablas completas en `docs/MEDICIONES.md`, apartado «Rediseño». En corto:
 
 Rama `claude/inspiring-darwin-8nmq92`. Lista exacta: `git log --oneline 2c277fc..claude/inspiring-darwin-8nmq92`.
 
-COMMITS_AQUI
+```
+94c206d Radar compacto, sin salto al entrar, sistema de diseño, propuestas, comparativas y continuidad
+028c699 Sin cobertura se ven también tus medallas; Hoy, más corto: la comida y la revisión, sin desplazarse
+450ea8f Claro y escritorio revisados, el 3D espera a que la pantalla esté puesta, Tu carrera rehecha y lecciones al día
+bf925a8 Academy y ayudas de lo nuevo, contraste de la portada, pruebas adaptadas al titular
+feb87c5 Rediseño: puesto de mando del preparador, barra lateral con nombres, Progreso como tablero, reproductor de voz, objetos 3D, acentos, efectos y accesos rápidos
+aaac2bd Obsidiana editorial: cartel tipográfico, datos en columnas, instrumentos de Hoy, tres propuestas y cómo volver a la versión anterior
+8d177ee Portadas de producto, final a la vista, tiempos de transición y vibración configurable
+eda7d78 Medallas en geometría real, museo sobre peana, iconos nuevos, apertura y firmas de Arena, Academy y Coaching Studio
+5f422d1 Arena con medallas de verdad, final del entreno, comida a sangre, semana del mapa muscular y paso de una persona a otra
+eaff2e0 Sistema visual: paleta obsidiana y brasa, isotipo, teclas físicas, barra con el corte, portada a foto completa y cronógrafo de descanso
+9a29616 Auditoría externa, fase 1: vacío no es cero, coma suelta, RIR exacto por encima de 4, cambio de ejercicio que se puede parar, dobles toques, peso oculto y recuperar la cuenta
+```
+
+Más el commit que cierra este informe.
 
 ## 11. Cómo validarlo
 

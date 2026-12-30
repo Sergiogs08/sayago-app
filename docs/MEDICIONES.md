@@ -121,7 +121,7 @@ Carga, en un ordenador, a 390 px, sin red simulada, mediana de 5:
 | | Antes | Ahora |
 |---|---|---|
 | Primera carga, por la red | 557 KB | 572 KB |
-| Entrar y ver Hoy | 503 ms | 486 ms |
+| Entrar y ver Hoy | 503 ms | 486 a 527 ms |
 | Cambiar de sección | 103 ms | 105 ms |
-| Saltos de diseño al entrar y recorrer (CLS) | 0,014 | 0,04 |
+| Saltos de diseño al entrar y recorrer (CLS) | 0,014 | 0,024 |
 | Pantalla parada al empezar el entreno, sin tarjeta gráfica | unos 2 s nada más pulsar | la pantalla sale entera en 0,13 s; el 3D se prepara después |
