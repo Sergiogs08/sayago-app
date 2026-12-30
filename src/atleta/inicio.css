@@ -3,20 +3,9 @@
 @media(max-width:375px){.nav a[href="/arena"]{font-size:12px}.nav:has(a[href="/arena"]) a{font-size:12px;letter-spacing:-.02em}}
 .sg-links button{min-height:44px;flex:1 0 auto}
 .sg-maquina input[type=file]{font-size:14px;max-width:100%}
-.sg-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 -4px}
-.sg-cal button{display:grid;justify-items:center;align-content:center;min-height:74px;padding:4px 0;border-radius:var(--r2);font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--tinta) 5%,transparent);color:var(--tinta)}
-.sg-cal small{font-weight:640;font-size:12px}
-.sg-cal b{font-size:18px}
-.sg-cal i{height:10px;display:grid;place-items:center}.sg-cal i::after{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.28}.sg-cal .plan::after{width:14px;height:3px;border-radius:2px;opacity:.75}.sg-cal .hecho::after{width:9px;height:9px;opacity:1;background:var(--fuego)}
-.sg-cal [aria-current]{box-shadow:inset 0 0 0 1.5px var(--media)}
-.sg-cal [aria-pressed=true]{background:var(--accion);color:var(--sobre);box-shadow:none}
 @media(max-height:700px){.hoja[aria-label=Hoy] .portada-texto h1{font-size:34px}}
 
 /* lo que se anota cada día: cada casilla entera es el botón */
-.registros{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px}.registros button{position:relative;overflow:hidden;width:100%;min-height:92px;padding:12px 14px 14px;border-radius:var(--r2);display:grid;align-content:center;gap:2px;text-align:left;background:color-mix(in srgb,var(--tinta) 6%,transparent);color:var(--tinta)}
-@media(max-width:479px){.registros{grid-template-columns:1fr 1fr}.registros li:last-child:nth-child(odd){grid-column:1/-1}}
-.registros span{font-size:15px;font-weight:600}.registros b{font-size:24px;line-height:1.1;font-weight:700;font-stretch:78%}.registros button:not([data-hecho]) b{color:var(--media)}.registros small{font-size:13px}
-.registros i{position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--fuego) calc(var(--k)*100%),color-mix(in srgb,var(--tinta) 12%,transparent) 0)}
 .comida-hoy{display:flex;align-items:center;gap:14px}.comida-hoy a{display:grid;gap:3px;min-height:52px;align-content:center;color:inherit;text-decoration:none}.comida-hoy .suave{line-height:1.35}.comida-hoy h2 .suave{font-weight:500}.comida-hoy .boton{flex:none;min-width:88px}
 .mas-de .fila-boton{min-height:60px}.mas-de .fila-boton .suave{display:block}.mas-de .fila-boton svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2;transition:rotate .2s}.mas-de [aria-expanded=true] svg{rotate:90deg}.mas-dentro{padding-top:12px}
 .espera-hoy svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2}

@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { MAX_AUDIO } from '../dominio/validar.ts'
 import { grabarVoz } from '../media/comprimir.ts'
 import { useMarco } from './contexto.tsx'
+import { Reproductor } from './Voz.tsx'
 
 /** Una nota corta que viaja dentro del propio dato. Se pasa a un archivo de la página antes de sonar: la política de seguridad de la web publicada no deja reproducir direcciones «data:». */
 export function VozCorta({ audio, clase, nombre = 'Nota de voz' }: { audio: string; clase?: string; nombre?: string }) {
-  const [u, pon] = useState<string>()
-  useEffect(() => { const [c, b] = audio.split(','), url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b ?? ''), (q) => q.charCodeAt(0))], { type: c!.slice(5).split(';')[0]! })); pon(url); return () => URL.revokeObjectURL(url) }, [audio])
-  return <audio controls preload="metadata" aria-label={nombre} src={u} className={clase} />
+  const [u, pon] = useState<string>(), [datos, ponD] = useState<ArrayBuffer>()
+  useEffect(() => { const [c, b] = audio.split(','), bs = Uint8Array.from(atob(b ?? ''), (q) => q.charCodeAt(0)), url = URL.createObjectURL(new Blob([bs], { type: c!.slice(5).split(';')[0]! })); pon(url); ponD(bs.buffer); return () => URL.revokeObjectURL(url) }, [audio])
+  return <Reproductor src={u} datos={datos} nombre={nombre} clase={clase} />
 }
 export function GrabaCorta({ v, alCambiar, tope, rotulo = `Tu voz, hasta ${tope} segundos` }: { v: { audio: string; dur: number } | null; alCambiar: (q: { audio: string; dur: number } | null) => void; tope: number; rotulo?: string }) {
   const { avisar } = useMarco(), g = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [s, pon] = useState<number | null>(null), reloj = useRef<ReturnType<typeof setInterval>>(undefined)

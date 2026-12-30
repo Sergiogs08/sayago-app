@@ -1,0 +1,2 @@
+/** Material de SAYAGO sacado del mismo estudio 3D que las medallas. Acompaña: nunca es lo que hay que leer ni que tocar. */
+export const Objeto = ({ n, clase = '' }: { n: 'disco' | 'barra' | 'mancuerna' | 'pesa'; clase?: string }) => <img className={('objeto ' + clase).trim()} data-n={n} src={`/marca/objeto-${n}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />

@@ -29,7 +29,7 @@ function Resumen() {
   const van = esta!.marca === 'pausa' ? 'Esta semana estás en pausa: nada de esto se mueve.' : `Hoy es el ${DIA_N[esta!.van]} día de la semana. ${s.previstos ? `Llevas ${s.entrenos} de ${s.previstos} entrenos.` : s.entrenos ? `Llevas ${s.entrenos} ${s.entrenos === 1 ? 'entreno' : 'entrenos'}.` : ''}`
   return <Lamina titulo="Progreso" ancho={1080}><div className="pila ancha"><Apertura clase="baja" foto={elige(temasObjetivo(x.ficha.objetivo), { fecha, persona: x.id, gusto: pref.fotos })}><header><h1>Tu progreso</h1><p className="suave num">{van}</p></header>
     {pend && <Link className="boton principal lleno" href="/revision/enviar">Enviar la revisión de la semana</Link>}</Apertura>
-      <ul className="pilares" aria-label="Cómo vas">{ps.map((p) => <li key={p.id} data-tono={p.tono}><Link href={p.tono === 'sin' && p.id === 'recuperacion' && !amp ? '/permiso' : IR[p.id]} className="pilar"><span className="suave chica">{p.nombre}</span><b>{p.dice}</b><span className="suave">{p.detalle}</span><Trazo n="delante" /><Muestra p={p} /></Link></li>)}</ul>
+      <ul className="pilares" aria-label="Cómo vas">{ps.map((p) => <li key={p.id} data-tono={p.tono}><Link href={p.tono === 'sin' && p.id === 'recuperacion' && !amp ? '/permiso' : IR[p.id]} className="pilar"><span className="suave chica">{p.nombre}</span>{p.cifra && <span className="pilar-cifra num" aria-hidden="true">{p.cifra.v}<small>{p.cifra.u}</small></span>}<b>{p.dice}</b><span className="suave">{p.detalle}</span><Trazo n="delante" /><Muestra p={p} /></Link></li>)}</ul>
       <div className="fila envuelve"><Link className="boton" href="/seguimiento/analisis">Ver análisis completo</Link></div>
     </div>
   </Lamina>
@@ -39,6 +39,7 @@ function Muestra({ p }: { p: Pilar }) {
   const { d, x } = useSujeto(), f = hoy()
   if (p.tono === 'sin') return null
   if (p.id === 'rendimiento') { const q = balanza(x, d.ejercicios, f); return <span className="balanza" aria-hidden="true">{([['si', q.suben, 'suben'], ['ig', q.igual, 'igual'], ['no', q.bajan, 'bajan']] as const).map(([k, v, t]) => v.length > 0 && <span key={k} className={k} style={{ flexGrow: v.length }}><i />{v.length} {t}</span>)}</span> }
+  if (p.id === 'cuerpo' || p.id === 'recuperacion') { const ss = semanas(x, lunes(f), 12, f).map((s) => p.id === 'cuerpo' ? s.peso : s.sueno), vs = ss.flatMap((v, i) => v === null || v === undefined ? [] : [{ i, v }]); if (vs.length < 3) return null; const a = Math.min(...vs.map((q) => q.v)), b = Math.max(...vs.map((q) => q.v), a + 0.4), X = (i: number) => 3 + (i / 11) * 292, Y = (v: number) => 46 - ((v - a) / (b - a)) * 38, u = vs.at(-1)!, l = 'M' + vs.map((q) => `${X(q.i).toFixed(1)} ${Y(q.v).toFixed(1)}`).join('L'); return <span className="pilar-curva" aria-hidden="true"><svg viewBox="0 0 300 52" preserveAspectRatio="none"><path className="relleno" d={`${l}L${X(u.i)} 52L${X(vs[0]!.i)} 52Z`} /><path d={l} /></svg><i style={{ left: `${X(u.i) / 3}%`, top: `${Y(u.v) / 0.52}%` }} /></span> }
   if (p.id === 'adherencia') { const ss = semanas(x, lunes(f), 8, f); return ss.some((s) => s.previstos) ? <span className="semanas-hechas" aria-hidden="true">{ss.map((s) => <i key={s.lunes} data-m={s.marca} style={{ '--k': s.previstos && s.entrenos !== null ? Math.min(1, s.entrenos / s.previstos) : 0 } as React.CSSProperties} />)}</span> : null }
   return null
 }

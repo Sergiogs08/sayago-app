@@ -22,3 +22,6 @@ for (const [de, a] of [['disco', 'hecho-4'], ['objetivo', 'logro-1'], ['barra', 
 for (const t of ['cantera', 'norte', 'hierro', 'paciencia', 'mar', 'cumbre']) if (hay('vitrina-' + t)) for (const w of [480, 832]) await sharp(join(R, `vitrina-${t}.png`)).resize(w).webp({ quality: 80, effort: 6 }).toFile(`${V}/vitrina-${t}-${w}.webp`)
 if (hay('peana')) for (const w of [480, 832]) await sharp(join(R, 'peana.png')).resize(w).webp({ quality: 80, effort: 6 }).toFile(`${V}/vitrina-peana-${w}.webp`)
 if (hay('iso')) { await sharp(join(R, 'iso.png')).webp({ quality: 88, alphaQuality: 92, effort: 6 }).toFile(`${V}/isotipo-3d.webp`) }
+
+/* objetos sueltos, con su transparencia, para que asomen por fuera de las tarjetas */
+for (const t of ['disco', 'barra', 'mancuerna', 'pesa']) if (hay('s_' + t)) await sharp(join(R, `s_${t}.png`)).trim({ threshold: 4 }).resize({ width: 560, height: 560, fit: 'inside' }).webp({ quality: 82, alphaQuality: 88, effort: 6 }).toFile(`${V}/objeto-${t}.webp`)

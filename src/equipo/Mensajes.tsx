@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Objeto } from '../ui/Objeto.tsx'
 import { Link, Redirect } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { corta, hoy, iso } from '../dominio/fechas.ts'
@@ -23,5 +24,5 @@ export function Mensajes({ id }: { id?: string | undefined }) {
     <ul className="lista">{ven.map(({ x, u, sin }) => <li key={x.id}><Link href={ancho ? `/mensajes/${x.id}` : `/equipo/${x.id}/mensajes`} aria-current={x.id === id ? 'page' : undefined} className={'fila-boton' + (u ? '' : ' callado')}><i className="inicial" aria-hidden="true">{x.ficha.nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase()}</i><span className="crece"><b>{x.ficha.nombre}</b><span className="suave recorta">{u ? (u.autorId === d.usuario.id ? 'Tú: ' : '') + resumenMensaje(u).replace(/^«|»$/g, '') : 'Sin mensajes todavía'}</span></span><span className="suave chica fijo" style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>{u && cuando(u.creado)}{sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</span></Link></li>)}</ul></div>
   if (!ancho) return <Lamina titulo="Mensajes">{lista}</Lamina>
   return <div className="bandeja"><aside className="cuerpo-hoja" aria-label="Conversaciones">{lista}</aside>
-    {abierto ? <Chat key={abierto.id} atletaId={abierto.id} con={abierto.ficha.nombre} junto={<Link href={`/equipo/${abierto.id}`} className="enlace">Ver su ficha</Link>} /> : <main className="bandeja-nada" aria-label="Conversación"><p className="suave">Elige una conversación. Se marca como leída al abrirla.</p></main>}</div>
+    {abierto ? <Chat key={abierto.id} atletaId={abierto.id} con={abierto.ficha.nombre} junto={<Link href={`/equipo/${abierto.id}`} className="enlace">Ver su ficha</Link>} /> : <main className="bandeja-nada" aria-label="Conversación"><Objeto n="pesa" /><p className="suave">Elige una conversación. Se marca como leída al abrirla.</p></main>}</div>
 }

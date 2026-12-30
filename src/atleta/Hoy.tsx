@@ -31,6 +31,7 @@ import { REGISTROS, registrosDe, type Registro } from '../dominio/vista.ts'
 import { Mas, useDetalle } from '../ui/vista.tsx'
 import { Cartelon } from '../ui/Cartelon.tsx'
 import { Instrumento } from './Instrumento.tsx'
+import { ACCESOS, accesosDe } from '../dominio/accesos.ts'
 import { correccionesDe } from '../dominio/tecnica.ts'
 import { minutos, sinVer } from '../dominio/cine.ts'
 import { entra } from '../academia/puerta.ts'
@@ -83,7 +84,7 @@ export function Hoy() {
     <ul className="registros">{regs.map((k) => { const q = REG[k]; return <li key={k} data-k={k}><button type="button" id={k === 'peso' ? 'peso-hoy' : undefined} data-hecho={q.v !== null || undefined} aria-label={q.di ?? `Anotar: ${REGISTROS[k].toLowerCase()}`} data-son={q.hace ? 'no' : undefined} onClick={q.hace ?? (() => abrirCampo(k))}><span>{REGISTROS[k]}</span><Instrumento k={k} x={x} pct={q.pct} dd={dd} /><b className="num">{q.v ?? (k === 'agua' ? '0 l' : 'Anotar')}</b><small className="suave num">{q.q}</small></button></li> })}</ul></section>
   const mesa = !nutre ? null : come ? <Come key="mesa" f={f} /> : sig ? <section className="comida-hoy" key="mesa"><Link href="/dieta" className="crece"><h2>{sig.nombre}{sig.hora && <span className="suave num">, {sig.hora}</span>}</h2><p className="suave">{itemsDe(sig, dd).map((i) => d.alimentos.get(i.alimentoId)?.nombre.split(',')[0]).filter((q): q is string => !!q).slice(0, 4).map((q, i) => i ? q[0]!.toLowerCase() + q.slice(1) : q).join(', ')}</p>{atras > 0 && <p className="suave chica">{atras === 1 ? 'Hay una comida anterior' : `Hay ${atras} comidas anteriores`} sin marcar</p>}{!sencilla && <p className="suave chica num">{num(macros(itemsDe(sig, dd), d.alimentos).kcal, 0)} kcal, {num(macros(itemsDe(sig, dd), d.alimentos).p, 0)} g de proteína</p>}</Link><button type="button" className="boton chico" data-son="no" aria-label={`${sig.nombre}: comida hecha`} onClick={() => void come1()}>Hecha</button></section>
     : comidas?.comidas.length ? <section className="comida-hoy" key="mesa"><Link href="/dieta" className="crece"><h2>Comidas</h2><p className="suave num">{hechas} de {comidas.comidas.length}, todas las del plan</p></Link></section> : null
-  const parado = r ? enPausa(x, f) : null
+  const parado = r ? enPausa(x, f) : null, atajos = accesosDe(pref.accesos).filter((k) => amp || (k !== 'dia' && k !== 'medidas'))
   const cambio = x.planes.filter((p) => p.estado === 'activo' && p.aprobado && p.basadoEn && p.aprobado.slice(0, 10) >= semanaDe(f)).at(-1)
   const ps = r ? null : pasosPrimeros(d, x), sigue = ps?.[0]!.hecho === false ? ps[0]! : null
   // La foto y el tono del día salen del plan de verdad: qué toca, qué se ha hecho ya y qué hora es
@@ -94,7 +95,7 @@ export function Hoy() {
   // el día de un vistazo: entreno, comidas del plan y lo que se anota, cada cosa una marca
   const marcas = [...(dia || abierta || fin ? [!!fin] : []), ...(comidas && !come ? comidas.comidas.map((c) => !!dd?.comidas[c.id]) : []), ...regs.map((k) => k === 'agua' && REG.agua.pct !== undefined ? REG.agua.pct >= 1 : REG[k].v !== null)], hechasHoy = marcas.filter(Boolean).length
   return (
-    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={dia && !fin && !parado ? 62 : abierta ? 54 : 40} portada={<>
+    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={dia && !fin && !parado ? 71 : abierta ? 62 : 46} portada={<>
           <header className="hoy-cab"><Cartelon t={titular} />
             {abierta ? <p className="linea-datos num"><span><b>{series(abierta).length}</b> de {abierta.previstas} series</span><span><b>{Math.max(1, Math.round((Date.now() - abierta.inicio) / 60000))}</b> {planea > 0 ? `min de unos ${planea}` : 'minutos en marcha'}</span></p>
               : fin && !parado ? <Logro s={fin} />
@@ -110,6 +111,7 @@ export function Hoy() {
         {!r && <Primeros pesar={() => abrirCampo('peso')} />}
         {parado && <MiPausa breve />}
         {nuevo && <section className="tarjeta pila junta"><h2>¿Primera vez aquí?</h2><p className="suave">Cinco minutos con datos inventados: puedes tocarlo todo, no se guarda nada tuyo.</p><div className="fila"><Link href="/academia/bienvenida" className="boton chico">Practicar con la app</Link><button type="button" className="enlace" onClick={() => { guardaAvance(d.usuario.id, (a) => ({ ...a, camino: 'luego' })); ponNuevo(false) }}>Ahora no</button></div></section>}
+        {atajos.length > 0 && <nav className="accesos" aria-label="Tus accesos rápidos">{atajos.map((k) => <Link key={k} href={ACCESOS[k][1]}>{ACCESOS[k][0]}<Trazo n="delante" /></Link>)}</nav>}
         {hora < 11 && !dd?.peso && !abierta ? [registros, mesa] : [mesa, registros]}
         <Espera>
           {pend && <Aviso ir="/revision/enviar" t="Envía tu revisión semanal" q={`La de la semana del ${corta(pend)}. Tardas un minuto.`} />}

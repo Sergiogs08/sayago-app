@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
-import { enSemana, entrenada, semanaDe } from '../dominio/analisis.ts'
+import { adherencia, enSemana, entrenada, semanaDe } from '../dominio/analisis.ts'
 import { corta, hoy, num } from '../dominio/fechas.ts'
 import { decisiones } from '../dominio/decisiones.ts'
 import { prisa, PRISAS, type Pendiente } from '../dominio/pendientes.ts'
 import { GraficoEquipo } from '../graficos/Graficos.tsx'
 import { Trazo } from '../ui/iconos.tsx'
+import { Objeto } from '../ui/Objeto.tsx'
 import { useMedia } from '../ui/contexto.tsx'
 import { Lamina } from '../ui/piezas.tsx'
 import { Tendencias } from '../ui/Tendencias.tsx'
@@ -46,7 +47,8 @@ export function Centro() {
   const callados = d.clientes.filter((c) => !c.consiente)
   const j = useJornada(ref, d.usuario.id), revs = ps.filter((p) => p.clase === 'revision').length
   return <Lamina titulo="Radar" ancho={1760}><div className="centro-op" data-solo={solo || undefined}>
-    {!solo && <><header className="centro-cab"><div><h1>{gente === 0 ? 'Nadie te espera' : gente === 1 ? 'Te espera una persona' : `Te esperan ${gente} personas`}</h1>{ps.length > 0 && <dl className="centro-prisas">{(['urgente', 'hoy', 'espera'] as const).map((k) => { const n = ps.filter((p) => prisa(p) === k).length; return <div key={k} data-p={n ? k : 'nada'}><dt>{PRISAS[k]}</dt><dd className="num">{n}</dd></div> })}{j && j.hechas.length > 0 && <div data-p="hecho"><dt>{j.hechas.length === 1 ? 'Hecha' : 'Hechas'}</dt><dd className="num">{j.hechas.length}</dd></div>}</dl>}<p className="suave">{ps.length > 0 && `${ps.length} ${ps.length === 1 ? 'tarea' : 'tareas'} de ${gente} ${gente === 1 ? 'persona' : 'personas'}. `}{entrenan} de {d.atletas.length} {d.atletas.length === 1 ? 'ha' : 'han'} entrenado esta semana.{gente > 0 && n.todo > gente && ` ${n.todo - gente === 1 ? 'Otra persona, sin tareas, tiene' : `Otras ${n.todo - gente}, sin tareas, tienen`} una señal que mirar.`}{callados.length > 0 && <> <Link href="/clientes" className="enlace">{callados.length === 1 ? `${callados[0]!.nombre} no ha dado su permiso` : `${callados.length} personas no han dado su permiso`}</Link></>}</p></div>{ps.length > 0 && <div className="centro-empieza"><Link href="/equipo/jornada" className="boton principal">{j && (j.hechas.length || j.luego.length) ? 'Seguir la jornada' : 'Empezar jornada'}</Link>{revs > 1 && <Link href="/equipo/revisar" className="boton centro-revisa">Revisar {revs} seguidas</Link>}</div>}</header>
+    {!solo && <><header className="centro-cab">{ps.length === 0 && <Objeto n="pesa" clase="asoma" />}<div><h1>{gente === 0 ? 'Nadie te espera' : gente === 1 ? 'Te espera una persona' : `Te esperan ${gente} personas`}</h1>{ps.length > 0 && <dl className="centro-prisas">{(['urgente', 'hoy', 'espera'] as const).map((k) => { const n = ps.filter((p) => prisa(p) === k).length; return <div key={k} data-p={n ? k : 'nada'}><dt>{PRISAS[k]}</dt><dd className="num">{n}</dd></div> })}{j && j.hechas.length > 0 && <div data-p="hecho"><dt>{j.hechas.length === 1 ? 'Hecha' : 'Hechas'}</dt><dd className="num">{j.hechas.length}</dd></div>}</dl>}<p className="suave">{ps.length > 0 && `${ps.length} ${ps.length === 1 ? 'tarea' : 'tareas'} de ${gente} ${gente === 1 ? 'persona' : 'personas'}. `}{entrenan} de {d.atletas.length} {d.atletas.length === 1 ? 'ha' : 'han'} entrenado esta semana.{gente > 0 && n.todo > gente && ` ${n.todo - gente === 1 ? 'Otra persona, sin tareas, tiene' : `Otras ${n.todo - gente}, sin tareas, tienen`} una señal que mirar.`}{callados.length > 0 && <> <Link href="/clientes" className="enlace">{callados.length === 1 ? `${callados[0]!.nombre} no ha dado su permiso` : `${callados.length} personas no han dado su permiso`}</Link></>}</p></div>{ps.length > 0 && <div className="centro-empieza"><Link href="/equipo/jornada" className="boton principal">{j && (j.hechas.length || j.luego.length) ? 'Seguir la jornada' : 'Empezar jornada'}</Link>{revs > 1 && <Link href="/equipo/revisar" className="boton centro-revisa">Revisar {revs} seguidas</Link>}</div>}</header>
+      {ancho && d.atletas.length > 1 && <Pulso ps={ps} ref_={ref} />}
       <Consulta q={v.q} pon={(q) => cambia({ q })} />
       <div className="centro-filtros" role="group" aria-label="Filtrar la cola">{GRUPOS.filter(([k]) => k === 'todo' || n[k] > 0).map(([k, tx]) => <button key={k} type="button" aria-pressed={g === k} onClick={() => cambia({ g: k, id: '' })}><b className="num">{n[k]}</b>{tx}</button>)}</div></>}
     {ts.length ? <div className="centro-cuerpo">
@@ -59,6 +61,15 @@ export function Centro() {
       <details className="centro-ajustes"><summary>Qué se ve en esta pantalla</summary><div className="fila envuelve">{BLOQUES.map(([k, tx]) => <label key={k} className="marcar"><input type="checkbox" checked={ve(k)} onChange={() => cambia({ ocultos: ve(k) ? [...v.ocultos, k] : v.ocultos.filter((q) => q !== k) })} /><i />{tx}</label>)}</div></details></>}
     {quita && <Apartar p={quita} cerrar={() => apartar(null)} />}
   </div></Lamina>
+}
+
+/** Todo el equipo de un vistazo: lo alto es cuánto ha cumplido en cuatro semanas; el color, si hoy pide algo tuyo */
+function Pulso({ ps, ref_ }: { ps: Pendiente[]; ref_: string }) {
+  const d = useDatos(), xs = useMemo(() => d.atletas.map((x) => { const p = ps.filter((q) => q.atletaId === x.id), k = p.length ? prisa(p[0]!) : null; return { x, pct: adherencia(x, ref_)?.pct ?? null, k } }).sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101)), [d.atletas, ps, ref_]), con = xs.filter((q) => q.pct !== null)
+  if (!con.length) return null
+  const m = Math.round(con.reduce((a, q) => a + q.pct!, 0) / con.length)
+  return <section className="pulso" aria-label="Cumplimiento del equipo"><div className="pulso-cifra"><b className="num">{m}<small>%</small></b><span>de los entrenos previstos, de media en cuatro semanas</span></div>
+    <ul>{xs.map(({ x, pct, k }) => <li key={x.id}><Link href={`/equipo/${x.id}`} data-k={k ?? undefined} title={`${x.ficha.nombre}: ${pct === null ? 'sin datos' : `${pct} %`}${k ? `. ${PRISAS[k]}` : ''}`}><i style={{ ['--h' as string]: pct === null ? 0 : pct / 100 }} aria-hidden="true" /><span className="num">{pct ?? '–'}</span><span className="recorta">{x.ficha.nombre.split(' ')[0]}</span></Link></li>)}</ul></section>
 }
 
 /** La vista general del equipo no hace falta para atender la cola: se abre cuando se quiere mirar */

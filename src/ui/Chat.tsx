@@ -10,13 +10,14 @@ import { Enviar, reloj, useElegir, type Marca } from './Enviar.tsx'
 import { Trazo } from './iconos.tsx'
 import { Lamina } from './piezas.tsx'
 import { useAdjunto, Visor } from './Visor.tsx'
+import { Reproductor } from './Voz.tsx'
 
 const Esperan = lazy(() => import('../estudio/Esperan.tsx').then((m) => ({ default: m.Esperan })))
 const Rapidas = lazy(() => import('../equipo/Plantillas.tsx').then((m) => ({ default: m.Rapidas })))
 const dia = (s: string) => { const f = iso(new Date(s)); return f === hoy() ? 'Hoy' : corta(f) }
 const hora = (s: string) => new Date(s).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
-export function Voz({ m }: { m: Mensaje }) { const { url, error } = useAdjunto(m); return error ? <span className="suave">{error}</span> : <audio controls preload="metadata" src={url || undefined} aria-label={`Nota de voz de ${reloj(m.adjunto!.dur ?? 0)}`} /> }
+export function Voz({ m }: { m: Mensaje }) { const { url, error } = useAdjunto(m); return error ? <span className="suave">{error}</span> : <Reproductor src={url || undefined} dur={m.adjunto!.dur} nombre={`Nota de voz de ${reloj(m.adjunto!.dur ?? 0)}`} /> }
 function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
   const a = m.adjunto!, d = useDatos(), k = d.subidas.get(m.id), nombre = a.tipo === 'foto' ? 'Foto' : 'Vídeo'
   if (a.borrado) return <p className="borrado">{a.tipo === 'audio' ? 'Nota de voz borrada' : `${nombre} borrad${a.tipo === 'foto' ? 'a' : 'o'}`}</p>
@@ -59,7 +60,7 @@ export function Chat({ atletaId, con, volver, dentro, junto, videoInicial }: { /
         {!!audios.length&&<details className="tarjeta">
           <summary>Notas de voz de {con} ({audios.length})</summary>
           <div className="pila">{audios.map(m=><button type="button" className="boton" key={m.id} onClick={()=>{
-            const audio=document.getElementById('voz-'+m.id)?.querySelector('audio')
+            const audio=document.getElementById('voz-'+m.id)?.querySelector<HTMLElement>('.voz-toca')
             if(!audio)return avisar('El audio no está disponible.')
             audio.scrollIntoView({block:'center'});audio.focus()
           }}>{dia(m.creado)}, {new Date(m.creado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}, Ir al audio</button>)}</div>

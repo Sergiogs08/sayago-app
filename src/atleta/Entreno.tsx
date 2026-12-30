@@ -1,4 +1,5 @@
 import {tecnica} from '../dominio/inteligencia.ts'
+import { Objeto } from '../ui/Objeto.tsx'
 import {lecturaSerie} from './lecturaSerie.ts'
 import {Maquina} from './Maquina.tsx'
 import { Guia } from '../ui/Guia.tsx'
@@ -73,7 +74,7 @@ export function Entreno() {
           {(aqui?.nota ?? r.notas) && !otra && <p>{aqui?.nota ?? r.notas}</p>}
           <ol className="pila junta">{ver.items.map((i) => { const ej = d.ejercicios.get(i.ejercicioId); return <li key={i.id} className="fila entre">{ej && <BotonVideo ej={ej} foto />}<span className="crece"><b>{ej?.nombre}</b><br /><span className="suave num chica">{sencilla ? resumenFacil(i) : resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span>{consejo(i) && <><br /><span className="chica">{consejo(i)}</span></>}</span>{i.video && !otra && <BotonPedido item={i} redondo />}</li> })}</ol>
           <Link href="/cuerpo" className="enlace">Ver en 3D los músculos de tu semana</Link></section>}
-        {resto.length > 0 && <section className="pila junta"><h2>Los otros días</h2><ul className="lista">{resto.map((q) => (
+        {resto.length > 0 && <section className="pila junta con-objeto"><Objeto n="barra" /><h2>Los otros días</h2><ul className="lista">{resto.map((q) => (
           <li key={q.id}><button type="button" className="fila-boton" onClick={() => cambia(q.id)}><Toma foto={foto(q)} oculta medidas="64px" clase="toma-mini" /><span className="crece"><b>{q.nombre}</b><span className="suave chica" style={{ display: 'block' }}>{q.dia ? DIAS[q.dia - 1] : 'Día libre'}, {q.items.length} {q.items.length === 1 ? 'ejercicio' : 'ejercicios'}</span></span>{q.id === turno?.id && turno.cuando === 'hoy' ? <span className="pastilla oro">Hoy</span> : <Trazo n="delante" />}</button></li>))}</ul></section>}
         {aqui && <Mas t="Las semanas del bloque" q={`Vas por la ${aqui.k + 1} de ${aqui.n}`}><Semanas r={entera} k={k} pon={ponK} hoy={aqui} />{r.notas && aqui.nota && <p className="suave">{r.notas}</p>}</Mas>}
         {pide > 0 && <Mas siempre t="Vídeos que te pide" q={`${pide} por mandar esta semana`}><Pedidos /></Mas>}
