@@ -44,7 +44,7 @@ export const minutosPauta = (p: PautaSesion, s?: SesionDeporte): number | null =
 
 const rango = (r: [number, number], f: (n: number) => string = (n) => String(n).replace('.', ',')) => r[0] === r[1] ? f(r[0]) : `${f(r[0])}–${f(r[1])}`
 export const diceRpe = (r: [number, number]) => `RPE ${rango(r)}`
-export const diceMetros = (m: number) => m >= 1000 && m % 1000 !== 0 && m % 100 === 0 ? `${String(m / 1000).replace('.', ',')} km` : m >= 5000 ? `${String(m / 1000).replace('.', ',')} km` : `${m.toLocaleString('es-ES', { useGrouping: 'always' } as never)} m`
+export const diceMetros = (m: number) => m >= 5000 ? `${String(m / 1000).replace('.', ',')} km` : `${m.toLocaleString('es-ES', { useGrouping: 'always' } as never)} m`
 export const dicePausa = (d: PausaPaso) => [d.segundos && diceTiempo(d.segundos), d.metros && diceMetros(d.metros)].filter(Boolean).join(' o ') + (d.activa ? ' en movimiento' : '')
 export function diceMeta(m: MetaPaso | undefined, agua = false): string {
   if (!m) return ''
@@ -52,7 +52,7 @@ export function diceMeta(m: MetaPaso | undefined, agua = false): string {
 }
 export function dicePaso(s: Paso, agua = false): string {
   const que = s.metros ? diceMetros(s.metros) : s.segundos ? (s.segundos >= 60 && s.segundos % 60 === 0 ? `${s.segundos / 60} min` : diceTiempo(s.segundos)) : '', base = s.veces > 1 ? `${s.veces} × ${que}` : que
-  return [[base, s.que && (base ? `de ${s.que.toLowerCase()}` : s.que), s.estilo?.toLowerCase()].filter(Boolean).join(' '), diceMeta(s.meta, agua), s.pausa && s.veces > 1 ? `con ${dicePausa(s.pausa)} de recuperación` : ''].filter(Boolean).join(', ')
+  return [[base, s.que && (base ? `${/^(?:t[eé]cnica|carrera|trote|rodaje|nado|caminata|movilidad|marcha|crol|braza|espalda)/i.test(s.que) ? 'de ' : ''}${s.que[0]!.toLowerCase()}${s.que.slice(1)}` : s.que), s.estilo?.toLowerCase()].filter(Boolean).join(' '), diceMeta(s.meta, agua), s.pausa && s.veces > 1 ? `con ${dicePausa(s.pausa)} de recuperación` : ''].filter(Boolean).join(', ')
 }
 export function diceTramo(t: Tramo, agua = false): string { const x = t.pasos.map((s) => dicePaso(s, agua)).join(' + '); return t.veces > 1 ? `${t.veces} vueltas de ${t.pasos.length > 1 || t.pasos[0]!.veces > 1 ? `(${x})` : x}${t.pausa ? `, con ${dicePausa(t.pausa)} entre vueltas` : ''}` : x }
 /** La sesión en una línea, para listas y para Hoy */

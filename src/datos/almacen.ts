@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { ALIMENTOS_MAS } from '../dominio/alimentos-mas.ts'
-import { ALIMENTOS, EJERCICIOS } from '../dominio/biblioteca.ts'
+import { ALIMENTOS, EJERCICIOS, ESPECIFICOS } from '../dominio/biblioteca.ts'
 import { expediente, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
@@ -485,7 +485,7 @@ export class Almacen {
   private memoComun<T>(k: string, f: () => T): T { if (!this.comun.has(k)) this.comun.set(k, f()); return this.comun.get(k) as T }
   private comunes = (c: Clase) => [...this.de.get('')?.values() ?? []].filter((r) => r.clase === c && !r.borrado)
   private deClase = <K extends Clase>(c: K) => this.comunes(c).map((r) => r.datos as Contenidos[K])
-  get ejercicios(): Ejercicios { return this.memoComun('ej', () => new Map([...EJERCICIOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
+  get ejercicios(): Ejercicios { return this.memoComun('ej', () => new Map([...EJERCICIOS, ...ESPECIFICOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
   get alimentos(): Alimentos { return this.memoComun('al', () => new Map([...ALIMENTOS, ...ALIMENTOS_MAS, ...(this.deClase('alimento') as Alimento[])].map((e) => [e.id, e]))) }
   videoPropio(id: string): VideoPropio | undefined { return this.memoComun('vp', () => new Map((this.deClase('video') as VideoPropio[]).map((v) => [v.ejercicioId, v]))).get(id) }
   get plantillas(): (Plantilla & { id: string })[] { return this.memoComun('pl', () => this.comunes('plantilla').map((r) => ({ ...(r.datos as Plantilla), id: r.id })).sort((a, b) => a.nombre.localeCompare(b.nombre))) }

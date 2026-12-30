@@ -1,4 +1,5 @@
 import type { Detalle, Perfil } from './vista.ts'
+import type { IdModalidad } from './deporte/modalidades.ts'
 import type { Actividad, Ajuste, Autorizacion, Convocatoria, Deporte, Marca, Referencia, SesionDeporte, Temporada, Variante } from './deporte/tipos.ts'
 export type Rol = 'preparador' | 'atleta'
 export interface Usuario { id: string; rol: Rol; nombre: string; atletaId: string | null }
@@ -82,7 +83,7 @@ export interface ItemDieta { id: string; alimentoId: string; gramos: number; cam
 export interface Comida { id: string; nombre: string; hora: string; items: ItemDieta[]; nota?: string; /** foto elegida a mano; sin ella se busca la que más se parece */ foto?: string; /** el atleta come lo que quiera y lo apunta */ libre?: boolean }
 /** Lo que hay que comer un día. La fibra es orientativa. */
 export interface Meta { kcal: number; p: number; h: number; g: number; fib?: number }
-export interface TipoDia { id: string; nombre: string; /** día libre dentro de una dieta cerrada o híbrida: come lo que elija y lo apunta; sus comidas son solo los apartados del diario */ libre?: boolean; /** objetivo del día en dietas flexibles e híbridas; en las cerradas manda la suma de las comidas */ meta?: Meta; /** fechas sueltas en las que toca este tipo de día (una recarga, un viaje); mandan sobre todo lo demás */ fechas?: string[]; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; /** días concretos (1 = lunes … 7 = domingo); mandan sobre `cuando` */ dias?: number[]; comidas: Comida[] }
+export interface TipoDia { id: string; nombre: string; /** día libre dentro de una dieta cerrada o híbrida: come lo que elija y lo apunta; sus comidas son solo los apartados del diario */ libre?: boolean; /** objetivo del día en dietas flexibles e híbridas; en las cerradas manda la suma de las comidas */ meta?: Meta; /** fechas sueltas en las que toca este tipo de día (una recarga, un viaje); mandan sobre todo lo demás */ fechas?: string[]; /** se aplica los días con entreno, sin entreno o siempre */ cuando: 'entreno' | 'descanso' | 'siempre'; /** días concretos (1 = lunes … 7 = domingo); mandan sobre `cuando` */ dias?: number[]; /** el día que toca alguna de estas modalidades */ modalidades?: IdModalidad[]; /** solo si ese día hay dos sesiones o más */ sesiones?: 2; /** lo que suma el menú según quien lo hizo: orienta, no es lo comido */ orientativo?: { kcal: number; p: number; h: number; g: number }; nota?: string; comidas: Comida[] }
 /** Cerrada: se come lo que pone. Flexible: solo objetivos. Híbrida: unas comidas puestas y el resto libre hasta el objetivo. */
 export type Modo = 'cerrada' | 'flexible' | 'hibrida'
 export interface Dieta { nombre: string; /** sin fijar, cerrada */ modo?: Modo; dias: TipoDia[]; notas?: string }
