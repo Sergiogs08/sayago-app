@@ -325,3 +325,7 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **La jornada va por personas y no por tipos de tarea.** Cambiar de persona es lo que más cuesta; quien prefiera ir por tipos tiene los filtros y «Revisar seguidas». Abrir un mensaje en la jornada no lo marca como leído: contestar o «Visto», sí.
 - **Los tiempos se miden, no se suponen.** En el dispositivo, sin nombres, con la app delante y sin contar minuto y medio parado. Con menos de cinco medidas de una clase no se estima. Los de la demostración y la práctica no se mezclan con los reales.
 - **Los borradores preguntan; no prometen.** Se quitaron los consejos que cambiaban el entreno o la comida sin que nadie lo hubiera decidido, y no repiten las frases de las tres últimas respuestas.
+- **La revisión semanal empieza por las preguntas.** Los datos ya calculados van al final: a la persona no le piden nada. Lo que ya anotó cada día viene marcado y se puede cambiar.
+- **Al ajustar las calorías, las alternativas cambian en la misma proporción.** Antes se quedaban con los gramos antiguos y quien elegía pan en vez de avena no recibía el ajuste. Sigue siendo un borrador que aprueba el preparador.
+- **Las gráficas tienen un rango mínimo.** Una repetición más llenaba toda la altura y parecía un salto.
+- **El cuerpo entero en todos los ángulos se guarda después**, no en la primera visita: era lo que más pesaba y casi nadie lo gira el primer día.

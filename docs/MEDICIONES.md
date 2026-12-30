@@ -54,3 +54,34 @@ Comprobado a la vez: la pospuesta no vuelve antes de su día, a quien está de v
 | Memoria | 97 MB |
 
 Entrar por primera vez con red lenta (1,6 Mb/s, 150 ms) y el procesador frenado cuatro veces, a 390: 2,6 s hasta ver la portada y 1,8 s desde «Entrar» hasta Hoy con su foto. Sin saltos de contenido.
+
+## Recorridos diarios del asesorado, antes y ahora (30/12/2026)
+
+`node tools/medir/diario.mjs <url> antes|ahora [ancho]`, con la demostración y el domingo en que toca la revisión. «Antes» es la versión `972d76b`. Se cuentan toques, teclas y desplazamiento desde Hoy. No se mide a personas: los tiempos de lectura y decisión quedan por validar con asesorados reales.
+
+| Tarea, a 390 px | Toques antes | Toques ahora | Desplazamiento antes | Desplazamiento ahora |
+|---|---|---|---|---|
+| Empezar el entreno | 1 | 1 | 0 px | 0 px |
+| Guardar una serie como la última | 1 | 1 | 0 px | 0 px |
+| Ver la próxima comida con cantidades | 1 | 1 | 640 px | 74 px |
+| Marcar una comida | 1 | 1 | 2.228 px | 0 px |
+| Anotar el peso | 4 | 3 | 155 px | 0 px |
+| Peso, sueño, agua y pasos | 11 | 8 | 155 px | 0 px |
+| Enviar la revisión con un comentario | 5 | 5 | 1.808 px | 474 px |
+
+A 1440 px, marcar una comida pasa de 1.816 a 0 px y enviar la revisión, de 1.269 a 9 px. Los toques son los mismos que en el móvil; el dato de 8 en los cuatro registros se midió solo a 390.
+
+## Carga (30/12/2026)
+
+CPU cuatro veces más lenta, 390 px, mediana de 3. Nueva frente a `972d76b`.
+
+| | 4G normal | 4G lento |
+|---|---|---|
+| Portada | 0,88 s / 0,93 s | 2,46 s / 2,52 s |
+| Entrar, asesorado | 1,6 s / 1,6 s | 1,6 s / 1,9 s |
+| Entrar, preparador | 1,8 s / 2,1 s | 2,9 s / 2,9 s |
+| Reabrir | 0,68 s / 0,68 s | 0,75 s / 0,76 s |
+
+Lo que se guarda para funcionar sin cobertura pesa 1.859 KB por la red; antes, 5.183 KB. La primera carga pesa algo más: 519 KB frente a 462 KB.
+
+Tras 240 pantallas seguidas la memoria pasa de 10,2 a 11,4 MB en el asesorado y de 13,4 a 14,7 MB en el preparador, con los mismos nodos y escuchas (`tests/e2e/largo.mjs`).
