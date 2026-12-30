@@ -167,7 +167,7 @@ export function propuesta(item: ItemRutina, ej: Ejercicio, previa: Previa | null
   if (top.some(q => q.s.rir == null)) return { kg, texto: 'Falta el RIR anterior. Ajusta la carga a la pauta y anota el margen real antes de progresar.' }
   if (top.some(q => q.s.rir! < q.p.rir)) return { kg, texto: 'La última vez quedó menos margen del previsto. Prioriza el RIR indicado y ajusta la carga si hace falta.' }
   const /* una serie sin apuntar no frena la progresión; dos sí */ cumple = top.length >= Math.min(piden, Math.max(mias.length, piden - 1)) && top.every(q => q.s.reps >= p.repMax)
-  if (!cumple && top.some(q => q.s.reps >= p.repMax)) return { kg, texto: 'Consolida todas las series dentro del rango y conserva el RIR indicado.' }
+  if (!cumple && top.some(q => q.s.reps >= p.repMax)) return { kg, texto: `${kg ? `Repite ${num(kg, 2)} kg${ayuda ? ' de ayuda' : ''} hasta` : 'Procura'} llegar a ${p.repMax} en todas las series, dejando ${textoRir(p)} en reserva.` }
   if (cumple && ayuda && !kg) return { kg, texto: 'Ya lo haces sin ayuda: coméntale a tu preparador pasar a la versión libre.' }
   if (cumple && ayuda && ej.salto > 0) { const m = Math.max(0, kg - ej.salto); return { kg: m, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${m ? `Quita ayuda: ${num(m, 2)} kg.` : 'Prueba sin ayuda.'}` } }
   if (cumple && !ayuda && ej.salto > 0) return { kg: kg + ej.salto, texto: `Completaste ${p.repMax} ${top.length > 1 ? 'en todas' : 'con margen'}. ${ej.equipo === 'peso corporal' && !kg ? `Añade ${num(ej.salto, 2)} kg de lastre` : `Sube a ${num(kg + ej.salto, 2)} kg`}.` }
