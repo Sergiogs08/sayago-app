@@ -13,30 +13,30 @@ Orden permanente del proyecto. El detalle del día a día sigue en `ESTADO.md`; 
 Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la función va de principio a fin y está probada, con el commit o la prueba al lado. Que exista la pantalla no basta. Abierta el 29/12/2026 con todo sin marcar: **sin marcar significa «sin comprobar para esta puerta», no «sin hacer»**.
 
 - [x] Desarrollos de Claude y Codex integrados: `COORDINACION.md` y `CODEX_INTEGRATION_AUDIT.md`, 29/12/2026
-- [ ] Panel del preparador
-- [ ] Experiencia del asesorado
-- [ ] Constructor de entrenamiento
-- [ ] Constructor nutricional
+- [x] Panel del preparador: `radar.mjs`, `tanda.mjs`, `jornada.mjs` con 30 personas, `vistas.mjs`, 30/12/2026
+- [x] Experiencia del asesorado: `asesoria.mjs` de principio a fin con servidor, `series.mjs`, `nutricion.mjs`, `progreso.mjs`, 30/12/2026
+- [x] Constructor de entrenamiento: `constructor.mjs` a 360, 390 y 1440, `asesoria.mjs`, 30/12/2026
+- [x] Constructor nutricional: `constructor.mjs`, `nutricion.mjs`, `asesoria.mjs`, 30/12/2026
 - [x] Registros deportivos: `series.mjs`, `asesoria.mjs`
 - [x] Seguimiento nutricional: `nutricion.mjs`, `asesoria.mjs`
 - [x] Sistema de revisiones: `asesoria.mjs`, `estudio.mjs`
-- [ ] SAYAGO Intelligence
-- [ ] Laboratorio de decisiones
-- [ ] Coach Autopilot
-- [ ] Herramientas de análisis deportivo
+- [x] SAYAGO Intelligence: `tests/brain.test.ts`, `brain.mjs`, `tests/inteligencia-coach.test.ts`, 30/12/2026
+- [x] Laboratorio de decisiones: `laboratorio.mjs`, `tests/decisiones.test.ts`, 30/12/2026
+- [x] Coach Autopilot: `copiloto.mjs`, `tanda.mjs`, `previsto.mjs`: todo queda en borrador hasta aprobarlo, 30/12/2026
+- [x] Herramientas de análisis deportivo: `progreso.mjs`, `medidas.mjs`, `tests/fuerza.test.ts`, `tests/carga.test.ts`, `tests/patron.test.ts`, 30/12/2026
 - [x] SAYAGO Coaching Studio: `estudio.mjs`, `mesa.mjs`, `cine.mjs`
 - [x] Correcciones audiovisuales: `estudio.mjs`, tres cuentas de principio a fin
 - [x] SAYAGO Arena, solo individual: `arena.mjs`, `tests/arena.test.ts`
 - [x] Medallas y recompensas: `arena.mjs`, `progreso.mjs`
-- [ ] Modelo 3D y sus animaciones
-- [ ] Herramientas administrativas
-- [ ] Gestión económica
-- [ ] Notificaciones
-- [ ] Funciones añadidas durante el desarrollo
+- [x] Modelo 3D y sus animaciones: `tests/maniqui.test.ts`, `tests/vida.test.ts`, `tests/transiciones.test.ts`, `movimiento.mjs`, `reserva3d.mjs`, 30/12/2026
+- [x] Herramientas administrativas: `previsto.mjs`, `varios.mjs`, `pausas.mjs`, `asesoria.mjs` (invitar, exportar, borrar), 30/12/2026
+- [x] Gestión económica: `negocio.mjs`, `colas.mjs`, `tests/cuotas.test.ts`, 30/12/2026. Sin cobros reales, a propósito
+- [x] Notificaciones: `avisos.mjs`, 30/12/2026
+- [x] Funciones añadidas durante el desarrollo: `turno.mjs`, `juntos.mjs`, `escaner.mjs`, `camara.mjs`, `mochila.mjs`, 30/12/2026
 - [ ] Diseño visual estable
-- [ ] Navegación estable
+- [x] Navegación estable: `vistas.mjs`, `botones.mjs` (794 mandos), `ayudas.mjs`, 30/12/2026
 - [ ] Componentes estables
-- [ ] Móvil y escritorio optimizados
+- [x] Móvil y escritorio optimizados: `anchos.mjs` en ocho anchos, `contraste.mjs`, `moviles.mjs`, 30/12/2026. En navegador; falta un teléfono de verdad
 - [x] Privacidad y permisos revisados: `tests/servidor.test.ts`, 66 de 66, y `tests/rls-aislado.mjs`
 - [x] Sincronización comprobada: `fallos.mjs`, `caida.mjs`, `asesoria.mjs`
 - [ ] Errores importantes resueltos
