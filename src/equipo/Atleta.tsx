@@ -15,6 +15,7 @@ import { Cuerpo } from '../atleta/Cuerpo.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 import { Chat } from '../ui/Chat.tsx'
 import { Sujeto, useSujeto } from '../ui/contexto.tsx'
+import { EnMovil } from '../ui/vista.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { motor } from '../escena/motor.ts'
 import { useRiel } from '../ui/movimiento.ts'
@@ -87,7 +88,7 @@ function Resumen() {
           <section className="pila junta"><h2>Qué dicen sus datos</h2><Senales x={x} f={f} aplazar /></section>
           {f.propuestas.length > 0 && <section className="pila"><header><h2>Qué valoraría</h2><p className="suave chica">Decides tú. Abrirlo no cambia nada de su plan.</p></header><Propuestas x={x} f={f} /></section>}
           <Semana semana={l} mando={<div className="fila paso-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => semanas(k + 1)}><Trazo n="atras" /></button><span className="num">{k ? `Del ${corta(l)}` : 'En curso'}</span><button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={!k} onClick={() => semanas(k - 1)}><Trazo n="delante" /></button></div>} />
-          <Tendencias x={x} hasta={l} />
+          <EnMovil t="Tendencias" q="Peso, fuerza, constancia y recuperación, semana a semana"><Tendencias x={x} hasta={l} /></EnMovil>
           <Informe inicio={l} />
         </div>
         <div className="pila ancha">
@@ -99,7 +100,7 @@ function Resumen() {
             {libres(x).length > 0 && <ul className="lista">{libres(x).map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
           </section>
           <SuPausa />
-          <Historia />
+          <EnMovil t="Historial" q="Planes, revisiones, medidas y decisiones"><Historia /></EnMovil>
         </div>
       </div>
     </Lamina>

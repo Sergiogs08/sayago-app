@@ -46,7 +46,7 @@ function Portada({ a, rol, yo }: { a: Avance; rol: Rol; yo: string }) {
   const medias = a.ultima && a.aMedias[a.ultima] ? leccion(a.ultima) : undefined, camino = caminoDe(a, rol).flatMap((id) => leccion(id) ?? []), falta = camino.find((l) => !a.hechas[l.id]) ?? todas.find((l) => !a.hechas[l.id]), sig = medias ?? falta
   const [vuelta, otras] = useState(0), nuevos = a.callar ? [] : descubre(a, rol, hoy(), vuelta, camino.map((l) => l.id))
   const nuevas = novedades(a, rol), guardadas = a.guardadas.flatMap((id) => leccion(id) ?? []).filter((l) => cursoDe(l.id)?.rol === rol), lo = logros(a.hechas, rol), hallado = q.trim() ? buscaLeccion(q, rol) : null
-  return <Lamina titulo="Academy" ancho={1080}><div className="pila ancha">
+  return <Lamina titulo="Academy" ancho={1320}><div className="pila ancha">
     <Apertura foto={elige(['gimnasio'], { fecha: hoy(), persona: yo, gusto: pref.fotos === 'variado' ? 'material' : pref.fotos })}><header><h1>Academy</h1><p className="suave">Aprende la app usándola. Cada lección es una práctica con datos inventados: nada de lo que hagas toca los tuyos.</p></header>
       {sig && <button type="button" className="boton principal lleno" onClick={() => entra({ leccion: sig.id, rol, modo: 'guia', paso: medias ? a.aMedias[sig.id] : undefined })}>{medias ? 'Seguir' : sabe ? 'Siguiente' : 'Empezar'}: {sig.t}</button>}</Apertura>
     <section className="pila"><div className="aca-busca"><Trazo n="buscar" /><input className="entrada" type="search" value={q} onChange={(e) => ponQ(e.target.value)} placeholder={rol === 'atleta' ? '¿Cómo cambio un ejercicio?' : '¿Cómo preparo una descarga?'} aria-label="Qué quieres aprender" enterKeyHint="search" /></div>

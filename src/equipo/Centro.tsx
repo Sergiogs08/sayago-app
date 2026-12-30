@@ -53,12 +53,19 @@ export function Centro() {
       {!solo && <section ref={cola} className="centro-cola" aria-label="Pendiente de mí"><ul className="pendientes">{ts.map((q, k) => <Uno key={q.id} t={q} grupo={grupoDe(q) !== (k ? grupoDe(ts[k - 1]!) : '') ? grupoDe(q) : undefined} apartar={apartar} ancho={ancho} ya={ancho && q.id === t?.id} elige={ancho && q.id !== t?.id ? () => cambia({ id: q.id }) : undefined} />)}</ul></section>}
       {(ancho || solo) && t && <Panel key={t.id} t={t} apartar={apartar} solo={solo} pos={`${i + 1} de ${ts.length}`} concentrar={() => concentrar(!solo)} antes={i > 0 ? () => mueve(-1) : undefined} despues={i < ts.length - 1 ? () => mueve(1) : undefined} />}
     </div> : <p role="status" className="grande">Sin tareas pendientes. Ninguna señal que mirar.</p>}
-    {!solo && <><Apartados />{ve('calendario') && <Calendario />}
-      {ve('actividad') && <GraficoEquipo />}
+    {!solo && <><Apartados />
       <Hechos />
+      {(ve('calendario') || ve('actividad')) && <Equipo calendario={ve('calendario')} actividad={ve('actividad')} />}
       <details className="centro-ajustes"><summary>Qué se ve en esta pantalla</summary><div className="fila envuelve">{BLOQUES.map(([k, tx]) => <label key={k} className="marcar"><input type="checkbox" checked={ve(k)} onChange={() => cambia({ ocultos: ve(k) ? [...v.ocultos, k] : v.ocultos.filter((q) => q !== k) })} /><i />{tx}</label>)}</div></details></>}
     {quita && <Apartar p={quita} cerrar={() => apartar(null)} />}
   </div></Lamina>
+}
+
+/** La vista general del equipo no hace falta para atender la cola: se abre cuando se quiere mirar */
+function Equipo({ calendario, actividad }: { calendario: boolean; actividad: boolean }) {
+  const [abre, pon] = useState(false)
+  return <details className="del-equipo" open={abre} onToggle={(e) => pon(e.currentTarget.open)}><summary><span><b>{calendario ? 'Calendario del equipo' : 'Actividad del equipo'}</b><span className="suave">{calendario && actividad ? 'Entrenos y revisiones de cada día, y cómo va la actividad.' : calendario ? 'Entrenos y revisiones de cada día.' : 'Entrenos por semana de todos.'}</span></span></summary>
+    {abre && <div className="pila ancha">{calendario && <Calendario />}{actividad && <GraficoEquipo />}</div>}</details>
 }
 
 /** En qué parte de la cola cae: lo más urgente de esa persona, o «Conviene mirar» si nadie pide nada pero sus datos avisan */

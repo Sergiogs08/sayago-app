@@ -52,8 +52,8 @@ export function Ajustes() {
   const copiar = () => hacer('copia', async () => { descargar(`sayago-copia-${hoy()}.json`, await llamar('copia_completa')); localStorage.setItem(COPIA, hoy()); ponCopia(hoy()); avisar('Copia descargada. Guárdala en un sitio seguro: contiene datos de salud.') })
   const elegir = async (f: File) => { try { const x = JSON.parse(await f.text()) as { formato?: string }; if (x.formato !== 'sayago-1') throw 0; ponR({ nombre: f.name, datos: x }) } catch { avisar('Ese archivo no es una copia de SAYAGO.') } }
   return (
-    <Lamina titulo="Ajustes" ancho={560}>
-      <div className="pila ancha">
+    <Lamina titulo="Ajustes" ancho={prep ? 1240 : 560}>
+      <div className={prep ? 'pila ancha ajustes-dos' : 'pila ancha'}>
         <header><h1>{prep?'Ajustes':'Mi perfil'}</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
         {(prep||seccion===2)&&<ul className="lista" aria-label="Aprender"><li><Link className="fila-boton" href="/academia"><span className="crece"><b>SAYAGO Academy</b><span className="suave chica" style={{ display: 'block' }}>{prep ? 'Lecciones, práctica y guías para tus asesorados.' : 'Lecciones prácticas de todo lo que hace la app.'}</span></span><Trazo n="delante" /></Link></li></ul>}{!prep&&seccion===2&&<p className="suave">El botón «?» de cada pantalla te la explica en el momento.</p>}
         {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
