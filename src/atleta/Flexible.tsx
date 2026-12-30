@@ -1,8 +1,9 @@
+import { IndicaDia } from './IndicaDia.tsx'
 import {DespensaPlan} from './DespensaPlan.tsx'
 import { useUna } from '../ui/una.ts'
 import { useState, type ReactNode } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
-import { planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
+import { planDeHoy, rutinaVigente, tipoEn } from '../dominio/analisis.ts'
 import { corta, DIAS, diaSemana, hoy, num, sumar } from '../dominio/fechas.ts'
 import { anterior, aParte, comoNuevo, deAhora, diario, horaYa, objetivo, type Hueco } from '../dominio/nutricion.ts'
 import type { Extra } from '../dominio/tipos.ts'
@@ -65,7 +66,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
           {dr.cortos.some((k) => MAC.some(([m]) => m === k)) && <p className="suave chica">Algo de lo apuntado no dice todos sus macros: la suma real es algo mayor.</p>}</section>
         {puede && <button type="button" className="boton lleno" onClick={() => ponM('dia')}>Copiar o preparar días</button>}
         <Grafico que="calorias" />
-        {notas && <section className="pila junta"><h2>Indicaciones</h2><p>{notas}</p></section>}
+        <IndicaDia f={f} dia={tipoEn(x, f)} />{notas && <section className="pila junta"><h2>Indicaciones</h2><p>{notas}</p></section>}
       </div>
     </Lamina>
     {(puede || futuro) && <button type="button" className="boton principal flota" onClick={() => { const id = deAhora(dr.huecos, f === h ? ahora : '00:00'); ponA(id ? { comidaId: id } : {}) }}><Trazo n="mas" />Apuntar</button>}

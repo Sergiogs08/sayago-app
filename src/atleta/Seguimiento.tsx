@@ -1,3 +1,4 @@
+import { semanaSeguimiento } from '../dominio/vista.ts'
 import { Link, Redirect, useLocation } from 'wouter'
 import { adherenciaDieta, revisionPendiente } from '../dominio/analisis.ts'
 import { corta, hoy, lunes, sumar } from '../dominio/fechas.ts'
@@ -26,8 +27,8 @@ export function Seguimiento({ que }: { que?: string }) {
 }
 function Resumen() {
   const { d, x } = useSujeto(), { pref } = useMarco(), fecha = hoy(), inicio = lunes(fecha), s = semana(x, inicio), pend = revisionPendiente(x, fecha), amp = d.ampliado(x.id), ps = pilares(x, d.ejercicios, fecha, amp), [esta] = semanas(x, inicio, 1, fecha)
-  const van = esta!.marca === 'pausa' ? 'Esta semana estás en pausa: nada de esto se mueve.' : `Hoy es el ${DIA_N[esta!.van]} día de la semana. ${s.previstos ? `Llevas ${s.entrenos} de ${s.previstos} entrenos.` : s.entrenos ? `Llevas ${s.entrenos} ${s.entrenos === 1 ? 'entreno' : 'entrenos'}.` : ''}`
-  return <Lamina titulo="Progreso" ancho={1080}><div className="pila ancha"><Apertura clase="baja" foto={elige(temasObjetivo(x.ficha.objetivo), { fecha, persona: x.id, gusto: pref.fotos })}><header><h1>Tu progreso</h1><p className="suave num">{van}</p></header>
+  const seg = semanaSeguimiento(x.ficha, fecha), van = esta!.marca === 'pausa' ? 'Esta semana estás en pausa: nada de esto se mueve.' : `Hoy es el ${DIA_N[esta!.van]} día de la semana. ${s.previstos ? `Llevas ${s.entrenos} de ${s.previstos} entrenos.` : s.entrenos ? `Llevas ${s.entrenos} ${s.entrenos === 1 ? 'entreno' : 'entrenos'}.` : ''}`
+  return <Lamina titulo="Progreso" ancho={1080}><div className="pila ancha"><Apertura clase="baja" foto={elige(temasObjetivo(x.ficha.objetivo), { fecha, persona: x.id, gusto: pref.fotos })}><header><h1>Tu progreso</h1><p className="suave num">{van}{seg?.dentro ? ` Semana ${seg.n} de ${seg.de} de tu seguimiento.` : ''}</p></header>
     {pend && <Link className="boton principal lleno" href="/revision/enviar">Enviar la revisión de la semana</Link>}</Apertura>
       <ul className="pilares" aria-label="Cómo vas">{ps.map((p) => <li key={p.id} data-tono={p.tono}><Link href={p.tono === 'sin' && p.id === 'recuperacion' && !amp ? '/permiso' : IR[p.id]} className="pilar"><span className="suave chica">{p.nombre}</span>{p.cifra && <span className="pilar-cifra num" aria-hidden="true">{p.cifra.v}<small>{p.cifra.u}</small></span>}<b>{p.dice}</b><span className="suave">{p.detalle}</span><Trazo n="delante" /><Muestra p={p} /></Link></li>)}</ul>
       <div className="fila envuelve"><Link className="boton" href="/seguimiento/analisis">Ver análisis completo</Link></div>

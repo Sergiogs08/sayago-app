@@ -1,0 +1,41 @@
+import type { IdModalidad } from './modalidades.ts'
+import { red } from './tiempo.ts'
+
+/** Lo que se saca del archivo de un reloj. Se lee en el dispositivo: ningún servicio lo ve. No se piden ni se guardan coordenadas. */
+export interface DeReloj { modalidad: IdModalidad; inicio: number | null; metros: number | null; segundos: number | null; /** con pausas */ total: number | null; fcm: number | null; fcx: number | null; desnivel: number | null; vueltas: { metros: number | null; segundos: number }[] }
+export class ArchivoMalo extends Error {}
+const n = (t: string | undefined) => { const v = Number(t); return t !== undefined && t.trim() !== '' && Number.isFinite(v) ? v : null }, suma = (xs: (number | null)[]) => xs.some((x) => x !== null) ? xs.reduce<number>((a, x) => a + (x ?? 0), 0) : null, media = (xs: number[]) => xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null
+const deporte = (t: string): IdModalidad => { const s = t.toLowerCase(); return /swim|nata/.test(s) ? 'natacion' : /bik|cycl|cicl/.test(s) ? 'ciclismo' : /row|remo/.test(s) ? 'remo' : /tennis|padel|racket/.test(s) ? 'padel' : /run|carrera|trail/.test(s) ? 'carrera' : 'complementario' }
+const etiqueta = (t: string) => new RegExp(`<(?:\\w+:)?${t}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:\\w+:)?${t}>`, 'g'), una = (x: string, t: string) => etiqueta(t).exec(x)?.[1], todas = (x: string, t: string) => [...x.matchAll(etiqueta(t))].map((m) => m[1]!)
+const R = 6371008.8, rad = (g: number) => (g * Math.PI) / 180, entre = (a: number[], b: number[]) => { const p = rad(b[0]! - a[0]!), l = rad(b[1]! - a[1]!), h = Math.sin(p / 2) ** 2 + Math.cos(rad(a[0]!)) * Math.cos(rad(b[0]!)) * Math.sin(l / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))) }
+/** Subida total sin contar el temblor del altímetro: solo pasos de tres metros o más */
+const sube = (es: number[]) => { let b = es[0], t = 0; for (const e of es) { if (b === undefined) b = e; else if (e - b >= 3) { t += e - b; b = e } else if (e < b) b = e } return es.length > 1 ? Math.round(t) : null }
+export function leeGpx(x: string): DeReloj {
+  const ps = [...x.matchAll(/<trkpt\s([^>]*)>([\s\S]*?)<\/trkpt>/g)].map((m) => ({ c: [n(/lat="([^"]+)"/.exec(m[1]!)?.[1]), n(/lon="([^"]+)"/.exec(m[1]!)?.[1])], t: Date.parse(una(m[2]!, 'time') ?? ''), e: n(una(m[2]!, 'ele')), h: n(una(m[2]!, 'hr')) })); if (ps.length < 2) throw new ArchivoMalo('El archivo GPX no tiene un recorrido.')
+  let m = 0, s = 0; for (let i = 1; i < ps.length; i++) { const a = ps[i - 1]!, b = ps[i]!; if ([...a.c, ...b.c].some((q) => q === null)) continue; const d = entre(a.c as number[], b.c as number[]), t = (b.t - a.t) / 1000; m += d; if (t > 0 && (t <= 15 || d / t > 0.3)) s += t }
+  const ts = ps.map((p) => p.t).filter(Number.isFinite), hs = ps.flatMap((p) => p.h ?? []); return { modalidad: deporte(una(x, 'type') ?? 'run'), inicio: ts[0] ?? null, metros: Math.round(m), segundos: ts.length ? Math.round(s) : null, total: ts.length > 1 ? Math.round((ts.at(-1)! - ts[0]!) / 1000) : null, fcm: media(hs), fcx: hs.length ? Math.max(...hs) : null, desnivel: sube(ps.flatMap((p) => p.e ?? [])), vueltas: [] }
+}
+export function leeTcx(x: string): DeReloj {
+  const act = /<Activity\s[^>]*Sport="([^"]*)"/.exec(x)?.[1] ?? '', ls = [...x.matchAll(/<Lap\s([^>]*)>([\s\S]*?)<\/Lap>/g)].map((q) => { const cab = q[2]!.replace(/<Track>[\s\S]*?<\/Track>/g, ''), v = (t: string, d = cab) => n(una(una(d, t) ?? '', 'Value')); return { ini: Date.parse(/StartTime="([^"]+)"/.exec(q[1]!)?.[1] ?? ''), s: n(una(cab, 'TotalTimeSeconds')), m: n(una(cab, 'DistanceMeters')), h: v('AverageHeartRateBpm'), x: v('MaximumHeartRateBpm'), es: todas(q[2]!, 'AltitudeMeters').flatMap((e) => n(e) ?? []) } }); if (!ls.length) throw new ArchivoMalo('El archivo TCX no tiene ninguna vuelta.')
+  const s = suma(ls.map((l) => l.s)), hs = ls.filter((l) => l.h !== null && l.s), xs = ls.flatMap((l) => l.x ?? []); return { modalidad: deporte(act), inicio: Number.isFinite(ls[0]!.ini) ? ls[0]!.ini : null, metros: ((q) => q === null ? null : Math.round(q))(suma(ls.map((l) => l.m))), segundos: s === null ? null : Math.round(s), total: null, fcm: hs.length ? Math.round(hs.reduce((a, l) => a + l.h! * l.s!, 0) / hs.reduce((a, l) => a + l.s!, 0)) : null, fcx: xs.length ? Math.max(...xs) : null, desnivel: sube(ls.flatMap((l) => l.es)), vueltas: ls.length > 1 ? ls.flatMap((l) => l.s ? [{ metros: l.m === null ? null : Math.round(l.m), segundos: red(l.s) }] : []) : [] }
+}
+// ——— FIT: binario de Garmin y compañía. Solo se leen los mensajes de sesión y de vuelta. ———
+const TAM: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 5: 4, 6: 4, 7: 1, 8: 4, 9: 8, 10: 1, 11: 2, 12: 4, 13: 1, 14: 8, 15: 8, 16: 8 }, EPOCA = 631065600
+export function leeFit(b: ArrayBuffer): DeReloj {
+  const v = new DataView(b); if (b.byteLength < 14 || v.getUint8(8) !== 46 || v.getUint8(9) !== 70 || v.getUint8(10) !== 73 || v.getUint8(11) !== 84) throw new ArchivoMalo('No es un archivo FIT.')
+  let i = v.getUint8(0); const fin = Math.min(b.byteLength, i + v.getUint32(4, true)), defs = new Map<number, { g: number; le: boolean; fs: { id: number; t: number; tipo: number }[]; dev: number }>(), ses: Record<number, number>[] = [], lap: Record<number, number>[] = []
+  const lee = (p: number, tipo: number, le: boolean): number | null => { const k = tipo & 0x1f; const x = k === 0 || k === 2 || k === 10 || k === 13 ? v.getUint8(p) : k === 1 ? v.getInt8(p) : k === 3 ? v.getInt16(p, le) : k === 4 || k === 11 ? v.getUint16(p, le) : k === 5 ? v.getInt32(p, le) : k === 6 || k === 12 ? v.getUint32(p, le) : null; return x === null || (k === 2 && x === 0xff) || (k === 4 && x === 0xffff) || (k === 6 && x === 0xffffffff) || (k === 0 && x === 0xff) || (k === 1 && x === 0x7f) || (k === 3 && x === 0x7fff) || (k === 5 && x === 0x7fffffff) || ([10, 11, 12].includes(k) && x === 0) ? null : x }
+  while (i < fin) {
+    const h = v.getUint8(i++), comp = !!(h & 0x80), loc = comp ? (h >> 5) & 3 : h & 15
+    if (!comp && h & 0x40) { const le = v.getUint8(i + 1) === 0, g = v.getUint16(i + 2, le), c = v.getUint8(i + 4); i += 5; const fs = Array.from({ length: c }, () => { const f = { id: v.getUint8(i), t: v.getUint8(i + 1), tipo: v.getUint8(i + 2) }; i += 3; return f }); let dev = 0; if (h & 0x20) { const k = v.getUint8(i++); for (let q = 0; q < k; q++, i += 3) dev += v.getUint8(i + 1) } defs.set(loc, { g, le, fs, dev }); continue }
+    const d = defs.get(loc); if (!d) throw new ArchivoMalo('El archivo FIT está dañado.'); const r: Record<number, number> = {}; for (const f of d.fs) { if ((d.g === 18 || d.g === 19) && f.t === TAM[f.tipo & 0x1f]) { const x = lee(i, f.tipo, d.le); if (x !== null) r[f.id] = x } i += f.t } i += d.dev; if (d.g === 18) ses.push(r); else if (d.g === 19) lap.push(r)
+  }
+  if (!ses.length && !lap.length) throw new ArchivoMalo('El archivo FIT no trae ninguna sesión.')
+  // sesión: 2 inicio, 5 deporte, 7 total ms, 8 en marcha ms, 9 metros cm, 16 pulso medio, 17 máximo, 22 subida. Vuelta: 7, 8 y 9 igual
+  const S = ses.length ? ses : lap, q = (k: number, e: number) => { const x = suma(S.map((r) => r[k] === undefined ? null : r[k]! / e)); return x === null ? null : Math.round(x) }, sp: Record<number, IdModalidad> = { 1: 'carrera', 2: 'ciclismo', 5: 'natacion', 15: 'remo', 10: 'circuito' }, fx = S.flatMap((r) => r[17] ?? [])
+  return { modalidad: sp[ses[0]?.[5] ?? -1] ?? 'complementario', inicio: S[0]![2] !== undefined ? (S[0]![2]! + EPOCA) * 1000 : null, metros: q(9, 100), segundos: q(8, 1000), total: q(7, 1000), fcm: S[0]![16] ?? null, fcx: fx.length ? Math.max(...fx) : null, desnivel: ses.length ? q(22, 1) : null, vueltas: lap.length > 1 ? lap.flatMap((l) => l[8] || l[7] ? [{ metros: l[9] === undefined ? null : Math.round(l[9]! / 100), segundos: red((l[8] ?? l[7])! / 1000) }] : []) : [] }
+}
+export async function leeReloj(f: { name: string; size: number; arrayBuffer(): Promise<ArrayBuffer> }): Promise<DeReloj> {
+  if (f.size > 40e6) throw new ArchivoMalo('El archivo es demasiado grande.'); const b = await f.arrayBuffer(); if (/\.fit$/i.test(f.name)) return leeFit(b); const t = new TextDecoder().decode(b)
+  if (/<gpx[\s>]/i.test(t)) return leeGpx(t); if (/<TrainingCenterDatabase[\s>]/.test(t)) return leeTcx(t); throw new ArchivoMalo('Solo se leen archivos FIT, GPX y TCX.')
+}

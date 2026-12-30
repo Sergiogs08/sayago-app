@@ -76,10 +76,21 @@ function Registro({ t, a, pauta, previos, pon, cierra, hecha, lee }: { t: Toca; 
   return <section className="registro-act pila ancha" aria-label="Lo que has hecho"><div className="pila junta"><h2>{hecha ? 'Lo que has hecho' : '¿Cómo ha ido?'}</h2>{hayRpe && <Escala10 etiqueta="Esfuerzo de toda la sesión" ayuda="0 es reposo; 10, lo máximo" v={typeof v.rpe === 'number' ? v.rpe : null} alCambiar={(q) => void pon({ v: { rpe: q } })} />}<div className="campos2">{principal.map(uno)}{!principal.includes('minutos') && uno('minutos')}</div>{principal.includes('metros') && v.metros === undefined && prev && prev.total > 0 && !prev.sinMetros && <button type="button" className="enlace" onClick={() => void pon({ v: { metros: prev.total } })}>Hice los {diceKm(prev.total)} previstos</button>}</div>
     {tramos && <Parciales pauta={pauta} modalidad={t.modalidad} vs={refsDe(x)} hechos={ps} previos={previos} pon={(q) => void pon({ parciales: q })} />}
     {resto.length > 0 && (todo ? <div className="campos2">{resto.filter((k) => k !== 'minutos').map(uno)}</div> : <button type="button" className="enlace" onClick={() => ver(true)}>Añadir {resto.filter((k) => k !== 'minutos').slice(0, 3).map((k) => CAMPOS[k].t.toLowerCase()).join(', ')} y más</button>)}
-    {!hecha && <button type="button" className="boton principal brasa lleno" data-son="no" onClick={cierra}>Dar por hecha</button>}{a && <Guardado />}
+    <DeArchivo modalidad={t.modalidad} tiene={v} previstos={pauta} pon={pon} />{!hecha && <button type="button" className="boton principal brasa lleno" data-son="no" onClick={cierra}>Dar por hecha</button>}{a && <Guardado />}
   </section>
 }
 
+/** El archivo que exporta el reloj. Rellena solo lo que está vacío: lo escrito a mano manda. */
+function DeArchivo({ modalidad, tiene, previstos, pon }: { modalidad: IdModalidad; tiene: Record<string, number | string>; previstos: PautaSesion | undefined; pon: (c: Parameters<typeof ponActividad>[4]) => Promise<boolean> }) {
+  const { avisar } = useMarco(), [error, ponE] = useState(''), m = mod(modalidad), vale = [...m.campos, ...m.mas]
+  const lee = async (f: File) => { ponE(''); try {
+    const { leeReloj } = await import('../../dominio/deporte/archivos.ts'), r = await leeReloj(f), v: Record<string, number> = {}, quiere: [IdCampo, number | null][] = [['metros', r.metros], ['segundos', r.segundos], ['minutos', r.total ? Math.max(1, Math.round(r.total / 60)) : r.segundos ? Math.max(1, Math.round(r.segundos / 60)) : null], ['fcm', r.fcm], ['fcx', r.fcx], ['desnivel', r.desnivel]]; for (const [k, n] of quiere) if (n !== null && n > 0 && tiene[k] === undefined && (k === 'minutos' || vale.includes(k))) v[k] = n
+    // las vueltas del reloj solo se ponen como tiempos si coinciden con las previstas; si no, se quedarían en el sitio equivocado
+    const xs = previstos ? despliega({ tramos: previstos.tramos.filter((q) => q.fase === 'principal') }).filter((i) => i.tipo === 'trabajo' && i.metros) : [], casan = xs.length > 0 && r.vueltas.length === xs.length && xs.every((i, k) => r.vueltas[k]!.metros !== null && Math.abs(r.vueltas[k]!.metros! - i.metros!) <= i.metros! * 0.05)
+    await pon({ v, ...(casan && { parciales: xs.map((i, k) => ({ id: `p:${i.k}`, k: i.k, orden: k, metros: i.metros!, segundos: r.vueltas[k]!.segundos })) }) }); avisar(Object.keys(v).length ? `Leído. ${casan ? 'También los tiempos de cada serie. ' : ''}Compruébalo antes de cerrar.` : 'Ya lo tenías todo puesto.')
+  } catch (e) { ponE(e instanceof Error && e.message.length < 90 ? e.message : 'No se puede leer ese archivo.') } }
+  return <div className="pila junta"><label className="enlace archivo-reloj">Traer del reloj, con su archivo FIT, GPX o TCX<input type="file" accept=".fit,.gpx,.tcx" className="oculto" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void lee(f) }} /></label>{error && <p className="error" role="alert">{error}</p>}</div>
+}
 /** Algo que no estaba en el plan: otro deporte, un rodaje de más */
 export function NuevaActividad() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), [f, ponF] = useState(hoy()), suyas = x.ficha.deporte?.disciplinas ?? [], ops = IDS_MODALIDAD.filter((k) => k !== 'descanso' && MODALIDADES[k].familia !== 'fuerza'), pon = async (k: IdModalidad) => { const [id, a] = suelta(k, MODALIDADES[k].t, f); if (await d.guardar('actividad', id, x.id, { ...a, inicio: null, m: { inicio: Date.now() } })) ir(`/sesion/${f}/${id}`) }

@@ -1,3 +1,5 @@
+import { conPruebas } from '../../dominio/deporte/agenda.ts'
+import { RetosPrueba } from './RetosPrueba.tsx'
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Link, Redirect } from 'wouter'
 import { hace, hoy, num } from '../../dominio/fechas.ts'
@@ -77,6 +79,7 @@ function Inicio() {
   return <Lamina titulo="Arena" arriba heroe={<div className="ar-inicio"><h1 className="oculto">Arena</h1><Tarjeta enlace /></div>}>
     <div className="pila ancha arena">
       {rf?.tipo === 'medalla' && <Link href={'/arena/signature/' + encodeURIComponent(rf.id)} className="entrega"><Medallon p={piezaFirma(rf)} t={92} /><span className="crece"><b>{rf.de} te ha dedicado una medalla</b><span className="suave">{rf.titulo}. Ábrela.</span></span></Link>}
+      {conPruebas(x) && <RetosPrueba />}
       <section className="pila"><h2>{parado ? 'En pausa' : 'Tu reto'}</h2>
         {parado && <p className="suave">Descansa. Nada se pierde, nada caduca y todo te espera donde lo dejaste.</p>}
         {j ? <Link href="/arena/boss" className="franja"><span className="fila entre"><b className="franja-t">{j.tipo.nombre}</b><span className="suave num">{j.rotas} de {j.de}</span></span><Placas j={j} /><span className="suave">{j.fase === 3 ? j.tipo.cae : parado ? `Te ${j.de - j.rotas === 1 ? 'queda una placa' : `quedan ${j.de - j.rotas} placas`}.` : sem?.cumple ? 'Semana cumplida: has roto su placa.' : `Cumple esta semana y rompes otra placa.${sem?.pedidos ? ` Llevas ${Math.min(sem.hechos, sem.pedidos)} de ${sem.pedidos} entrenos.` : ''}`}</span></Link>

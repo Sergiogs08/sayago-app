@@ -1,3 +1,4 @@
+import { delDia } from '../dominio/deporte/agenda.ts'
 import { useState } from 'react'
 import { dietaDe, macros, pesos, previsto } from '../dominio/analisis.ts'
 import { hoy, num } from '../dominio/fechas.ts'
@@ -8,7 +9,7 @@ import { useSujeto } from '../ui/contexto.tsx'
 
 /** El plan vigente, un día cada vez: se comparan los siete por sus calorías y se lee el elegido sin desplazarse */
 export function MenuActivo({ dieta }: { dieta: Dieta }) {
-  const { d, x } = useSujeto(), [id, elegir] = useState(() => dietaDe(dieta, x.rutina?.contenido ?? null, hoy())?.id), q = dieta.dias.find((t) => t.id === id) ?? dieta.dias[0]
+  const { d, x } = useSujeto(), [id, elegir] = useState(() => dietaDe(dieta, x.rutina?.contenido ?? null, hoy(), delDia(x, hoy()))?.id), q = dieta.dias.find((t) => t.id === id) ?? dieta.dias[0]
   if (!q) return null
   const m = previsto(dieta, q, d.alimentos), modo = modoDia(dieta, q), kg = pesos(x.dias).at(-1)?.v
   return (

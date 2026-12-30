@@ -1,3 +1,4 @@
+import { agenda, esMulti } from '../dominio/deporte/agenda.ts'
 import type { Expediente } from '../dominio/analisis.ts'
 import { adelantados, planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
 import { lunes, sumar } from '../dominio/fechas.ts'
@@ -31,7 +32,10 @@ export function contratos(x: Expediente, h: Hitos, sem: Semana[], ss: Cerrada[],
     const r = rutinaVigente(x, f), toca = antes.has(f) ? null : r && planDeHoy(r, f), hoyS = ss.filter((s) => s.fecha === f), d = porDia.get(f), l = lunes(f)
     // lo que adelantó no se le vuelve a pedir, y entrenando lo que no tocaba no se le manda a descansar
     const abierta = f === ref ? x.sesiones.findLast((s) => !s.fin && s.fecha === f) : undefined
-    if (toca) mete('dia', f + ':plan', `Haz ${toca.nombre}`, 'Es lo que toca hoy en tu plan.', 1, hoyS.length ? [f] : [], '/entreno')
+    // con más de un deporte, lo de hoy puede ser una piscina: se pide la primera sesión que no sea complementaria
+    const ag = r?.otras?.length ? agenda(x, f).filter((t) => !t.complementaria && !t.espera) : [], dep = ag.find((t) => t.situacion === 'pendiente' || t.situacion === 'en-curso') ?? ag[0]
+    if (dep && !toca) mete('dia', f + ':plan', `Haz ${dep.nombre}`, 'Es lo que toca hoy en tu plan.', 1, dep.situacion === 'hecha' ? [f] : [], `/sesion/${f}/${encodeURIComponent(dep.id)}`)
+    else if (toca) mete('dia', f + ':plan', `Haz ${toca.nombre}`, 'Es lo que toca hoy en tu plan.', 1, hoyS.length ? [f] : [], '/entreno')
     else if (r && abierta && !hoyS.length) mete('dia', f + ':plan', `${abierta.nombre}, en curso`, 'Hoy tenías descanso. Acabarla o dejarla vale igual.', 1, [], '/entreno/' + abierta.id)
     else if (r) {
       // descansar se cumple al acabar el día sin repetir nada; mover aquí un entreno de otro día no lo rompe
@@ -46,7 +50,7 @@ export function contratos(x: Expediente, h: Hitos, sem: Semana[], ss: Cerrada[],
   }
   for (const q of sem) {
     const fin = sumar(q.l, 6); if (fin < ini || q.neutra) continue
-    if (q.plan) out.push({ id: `semana:${q.l}:plan`, plazo: 'semana', titulo: 'Cumple tu semana', detalle: `${q.pedidos === 1 ? 'Un día' : `${q.pedidos} días`}, los de tu plan. Entrenar más no suma.`, v: q.hechos, n: q.pedidos, f: q.pedidos > 0 && q.hechos >= q.pedidos ? q.f : null, xp: PREMIO.semana, ir: '/entreno' })
+    if (q.plan) out.push({ id: `semana:${q.l}:plan`, plazo: 'semana', titulo: 'Cumple tu semana', detalle: `${esMulti(x) ? `${q.pedidos} ${q.pedidos === 1 ? 'sesión' : 'sesiones'}, las` : `${q.pedidos === 1 ? 'Un día' : `${q.pedidos} días`}, los`} de tu plan. Entrenar más no suma.`, v: q.hechos, n: q.pedidos, f: q.pedidos > 0 && q.hechos >= q.pedidos ? q.f : null, xp: PREMIO.semana, ir: '/entreno' })
     if (q.plan) mete('semana', q.l + ':revision', 'Envía tu revisión', 'Cuéntale a tu preparador cómo ha ido.', 1, x.revisiones.some((r) => r.semana === q.l) ? [x.revisiones.find((r) => r.semana === q.l)!.enviada.slice(0, 10)] : [], '/revision')
     const ops: [string, string, string, number, string[], string][] = [['noches', 'Apunta cinco noches', 'Basta con las horas.', 5, entre('noches', q.l, fin), '/dia'], ['leccion', 'Aprende algo', 'Una lección de un minuto en Habilidades.', 1, entre('lecciones', q.l, fin), '/arena/mastery']]
     if (dieta) ops.push(['comidas', 'Apunta comidas cuatro días', 'Registrar ya es avanzar.', 4, entre('comidas', q.l, fin), '/nutricion'])

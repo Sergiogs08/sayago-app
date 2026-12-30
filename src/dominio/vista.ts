@@ -38,8 +38,8 @@ export function perfilDe(a: Omit<Atleta, 'vista'> & { vista?: Atleta['vista'] | 
 }
 export const MODULOS: Record<Modulo, [string, string]> = { gimnasio: ['Gimnasio', 'Rutina, series y récords'], deporte: ['Otros deportes', 'Carrera, natación, circuitos y varias sesiones al día'], pruebas: ['Pruebas y baremos', 'Convocatorias, marcas y cuenta atrás'], carga: ['Carga', 'Minutos por esfuerzo de todo junto'], nutricion: ['Nutrición', 'Dieta, menú y diario de comidas'], medidas: ['Medidas y fotos', 'Controles del cuerpo'], arena: ['Arena', 'Sus logros, solo contra sí misma'] }
 /** Qué partes de la app tiene. Lo que se elige en su ficha manda; si no, su perfil cuando se ha puesto a mano; y si no, la app de siempre. */
-export const modulosDe = (a: Atleta): Modulo[] => a.deporte?.modulos ?? (a.vista?.perfil ? PERFILES[a.vista.perfil].modulos : undefined) ?? SIEMPRE
-export const conModulo = (a: Atleta, m: Modulo) => modulosDe(a).includes(m)
+export const modulosDe = (a: Atleta | undefined): Modulo[] => a?.deporte?.modulos ?? (a?.vista?.perfil ? PERFILES[a.vista.perfil].modulos : undefined) ?? SIEMPRE
+export const conModulo = (a: Atleta | undefined, m: Modulo) => modulosDe(a).includes(m)
 /** Por qué semana va el seguimiento, que puede empezar y durar distinto que el bloque. null si no hay fechas; fuera de ellas, `dentro` es falso. */
 export function semanaSeguimiento(a: Atleta, f: string): { n: number; de: number; dentro: boolean } | null { const s = a.deporte?.seguimiento; if (!s) return null; const n = Math.floor(diasEntre(lunes(s.inicio), f) / 7) + 1; return { n, de: s.semanas, dentro: f >= s.inicio && n <= s.semanas } }
 /** Lo que elige cada uno en su móvil manda sobre lo que le recomienda su preparador, y eso, sobre su perfil */

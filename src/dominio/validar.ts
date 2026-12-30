@@ -56,10 +56,10 @@ const meta = obj({ kcal: nro(500, 10000), p: nro(0, 600), h: nro(0, 1500), g: nr
 const dieta = obj({
   nombre: txt(80), notas: opc(txt(2000)), modo: opc(uno('cerrada', 'flexible', 'hibrida')),
   dias: lista(obj({
-    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'), dias: opc(lista(nro(1, 7), 7)), meta: opc(meta), fechas: opc(lista(fecha, 60)), libre: opc(bool), modalidades: opc(lista(modalidad, 12)), sesiones: opc(uno(2)), orientativo: opc(obj({ kcal: nro(0, 12000), p: nro(0, 800), h: nro(0, 1800), g: nro(0, 600) })), nota: opc(txt(1000)),
+    id, nombre: txt(60), cuando: uno('entreno', 'descanso', 'siempre'), dias: opc(lista(nro(1, 7), 7)), meta: opc(meta), fechas: opc(lista(fecha, 60)), libre: opc(bool), modalidades: opc(lista(modalidad, 12)), sesiones: opc(uno(2)), prueba: opc(uno(true)), orientativo: opc(obj({ kcal: nro(0, 12000), p: nro(0, 800), h: nro(0, 1800), g: nro(0, 600) })), nota: opc(txt(1000)),
     comidas: lista(obj({
       id, nombre: txt(60), hora: txt(5), nota: opc(txt(1500)), foto: opc(txt(40)), libre: opc(bool),
-      items: lista(obj({ id, alimentoId: id, gramos: nro(0, 3000), cambios: opc(lista(obj({ alimentoId: id, gramos: nro(0, 3000) }), 6)) }), 20),
+      items: lista(obj({ id, alimentoId: id, gramos: nro(0, 3000), pesado: opc(uno('crudo', 'cocinado')), cambios: opc(lista(obj({ alimentoId: id, gramos: nro(0, 3000) }), 6)) }), 20),
     }), 10),
   }), 7),
 })

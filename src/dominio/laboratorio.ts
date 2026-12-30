@@ -1,3 +1,4 @@
+import { delDia } from './deporte/agenda.ts'
 import { dietaDe, previsto, rutinaVigente, volumenPrevisto, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
 import { rutinaEn } from './bloque.ts'
 import { ajusteDieta } from './copiloto.ts'
@@ -15,7 +16,7 @@ import { IDS_MUSCULO, type Musculo } from './tipos.ts'
 export interface Partida { kcal: number | null; p: number | null; h: number | null; g: number | null; pasos: number | null; cardio: number | null; series: number; dias: number; rir: number | null; mins: number | null; peso: number | null; mantiene: { kcal: number; mas: number } | null; musculos: Partial<Record<Musculo, number>> }
 export function partida(x: Expediente, ej: Ejercicios, al: Alimentos, ref: string): Partida {
   const r = rutinaVigente(x, ref), w = r && rutinaEn(r, ref), ds = w?.dias.filter((d) => d.items.length) ?? [], ser = ds.flatMap((d) => d.items.flatMap((i) => i.pauta.map((s) => ({ s, i })))), con = ser.filter(({ s }) => !s.amrap), v = r && w ? volumenPrevisto(w, ej) : null
-  const dt = x.dieta?.contenido, ms = dt ? Array.from({ length: 7 }, (_, i) => dietaDe(dt, r, sumar(ref, i))).flatMap((d) => { if (!d) return []; const m = previsto(dt, d, al); return m.kcal ? [m] : [] }) : [], media = (k: 'kcal' | 'p' | 'h' | 'g') => ms.length ? Math.round(ms.reduce((a, m) => a + m[k], 0) / ms.length) : null
+  const dt = x.dieta?.contenido, ms = dt ? Array.from({ length: 7 }, (_, i) => dietaDe(dt, r, sumar(ref, i), delDia(x, sumar(ref, i)))).flatMap((d) => { if (!d) return []; const m = previsto(dt, d, al); return m.kcal ? [m] : [] }) : [], media = (k: 'kcal' | 'p' | 'h' | 'g') => ms.length ? Math.round(ms.reduce((a, m) => a + m[k], 0) / ms.length) : null
   const s = semana(x, sumar(ref, -7)), aj = ajusteDieta(x, al, ref)
   return { kcal: media('kcal'), p: media('p'), h: media('h'), g: media('g'), pasos: s.pasos === null ? x.ficha.pasos ?? null : Math.round(s.pasos), cardio: s.cardio, series: ser.length, dias: ds.length, rir: con.length ? con.reduce((a, { s: q }) => a + q.rir, 0) / con.length : null,
     mins: ds.length ? ser.reduce((a, { i }) => a + (i.descanso + 45) / 60, 0) / ds.length : null, peso: s.peso ?? x.dias.findLast((d) => d.peso)?.peso ?? null, mantiene: aj?.mantiene ?? null, musculos: v ? Object.fromEntries(IDS_MUSCULO.filter((m) => v[m] > 0).map((m) => [m, v[m]])) : {} }

@@ -1,4 +1,4 @@
-import { dietaDe, type Alimentos } from './analisis.ts'
+import { dietaDe, enCrudo, type Alimentos, type QueHay } from './analisis.ts'
 import { num, sumar } from './fechas.ts'
 import type { Alimento, Dieta, Rutina } from './tipos.ts'
 
@@ -46,9 +46,9 @@ export function paraComprar(a: Alimento, g: number): string {
   const l = /^(leche|bebida|caldo)/i.test(a.nombre), r = Math.ceil((g - 0.5) / (g < 200 ? 10 : 50)) * (g < 200 ? 10 : 50); return r >= 1000 ? `${num(r / 1000, 2)} ${l ? 'l' : 'kg'}` : `${r} ${l ? 'ml' : 'g'}`
 }
 /** Todo lo del plan en `dias` días desde `desde`, sumado y por pasillos. Las comidas libres no cuentan */
-export function compra(d: Dieta, r: Rutina | null, desde: string, dias: number, al: Alimentos): { pasillo: Pasillo; cosas: Cosa[] }[] {
+export function compra(d: Dieta, r: Rutina | null, desde: string, dias: number, al: Alimentos, /** qué entrena cada día quien hace más de un deporte */ hay: (f: string) => QueHay | null = () => null): { pasillo: Pasillo; cosas: Cosa[] }[] {
   const suma = new Map<string, { g: number; n: number }>()
-  for (let i = 0; i < dias; i++) for (const c of dietaDe(d, r, sumar(desde, i))?.comidas ?? []) for (const q of c.items) { const s = suma.get(q.alimentoId) ?? { g: 0, n: 0 }; suma.set(q.alimentoId, { g: s.g + q.gramos, n: s.n + 1 }) }
+  for (let i = 0; i < dias; i++) for (const c of dietaDe(d, r, sumar(desde, i), hay(sumar(desde, i)))?.comidas ?? []) for (const q of c.items) { const s = suma.get(q.alimentoId) ?? { g: 0, n: 0 }; suma.set(q.alimentoId, { g: s.g + enCrudo(q, al.get(q.alimentoId)), n: s.n + 1 }) }
   const cosas = [...suma].flatMap(([id, { g, n }]) => { const a = al.get(id); return a && g > 0 ? [{ p: /^(patata|boniato|batata|calabaza)/i.test(a.nombre) ? 'Fruta y verdura' as const : PASILLO[a.grupo], c: { id, nombre: a.nombre, gramos: g, cuanto: paraComprar(a, g), veces: n } }] : [] })
   return ORDEN.map((pasillo) => ({ pasillo, cosas: cosas.filter((q) => q.p === pasillo).map((q) => q.c).sort((a, b) => b.gramos - a.gramos) })).filter((q) => q.cosas.length)
 }

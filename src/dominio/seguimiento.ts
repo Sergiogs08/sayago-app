@@ -1,3 +1,4 @@
+import { cumple, esMulti } from './deporte/agenda.ts'
 import { cercania, adherencia, entrenada, entre, extrasDe, mediaMovil, pesos, rutinaVigente, tipoEn, type Expediente } from './analisis.ts'
 import { diasEntre, hoy as deHoy, lunes, sumar } from './fechas.ts'
 import type { Dia, Diario, Foto3, Medida } from './tipos.ts'
@@ -69,10 +70,10 @@ export function dietaDia(x: Expediente, d: Dia): 'si' | 'parcial' | 'no' | null 
   const k = Object.values(d.comidas).filter(Boolean).length / t.comidas.length; return k >= 0.99 ? 'si' : k >= 0.5 ? 'parcial' : 'no'
 }
 /** Lo que se ha entrenado entre dos fechas, en tres cuentas que no son la misma: sesiones cerradas, días con entreno y series. Las series se miden contra lo que pedía cada sesión registrada: una sesión adaptada no sale perdiendo, y las que faltan ya se ven en las sesiones. */
-export function ejecucion(x: Pick<Expediente, 'sesiones' | 'dias'>, desde: string, hasta: string) {
-  const ss = x.sesiones.filter((s) => entrenada(s) && s.fecha >= desde && s.fecha <= hasta), dias = new Set(ss.map((s) => s.fecha)), sueltos = x.dias.filter((d) => d.entreno && d.fecha >= desde && d.fecha <= hasta && !dias.has(d.fecha)).length, con = ss.filter((s) => s.previstas > 0)
+export function ejecucion(x: Pick<Expediente, 'sesiones' | 'dias'> & Partial<Pick<Expediente, 'actividades'>>, desde: string, hasta: string) {
+  const ss = x.sesiones.filter((s) => entrenada(s) && s.fecha >= desde && s.fecha <= hasta), otras = (x.actividades ?? []).filter((a) => a.fin !== null && !a.no && a.fecha >= desde && a.fecha <= hasta), dias = new Set([...ss, ...otras].map((s) => s.fecha)), sueltos = x.dias.filter((d) => d.entreno && d.fecha >= desde && d.fecha <= hasta && !dias.has(d.fecha)).length, con = ss.filter((s) => s.previstas > 0)
   const hechas = con.reduce((a, s) => a + Math.min(s.previstas, Object.values(s.series).filter((q) => !q.borrada).length), 0), previstas = con.reduce((a, s) => a + s.previstas, 0)
-  return { sesiones: ss.length + sueltos, dias: dias.size + sueltos, series: previstas ? { hechas, previstas } : null }
+  return { sesiones: ss.length + otras.length + sueltos, dias: dias.size + sueltos, series: previstas ? { hechas, previstas } : null }
 }
 /** ¿Quedó a medias? Cerrarla así es válido; lo que no vale es llamarla completa. */
 export const parcial = (s: { previstas: number; series: Record<string, { borrada?: boolean }> }) => { const n = Object.values(s.series).filter((q) => !q.borrada).length; return n < s.previstas ? { hechas: n, previstas: s.previstas } : null }
@@ -94,7 +95,7 @@ export const confirmado = (x: Pick<Expediente, 'cumplidas'>, d: Dia) => { const 
 export function porConfirmar(x: Pick<Expediente, 'cumplidas' | 'dias'>, desde: string, hasta: string): Dia[] {
   const ds = entre(x.dias, desde, hasta).filter((d) => d.sueno !== undefined); return ds.filter((d) => suenoRaro(d.sueno!, ds.filter((q) => q !== d).map((q) => q.sueno!)) && !confirmado(x, d))
 }
-export const entreno = (x: Expediente, f: string) => x.sesiones.some((s) => entrenada(s) && s.fecha === f) || !!x.dias.find((d) => d.fecha === f)?.entreno
+export const entreno = (x: Expediente, f: string) => x.sesiones.some((s) => entrenada(s) && s.fecha === f) || !!x.actividades?.some((a) => a.fin !== null && !a.no && a.fecha === f) || !!x.dias.find((d) => d.fecha === f)?.entreno
 
 /** Resumen de una semana: lo que antes se copiaba a mano en el check-in */
 export function semana(x: Expediente, l: string) {
@@ -102,7 +103,7 @@ export function semana(x: Expediente, l: string) {
   const metas = ds.map((d) => cumplidos(x, d)), con = metas.reduce((a, q) => a + q.con, 0), hecho = ejecucion(x, l, fin)
   return {
     lunes: l, peso, pesajes: ds.filter((d) => d.peso !== undefined).length, variacion: peso !== null && pesoAntes !== null ? peso - pesoAntes : null,
-    entrenos: hecho.sesiones, /** en cuántos días distintos */ activos: hecho.dias, /** de las sesiones registradas */ ejecutadas: hecho.series, previstos: rutinaVigente(x, fin)?.dias.filter((d) => d.dia).length || null,
+    entrenos: hecho.sesiones, /** en cuántos días distintos */ activos: hecho.dias, /** de las sesiones registradas */ ejecutadas: hecho.series, previstos: (esMulti(x) ? cumple(x, l, fin).previstas : rutinaVigente(x, fin)?.dias.filter((d) => d.dia).length) || null,
     dieta: dietas.length ? { bien: dietas.filter((q) => q === 'si').length, parcial: dietas.filter((q) => q === 'parcial').length, total: dietas.length } : null,
     agua: media(ds.map((d) => d.agua)), sueno: media(ds.map((d) => d.sueno)), calidad: media(ds.map((d) => d.calidad)), pasos: media(ds.map((d) => d.pasos)), cardio: ds.some((d) => d.cardio !== undefined) ? ds.reduce((a, d) => a + (d.cardio ?? 0), 0) : null,
     energia: media(ds.map((d) => d.energia)), hambre: media(ds.map((d) => d.hambre)), estres: media(ds.map((d) => d.estres)), digestion: media(ds.map((d) => d.digestion)), molestias: ds.filter((d) => d.molestia).length,

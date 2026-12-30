@@ -1,4 +1,4 @@
-import { agenda, conPruebas, esMulti, siguiente } from '../dominio/deporte/agenda.ts'
+import { agenda, conPruebas, delDia, esMulti, siguiente } from '../dominio/deporte/agenda.ts'
 import { diceRpe } from '../dominio/deporte/tramos.ts'
 import { mod } from '../dominio/deporte/modalidades.ts'
 import { DiaMulti, SemanaMulti, useAbrir } from './deporte/Dia.tsx'
@@ -58,7 +58,7 @@ export function Hoy() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), f = hoy(), { pref, avisar } = useMarco(), { sencilla } = useDetalle()
   const r = x.rutina?.contenido ?? null, ya = adelantados(x), previsto = r && planDeHoy(r, f), dia = ya.has(f) ? null : previsto, ej = d.ejercicios, sem = r && semanaBloque(r, f)
   const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && entrenada(s) && s.diaId === dia?.id) /* cerrada sin una serie, se puede volver a empezar */, ses = abierta ?? hecha
-  const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), faltan = modoDia(x.dieta?.contenido, comidas) === 'cerrada' ? comidas?.comidas.filter((c) => !dd?.comidas[c.id]) ?? [] : [], sig = tocaComer(faltan, horaYa()), atras = faltan.slice(0, faltan.indexOf(sig!)).length, come = !x.dieta || modoDia(x.dieta.contenido, comidas) !== 'cerrada'
+  const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f, delDia(x, f)), faltan = modoDia(x.dieta?.contenido, comidas) === 'cerrada' ? comidas?.comidas.filter((c) => !dd?.comidas[c.id]) ?? [] : [], sig = tocaComer(faltan, horaYa()), atras = faltan.slice(0, faltan.indexOf(sig!)).length, come = !x.dieta || modoDia(x.dieta.contenido, comidas) !== 'cerrada'
   // con más de un deporte, la portada es de la sesión que va ahora, sea de lo que sea
   const multi = esMulti(x), hoyTocan = multi ? agenda(x, f) : [], ahora = multi ? siguiente(hoyTocan) : null, enDeporte = ahora?.tipo === 'deporte' && !abierta ? ahora : null, abrir = useAbrir(f), quedan = hoyTocan.filter((q) => q.situacion === 'pendiente' && q !== ahora).length
   const [campo,abrirCampo]=useState<Registro|null>(null), sumando=useRef(false)

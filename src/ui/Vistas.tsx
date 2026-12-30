@@ -19,8 +19,8 @@ const PROGRESO: Seccion = { nombre: 'Apartados de Progreso', de: '/seguimiento',
 const PLANIFICAR: Seccion = { nombre: 'Apartados de Planificar', de: '/planificar', op: [{ ir: '/planificar', t: 'Calendario' }, { ir: '/biblioteca', t: 'Biblioteca' }, { ir: '/equipo/nutricion', t: 'Nutrición' }, { ir: '/planificar/intervenciones', t: 'Cambios' }, { ir: '/estudio', t: 'Estudio', movil: true }] }
 /** Quien se prepara para algo más que el gimnasio ve también sus pruebas y su carga, dentro de Progreso */
 function suyas(ruta: string, mas: { pruebas?: boolean; multi?: boolean }): (Seccion & { v: string }) | null {
-  if (!mas.pruebas && !mas.multi && !/^\/(pruebas|carga)(\/|$)/.test(ruta)) return null
-  const extra: Vista[] = [...(mas.pruebas || ruta.startsWith('/pruebas') ? [{ ir: '/pruebas', t: 'Pruebas' }] : []), ...(mas.multi || ruta === '/carga' ? [{ ir: '/carga', t: 'Carga' }] : [])], op = [PROGRESO.op[0]!, ...extra, ...PROGRESO.op.slice(1)], v = op.find((q) => q.ir === ruta)?.ir ?? (ruta.startsWith('/pruebas/') ? null : (() => { const z = vistasDe(ruta, false); return z?.de === '/seguimiento' ? z.v : null })())
+  if (!mas.pruebas && !mas.multi && !/^\/(pruebas|carga|rendimiento)(\/|$)/.test(ruta)) return null
+  const extra: Vista[] = [...(mas.pruebas || ruta.startsWith('/pruebas') ? [{ ir: '/pruebas', t: 'Pruebas' }] : []), ...(mas.multi || ruta === '/carga' || ruta === '/rendimiento' ? [{ ir: '/rendimiento', t: 'Rendimiento' }, { ir: '/carga', t: 'Carga' }] : [])], op = [PROGRESO.op[0]!, ...extra, ...PROGRESO.op.slice(1)], v = op.find((q) => q.ir === ruta)?.ir ?? (ruta.startsWith('/pruebas/') ? null : (() => { const z = vistasDe(ruta, false); return z?.de === '/seguimiento' ? z.v : null })())
   return v ? { ...PROGRESO, op, v } : null
 }
 /** Qué pestañas lleva una pantalla. Las de detalle (un músculo, una corrección) no llevan: tienen su propio «volver». */

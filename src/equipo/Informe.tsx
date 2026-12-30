@@ -1,3 +1,6 @@
+import {conPruebas,esMulti} from '../dominio/deporte/agenda.ts'
+import {planYHecho} from '../dominio/deporte/informe.ts'
+import {diceMargen,diceValor,resumen} from '../dominio/deporte/pruebas.ts'
 import {useSujeto} from '../ui/contexto.tsx'
 import {balance} from '../dominio/balance.ts'
 import {sumar,corta,num,hoy} from '../dominio/fechas.ts'
@@ -26,6 +29,15 @@ export function Informe({inicio}:{inicio:string}){
    for(const v of [corta(s.lunes),texto(s.peso),s.entrenos||'—',s.completas.length?s.series:'—',texto(s.rir),texto(s.sueno),s.dieta?s.dieta.bien+'/'+s.dieta.total:'—'])linea('td',String(v),tr)
   }
   linea('p','¹ Días con entrenamiento registrado. ² Días cumplidos sobre días registrados. El guion indica ausencia de registros. Peso, RIR y sueño son medias de los datos disponibles.')
+  if(esMulti(x)||conPruebas(x)){
+   linea('h2','Todas las disciplinas')
+   const t2=linea('table',''),f2=linea('tr','',t2);for(const t of ['Semana','Sesiones previstas','Hechas','Carga³','Carrera (km)','Natación (m)'])linea('th',t,f2)
+   for(const s of planYHecho(x,fin,4)){const tr=linea('tr','',t2);for(const v of [corta(s.lunes),s.previstas||'—',s.hechas,s.u?num(s.u,0)+(s.parcial?' (faltan datos)':''):'—',s.carrera?num(s.carrera/1000,1):'—',s.agua||'—'])linea('td',String(v),tr)}
+   linea('p','³ Minutos por esfuerzo de 0 a 10. Solo suma lo registrado.')
+   for(const c of x.convocatorias.filter(c=>!c.archivada)){linea('h2',c.nombre);const t3=linea('table',''),f3=linea('tr','',t3);for(const t of ['Prueba','Mínimo','Mejor marca válida','Diferencia'])linea('th',t,f3)
+    for(const p of c.pruebas){const r=resumen(p,c.id,x.marcas),tr=linea('tr','',t3);for(const v of [p.nombre,p.unidad==='apto'?'Apto':diceValor(p.corte,p.unidad),p.unidad==='apto'?r.estado==='apto'?'Apto':'—':diceValor(r.mejor?.valor,p.unidad),r.margen===null?'—':diceMargen(p,r.margen)])linea('td',v,tr)}
+    linea('p',(c.bases.contrastada?'Contrastado con las bases el '+corta(c.bases.contrastada.slice(0,10)):'Referencias sin contrastar con las bases vigentes')+'. Superar los mínimos aquí no equivale a aprobar.')}
+  }
   if(fin<sumar(inicio,6))linea('p','Última semana en curso.')
   for(const r of x.revisiones.filter(r=>r.semana>=semanas[0]!.lunes&&r.semana<=inicio)){
    const a=x.respuestas.get(r.id)

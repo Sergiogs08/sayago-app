@@ -1,4 +1,6 @@
+import { coccion } from './nutricion.ts'
 import { DIAS, corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
+import { cumple, delDia, esMulti } from './deporte/agenda.ts'
 import { pautaEn, resumenPauta } from './deporte/tramos.ts'
 import type { Actividad, Ajuste, Autorizacion, Convocatoria, Marca, Referencia, Temporada } from './deporte/tipos.ts'
 import type { ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
@@ -81,7 +83,7 @@ export function cargaDe(x: Pick<Expediente, 'dias'>, e?: Ejercicio): Carga {
 /** Kilos movidos. La ayuda de una máquina no se levanta: no suma. */
 export const kilosDe = (xs: Serie[], ej: Ejercicios) => xs.reduce((a, z) => conAyuda(ej.get(z.ejercicioId)) ? a : a + z.kg * (z.reps + (z.extra ?? 0)), 0)
 /** Una serie, dicha sin que se confunda con «series × repeticiones» */
-export const textoSerie = (s: Pick<Serie, 'kg' | 'reps' | 'seg'>, e?: Ejercicio) => { if (s.seg) return s.kg ? `${num(s.kg, 2)}\u00a0kg\u00a0×\u00a0${s.seg}\u00a0s` : `${s.seg}\u00a0s`; const kg = `${num(s.kg, 2)}\u00a0kg`, por = `\u00a0×\u00a0${s.reps}`; return conAyuda(e) ? `${kg} de ayuda${por}` : e?.equipo !== 'peso corporal' ? kg + por : s.kg ? `+${kg}${por}` : `${s.reps}\u00a0reps` }
+export const textoSerie = (s: Pick<Serie, 'kg' | 'reps' | 'seg'>, e?: Ejercicio) => { if (s.seg) return s.kg ? `${num(s.kg, 2)}\u00a0kg\u00a0×\u00a0${s.seg}\u00a0s` : `${s.seg}\u00a0s`; const kg = `${num(s.kg, 2)}\u00a0kg`, por = `\u00a0×\u00a0${s.reps}`; return conAyuda(e) ? `${kg} de ayuda${por}` : e?.equipo !== 'peso corporal' ? kg + por : s.kg ? `+${kg}${por}` : `${s.reps}\u00a0${s.reps === 1 ? 'rep' : 'reps'}` }
 /** Estimación de 1RM (Epley con repeticiones en reserva; una sola al fallo es ella misma). Es una referencia para comparar series, no una medida. */
 export const rmEstimado = (s: Pick<Serie, 'kg' | 'reps' | 'rir'>, c = TAL) => { const kg = c.de(s.kg), n = s.reps + Math.min(s.rir ?? 0, 5); return kg <= 0 ? 0 : n <= 1 ? kg : kg * (1 + n / 30) }
 
@@ -192,7 +194,7 @@ export function rutinaVigente(x: Pick<Expediente, 'planes' | 'rutina'>, f: strin
   const p = x.planes.findLast((q) => q.tipo === 'rutina' && (q.estado === 'activo' || q.estado === 'anterior') && !!q.aprobado && desdeCuando(q) <= f)
   return (p?.contenido as Rutina | undefined) ?? x.rutina?.contenido ?? null
 }
-const desdeCuando = (p: Plan) => { const a = iso(new Date(p.aprobado!)), b = p.tipo === 'rutina' ? (p.contenido as Rutina).bloque?.inicio : undefined; return b && b > a ? b : a }
+export const desdeCuando = (p: Plan) => { const a = iso(new Date(p.aprobado!)), b = p.tipo === 'rutina' ? (p.contenido as Rutina).bloque?.inicio : undefined; return b && b > a ? b : a }
 
 /** Abrir una sesión y cerrarla sin una sola serie no es entrenar. Las que trajo el preparador de sus hojas valen como están. */
 export const conAlgo = (s: Pick<Sesion, 'series' | 'traida'>) => !!s.traida || Object.values(s.series).some((q) => !q.borrada)
@@ -206,6 +208,8 @@ export function adherencia(x: Expediente, ref: string, n = 28) {
   const ini = [sumar(ref, -n), x.ficha.alta, primera ?? ''].sort().at(-1)!
   const d = diasEntre(ini, ref) - diasPausa(x, ini, sumar(ref, -1))
   if (d < 7) return null
+  // con carrera, agua o lo que sea además del gimnasio, cuenta todo lo previsto; las complementarias, no
+  if (esMulti(x)) { const c = cumple(x, ini, sumar(ref, -1)); return { hechas: c.hechas, previstas: c.previstas, pct: c.previstas ? Math.min(100, Math.round((c.hechas / c.previstas) * 100)) : 0 } }
   let pide = 0; for (let f = ini; f < ref; f = sumar(f, 1)) if (!enPausa(x, f)) pide += diasFijos(rutinaVigente(x, f)!) // cada día con la rutina que tenía entonces
   const prev = Math.round(pide / 7)
   const hechas = x.sesiones.filter((s) => s.fecha >= ini && s.fecha < ref && entrenada(s)).length
@@ -214,9 +218,11 @@ export function adherencia(x: Expediente, ref: string, n = 28) {
 
 // ——— Nutrición ———
 export interface Macros { kcal: number; p: number; h: number; g: number }
-export function macros(items: { alimentoId: string; gramos: number }[], al: Alimentos): Macros {
+/** Los gramos de la tabla, que van en crudo, aunque la pauta los pida ya cocinados */
+export const enCrudo = (i: { gramos: number; pesado?: 'crudo' | 'cocinado' }, a: Alimento | undefined) => i.pesado === 'cocinado' && a ? i.gramos / (coccion(a) ?? 1) : i.gramos
+export function macros(items: { alimentoId: string; gramos: number; pesado?: 'crudo' | 'cocinado' }[], al: Alimentos): Macros {
   const t = { kcal: 0, p: 0, h: 0, g: 0 }
-  for (const i of items) { const a = al.get(i.alimentoId); if (a) for (const k of ['kcal', 'p', 'h', 'g'] as const) t[k] += (a[k] * i.gramos) / 100 }
+  for (const i of items) { const a = al.get(i.alimentoId); if (a) for (const k of ['kcal', 'p', 'h', 'g'] as const) t[k] += (a[k] * enCrudo(i, a)) / 100 }
   return t
 }
 export const macrosDia = (d: TipoDia, al: Alimentos) => macros(d.comidas.flatMap((c) => c.items), al)
@@ -226,8 +232,11 @@ export const modoDe = (d: Dieta | null | undefined): Modo => d?.modo ?? 'cerrada
 export const modoDia = (d: Dieta | null | undefined, t: TipoDia | null | undefined): Modo => t?.libre ? 'flexible' : modoDe(d)
 /** Lo que se espera que coma. Un día libre sin objetivo no espera nada: cero aquí es «sin cifra». */
 export const previsto = (dt: Dieta | null | undefined, d: TipoDia, al: Alimentos): Macros => modoDia(dt, d) !== 'cerrada' && d.meta ? d.meta : d.libre ? { kcal: 0, p: 0, h: 0, g: 0 } : macrosDia(d, al)
-export function dietaDe(d: Dieta, r: Rutina | null, fecha: string): TipoDia | null {
-  const entreno = !!(r && planDeHoy(r, fecha)), n = diaSemana(fecha), resto = d.dias.filter((t) => !t.dias?.length)
+/** Qué entrena ese día quien hace más de un deporte. Solo elige entre los menús que ya aprobó el preparador: no cambia ninguna cantidad. */
+export interface QueHay { modalidades: string[]; sesiones: number; prueba: boolean }
+export function dietaDe(d: Dieta, r: Rutina | null, fecha: string, hay?: QueHay | null): TipoDia | null {
+  const entreno = hay ? hay.sesiones > 0 : !!(r && planDeHoy(r, fecha)), n = diaSemana(fecha), especial = (t: TipoDia) => !!t.modalidades?.length || !!t.sesiones || !!t.prueba, resto = d.dias.filter((t) => !t.dias?.length && !especial(t))
+  if (hay) { const q = d.dias.find((t) => t.fechas?.includes(fecha)) ?? (hay.prueba ? d.dias.find((t) => t.prueba) : undefined) ?? (hay.sesiones > 1 ? d.dias.find((t) => t.sesiones) : undefined) ?? d.dias.find((t) => t.modalidades?.some((m) => hay.modalidades.includes(m))); if (q) return q }
   return d.dias.find((t) => t.fechas?.includes(fecha)) ?? d.dias.find((t) => t.dias?.includes(n)) ?? resto.find((t) => t.cuando === (entreno ? 'entreno' : 'descanso')) ?? resto.find((t) => t.cuando === 'siempre') ?? resto[0] ?? d.dias[0] ?? null
 }
 /** La dieta que estaba en vigor ese día: aprobar una nueva no cambia lo que ya pasó */
@@ -236,7 +245,7 @@ export function dietaEn(x: Pick<Expediente, 'planes' | 'dieta'>, f: string): Exp
   return ds.findLast((p) => iso(new Date(p.aprobado!)) <= f) ?? ds[0] ?? x.dieta
 }
 /** El día de dieta que tocaba en una fecha, con la dieta y la rutina de entonces */
-export const tipoEn = (x: Expediente, f: string): TipoDia | null => { const dt = dietaEn(x, f); return dt && dietaDe(dt.contenido, rutinaVigente(x, f), f) }
+export const tipoEn = (x: Expediente, f: string): TipoDia | null => { const dt = dietaEn(x, f); return dt && dietaDe(dt.contenido, rutinaVigente(x, f), f, delDia(x, f)) }
 const vivos = (d: Dia | undefined) => Object.values(d?.extras ?? {}).filter((e) => !e.borrada).sort((a, b) => a.at - b.at)
 /** Lo comido que ha apuntado el atleta, en el orden en que lo hizo */
 export const extrasDe = (d: Dia | undefined): Extra[] => vivos(d).filter((e) => !e.previsto)

@@ -47,7 +47,7 @@ const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ defaul
 const traeArena = () => import('../arena/ui/Arena.tsx'), Arena = lazy(traeArena)
 const traeCine = () => import('../estudio/Cine.tsx'), traeTecnica = () => import('../estudio/Tecnica.tsx')
 const PaginaCine = lazy(() => traeCine().then((m) => ({ default: m.PaginaCine })))
-const SesionDeporte = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.SesionDeporte }))), NuevaActividad = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.NuevaActividad }))), Pruebas = lazy(() => import('../progreso/Pruebas.tsx').then((m) => ({ default: m.Pruebas }))), Carga = lazy(() => import('../progreso/Carga.tsx').then((m) => ({ default: m.Carga })))
+const SesionDeporte = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.SesionDeporte }))), NuevaActividad = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.NuevaActividad }))), Pruebas = lazy(() => import('../progreso/Pruebas.tsx').then((m) => ({ default: m.Pruebas }))), Rendimiento = lazy(() => import('../progreso/Rendimiento.tsx').then((m) => ({ default: m.Rendimiento }))), Carga = lazy(() => import('../progreso/Carga.tsx').then((m) => ({ default: m.Carga })))
 const Tecnica = lazy(() => traeTecnica().then((m) => ({ default: m.Tecnica })))
 /** Con la app ya quieta se adelanta el código de Arena y del estudio: al tocarlos no hay pantalla en blanco */
 const adelanta = () => { const t = setTimeout(() => { void Promise.all([traeArena(), traeCine(), traeTecnica()]).catch(() => {}) }, 700); return () => clearTimeout(t) }
@@ -153,7 +153,7 @@ function Raiz() {
 type Destino = readonly [string, string, Icono_]
 const ATLETA: Destino[] = [['/hoy','Hoy','hoy'],['/entreno','Entreno','entreno'],['/dieta','Nutrición','dieta'],['/seguimiento','Progreso','progreso'],['/arena','Arena','arena']]
 function activa(ruta: string, r: string, prep: boolean) {
-  if (!prep && /^\/(pruebas|carga)(\/|$)/.test(ruta)) return r === '/seguimiento'
+  if (!prep && /^\/(pruebas|carga|rendimiento)(\/|$)/.test(ruta)) return r === '/seguimiento'
   if (/^\/sesion(\/|$)/.test(ruta)) return r === '/hoy'
   const v = vistasDe(ruta, prep); if (v) return r === (ruta === '/estudio' && innerWidth >= 900 ? ruta : v.de)
   if (/^\/equipo\/[^/]+\/estudio/.test(ruta)) return r === '/estudio'
@@ -208,6 +208,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/sesion/nueva"><Suspense fallback={<Abriendo />}><NuevaActividad /></Suspense></Route>
               <Route path="/sesion/:fecha/:clave">{(p) => <Suspense fallback={<Abriendo />}><SesionDeporte fecha={p.fecha} clave={decodeURIComponent(p.clave)} /></Suspense>}</Route>
               <Route path="/pruebas/:conv?/:prueba?">{(p) => <Suspense fallback={<Abriendo />}><Pruebas conv={p.conv && decodeURIComponent(p.conv)} prueba={p.prueba && decodeURIComponent(p.prueba)} /></Suspense>}</Route>
+              <Route path="/rendimiento"><Suspense fallback={<Abriendo />}><Rendimiento /></Suspense></Route>
               <Route path="/carga"><Suspense fallback={<Abriendo />}><Carga /></Suspense></Route>
               <Route path="/cuestionario"><Cuestionario /></Route>
               <Route path="/dieta/:que?">{(p) => <Dieta key={location.search} que={p.que} />}</Route>

@@ -1,3 +1,4 @@
+import { cumple } from '../dominio/deporte/agenda.ts'
 import { series, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { rutinaEn, semanaBloque, seriesDe } from '../dominio/bloque.ts'
 import { diasEntre, iso, lunes, sumar } from '../dominio/fechas.ts'
@@ -51,6 +52,10 @@ export function semanas(x: Expediente, ss: Cerrada[], ref: string): Semana[] {
     if (soloDieta) {
       const n = dias.filter(hay).length; pedidos = Math.min(5, Math.round((5 * n) / 7))
       for (const d of x.dias) if (d.fecha >= l && d.fecha <= fin && comio(d) && hechos < pedidos) { hechos++; if (!f && hechos >= pedidos * CUMPLE) f = d.fecha }
+    } else if (r?.otras?.length) {
+      // más de un deporte: cuenta cada sesión prevista, sea de lo que sea. Las complementarias y lo que sustituye una variante no restan
+      const c = Array.from({ length: 7 }, (_, i) => cumple(x, dias[i]!, dias[i]!)); pedidos = c.reduce((t, q) => t + q.previstas, 0); c.forEach((q, i) => { hechos += q.hechas; if (!f && q.hechas && hechos >= pedidos * CUMPLE) f = dias[i]! })
+      if (((!!pd!.hasta && pd!.hasta < l) || !!blo?.despues || !!blo?.antes) && !hechos) pedidos = 0
     } else {
       pedidos = a === null && b === null ? (suyas.length ? 1 : 0) : Math.min(a ?? 9, b ?? 9)
       // un día de rutina cuenta una vez, y con la mitad de sus series ya cuenta: cortar por una molestia no es fallar

@@ -1,3 +1,4 @@
+import { delDia } from './deporte/agenda.ts'
 import { adherenciaDieta, cargaDe, comido, dietaDe, evolucion, macrosDia, modoDia, pesos, previsto, recta, series, signo, textoSerie, type Alimentos, type Ejercicios, type Expediente } from './analisis.ts'
 import { efecto } from './efecto.ts'
 import { diasEntre, iso, num, sumar } from './fechas.ts'
@@ -24,7 +25,7 @@ export interface Ajuste {
 export function ajusteDieta(x: Expediente, al: Alimentos, ref: string): Ajuste | null {
   if (!x.dieta) return null
   const VEN = 21, ini = sumar(ref, -VEN), ps = pesos(x.dias).filter((p) => p.fecha >= ini && p.fecha <= ref), n1 = x.ficha.nombre.split(' ')[0]
-  const plan = Array.from({ length: 7 }, (_, i) => dietaDe(x.dieta!.contenido, x.rutina?.contenido ?? null, sumar(ref, i))).map((d) => d ? previsto(x.dieta!.contenido, d, al).kcal : 0).filter(Boolean).reduce((a, k, _, t) => a + k / t.length, 0) // los días libres sin objetivo no bajan la media
+  const plan = Array.from({ length: 7 }, (_, i) => dietaDe(x.dieta!.contenido, x.rutina?.contenido ?? null, sumar(ref, i), delDia(x, sumar(ref, i)))).map((d) => d ? previsto(x.dieta!.contenido, d, al).kcal : 0).filter(Boolean).reduce((a, k, _, t) => a + k / t.length, 0) // los días libres sin objetivo no bajan la media
   const dias = Array.from({ length: VEN }, (_, i) => comido(x, sumar(ref, -1 - i), al)).filter((c) => c.hay && c.plan && (modoDia(x.dieta!.contenido, c.plan) !== 'cerrada' ? c.total.kcal >= plan * 0.6 : (c.hechas.length + c.extras.length) >= Math.max(2, c.plan.comidas.length * 0.6)))
   if (ps.length < 8 || diasEntre(ps[0]!.fecha, ps.at(-1)!.fecha) < 13 || dias.length < 10) { const f = [ps.length < 8 || diasEntre(ps[0]!.fecha, ps.at(-1)!.fecha) < 13 ? `que se pese 8 días repartidos en dos semanas (lleva ${ps.length})` : '', dias.length < 10 ? `10 días con las comidas apuntadas (lleva ${dias.length})` : ''].filter(Boolean); return { estado: 'faltan-datos', texto: `Para calcular su gasto real hace falta ${f.join(' y ')} en las tres últimas semanas.`, plan } }
   const r = recta(ps), kg = r.b * 7, pct = (kg / r.media) * 100, come = dias.reduce((a, c) => a + c.total.kcal, 0) / dias.length, mant = come - r.b * KG, mas = Math.max(80, Math.min(400, r.error * KG * 1.6)), [lo, hi] = x.ficha.ritmo, base = { come, ritmo: { kg, pct }, mantiene: { kcal: mant, mas }, plan }

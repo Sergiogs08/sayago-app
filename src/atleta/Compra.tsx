@@ -1,3 +1,4 @@
+import { delDia } from '../dominio/deporte/agenda.ts'
 import { useMemo, useState } from 'react'
 import { compra } from '../dominio/compra.ts'
 import { corta, hoy, num, sumar } from '../dominio/fechas.ts'
@@ -13,7 +14,7 @@ export function Compra() {
   const nueva = (dias: number): Lista => ({ desde: new Date().getHours() < 15 ? hoy() : sumar(hoy(), 1), dias, ya: [] })
   const [l, pon] = useState<Lista>(() => { try { const q = JSON.parse(localStorage.getItem(llave) ?? 'null') as Lista | null; if (q?.desde && q.dias && Array.isArray(q.ya) && sumar(q.desde, q.dias) > hoy()) return q } catch { /* se hace otra */ } return nueva(7) })
   const guarda = (q: Lista) => { pon(q); try { localStorage.setItem(llave, JSON.stringify(q)) } catch { /* sin sitio: vale mientras esté abierta */ } }
-  const grupos = useMemo(() => x.dieta ? compra(x.dieta.contenido, x.rutina?.contenido ?? null, l.desde, l.dias, d.alimentos) : [], [x.dieta, x.rutina, l.desde, l.dias, d.alimentos])
+  const grupos = useMemo(() => x.dieta ? compra(x.dieta.contenido, x.rutina?.contenido ?? null, l.desde, l.dias, d.alimentos, (f) => delDia(x, f)) : [], [x.dieta, x.rutina, l.desde, l.dias, d.alimentos])
   const todas = grupos.flatMap((g) => g.cosas), ya = new Set(l.ya), n = todas.filter((c) => ya.has(c.id)).length, hasta = sumar(l.desde, l.dias - 1)
   const tacha = (id: string) => { const si = !ya.has(id); if (si) ya.add(id); else ya.delete(id); sonar(si && n + 1 === todas.length ? 'ejercicio' : 'marca'); guarda({ ...l, ya: [...ya] }) }
   const enviar = async () => {

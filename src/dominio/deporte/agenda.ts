@@ -1,5 +1,5 @@
 import type { DiaRutina, ItemRutina, Plan, Rutina, Sesion } from '../tipos.ts'
-import { cargaDe, diasFijos, entrenada, planDeHoy, rutinaVigente, series, type Ejercicios, type Expediente } from '../analisis.ts'
+import { cargaDe, desdeCuando, diasFijos, entrenada, planDeHoy, rutinaVigente, series, type Ejercicios, type Expediente, type QueHay } from '../analisis.ts'
 import { itemEn, semanaBloque } from '../bloque.ts'
 import { diasEntre, diaSemana, iso, lunes, sumar } from '../fechas.ts'
 import { enPausa } from '../pausas.ts'
@@ -52,9 +52,11 @@ function deporte(x: Expediente, f: string, semana: number | null, s: SesionDepor
   const a = x.actividades.findLast((q) => q.sesionId === s.id && q.fecha === f), vs = (s.variantes ?? []).filter((v) => valeEn(v, semana) && permitido(x.autorizaciones, v.requiere, f) === 'si'), v = vs.find((q) => q.id === (a?.variante ?? aj?.variante)), base = pautaEn(s, semana), pauta = v?.pauta ?? base, falta = permitido(x.autorizaciones, s.requiere, f)
   return { clave: 'd:' + s.id, tipo: 'deporte', id: s.id, nombre: s.nombre, modalidad: s.modalidad, ...((aj?.hora ?? s.hora) && { hora: aj?.hora ?? s.hora }), minutos: minutosPauta(pauta, s), rpe: pauta.rpe ?? s.pauta.rpe, sesion: s, pauta, variante: v, variantes: vs, situacion: a ? a.no ? 'no-hecha' : a.fin !== null ? 'hecha' : 'en-curso' : 'pendiente', ...(a && { registro: a.id }), ...(aj && { ajuste: aj }), complementaria: !!s.complementaria, importante: s.importante ?? !s.complementaria, ...(falta !== 'si' && { espera: s.requiere! }) }
 }
+/** Antes de su primer plan no se le pedía nada, y esas semanas no cuentan como falladas */
+const sinPlanAun = (x: Expediente, f: string) => { const ps = x.planes.filter((p) => p.tipo === 'rutina' && p.aprobado && (p.estado === 'activo' || p.estado === 'anterior')); return ps.length > 0 && ps.every((p) => desdeCuando(p) > f) }
 /** Todo lo de una fecha, en orden de hora: lo del plan, con los cambios de ese día, más lo que se haya añadido. Con lo hecho aparte de lo previsto: cambiar el plan no toca lo que ya pasó. */
 export function agenda(x: Expediente, f: string): Toca[] {
-  const r = rutinaVigente(x, f), n = diaSemana(f), out: Toca[] = [], salen = x.ajustes.filter((a) => a.fecha === f && (a.accion === 'mover' || a.accion === 'quitar')).map((a) => a.sesionId), cambia = (id: string) => x.ajustes.findLast((a) => a.fecha === f && a.accion === 'variante' && a.sesionId === id)
+  const r = sinPlanAun(x, f) ? null : rutinaVigente(x, f), n = diaSemana(f), out: Toca[] = [], salen = x.ajustes.filter((a) => a.fecha === f && (a.accion === 'mover' || a.accion === 'quitar')).map((a) => a.sesionId), cambia = (id: string) => x.ajustes.findLast((a) => a.fecha === f && a.accion === 'variante' && a.sesionId === id)
   if (r && !enPausa(x, f)) {
     const b = semanaBloque(r, f), /* acabado el bloque se queda en la última, igual que el gimnasio */ semana = b && !b.antes ? b.k + 1 : null, dia = planDeHoy(r, f); if (dia && !salen.includes(dia.id)) out.push(gimnasio(x, r, f, semana, dia, cambia(dia.id)))
     for (const s of r.otras ?? []) if (s.dia === n && !salen.includes(s.id) && !(semana !== null && pautaEn(s, semana).libre)) out.push(deporte(x, f, semana, s, cambia(s.id)))
@@ -71,6 +73,8 @@ export function agenda(x: Expediente, f: string): Toca[] {
   // las que tienen hora van en su sitio; sin hora, las del plan antes que las complementarias
   return out.map((t, i) => ({ t, i })).sort((a, b) => (a.t.hora ?? (a.t.complementaria ? '19:00' : '10:00')).localeCompare(b.t.hora ?? (b.t.complementaria ? '19:00' : '10:00')) || a.i - b.i).map((q) => q.t)
 }
+/** Lo que decide el menú de un día. A quien solo va al gimnasio no le cambia nada: null. */
+export function delDia(x: Expediente, f: string): QueHay | null { if (!esMulti(x)) return null; const ts = agenda(x, f).filter((t) => t.situacion !== 'no-hecha' && !t.espera), prueba = x.temporadas.some((t) => t.hitos.some((h) => h.fecha === f && h.tipo !== 'revision')) || x.convocatorias.some((c) => !c.archivada && c.confirmada === f); return { modalidades: [...new Set(ts.map((t) => t.modalidad))], sesiones: ts.length, prueba } }
 /** La que va ahora: la que está a medias o, si no, la primera sin hacer */
 export const siguiente = (ts: Toca[]) => ts.find((t) => t.situacion === 'en-curso') ?? ts.find((t) => t.situacion === 'pendiente' && !t.espera) ?? null
 

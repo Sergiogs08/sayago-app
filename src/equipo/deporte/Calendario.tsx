@@ -4,11 +4,11 @@ import { cuanto, queEs, SITUA } from '../../atleta/deporte/Dia.tsx'
 import { nuevoId } from '../../datos/almacen.ts'
 import { minutosDe } from '../../dominio/analisis.ts'
 import { agenda, choques, cumple, semanaPlan, type Toca } from '../../dominio/deporte/agenda.ts'
-import { metrosHechos, minutosActividad, minutosSesion, partes, total } from '../../dominio/deporte/carga.ts'
+import { partes, total } from '../../dominio/deporte/carga.ts'
 import { IDS_MODALIDAD, mod, MODALIDADES, type IdModalidad } from '../../dominio/deporte/modalidades.ts'
 import type { Ajuste, SesionDeporte } from '../../dominio/deporte/tipos.ts'
 import { corta, DIAS, diaSemana, hoy, larga, lunes, num, sumar } from '../../dominio/fechas.ts'
-import { diceKm } from '../../atleta/deporte/comun.tsx'
+import { hecho } from './hecho.ts'
 import { useMarco, useSujeto } from '../../ui/contexto.tsx'
 import { Trazo } from '../../ui/iconos.tsx'
 import { Dialogo, Fecha, Lamina, Segmento } from '../../ui/piezas.tsx'
@@ -17,11 +17,6 @@ import './equipo-deporte.css'
 
 type Ver = 'semana' | 'mes' | 'bloque'
 type Sel = { t: Toca; fecha: string }
-/** Lo hecho, dicho corto y sin abrir la sesión */
-function hecho(x: ReturnType<typeof useSujeto>['x'], t: Toca): string {
-  if (t.tipo === 'gym') { const s = x.sesiones.find((q) => q.id === t.registro); if (!s) return ''; const n = Object.values(s.series).filter((q) => !q.borrada).length, m = minutosSesion(s); return [`${n} de ${s.previstas} series`, m && `${m} min`, s.esfuerzo && `RPE ${num(s.esfuerzo)}`].filter(Boolean).join(', ') }
-  const a = x.actividades.find((q) => q.id === t.registro); if (!a) return ''; if (a.no) return a.no; const m = metrosHechos(a), min = minutosActividad(a); return [m > 0 && diceKm(m), min && `${num(min, 0)} min`, typeof a.v.rpe === 'number' && `RPE ${num(a.v.rpe)}`].filter(Boolean).join(', ') || 'Sin datos'
-}
 /** El calendario de una persona. Mover, quitar o añadir algo aquí es un cambio para ese día: el plan aprobado no se toca. */
 export function Calendario() {
   const { d, x, base } = useSujeto(), { avisar } = useMarco(), [ver, ponVer] = useState<Ver>('semana'), [f, ponF] = useState(hoy()), [sel, ponSel] = useState<Sel | null>(null), [anade, ponA] = useState<string | null>(null), [lleva, ponLleva] = useState<Sel | null>(null), [sobre, ponSobre] = useState<string | null>(null), n1 = x.ficha.nombre.split(' ')[0]!

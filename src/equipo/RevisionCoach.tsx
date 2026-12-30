@@ -1,3 +1,4 @@
+import { SemanaDeporte } from './deporte/SemanaDeporte.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import { signo } from '../dominio/analisis.ts'
@@ -35,6 +36,7 @@ export function RevisionCoach({ rev: r }: { rev: Rev }) {
       <p className="panel-frase">{f.frase}</p>
       {(mol || r.comentario) && <div className="rev-dice">{mol && <blockquote className="aviso-molestia"><b>Molestias</b><p>{mol}</p></blockquote>}{r.comentario && <blockquote><b>Su comentario</b><p>{r.comentario}</p></blockquote>}</div>}
       <section className="pila junta"><h2>Cómo se ha sentido</h2><dl className="sentido">{PREGUNTAS.map(([k, t]) => { const a = previa?.[k], dif = a === undefined ? 0 : r[k] - a; return <div key={k}><dt>{t}</dt><dd><b className="num">{r[k]}</b><span className="puntos" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= r[k] ? 'si' : ''} />)}</span><span className="suave chica">{a === undefined ? 'de 5' : dif ? `antes ${a}` : 'igual'}</span></dd></div> })}</dl></section>
+      <SemanaDeporte l={r.semana} />
       <Semana semana={r.semana} />
       <section className="pila junta"><h2>Qué dicen sus datos</h2><Senales x={x} f={f} max={5} /></section>
       <Tendencias x={x} hasta={r.semana} />
