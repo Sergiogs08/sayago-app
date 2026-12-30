@@ -13,9 +13,9 @@ export function Medido({ q }: { q: Pick<Decision, 'semana'> }) {
   return <><table className="tabla antes-ahora"><thead><tr><th /><th>Antes</th><th>Después</th></tr></thead><tbody>{ls.map((l) => <tr key={l.t}><th scope="row">{l.t}</th><td>{l.antes}</td><td>{l.ahora}</td></tr>)}</tbody></table>
     <p className="suave chica">Hasta tres semanas a cada lado. Otros cambios y la vida diaria también influyen: no demuestra la causa. {e.limites.join(' ')}</p></>
 }
-export function Decisiones({ semana, semilla }: { semana: string; /** propuesta que se quiere anotar */ semilla?: { accion: string; motivo: string } | undefined }) {
+export function Decisiones({ semana, semilla }: { semana: string; /** propuesta que se quiere anotar */ semilla?: { accion: string; motivo: string; dias?: number } | undefined }) {
   const { x, d } = useSujeto(), { avisar } = useMarco(), ref = hoy(), todas = decisiones(x.notas), suyas = todas.filter((q) => q.semana === semana), abiertas = todas.filter((q) => !q.resultado && q.semana < semana)
-  const [abre, ponAbre] = useState(false), [accion, elegir] = useState(semilla?.accion ?? 'Mantener'), [motivo, anotar] = useState(semilla?.motivo ?? ''), [plazo, ponP] = useState(14), [res, ponRes] = useState<Record<string, string>>({}), [ocupado, bloquear] = useState(false)
+  const [abre, ponAbre] = useState(false), [accion, elegir] = useState(semilla?.accion ?? 'Mantener'), [motivo, anotar] = useState(semilla?.motivo ?? ''), [plazo, ponP] = useState(semilla?.dias ?? 14), [res, ponRes] = useState<Record<string, string>>({}), [ocupado, bloquear] = useState(false)
   const planes = x.planes.filter((p) => p.estado === 'activo').map((p) => `${p.tipo} v${p.version}`).join(', ') || 'Sin plan activo', escribe = abre || !!semilla
   const guardar = async (id: string, q: Decision, listo: string) => {
     if (ocupado) return; const texto = redactar(q); if (!texto) return avisar('Escribe el motivo, en menos de 2.500 letras.')

@@ -22,6 +22,7 @@ export function Senales({ x, f, max, aplazar }: { x: Expediente; f: Informe; max
 /** Qué haría falta valorar. Lleva al editor; nunca cambia nada por su cuenta. */
 export function Propuestas({ x, f, usar }: { x: Expediente; f: Informe; /** pasar la propuesta a la decisión privada */ usar?: (p: Propuesta) => void }) {
   if (!f.propuestas.length) return null
-  return <ul className="propuestas">{f.propuestas.map((p) => <li key={p.id}><span className="etiqueta">{AREA[p.area]}</span><b>{p.titulo}</b>{p.porque.map((t) => <p key={t} className="chica">{t}</p>)}<p className="suave chica">{p.limite}</p>
+  return <ul className="propuestas">{f.propuestas.map((p) => <li key={p.id}><span className="etiqueta">{AREA[p.area]}</span><b>{p.titulo}</b>{p.porque.map((t) => <p key={t} className="chica">{t}</p>)}<dl><div><dt>Lo mínimo</dt><dd>{p.minima}</dd></div><div><dt>Volver a mirarlo</dt><dd>El {corta(p.vuelve.fecha)}, {p.vuelve.que}.</dd></div></dl>
+    <details className="opciones-prop"><summary>{p.otras.length ? 'Otras opciones y límites' : 'Qué puede engañar'}</summary>{p.otras.length > 0 && <ul>{p.otras.map((t) => <li key={t}>{t}.</li>)}</ul>}<p className="suave chica">{p.limite}</p></details>
     <div className="fila envuelve">{p.area !== 'mantener' && <Link className="boton chico" href={`/equipo/${x.id}/${RUTA[p.ir]}`}>{p.ir === 'rutina' ? 'Abrir la rutina' : p.ir === 'dieta' ? 'Abrir la dieta' : 'Ver los datos'}</Link>}{usar && <button type="button" className="enlace" onClick={() => usar(p)}>Anotar como decisión</button>}</div></li>)}</ul>
 }

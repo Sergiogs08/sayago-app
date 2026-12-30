@@ -26,7 +26,7 @@ const ACCION: Record<Propuesta['area'], string> = { mantener: 'Mantener', entren
 /** La revisión con todo delante: a un lado lo que ha pasado, al otro lo que decides y lo que le contestas */
 export function RevisionCoach({ rev: r }: { rev: Rev }) {
   const { d, x, base } = useSujeto(), al = [sumar(r.semana, 7), hoy()].sort()[0]!, f = informe(x, d.ejercicios, d.alimentos, al), previa = x.revisiones.filter((q) => q.semana < r.semana).at(-1), resPrevia = previa && x.respuestas.get(previa.id), mol = molestia(r.molestias)
-  const [semilla, ponS] = useState<{ accion: string; motivo: string; k: string }>(), dec = useRef<HTMLDivElement>(null)
+  const [semilla, ponS] = useState<{ accion: string; motivo: string; k: string; dias: number }>(), dec = useRef<HTMLDivElement>(null)
   const qs = revisiones(useCola().ps), i = qs.findIndex((q) => q.huella === r.id), otra = qs.length - (i < 0 ? 0 : 1), fotos = x.medidas.filter((m) => Object.values(m.fotos).some(Boolean)).length >= 2
   return <Lamina titulo={`Semana del ${corta(r.semana)}`} ancho={1440}><div className="rev">
     <header className="rev-cab"><div className="crece"><Link href={base + '/revision'} className="enlace">Todas las semanas</Link><h1>Semana del {corta(r.semana)}</h1><p className="suave">Enviada el {larga(r.enviada.slice(0, 10))}. <button type="button" className="enlace solo-movil" onClick={() => document.querySelector('.rev-decide')?.scrollIntoView({ block: 'start' })}>Ir a responder</button></p></div>
@@ -44,7 +44,7 @@ export function RevisionCoach({ rev: r }: { rev: Rev }) {
       <div className="fila envuelve">{[['rutina', 'Rutina'], ['dieta', 'Dieta'], ['seguimiento/medidas', 'Medidas y fotos'], ['mensajes', 'Mensajes']].map(([k, t]) => <Link key={k} className="boton chico" href={`${base}/${k}`}>{t}</Link>)}<Pdf inicio={r.semana} /></div>
     </div>
     <aside className="rev-decide pila ancha" aria-label="Decidir y responder">
-      {f.propuestas.length > 0 && <section className="pila junta"><h2>Qué valoraría</h2><p className="suave chica">Son lecturas de sus datos. Decides tú y nada cambia hasta que apruebes un plan.</p><Propuestas x={x} f={f} usar={(p) => { ponS({ accion: ACCION[p.area], motivo: `${AREA[p.area]}: ${p.titulo}. ${p.porque.join(' ')}`.slice(0, 1000), k: p.id }); requestAnimationFrame(() => dec.current?.scrollIntoView({ block: 'nearest' })) }} /></section>}
+      {f.propuestas.length > 0 && <section className="pila junta"><h2>Qué valoraría</h2><p className="suave chica">Son lecturas de sus datos. Decides tú y nada cambia hasta que apruebes un plan.</p><Propuestas x={x} f={f} usar={(p) => { ponS({ accion: ACCION[p.area], motivo: `${AREA[p.area]}: ${p.titulo}. ${p.porque.join(' ')}`.slice(0, 1000), k: p.id, dias: p.vuelve.dias }); requestAnimationFrame(() => dec.current?.scrollIntoView({ block: 'nearest' })) }} /></section>}
       <Responder rev={r} />
       <VideoDeSemana semana={r.semana} />
       <div ref={dec}><Decisiones key={semilla?.k ?? ''} semana={r.semana} semilla={semilla} /></div>

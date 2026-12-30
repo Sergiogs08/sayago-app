@@ -12,7 +12,7 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
 | Fase | Dirección artística (D1 a D9) y, a la vez, SAYAGO Coach (fase 4) mientras se generan las fotos |
-| Próxima tarea | Revisar una a una las 49 fotos y revelarlas (`tools/foto/revela.mjs`). En Coach: memoria individual (4.6), carga a 7, 14 y 30 días (4.8) y economía (4.11) |
+| Próxima tarea | Revisar una a una las 49 fotos y revelarlas (`tools/foto/revela.mjs`). Después, imágenes en Progreso, Nutrición, Arena y revisión semanal (D7 y D8), y la validación por tamaños (F8) |
 
 ## Encargos vigentes
 
@@ -26,13 +26,18 @@ Tres directivas de Sergio, 30/12/2026. Mandan sobre el orden anterior.
 | 1 | Auditoría de uso, con tiempos y pulsaciones **antes** de cambiar | EN DESARROLLO. Medidas las revisiones, sobre la versión publicada: `docs/MEDICIONES.md`. Faltan las demás tareas |
 | 2 | Rediseño visual y organización | EN DESARROLLO (tabla de pasadas) |
 | 3 | Asesorado: Hoy, registro, nutrición, progreso, revisión semanal | Hay base. Falta lo de cada apartado |
-| 4.1 | Radar como centro de trabajo | Posponer y descartar, PROBADO (`radar`). Faltan prioridad con confianza y vistas guardadas |
+| 4.1 | Radar como centro de trabajo | PROBADO (`radar`, `vistas`): posponer y descartar, preguntas guardadas con recuento vivo e historial de lo hecho en siete días |
 | 4.2 | Una sola cola en toda la app | PROBADO (`colas`, `tests/colas.test.ts`) |
 | 4.3 | Revisar seguidas (`/equipo/revisar`) | PROBADO (`tanda`) a 360, 390 y 1440. 91 pulsaciones pasan a 33 con 30 clientes. El tiempo real por persona está sin medir: lo cuenta la propia pantalla |
 | 4.4 | Revisión preanalizada en cinco grupos, con confianza y enlace al dato | PROBADO (`tests/previa.test.ts`, `tanda`) |
 | 4.5 | Respuestas asistidas | PROBADO (`tanda`). El borrador se escribe con sus datos y solo sale al pulsar. En atención prioritaria, la caja empieza vacía. Las preguntas se avisan |
-| 4.6 a 4.11 | Memoria, planificación, carga, automatizaciones, mensajería, economía | PENDIENTE sobre la base que hay |
-| 5 | SAYAGO Brain | PENDIENTE |
+| 4.6 | Memoria de cada persona | PROBADO (`tests/trabajo.test.ts`, `previsto`). Solo propone lo repetido tres veces o más y solo entra lo que el preparador confirma. Privada |
+| 4.7 | Planificación rápida | PROBADO (`tests/renovar.test.ts`, `previsto`): borradores de los planes que se acaban, de una vez, con vista previa y deshacer. Aprobar sigue siendo uno a uno |
+| 4.8 | Trabajo a 7, 14 y 30 días | PROBADO (`previsto`): recuento por clase, sin calcular horas. Repartir revisiones con vista previa y deshacer |
+| 4.9 | Automatizaciones administrativas | HECHO lo reversible: repartir revisiones, preparar borradores, apuntar cuotas previstas y avisar de renovaciones. Nada se cobra ni se envía solo |
+| 4.10 | Mensajería | PROBADO (`varios`): escribir a varios por separado, con su nombre y viendo cómo queda |
+| 4.11 | Economía | PROBADO (`colas`): cuotas, vencidas, previsión y renovaciones; lo acordado que termina sale en el Radar diez días antes |
+| 5 | SAYAGO Brain | PROBADO (`tests/brain.test.ts`). Un solo motor (`informe.ts`) para ficha, Radar y revisiones. Cada propuesta lleva qué se ve, datos, límites, cambio mínimo, otras opciones y cuándo volver a mirarlo. Con un ajuste en marcha, lo primero que ofrece es esperar |
 | 6 | Rendimiento y fiabilidad | PENDIENTE como bloque |
 | 7 | Prueba con 30 ficticios y comparación antes/después | PENDIENTE |
 | 8 | Validación a 320, 360, 390, 430, 768, 1024, 1440 y 1920 | PENDIENTE |
@@ -44,7 +49,7 @@ La fotografía hace la identidad diaria; el avatar pasa a ser una herramienta qu
 
 | | Bloque | Estado |
 |---|---|---|
-| D1 | Anatomía del avatar: brazos y espalda | PROBADO (`maniqui`, `vida`, `transiciones`) y mirado por todos los ángulos. Versión 24. La cara no se ha tocado. Falta comparar los choques con las máquinas |
+| D1 | Anatomía del avatar: brazos y espalda | PROBADO (`maniqui`, `vida`, `transiciones`) y mirado por todos los ángulos. Versión 24. La cara no se ha tocado. Choques comparados: barras y agarres dentro del cuerpo, de 28 a 10 y ninguno nuevo; con máquinas y discos, de 215 a 243, en parte porque la malla mide más puntos. Miradas las diez peores, no se ve ninguno |
 | D2 | Deformación y movimiento muscular | Mirado en curl, extensión, dominada, jalón, remo, press banca, elevación y pullover. Cuesta entre un 30 y un 55 % más de cálculo por fotograma (de 1,3-2 a 1,7-3,1 ms aquí, con la máquina ocupada). Sin medir en un móvil |
 | D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | VALIDADO VISUALMENTE |
 | D4 | Quitar el avatar de donde solo decora | IMPLEMENTADO. Falta el acceso secundario al cuerpo en 3D desde Hoy y Entreno |
@@ -76,7 +81,7 @@ Las dos primeras pueden seguir avanzando: volver a mirarlas antes de cerrar cada
 | P2 | Preparador: Radar, ficha, revisión, pagos | Hay base completa. Faltan las mejoras de abajo |
 | P3 | Asesorado: Hoy contextual y registro rápido | Hay base completa. Faltan las mejoras de abajo |
 | P4 | Nutrición y planificación | Hay base completa. Falta comprobar versión, comparación y edición masiva |
-| P5 | SAYAGO Brain | PENDIENTE. Los motores existen por separado en `src/dominio/` |
+| P5 | SAYAGO Brain | PROBADO, ver la fase 5 |
 | P6 | Innovaciones | Hechos Studio, Echo y Arena. El resto, PENDIENTE |
 | P7 | Rendimiento, accesibilidad, seguridad | PENDIENTE como bloque. Hay pruebas de contraste, móviles y permisos |
 | P8 | Academy | PENDIENTE. Última fase, con puerta de entrada en `ROADMAP.md` |
