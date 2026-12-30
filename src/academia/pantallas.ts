@@ -1,2 +1,195 @@
-import type { Leccion, Rol } from './tipos.ts'
-export function recorridoDe(_ruta: string, _rol: Rol): Leccion | undefined { return undefined }
+import type { Leccion, Rol, Sitio } from './tipos.ts'
+
+/** Qué hay en cada pantalla y para qué sirve. Es lo que recorre «Enséñame esta pantalla» y lo que se puede señalar desde el editor de guías. Lo que ese día no está, se salta. */
+export interface Pantalla { id: string; rol: Rol; t: string; /** dirección a la que se va para verla */ ir: string; r: RegExp; que: [Sitio | Sitio[], string][] }
+const ID = '/equipo/[^/]+'
+export const PANTALLAS: Pantalla[] = [
+  // ——— Asesorado ———
+  { id: 'hoy', rol: 'atleta', t: 'Hoy', ir: '/hoy', r: /^\/hoy$/, que: [
+    ['css:.portada-texto', 'Lo que toca hoy, según tu plan: la sesión, cuántas series tiene y cuánto suele durar. En un día de descanso te dice cuál es la siguiente.'],
+    [['boton:Empezar', 'boton:Seguir entrenando', 'boton:Ver el entreno de hoy'], 'Abre la sesión. Si la dejaste a medias, la retoma donde estaba.'],
+    ['seccion:Te espera', 'Lo que necesita algo de ti: mensajes, revisión, correcciones o medidas. Cuando está todo hecho, este apartado desaparece.'],
+    ['css:.del-dia', 'Lo que se anota cada día. Por la mañana sale primero el sueño y el peso; después, las comidas y el agua. Lo que no sepas, déjalo sin poner.'],
+    ['css:.sg-cal', 'Tu semana. Toca un día para ver su sesión. Los que ya has entrenado llevan la marca en naranja.'],
+    ['seccion:Tareas', 'Encargos sueltos de tu preparador. Se marcan al hacerlos.'],
+    ['seccion:Vídeos que te pide', 'Ejercicios que quiere ver grabados. Desde aquí se mandan directamente.'],
+  ] },
+  { id: 'entreno', rol: 'atleta', t: 'Rutina', ir: '/entreno', r: /^\/entreno$/, que: [
+    ['titulo:Semana', 'La semana del bloque en la que estás y lo que se busca en ella.'],
+    ['css:.bloque-semanas, .semanas-bloque, .bloque', 'Todas las semanas del bloque. La altura es el número de series. Toca una para ver su pauta.'],
+    [['boton:Torso A', 'boton:Pierna A'], 'Cada día de la rutina. Al tocarlo se abre con sus ejercicios.'],
+    ['boton:Ver ejecución', 'La demostración del ejercicio en movimiento, con los músculos que trabajan.'],
+    ['boton:Mandar vídeo', 'Aparece en los ejercicios que tu preparador quiere revisar.'],
+    ['boton:Técnica y recursos', 'Indicaciones generales, técnicas de intensidad y material de apoyo.'],
+  ] },
+  { id: 'sesion', rol: 'atleta', t: 'Entreno en marcha', ir: '/hoy', r: /^\/entreno\/.+/, que: [
+    ['titulo:Objetivo', 'La pauta de este ejercicio: series, rango de repeticiones y RIR.'],
+    [['campo:Kilos', 'campo:Lastre', 'campo:Asistencia'], 'La carga de la serie. Viene puesta la propuesta según lo que hiciste la última vez; cámbiala si has movido otra.'],
+    ['campo:Repeticiones', 'Las repeticiones que has hecho, no las previstas.'],
+    ['css:.guarda-rir', 'El RIR: cuántas te quedaban. Al tocarlo se guarda la serie y empieza el descanso. En naranja, el que pide la pauta.'],
+    ['titulo:Ghost', 'Tu marca anterior en este ejercicio, serie a serie. Es una referencia, no una obligación.'],
+    ['boton:Otros días', 'Lo que hiciste en sesiones anteriores.'],
+    ['boton:Ejercicio siguiente', 'Pasa al siguiente. También se puede deslizar.'],
+    ['boton:Terminar entreno', 'Cierra la sesión. Puede cerrarse con series pendientes.'],
+  ] },
+  { id: 'sesiones', rol: 'atleta', t: 'Sesiones', ir: '/progreso/historial', r: /^\/progreso\/historial$/, que: [
+    ['seccion:Tu constancia', 'Cada fila es un día de la semana y cada columna, una semana. Toca una barra para leerla.'],
+    ['boton:Ver tabla', 'Los mismos datos, en números.'],
+    [['css:.sesiones .fila-boton', 'css:.cuerpo-hoja .fila-boton'], 'Tus sesiones, de la última a la primera. Ábrelas para ver cada serie y corregir un dato.'],
+  ] },
+  { id: 'tecnica', rol: 'atleta', t: 'Técnica', ir: '/tecnica', r: /^\/tecnica/, que: [
+    ['boton:Grabar', 'Graba una serie o elige un vídeo del móvil para que la vea tu preparador.'],
+    ['seccion:Correcciones para ti', 'Lo que te ha pedido cambiar y hasta cuándo. Ábrela para ver la explicación sobre tu propio vídeo.'],
+    ['seccion:Por ejercicio', 'Tus series grabadas, agrupadas por ejercicio, para ver cómo cambia la ejecución.'],
+  ] },
+  { id: 'dieta', rol: 'atleta', t: 'Nutrición', ir: '/dieta', r: /^\/dieta$/, que: [
+    ['titulo:Hoy', 'El día que estás viendo y si toca entrenar. La dieta puede cambiar según el día.'],
+    [['boton:Ya la he comido', 'css:.plato'], 'La próxima comida del plan. Con un toque queda registrada con sus cantidades.'],
+    ['boton:La semana', 'La dieta de los siete días.'],
+    ['boton:La compra', 'La lista de la compra, sumada a partir de las comidas de la semana.'],
+    ['boton:Con lo que tengo', 'Propone comidas equivalentes con los ingredientes que tengas en casa.'],
+    ['boton:Buscar alimento', 'Para registrar algo que no está en el plan.'],
+    ['boton:He comido otra cosa', 'Anota lo que has comido en lugar de lo previsto, sin perder la comida del plan.'],
+    ['boton:Apuntar comida', 'Lo que has tomado fuera del plan.'],
+    ['seccion:Lo que has comido', 'Lo registrado frente al objetivo, por días.'],
+    ['seccion:Indicaciones', 'Notas de tu preparador sobre la dieta.'],
+  ] },
+  { id: 'dia', rol: 'atleta', t: 'Tu día', ir: '/dia', r: /^\/dia/, que: [
+    ['css:nav a[aria-current], .tira-dias a[aria-current]', 'El día que estás completando. Los anteriores se pueden corregir.'],
+    ['seccion:Agua', 'Suma cada vaso cuando lo bebas. Con el botón de menos se deshace.'],
+    ['seccion:Peso de hoy', 'En ayunas y después de ir al baño. Un solo dato dice poco: lo que cuenta es la media.'],
+    ['seccion:Pasos', 'Los que marque tu móvil o tu reloj al acabar el día.'],
+    ['seccion:Cardio', 'Las kilocalorías que marque la máquina o el reloj.'],
+    [['titulo:Cómo te encuentras', 'seccion:Calidad del sueño'], 'Cinco escalas de sensaciones. Sirven a tu preparador para interpretar el rendimiento de la semana.'],
+  ] },
+  { id: 'progreso', rol: 'atleta', t: 'Resumen de progreso', ir: '/seguimiento', r: /^\/seguimiento$/, que: [
+    ['css:.apertura', 'Cómo va la semana frente a lo previsto.'],
+    ['seccion:Tendencias', 'Peso, entrenos, series y esfuerzo, semana a semana. Elige cuántas semanas ver y toca una curva para leer su valor.'],
+    ['enlace:Comparar dos periodos', 'Enfrenta dos etapas de la misma duración.'],
+    ['seccion:Cómo respondes', 'Lo que se repite en tus registros. Cada frase dice con cuántos datos cuenta y qué puede engañar.'],
+  ] },
+  { id: 'fuerza', rol: 'atleta', t: 'Fuerza', ir: '/progreso', r: /^\/progreso(\/(?!historial|comparar|peso|logros)[^/]+)?$/, que: [
+    ['boton:Cambiar ejercicio', 'Elige qué ejercicio estás mirando.'],
+    ['campo:Registros de', 'La curva de ese ejercicio. Recórrela con el dedo para ver cada marca.'],
+    ['titulo:Ghost', 'Tu última sesión frente a la anterior, serie a serie.'],
+    ['seccion:La próxima vez', 'La carga propuesta para la siguiente sesión y de dónde sale.'],
+    ['seccion:Tus mejores marcas', 'Tus récords en este ejercicio, por número de repeticiones.'],
+    ['titulo:Todos tus ejercicios', 'La mejora de cada ejercicio, de mayor a menor.'],
+  ] },
+  { id: 'peso', rol: 'atleta', t: 'Peso', ir: '/progreso/peso', r: /^\/progreso\/peso$/, que: [
+    ['titulo:Peso corporal', 'El ritmo al que cambia tu peso y el que busca tu plan.'],
+    ['campo:Registros de peso', 'La línea gruesa es la media de siete días. La fina son los datos de cada día.'],
+    ['seccion:Tu peso, semana a semana', 'La media de cada semana. Es la referencia para valorar un cambio.'],
+  ] },
+  { id: 'comparar', rol: 'atleta', t: 'Comparar periodos', ir: '/progreso/comparar', r: /^\/progreso\/comparar$/, que: [
+    ['boton:4 semanas', 'La duración de cada periodo.'], ['campo:Último día del periodo reciente', 'Hasta qué día llega el periodo más reciente. El otro es el inmediatamente anterior.'],
+    ['css:.tabla, table', 'Las medias de los dos periodos, una al lado de la otra.'],
+  ] },
+  { id: 'musculos', rol: 'atleta', t: 'Músculos', ir: '/cuerpo', r: /^\/cuerpo/, que: [
+    ['css:.portada', 'Tu semana sobre el cuerpo. Gíralo con el dedo y toca un músculo para verlo.'],
+    ['seccion:Volumen por grupo', 'Las series de cada semana, por grupo muscular.'],
+    ['seccion:Pecho', 'Cada músculo, con las series hechas y el margen que marca tu preparador.'],
+  ] },
+  { id: 'medidas', rol: 'atleta', t: 'Medidas', ir: '/medidas', r: /^\/medidas/, que: [
+    ['css:.portada', 'Tus perímetros sobre el cuerpo. Toca uno para ver su evolución.'],
+    ['enlace:Tomar medidas', 'Abre el control, con la forma correcta de medir en cada punto.'],
+    ['titulo:Perímetros', 'Todas las medidas y lo que han cambiado desde el primer control.'],
+    ['seccion:Todos los controles', 'Los controles anteriores, con sus fotos si las hay.'],
+  ] },
+  { id: 'revision', rol: 'atleta', t: 'Revisión', ir: '/revision', r: /^\/revision$/, que: [
+    ['css:.apertura', 'Tu semana en datos: lo que tu preparador va a ver aunque no escribas nada.'],
+    ['boton:Enviar', 'Abre el cuestionario de la semana. Se tarda un minuto.'],
+    ['seccion:En vídeo', 'Revisiones explicadas por tu preparador, con voz y tus gráficas.'],
+    ['enlace:Qué ha cambiado', 'Los cambios de rutina y dieta, con su motivo.'],
+    ['enlace:Semana del', 'Tus revisiones enviadas y la respuesta a cada una.'],
+  ] },
+  { id: 'cambios', rol: 'atleta', t: 'Cambios del plan', ir: '/revision/cambios', r: /^\/revision\/cambios$/, que: [
+    [['seccion:Dieta, versión', 'seccion:Rutina, versión'], 'Cada versión, con su fecha, el motivo y lo que cambia respecto a la anterior.'],
+  ] },
+  { id: 'mensajes', rol: 'atleta', t: 'Mensajes', ir: '/mensajes', r: /^\/mensajes$/, que: [
+    ['css:.charla', 'La conversación con tu preparador. Solo la veis los dos.'], ['boton:Vídeo o foto', 'Adjunta un vídeo o una foto. Los vídeos de una serie es mejor mandarlos desde el entreno: van con su ejercicio.'],
+    ['campo:Mensaje', 'Escribe aquí. Si sales a medias, el texto te espera.'], ['boton:Grabar nota de voz', 'Notas de voz de hasta tres minutos.'],
+  ] },
+  { id: 'ajustes', rol: 'atleta', t: 'Mi perfil', ir: '/ajustes', r: /^\/ajustes$/, que: [
+    ['boton:Preferencias', 'Aspecto, fotos, animaciones, sonidos y calidad de los vídeos.'], ['boton:Cuenta', 'Contraseña, permisos, copia de tus datos y cierre de sesión.'], ['boton:Ayuda', 'Instalar la app y resolver dudas.'],
+    ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],
+  ] },
+  { id: 'arena', rol: 'atleta', t: 'Arena', ir: '/arena', r: /^\/arena(\/|$)/, que: [
+    ['enlace:Marcos Vidal', 'Tu nivel y lo que falta para el siguiente. Avanza al cumplir tu plan, no al entrenar de más.'],
+    ['seccion:Hoy', 'Compromisos pequeños sacados de tu plan de hoy.'], ['seccion:Lo más cercano', 'Lo próximo que puedes conseguir.'],
+    ['seccion:Salas', 'Todo Arena: medallas, temporadas, jefes, habilidades y tu museo. No hay clasificaciones ni otras personas.'], ['seccion:Lo último', 'Lo que has conseguido hace poco.'],
+  ] },
+  // ——— Preparador ———
+  { id: 'radar', rol: 'preparador', t: 'Radar', ir: '/equipo', r: /^\/equipo$/, que: [
+    ['titulo:Te esperan', 'Cuántas personas necesitan algo de ti hoy.'], ['enlace:Revisar', 'Responde las revisiones una detrás de otra, sin volver a la lista.'],
+    ['campo:Pregunta sobre tu equipo', 'Pregunta con frases normales, como «quién duerme menos de seis horas». Responde con sus datos y se puede guardar.'],
+    ['boton:9Todo', 'Los tipos de tarea. Toca uno para ver solo esos casos.'], [['css:.cola li', 'enlace:Carmen Soto'], 'Una fila por persona, con lo más urgente. El orden es de más a menos prioridad.'],
+    ['boton:Posponer o descartar', 'Aparta un aviso hasta otro día o quítalo. Se puede recuperar.'], ['boton:Concentrarme', 'Deja una sola persona en pantalla.'],
+  ] },
+  { id: 'revisar', rol: 'preparador', t: 'Revisar seguidas', ir: '/equipo/revisar', r: /^\/equipo\/revisar$/, que: [
+    ['titulo:1 de', 'Cuántas quedan. Puedes dejarlo y seguir más tarde.'], ['titulo:En qué se apoya', 'Los datos que hay detrás del análisis. Cada uno abre su pantalla.'], ['boton:Qué valoraría', 'Lo que propone y con qué límites. No cambia nada del plan.'],
+    ['boton:Escribirla con sus datos', 'Prepara un borrador con sus cifras. No sale hasta que tú lo envías.'], ['campo:Tu respuesta', 'Tu respuesta. Si hay molestias, empieza vacía a propósito.'], ['boton:Enviar y siguiente', 'Envía y pasa a la persona siguiente.'], ['boton:Anotar una decisión', 'Deja constancia de lo que has decidido y cuándo volver a mirarlo.'],
+  ] },
+  { id: 'clientes', rol: 'preparador', t: 'Clientes', ir: '/clientes', r: /^\/clientes$/, que: [
+    ['boton:Invitar cliente', 'Crea un enlace personal para dar de alta a alguien.'], ['campo:Buscar cliente', 'Busca por nombre.'], ['boton:Qué le pasa', 'Ordena por lo que necesita cada uno. También por último entreno, cumplimiento o fin de rutina.'], ['enlace:Álvaro Prieto', 'Cada fila abre la ficha.'],
+  ] },
+  { id: 'planificar', rol: 'preparador', t: 'Planificar', ir: '/planificar', r: /^\/planificar$/, que: [
+    ['titulo:Lo que viene', 'El trabajo previsto por días. No incluye mensajes ni vídeos, que no se pueden prever.'], ['boton:14 días', 'Mira más lejos: 7, 14 o 30 días.'], ['boton:Repartirlas en más días', 'Propone repartir las revisiones que caen juntas. Ves el resultado antes de aceptar.'],
+    ['boton:Preparar los borradores', 'Deja en borrador la continuación de los planes que se acaban. Se aprueban uno a uno.'], ['titulo:Próximas diez semanas', 'Hasta dónde llega la rutina de cada persona, cuándo descarga y cuándo termina la dieta.'],
+  ] },
+  { id: 'biblioteca', rol: 'preparador', t: 'Biblioteca', ir: '/biblioteca', r: /^\/biblioteca$/, que: [
+    ['boton:Crear ejercicio', 'Añade un ejercicio tuyo, con sus músculos y sus indicaciones.'], ['boton:Alimentos', 'Los alimentos y sus valores por cien gramos.'], ['campo:Buscar', 'Busca por nombre, músculo o material. También entiende nombres en inglés.'], ['boton:Pecho', 'Filtra por grupo.'], ['boton:Ver ejecución', 'La demostración, igual que la ve el asesorado.'],
+  ] },
+  { id: 'nutricion-equipo', rol: 'preparador', t: 'Nutrición del equipo', ir: '/equipo/nutricion', r: /^\/equipo\/nutricion$/, que: [
+    ['titulo:Nutrición', 'Los últimos siete días de cada persona frente a su objetivo.'], ['enlace:Daniel Ortega', 'Primero, quien más se aparta. La raya es el objetivo; las barras claras están cerca de él. Un día sin apuntar no es un día sin comer.'],
+  ] },
+  { id: 'intervenciones', rol: 'preparador', t: 'Cambios y resultados', ir: '/planificar/intervenciones', r: /^\/planificar\/intervenciones$/, que: [
+    ['campo:Buscar', 'Busca por persona, fase o lo que cambiaste.'], ['boton:Calorías', 'Filtra por tipo de cambio.'], ['boton:Subir 56 kcal', 'Qué hiciste, por qué y qué se midió después. Que mejore después no demuestra que sea por el cambio.'],
+  ] },
+  { id: 'estudio', rol: 'preparador', t: 'Estudio', ir: '/estudio', r: /^\/estudio$/, que: [
+    ['seccion:Por corregir', 'Series que esperan tu corrección, de la más antigua a la más reciente.'], ['seccion:En marcha', 'Correcciones enviadas que aún no están cerradas.'], ['seccion:Para volver a mirar', 'Lo que decidiste comprobar más adelante.'], ['seccion:Tus indicaciones', 'Frases que usas a menudo, listas para añadir.'], ['seccion:Tu mes', 'Cuánto has corregido.'],
+  ] },
+  { id: 'mensajes-equipo', rol: 'preparador', t: 'Mensajes', ir: '/mensajes', r: /^\/mensajes/, que: [
+    ['boton:Escribir a varios', 'Manda el mismo texto a varias personas, a cada una por separado y con su nombre.'], ['campo:Buscar conversación', 'Busca por nombre.'], ['enlace:CSCarmen Soto', 'Las conversaciones. Se marcan como leídas al abrirlas.'],
+  ] },
+  { id: 'negocio', rol: 'preparador', t: 'Negocio', ir: '/negocio', r: /^\/negocio$/, que: [
+    ['boton:Registrar un pago', 'Anota un pago ya recibido. La app no cobra.'], ['boton:Apuntar una cuota', 'Anota lo que alguien tiene que pagar.'], ['css:.datos, dl', 'Lo cobrado, lo pendiente y lo vencido del mes.'], ['boton:Vencidas', 'Las cuotas fuera de plazo.'], ['titulo:Toca apuntar', 'Lo que corresponde según lo acordado con cada persona.'], ['boton:Descargar esta lista', 'La lista en un archivo para tu contabilidad.'],
+  ] },
+  { id: 'ajustes-coach', rol: 'preparador', t: 'Ajustes', ir: '/ajustes', r: /^\/ajustes$/, que: [
+    ['titulo:Aspecto', 'Claro, oscuro o el que use tu equipo.'], ['titulo:App en tu móvil', 'Los pasos para instalarla.'], ['titulo:Protección de datos', 'El responsable y la política que ven tus asesorados.'],
+  ] },
+  { id: 'ficha-situacion', rol: 'preparador', t: 'Situación del cliente', ir: '/equipo/a01', r: new RegExp(`^${ID}$`), que: [
+    ['css:.apartados, nav[aria-label^="Apartados"]', 'Los apartados de la ficha. El número avisa de lo que espera respuesta.'], ['css:.cuerpo-hoja h1', 'La conclusión, en una frase.'], ['seccion:Qué dicen sus datos', 'En qué se apoya. Cada línea abre su gráfica.'], ['seccion:Qué valoraría', 'Opciones con sus límites. Abrirlas no cambia el plan.'],
+    ['seccion:La semana en datos', 'La semana frente a la anterior o frente a la media.'], ['boton:Informe de cuatro semanas', 'Un PDF para la persona o para ti.'], ['seccion:Notas privadas', 'Solo las ves tú.'], ['boton:Apuntar vacaciones', 'Registra una pausa. Mientras dura, no salta ningún aviso.'], ['seccion:Historial', 'Todo lo que ha pasado, en orden.'],
+  ] },
+  { id: 'ficha-rutina', rol: 'preparador', t: 'Rutina del cliente', ir: '/equipo/a01/rutina', r: new RegExp(`^${ID}/rutina$`), que: [
+    ['boton:Modificar la rutina', 'Abre un borrador. El asesorado sigue viendo la actual hasta que apruebes.'], ['boton:Empezar otra rutina', 'Desde cero, desde una plantilla, desde una versión anterior o desde Excel.'], ['enlace:Ver todas las versiones', 'Lo que ha cambiado entre versiones.'], ['boton:76 series, semana 1', 'Las semanas del bloque.'],
+    ['campo:Nombre', 'En el editor, todo se guarda solo como borrador.'], ['campo:Motivo', 'El motivo es obligatorio: es lo que leerá el asesorado.'],
+  ] },
+  { id: 'ficha-dieta', rol: 'preparador', t: 'Dieta del cliente', ir: '/equipo/a01/dieta', r: new RegExp(`^${ID}/dieta$`), que: [
+    ['boton:Modificar la dieta', 'Abre un borrador. Nada cambia para el asesorado hasta aprobarlo.'], ['boton:De dónde sale', 'El cálculo que hay detrás de la recomendación, con sus límites.'], ['titulo:Lo que tiene puesto', 'La energía de cada día.'], ['titulo:Lo que ha comido', 'Lo registrado, día a día.'], ['titulo:Comida y cuerpo', 'Comida y peso en la misma escala de tiempo.'],
+  ] },
+  { id: 'ficha-seguimiento', rol: 'preparador', t: 'Seguimiento del cliente', ir: '/equipo/a01/seguimiento', r: new RegExp(`^${ID}/seguimiento`), que: [
+    ['titulo:Semana', 'La semana en la que está desde que empezó.'], ['boton:Traer de una hoja', 'Importa el seguimiento que llevabas en Excel.'], ['boton:Medidas', 'Por semanas, por días o por controles de medidas.'],
+  ] },
+  { id: 'ficha-progreso', rol: 'preparador', t: 'Progreso del cliente', ir: '/equipo/a01/progreso', r: new RegExp(`^${ID}/(progreso|cuerpo)`), que: [
+    ['boton:Cambiar ejercicio', 'Elige el ejercicio.'], ['campo:Registros de', 'Su evolución.'], ['boton:Referencia técnica', 'Dónde queda frente a referencias publicadas. El asesorado no la ve.'], ['titulo:Con tu criterio', 'Ajusta la valoración si conoces algo que los datos no dicen.'], ['titulo:Lo que le dirá la app', 'La propuesta de carga que verá en su próxima sesión.'],
+  ] },
+  { id: 'ficha-revision', rol: 'preparador', t: 'Revisiones del cliente', ir: '/equipo/a01/revision', r: new RegExp(`^${ID}/revision`), que: [
+    ['enlace:Cambios del plan', 'Lo que has cambiado y por qué.'], ['enlace:Semana del', 'Cada revisión, con sus datos y tu respuesta.'], ['titulo:En vídeo', 'Prepara una revisión con sus gráficas y tu voz.'],
+  ] },
+  { id: 'ficha-datos', rol: 'preparador', t: 'Datos de la ficha', ir: '/equipo/a01/ficha', r: new RegExp(`^${ID}/ficha$`), que: [
+    ['campo:Fase', 'La fase decide qué avisos tienen sentido.'], ['campo:Limitaciones y lesiones', 'Aparece al programar, para no olvidarlo.'], ['campo:Día de revisión', 'Cuándo se le pide.'], ['titulo:Seguimiento diario', 'Los objetivos que verá en Hoy.'], ['titulo:Ritmo de peso buscado', 'El margen con el que se valora su peso.'], ['boton:Series semanales por músculo', 'El margen de volumen de cada músculo.'],
+  ] },
+  { id: 'ficha-tareas', rol: 'preparador', t: 'Tareas y objetivos', ir: '/equipo/a01/tareas', r: new RegExp(`^${ID}/tareas$`), que: [
+    ['boton:Añadir tarea', 'Un encargo que no es entreno ni dieta. Aparece en su Hoy.'], ['boton:Añadir objetivo', 'Un peso, una marca o una meta escrita.'], ['boton:Marcar logrado', 'Ciérralo cuando se cumpla.'],
+  ] },
+  { id: 'ficha-perfil', rol: 'preparador', t: 'Cómo responde', ir: '/equipo/a01/perfil', r: new RegExp(`^${ID}/perfil$`), que: [
+    ['titulo:Para tener presente', 'Lo que se repite en esta persona. Solo queda guardado lo que tú confirmas.'], ['boton:Dónde progresa más', 'Cada frase dice con cuántos datos cuenta y qué puede engañar.'], ['titulo:Laboratorio', 'Compara dos opciones sobre su plan antes de decidir. No cambia nada.'],
+  ] },
+]
+export const pantallaDe = (ruta: string, rol: Rol) => PANTALLAS.find((p) => p.rol === rol && p.r.test(ruta))
+export function recorridoDe(ruta: string, rol: Rol): Leccion | undefined {
+  const p = pantallaDe(ruta, rol)
+  return p && { id: 'pantalla-' + p.id, t: p.t, s: '', desde: ruta, pasos: p.que.map(([en, t]) => ({ en, t, opcional: true })) }
+}

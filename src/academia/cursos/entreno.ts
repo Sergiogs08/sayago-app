@@ -206,7 +206,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'La pauta marca rest-pause en la última serie. Aquí está el detalle.', en: 'titulo:Objetivo' },
     { t: 'Procedimiento: serie hasta el RIR indicado, pausa de unos 20 segundos y repeticiones adicionales con la misma carga.' },
     { t: 'Registra primero la serie principal: 8 repeticiones a RIR 0.', en: 'boton:Guardar con RIR 0', haz: 'pulsa', hasta: 'titulo:Rest-pause' },
-    { t: 'La app pide a continuación las repeticiones añadidas tras la pausa. Selecciona 4.', en: 'boton:4', haz: 'pulsa' },
+    { t: 'La app pide a continuación las repeticiones añadidas tras la pausa. Escribe 4.', en: 'campo:Repeticiones de más', haz: { escribe: '4' } },
     { t: 'Guárdalas. En la tabla se verán como «8 + 4».', en: 'boton:Guardar 4 más', haz: 'pulsa' },
   ], criterio: 'La carga no cambia y la pausa es siempre la misma. Si alargas la pausa, el resultado no es comparable.', error: 'Sumar las repeticiones añadidas a las de la serie principal.' },
 
@@ -215,7 +215,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'La serie principal activa la musculatura. Las tandas siguientes, de 3 a 5 repeticiones con pausas mínimas, prolongan el trabajo efectivo.' },
     { t: 'Registra la serie de activación.', en: 'boton:Guardar con RIR 0', haz: 'pulsa', hasta: 'titulo:Myo-reps' },
     { t: 'Haces dos tandas: 4 y 3. ¿Cuántas repeticiones añadidas registras?', pregunta: { op: ['4', '7', '15'], bien: 1, porque: 'La suma de las tandas, sin contar la serie principal.' } },
-    { t: 'Selecciona 7.', en: 'boton:7', haz: 'pulsa' },
+    { t: 'Escribe 7.', en: 'campo:Repeticiones de más', haz: { escribe: '7' } },
     { t: 'Guárdalas.', en: 'boton:Guardar 7 más', haz: 'pulsa' },
   ], criterio: 'Termina cuando una tanda pierda repeticiones respecto a la anterior.' },
 
@@ -223,14 +223,14 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'La última serie se prolonga con una bajada de carga.', en: 'titulo:Objetivo' },
     { t: 'Registra la serie principal con su carga completa.', en: 'boton:Guardar con RIR 0', haz: 'pulsa', hasta: 'titulo:Drop set' },
     { t: 'La pauta pide bajar entre un 20 y un 25 %. Has trabajado con 60 kg. ¿Con cuánto sigues?', pregunta: { op: ['Unos 55 kg', 'Unos 47 kg', 'Unos 30 kg'], bien: 1, porque: 'Entre 45 y 48 kg. El salto más cercano de tu máquina es válido.' } },
-    { t: 'Has sacado 6 con la carga reducida. Selecciónalas.', en: 'boton:6', haz: 'pulsa' },
+    { t: 'Has sacado 6 con la carga reducida. Escríbelas.', en: 'campo:Repeticiones de más', haz: { escribe: '6' } },
     { t: 'Guárdalas.', en: 'boton:Guardar 6 más', haz: 'pulsa' },
   ], criterio: 'Prepara la segunda carga antes de empezar: el cambio debe ser inmediato.' },
 
   { id: 'parciales', t: 'Repeticiones parciales', s: 'Prolongar la serie en la zona de estiramiento.', desde: '/hoy', previa: [...LISTO, ...pon('60', '8')], mundo: 'parciales', nivel: 3, sale: EN, claves: 'parciales media repeticion estiramiento', pasos: [
     { t: 'Aquí se añaden parciales al final.', en: 'titulo:Objetivo' },
     { t: 'Registra primero las completas.', en: 'boton:Guardar con RIR 0', haz: 'pulsa', hasta: 'titulo:Parciales' },
-    { t: 'Las parciales se hacen en la parte del recorrido en la que el músculo está estirado y se registran aparte. Selecciona 5.', en: 'boton:5', haz: 'pulsa' },
+    { t: 'Las parciales se hacen en la parte del recorrido en la que el músculo está estirado y se registran aparte. Escribe 5.', en: 'campo:Repeticiones de más', haz: { escribe: '5' } },
     { t: 'Guárdalas.', en: 'boton:Guardar 5 más', haz: 'pulsa' },
   ], criterio: 'Solo proceden cuando ya no sale una completa y la posición es segura.', error: 'Hacer parciales desde el principio y registrarlas como completas.' },
 

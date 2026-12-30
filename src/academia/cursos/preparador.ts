@@ -92,8 +92,8 @@ export const CLIENTES: Curso = { id: 'clientes', t: 'Clientes', s: 'Alta, ficha,
     { t: 'No incluye tus notas privadas. Revísalo antes de compartirlo.' },
   ] },
   { id: 'importar-seguimiento', t: 'Traer datos de una hoja', s: 'Importar el seguimiento anterior.', desde: '/equipo/a01/seguimiento', sale: RUT, nivel: 3, claves: 'importar excel hoja datos traer', pasos: [
-    { t: 'Abre la importación.', en: 'boton:Traer de una hoja', haz: 'pulsa', hasta: 'campo:Elegir archivo' },
-    { t: 'Al elegir el archivo verás qué se ha reconocido antes de guardar nada.', en: ['campo:Elegir archivo', 'css:dialog label'] },
+    { t: 'Abre la importación.', en: 'boton:Traer de una hoja', haz: 'pulsa', hasta: 'css:dialog label' },
+    { t: 'Al elegir el archivo verás qué se ha reconocido antes de guardar nada.', en: 'css:dialog label' },
     { t: 'Cierra.', en: 'boton:Cerrar', haz: 'pulsa' },
   ], criterio: 'Comprueba unidades y fechas en tres filas al azar antes de confirmar.' },
 ] }
