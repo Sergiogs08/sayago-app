@@ -52,7 +52,26 @@ Las referencias iniciales del archivo entran como punto de partida, nunca como m
 
 ## Pruebas
 
-RESULTADOS
+Todas en local, con datos ficticios, el 30/12/2026.
+
+| Qué | Resultado |
+|---|---|
+| Tipos y compilación | Sin errores |
+| Unidad, dominio y servidor | 724 de 724 |
+| De ellas, contra Supabase local con cuentas distintas | 73, cinco nuevas de esta parte |
+| Recorridos de navegador a 390 y a 1440 | 46 de 46 en cada tamaño |
+| Recorrido híbrido a 360, 390 y 1440 | Bien |
+| Recorrido híbrido con servidor: importar, aprobar, cerrar la app sin red, dos móviles, aislamiento | Bien (`hibrido-servidor.mjs`) |
+| Recorridos con servidor de antes: `fallos`, `estudio`, `juntos`, `asesoria`, `avisos` | Bien los cinco |
+| Pantallas en ocho anchos, de 320 a 1920 | 73, bien |
+| Contraste, claro y oscuro, a 390 y 1440 | 16 grupos de 16 |
+| Botones de las pantallas nuevas y las del opositor | 650 a 390 y 656 a 1440, sin fallos |
+| Lecciones de Academy hechas enteras | 287 a 390 y 289 a 1440 |
+| Migración | Se puede repetir, se revierte y se vuelve a poner. La función queda igual (misma huella) |
+| Arranque | 604 KB frente a 572 antes. Primera pantalla y cambio de pestaña, iguales |
+| Actualización de la app ya instalada (`version.mjs`) | **Inestable: falla 3 de cada 8 veces**, igual en la versión de antes de esta parte. Sin resolver |
+
+Los 46 recorridos y Academy a 390 se pasaron antes de los últimos retoques (material e indicación del día en Hoy, logotipo, ancho de dos enlaces). Después se repitieron `vistas`, `hibrido`, `auditoria`, `radar`, `arena`, los anchos, los botones y Academy a 1440.
 
 ### Las 18 obligatorias
 
@@ -63,13 +82,13 @@ RESULTADOS
 | 3 a 7. Mediana, 3.000, T100, cuerda y salto al límite, marcas que no cuentan | Bien | `tests/deporte.test.ts`, `hibrido.mjs` |
 | 8. Viernes corto sin incumplimientos | Bien | `tests/deporte.test.ts`, `hibrido.mjs` |
 | 9. Ensayo de paleado que sustituye | Bien | `tests/deporte.test.ts`, `tests/importa.test.ts` |
-| 10. Cerrar a medias, sin conexión, volver y sincronizar | Bien | `hibrido.mjs` (cronómetro), `fallos.mjs`, `caida.mjs` |
-| 11. Dos dispositivos | Bien | `tests/servidor.test.ts` |
-| 12. Importar dos veces | Bien | `hibrido.mjs` |
+| 10. Cerrar a medias, sin conexión, volver y sincronizar | Bien | `hibrido-servidor.mjs`, `hibrido.mjs`, `caida.mjs` |
+| 11. Dos dispositivos | Bien | `hibrido-servidor.mjs`, `tests/servidor.test.ts` |
+| 12. Importar dos veces | Bien | `hibrido.mjs`, `hibrido-servidor.mjs` |
 | 13. Semana incompleta | Bien | `tests/deporte.test.ts`; la semana en curso va aparte |
 | 14. Fin de semana flexible | Bien | `tests/importa.test.ts` |
 | 15. Clientes de siempre, igual | Bien | `hibrido.mjs` y todos los recorridos anteriores |
-| 16. Nadie ve lo de otro | Bien | `tests/servidor.test.ts` |
+| 16. Nadie ve lo de otro | Bien | `tests/servidor.test.ts`, `hibrido-servidor.mjs` |
 | 17. Semanas, año, horas y fin de bloque | Bien | `tests/deporte.test.ts` |
 | 18. 360, 390 y 1440 | Bien | `hibrido.mjs`, `anchos.mjs`, `contraste.mjs` |
 
@@ -81,10 +100,12 @@ RESULTADOS
 - Las semanas anteriores al primer plan contaban como falladas.
 - Arena mandaba descansar un día de piscina, y la adherencia solo contaba el gimnasio.
 - Un entreno de gimnasio movido a otro día seguía saliendo en Hoy.
+- En escritorio, el logotipo no llevaba a inicio: lo tapaba la barra lateral. Venía del rediseño.
 - Textos ilegibles en claro y botones pequeños en las pantallas nuevas.
 
 ## Límites
 
+- **Pendiente antes de publicar: la entrada sola de una versión nueva.** Si alguien no pulsa «Actualizar» y vuelve a abrir la app, a veces la página se queda sin responder en la prueba automática. No se sabe aún si es la app o el navegador de pruebas. No viene de esta parte: la versión anterior falla lo mismo.
 - **No lo he probado en un iPhone ni en un Android de verdad**, solo en navegador. Lo primero que hay que mirar es el cronómetro con la pantalla apagada: el tiempo sigue, pero no puede sonar.
 - **No he visto tu archivo real.** La muestra es inventada y sigue tu contrato: cuenta con alguna duda más que resolver.
 - **Los mínimos de SEPA y Oviedo son los que me diste**, sin contrastar. La app lo dice hasta que los marques.

@@ -49,3 +49,5 @@ Estados: PENDIENTE · EN DESARROLLO · HECHO (existe y guarda) · PROBADO (con e
 | 22 | FIT, GPX y TCX | PROBADO con archivos inventados | `tests/archivos.test.ts`, `docs/INTEGRACIONES.md` |
 | 23 | Permisos, aislamiento, unión, sin conexión | PROBADO | `tests/servidor.test.ts` |
 | 24 | Academy: 12 lecciones del atleta y 16 del preparador | PROBADO | `academia.mjs hibrido multi` |
+| 25 | Las 18 pruebas obligatorias | PROBADO | `docs/ENTREGA_HIBRIDO.md` |
+| 26 | Auditoría desde las dos perspectivas | HECHO | `docs/ENTREGA_HIBRIDO.md` |
