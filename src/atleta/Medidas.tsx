@@ -21,7 +21,7 @@ const musculoDe = (id: string) => MUSCULO[id.replace(/-[di]$/, '')]!
 /** Todo lo que abraza la cinta, no solo un lado */
 const ZONA: Partial<Record<string, Musculo[]>> = { hombros: ['deltoides_anterior', 'deltoides_lateral', 'deltoides_posterior'], pecho: ['pecho_superior', 'pecho_medio'], cintura: ['abdomen', 'oblicuos'], abdomen: ['abdomen', 'oblicuos'], brazo: ['biceps', 'triceps', 'braquial'], cadera: ['gluteo_mayor', 'gluteo_medio'], muslo: ['cuadriceps', 'aductores', 'isquios'] }
 const zonaDe = (id: string) => ZONA[id.replace(/-[di]$/, '')] ?? [musculoDe(id)]
-export const cuando = (c: NonNullable<ReturnType<typeof proximoControl>>) => c.faltan > 1 ? `${c.semana ? `Siguiente control, semana ${c.semana}: ` : 'Primer control: '}${larga(c.prevista)}, dentro de ${c.faltan} días.` : c.faltan === 1 ? 'Mañana toca control.' : c.faltan === 0 ? 'Hoy toca control.' : `El control de la semana ${c.semana} era el ${corta(c.prevista)}.`
+export const cuando = (c: NonNullable<ReturnType<typeof proximoControl>>) => c.faltan > 1 ? `${c.semana ? `Siguiente control, a las ${c.semana} semanas: ` : 'Primer control: '}${larga(c.prevista)}, dentro de ${c.faltan} días.` : c.faltan === 1 ? 'Mañana toca control.' : c.faltan === 0 ? 'Hoy toca control.' : `El control de las ${c.semana} semanas era el ${corta(c.prevista)}.`
 
 export function Medidas({ que }: { que?: string }) {
   const { x } = useSujeto(), c = proximoControl(x), [sel, ponSel] = useState<string>('cintura')

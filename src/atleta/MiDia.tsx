@@ -75,7 +75,7 @@ function Nota({ fecha }: { fecha: string }) {
 export function TocaControl({ fecha }: { fecha: string }) {
   const { x } = useSujeto(), c = proximoControl(x, fecha)
   if (!c || c.faltan > 7) return null
-  return <Link href="/medidas/nueva" className="tarjeta" style={{ textDecoration: 'none' }}><b>{c.semana ? `Toca control de medidas, semana ${c.semana}` : 'Toma tus medidas de partida'}</b><br /><span className="suave chica">{c.faltan > 1 ? `Es el ${larga(c.prevista)}.` : c.faltan === 1 ? 'Es mañana.' : c.faltan === 0 ? 'Es hoy.' : `Era el ${corta(c.prevista)}.`} Te guía paso a paso con la cinta en 3D.</span></Link>
+  return <Link href="/medidas/nueva" className="tarjeta" style={{ textDecoration: 'none' }}><b>{c.semana ? `Toca control de medidas, a las ${c.semana} semanas` : 'Toma tus medidas de partida'}</b><br /><span className="suave chica">{c.faltan > 1 ? `Es el ${larga(c.prevista)}.` : c.faltan === 1 ? 'Es mañana.' : c.faltan === 0 ? 'Es hoy.' : `Era el ${corta(c.prevista)}.`} Te guía paso a paso con la cinta en 3D.</span></Link>
 }
 const DIETA = [['si', 'Sí'], ['parcial', 'A medias'], ['no', 'No']] as const, SINO = [['no', 'No'], ['si', 'Sí']] as const
 
