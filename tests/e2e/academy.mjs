@@ -29,7 +29,7 @@ const pruebas = {
     // lo único que cambia en la base de verdad es una anotación: que la lección está hecha
     await p.waitForTimeout(500); const despues = await base(p), cambia = Object.keys(despues).filter((k) => despues[k] !== antes[k]); for (const k of cambia) assert.ok(+despues[k].split(':')[1] - +antes[k].split(':')[1] <= 1, k + ' ' + antes[k] + ' → ' + despues[k])
     await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-academia:')) localStorage.removeItem(k) }); await p.reload(); await p.locator('.nav').waitFor(); await ve('academia/leccion/agua'); await p.getByText(/^Hecha el/).waitFor() // otro dispositivo: sale de su ficha
-    await ve('arena/mastery'); await p.getByRole('heading', { name: 'Mastery' }).waitFor(); await ve('academia/logros'); await q.foto('ac-logros'); await q.fin()
+    await ve('arena/mastery'); await p.getByRole('heading', { name: 'Habilidades' }).waitFor(); await ve('academia/logros'); await q.foto('ac-logros'); await q.fin()
   },
   async a_medias() {
     const q = await abre('atleta'), { p, ve, boton, carta } = q; await ve('academia/leccion/leer-dieta'); await boton('Practicar con guía').click(); await carta.waitFor(); await boton('Seguir').click(); await p.waitForFunction(() => document.querySelector('.academia-carta')?.dataset.paso === '2'); await boton('Salir de la práctica').click(); await carta.waitFor({ state: 'detached' }); await boton('Seguir por el paso 2').waitFor(); await ve('academia'); await boton(/^Seguir: Interpretar la dieta/).click(); await p.waitForFunction(() => document.querySelector('.academia-carta')?.dataset.paso === '2'); await q.foto('ac-paso')

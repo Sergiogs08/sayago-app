@@ -188,8 +188,8 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'Cierra y vuelve a la serie.', en: 'boton:Cerrar', haz: 'pulsa' },
   ], criterio: 'Fíjate en la tendencia de tres o cuatro sesiones, no en la última.' },
 
-  { id: 'ghost', t: 'Ghost: competir contra tu registro', s: 'La serie de hoy frente a tu último o tu mejor día.', desde: '/hoy', previa: [...LISTO, ...pon('60', '8'), serie()], sale: EN, nivel: 2, claves: 'ghost fantasma mejor dia comparar', pasos: [
-    { t: 'Ghost superpone tu registro anterior a la sesión de hoy.', en: 'titulo:Ghost' },
+  { id: 'ghost', t: 'Supera tu marca, serie a serie', s: 'La serie de hoy frente a tu último o tu mejor día.', desde: '/hoy', previa: [...LISTO, ...pon('60', '8'), serie()], sale: EN, nivel: 2, claves: 'ghost fantasma mejor dia comparar', pasos: [
+    { t: 'Aquí se enfrenta tu registro anterior a la sesión de hoy.', en: ['titulo:Supera tu marca', 'titulo:Tú contra ti'] },
     { t: 'Cambia la referencia a tu mejor día.', en: 'boton:Mejor día', haz: 'pulsa' },
     { t: 'Te falta una repetición para igualarlo y ya estás en el RIR pautado. ¿La haces?', pregunta: { op: ['Sí', 'No'], bien: 1, porque: 'Manda la pauta. Superar un registro a costa del margen previsto altera la semana.' } },
   ], criterio: 'La referencia orienta. El límite lo marca el RIR.' },

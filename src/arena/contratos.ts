@@ -35,9 +35,9 @@ export function contratos(x: Expediente, h: Hitos, sem: Semana[], ss: Cerrada[],
       const repite = hoyS.some((s) => s.dia && ss.some((q) => q.fecha >= l && q.fecha < f && q.dia === s.dia))
       mete('dia', f + ':plan', hoyS.length && !repite ? 'Recupera un entreno de la semana' : 'Descansa', hoyS.length && !repite ? 'Has movido un día del plan. Cuenta igual.' : 'Hoy no toca entrenar. Descansar es parte del plan.', 1, repite ? [] : hoyS.length || f < ref ? [f] : [])
     }
-    const ops: [string, string, string, boolean, string][] = [['sueno', 'Apunta cómo has dormido', 'Tu preparador ajusta mejor si sabe cómo descansas.', d?.sueno !== undefined, '/seguimiento']]
-    if (x.ficha?.metas?.agua) ops.push(['agua', 'Apunta el agua de hoy', 'Solo registrarla. No hace falta llegar a nada.', d?.agua !== undefined, '/seguimiento'])
-    if (dieta) ops.push(['comida', 'Apunta una comida', 'La que sea, tal como fue.', !!d && comio(d), '/nutricion'])
+    const ops: [string, string, string, boolean, string][] = [['sueno', 'Apunta cómo has dormido', 'Tu preparador ajusta mejor si sabe cómo descansas.', d?.sueno !== undefined, '/dia']]
+    if (x.ficha?.metas?.agua) ops.push(['agua', 'Apunta el agua de hoy', 'Solo registrarla. No hace falta llegar a nada.', d?.agua !== undefined, '/dia'])
+    if (dieta) ops.push(['comida', 'Apunta una comida', 'La que sea, tal como fue.', !!d && comio(d), '/dieta'])
     if (toca) ops.push(['rir', 'Anota el RIR de todas las series', 'Cuánto te quedaba en cada una.', hoyS.some((s) => s.filas.length > 0 && s.filas.every((z) => z.rir !== null)), '/entreno'])
     const [id, t, det, ya, ir] = elige(ops, x.id + f); mete('dia', `${f}:${id}`, t, det, 1, ya ? [f] : [], ir)
   }
@@ -45,7 +45,7 @@ export function contratos(x: Expediente, h: Hitos, sem: Semana[], ss: Cerrada[],
     const fin = sumar(q.l, 6); if (fin < ini || q.neutra) continue
     if (q.plan) out.push({ id: `semana:${q.l}:plan`, plazo: 'semana', titulo: 'Cumple tu semana', detalle: `${q.pedidos === 1 ? 'Un día' : `${q.pedidos} días`}, los de tu plan. Entrenar más no suma.`, v: q.hechos, n: q.pedidos, f: q.pedidos > 0 && q.hechos >= q.pedidos ? q.f : null, xp: PREMIO.semana, ir: '/entreno' })
     if (q.plan) mete('semana', q.l + ':revision', 'Envía tu revisión', 'Cuéntale a tu preparador cómo ha ido.', 1, x.revisiones.some((r) => r.semana === q.l) ? [x.revisiones.find((r) => r.semana === q.l)!.enviada.slice(0, 10)] : [], '/revision')
-    const ops: [string, string, string, number, string[], string][] = [['noches', 'Apunta cinco noches', 'Basta con las horas.', 5, entre('noches', q.l, fin), '/seguimiento'], ['leccion', 'Aprende algo', 'Una lección de un minuto en Mastery.', 1, entre('lecciones', q.l, fin), '/arena/mastery']]
+    const ops: [string, string, string, number, string[], string][] = [['noches', 'Apunta cinco noches', 'Basta con las horas.', 5, entre('noches', q.l, fin), '/dia'], ['leccion', 'Aprende algo', 'Una lección de un minuto en Habilidades.', 1, entre('lecciones', q.l, fin), '/arena/mastery']]
     if (dieta) ops.push(['comidas', 'Apunta comidas cuatro días', 'Registrar ya es avanzar.', 4, entre('comidas', q.l, fin), '/nutricion'])
     if (q.pedidos > 1) ops.push(['rir', 'Dos sesiones con todo el RIR', 'Cuánto te quedaba en cada serie.', 2, entre('rir', q.l, fin), '/entreno'])
     const [id, t, det, n, fs, ir] = elige(ops, x.id + q.l); mete('semana', `${q.l}:${id}`, t, det, n, fs, ir)

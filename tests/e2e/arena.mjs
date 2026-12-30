@@ -1,7 +1,7 @@
 /* SAYAGO Arena recorrida entera: las trece salas, lo que se elige y se queda guardado, y lo que concede el preparador */
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 const ir = (p, q) => p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, q)
-const SALAS = [['legacy', 'Legacy'], ['forge', 'Forge'], ['expeditions', 'El paso del norte'], ['boss', 'Óxido'], ['contracts', 'Contracts'], ['mastery', 'Mastery'], ['hall', 'Hall of Fame'], ['signature', 'Signature'], ['ghost', 'Ghost Mode'], ['time', 'Time Machine'], ['evolution', 'La sala de hierro'], ['collections', 'Secret Collections'], ['story', 'Athlete Story']]
+const SALAS = [['legacy', 'Tu carrera'], ['forge', 'Medallas'], ['expeditions', 'El paso del norte'], ['boss', 'Óxido'], ['contracts', 'Retos semanales'], ['mastery', 'Habilidades'], ['hall', 'Museo'], ['signature', 'De tu preparador'], ['ghost', 'Supera tu marca'], ['time', 'Tu historia'], ['evolution', 'La sala de hierro'], ['collections', 'Colecciones secretas'], ['story', 'Tu relato'], ['explorar', 'Explorar Arena']]
 const SOLO = process.env.SOLO
 /** Entra y va a Arena desde el menú */
 const entra = async (p) => { await p.goto(URL_); await p.getByText('Entrar como atleta').click(); await p.getByRole('link', { name: 'Arena', exact: true }).first().click(); await p.locator('.tarjeta-carrera').waitFor() }
@@ -18,7 +18,9 @@ async function revisa(p, sala) {
 }
 if (!SOLO || SOLO === 'salas') await enCada('arena-salas', async ({ p, foto }) => {
   await entra(p); await p.getByText('te ha dedicado una medalla').waitFor(); await revisa(p, 'inicio'); await foto('arena')
-  assert.equal(await p.locator('.ar-salas li').count(), 12) // la tarjeta es la entrada a la decimotercera, Legacy
+  // La portada enseña un reto, una medalla y un logro; las trece salas están en Explorar, con nombres en español
+  assert.ok(await p.locator('.cuerpo-hoja a').count() <= 9, 'portada cargada'); for (const h of ['Tu reto', 'Tu próxima medalla', 'Tu último logro']) await p.getByRole('heading', { name: h }).waitFor()
+  await p.getByRole('link', { name: 'Explorar Arena' }).click(); await p.locator('.ar-salas li').first().waitFor(); assert.equal(await p.locator('.ar-salas li').count(), 13); assert.doesNotMatch(await p.locator('.hoja').innerText(), /forge|boss|mastery|contracts|hall of fame|en construcción/i)
   for (const [q, h] of SALAS) { await ir(p, '/arena/' + q); await p.getByRole('heading', { level: 1, name: h }).waitFor(); if (['boss', 'hall', 'evolution'].includes(q)) await p.locator('.escenario[data-e="ya"]').waitFor({ timeout: 45000 }); await p.waitForTimeout(250); await revisa(p, q); await foto('arena-' + q) }
   await ir(p, '/arena/no-existe'); await p.waitForFunction(() => location.pathname === '/arena')
 })

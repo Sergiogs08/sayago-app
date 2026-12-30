@@ -197,11 +197,11 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Haces dos sesiones extra esta semana. ¿Subes más rápido?', pregunta: { op: ['Sí', 'No'], bien: 1, porque: 'Solo cuenta lo previsto. El trabajo de más suma fatiga, no progreso.' } },
       { t: 'Paras diez días por una lesión y lo avisas. ¿Pierdes lo conseguido?', pregunta: { op: ['Sí', 'No'], bien: 1, porque: 'Las pausas no restan y nada caduca.' } },
     ], criterio: 'Ningún reto vale una molestia. Si un reto choca con lo que te ha dicho tu preparador, manda tu preparador.' },
-    { id: 'arena-coleccion', t: 'Secret Collections', s: 'Piezas que aparecen sin anunciarse.', desde: '/arena/collections', sale: ['/arena'], claves: 'coleccion secreta piezas descubrir oculto', pasos: [
-      { t: 'Cada colección reúne momentos de tu recorrido.', en: 'titulo:Secret Collections' },
+    { id: 'arena-coleccion', t: 'Colecciones secretas', s: 'Piezas que aparecen sin anunciarse.', desde: '/arena/collections', sale: ['/arena'], claves: 'coleccion secreta piezas descubrir oculto', pasos: [
+      { t: 'Cada colección reúne momentos de tu recorrido.', en: 'titulo:Colecciones secretas' },
       { t: 'Las que faltan no dicen cómo se consiguen. Salen con la constancia, sin buscarlas.', en: 'titulo:Sin descubrir', opcional: true },
     ] },
-    { id: 'arena-maquina', t: 'Time Machine', s: 'Comparar quién eras en una fecha.', desde: '/arena/time', sale: ['/arena'], claves: 'time machine maquina tiempo fecha pasado comparar antes', pasos: [
+    { id: 'arena-maquina', t: 'Tu historia', s: 'Comparar quién eras en una fecha.', desde: '/arena/time', sale: ['/arena'], claves: 'time machine maquina tiempo fecha pasado comparar antes', pasos: [
       { t: 'Retrocede al hito anterior.', en: 'boton:Hito anterior', haz: 'pulsa' },
       { t: 'Tus marcas de entonces frente a las de ahora.', en: 'titulo:Fuerza' },
     ], criterio: 'Úsala en los días en los que parece que no avanzas.' },
@@ -286,9 +286,9 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Ha mandado tres series de sentadilla, dos con la profundidad que le pediste. ¿La validas?', pregunta: { op: ['Sí, ya casi está', 'No, hasta que salga en todas'], bien: 1, porque: 'La validación dice que el gesto es estable, no que hoy ha salido.' } },
       { t: 'Se puede retirar si la técnica se pierde al subir la carga.' },
     ], criterio: 'Valida con vídeo delante, nunca de memoria.' },
-    { id: 'arena-cliente', t: 'Seguir la Arena de un cliente', s: 'Su nivel, su expedición y su jefe.', desde: '/equipo/a01/progreso/logros', sale: ['/equipo/a01/progreso'], claves: 'arena nivel expedicion jefe temporada mision reto cliente', pasos: [
+    { id: 'arena-cliente', t: 'Seguir la Arena de un cliente', s: 'Su nivel, su temporada y su desafío.', desde: '/equipo/a01/progreso/logros', sale: ['/equipo/a01/progreso'], claves: 'arena nivel expedicion jefe temporada mision reto cliente', pasos: [
       { t: 'Su progreso sale de cumplir el plan que le pones. No hay que configurar retos.', en: 'titulo:Cómo va su Arena' },
-      { t: '¿Cómo le pones un reto propio?', pregunta: { op: ['Con un objetivo con fecha dentro del bloque', 'Subiéndole las series'], bien: 0, porque: 'Ese objetivo abre el núcleo de su jefe. Los de peso corporal no dan recompensas, a propósito.' } },
+      { t: '¿Cómo le pones un reto propio?', pregunta: { op: ['Con un objetivo con fecha dentro del bloque', 'Subiéndole las series'], bien: 0, porque: 'Ese objetivo abre el núcleo de su desafío. Los de peso corporal no dan recompensas, a propósito.' } },
     ] },
     { id: 'ensenar-leccion', t: 'Enseñar algo de la app', s: 'Enviar una lección y saber si la ha hecho.', desde: '/equipo/a01/tareas', sale: ['/equipo/a01/tareas', '/academia'], claves: 'enseñar leccion enviar tutorial aprender explicar guia academy', pasos: [
       { t: 'Apunta mal el RIR. Envíale la lección.', en: 'boton:Enseñarle algo', haz: 'pulsa', hasta: 'campo:Buscar una lección' },

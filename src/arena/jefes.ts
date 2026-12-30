@@ -18,7 +18,7 @@ export const JEFES: Tipo[] = [
 ]
 export interface Placa { l: string; /** cuándo se rompió, si lo hizo */ f: string | null; /** la rompió otra semana posterior */ recuperada: boolean; neutra: boolean; estado: 'rota' | 'entera' | 'neutra' | 'ahora' | 'futura'; /** cuánto llevas de esta semana, de 0 a 1 */ v: number; descarga: boolean }
 export interface Jefe { id: string; i: number; tipo: Tipo; inicio: string; fin: string; placas: Placa[]; rotas: number; de: number; /** 0 coraza, 1 grietas, 2 núcleo a la vista, 3 vencido */ fase: 0 | 1 | 2 | 3; vencido: string | null; actual: boolean; /** objetivos que ha autorizado su preparador en este bloque: abren el núcleo, nunca bloquean la victoria */ objetivos: { titulo: string; logrado: boolean }[]; nucleo: boolean }
-export const FASES = ['Coraza cerrada', 'Coraza agrietada', 'Núcleo a la vista', 'Vencido'] as const
+export const FASES = ['Coraza cerrada', 'Coraza agrietada', 'Núcleo a la vista', 'Superado'] as const
 
 export function jefes(x: Pick<Expediente, 'objetivos'>, sem: Semana[], ref: string): Jefe[] {
   // Con bloque, el mesociclo es el del plan. Sin él, cada cuatro semanas con plan

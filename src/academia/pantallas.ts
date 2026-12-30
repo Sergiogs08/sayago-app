@@ -30,7 +30,7 @@ export const PANTALLAS: Pantalla[] = [
     [['campo:Kilos', 'campo:Lastre', 'campo:Asistencia'], 'La carga de la serie. Viene puesta la propuesta según lo que hiciste la última vez; cámbiala si has movido otra.'],
     ['campo:Repeticiones', 'Las repeticiones que has hecho, no las previstas.'],
     ['css:.guarda-rir', 'El RIR: cuántas te quedaban. Al tocarlo se guarda la serie y empieza el descanso. En naranja, el que pide la pauta.'],
-    ['titulo:Ghost', 'Tu marca anterior en este ejercicio, serie a serie. Es una referencia, no una obligación.'],
+    [['titulo:Supera tu marca', 'titulo:Tú contra ti'], 'Tu marca anterior en este ejercicio, serie a serie. Es una referencia, no una obligación.'],
     ['boton:Otros días', 'Lo que hiciste en sesiones anteriores.'],
     ['boton:Ejercicio siguiente', 'Pasa al siguiente. También se puede deslizar.'],
     ['boton:Terminar entreno', 'Cierra la sesión. Puede cerrarse con series pendientes.'],
@@ -89,7 +89,7 @@ export const PANTALLAS: Pantalla[] = [
   { id: 'fuerza', rol: 'atleta', t: 'Fuerza', ir: '/progreso', r: /^\/progreso(\/(?!historial|comparar|peso|logros)[^/]+)?$/, que: [
     ['boton:Cambiar ejercicio', 'Elige qué ejercicio estás mirando.'],
     ['campo:Registros de', 'La curva de ese ejercicio. Recórrela con el dedo para ver cada marca.'],
-    ['titulo:Ghost', 'Tu última sesión frente a la anterior, serie a serie.'],
+    [['titulo:Tú contra ti', 'titulo:Supera tu marca'], 'Tu última sesión frente a la anterior, serie a serie.'],
     ['seccion:La próxima vez', 'La carga propuesta para la siguiente sesión y de dónde sale.'],
     ['seccion:Tus mejores marcas', 'Tus récords en este ejercicio, por número de repeticiones.'],
     ['titulo:Todos tus ejercicios', 'La mejora de cada ejercicio, de mayor a menor.'],
@@ -135,8 +135,8 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   { id: 'arena', rol: 'atleta', t: 'Arena', ir: '/arena', r: /^\/arena(\/|$)/, que: [
     ['enlace:Marcos Vidal', 'Tu nivel y lo que falta para el siguiente. Avanza al cumplir tu plan, no al entrenar de más.'],
-    ['seccion:Hoy', 'Compromisos pequeños sacados de tu plan de hoy.'], ['seccion:Lo más cercano', 'Lo próximo que puedes conseguir.'],
-    ['seccion:Salas', 'Todo Arena: medallas, temporadas, jefes, habilidades y tu museo. No hay clasificaciones ni otras personas.'], ['seccion:Lo último', 'Lo que has conseguido hace poco.'],
+    ['seccion:Tu reto', 'El desafío de tu bloque y lo que suma hoy. Los dos salen de tu plan.'], ['seccion:Tu próxima medalla', 'Lo próximo que puedes conseguir, y cuánto te falta.'],
+    ['seccion:Tu último logro', 'Lo más reciente que has conseguido.'], [['enlace:Explorar Arena', 'seccion:Tus retos'], 'Todas las salas: retos, medallas, habilidades, museo y tu historia. No hay clasificaciones ni otras personas.'],
   ] },
   { id: 'cuestionario', rol: 'atleta', t: 'Cuestionario inicial', ir: '/cuestionario', r: /^\/cuestionario$/, que: [
     ['titulo:Qué quieres', 'Una pregunta por pantalla. De tus respuestas sale el plan.'], ['boton:Siguiente', 'Puedes volver atrás y cambiar lo que quieras antes de enviarlo.'], ['enlace:Seguir en otro momento', 'Lo contestado se guarda y te espera.'],
