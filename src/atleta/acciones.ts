@@ -1,6 +1,6 @@
 import type { Almacen } from '../datos/almacen.ts'
 import { nuevoId } from '../datos/almacen.ts'
-import { tipoEn, type Expediente } from '../dominio/analisis.ts'
+import { itemsDe, tipoEn, type Expediente } from '../dominio/analisis.ts'
 import { porcion, total } from '../dominio/nutricion.ts'
 import { hoy } from '../dominio/fechas.ts'
 import type { Dia, DiaRutina, Diario, Extra, Foto3, Medida, Serie, Sesion } from '../dominio/tipos.ts'
@@ -20,12 +20,15 @@ export const editarSesion = (d: Almacen, x: Expediente, s: Sesion & { id: string
 }
 type Anotar = { [K in keyof Diario]?: Diario[K] | null }
 /** Anota uno o varios datos del día. `null` borra lo que hubiera. */
-export function guardarDia(d: Almacen, x: Expediente, fecha: string, { comida, extra, extras, ...c }: Anotar & { comida?: [string, boolean]; extra?: Omit<Extra, 'at'>; /** varias a la vez: una comida entera o un día copiado */ extras?: Omit<Extra, 'at'>[] }) {
+export function guardarDia(d: Almacen, x: Expediente, fecha: string, { comida: marca, cambio, extra, extras, ...c }: Anotar & { comida?: [string, boolean]; /** comida, ítem y la opción del plan que come hoy; `null` vuelve a la primera */ cambio?: [string, string, string | null]; extra?: Omit<Extra, 'at'>; /** varias a la vez: una comida entera o un día copiado */ extras?: Omit<Extra, 'at'>[] }) {
   const t = Date.now(), a: Dia = d.expediente(x.id)?.dias.find((q) => q.fecha === fecha) ?? { fecha, comidas: {}, m: {} }
   const { id: _i, ...sin } = a as Dia & { id?: string }, n: Dia = { ...sin, comidas: { ...a.comidas }, m: { ...a.m } }
   for (const [k, v] of Object.entries(c)) { if (v === undefined) continue; if (v === null) delete n[k as keyof Diario]; else Object.assign(n, { [k]: v }); n.m[k] = t }
+  if (cambio) { const [, i, q] = cambio, { [i]: _, ...z } = n.cambios ?? {}; n.cambios = q ? { ...z, [i]: q } : z; n.m['k:' + i] = t }
+  // si ya estaba marcada, se vuelve a sumar con lo que ha comido de verdad
+  const comida: [string, boolean] | undefined = marca ?? (cambio && n.comidas[cambio[0]] ? [cambio[0], true] : undefined)
   if (comida) {
-    const [k, si] = comida; n.comidas[k] = si; n.m['c:' + k] = t; const { [k]: _, ...z } = n.valores ?? {}, items = si ? tipoEn(x, fecha)?.comidas.find((q) => q.id === k)?.items ?? [] : []
+    const [k, si] = comida; n.comidas[k] = si; n.m['c:' + k] = t; const { [k]: _, ...z } = n.valores ?? {}, suya = si ? tipoEn(x, fecha)?.comidas.find((q) => q.id === k) : undefined, items = suya ? itemsDe(suya, n) : []
     const v = total(items.flatMap((i) => { const al = d.alimentos.get(i.alimentoId); return al ? [porcion(al, i.gramos)] : [] })); if (items.length || n.valores) n.valores = items.length ? { ...z, [k]: Object.fromEntries(Object.entries(v.v).filter(([c]) => ['kcal', 'p', 'h', 'g'].includes(c) || !v.cortos.includes(c as 'fib'))) as never } : z
   }
   const nuevos = [...(extra ? [extra] : []), ...(extras ?? [])]

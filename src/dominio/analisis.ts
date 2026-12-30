@@ -1,5 +1,5 @@
 import { corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from './fechas.ts'
-import type { Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
+import type { ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { molestia } from './molestia.ts'
@@ -231,12 +231,16 @@ export const extrasDe = (d: Dia | undefined): Extra[] => vivos(d).filter((e) => 
 /** Lo que ha dejado preparado y aún no ha comido: no suma */
 export const previstosDe = (d: Dia | undefined): Extra[] => vivos(d).filter((e) => e.previsto)
 export const suma = (...ms: Macros[]): Macros => ms.reduce((t, m) => ({ kcal: t.kcal + m.kcal, p: t.p + m.p, h: t.h + m.h, g: t.g + m.g }), { kcal: 0, p: 0, h: 0, g: 0 })
+/** Lo que lleva una comida ese día, con las opciones del plan que haya elegido */
+export const itemsDe = (c: Comida, dia: Dia | undefined): ItemDieta[] => dia?.cambios ? c.items.map((i) => { const o = i.cambios?.find((q) => q.alimentoId === dia.cambios![i.id]); return o ? { ...i, ...o } : i }) : c.items
+/** «Arroz blanco en vez de pasta», por cada opción del plan que ha usado ese día */
+export const cambiosDe = (t: TipoDia, dia: Dia | undefined, al: Alimentos): string[] => { const nom = (id: string) => al.get(id)?.nombre ?? 'Alimento retirado'; return t.comidas.flatMap((c) => itemsDe(c, dia).flatMap((i, k) => i.alimentoId === c.items[k]!.alimentoId ? [] : [`${nom(i.alimentoId)} en vez de ${nom(c.items[k]!.alimentoId).toLowerCase()}`])) }
 /** Lo comido un día: comidas del plan marcadas más lo apuntado */
 export function comido(x: Expediente, fecha: string, al: Alimentos) {
   const dia = x.dias.find((q) => q.fecha === fecha), plan = tipoEn(x, fecha), extras = extrasDe(dia)
   const hechas = plan?.comidas.filter((c) => dia?.comidas[c.id]) ?? []
   // cada comida marcada vale lo que valía al marcarla; las de antes de guardar ese dato, lo que diga el plan
-  const valores: Record<string, Valores> = Object.fromEntries(hechas.filter((c) => c.items.length).map((c) => [c.id, dia?.valores?.[c.id] ?? macros(c.items, al)]))
+  const valores: Record<string, Valores> = Object.fromEntries(hechas.filter((c) => c.items.length).map((c) => [c.id, dia?.valores?.[c.id] ?? macros(itemsDe(c, dia), al)]))
   // lo que marcó con otra dieta ese mismo día sigue contando: ya se lo había comido
   for (const [c, v] of Object.entries(dia?.valores ?? {})) if (dia!.comidas[c] && !plan?.comidas.some((q) => q.id === c)) valores[c] = v
   return { plan, extras, hechas, valores, total: suma(...Object.values(valores), ...extras), hay: hechas.length > 0 || Object.keys(valores).length > 0 || extras.length > 0 }

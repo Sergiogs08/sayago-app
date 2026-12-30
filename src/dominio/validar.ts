@@ -118,7 +118,7 @@ const ESQUEMAS: Record<Clase, V> = {
     series: mapa(obj({ id, ejercicioId: id, itemId: id, orden: nro(0, 60), kg: nro(0, 1000), reps: nro(0, 200), rir: nulo(nro(0, 10)), at: tiempo, borrada: opc(bool), extra: opc(nro(0, 60)), cam: opc(obj({ g: lista(nro(0, 360), 100), s: lista(nro(0, 60), 100) })) }), 200), m: mapa(tiempo, 10),
   }),
   dia: obj({ fecha, peso: opc(nro(25, 350)), pasos: opc(nro(0, 100000)), agua: opc(nro(0, 15)), sueno: opc(nro(0, 24)), cardio: opc(nro(0, 10000)), calidad: opc(nota10), energia: opc(nota10), hambre: opc(nota10), estres: opc(nota10), digestion: opc(nota10),
-    molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), valores: opc(mapa(obj(valores), 30)), m: mapa(tiempo, 60),
+    molestia: opc(bool), dieta: opc(uno('si', 'parcial', 'no')), entreno: opc(bool), nota: opc(txt(500)), comidas: mapa(bool, 30), valores: opc(mapa(obj(valores), 30)), cambios: opc(mapa(id, 60)), m: mapa(tiempo, 120),
     extras: opc(mapa(obj({ id, nombre: txt(80), alimentoId: opc(id), gramos: opc(nro(0, 5000)), ...valores, medida: opc(txt(40)), sin, marca: opc(txt(40)), codigo, previsto: opc(bool), libre: opc(bool), comidaId: opc(id), at: tiempo, borrada: opc(bool) }), 200)) }),
   revision: obj({ semana: fecha, energia: nota5, sueno: nota5, hambre: nota5, estres: nota5, agujetas: nota5, dieta: nota5, molestias: txt(1000), comentario: txt(2000), enviada: instante }),
   medida: obj({ fecha, v: mapa(nro(1, 400), 40), nota: opc(txt(500)), m: mapa(tiempo, 60), fotos: obj({ frontal: opc(ruta), perfil: opc(ruta), espalda: opc(ruta) }) }),

@@ -113,8 +113,8 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Avanza una semana para preparar la siguiente.', en: 'boton:Semana siguiente', haz: 'pulsa' },
     ], criterio: 'Mirar el menú de mañana por la noche evita improvisar a mediodía.' },
     { id: 'corregir-comida', t: 'Corregir una comida registrada', s: 'Desmarcar lo que no era.', desde: '/dieta', sale: DIETA, claves: 'corregir comida desmarcar quitar error equivocado borrar', pasos: [
-      { t: 'Marca el desayuno como hecho.', en: 'boton:Desayuno hecha', haz: 'pulsa' },
-      { t: 'Era un error. Vuelve a tocarlo y deja de contar.', en: 'boton:Desayuno hecha', haz: 'pulsa' },
+      { t: 'Marca una comida del resto del día.', en: 'css:.resto-dia .casilla', haz: 'pulsa' },
+      { t: 'Era un error. Vuelve a tocarla y deja de contar.', en: 'css:.resto-dia .casilla', haz: 'pulsa' },
       { t: 'Hoy has desayunado la mitad. ¿Cómo lo registras?', pregunta: { op: ['Como hecho', 'Como otra cosa, con lo que has tomado'], bien: 1, porque: 'Marcarlo hecho sumaría el desayuno entero.' } },
     ] },
   ],

@@ -109,6 +109,7 @@ export function unirDia(a: Dia, b: Dia): Dia {
   const r = unirCampos(a, b, [...CAMPOS_DIA])
   r.comidas = { ...a.comidas }
   for (const [k, v] of Object.entries(b.comidas)) { const c = 'c:' + k; if ((b.m[c] ?? 0) > (a.m[c] ?? 0)) { r.comidas[k] = v; r.m[c] = b.m[c]; const { [k]: _, ...z } = r.valores ?? {}, n = b.valores?.[k]; if (n || r.valores) r.valores = n ? { ...z, [k]: n } : z } }
+  for (const [k, v] of Object.entries(b.m)) if (k.startsWith('k:') && v > (a.m[k] ?? 0)) { const i = k.slice(2), q = b.cambios?.[i], { [i]: _, ...z } = r.cambios ?? {}; r.cambios = q ? { ...z, [i]: q } : z; r.m[k] = v }
   if (a.extras || b.extras) { r.extras = { ...a.extras }; for (const e of Object.values(b.extras ?? {})) if (!r.extras[e.id] || e.at > r.extras[e.id]!.at) r.extras[e.id] = e }
   return r
 }

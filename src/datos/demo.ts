@@ -66,7 +66,10 @@ function menuSemanal(kg: number, kcalKg: number, entrenos: number[]): Dieta {
   const MER: C[] = [[['yogur-griego', 250], ['avena', 40], ['manzana', 180]], [['pan-molde', 84], ['pavo-loncheado', 80], ['manzana', 180]], [['yogur-griego', 250], ['platano', 120], ['crema-cacahuete', 15]]]
   const CEN: C[] = [[['salmon', 150], ['patata', 280], ['verdura', 200]], [['merluza', 220], ['patata', 300], ['tomate', 200], ['aceite', 15]], [['ternera-picada', 160], ['patata', 280], ['verdura', 200]], [['pollo', 170], ['patata', 280], ['ensalada', 200], ['aceite', 12]]]
   const VERDE = new Set(['verdura', 'brocoli', 'tomate', 'ensalada', 'frutos-rojos', 'aceite'])
-  const items = (c: C, e: number) => c.map(([alimentoId, n], i) => ({ id: String(i + 1), alimentoId, gramos: VERDE.has(alimentoId) ? n : g(n * (e && ['avena', 'arroz', 'pasta', 'pan'].includes(alimentoId) ? 1.15 : 1)) }))
+  /** lo que el preparador deja cambiar, y cuánto por cada gramo */
+  const OTRO: Record<string, [string, number][]> = { pasta: [['arroz', 0.91], ['patata', 4.2]], arroz: [['pasta', 1.1], ['patata', 4.6]], pollo: [['pavo', 0.96], ['merluza', 1.35]] }
+  const items = (c: C, e: number) => c.map(([alimentoId, n], i) => ({ id: String(i + 1), alimentoId, gramos: VERDE.has(alimentoId) ? n : g(n * (e && ['avena', 'arroz', 'pasta', 'pan'].includes(alimentoId) ? 1.15 : 1)) })).map((i) => ({ ...i, ...(OTRO[i.alimentoId] && { cambios: OTRO[i.alimentoId]!.map(([alimentoId, k]) => ({ alimentoId, gramos: g(i.gramos * k) })) }) }))
+
   return { nombre: 'Menú de lunes a domingo', notas: 'Pasta, arroz y avena en seco. Carne, pescado, patata y verdura en crudo.', dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((nombre, i) => {
     const e = entrenos.includes(i + 1) ? 1 : 0, q = 's' + (i + 1)
     return { id: q, nombre, cuando: 'siempre' as const, dias: [i + 1], comidas: [

@@ -12,6 +12,28 @@ export function aOjo(a: Alimento | undefined, g: number): string | null {
   const e = Math.floor(r); return `${e || ''}${FRACCION[r - e]} ${plural(a.unidad.nombre, r)}`
 }
 
+/** Lo que pesa un huevo sin cáscara según su talla: el centro de cada franja de peso con cáscara (M, 53-63 g; L, 63-73; XL, 73 o más), menos el 11 % que es cáscara */
+const TALLAS = [['L', 60], ['M', 51.5], ['XL', 67.5]] as const
+export interface EnCocina { /** «3 huevos» */ t: string; /** lo que pesa así de verdad, si no es justo lo del plan */ real?: number; talla?: 'M' | 'L' | 'XL'; /** no llega a ser exacta: mandan los gramos */ cerca?: boolean; /** cómo clavarlo */ justo?: string }
+/** La cantidad del plan dicha como se hace en casa. Nunca la cambia: si no hay piezas enteras que la den, dice cómo pesarla. */
+export function enCocina(a: Alimento | undefined, g: number): EnCocina | null {
+  if (!a?.unidad || !g) return null
+  if (a.unidad.nombre === 'huevo') {
+    const n = Math.ceil(g / 60 - 0.02), justo = `Bate ${n} ${plural('huevo', n)} y pesa ${Math.round(g)} g.`
+    for (const [talla, p] of TALLAS) { const k = Math.round(g / p); if (k && Math.abs(k * p - g) / g <= 0.035) { const real = Math.round(k * p); return { t: `${k} ${plural('huevo', k)}`, talla, ...(Math.abs(real - g) >= 1 && { real, justo }) } } }
+    return { t: `${n} ${plural('huevo', n)}`, cerca: true, justo }
+  }
+  const t = aOjo(a, g); if (!t) return null
+  const n = g / a.unidad.gramos, paso = n < 1 ? 0.25 : n < 6 ? 0.5 : 1, real = Math.round(n / paso) * paso * a.unidad.gramos
+  return { t, ...(Math.abs(real - g) / g > 0.04 && { cerca: true, real: Math.round(real) }) }
+}
+
+/** Gramos de `b` que dan el nutriente por el que está `a` en el plato: proteína por proteína, hidrato por hidrato. Es una propuesta para el preparador, que la puede cambiar. */
+export function equivalente(a: Alimento, g: number, b: Alimento): number {
+  const k = ({ proteína: 'p', lácteo: 'p', hidratos: 'h', fruta: 'h', grasa: 'g', verdura: 'kcal', otro: 'kcal' } as const)[a.grupo], q = a[k] >= 3 && b[k] >= 3 ? k : 'kcal'
+  return b[q] ? Math.round((a[q] * g) / b[q]) : Math.round(g)
+}
+
 export type Pasillo = 'Carne, pescado y huevos' | 'Fruta y verdura' | 'Lácteos' | 'Despensa'
 const PASILLO: Record<Alimento['grupo'], Pasillo> = { proteína: 'Carne, pescado y huevos', verdura: 'Fruta y verdura', fruta: 'Fruta y verdura', lácteo: 'Lácteos', hidratos: 'Despensa', grasa: 'Despensa', otro: 'Despensa' }
 const ORDEN: Pasillo[] = ['Fruta y verdura', 'Carne, pescado y huevos', 'Lácteos', 'Despensa']

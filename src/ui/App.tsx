@@ -33,6 +33,7 @@ import { Hoy } from '../atleta/Hoy.tsx'
 import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
 import { Cuestionario } from '../atleta/Cuestionario.tsx'
 import { Dieta } from '../atleta/Dieta.tsx'
+import { modoDe } from '../dominio/analisis.ts'
 import { Cuerpo } from '../atleta/Cuerpo.tsx'
 import { Medidas } from '../atleta/Medidas.tsx'
 import { MiDia } from '../atleta/MiDia.tsx'
@@ -180,7 +181,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => prep ? undefined : adelanta(), [prep])
   const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
-  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta), vistas = lista ? vistasDe(ruta, prep) : null
+  const yo = almacen.usuario.atletaId ?? '', lista = prep || d.expediente(yo), sin = d.noLeidos(), enMarcha = /^\/entreno\/./.test(ruta), pest = lista ? vistasDe(ruta, prep) : null, vistas = pest?.de === '/dieta' && !(lista && lista !== true && modoDe(lista.dieta?.contenido) === 'cerrada' && lista.dieta) ? null : pest
   return (
     <CtxMarco value={marco}>
       <div ref={caja} className="app" data-marcha={enMarcha ? '' : undefined} data-prep={prep || undefined} data-vistas={vistas ? '' : undefined} onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.matches('.cuerpo-hoja')) { const q = t.querySelector('.portada-texto'); e.currentTarget.toggleAttribute('data-baja', q && innerWidth < 900 && !t.querySelector('.cinta') ? q.getBoundingClientRect().top < 74 : t.scrollTop > 16) } }}>
@@ -198,7 +199,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/entreno"><Entreno /></Route>
               <Route path="/entreno/:id">{(p) => <EnCurso key={p.id} id={p.id} />}</Route>
               <Route path="/cuestionario"><Cuestionario /></Route>
-              <Route path="/dieta"><Dieta /></Route>
+              <Route path="/dieta/:que?">{(p) => <Dieta key={location.search} que={p.que} />}</Route>
               <Route path="/cuerpo/:m?">{(p) => <Cuerpo m={p.m} />}</Route>
               {d.ampliado(yo) ? <Route path="/dia/:fecha?">{(p) => <MiDia fecha={p.fecha} />}</Route> : <Route path="/dia/:fecha?"><Redirect to="/permiso" replace /></Route>}
               {d.ampliado(yo) ? <Route path="/medidas/:que?">{(p) => <Medidas que={p.que} />}</Route> : <Route path="/medidas/:que?"><Redirect to="/permiso" replace /></Route>}

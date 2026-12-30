@@ -24,3 +24,12 @@
 .fila-boton.baja{min-height:56px}.fila-boton.baja svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--media);stroke-width:2}
 .ejes li>*{width:100%;min-height:48px;padding:8px 0;display:flex;align-items:center;gap:12px;text-align:left;font-weight:560;line-height:1.3}.ejes [data-hecho]{color:var(--media)}
 .ordena li{display:flex;align-items:center;gap:4px;min-height:54px}.ordena .icono svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.ordena .icono:disabled{opacity:.25}
+/* Nutrición: el plato que toca, lo que lleva y el resto del día en una lista */
+.dieta-cab p{margin:0;font-weight:560;color:var(--media-2)}.dieta-cab .heroe-pie b{color:var(--texto);font-weight:700}
+.toca{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}.toca .esfera{width:clamp(132px,38vw,190px);min-width:0;margin:0}.toca h1{font-size:clamp(30px,9.5vw,44px)}.toca p{margin:4px 0 0}
+.se-come{border-top:1px solid var(--linea)}.se-come li{border-bottom:1px solid var(--linea)}.se-come .fila-boton{min-height:50px;padding:7px 0;align-items:center}.se-come .crece>span{display:block}.cuanto{flex:none;text-align:right}.cuanto b{font-weight:680}.cuanto small{display:block;font-size:13px;color:var(--media);font-weight:500}
+.nota-comida{padding-left:12px;border-left:3px solid var(--o2)}
+.resto-dia .fila{gap:6px}.resto-dia .foto.mini{flex:none;width:64px;height:52px;aspect-ratio:auto;object-fit:cover;border-radius:10px}.resto-dia .crece>.suave{display:block}.resto-dia [data-hecho] .foto{filter:saturate(.5) brightness(.8)}.resto-dia .abierta{padding:2px 0 18px}
+.recorta2{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (min-width:900px){.toca .esfera{width:200px}.heroe .toca h1{font-size:50px}}
+.hoja h1.corto{font-size:clamp(23px,6.4vw,30px);text-align:center}.cambio-de{padding-left:16px;border-left:2px solid var(--linea)}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { comido, dietaEn } from '../dominio/analisis.ts'
+import { cambiosDe, comido, dietaEn } from '../dominio/analisis.ts'
 import { balance, modoDe, modoDia, objetivo } from '../dominio/nutricion.ts'
 import { DIAS, diaSemana, corta, hoy, num, sumar } from '../dominio/fechas.ts'
 import { cuantoDe } from '../atleta/Diario.tsx'
@@ -20,6 +20,7 @@ export function Comido() {
         <li key={f}><button type="button" className="fila-boton" aria-expanded={ab} onClick={() => abrir(ab ? null : f)}><span className="crece"><b>{f === h ? 'Hoy' : `${DIAS[diaSemana(f) - 1]} ${corta(f)}`}</b>{extras.some((e) => e.libre) && <span className="pastilla libre">Libre</span>}<br /><span className="suave chica">{[plan && !libre ? `${hechas.length} de ${plan.comidas.length} comidas` : hechas.length ? `${hechas.length} del plan` : '', extras.length ? libre ? `${extras.length} ${extras.length === 1 ? 'cosa apuntada' : 'cosas apuntadas'}` : `${extras.length} fuera del plan` : ''].filter(Boolean).join(', ')}</span></span><span className="num fijo" style={{ textAlign: 'right' }}><b>{num(total.kcal, 0)}</b>{prev ? <span className="suave chica"><br />de {num(prev, 0)} kcal</span> : ' kcal'}</span></button>
           {ab && <div className="pila junta detalle"><p className="suave num">{num(total.p, 0)} g de proteína, {num(total.h, 0)} de hidratos, {num(total.g, 0)} de grasa.</p>
             {plan && !libre && <p>{plan.comidas.map((c) => `${c.nombre}: ${hechas.includes(c) ? 'hecha' : extras.some((e) => e.comidaId === c.id) ? 'comió otra cosa' : 'sin marcar'}`).join('. ')}.</p>}
+            {(() => { const q = plan ? cambiosDe(plan, x.dias.find((o) => o.fecha === f), d.alimentos) : []; return q.length > 0 && <p className="chica"><b>Alternativas usadas.</b> {q.join('. ')}.</p> })()}
             {extras.length > 0 && <ul className="ingredientes">{extras.map((e) => <li key={e.id} className="fila entre"><span>{e.nombre}<span className="suave chica num"> {cuantoDe(e, d.alimentos)}</span>{e.libre ? <span className="suave chica"> libre</span> : ''}</span><span className="num fijo">{num(e.kcal, 0)} kcal</span></li>)}</ul>}</div>}</li>) })}</ul>
       {ds.length > 5 && !todos && <button type="button" className="enlace" onClick={() => ponT(true)}>Ver los {ds.length} días</button>}
     </section>

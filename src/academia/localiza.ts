@@ -45,7 +45,7 @@ function pon(e: HTMLElement, v: string) {
 export function actua(p: Paso, e: HTMLElement) {
   mano.sola = true
   try {
-    if (p.haz === 'pulsa') e.click()
+    if (p.haz === 'pulsa') { if (e.click) e.click(); else e.dispatchEvent(new MouseEvent('click', { bubbles: true })) } // los trazos de un dibujo no tienen click()
     else if (p.haz && 'elige' in p.haz) { const q = p.haz.elige, o = [...(e as HTMLSelectElement).options].find((x) => llano(x.textContent ?? '').startsWith(llano(q))); if (o) pon(e, o.value) }
     else if (p.haz) { e.focus({ preventScroll: true }); pon(e, p.haz.escribe) }
   } finally { mano.sola = false }
