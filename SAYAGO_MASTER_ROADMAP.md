@@ -11,8 +11,8 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
-| Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 8, hechas |
-| Próxima tarea | Fase 9: auditoría visual de todas las pantallas y escritorio propio |
+| Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 13, hechas |
+| Próxima tarea | Fase 14: diez pasadas y entrega |
 
 ## Fase de excelencia
 
@@ -20,7 +20,7 @@ Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y despu
 
 | | Fase | Estado |
 |---|---|---|
-| 1 | Vista sencilla y completa, perfiles | IMPLEMENTADO (`tests/vista.test.ts`). Falta su prueba en navegador |
+| 1 | Vista sencilla y completa, perfiles | PROBADO (`sencilla`, `tests/vista.test.ts`) |
 | 2 | Hoy: qué toca, a un toque | PROBADO (lecciones `hoy-*` y `tests/portada.test.ts`) |
 | 3 | Entreno: la sesión de turno y cierre en una pantalla | PROBADO (`series`) |
 | 4 | Nutrición: la comida que toca, medidas de cocina y alternativas | PROBADO (`dieta`, `nutricion`, `libre`, `tests/cocina.test.ts`) |
@@ -28,11 +28,11 @@ Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y despu
 | 6 | Arena en español y con una sola cosa que hacer | PROBADO (`arena`) |
 | 7 | Empezar jornada, prisa real y una sola cuenta de revisiones | PROBADO (`empezar`, `radar`, `colas`, `turno`, `previsto`, `tests/jornada.test.ts`, `tests/trabajo.test.ts`) a 360, 390 y 1440 |
 | 8 | Revisiones seguidas, borradores, mensajes por lotes y tiempos medidos | PROBADO (`tanda`, `varios`, `jornada`, `tests/copiloto.test.ts`, `tests/varios.test.ts`) |
-| 9 | Auditoría visual y escritorio | EN DESARROLLO |
-| 10 | Fotos y avatar, cara incluida | PENDIENTE |
-| 11 | Academy adaptada | EN DESARROLLO: cada cambio lleva ya su lección |
-| 12 | Rendimiento, fiabilidad y seguridad | PENDIENTE |
-| 13 | Quince escenarios y nueve anchos | PENDIENTE |
+| 9 | Auditoría visual y escritorio | PROBADO (`anchos`, `contraste`) y mirado |
+| 10 | Fotos y avatar, cara incluida | VALIDADO VISUALMENTE. Falta el visto bueno de Sergio a la cara |
+| 11 | Academy adaptada | PROBADO (`academia`): 257 lecciones a 390 y 259 a 1440 |
+| 12 | Rendimiento, fiabilidad y seguridad | PROBADO (`publicada`, `mochila`, `largo`, `fondo`, `tests/servidor.test.ts`). `docs/MEDICIONES.md` |
+| 13 | Quince escenarios y nueve anchos | PROBADO (`escenarios` a 390 y 1440; `anchos` a 320, 390, 768 y 1440; `lectura` con letra grande, zoom y apaisado). Falta validarlo con personas y móviles de verdad |
 | 14 | Diez pasadas y entrega | PENDIENTE |
 
 | Pantalla a 390, cliente | Alto antes, en pantallas | Ahora | Palabras antes | Ahora |
@@ -77,7 +77,7 @@ La fotografía hace la identidad diaria; el avatar pasa a ser una herramienta qu
 
 | | Bloque | Estado |
 |---|---|---|
-| D1 | Anatomía del avatar: brazos y espalda | PROBADO (`maniqui`, `vida`, `transiciones`) y mirado por todos los ángulos. Versión 24. La cara no se ha tocado. Choques comparados: barras y agarres dentro del cuerpo, de 28 a 10 y ninguno nuevo; con máquinas y discos, de 215 a 243, en parte porque la malla mide más puntos. Miradas las diez peores, no se ve ninguno |
+| D1 | Anatomía del avatar: brazos y espalda | PROBADO (`maniqui`, `vida`, `transiciones`) y mirado por todos los ángulos. Versión 25, con la cara retocada a petición de Sergio. Choques comparados: barras y agarres dentro del cuerpo, de 28 a 10 y ninguno nuevo; con máquinas y discos, de 215 a 243, en parte porque la malla mide más puntos. Miradas las diez peores, no se ve ninguno |
 | D2 | Deformación y movimiento muscular | Mirado en curl, extensión, dominada, jalón, remo, press banca, elevación y pullover. Cuesta entre un 30 y un 55 % más de cálculo por fotograma (de 1,3-2 a 1,7-3,1 ms aquí, con la máquina ocupada). Sin medir en un móvil |
 | D3 | Portada: tres propuestas, elegir e implementar; ver y ocultar contraseña | VALIDADO VISUALMENTE |
 | D4 | Quitar el avatar de donde solo decora | PROBADO (`reserva3d`): 30 pantallas del día a día ni encienden el motor ni descargan el cuerpo. Desde Hoy y Entreno se abre con un enlace |
