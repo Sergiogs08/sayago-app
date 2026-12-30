@@ -7,8 +7,8 @@ Se aprende la app usándola: cada lección se hace sobre la propia pantalla, con
 | | Asesorado | Preparador |
 |---|---|---|
 | Cursos | 11 | 9 |
-| Lecciones | 166 | 93, dos de ellas solo en ordenador |
-| Pasos | 590 | 312 |
+| Lecciones | 168 | 93, dos de ellas solo en ordenador |
+| Pasos | 607 | 314 |
 
 | Asesorado | Lecciones | Preparador | Lecciones |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Se aprende la app usándola: cada lección se hace sobre la propia pantalla, con
 | La pantalla Hoy | 11 | Coaching Studio | 10 |
 | Primeros pasos | 10 | Revisiones | 6 |
 | Seguimiento diario | 10 | Economía | 6 |
-| Configuración | 10 | Administración | 5 |
+| Configuración | 12 | Administración | 5 |
 | Vídeos y correcciones | 7 | Intelligence | 4 |
 | Revisiones | 6 | | |
 | Comunicación | 5 | | |

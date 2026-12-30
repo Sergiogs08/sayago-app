@@ -16,6 +16,19 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 14, hechas |
 | Próxima tarea | De Sergio: cambiar la clave provisional de su cuenta de preparador (P0) y decidir si se publica. Después, probar en un iPhone y un Android de verdad |
 
+## Rediseño «Obsidiana editorial» (30/12/2026)
+
+Rama `claude/inspiring-darwin-8nmq92`, a partir de `2c277fc`. **Sin publicar: espera el permiso de Sergio.** Sin migraciones ni cambios en los datos guardados. Para volver atrás: `docs/VOLVER_ATRAS.md`.
+
+| Qué | Dónde se cuenta |
+|---|---|
+| Informe completo, con pruebas, límites y riesgos | `docs/AUDITORIA_REDISENO_2026-12-30.md` |
+| Colores, letra, componentes y movimiento | `docs/SISTEMA_DISENO.md` |
+| Las tres propuestas y por qué ganó una mezcla | `docs/propuestas/README.md` |
+| Antes y ahora, en imágenes y vídeo | `docs/rediseno/` |
+
+**Siguiente paso:** Sergio lo revisa en la vista previa y en un iPhone y un Android de verdad. Con su visto bueno, se publica.
+
 ## Fase de excelencia
 
 Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y después, abajo.

@@ -11,3 +11,10 @@ Las fotos de `public/foto/` son propias: generadas en nuestra máquina con FLUX.
 - **Se rechaza** si hay más de una persona, manos o articulaciones imposibles, letras inventadas, una cara reconocible o un ejercicio mal hecho.
 - **Luz.** `tools/foto/aclara.py public/foto/1 public/foto/2` aclaró las diecinueve más oscuras sin levantar el fondo, fundió la pierna cortada de `cuadriceps-1` y retiró dos con defectos de anatomía: `cuadriceps-3` (un pie de más) y `brazos-4` (una mano deformada). Las anteriores están en el historial, en `public/foto/1`.
 - **Comprobación.** `node tests/e2e/fotos.mjs [id…]` pone cada foto en Hoy y Entreno, a 390 y 1440, y mide el contraste de todo el texto que cae encima.
+
+## Estudio propio en 3D (30/12/2026)
+
+- **Qué hay.** 92 medallas en foto y 22 en geometría para girarlas, seis vitrinas de temporada y la del museo, cinco portadas (disco, barra, oposición, piscina y logro) y cuatro objetos sueltos (disco, barra, mancuerna y pesa). `public/medallas/`, `public/marca/` y `public/foto/2/`.
+- **Cómo se hacen.** `tools/marca/`, con Blender en nuestra máquina. No usan fotos de nadie ni imágenes de terceros.
+- **Portadas por tema.** Pecho, espalda, hombro, brazos, abdomen, cuádriceps, femoral, glúteo, pierna, torso, cuerpo entero, fuerza, cardio (también bici), carrera, natación, cuerda, oposición, descanso, calma (recuperación y movilidad), noche, hecho, logro y gimnasio. Empuje usa las de pecho; tracción y calistenia, las de espalda.
+- **Lo que falta.** Una foto propia de bicicleta y otra de calistenia en paralelas. Hoy salen de temas cercanos.

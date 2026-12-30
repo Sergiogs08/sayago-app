@@ -4,6 +4,8 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awes
 
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar al subir a la rama publicada, si Vercel tiene compilaciones libres (`docs/PUBLICAR.md`). Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
+**Rediseño «Obsidiana editorial» terminado y sin publicar** (30/12/2026), en `claude/inspiring-darwin-8nmq92`. Qué cambia, pruebas y límites: `docs/AUDITORIA_REDISENO_2026-12-30.md`. Reglas de estilo: `docs/SISTEMA_DISENO.md`. Volver a la versión anterior: `docs/VOLVER_ATRAS.md`.
+
 ## Qué hace hoy
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.

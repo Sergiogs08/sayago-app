@@ -340,3 +340,15 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Entrenar es cerrar una sesión con al menos una serie.** Una sola regla, `entrenada`, para Hoy, Entreno, asistencia, «días sin entrenar», clientes, Radar y mensajes a varios. Quien abre el entreno sin querer lo cierra y puede empezarlo otra vez.
 - **Un día adelantado queda libre mientras el plan pida esa misma sesión.** Si después se aprueba otra rutina y ese día toca otra cosa, se le pide.
 - **Un peso que no cuadra se pregunta antes de guardarlo; una noche rara, después.** El peso mueve el ritmo y las calorías que se proponen, así que no llega a guardarse sin un «sí». El sueño solo orienta: se guarda y espera confirmación.
+
+## Rediseño (30/12/2026)
+- **Una mezcla y no una propuesta entera.** Composición de revista, materiales de máquina y cronógrafo solo donde se mide tiempo. `docs/propuestas/README.md`.
+- **La brasa es una por pantalla.** Si todo es naranja, nada manda. Por eso «Ya la he comido» va en marfil y «Empezar entreno», en brasa.
+- **El acento lo elige cada uno; el símbolo, no.** Con el azul puesto, la marca sigue siendo la misma.
+- **Los instrumentos no inventan.** Sin dato, la botella está vacía y la curva no sale. La onda de una nota de voz es la de su sonido; si no se puede leer, son marcas iguales.
+- **El 3D llega después de la pantalla.** Prepararlo ocupaba el móvil justo al pulsar «Empezar» y la pantalla se quedaba quieta. Ahora los mandos salen primero.
+- **La belleza no puede costar pasos.** Con la primera versión de la portada, marcar una comida pedía 464 px de desplazamiento. Se midió, se acortó y vuelve a 0.
+- **La revisión por enviar va sola y arriba.** Es lo único de Hoy con plazo.
+- **En el Radar, la cabecera ocupa un tercio.** El cumplimiento del equipo se ve de un vistazo, pero lo primero es la persona que espera.
+- **El objeto 3D acompaña.** No se lee, no se pulsa, no tapa texto y desaparece con los efectos apagados.
+- **Lo ya ganado se ve sin cobertura.** Las medallas conseguidas se guardan en el móvil; las que faltan, no.

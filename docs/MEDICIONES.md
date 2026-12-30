@@ -85,3 +85,43 @@ CPU cuatro veces más lenta, 390 px, mediana de 3. Nueva frente a `972d76b`.
 Lo que se guarda para funcionar sin cobertura pesa 1.859 KB por la red; antes, 5.183 KB. La primera carga pesa algo más: 519 KB frente a 462 KB.
 
 Tras 240 pantallas seguidas la memoria pasa de 10,2 a 11,4 MB en el asesorado y de 13,4 a 14,7 MB en el preparador, con los mismos nodos y escuchas (`tests/e2e/largo.mjs`).
+
+## Rediseño (30/12/2026)
+
+«Antes» es `2c277fc`. Mismas herramientas y mismos datos inventados. **No se ha medido a personas.**
+
+`node tools/medir/diario.mjs <url> antes|ahora`, a 390 px, un domingo con la revisión pendiente:
+
+| Tarea | Pulsaciones antes | Ahora | Desplazamiento antes | Ahora |
+|---|---|---|---|---|
+| Empezar el entreno | 1 | 1 | 0 px | 0 px |
+| Guardar una serie como la última | 1 | 1 | 0 px | 0 px |
+| Ver la próxima comida con cantidades | 1 | 1 | 74 px | 66 px |
+| Marcar una comida | 1 | 1 | 0 px | 0 px |
+| Anotar el peso | 3 | **2** | 0 px | **218 px** |
+| Peso, sueño, agua y pasos | 8 | **7** | 0 px | **542 px** |
+| Enviar la revisión con un comentario | 5 | 5 | 474 px | **356 px** |
+| Escribir al preparador | 1 | 1 | 55 px | 55 px |
+| Retomar un entreno tras cerrarse la app | 1 | 1 | 0 px | 0 px |
+
+Los registros piden una pulsación menos y un gesto de desplazamiento más: han crecido y la comida va siempre delante. Es el precio de la portada, y está medido para poder discutirlo.
+
+Preparador, con 30 asesorados inventados:
+
+| Tarea | Antes | Ahora |
+|---|---|---|
+| Responder 30 revisiones seguidas | 33 pulsaciones | 33 |
+| Repartir, escribir a varios y renovar planes | 5, 7 y 3 | 5, 7 y 3 |
+| Mirar la dieta de cinco personas seguidas | 15 | **5** (o la tecla J) |
+
+El objetivo de atender a 30 en el tiempo de 15 **sigue sin demostrarse**: solo se sabe con Sergio usándola.
+
+Carga, en un ordenador, a 390 px, sin red simulada, mediana de 5:
+
+| | Antes | Ahora |
+|---|---|---|
+| Primera carga, por la red | 557 KB | 572 KB |
+| Entrar y ver Hoy | 503 ms | 486 ms |
+| Cambiar de sección | 103 ms | 105 ms |
+| Saltos de diseño al entrar y recorrer (CLS) | 0,014 | 0,04 |
+| Pantalla parada al empezar el entreno, sin tarjeta gráfica | unos 2 s nada más pulsar | la pantalla sale entera en 0,13 s; el 3D se prepara después |
