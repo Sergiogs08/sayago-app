@@ -1,6 +1,6 @@
 # Entrega de la fase de excelencia
 
-30/12/2026. «Antes» es siempre la versión `972d76b`. Encargo: `docs/DIRECTIVA_EXCELENCIA.md`. Si está ya en la web pública lo dice `docs/PUBLICAR.md`.
+30/12/2026. «Antes» es siempre la versión `972d76b`. Encargo: `docs/DIRECTIVA_EXCELENCIA.md`. **Publicada** el 30/12/2026, versión `d487cb3`.
 
 ## 1. Resumen
 
@@ -85,6 +85,7 @@ Con el procesador cuatro veces más lento, a 390 px: entrar en la app cuesta 1,6
 | Unidad | 502 de 502 |
 | Con servidor y permisos | 68 de 68 |
 | Lecciones de Academy a 390 | 257 de 257, sin cambiar ninguno de los 7.104 datos |
+| 1.604 botones y campos pulsados uno a uno a 390 | Bien |
 | Quince escenarios de uso | Bien a 390 y 1440 |
 | 52 pantallas a 320, 390, 768 y 1440 | Bien |
 | 210 pantallas con letra grande, zoom y apaisado | Bien |
@@ -116,7 +117,7 @@ La prueba del descanso entre series falla si el ordenador va saturado, porque mi
 
 | Qué | Estado |
 |---|---|
-| Publicar | Autorizado el 30/12/2026 |
+| Publicar | Autorizado y hecho el 30/12/2026 |
 | Migración `directo` | Autorizada y aplicada el 30/12/2026 |
 | Repetidor de voz de pago | Pendiente |
 | Borrar `respaldo_20261229` | Pendiente. Es una copia de datos reales |

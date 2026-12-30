@@ -4,7 +4,7 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 ## Qué hay ahora publicado
 
-- Web: rama `claude/awesome-shannon-q0fj7m`, versión `972d76b`. Vercel publica sola cada vez que se sube a esa rama.
+- Web: rama `claude/awesome-shannon-q0fj7m`, versión `d487cb3`, publicada el 30/12/2026 a las 10:37 UTC con permiso de Sergio. Comprobado en la web real, sin entrar con ninguna cuenta: portada a 390 y 1440 sin errores y los 93 archivos del modo sin conexión. La anterior era `972d76b`.
 - Base real: 18 migraciones registradas. La última es `directo`, aplicada el 30/12/2026 con permiso de Sergio. No repetir.
 
 ## 1. La migración de «Ver juntos» (ya aplicada)
@@ -36,14 +36,14 @@ No se pierde ningún dato: por el canal no se guarda nada.
 
 ## 2. Publicar la web
 
-1. Comprobar que nadie ha subido nada a la rama publicada desde `972d76b`. Si lo ha hecho, traerlo antes a la rama de trabajo y repetir las pruebas.
+1. Comprobar que nadie ha subido nada a la rama publicada desde la última publicada. Si lo ha hecho, traerlo antes a la rama de trabajo y repetir las pruebas.
 2. `npm run build`, `npx vitest run` y `node tests/e2e/publicada.mjs` en verde.
 3. Subir la rama de trabajo a la publicada, sin forzar.
 4. Abrir la web publicada con una cuenta de prueba: entrar, abrir Hoy, Entreno, Nutrición y Mensajes, y como preparador Radar, una ficha y Planificar.
 
 Quien tenga la app instalada ve el aviso «Hay una versión nueva» y decide cuándo entrar. Nunca se recarga sola a mitad de una serie.
 
-**Límite de compilaciones.** El plan gratuito de Vercel admite un número limitado al día y cada subida a cualquier rama gasta una. El 30/12/2026 rechazó la de producción (`9b8ac1f`, `2a3f224`, `6fde73f`) con «build-rate-limit»: el código está en la rama, pero la web sigue en `972d76b` hasta que entre una nueva. Antes de publicar, no gastarlas: `vercel.json` ya apaga las de la rama de trabajo. «Subido» no es «publicado»: se comprueba en la web real.
+**Límite de compilaciones.** El plan gratuito de Vercel admite un número limitado al día y cada subida a cualquier rama gasta una. El 30/12/2026 rechazó la de producción (`9b8ac1f`, `2a3f224`, `6fde73f`) con «build-rate-limit»: entró media hora después, con `d487cb3`. Antes de publicar, no gastarlas: `vercel.json` ya apaga las de la rama de trabajo. «Subido» no es «publicado»: se comprueba en la web real.
 
 ## 3. Volver atrás
 
