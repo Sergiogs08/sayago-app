@@ -80,6 +80,12 @@ export const parcial = (s: { previstas: number; series: Record<string, { borrada
 // ——— Datos raros ———
 /** Horas de sueño que piden una segunda mirada: casi seguro un dedo de más, pero puede ser verdad */
 export const suenoRaro = (h: number, otros: number[] = []) => { if (h < 3 || h > 12) return true; if (otros.length < 5) return false; const v = [...otros].sort((a, b) => a - b), m = v[Math.floor(v.length / 2)]!; return Math.abs(h - m) > 4 }
+/** Un peso que no cuadra con los últimos: devuelve el de referencia para preguntar antes de guardarlo, o null si es normal. De un día a otro cabe un 5 %; tras semanas sin pesarse, más. */
+export function pesoDudoso(dias: Dia[], fecha: string, v: number): number | null {
+  const ps = pesos(dias.filter((d) => d.fecha < fecha)).slice(-5), u = ps.at(-1); if (!u) return null
+  const n = diasEntre(u.fecha, fecha); if (n > 180) return null
+  const m = [...ps].sort((a, b) => a.v - b.v)[Math.floor(ps.length / 2)]!.v; return Math.abs(v - m) > m * (0.05 + Math.max(0, n - 7) * 0.0015) ? m : null
+}
 const CONFIRMA = 'dato-sueno'
 /** «Sí, dormí eso»: se guarda aparte y el dato no se toca. Si luego lo cambia, hay que volver a confirmarlo. */
 export const confirmacion = (atletaId: string, fecha: string, at = new Date().toISOString()) => ({ id: `${atletaId}:${CONFIRMA}:${fecha}`, datos: { tareaId: CONFIRMA, periodo: fecha, hecha: true, at } })

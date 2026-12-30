@@ -63,7 +63,7 @@ export const PANTALLAS: Pantalla[] = [
   { id: 'dia', rol: 'atleta', t: 'Tu día', ir: '/dia', r: /^\/dia/, que: [
     ['css:nav a[aria-current], .tira-dias a[aria-current]', 'El día que estás completando. Los anteriores se pueden corregir.'],
     ['seccion:Agua', 'Suma cada vaso cuando lo bebas. Con el botón de menos se deshace.'],
-    ['seccion:Peso de hoy', 'En ayunas y después de ir al baño. Un solo dato dice poco: lo que cuenta es la media.'],
+    ['seccion:Peso de hoy', 'En ayunas y después de ir al baño. Un solo dato dice poco: lo que cuenta es la media. Si se aleja mucho de los últimos, te lo pregunta antes de guardarlo.'],
     ['seccion:Pasos', 'Los que marque tu móvil o tu reloj al acabar el día.'],
     ['seccion:Cardio', 'Las kilocalorías que marque la máquina o el reloj.'],
     ['css:.confirma', 'Has puesto unas horas muy fuera de lo normal. Se guardan igual; confírmalas o corrígelas.'],

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { adelanta, adelantados, adelanto, adherencia, avisos, sesionDeTurno, type Expediente } from '../src/dominio/analisis.ts'
 import { conBloque, notaNoCuadra, rutinaEn, semanasSinCuadrar, seriesDeNota } from '../src/dominio/bloque.ts'
 import { pilares } from '../src/dominio/pilares.ts'
-import { confirmacion, ejecucion, parcial, porConfirmar, semana, suenoRaro } from '../src/dominio/seguimiento.ts'
+import { confirmacion, ejecucion, parcial, pesoDudoso, porConfirmar, semana, suenoRaro } from '../src/dominio/seguimiento.ts'
 import { grupo } from '../src/dominio/varios.ts'
 import { validar } from '../src/dominio/validar.ts'
 import { control } from '../src/equipo/controlPlan.ts'
@@ -68,4 +68,11 @@ describe('una noche de 24 horas', () => {
     q.dias.at(-1)!.m = { sueno: Date.now() + 1e6 }; expect(porConfirmar(q, '2026-12-01', hoy)).toHaveLength(1); expect(q.dias.at(-1)!.sueno).toBe(24)
   })
   it('una noche corta o larga normal no molesta', () => { for (const h of [4.5, 6, 9, 10.5]) expect(suenoRaro(h, Array(10).fill(7.5))).toBe(false); for (const h of [0, 2, 14, 24]) expect(suenoRaro(h)).toBe(true) })
+})
+describe('un peso mal tecleado', () => {
+  const ds = (vs: (number | undefined)[], hace = 1) => vs.map((peso, i) => ({ fecha: new Date(Date.UTC(2026, 11, 30 - hace - i)).toISOString().slice(0, 10), comidas: {}, m: {}, ...(peso && { peso }) })).reverse() as unknown as Expediente['dias']
+  it('se pregunta antes de guardarlo: movería la media y el ritmo con el que se ajusta la dieta', () => { for (const v of [181.3, 18.3, 71.3, 91.3]) expect(pesoDudoso(ds([81.3, 81.5, 81.2]), hoy, v)).toBe(81.3) })
+  it('lo que cambia un cuerpo de un día a otro no molesta', () => { for (const v of [79, 80.1, 82.6, 84]) expect(pesoDudoso(ds([81.3, 81.5, 81.2]), hoy, v)).toBeNull() })
+  it('tras semanas sin pesarse hay más margen, y sin referencia no se pregunta', () => { expect(pesoDudoso(ds([81.3], 60), hoy, 76)).toBeNull(); expect(pesoDudoso(ds([81.3], 60), hoy, 181.3)).toBe(81.3); expect(pesoDudoso([], hoy, 181.3)).toBeNull(); expect(pesoDudoso(ds([81.3], 400), hoy, 60)).toBeNull() })
+  it('un error antiguo no hace dudar de un peso bueno, y corregir el de hoy no se compara consigo mismo', () => { expect(pesoDudoso(ds([181.3, 81.5, 81.2, 81.4]), hoy, 81.3)).toBeNull(); expect(pesoDudoso([...ds([81.3, 81.5]), ...ds([181.3], 0)], hoy, 81.2)).toBeNull() })
 })

@@ -67,7 +67,7 @@ export const INICIO: Curso = { id: 'inicio', t: 'La pantalla Hoy', s: 'Resolver 
   { id: 'peso', t: 'Pesarse correctamente', s: 'Condiciones, registro y lectura del dato.', desde: '/hoy', sale: ['/hoy', '/progreso/peso'], claves: 'peso bascula pesarme kilos corporal', pasos: [
     { t: 'Abre el registro de peso.', en: 'boton:Anotar: peso', haz: 'pulsa', hasta: 'campo:Peso' },
     { t: 'Introduce el valor de la báscula.', en: 'campo:Peso', haz: { escribe: '81.1' } },
-    { t: 'Guarda.', en: 'boton:Guardar', haz: 'pulsa' },
+    { t: 'Guarda.', pq: 'Si te equivocas al teclear y el peso se aleja mucho de los últimos, la app te lo pregunta antes de guardarlo.', en: 'boton:Guardar', haz: 'pulsa' },
     { t: 'Hoy pesas 900 g más que ayer, tras una cena salada. ¿Has ganado grasa?', pregunta: { op: ['Sí', 'No: es agua y contenido digestivo'], bien: 1, porque: 'La grasa no varía a ese ritmo. Por eso se compara la media semanal, no días sueltos.' } },
   ], criterio: 'Siempre igual: al levantarte, después de ir al baño, en ayunas y con la misma ropa.', error: 'Pesarse solo cuando se espera un buen dato.' },
 

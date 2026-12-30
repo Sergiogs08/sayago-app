@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { mediaMovil, pesos, signo } from '../dominio/analisis.ts'
 import { corta, DIAS, diaSemana, hoy, larga, num, sumar } from '../dominio/fechas.ts'
-import { anotado, APARTADOS, confirmacion, confirmado, ESCALAS, suenoRaro } from '../dominio/seguimiento.ts'
+import { anotado, APARTADOS, confirmacion, confirmado, ESCALAS, pesoDudoso, suenoRaro } from '../dominio/seguimiento.ts'
 import type { Dia, Diario } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import vacia from '../assets/agua/vacia.webp'
@@ -39,13 +39,16 @@ export function Agua({ fecha }: { fecha: string }) {
 }
 /** Peso del día frente a la media de la semana, que es lo que cuenta */
 export function Peso({ fecha, listo }: { fecha: string; listo?: () => void }) {
-  const { d, x } = useSujeto(), dd = x.dias.find((q) => q.fecha === fecha), [peso, pon] = useState<number | null>(null), md = mediaMovil(pesos(x.dias.filter((q) => q.fecha <= fecha))), m = md.at(-1), a = md.findLast((q) => q.fecha <= sumar(fecha, -7))
+  const { d, x } = useSujeto(), dd = x.dias.find((q) => q.fecha === fecha), [peso, pon_] = useState<number | null>(null), [duda, ponDuda] = useState<number | null>(null), pon = (n: Parameters<typeof pon_>[0]) => { ponDuda(null); pon_(n) }, md = mediaMovil(pesos(x.dias.filter((q) => q.fecha <= fecha))), m = md.at(-1), a = md.findLast((q) => q.fecha <= sumar(fecha, -7))
   const ult = dd?.peso ?? pesos(x.dias.filter((q) => q.fecha < fecha)).at(-1)?.v ?? null, v = peso ?? ult, hecho = !!dd?.peso && (peso === null || peso === dd.peso), mover = (n: number) => { sonar('rueda'); pon((a) => Math.max(25, Math.min(350, Math.round(((a ?? ult ?? 70) + n * 0.1) * 100) / 100))) }
+  // un dedo de más movería la media y el ritmo con el que se ajusta la dieta: se pregunta antes de guardarlo
+  const guarda = (seguro = false) => { const q = seguro ? null : pesoDudoso(x.dias, fecha, v!); if (q !== null) return ponDuda(q); sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => { pon(null); listo?.() }) }
   return <section className="peso-dia" aria-label={fecha === hoy() ? 'Peso de hoy' : 'Peso'}><header className="fila entre"><h2>{fecha === hoy() ? 'Peso de hoy' : 'Peso'}</h2>{hecho && <span className="pastilla bien">Anotado</span>}</header>
     <div className={'kg' + (peso === null && !dd?.peso ? ' tenue' : '')}><Mando nombre="Bajar peso" mover={() => mover(-1)} /><CifraGrande c="kg" nombre="Peso en kilos" v={v} unidad="kg" alCambiar={pon} /><Mando mas nombre="Subir peso" mover={() => mover(1)} /></div>
     <Regla v={v ?? 70} paso={0.1} mover={mover} />
     <p className="antes num">{dd?.peso && m && md.length > 3 ? `Media de la semana, ${num(m.v)} kg${a ? ` (${signo(m.v - a.v)})` : ''}` : hecho ? 'Mañana, a la misma hora' : ult && !dd?.peso ? `Tu último peso, ${num(ult)} kg. Al levantarte, tras ir al baño` : 'Al levantarte, tras ir al baño'}</p>
-    {!hecho && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => { sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => { pon(null); listo?.() }) }}>{v ? `Guardar ${num(v, 2)} kg` : 'Guardar'}</button>}</section>
+    {!hecho && duda !== null && <div className="confirma" role="alert"><p><b>¿{num(v!, 2)} kg?</b> Tu peso de estos días ronda los {num(duda)} kg.</p><div className="fila"><button type="button" className="boton chico" onClick={() => { pon(null); document.querySelector<HTMLInputElement>('.peso-dia input')?.focus() }}>Corregir</button><button type="button" className="boton chico" data-son="no" onClick={() => guarda(true)}>Sí, guardar</button></div></div>}
+    {!hecho && duda === null && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => guarda()}>{v ? `Guardar ${num(v, 2)} kg` : 'Guardar'}</button>}</section>
 }
 /** Una noche muy fuera de lo normal: se guarda tal cual y se pregunta. Hasta que se confirme no decide ninguna conclusión. */
 export function ConfirmaSueno({ dia, corrige }: { dia: Dia; corrige?: () => void }) {

@@ -32,6 +32,13 @@ await enCada('sueno', async ({ p, foto }) => {
   await p.getByRole('button', { name: 'Corregir' }).click(); await p.waitForFunction(() => location.pathname === '/dia'); await c.fill('7'); await c.blur(); await p.locator('.confirma').waitFor({ state: 'detached' }); await ve(p, '/seguimiento/recuperacion'); assert.equal((await p.locator('main header').innerText()).split('.')[0], antes.split('.')[0], 'corregido, la conclusión vuelve')
   await ve(p, '/dia'); await c.fill('24'); await c.blur(); await p.getByRole('button', { name: 'Sí, es correcto' }).click(); await p.locator('.confirma').waitFor({ state: 'detached' }); await ve(p, '/seguimiento/recuperacion'); assert.equal(await p.getByText('No está claro').count(), 0); await p.reload(); await p.locator('main h1').waitFor(); assert.equal(await p.locator('.confirma').count(), 0, 'la confirmación queda guardada')
 }, UNO)
+await enCada('peso', async ({ p, foto }) => {
+  // un dedo de más en la báscula: se pregunta antes de guardar, y lo normal se guarda sin preguntar
+  await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click(); await p.locator('.registros').waitFor(); await ve(p, '/dia'); const c = p.getByRole('textbox', { name: 'Peso en kilos' }), bien = p.locator('.peso-dia').getByText('Anotado')
+  await c.fill('181,3'); await p.getByRole('button', { name: /^Guardar 181,3/ }).click(); await p.getByText('¿181,3 kg?').waitFor(); await foto('peso'); assert.equal(await bien.count(), 0, 'no se guarda sin confirmar')
+  await p.getByRole('button', { name: 'Corregir' }).click(); await c.fill('81,2'); await p.getByRole('button', { name: /^Guardar 81,2/ }).click(); await bien.waitFor(); await p.reload(); await bien.waitFor()
+  await c.fill('181,3'); await p.getByRole('button', { name: /^Guardar 181,3/ }).click(); await p.getByRole('button', { name: 'Sí, guardar' }).click(); await bien.waitFor(); assert.match(await c.inputValue(), /^181[.,]3/)
+}, UNO)
 await enCada('nota', async ({ p, foto }) => {
   await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como preparador' }).click(); await p.locator('.nav').waitFor(); await ve(p, '/equipo/a01/rutina'); await p.getByRole('button', { name: /^Editar|^Cambiar la rutina|^Modificar/ }).first().click(); await p.locator('.con-camara .fila-boton').first().click()
   await p.getByLabel('Nota para el atleta').fill('Pausa abajo'); assert.equal(await p.getByText(/La nota habla de/).count(), 0); await p.getByLabel('Nota para el atleta').fill('TOP + 6 BACK-OFF'); await p.getByText(/La nota habla de 7 series/).waitFor(); await foto('nota')
