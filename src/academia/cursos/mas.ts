@@ -132,7 +132,7 @@ export const MAS: Record<string, Leccion[]> = {
     ] },
   ],
   progreso: [
-    { id: 'tu-patron', t: 'Lo que se repite en tus datos', s: 'Leer «Cómo respondes» sin sacar de más.', desde: '/seguimiento', sale: ['/seguimiento'], nivel: 2, claves: 'patron respondes responde repite tendencia conclusion', pasos: [
+    { id: 'tu-patron', t: 'Lo que se repite en tus datos', s: 'Leer «Cómo respondes» sin sacar de más.', desde: '/seguimiento/analisis', sale: ['/seguimiento'], nivel: 2, claves: 'patron respondes responde repite tendencia conclusion', pasos: [
       { t: 'Cada frase resume algo que se repite. Abre la primera.', en: 'boton:Dónde progresas más', haz: 'pulsa' },
       { t: 'Debajo dice con cuántos datos cuenta y qué puede engañar.', en: 'boton:Dónde progresas más' },
       { t: 'Una frase se apoya en tres sesiones. ¿Cambias algo?', pregunta: { op: ['Sí, enseguida', 'No: son pocos datos'], bien: 1, porque: 'Con tres datos, la casualidad pesa más que tú.' } },

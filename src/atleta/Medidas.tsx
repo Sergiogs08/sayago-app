@@ -12,6 +12,7 @@ import { Curva } from '../ui/Heroe.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { guardarMedida, idMedida } from './acciones.ts'
 import { desliza } from '../ui/movimiento.ts'
+import { SubVistas } from '../ui/Vistas.tsx'
 
 const Medir = lazy(() => import('../maniqui/Medir.tsx').then((m) => ({ default: m.Medir })))
 export const useBase = () => { const { base, soyPreparador } = useSujeto(); return soyPreparador ? base + '/seguimiento' : '/medidas' }
@@ -27,7 +28,7 @@ export function Medidas({ que }: { que?: string }) {
   if (que) return <Tomar key={que} que={que} />
   const q = cambioDe(x, sel), p = PUNTO.get(sel)!, oro = Object.fromEntries(zonaDe(sel).map((m) => [m, 1]))
   return <Lamina titulo="Medidas" alto={84} pose={x.medidas.length ? { giro: 0, y: 0.6, alto: 2.08, oro, anclas: true } : { giro: 0, y: 0.6, alto: 2.08 }} etiqueta="Tu cuerpo con lo que mide cada zona. Debajo está todo en una lista." sobre={<Cinta sel={sel} ponSel={ponSel} />}
-    portada={<><header><h1 className={q ? 'menor fila entre' : 'menor'}>{q ? <><span>{p.nombre}</span><span className="num fijo">{num(q.ultima.v)} <small className="suave">{p.u}</small></span></> : 'Tus medidas'}</h1><p className="suave">{q && <>{q.cambio === null ? '' : `${Math.abs(q.cambio) < 0.05 ? 'Igual que' : `${signo(q.cambio)} ${p.u} desde`} el ${corta(q.primera.fecha)}. `}</>}{!x.medidas.length ? 'Con una cinta y, si quieres, tres fotos. Son tu punto de partida: después verás cuánto cambia cada zona.' : c && (c.faltan > 1 ? `Siguiente control en ${c.faltan} días.` : cuando(c))}</p></header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
+    portada={<><SubVistas de="cuerpo" v="/medidas" /><header><h1 className={q ? 'menor fila entre' : 'menor'}>{q ? <><span>{p.nombre}</span><span className="num fijo">{num(q.ultima.v)} <small className="suave">{p.u}</small></span></> : 'Tus medidas'}</h1><p className="suave">{q && <>{q.cambio === null ? '' : `${Math.abs(q.cambio) < 0.05 ? 'Igual que' : `${signo(q.cambio)} ${p.u} desde`} el ${corta(q.primera.fecha)}. `}</>}{!x.medidas.length ? 'Con una cinta y, si quieres, tres fotos. Son tu punto de partida: después verás cuánto cambia cada zona.' : c && (c.faltan > 1 ? `Siguiente control en ${c.faltan} días.` : cuando(c))}</p></header><Link href="/medidas/nueva" className={'boton lleno' + (c && c.faltan <= 7 ? ' principal' : '')}>{x.medidas.some((m) => m.fecha === hoy()) ? 'Seguir con las de hoy' : 'Tomar medidas'}</Link></>}>
     <div className="pila ancha"><Evolucion sel={sel} ponSel={ponSel} /></div>
   </Lamina>
 }

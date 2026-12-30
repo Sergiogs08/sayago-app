@@ -50,7 +50,21 @@ export const DIARIO: Curso = { id: 'diario', t: 'Seguimiento diario', s: 'Regist
 ] }
 
 export const PROGRESO: Curso = { id: 'progreso', t: 'Progreso', s: 'Interpretar tendencias sin sacar conclusiones precipitadas.', rol: 'atleta', lecciones: [
-  { id: 'resumen-progreso', t: 'El resumen de progreso', s: 'Tendencias de fuerza, peso y cumplimiento.', desde: '/seguimiento', sale: ['/seguimiento'], claves: 'progreso resumen evolucion tendencia', pasos: [
+  { id: 'resumen-progreso', t: 'El resumen de progreso', s: 'Cuatro frases: cuerpo, rendimiento, adherencia y recuperación.', desde: '/seguimiento', sale: ['/seguimiento'], claves: 'progreso resumen evolucion pilares adherencia recuperacion rendimiento', pasos: [
+    { t: 'Cada pilar da su conclusión en una frase y, debajo, las cifras.', en: 'enlace:Evolución física' },
+    { t: 'Un punto naranja señala lo que conviene mirar. Abre la adherencia.', en: 'enlace:Adherencia', haz: 'pulsa', hasta: 'seccion:Cómo se calcula' },
+    { t: 'La cifra grande es de la última semana completa.', pq: 'La de ahora va en discontinuo: un martes nadie ha hecho aún los entrenos del viernes.', en: 'seccion:Semana a semana' },
+    { t: 'Es martes y llevas 1 de 4 entrenos. ¿Has bajado la adherencia?', pregunta: { op: ['Sí, un 75 %', 'No se sabe hasta que acabe la semana'], bien: 1, porque: 'Una semana empezada no se compara con una entera.' } },
+  ], criterio: 'Empieza por la frase. Baja al detalle solo si algo no te cuadra.' },
+
+  { id: 'recuperacion', t: 'Tu recuperación', s: 'Sueño y energía, sin sacar de más.', desde: '/seguimiento/recuperacion', sale: ['/seguimiento'], claves: 'recuperacion sueno dormir energia estres cansado descanso', pasos: [
+    { t: 'Compara tus dos últimas semanas con las cuatro anteriores.', en: 'css:main h1' },
+    { t: 'Semana a semana se ve si es algo puntual o si dura.', en: 'seccion:Semana a semana' },
+    { t: 'Has dormido mal dos noches. ¿Qué haces?', pregunta: { op: ['Bajar yo las series', 'Anotarlo y, si sigue, decírselo a mi preparador'], bien: 1, porque: 'Dos noches no son una tendencia. Los cambios del plan los decide tu preparador.' } },
+  ], criterio: 'Son sensaciones anotadas, no un diagnóstico. Con dolor o un cansancio que no se va, consulta a un profesional sanitario.' },
+
+  { id: 'analisis-completo', t: 'El análisis completo', s: 'Todas las curvas y qué fue cada semana.', desde: '/seguimiento', sale: ['/seguimiento'], nivel: 2, claves: 'analisis completo tendencias curvas semanas descarga vacaciones cero hueco', pasos: [
+    { t: 'Abre el análisis.', en: 'enlace:Ver análisis completo', haz: 'pulsa', hasta: 'boton:4' },
     { t: 'Reduce el periodo a 4 semanas.', en: 'boton:4', haz: 'pulsa' },
     { t: 'Y amplíalo a 12.', pq: 'Un periodo corto refleja el momento; uno largo, la dirección. Hay que mirar los dos.', en: 'boton:12', haz: 'pulsa' },
     { t: 'En 4 semanas la fuerza baja un 1 % y en 12 sube un 9 %. ¿Qué concluyes?', pregunta: { op: ['Estoy perdiendo fuerza', 'Avanzo, con una fase puntual de fatiga'], bien: 1, porque: 'La tendencia larga es positiva. Una caída pequeña al final de un bloque es habitual.' } },

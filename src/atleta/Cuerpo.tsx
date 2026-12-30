@@ -10,6 +10,7 @@ import { hoy, num } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS, type Musculo } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { Lamina } from '../ui/piezas.tsx'
+import { SubVistas } from '../ui/Vistas.tsx'
 import { sonar } from '../ui/sonido.ts'
 import { SeisSemanas } from '../progreso/SeisSemanas.tsx'
 
@@ -35,7 +36,7 @@ export function Cuerpo({ m }: { m?: string }) {
   }
   const reg = [...new Set(IDS_MUSCULO.map((q) => MUSCULOS[q].region))]
   return (
-    <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro }} alto={84} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<header><h1 className="medio">Volumen de la semana</h1><p className="linea-datos num"><span><b>{dorados(oro)}</b> de {IDS_MUSCULO.length} músculos con su trabajo hecho</span></p><p className="suave">Toca uno para verlo.</p></header>}>
+    <Lamina titulo="Cuerpo" pose={{ giro: 22, y: 0.6, alto: 2.08, oro }} alto={84} tocar={tocar} etiqueta="Figura con lo entrenado esta semana resaltado. Debajo está la misma información en una lista." portada={<header>{!base && <SubVistas de="fuerza" v="/cuerpo" />}<h1 className="medio">Volumen de la semana</h1><p className="linea-datos num"><span><b>{dorados(oro)}</b> de {IDS_MUSCULO.length} músculos con su trabajo hecho</span></p><p className="suave">Toca uno para verlo.</p></header>}>
       <div className="pila ancha">
         <Grafico que="volumen" />
         {reg.map((g) => <section key={g}><h2>{g}</h2><ul className="lista">{IDS_MUSCULO.filter((q) => MUSCULOS[q].region === g).map((q) => { const o = x.ficha.volumen[q], tope = Math.max(o?.[1] ?? 0, v[q], 1) * 1.15; return (

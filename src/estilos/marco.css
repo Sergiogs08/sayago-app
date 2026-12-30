@@ -50,3 +50,4 @@
 
 /* los extremos van en la misma línea que la pista: cinco sensaciones caben de un vistazo. Sin anotar, el tirador es un aro vacío */
 .escala10-pista { display: grid; grid-template-columns: 5.6ch minmax(0, 1fr) 8.6ch; align-items: center; gap: 10px; } .escala10-pista > :last-child { text-align: right; } .escala10[data-vacia] .linea-tiempo::-webkit-slider-thumb { background: var(--hoja); box-shadow: inset 0 0 0 2px var(--media); } .escala10[data-vacia] .linea-tiempo::-moz-range-thumb { background: var(--hoja); box-shadow: inset 0 0 0 2px var(--media); }
+@media (max-width: 340px) { .vistas a { padding-inline: 8px; } .app > .vistas { padding-inline: calc(var(--lado) - 8px); } }

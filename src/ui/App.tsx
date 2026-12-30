@@ -192,7 +192,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
         ) : (
           <Sujeto id={yo}>
             <Switch>
-              <Route path="/seguimiento"><Seguimiento /></Route>
+              <Route path="/seguimiento/:que?">{(p) => <Seguimiento que={p.que} />}</Route>
               <Route path="/arena/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Arena que={p.que} sub={p.sub} /></Suspense>}</Route>
               <Route path="/academia/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
               <Route path="/hoy"><Hoy /></Route>

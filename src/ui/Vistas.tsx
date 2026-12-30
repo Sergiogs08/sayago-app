@@ -15,13 +15,18 @@ export function Vistas({ nombre, op, v }: { nombre: string; op: readonly Vista[]
 type Seccion = { nombre: string; /** qué botón de la barra se enciende */ de: string; op: Vista[] }
 const ENTRENO: Seccion = { nombre: 'Apartados de Entreno', de: '/entreno', op: [{ ir: '/entreno', t: 'Rutina' }, { ir: '/progreso/historial', t: 'Sesiones' }, { ir: '/tecnica', t: 'Técnica' }] }
 const NUTRICION: Seccion = { nombre: 'Apartados de Nutrición', de: '/dieta', op: [{ ir: '/dieta', t: 'Comidas' }, { ir: '/dieta/semana', t: 'Semana' }, { ir: '/dieta/compra', t: 'Compra' }] }
-const PROGRESO: Seccion = { nombre: 'Apartados de Progreso', de: '/seguimiento', op: [{ ir: '/seguimiento', t: 'Resumen' }, { ir: '/progreso', t: 'Fuerza' }, { ir: '/progreso/peso', t: 'Peso' }, { ir: '/cuerpo', t: 'Músculos' }, { ir: '/medidas', t: 'Medidas' }, { ir: '/revision', t: 'Revisión' }] }
+const PROGRESO: Seccion = { nombre: 'Apartados de Progreso', de: '/seguimiento', op: [{ ir: '/seguimiento', t: 'Resumen' }, { ir: '/progreso/peso', t: 'Cuerpo' }, { ir: '/progreso', t: 'Fuerza' }, { ir: '/revision', t: 'Revisión' }] }
 const PLANIFICAR: Seccion = { nombre: 'Apartados de Planificar', de: '/planificar', op: [{ ir: '/planificar', t: 'Calendario' }, { ir: '/biblioteca', t: 'Biblioteca' }, { ir: '/equipo/nutricion', t: 'Nutrición' }, { ir: '/planificar/intervenciones', t: 'Cambios' }, { ir: '/estudio', t: 'Estudio', movil: true }] }
 /** Qué pestañas lleva una pantalla. Las de detalle (un músculo, una corrección) no llevan: tienen su propio «volver». */
 export function vistasDe(ruta: string, prep: boolean): (Seccion & { v: string }) | null {
   for (const s of prep ? [PLANIFICAR] : [ENTRENO, NUTRICION, PROGRESO]) { const q = s.op.find((o) => o.ir === ruta); if (q) return { ...s, v: q.ir } }
   if (prep) return null
-  if (ruta === '/progreso/comparar') return { ...PROGRESO, v: '/seguimiento' }
+  if (ruta === '/progreso/comparar' || /^\/seguimiento\/[^/]+$/.test(ruta)) return { ...PROGRESO, v: '/seguimiento' }
+  if (ruta === '/medidas') return { ...PROGRESO, v: '/progreso/peso' }
+  if (ruta === '/cuerpo') return { ...PROGRESO, v: '/progreso' }
   if (/^\/progreso\/[^/]+$/.test(ruta) && ruta !== '/progreso/logros') return { ...PROGRESO, v: '/progreso' }
   return null
 }
+/** Dos caras de un mismo apartado: peso y medidas, ejercicios y músculos */
+export const SUB = { cuerpo: [['/progreso/peso', 'Peso'], ['/medidas', 'Medidas']], fuerza: [['/progreso', 'Ejercicios'], ['/cuerpo', 'Músculos']] } as const
+export const SubVistas = ({ de, v }: { de: keyof typeof SUB; v: string }) => <nav className="sub-vistas" aria-label={de === 'cuerpo' ? 'Tu cuerpo' : 'Tu fuerza'}>{SUB[de].map(([ir, t]) => <Link key={ir} href={ir} aria-current={ir === v ? 'page' : undefined}>{t}</Link>)}</nav>

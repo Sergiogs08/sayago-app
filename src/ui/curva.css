@@ -7,3 +7,6 @@
 .curva-mini .barrita { fill: color-mix(in srgb, var(--media) 52%, transparent); } .curva-mini .barrita.ya { fill: var(--fuego); } .curva-mini .banda { fill: color-mix(in srgb, var(--tinta) 8%, transparent); }
 .curva-mini > p { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; min-height: 18px; white-space: nowrap; overflow: hidden; }
 .semanas-ver { display: flex; align-items: center; gap: 10px; } .semanas-ver .segmento { width: 212px; }
+.curva-mini .barrita.curso { fill: none; stroke: var(--media); stroke-width: 1.2; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; } .curva-mini .barrita.curso.ya { stroke: var(--fuego); } .curva-mini .barrita.hueca { opacity: 0.45; }
+.pilar-curvas { display: grid; gap: 14px; } .pilar-curvas h3 { margin: 0; }
+.curva-mini .linea.cola { stroke-dasharray: 2 4; opacity: 0.8; }

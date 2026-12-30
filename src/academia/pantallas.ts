@@ -68,8 +68,21 @@ export const PANTALLAS: Pantalla[] = [
     [['titulo:Cómo te encuentras', 'seccion:Calidad del sueño'], 'Cinco escalas de sensaciones. Sirven a tu preparador para interpretar el rendimiento de la semana.'],
   ] },
   { id: 'progreso', rol: 'atleta', t: 'Resumen de progreso', ir: '/seguimiento', r: /^\/seguimiento$/, que: [
-    ['css:.apertura', 'Cómo va la semana frente a lo previsto.'],
-    ['seccion:Tendencias', 'Peso, entrenos, series y esfuerzo, semana a semana. Elige cuántas semanas ver y toca una curva para leer su valor.'],
+    ['css:.apertura', 'En qué día de la semana estás y qué llevas. No se compara con semanas enteras.'],
+    ['enlace:Evolución física', 'Hacia dónde va tu peso y si es lo que busca tu plan. Lleva a tu peso y tus medidas.'],
+    ['enlace:Rendimiento', 'En cuántos ejercicios mejoras, te mantienes o bajas. Lleva a la curva de cada uno.'],
+    ['enlace:Adherencia', 'Lo que has hecho de lo previsto. Cada barra es una semana; la discontinua es la de ahora.'],
+    ['enlace:Recuperación', 'Tu sueño y tu energía de dos semanas, frente a las cuatro anteriores.'],
+    ['enlace:Ver análisis completo', 'Todas las curvas, la comparación de periodos y lo que se repite en tus datos.'],
+  ] },
+  { id: 'pilar', rol: 'atleta', t: 'Adherencia y recuperación', ir: '/seguimiento/adherencia', r: /^\/seguimiento\/(adherencia|recuperacion)$/, que: [
+    ['css:main h1', 'La conclusión y las cifras de las que sale.'],
+    ['seccion:Semana a semana', 'La cifra es de la última semana completa. La semana en curso va en trazo discontinuo. Toca una para ver si fue de descarga, de pausa o sin registros.'],
+    ['seccion:Cómo se calcula', 'Qué días cuentan y qué puede engañar.'],
+  ] },
+  { id: 'analisis', rol: 'atleta', t: 'Análisis completo', ir: '/seguimiento/analisis', r: /^\/seguimiento\/analisis$/, que: [
+    ['boton:8', 'Cuántas semanas quieres ver.'],
+    ['titulo:Evolución física', 'Las curvas van agrupadas en los cuatro pilares. Un hueco es que no hay registros; una barra a ras de suelo, un cero de verdad.'],
     ['enlace:Comparar dos periodos', 'Enfrenta dos etapas de la misma duración.'],
     ['seccion:Cómo respondes', 'Lo que se repite en tus registros. Cada frase dice con cuántos datos cuenta y qué puede engañar.'],
   ] },

@@ -13,6 +13,7 @@ import { FichaEjercicio } from '../progreso/Ejercicio.tsx'
 import { CabeceraLogros, Logros } from '../progreso/Logros.tsx'
 import { Barra, Fecha, Lamina, Segmento, Selector, type Punto } from '../ui/piezas.tsx'
 import { desliza } from '../ui/movimiento.ts'
+import { SubVistas } from '../ui/Vistas.tsx'
 
 type Vista = 'fuerza' | 'logros' | 'peso' | 'comparar' | 'historial'
 
@@ -35,7 +36,7 @@ export function Progreso({ que }: { que?: string }) {
   if (vista === 'logros' && !base) return <Redirect to="/arena" replace />
   if (vista === 'comparar') return <Lamina titulo="Progreso" ancho={1080}><div className="pila"><header><h1>Comparar periodos</h1></header><Comparar x={x} /></div></Lamina>
   return (
-    <Lamina titulo="Progreso" heroe={<>{cabeza}
+    <Lamina titulo="Progreso" heroe={<>{!base && (vista === 'peso' || (vista === 'fuerza' && ids.length > 0)) && <SubVistas de={vista === 'peso' ? 'cuerpo' : 'fuerza'} v={vista === 'peso' ? '/progreso/peso' : '/progreso'} />}{cabeza}
       {conCurva && p && <><Titular t={num(valor, dec)} como={(medias ?? ps.map((q) => q.v)).map((q) => num(q, dec)).reduce((a, q) => q.length > a.length ? q : a)} unidad={porReps ? 'reps' : 'kg'} alto={112} />
         <p className="heroe-pie num"><b className={dif > 0.05 && vista === 'fuerza' ? 'oro' : undefined}>{Math.abs(dif) < 0.05 ? 'Igual' : `${signo(dif, porReps ? 0 : 1)} ${u}`}</b> {k === 0 ? 'Tu primer registro' : `desde el ${corta(ps[0]!.fecha)}`}{vista === 'fuerza' && !porReps ? `. Máximo ${mitad((e) => e.fiable) ? 'estimado' : 'orientativo'}${cargaDe(x, ej).de(0) ? ', contando tu cuerpo' : ''}` : vista === 'peso' ? '. Media de siete días' : ''}</p>
         <Curva ps={ps} sel={k!} elegir={ponSel} nombre={vista === 'peso' ? 'peso' : ej?.nombre ?? ''} unidad={u} suave={medias} marcas={vista === 'fuerza'} /></>}
