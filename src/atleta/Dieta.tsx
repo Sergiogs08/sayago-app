@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'wouter'
-import { comido, dietaDe, dietaEn, extrasDe, itemsDe, macros, macrosDia, planDeHoy, rutinaVigente, tipoEn } from '../dominio/analisis.ts'
+import { comido, dietaDe, dietaEn, entrenada, extrasDe, itemsDe, macros, macrosDia, planDeHoy, rutinaVigente, tipoEn } from '../dominio/analisis.ts'
 import { enCocina } from '../dominio/compra.ts'
 import { horaYa, modoDia, tocaComer } from '../dominio/nutricion.ts'
 import { corta, DIAS, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
@@ -28,7 +28,7 @@ export function Dieta({ que }: { que?: string | undefined }) {
   const { d, x, soyPreparador } = useSujeto(), { avisar } = useMarco(), { sencilla } = useDetalle(), h = hoy(), [f, ponF] = useState(() => { const q = new URLSearchParams(location.search).get('dia'); return q && /^\d{4}-\d\d-\d\d$/.test(q) ? q : h })
   const [elegida, ponE] = useState<{ f: string; i: number } | null>(null), [apunta, ponAp] = useState<{ comidaId?: string; libre?: boolean; edita?: Extra } | null>(null), [ab, abrir] = useState<string | null>(null), [ver, ponVer] = useState<{ c: Comida; i: ItemDieta } | null>(null)
   const r = rutinaVigente(x, f), dt = dietaEn(x, f), dia = dt && dietaDe(dt.contenido, r, f), reg = x.dias.find((q) => q.fecha === f), hechas = reg?.comidas ?? {}, { total: lleva } = comido(x, f, d.alimentos)
-  const entreno = r && planDeHoy(r, f), movido = x.sesiones.findLast((s) => s.fecha === f && !s.traida), puede = !soyPreparador && f <= h, l = lunes(f), cuando = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : corta(f)
+  const entreno = r && planDeHoy(r, f), movido = x.sesiones.findLast((s) => s.fecha === f && !s.traida && (!s.fin || entrenada(s))), puede = !soyPreparador && f <= h, l = lunes(f), cuando = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : corta(f)
   const marcar = async (c: Comida) => { if (!puede) return; const si = !hechas[c.id]; if (!(await guardarDia(d, x, f, { comida: [c.id, si] }))) return; if (si) motor.destello(true); avisar(si ? `${c.nombre}, hecha` : `${c.nombre}, sin marcar`, { texto: 'Deshacer', hacer: () => void guardarDia(d, x, f, { comida: [c.id, !si] }) }) }
   const tira = <div className="tira-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => ponF(sumar(f, -7))}><Trazo n="atras" /></button>
     <div role="group" aria-label="Día de la semana">{DIAS.map((t, i) => { const q = sumar(l, i), z = x.dias.find((o) => o.fecha === q), pd = tipoEn(x, q), n = pd?.comidas.filter((c) => z?.comidas[c.id]).length ?? 0

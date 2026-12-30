@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
-import { enSemana, semanaDe } from '../dominio/analisis.ts'
+import { enSemana, entrenada, semanaDe } from '../dominio/analisis.ts'
 import { corta, hoy, num } from '../dominio/fechas.ts'
 import { decisiones } from '../dominio/decisiones.ts'
 import { prisa, PRISAS, type Pendiente } from '../dominio/pendientes.ts'
@@ -42,7 +42,7 @@ export function Centro() {
     e.preventDefault()
   }
   useEffect(() => { const f = (e: KeyboardEvent) => teclas.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
-  const gente = new Set(ps.map((p) => p.atletaId)).size, entrenan = d.atletas.filter((x) => enSemana(x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
+  const gente = new Set(ps.map((p) => p.atletaId)).size, entrenan = d.atletas.filter((x) => enSemana(x.sesiones, semanaDe(ref)).some(entrenada)).length
   const callados = d.clientes.filter((c) => !c.consiente)
   const j = useJornada(ref, d.usuario.id), revs = ps.filter((p) => p.clase === 'revision').length
   return <Lamina titulo="Radar" ancho={1760}><div className="centro-op" data-solo={solo || undefined}>

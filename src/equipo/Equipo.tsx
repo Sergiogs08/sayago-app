@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { explicar, llamar, servidor } from '../datos/servidor.ts'
-import { adherencia, avisos, enSemana, ritmoPeso, semanaDe, signo, type Expediente } from '../dominio/analisis.ts'
+import { adherencia, avisos, enSemana, entrenada, ritmoPeso, semanaDe, signo, type Expediente } from '../dominio/analisis.ts'
 import { finBloque } from '../dominio/bloque.ts'
 import { corta, hoy, hace, sumar } from '../dominio/fechas.ts'
 import { useMarco } from '../ui/contexto.tsx'
@@ -24,7 +24,7 @@ export function Equipo() {
   const xs = d.atletas.map((x) => { const p = suyos(x.id)[0], a = señalesUnicas(avisos(x, d.ejercicios, ref), suyos(x.id))[0]; return fila(x, p?.que ?? a?.titulo ?? '', p ? 1000 + p.urgencia : a ? 1 : 0, d.noLeidos(x.id), ref) })
   const lista = xs.filter(({x})=>normalizar(x.ficha.nombre).includes(normalizar(buscar))).sort((a, b) => COMPARA[orden](a, b) || a.x.ficha.nombre.localeCompare(b.x.ficha.nombre, 'es'))
   const [resp, ponResp] = useResponsable(d.modo)
-  const espera = d.clientes.filter((c) => !c.consiente), entrenan = xs.filter((q) => enSemana(q.x.sesiones, semanaDe(ref)).some((s) => s.fin)).length
+  const espera = d.clientes.filter((c) => !c.consiente), entrenan = xs.filter((q) => enSemana(q.x.sesiones, semanaDe(ref)).some(entrenada)).length
   const anular = async (i: Invitacion) => { try { await llamar('anular_invitacion', { invitacion: i.id }); otra(n + 1); avisar('Invitación anulada.') } catch (e) { avisar(explicar(e)) } }
   const cab = <header className="cab-pagina"><div><h1>{xs.length ? 'Clientes' : espera.length || invs.length ? 'Esperando a tus clientes' : 'Tu equipo empieza aquí'}</h1><p className="suave">{xs.length ? `${xs.length} ${xs.length === 1 ? 'atleta' : 'atletas'}. ${!entrenan ? 'Nadie ha entrenado todavía' : `${entrenan} ya ${entrenan === 1 ? 'ha entrenado' : 'han entrenado'}`} esta semana.` : espera.length || invs.length ? 'En cuanto entren y den su permiso, podrás prepararles la rutina y la dieta.' : 'Invita a tu primer cliente: recibirá un enlace para crear su cuenta.'}</p></div><div className="acciones-pagina"><button type="button" className={xs.length ? 'boton' : 'boton principal'} onClick={() => ponI(true)}>Invitar cliente</button></div></header>
   const vacio = !xs.length, dentro = <div className="pila ancha">
@@ -43,7 +43,7 @@ type Orden = 'atender' | 'nombre' | 'entreno' | 'cumple' | 'peso' | 'plan'
 const COLS: readonly [Orden, string][] = [['nombre', 'Nombre'], ['atender', 'Qué le pasa'], ['entreno', 'Último entreno'], ['cumple', 'Cumple'], ['peso', 'Peso por semana'], ['plan', 'Fin de rutina']]
 interface FilaCliente { x: Expediente; sin: number; que: string; peso: number; ult: string; pct: number | null; ritmo: number | null; fin: string | null; urge: boolean }
 const fila = (x: Expediente, que: string, peso: number, sin: number, ref: string): FilaCliente => { const r = x.rutina, fin = r?.hasta ?? (r && finBloque(r.contenido)) ?? null
-  return { x, sin, que, peso, ult: x.sesiones.filter((s) => s.fin).at(-1)?.fecha ?? '', pct: adherencia(x, ref)?.pct ?? null, ritmo: ritmoPeso(x, ref)?.pct ?? null, fin, urge: !r || (!!fin && fin <= sumar(ref, 7) && !x.siguiente) } }
+  return { x, sin, que, peso, ult: x.sesiones.filter(entrenada).at(-1)?.fecha ?? '', pct: adherencia(x, ref)?.pct ?? null, ritmo: ritmoPeso(x, ref)?.pct ?? null, fin, urge: !r || (!!fin && fin <= sumar(ref, 7) && !x.siguiente) } }
 /** De menos a más lo que pide atención; sin dato, al final */
 const COMPARA: Record<Orden, (a: FilaCliente, b: FilaCliente) => number> = { nombre: () => 0, atender: (a, b) => b.peso - a.peso, entreno: (a, b) => a.ult.localeCompare(b.ult), cumple: (a, b) => (a.pct ?? 999) - (b.pct ?? 999), peso: (a, b) => (a.ritmo ?? 999) - (b.ritmo ?? 999), plan: (a, b) => (a.x.rutina ? a.fin ?? '9' : '0').localeCompare(b.x.rutina ? b.fin ?? '9' : '0') }
 function Uno({ f: { x, sin, que, ult, pct, ritmo, fin, urge } }: { f: FilaCliente }) {

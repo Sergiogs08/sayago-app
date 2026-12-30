@@ -8,7 +8,7 @@ import { libres } from '../dominio/notas.ts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
-import { adherencia, adherenciaDieta, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
+import { adherencia, adherenciaDieta, entrenada, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hace, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { Objetivos, Progreso } from '../atleta/Progreso.tsx'
 import { Cuerpo } from '../atleta/Cuerpo.tsx'
@@ -69,7 +69,7 @@ export function Atleta({ id, que = '', sub }: { id: string; que?: string; sub?: 
 const hacia = (base: string, k: string) => k ? `${base}/${k}` : base
 /** En qué punto está, en una línea: fase, semana del bloque y último entreno */
 function enQueAnda(x: Expediente) {
-  const w = x.rutina && semanaBloque(x.rutina.contenido, hoy()), u = x.sesiones.filter((s) => s.fin).at(-1)
+  const w = x.rutina && semanaBloque(x.rutina.contenido, hoy()), u = x.sesiones.filter(entrenada).at(-1)
   return [x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1), w && !w.antes && !w.despues ? `semana ${w.k + 1} de ${w.n}` : '', u ? `entrenó ${hace(u.fecha)}` : 'sin entrenos todavía'].filter(Boolean).join(', ')
 }
 
@@ -85,7 +85,7 @@ function AlLado() {
 
 function Resumen() {
   // sin datos se dice una vez, arriba, y con lo que falta
-  const { d, x, base } = useSujeto(), ref = hoy(), f0 = useInforme(x), f = useMemo(() => f0.estado === 'sin-datos' ? { ...f0, senales: f0.senales.filter((q) => q.id !== 'faltan') } : f0, [f0]), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter((s) => s.fin).at(-1)
+  const { d, x, base } = useSujeto(), ref = hoy(), f0 = useInforme(x), f = useMemo(() => f0.estado === 'sin-datos' ? { ...f0, senales: f0.senales.filter((q) => q.id !== 'faltan') } : f0, [f0]), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter(entrenada).at(-1)
   const [nota, ponN] = useState(''), [k, semanas] = useState(1), l = sumar(lunes(ref), -7 * k), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto'), por = x.revisiones.find((r) => !x.respuestas.has(r.id))
   return (
     <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1320}>

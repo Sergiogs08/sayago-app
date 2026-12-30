@@ -1,9 +1,10 @@
 /* Lo que señaló la auditoría del 30/12/2026. Cada caso lleva los mismos datos que su archivo de pruebas. */
 import { describe, expect, it } from 'vitest'
-import { adelanta, adelantados, adelanto, adherencia, sesionDeTurno, type Expediente } from '../src/dominio/analisis.ts'
+import { adelanta, adelantados, adelanto, adherencia, avisos, sesionDeTurno, type Expediente } from '../src/dominio/analisis.ts'
 import { conBloque, notaNoCuadra, rutinaEn, semanasSinCuadrar, seriesDeNota } from '../src/dominio/bloque.ts'
 import { pilares } from '../src/dominio/pilares.ts'
 import { confirmacion, ejecucion, parcial, porConfirmar, semana, suenoRaro } from '../src/dominio/seguimiento.ts'
+import { grupo } from '../src/dominio/varios.ts'
 import { validar } from '../src/dominio/validar.ts'
 import { control } from '../src/equipo/controlPlan.ts'
 import type { Rutina } from '../src/dominio/tipos.ts'
@@ -25,6 +26,12 @@ describe('cumplir', () => {
   })
   it('una sesión adaptada por el preparador se mide con lo que pedía ese día', () => { const x = con([21], 1); x.sesiones[0]!.previstas = 1; expect(ejecucion(x, '2026-12-21', '2026-12-27').series).toEqual({ hechas: 1, previstas: 1 }); expect(parcial(x.sesiones[0]!)).toBeNull() })
   it('abrir y cerrar sin una serie no cuenta como entreno', () => { const x = con([21, 22], 0); expect(ejecucion(x, '2026-12-21', '2026-12-27')).toEqual({ sesiones: 0, dias: 0, series: null }); expect(adherencia(x, '2026-12-28', 7)!.hechas).toBe(0) })
+  it('una sesión vacía tampoco calla «lleva días sin entrenar» ni la quita de quien no ha entrenado', () => {
+    const x = (n: number) => { const q = con([21], 3), v = con([28], n).sesiones[0]!; return { ...q, sesiones: [...q.sesiones, { ...v, id: 'v' }], planes: [{ tipo: 'rutina', estado: 'activo', aprobado: '2026-11-02T10:00:00Z', contenido: rutina }], respuestas: new Map(), notas: [], tareas: [], objetivos: [], aplazadas: [] } as unknown as Expediente }
+    const sin = (q: Expediente) => avisos(q, new Map(), hoy).find((a) => a.clave === 'sin-entrenos')
+    expect(sin(x(0))?.detalle).toContain('Lleva 9 días'); expect(sin(x(1))).toBeUndefined()
+    expect(grupo([x(0)], 'sin-entrenar', hoy)).toHaveLength(1); expect(grupo([x(1)], 'sin-entrenar', hoy)).toHaveLength(0)
+  })
   it('cerrar con una serie de veintiuna es parcial', () => { const s = { ...con([21], 1).sesiones[0]!, previstas: 21 }; expect(parcial(s)).toEqual({ hechas: 1, previstas: 21 }) })
   it('ir a todo sin hacer las series no se cuenta como hecho', () => {
     const p = (n: number) => { const x = con([21, 22, 24, 26], n); return pilares({ ...x, ficha: { ...x.ficha, alta: '2026-12-21', servicio: 'entreno' } } as Expediente, new Map(), '2026-12-28').find((q) => q.id === 'adherencia')! }

@@ -1,4 +1,4 @@
-/* Lo que señaló la auditoría del 30/12/2026, en pantalla: entrenar en un día de descanso, adelantar una sesión, cerrar a medias, una noche de 24 h y la nota que no cuadra con la descarga.
+/* Lo que señaló la auditoría del 30/12/2026, en pantalla: entrenar en un día de descanso, adelantar una sesión, cerrar a medias o sin nada hecho, una noche de 24 h y la nota que no cuadra con la descarga.
    Uso: URL_APP=… node tests/e2e/auditoria.mjs */
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 const ve = async (p, r) => { await p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r); await p.waitForTimeout(400) }, dia = (n) => new Date(Date.UTC(2026, 11, 30 + n, 9)), UNO = { tres: false, tamanos: [[390, 844]] }
@@ -18,6 +18,13 @@ await enCada('adelantar', async ({ p, foto }) => {
   assert.match(await p.locator('.hoy-cab').innerText(), new RegExp(`${nombre}, a medias[\\s\\S]*1 de \\d+ series`))
   // ese día queda libre, y Hoy y Entreno proponen la siguiente
   let libre = false; for (let k = 1; k < 6 && !libre; k++) { await p.clock.setSystemTime(dia(n + k)); await p.reload(); await p.locator('.hoy-cab').waitFor(); libre = new RegExp(`${nombre} ya la hiciste antes`).test(await p.locator('.hoy-cab').innerText()) } assert.ok(libre, 'el día adelantado queda libre'); await foto('libre'); await ve(p, '/entreno'); assert.notEqual((await p.locator('main h1').first().innerText()).trim(), nombre)
+}, UNO)
+await enCada('vacia', async ({ p, foto }) => {
+  // abrir el entreno sin querer y cerrarlo sin una serie: ni es un entreno hecho ni impide empezarlo después
+  await p.clock.install({ time: dia(0) }); await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click(); await p.locator('.hoy-cab').waitFor(); const nombre = (await p.locator('.hoy-cab h1').innerText()).trim(), cuenta = () => p.getByText(/^\d+ de \d+ entrenos/).first().innerText(), antes = await cuenta(); await p.getByRole('button', { name: 'Empezar', exact: true }).click(); await p.locator('.losa').waitFor()
+  await p.getByRole('button', { name: 'Terminar entreno' }).click(); await p.getByRole('heading', { name: /^Te faltan/ }).waitFor(); await p.getByRole('button', { name: 'Terminar', exact: true }).click(); await p.waitForFunction(() => location.pathname === '/hoy'); await foto('vacia')
+  assert.equal((await p.locator('.hoy-cab h1').innerText()).trim(), nombre, 'no sale como hecho ni a medias'); assert.equal(await cuenta(), antes); await p.getByRole('button', { name: 'Empezar', exact: true }).click(); await p.locator('.losa').waitFor(); await serie(p, '20')
+  await p.getByRole('button', { name: 'Terminar entreno' }).click(); await p.getByRole('button', { name: 'Terminar', exact: true }).click(); await p.waitForFunction(() => location.pathname === '/hoy'); await celebra(p); await p.getByRole('heading', { name: `${nombre}, a medias` }).waitFor()
 }, UNO)
 await enCada('sueno', async ({ p, foto }) => {
   await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click(); await p.locator('.registros').waitFor(); await ve(p, '/seguimiento/recuperacion'); const antes = await p.locator('main header').innerText(); await ve(p, '/dia'); const c = p.locator('#sueno-hoy'); await c.fill('24'); await c.blur(); await p.getByText('¿24 h esta noche?').waitFor(); assert.equal(await c.inputValue(), '24')

@@ -5,7 +5,7 @@ import { horaYa, modoDia, tocaComer } from '../dominio/nutricion.ts'
 import { Link, useLocation } from 'wouter'
 import type { Almacen } from '../datos/almacen.ts'
 import { resumenItem, semanaBloque } from '../dominio/bloque.ts'
-import { adelantados, dietaDe, itemsDe, kilosDe, macros, marcasDe, minutosDe, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, sesionDeTurno, tareasDe, type Expediente } from '../dominio/analisis.ts'
+import { adelantados, dietaDe, entrenada, itemsDe, kilosDe, macros, marcasDe, minutosDe, periodoDe, planDeHoy, revisionPendiente, rutinaVigente, semanaDe, series, sesionDeTurno, tareasDe, type Expediente } from '../dominio/analisis.ts'
 import { aFecha, corta, DIAS, hoy, num, sumar } from '../dominio/fechas.ts'
 import { type Rutina, type Sesion, type Tarea } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
@@ -49,7 +49,7 @@ function Espera({ children }: { children: ReactNode }) {
 export function Hoy() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), f = hoy(), { pref, avisar } = useMarco(), { sencilla } = useDetalle()
   const r = x.rutina?.contenido ?? null, ya = adelantados(x), previsto = r && planDeHoy(r, f), dia = ya.has(f) ? null : previsto, ej = d.ejercicios, sem = r && semanaBloque(r, f)
-  const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && s.fin && s.diaId === dia?.id), ses = abierta ?? hecha
+  const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && entrenada(s) && s.diaId === dia?.id) /* cerrada sin una serie, se puede volver a empezar */, ses = abierta ?? hecha
   const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f), faltan = modoDia(x.dieta?.contenido, comidas) === 'cerrada' ? comidas?.comidas.filter((c) => !dd?.comidas[c.id]) ?? [] : [], sig = tocaComer(faltan, horaYa()), atras = faltan.slice(0, faltan.indexOf(sig!)).length, come = !x.dieta || modoDia(x.dieta.contenido, comidas) !== 'cerrada'
   const [campo,abrirCampo]=useState<Registro|null>(null), sumando=useRef(false)
   const agua=async()=>{
@@ -65,7 +65,7 @@ export function Hoy() {
   const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
   const [hora,reloj]=useState(()=>new Date().getHours())
   useEffect(()=>{const actualizar=()=>reloj(new Date().getHours()),t=setInterval(actualizar,60000);document.addEventListener('visibilitychange',actualizar);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',actualizar)}},[])
-  const completada=hecha??x.sesiones.findLast(s=>s.fecha===f&&s.fin)
+  const completada=hecha??x.sesiones.findLast(s=>s.fecha===f&&entrenada(s))
   const total = dia?.items.reduce((a, i) => a + i.series, 0) ?? 0
   const turno = r && sesionDeTurno(r, f, abierta?.diaId, hecha?.diaId, ya), proximo = turno?.cuando === 'proxima' ? { nombre: r!.dias.find((q) => q.id === turno.id)!.nombre, fecha: turno.fecha! } : null
   // lo que se anota hoy, en una sola lista: por la mañana manda cómo se ha dormido y el peso; después, la comida y el agua
@@ -132,7 +132,7 @@ function Logro({ s }: { s: Sesion & { id: string } }) {
 /** La semana y, debajo, lo que hay en el día elegido: de entrada, hoy */
 function Semana({ r, f, ses: hoyVa, comenzar }: { r: Rutina; f: string; ses: Sesion | undefined; comenzar: (item: string) => void }) {
   const { d, x } = useSujeto(), { pref } = useMarco(), ya = adelantados(x), l = semanaDe(f), { sencilla } = useDetalle(), [fecha, ver] = useState<string | null>(sencilla ? null : f)
-  const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: ya.has(q) ? null : planDeHoy(rutinaVigente(x, q) ?? r, q), antes: ya.has(q), ses: x.sesiones.filter((s) => s.fecha === q && s.fin).at(-1) } }), tocan = dias.filter((q) => q.plan || q.antes).length, { sesiones: van, dias: enDias } = ejecucion(x, l, sumar(l, 6))
+  const dias = Array.from({ length: 7 }, (_, i) => { const q = sumar(l, i); return { q, plan: ya.has(q) ? null : planDeHoy(rutinaVigente(x, q) ?? r, q), antes: ya.has(q), ses: x.sesiones.filter((s) => s.fecha === q && entrenada(s)).at(-1) } }), tocan = dias.filter((q) => q.plan || q.antes).length, { sesiones: van, dias: enDias } = ejecucion(x, l, sumar(l, 6))
   const { plan, ses, q: dia } = dias.find((q) => q.q === fecha) ?? dias.find((q) => q.q === f)!, abre = fecha !== null, esHoy = dia === f, va = esHoy ? hoyVa : undefined
   return <section className="pila junta">
     <div className="fila entre"><h2>Tu semana</h2><span className="chica suave num">{van} de {Math.max(tocan, van)} entrenos{van > enDias ? `, en ${enDias} ${enDias === 1 ? 'día' : 'días'}` : ''}</span></div>

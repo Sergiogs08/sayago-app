@@ -1,4 +1,4 @@
-import { adherencia, cargaDe, comido, diasFijos, evolucion, kilosDe, mediaMovil, pesos, series, textoSerie, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
+import { adherencia, cargaDe, comido, diasFijos, entrenada, evolucion, kilosDe, mediaMovil, pesos, series, textoSerie, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { modoDia, objetivo } from '../dominio/nutricion.ts'
 import { corta, DIAS, diaSemana, lunes, num, sumar } from '../dominio/fechas.ts'
 import { IDS_MUSCULO, MUSCULOS } from '../dominio/tipos.ts'
@@ -63,7 +63,7 @@ export function volumen(x: Expediente, ej: Ejercicios, hoy: string, n = 8): Dato
 export function equipo(xs: Expediente[], hoy: string, n = 6): Datos | null {
   const ss = semanas(hoy, n), de = xs.filter((x) => x.rutina).map((x) => ({ x, a: adherencia(x, hoy)?.pct ?? -1 })).sort((a, b) => a.a - b.a).slice(0, 12).reverse(); if (de.length < 2) return null
   return { titulo: 'Cómo va tu equipo', que: 'Entrenos hechos de los previstos', filas: de.map(({ x }) => x.ficha.nombre.split(' ')[0]!), cols: ss.map((l) => `semana del ${corta(l)}`), bajo: claros(ss.map((l) => corta(l)), 2), max: 100, leyenda: [[0, 'A medias'], [1, 'Todo hecho']],
-    celdas: de.map(({ x }) => { const prev = diasFijos(x.rutina!.contenido); return ss.map((l): Celda => { if (sumar(l, 7) <= x.ficha.alta) return { trozos: [], texto: 'Aún no era cliente' }; const h = x.sesiones.filter((s) => s.fin && s.fecha >= l && s.fecha < sumar(l, 7)).length, p = Math.min(100, (h / Math.max(1, prev)) * 100); return { trozos: [{ v: p, mat: p >= 99 ? 1 : 0 }], texto: `${h} de ${prev} entrenos` } }) }) }
+    celdas: de.map(({ x }) => { const prev = diasFijos(x.rutina!.contenido); return ss.map((l): Celda => { if (sumar(l, 7) <= x.ficha.alta) return { trozos: [], texto: 'Aún no era cliente' }; const h = x.sesiones.filter((s) => entrenada(s) && s.fecha >= l && s.fecha < sumar(l, 7)).length, p = Math.min(100, (h / Math.max(1, prev)) * 100); return { trozos: [{ v: p, mat: p >= 99 ? 1 : 0 }], texto: `${h} de ${prev} entrenos` } }) }) }
 }
 
 /** Agua de cada día frente al objetivo */

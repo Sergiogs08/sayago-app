@@ -188,6 +188,8 @@ const desdeCuando = (p: Plan) => { const a = iso(new Date(p.aprobado!)), b = p.t
 
 /** Abrir una sesión y cerrarla sin una sola serie no es entrenar. Las que trajo el preparador de sus hojas valen como están. */
 export const conAlgo = (s: Pick<Sesion, 'series' | 'traida'>) => !!s.traida || Object.values(s.series).some((q) => !q.borrada)
+/** Sesión cerrada y con algo hecho: lo que cuenta como haber entrenado, en toda la app */
+export const entrenada = (s: Pick<Sesion, 'fin' | 'series' | 'traida'>) => !!s.fin && conAlgo(s)
 /** Sesiones terminadas frente a previstas en los últimos `n` días completos. Los días de pausa no se le exigen; si en ellos entrena, suma. */
 export function adherencia(x: Expediente, ref: string, n = 28) {
   if (!x.rutina) return null
@@ -198,7 +200,7 @@ export function adherencia(x: Expediente, ref: string, n = 28) {
   if (d < 7) return null
   let pide = 0; for (let f = ini; f < ref; f = sumar(f, 1)) if (!enPausa(x, f)) pide += diasFijos(rutinaVigente(x, f)!) // cada día con la rutina que tenía entonces
   const prev = Math.round(pide / 7)
-  const hechas = x.sesiones.filter((s) => s.fecha >= ini && s.fecha < ref && s.fin && conAlgo(s)).length
+  const hechas = x.sesiones.filter((s) => s.fecha >= ini && s.fecha < ref && entrenada(s)).length
   return { hechas, previstas: prev, pct: prev ? Math.min(100, Math.round((hechas / prev) * 100)) : 0 }
 }
 
@@ -360,7 +362,7 @@ export const avisos = porFicha((x: Expediente, ej: Ejercicios, ref: string): Avi
   if (cuenta) add('molestia', 85, 'Cuenta una molestia', `«${cuenta.slice(0, 110)}»`, 'revisiones')
   else if (duele.length > 1) add('molestia', 66, 'Molestias varios días', `Las ha marcado ${duele.length} de los últimos 7 días${duele.at(-1)!.nota ? `. «${duele.at(-1)!.nota!.slice(0, 90)}»` : '.'}`, 'seguimiento')
   if (!x.rutina && x.ficha.servicio !== 'dieta') add('sin-plan', 60, 'Sin rutina activa', x.inicial?.enviada ? 'Ya ha respondido el cuestionario: tienes lo necesario para hacerla.' : 'Crea una rutina y apruébala para que pueda empezar.', 'rutina')
-  const ult = x.sesiones.filter((s) => s.fin).at(-1), sin = activos(diasEntre(ult?.fecha ?? plan1 ?? x.ficha.alta, ref))
+  const ult = x.sesiones.filter(entrenada).at(-1), sin = activos(diasEntre(ult?.fecha ?? plan1 ?? x.ficha.alta, ref))
   if (x.rutina && !parado && sin >= 6) add('sin-entrenos', 55 + Math.min(35, sin * 2), 'Sin entrenos', ult ? `Lleva ${sin} días sin registrar una sesión.` : `No ha registrado ninguna sesión en ${sin} días.`, 'historial')
   else {
     const ad = adherencia(x, ref, 21)
@@ -523,7 +525,7 @@ export const minutosDe = (items: { series: number; descanso: number }[]) => Math
 /** Días del plan que ya están hechos porque la persona adelantó su sesión y dijo que valía por la de ese día. Si después cambia la rutina y ese día toca otra, se le pide. */
 export const adelantados = (x: Pick<Expediente, 'cumplidas'> & Partial<Pick<Expediente, 'sesiones' | 'planes' | 'rutina'>>): ReadonlySet<string> => new Set([...(x.cumplidas?.values() ?? [])].filter((c) => c.tareaId === ADELANTA && c.hecha).map((c) => c.periodo).filter((f) => {
   if (!x.sesiones) return true
-  const r = rutinaVigente({ planes: x.planes ?? [], rutina: x.rutina ?? null }, f), toca = r && planDeHoy(r, f); return !!toca && x.sesiones.some((s) => s.fin && s.diaId === toca.id && s.fecha < f && s.fecha >= lunes(f) && conAlgo(s))
+  const r = rutinaVigente({ planes: x.planes ?? [], rutina: x.rutina ?? null }, f), toca = r && planDeHoy(r, f); return !!toca && x.sesiones.some((s) => entrenada(s) && s.diaId === toca.id && s.fecha < f && s.fecha >= lunes(f))
 }))
 const ADELANTA = 'adelanta'
 export const adelanto = (atletaId: string, fecha: string, vale: boolean, at = new Date().toISOString()) => ({ id: `${atletaId}:${ADELANTA}:${fecha}`, datos: { tareaId: ADELANTA, periodo: fecha, hecha: vale, at } })

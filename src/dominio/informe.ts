@@ -1,4 +1,4 @@
-import { adherencia, adherenciaDieta, entre, enSemana, nivelVolumen, porFicha, ritmoPeso, senalesFatiga, series, signo, tendencias, volumenHecho, type Alimentos, type Aviso, type Ejercicios, type Expediente } from './analisis.ts'
+import { adherencia, adherenciaDieta, entre, enSemana, entrenada, nivelVolumen, porFicha, ritmoPeso, senalesFatiga, series, signo, tendencias, volumenHecho, type Alimentos, type Aviso, type Ejercicios, type Expediente } from './analisis.ts'
 import { finBloque, notaNoCuadra, rutinaEn } from './bloque.ts'
 import { ajusteDieta } from './copiloto.ts'
 import { decisiones } from './decisiones.ts'
@@ -29,7 +29,7 @@ export const APLAZA: Record<string, string> = { estanca: 'estancamiento', caida:
 const y = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`, min = (s: string) => s[0]!.toLowerCase() + s.slice(1), mas = (n: number, u: string, p = u + 's') => `${n} ${n === 1 ? u : p}`
 /** Músculos fuera de su rango, con la media de las cuatro últimas semanas completas en las que se le esperaba */
 export function volumenFuera(x: Expediente, ej: Ejercicios, ref: string) {
-  const l = lunes(ref), ls = [1, 2, 3, 4].map((k) => sumar(l, -7 * k)).filter((q) => q >= lunes(x.ficha.alta) && !enPausa(x, q) && enSemana(x.sesiones, q).some((s) => s.fin)); if (ls.length < 2) return []
+  const l = lunes(ref), ls = [1, 2, 3, 4].map((k) => sumar(l, -7 * k)).filter((q) => q >= lunes(x.ficha.alta) && !enPausa(x, q) && enSemana(x.sesiones, q).some(entrenada)); if (ls.length < 2) return []
   const vs = ls.map((q) => volumenHecho(enSemana(x.sesiones, q).filter((s) => s.fin), ej))
   return IDS_MUSCULO.flatMap((m) => { const r = x.ficha.volumen[m]; if (!r) return []; const v = vs.reduce((a, q) => a + q[m], 0) / vs.length, n = nivelVolumen(v, r); return n === 'bajo' || n === 'nada' || n === 'alto' ? [{ m, v, rango: r, alto: n === 'alto', semanas: ls.length, falta: n === 'alto' ? v - r[1] : r[0] - v }] : [] }).sort((a, b) => b.falta / b.rango[1] - a.falta / a.rango[1])
 }
@@ -61,7 +61,7 @@ const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: s
   const senal = (id: string, tono: Tono, titulo: string, detalle: string, periodo: string, ir: Senal['ir']) => { const q = x.aplazadas.find((p) => p.clave === (APLAZA[id] ?? 'inf:' + id) && p.hasta >= ref); S.push({ id, tono, titulo, detalle: detalle.replace(/^\p{Ll}/u, (c) => c.toUpperCase()), periodo, ir, ...(q && { hasta: q.hasta }) }) }, propone = (id: string, area: Area, titulo: string, porque: string[], limite: string, ir: Propuesta['ir'], guia = id) => { const [minima, otras, dias, que] = GUIA[guia]!, espera = TOCA_PLAN.has(id) && curso; P.push({ id, area, titulo, porque, limite: espera ? `Ya hay un cambio en marcha (${min(espera.accion)}) que se revisa el ${corta(espera.fecha)}. Con otro encima no sabrás cuál ha funcionado. ${limite}` : limite, ir, minima, otras: espera ? [`Esperar al ${corta(espera.fecha)} antes de tocar nada`, ...otras] : otras, vuelve: { fecha: sumar(ref, dias), dias, que } }) }
   // un ajuste que aún no ha cumplido su plazo: lo que se proponga encima tiene que decirlo
   const curso = decisiones(x.notas).find((q) => !q.resultado && q.fecha > ref && /^Ajustar/.test(q.accion))
-  const d14 = entre(x.dias, sumar(ref, -13), ref), ss14 = entre(x.sesiones, sumar(ref, -13), ref).filter((s) => s.fin), q14 = ss14.flatMap(series)
+  const d14 = entre(x.dias, sumar(ref, -13), ref), ss14 = entre(x.sesiones, sumar(ref, -13), ref).filter(entrenada), q14 = ss14.flatMap(series)
   const cobertura = { peso: d14.filter((d) => d.peso !== undefined).length, diario: d14.filter((d) => d.sueno !== undefined || d.energia !== undefined).length, dieta: d14.filter((d) => d.dieta || Object.values(d.comidas).some(Boolean)).length, rir: q14.length ? Math.round((q14.filter((q) => q.rir !== null).length / q14.length) * 100) : null, sesiones: ss14.length }
 
   const rp = come ? ritmoPeso(x, ref) : null

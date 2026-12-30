@@ -1,4 +1,4 @@
-import { enSemana, revisionPendiente, type Expediente } from './analisis.ts'
+import { enSemana, entrenada, revisionPendiente, type Expediente } from './analisis.ts'
 import { finBloque } from './bloque.ts'
 import { DIAS, lunes, num, sumar } from './fechas.ts'
 import { enPausa } from './pausas.ts'
@@ -13,7 +13,7 @@ export const QUIENES: Record<Quienes, { t: string; /** punto de partida, para ca
   medidas: { t: 'Les tocan las medidas', texto: 'Hola, {nombre}. Te tocan las medidas. Apúntalas en la app cuando tengas un momento.' },
 }
 export function grupo(xs: Expediente[], q: Quienes, ref: string): Expediente[] {
-  const es = (x: Expediente) => q === 'todos' ? true : q === 'sin-entrenar' ? !!x.rutina && !enPausa(x, ref) && !enSemana(x.sesiones, lunes(ref)).some((s) => s.fin) : q === 'sin-revision' ? !enPausa(x, ref) && !!revisionPendiente(x, ref) : (proximoControl(x, ref)?.faltan ?? 1) <= 0
+  const es = (x: Expediente) => q === 'todos' ? true : q === 'sin-entrenar' ? !!x.rutina && !enPausa(x, ref) && !enSemana(x.sesiones, lunes(ref)).some(entrenada) : q === 'sin-revision' ? !enPausa(x, ref) && !!revisionPendiente(x, ref) : (proximoControl(x, ref)?.faltan ?? 1) <= 0
   return xs.filter(es).sort((a, b) => a.ficha.nombre.localeCompare(b.ficha.nombre, 'es'))
 }
 export const para = (texto: string, nombre: string) => texto.replaceAll('{nombre}', nombre.trim().split(/\s+/)[0] ?? '').trim()

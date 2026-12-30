@@ -1,4 +1,4 @@
-import type { Expediente } from './analisis.ts'
+import { entrenada, type Expediente } from './analisis.ts'
 import { DIAS, diaSemana, lunes, sumar } from './fechas.ts'
 import { MEMORIA } from './notas.ts'
 import { molestia } from './molestia.ts'
@@ -26,7 +26,7 @@ export function repetidas(x: Expediente, ref: string): Repetido[] {
   const largas = x.revisiones.slice(-12); for (const [t, z] of ZONAS) pon('mol:' + t, `Ha nombrado ${t} varias veces`, largas.filter((q) => z.test(llano(molestia(q.molestias)))).length, largas.length, 'revisiones', 0.25)
   // el día de la semana que se le escapa: esa sesión no aparece en toda la semana, no es que la cambie de día
   const ls = [1, 2, 3, 4, 5, 6].map((k) => sumar(lunes(ref), -7 * k)).filter((l) => l >= lunes(x.ficha.alta) && !Array.from({ length: 7 }, (_, i) => sumar(l, i)).some((f) => enPausa(x, f)) && l >= lunes((x.rutina?.aprobado ?? '9999').slice(0, 10)))
-  for (const d of x.rutina?.contenido.dias ?? []) if (d.dia && ls.length >= 4) pon('dia:' + d.dia, `Suele saltarse el entreno del ${DIAS[d.dia - 1]!.toLowerCase()}`, ls.filter((l) => !x.sesiones.some((s) => s.fin && s.diaId === d.id && s.fecha >= l && s.fecha <= sumar(l, 6))).length, ls.length, 'semanas')
+  for (const d of x.rutina?.contenido.dias ?? []) if (d.dia && ls.length >= 4) pon('dia:' + d.dia, `Suele saltarse el entreno del ${DIAS[d.dia - 1]!.toLowerCase()}`, ls.filter((l) => !x.sesiones.some((s) => entrenada(s) && s.diaId === d.id && s.fecha >= l && s.fecha <= sumar(l, 6))).length, ls.length, 'semanas')
   // el fin de semana frente a los demás días
   const ini = sumar(ref, -42), ds = x.dias.filter((q) => q.fecha >= ini && q.fecha < ref).flatMap((q) => { const v = dietaDia(x, q); return v ? [{ finde: diaSemana(q.fecha) > 5, bien: v === 'si' }] : [] }), a = ds.filter((q) => q.finde), b = ds.filter((q) => !q.finde), mal = a.filter((q) => !q.bien).length
   if (a.length >= 6 && b.length >= 12 && b.filter((q) => q.bien).length / b.length >= 0.75) pon('finde', 'La dieta se le va los fines de semana, no entre semana', mal, a.length, 'días de fin de semana')

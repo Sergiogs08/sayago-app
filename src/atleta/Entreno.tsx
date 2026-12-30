@@ -4,7 +4,7 @@ import {Maquina} from './Maquina.tsx'
 import { Guia } from '../ui/Guia.tsx'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'wouter'
-import { adelanta, adelantados, adelanto, cargaDe, kilosDe, marcasDe, mejorMarca, minutosDe, pesoRaro, propuesta, series, sesionDeTurno, superaMarca, textoSerie, ultimaVez, valoresSerie } from '../dominio/analisis.ts'
+import { adelanta, adelantados, adelanto, cargaDe, entrenada, kilosDe, marcasDe, mejorMarca, minutosDe, pesoRaro, propuesta, series, sesionDeTurno, superaMarca, textoSerie, ultimaVez, valoresSerie } from '../dominio/analisis.ts'
 import { itemEn, notaNoCuadra, objetivoSerie, papel, resumenFacil, resumenItem, rutinaEn, rutinaSemana, semanaBloque, seriesDe, TECNICAS, type Donde, type ItemSemana } from '../dominio/bloque.ts'
 import { Semanas, tituloSemana } from '../ui/Bloque.tsx'
 import { Mas, useDetalle } from '../ui/vista.tsx'
@@ -50,7 +50,7 @@ const cuandoToca = (f: string | undefined, id: string, r: Rutina) => { const n =
 
 export function Entreno() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), entera = x.rutina?.contenido, aqui = entera ? semanaBloque(entera, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), r = entera && rutinaSemana(entera, k), abierta = enCurso(x), otra = !!aqui && k !== aqui.k
-  const { pref } = useMarco(), { sencilla } = useDetalle(), hechaHoy = x.sesiones.findLast((s) => s.fecha === hoy() && s.fin)?.diaId, turno = entera ? sesionDeTurno(entera, hoy(), abierta?.diaId, hechaHoy, adelantados(x)) : null, [elegida, elige_] = useState<string | null>(null)
+  const { pref } = useMarco(), { sencilla } = useDetalle(), hechaHoy = x.sesiones.findLast((s) => s.fecha === hoy() && entrenada(s))?.diaId, turno = entera ? sesionDeTurno(entera, hoy(), abierta?.diaId, hechaHoy, adelantados(x)) : null, [elegida, elige_] = useState<string | null>(null)
   if (!r || !entera) return <Lamina titulo="Entreno" alto={40} toma={elige(['gimnasio'], { fecha: hoy(), persona: x.id })} portada={<header><h1>Sin rutina todavía</h1><p className="suave">Aparecerá aquí en cuanto tu preparador la apruebe. Llega el primer día sabiendo hacer los ejercicios.</p></header>}><Tecnica /></Lamina>
   const ab = elegida ?? turno?.id ?? null, ver = r.dias.find((q) => q.id === ab) ?? r.dias[0], esTurno = !elegida || elegida === turno?.id, esHoy = esTurno && turno?.cuando === 'hoy'
   // cuánto pesar, ya antes de empezar: según su última vez y solo con la sesión de hoy por hacer

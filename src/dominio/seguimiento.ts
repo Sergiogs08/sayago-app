@@ -1,4 +1,4 @@
-import { cercania, adherencia, conAlgo, entre, extrasDe, mediaMovil, pesos, rutinaVigente, tipoEn, type Expediente } from './analisis.ts'
+import { cercania, adherencia, entrenada, entre, extrasDe, mediaMovil, pesos, rutinaVigente, tipoEn, type Expediente } from './analisis.ts'
 import { diasEntre, hoy as deHoy, lunes, sumar } from './fechas.ts'
 import type { Dia, Diario, Foto3, Medida } from './tipos.ts'
 
@@ -70,7 +70,7 @@ export function dietaDia(x: Expediente, d: Dia): 'si' | 'parcial' | 'no' | null 
 }
 /** Lo que se ha entrenado entre dos fechas, en tres cuentas que no son la misma: sesiones cerradas, días con entreno y series. Las series se miden contra lo que pedía cada sesión registrada: una sesión adaptada no sale perdiendo, y las que faltan ya se ven en las sesiones. */
 export function ejecucion(x: Pick<Expediente, 'sesiones' | 'dias'>, desde: string, hasta: string) {
-  const ss = x.sesiones.filter((s) => s.fin && s.fecha >= desde && s.fecha <= hasta && conAlgo(s)), dias = new Set(ss.map((s) => s.fecha)), sueltos = x.dias.filter((d) => d.entreno && d.fecha >= desde && d.fecha <= hasta && !dias.has(d.fecha)).length, con = ss.filter((s) => s.previstas > 0)
+  const ss = x.sesiones.filter((s) => entrenada(s) && s.fecha >= desde && s.fecha <= hasta), dias = new Set(ss.map((s) => s.fecha)), sueltos = x.dias.filter((d) => d.entreno && d.fecha >= desde && d.fecha <= hasta && !dias.has(d.fecha)).length, con = ss.filter((s) => s.previstas > 0)
   const hechas = con.reduce((a, s) => a + Math.min(s.previstas, Object.values(s.series).filter((q) => !q.borrada).length), 0), previstas = con.reduce((a, s) => a + s.previstas, 0)
   return { sesiones: ss.length + sueltos, dias: dias.size + sueltos, series: previstas ? { hechas, previstas } : null }
 }
@@ -88,7 +88,7 @@ export const confirmado = (x: Pick<Expediente, 'cumplidas'>, d: Dia) => { const 
 export function porConfirmar(x: Pick<Expediente, 'cumplidas' | 'dias'>, desde: string, hasta: string): Dia[] {
   const ds = entre(x.dias, desde, hasta).filter((d) => d.sueno !== undefined); return ds.filter((d) => suenoRaro(d.sueno!, ds.filter((q) => q !== d).map((q) => q.sueno!)) && !confirmado(x, d))
 }
-export const entreno = (x: Expediente, f: string) => x.sesiones.some((s) => s.fin && s.fecha === f) || !!x.dias.find((d) => d.fecha === f)?.entreno
+export const entreno = (x: Expediente, f: string) => x.sesiones.some((s) => entrenada(s) && s.fecha === f) || !!x.dias.find((d) => d.fecha === f)?.entreno
 
 /** Resumen de una semana: lo que antes se copiaba a mano en el check-in */
 export function semana(x: Expediente, l: string) {
