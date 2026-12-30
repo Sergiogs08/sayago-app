@@ -10,7 +10,7 @@ import { useMarco, useSujeto } from '../ui/contexto.tsx'
 export function Medido({ q }: { q: Pick<Decision, 'semana'> }) {
   const { x, d } = useSujeto(), e = efecto(x, sumar(q.semana, 7), hoy(), d.ejercicios); if (!e) return <p className="suave chica">Aún no ha pasado una semana: es pronto para comparar.</p>
   const ls = lineas(e)
-  return <><table className="tabla antes-ahora"><thead><tr><th /><th>Antes</th><th>Después</th></tr></thead><tbody>{ls.map((l) => <tr key={l.t}><th scope="row">{l.t}</th><td>{l.antes}</td><td>{l.ahora}</td></tr>)}</tbody></table>
+  return <><table className="tabla antes-ahora"><thead><tr><th><span className="oculto">Dato</span></th><th>Antes</th><th>Después</th></tr></thead><tbody>{ls.map((l) => <tr key={l.t}><th scope="row">{l.t}</th><td>{l.antes}</td><td>{l.ahora}</td></tr>)}</tbody></table>
     <p className="suave chica">Hasta tres semanas a cada lado. Otros cambios y la vida diaria también influyen: no demuestra la causa. {e.limites.join(' ')}</p></>
 }
 export function Decisiones({ semana, semilla }: { semana: string; /** propuesta que se quiere anotar */ semilla?: { accion: string; motivo: string; dias?: number } | undefined }) {

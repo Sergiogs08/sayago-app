@@ -30,7 +30,7 @@ const cuantas = async (q, t, quien = '') => (await filas(q)).filter((f) => f.qui
 const espera = async (q, t, quien = '') => { for (let i = 0; i < 80; i++) { if (await cuantas(q, t, quien)) return; await q.p.waitForTimeout(150) } assert.fail(`no llega al Radar: ${t} ${quien}. Hay: ${JSON.stringify(await filas(q))}`) }
 const atiende = async (q, t, quien = 'Ana') => {
   await espera(q, t, quien); const fila = q.p.locator('.pendientes li').filter({ hasText: quien }).first()
-  if (q.p.viewportSize().width < 1100) { const mas = fila.getByRole('button', { name: /^Ver \d+ más/ }); if (!(await fila.locator('a').first().innerText()).includes(t)) { await mas.click(); return fila.locator('.resto a').filter({ hasText: t }).first().click() } return fila.locator('a').first().click() }
+  if (q.p.viewportSize().width < 1100) { const mas = fila.getByRole('button', { name: /^y \d+ más/ }); if (!(await fila.locator('a').first().innerText()).includes(t)) { await mas.click(); return fila.locator('.resto a').filter({ hasText: t }).first().click() } return fila.locator('a').first().click() }
   if (!(await fila.locator('a[aria-current]').count())) await fila.locator('a').click(); await q.p.locator('.panel h2').filter({ hasText: quien }).waitFor()
   const otra = q.p.locator('.panel-resto a').filter({ hasText: t }); if (await otra.count()) await otra.first().click(); else await q.p.locator('.panel-hacer .principal').click()
 }

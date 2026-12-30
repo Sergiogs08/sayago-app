@@ -34,7 +34,7 @@ const graba = async (q, boton, archivo = SERIE) => { const [e] = await Promise.a
 // El Radar agrupa por persona: se elige la fila y se abre lo suyo desde el panel
 const atiende = async (q, t, quien = 'Ana') => {
   const fila = q.p.locator('.pendientes li').filter({ hasText: quien }).first(); await q.p.waitForFunction(([t, w]) => [...document.querySelectorAll('.pendientes li')].some((e) => e.innerText.includes(w) && (e.innerText + (e.querySelector('.fijo')?.title ?? '')).includes(t)), [t, quien])
-  if (q.p.viewportSize().width < 1100) { const mas = fila.getByRole('button', { name: /^Ver \d+ más/ }); if (!(await fila.locator('a').first().innerText()).includes(t)) { await mas.click(); return fila.locator('.resto a').filter({ hasText: t }).first().click() } return fila.locator('a').first().click() }
+  if (q.p.viewportSize().width < 1100) { const mas = fila.getByRole('button', { name: /^y \d+ más/ }); if (!(await fila.locator('a').first().innerText()).includes(t)) { await mas.click(); return fila.locator('.resto a').filter({ hasText: t }).first().click() } return fila.locator('a').first().click() }
   if (!(await fila.locator('a[aria-current]').count())) await fila.locator('a').click(); await q.p.locator('.panel h2').filter({ hasText: quien }).waitFor()
   const otra = q.p.locator('.panel-resto a').filter({ hasText: t }); if (await otra.count()) await otra.first().click(); else await q.p.locator('.panel-hacer .principal').click()
 }
