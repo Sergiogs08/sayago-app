@@ -88,7 +88,7 @@ export const INICIO: Curso = { id: 'inicio', t: 'La pantalla Hoy', s: 'Resolver 
   { id: 'ver-otro-dia', t: 'Consultar otro día de la semana', s: 'Anticipar la sesión y su duración.', desde: '/hoy', sale: ['/hoy'], claves: 'otro dia semana manana que toca', pasos: [
     { t: 'Selecciona Pierna A.', en: 'boton:Pierna A', haz: 'pulsa' },
     { t: 'La lista inferior cambia a los ejercicios de ese día.', en: 'titulo:Pierna A' },
-    { t: 'Regresa a la sesión de hoy.', en: 'boton:Torso A. Hoy', haz: 'pulsa' },
+    { t: 'Regresa a la sesión de hoy.', en: 'css:.sg-cal [aria-current]', haz: 'pulsa' },
   ] },
 
   { id: 'ausencia', t: 'Comunicar una ausencia', s: 'Viaje, enfermedad o lesión.', desde: '/hoy', sale: ['/hoy'], claves: 'vacaciones viaje enfermo lesion pausa baja no puedo entrenar', pasos: [

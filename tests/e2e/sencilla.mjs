@@ -20,7 +20,7 @@ await enCada('descanso', async ({ p }) => {
   const D = (n) => new Date(Date.UTC(2026, 11, 30 + n, 9)); await p.clock.install({ time: D(0) }); await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click(); await p.locator('.hoy-cab').waitFor(); let hay = false
   for (let n = 1; n < 7 && !hay; n++) { await p.clock.setSystemTime(D(n)); await p.reload(); await p.locator('.hoy-cab').waitFor(); hay = /Hoy\s+descansas/i.test((await p.locator('.hoy-cab').innerText()).replace(/\s+/g, ' ')) }
   assert.ok(hay, 'hay un día de descanso en la semana')
-  const t = (await p.locator('.hoy-cab').innerText()).replace(/\s+/g, ' '), sig = t.match(/(?:Mañana, |Lo siguiente es )([^.,]+)/)?.[1]; assert.ok(sig, t); await ve(p, '/entreno'); const h = await p.locator('main h1').first().innerText(); assert.equal(h.trim().toLowerCase(), sig.trim().toLowerCase(), 'Hoy y Entreno proponen la misma sesión')
+  const t = (await p.locator('.hoy-cab').innerText()).replace(/\s+/g, ' '), sig = t.match(/(?:Mañana, |Lo siguiente es )([^.,]+)/)?.[1]; assert.ok(sig, t); await ve(p, '/entreno'); const h = (await p.locator('main h1').first().innerText()).replace(/\s+/g, ' '); assert.equal(h.trim().toLowerCase(), sig.trim().toLowerCase(), 'Hoy y Entreno proponen la misma sesión')
 }, { tres: false, tamanos: [[390, 844]] })
 await enCada('recomendada', async ({ p }) => {
   await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como preparador' }).click(); await p.locator('.nav').waitFor(); await ve(p, '/equipo/a01/ficha'); await p.getByLabel('De entrada ve').selectOption('completa'); await p.getByRole('button', { name: /^Guardar/ }).first().click(); await p.waitForTimeout(600)

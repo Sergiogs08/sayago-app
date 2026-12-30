@@ -9,7 +9,8 @@ export type Oro = NonNullable<Pose['oro']>
 export function Escena() {
   const [hay, pon] = useState(motor.pedida)
   // sin nadie que la mire no hay lienzo, ni memoria de vídeo, ni un solo fotograma. Se espera un poco: volver atrás no la recarga
-  useLayoutEffect(() => { let h = 0; motor.alPedir = (si) => { clearTimeout(h); if (si) pon(true); else h = window.setTimeout(() => pon(motor.pedida), 12000) }; if (motor.pedida) pon(true); return () => { clearTimeout(h); motor.alPedir = null } }, [])
+  // preparar el 3D ocupa el hilo principal: primero se pinta la pantalla nueva, con sus botones, y después aparece la figura
+  useLayoutEffect(() => { let h = 0; motor.alPedir = (si) => { clearTimeout(h); if (si) h = window.setTimeout(() => pon(true), 420); else h = window.setTimeout(() => pon(motor.pedida), 12000) }; if (motor.pedida) pon(true); return () => { clearTimeout(h); motor.alPedir = null } }, [])
   return <><div className="sala" aria-hidden="true" />{hay && <Lienzo />}</>
 }
 function Lienzo() {

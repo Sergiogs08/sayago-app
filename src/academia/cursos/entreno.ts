@@ -21,6 +21,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'Un dato mal apuntado se corrige sobre la propia serie. Ábrela.', en: 'boton:Editar serie 1', haz: 'pulsa', hasta: 'boton:Guardar' },
     { t: 'Cambia las repeticiones a 9.', en: 'campo:Repeticiones', haz: { escribe: '9' } },
     { t: 'Guarda la corrección.', en: 'boton:Guardar', haz: 'pulsa' },
+    { t: 'En la vista sencilla, lo menos usado está recogido. Ábrelo.', en: 'boton:Más de este ejercicio', haz: 'pulsa', opcional: true },
     { t: 'Consulta lo que hiciste en este ejercicio en sesiones anteriores.', en: 'boton:Otros días', haz: 'pulsa', hasta: 'boton:Cerrar' },
     { t: 'Cada fecha recoge sus series, con carga, repeticiones y RIR. Ciérralo.', en: 'boton:Cerrar', haz: 'pulsa' },
     { t: 'Al acabar el trabajo previsto, cierra la sesión.', pq: 'Puede cerrarse con series pendientes. Quedarán como no hechas, que también es información útil para tu preparador.', en: 'boton:Terminar entreno', haz: 'pulsa', hasta: 'boton:7' },
@@ -143,6 +144,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   ], criterio: 'El ardor muscular es esfuerzo. El dolor agudo o articular es motivo para parar. Si persiste, consulta a un profesional sanitario: la app no diagnostica.' },
 
   { id: 'maquina', t: 'Guardar los ajustes de una máquina', s: 'Asiento, agarre, posición y foto de referencia.', desde: '/hoy', previa: LISTO, sale: EN, claves: 'asiento agarre altura respaldo configurar maquina foto ajustes', pasos: [
+    { t: 'En la vista sencilla, lo menos usado está recogido. Ábrelo.', en: 'boton:Más de este ejercicio', haz: 'pulsa', opcional: true },
     { t: 'Abre los ajustes de la máquina.', en: 'boton:Ajustes y foto', haz: 'pulsa', hasta: 'campo:Asiento' },
     { t: 'Anota la posición del asiento.', en: 'campo:Asiento', haz: { escribe: 'Asiento 4' } },
     { t: 'Y el agarre.', en: 'campo:Agarre', haz: { escribe: 'Prono, índice en la marca' } },
@@ -150,6 +152,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   ], criterio: 'Un punto de asiento cambia el recorrido. Repetir los ajustes es condición para comparar cargas.', error: 'Incluir a otras personas en la foto de la máquina.' },
 
   { id: 'gimnasio', t: 'Entrenar en otro gimnasio', s: 'Conservar por separado los ajustes de cada sala.', desde: '/hoy', previa: LISTO, sale: EN, nivel: 2, claves: 'cambiar gimnasio otro gym viaje sala', pasos: [
+    { t: 'En la vista sencilla, lo menos usado está recogido. Ábrelo.', en: 'boton:Más de este ejercicio', haz: 'pulsa', opcional: true },
     { t: 'Indica en qué gimnasio estás.', en: 'campo:Gimnasio', haz: { elige: 'Segundo' } },
     { t: 'Cada gimnasio conserva sus propios ajustes de máquina. El historial de series sigue siendo común.', pq: 'Dos máquinas del mismo ejercicio pueden diferir mucho en palancas y rozamiento: 60 kg en una no son 60 kg en otra.' },
     { t: 'En la sala nueva mueves 10 kg menos en la prensa. ¿Has perdido fuerza?', pregunta: { op: ['Sí', 'No se puede saber', 'Es un error de registro'], bien: 1, porque: 'Cambia la máquina. La comparación solo es válida dentro de la misma.' } },
@@ -184,12 +187,14 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   ], criterio: 'Grábate con el mismo encuadre de la demostración y compara las dos imágenes.' },
 
   { id: 'otros-dias', t: 'Consultar sesiones anteriores', s: 'El historial del ejercicio sin salir de la serie.', desde: '/hoy', previa: LISTO, sale: EN, claves: 'historial anterior ultima vez cuanto levante otros dias', pasos: [
+    { t: 'En la vista sencilla, lo menos usado está recogido. Ábrelo.', en: 'boton:Más de este ejercicio', haz: 'pulsa', opcional: true },
     { t: 'Abre el historial del ejercicio.', en: 'boton:Otros días', haz: 'pulsa', hasta: 'boton:Cerrar' },
     { t: 'Compara series equivalentes: la primera con la primera, no con la última.', pq: 'La fatiga acumulada baja las repeticiones a lo largo de la sesión.', en: 'titulo:' },
     { t: 'Cierra y vuelve a la serie.', en: 'boton:Cerrar', haz: 'pulsa' },
   ], criterio: 'Fíjate en la tendencia de tres o cuatro sesiones, no en la última.' },
 
   { id: 'ghost', t: 'Supera tu marca, serie a serie', s: 'La serie de hoy frente a tu último o tu mejor día.', desde: '/hoy', previa: [...LISTO, ...pon('60', '8'), serie()], sale: EN, nivel: 2, claves: 'ghost fantasma mejor dia comparar', pasos: [
+    { t: 'En la vista sencilla, lo menos usado está recogido. Ábrelo.', en: 'boton:Más de este ejercicio', haz: 'pulsa', opcional: true },
     { t: 'Aquí se enfrenta tu registro anterior a la sesión de hoy.', en: ['titulo:Supera tu marca', 'titulo:Tú contra ti'] },
     { t: 'Cambia la referencia a tu mejor día.', en: 'boton:Mejor día', haz: 'pulsa' },
     { t: 'Te falta una repetición para igualarlo y ya estás en el RIR pautado. ¿La haces?', pregunta: { op: ['Sí', 'No'], bien: 1, porque: 'Manda la pauta. Superar un registro a costa del margen previsto altera la semana.' } },
@@ -203,6 +208,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
   ], criterio: 'Es una orientación calculada con lo que registras: si el RIR no es real, tampoco lo será el consejo.' },
 
   { id: 'camara', t: 'Contar repeticiones con la cámara', s: 'Cuándo usarla y cómo colocar el móvil.', desde: '/hoy', previa: LISTO, sale: EN, nivel: 3, claves: 'camara contar repeticiones recorrido medir', pasos: [
+    { t: 'En la vista sencilla, lo menos usado está recogido. Ábrelo.', en: 'boton:Más de este ejercicio', haz: 'pulsa', opcional: true },
     { t: 'En ejercicios compatibles, la cámara cuenta repeticiones y mide el recorrido de cada una.', pq: 'El análisis se hace en tu móvil. La imagen no se guarda ni se envía.', en: 'boton:Contar con la cámara' },
     { t: 'Coloca el móvil fijo, de lado, a la altura de la cadera y con el cuerpo entero dentro del encuadre.' },
     { t: 'Cuenta 9 y tú has hecho 10 completas. ¿Qué registras?', pregunta: { op: ['9', '10'], bien: 1, porque: 'La medición es una ayuda y puede fallar con mala luz o encuadre. Corrige el número antes de guardar.' } },
