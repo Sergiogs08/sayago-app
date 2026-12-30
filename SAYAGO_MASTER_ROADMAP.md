@@ -10,7 +10,7 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | | |
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
-| Publicado | `972d76b` en `claude/awesome-shannon-q0fj7m`. Lo de aquí **no está publicado** |
+| Publicado | `d487cb3` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 10:37 UTC. La anterior era `972d76b` |
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 13, hechas |
 | Próxima tarea | Fase 14: diez pasadas y entrega |
 

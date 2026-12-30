@@ -43,7 +43,7 @@ Son las condiciones del apartado 01 del plan. Una casilla se marca cuando la fun
 - [x] Diez ciclos de perfeccionamiento terminados: once, en `SAYAGO_MASTER_ROADMAP.md`, 30/12/2026
 - [x] Auditoría funcional y visual integral: `docs/ENTREGA.md`, 30/12/2026. Queda fuera lo que necesita un teléfono de verdad o permiso de Sergio
 
-Lo marcado está probado en local, con datos ficticios. Lo fechado el 30/12/2026 todavía no está publicado. Falta comprobarlo en móviles de verdad.
+Lo marcado está probado en local, con datos ficticios. Publicado el 30/12/2026. Falta comprobarlo en móviles de verdad.
 
 **Aplazado por una dependencia externa** (no cierra la puerta; su tutorial queda pendiente hasta que exista):
 
