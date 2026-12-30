@@ -1,3 +1,4 @@
+import { Firma } from '../ui/Isotipo.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -26,7 +27,7 @@ export default function Oficio() {
   const copiar = async () => { try { await navigator.clipboard.writeText(`${nombreMes(mes)[0]!.toUpperCase()}${nombreMes(mes).slice(1)}\n${frases.join('\n')}`); avisar('Resumen copiado.') } catch { avisar('El navegador no deja copiar.') } }
   const comparado = (v: number, w: number) => w || v ? `${nombreMes(mesAntes(mes), true)}, ${w}` : ''
   return <Lamina titulo="Estudio" ancho={1760}><div className="pila ancha">
-    <header><h1>Estudio</h1><p className="suave">{cola.length ? `${cola.length} ${cola.length === 1 ? 'serie espera' : 'series esperan'} tu corrección.` : 'No hay ninguna serie esperando.'}{seg.some((s) => s.estado === 'por-validar') ? ` Y ${seg.filter((s) => s.estado === 'por-validar').length === 1 ? 'una respuesta' : `${seg.filter((s) => s.estado === 'por-validar').length} respuestas`} por validar.` : ''}</p></header>
+    <header><Firma de="COACHING STUDIO" /><h1>Estudio</h1><p className="suave">{cola.length ? `${cola.length} ${cola.length === 1 ? 'serie espera' : 'series esperan'} tu corrección.` : 'No hay ninguna serie esperando.'}{seg.some((s) => s.estado === 'por-validar') ? ` Y ${seg.filter((s) => s.estado === 'por-validar').length === 1 ? 'una respuesta' : `${seg.filter((s) => s.estado === 'por-validar').length} respuestas`} por validar.` : ''}</p></header>
     <div className="dos par"><div className="pila ancha">
       {cola.length > 0 && <section className="pila junta"><h2>Por corregir</h2><ul className="tomas">{cola.map(({ t, x }) => <li key={t.id}><Link href={`/equipo/${x.id}/estudio/${t.id}`} className="serie-toma"><Mini t={t} /><b>{x.ficha.nombre}</b><span className="suave chica">{ej(t.ejercicioId)}, {hace(t.fecha)}</span></Link></li>)}</ul></section>}
       <section className="pila junta"><h2>En marcha</h2>{seg.length ? <ul className="lista">{(todos ? seg : seg.slice(0, 6)).map((s) => <Sigue key={s.c.id} s={s} ej={ej} recordar={() => ponR(s)} />)}</ul> : <p className="suave">Ninguna corrección abierta. Cuando envíes una, aquí verás si la ha abierto y si la ha vuelto a grabar.</p>}{seg.length > 6 && !todos && <button type="button" className="enlace" onClick={() => ponTodos(true)}>Ver las {seg.length}</button>}</section>

@@ -13,7 +13,7 @@ await enCada('dieta', async ({ p, foto }) => {
   await boton('Deshacer').click(); await boton(/^Pasta, /).waitFor(); assert.equal(await kcal(), antes)
   await boton(/^Pasta, /).click(); await boton('Hoy Arroz blanco').click(); await boton(/^Arroz blanco/).waitFor(); const conArroz = await kcal()
   // Marcar suma lo que ha comido de verdad y sobrevive a recargar
-  const suya = +(await p.locator('.toca .num').innerText()).match(/([\d.]+) kcal/)[1].replace('.', ''); await boton('Ya la he comido').click(); await p.getByText('Comida, hecha').waitFor(); assert.ok(Math.abs(conArroz - suya - await kcal()) <= 1); await p.waitForTimeout(300)
+  const suya = +(await p.locator('.toca p.num').innerText()).match(/([\d.]+) kcal/)[1].replace('.', ''); await boton('Ya la he comido').click(); await p.getByText('Comida, hecha').waitFor(); assert.ok(Math.abs(conArroz - suya - await kcal()) <= 1); await p.waitForTimeout(300)
   await p.reload(); await p.locator('.resto-dia').waitFor(); assert.ok(Math.abs(conArroz - suya - await kcal()) <= 1, 'no sobrevive a recargar'); await p.locator('.resto-dia .fila-boton').filter({ hasText: 'Comida' }).click(); await boton(/^Arroz blanco/).waitFor()
   // Con la vista sencilla no hay macros de entrada, pero siguen a un toque; los datos son los mismos
   await vista('sencilla'); await p.reload(); await p.locator('.resto-dia').waitFor(); assert.equal(await p.locator('.macros').count(), 0); await p.getByText('1 de 4 comidas').waitFor(); await boton(/^Calorías y macros/).click(); await p.locator('.macros').waitFor(); await foto('dieta-sencilla')

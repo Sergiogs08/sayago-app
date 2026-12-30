@@ -187,10 +187,10 @@ export class Almacen {
   private recien = new Map<string, { id: string; en: number }>()
   /** Un doble toque crea dos veces lo mismo con otro número: igual clase, persona y contenido en menos de un segundo. La segunda no entra. */
   private repetida(clase: Clase, id: string, atletaId: string | null, datos: unknown) {
-    if (this.registros.has(id)) return false // cambiar algo que ya existe no duplica nada
+    if (this.registros.has(id) || clase === 'sesion') return false // cambiar algo que ya existe no duplica nada, y un entreno que se cierra vacío se puede volver a abrir al momento (`empezar` ya evita abrir dos)
     const t = Date.now(), k = `${clase}|${atletaId}|${huella(datos)}`, a = this.recien.get(k)
     for (const [q, v] of this.recien) if (t - v.en > 1000) this.recien.delete(q)
-    if (a && a.id !== id && t - a.en < 1000) return true
+    if (a && a.id !== id && t - a.en < 800) return true
     this.recien.set(k, { id, en: t }); return false
   }
   guardar = <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K]) => this.repetida(clase, id, atletaId, datos) ? Promise.resolve(false) : this.ejecutar({ opId: nuevoId(), tipo: 'guardar', clase, id, atletaId, datos, at: Date.now() }).then((ok) => { if (!ok) this.recien.clear() /* no se guardó: se puede volver a intentar al momento */; return ok })

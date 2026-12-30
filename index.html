@@ -12,10 +12,12 @@
     <link rel="apple-touch-icon" href="/iconos/icono-180.png" />
     <title>SAYAGO</title>
     <script src="/tema.js"></script>
-    <style>html,body{background:#e9eaea;margin:0}html[data-tema=oscuro],html[data-tema=oscuro] body{background:#090a0c}</style>
+    <style>html,body{background:#e9eaea;margin:0}html[data-tema=oscuro],html[data-tema=oscuro] body{background:#090a0c}
+/* mientras llega la app, las dos piezas del símbolo encajan. Está dentro de #raiz: en cuanto hay algo que enseñar, desaparece; no hace esperar a nadie */
+.abre{position:fixed;inset:0;display:grid;place-items:center;color:#141619}html[data-tema=oscuro] .abre{color:#f5f3ee}.abre svg{width:84px;height:84px;overflow:visible}.abre path{animation:encaja .42s cubic-bezier(.2,.9,.25,1) both}.abre path+path{animation-name:encaja-2;fill:#ff641f}@keyframes encaja{from{transform:translate(-34px,-9px);opacity:0}}@keyframes encaja-2{from{transform:translate(34px,9px);opacity:0}}@media(prefers-reduced-motion:reduce){.abre path{animation:none}}</style>
   </head>
   <body>
-    <div id="raiz"></div>
+    <div id="raiz"><div class="abre" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="currentColor" d="M96 6 85.500 27H39L32.750 39.500H50.750L40.250 60.500H8.500L4 52 23.500 13 36 6Z"/><path d="M4 94 14.500 73H61L67.250 60.500H49.250L59.750 39.500H91.500L96 48 76.500 87 64 94Z"/></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

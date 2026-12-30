@@ -10,7 +10,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!maniqui/|rango/|vision/|assets/|figura/|foto/|comidas/|alimentos/).*)",
+      "source": "/((?!maniqui/|rango/|vision/|assets/|figura/|foto/|comidas/|alimentos/|medallas/|marca/).*)",
       "destination": "/index.html"
     }
   ],
@@ -96,6 +96,24 @@
     },
     {
       "source": "/comidas/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/medallas/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/marca/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

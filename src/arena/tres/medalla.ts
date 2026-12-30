@@ -26,6 +26,7 @@ export async function medallaReal(p: Pieza): Promise<T.Group> {
   const M = new T.MeshStandardMaterial({ color: col, roughness: ru, metalness: me }), V = fuego ? new T.MeshStandardMaterial({ color: '#ff5208', roughness: 0.35, metalness: 0.2, emissive: '#ff4a00', emissiveIntensity: 1.1 }) : new T.MeshStandardMaterial({ color: col, roughness: Math.max(0.12, ru - 0.06), metalness: me })
   const quita: T.Object3D[] = []; g.traverse((o) => { let q: T.Object3D | null = o; while (q && !/^c[\w%]/.test(q.name)) q = q.parent; if (q && q.name !== 'c' + n) quita.push(q); if (o instanceof T.Mesh) { const z = (o.material as T.MeshStandardMaterial).name; o.castShadow = o.receiveShadow = true; o.material = z.startsWith('esmalte') ? mat(fuego ? '#060607' : (o.material as T.MeshStandardMaterial).color, 0.5, 0) : z.startsWith('vivo') ? V : M } })
   for (const q of quita) q.parent?.remove(q)
+  g.rotation.x = Math.PI / 2 // el estudio trabaja con la z hacia arriba
   return junta(g, dorso(p, !fuego), p.firma ? firma(p.firma, V) : null)
 }
 export interface VistaMedalla { gira: () => boolean; suelta: () => void }
@@ -33,8 +34,8 @@ export interface VistaMedalla { gira: () => boolean; suelta: () => void }
 export async function vistaMedalla(lz: HTMLCanvasElement, p: Pieza): Promise<VistaMedalla> {
   const q = plato(lz, { luzAmbiente: 1.15 }), PI = Math.PI; let pieza: T.Group
   try { await document.fonts.load('700 semi-condensed 54px "Archivo Variable"').catch(() => {}); pieza = await medallaReal(p) } catch (e) { q.suelta(); throw e }
-  const { escena, camara } = q, eje = junta(pieza); escena.add(eje); camara.fov = 24; camara.position.set(0, 0, 5.4)
-  const sol = new T.DirectionalLight('#fff', 1.6); sol.position.set(2.4, 2.6, 4); const brasa = new T.PointLight('#ff6a2a', 9, 8); brasa.position.set(-2.4, -1.6, 1.6); escena.add(sol, brasa)
+  const { escena, camara } = q, eje = junta(pieza); escena.add(eje); q.alMedir(() => { camara.fov = 24 }); camara.position.set(0, 0, 5.4)
+  const sol = new T.DirectionalLight('#fff', 1.6); sol.position.set(2.4, 2.6, 4); const brasa = new T.PointLight('#ff6a2a', 2.2, 8); brasa.position.set(-2.4, -1.6, 1.6); escena.add(sol, brasa)
   let giro = q.quieto ? -0.35 : -PI * 1.6, alza = 0.14, meta: number | null = -0.35, v = 0, cogido = false, x0 = 0, y0 = 0, movio = 0, atras = false
   const pide = q.pide, dn = (e: PointerEvent) => { cogido = true; meta = null; v = 0; movio = 0; x0 = e.clientX; y0 = e.clientY; lz.setPointerCapture(e.pointerId) }, mv = (e: PointerEvent) => { if (!cogido) return; v = (e.clientX - x0) * 0.012; alza = Math.max(-0.5, Math.min(0.6, alza + (e.clientY - y0) * 0.004)); movio += Math.abs(e.clientX - x0); x0 = e.clientX; y0 = e.clientY; giro += v; pide() }
   const gira = () => { const k = Math.round((giro + 0.35) / PI) + 1; meta = k * PI - 0.35; atras = k % 2 !== 0; pide(); return atras }, up = () => { if (!cogido) return; cogido = false; if (movio < 6) lz.dispatchEvent(new CustomEvent('girada', { detail: gira() })); else pide() }

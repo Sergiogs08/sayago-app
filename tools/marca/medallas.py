@@ -5,8 +5,9 @@ import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from estudio import *
 from svgelements import Path
+import estudio
 ARG = sys.argv[1:]; D = json.load(open(ARG[0])); OUT = os.path.abspath(ARG[1]); QUE = ARG[2]; K, DE = (int(q) for q in (ARG[3] if len(ARG) > 3 else '0/1').split('/')); os.makedirs(OUT, exist_ok=True)
-neutro(); S.render.film_transparent = True; S.render.resolution_x = S.render.resolution_y = 384; S.cycles.samples = 72
+estudio.FINO = 2 if QUE == 'foto' else 0; neutro(); S.render.film_transparent = True; S.render.resolution_x = S.render.resolution_y = 384; S.cycles.samples = 72
 METAL = {'hierro': ('#6d727a', .42, 1.), 'bronce': ('#b06a35', .3, 1.), 'plata': ('#ccd1d8', .22, 1.), 'oro': ('#e8a63a', .2, 1.), 'fuego': ('#1b1d21', .26, .9)}
 # el esmalte dice la familia; el metal, el grado
 ESMALTE = {'semanas': '#0c1013', 'dias': '#0d1a22', 'racha': '#2a0c05', 'records': '#1c0f22', 'avance': '#0b1f1a', 'banca': '#14161a', 'jefes': '#26090c', 'temporadas': '#0a1a2c', 'revisiones': '#12202a', 'descargas': '#0c1230', 'saber': '#1f1a0a', 'tecnica': '#0a2020', 'objetivos': '#2a1206', 'anos': '#171326', 'firma': '#0c0d10'}
@@ -38,7 +39,7 @@ def corona(n, a, b, z0, z1, m, bi):
     return bisel(malla(n, vs, fs, m), bi, 4, 24)
 def glifo(d, m, esc, y, z, g=.047):
     """el trazo del dibujo, acuñado: tubo aplastado"""
-    c = bpy.data.curves.new('g', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = g; c.bevel_resolution = 3; c.materials.append(m)
+    c = bpy.data.curves.new('g', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = g; c.bevel_resolution = 1 + estudio.FINO; c.materials.append(m)
     subs = []
     for q in Path(d):
         n = type(q).__name__
@@ -52,7 +53,7 @@ def glifo(d, m, esc, y, z, g=.047):
         for a, b in zip(s.points, ps): a.co = ((b.x - 12) / 12 * esc, (12 - b.y) / 12 * esc, 0, 1)
     c.use_fill_caps = True; o = bpy.data.objects.new('glifo', c); C.objects.link(o); o.location = (0, y, z); o.scale = (1, 1, .62); return o
 def texto(t, m, tam, y, z, ancho):
-    d = bpy.data.curves.new('n', 'FONT'); d.body = t; d.font = bpy.data.fonts.load(LETRA['e'], check_existing=True); d.size = tam; d.extrude = .018; d.bevel_depth = .009; d.bevel_resolution = 2; d.align_x = 'CENTER'; d.materials.append(m); o = bpy.data.objects.new('cifra', d); C.objects.link(o); bpy.context.view_layer.update(); k = min(1, ancho / o.dimensions.x); o.scale = (k, k, 1); o.location = (0, y - tam * k * .36, z); return o
+    d = bpy.data.curves.new('n', 'FONT'); d.body = t; d.font = bpy.data.fonts.load(LETRA['e'], check_existing=True); d.size = tam; d.extrude = .018; d.bevel_depth = .009; d.bevel_resolution = estudio.FINO; d.resolution_u = 4 + 4 * estudio.FINO; d.align_x = 'CENTER'; d.materials.append(m); o = bpy.data.objects.new('cifra', d); C.objects.link(o); bpy.context.view_layer.update(); k = min(1, ancho / o.dimensions.x); o.scale = (k, k, 1); o.location = (0, y - tam * k * .36, z); return o
 def cuerpo(fa, m1, esm, m2, nom):
     p = forma(fa['forma']); redondo = lambda k: [(k * x / math.hypot(x, y), k * y / math.hypot(x, y)) for x, y in p]; q, r = (redondo(.79), redondo(.752)) if fa['forma'] == 'engranaje' else (encoge(p, .115), encoge(p, .15)); ob = [corona('borde', p, q, -.085, .085, m1, .022), corona('cordon', q, r, -.06, .055, m2, .01), prisma('campo', r, -.05, .025, esm, 0), prisma('dorso', redondo(.80) if fa['forma'] == 'engranaje' else encoge(p, .10), -.075, -.045, m1, .008)]
     RL = .60 if fa['forma'] in ('estrella', 'engranaje') else .68
@@ -87,7 +88,7 @@ else:
             bpy.context.view_layer.objects.active = os_[0]; bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); o = bpy.context.object; o.parent = None; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = n; o.data.name = n; return o
         for o in ob:
             w = o.matrix_world.copy(); o.parent = None; o.matrix_world = w
-        gl = [o for o, n in caras if o.name.startswith('glifo')]; junta(ob + gl, 'pieza')
-        for o, n in caras:
-            if not o.name.startswith('glifo') if n is not None and o.name in bpy.data.objects else False: junta([o], f'c{n}')
+        gl, ci = [o for o, n in caras if o.name.startswith('glifo')], [(o, n) for o, n in caras if not o.name.startswith('glifo')]
+        junta(ob + gl, 'pieza')
+        for o, n in ci: junta([o], f'c{n}')
         bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=f"{OUT}/{f['id']}.glb", export_format='GLB', use_selection=True, export_apply=True, export_texcoords=False, export_cameras=False, export_lights=False, export_animations=False); print('HECHO', f['id'], flush=True)

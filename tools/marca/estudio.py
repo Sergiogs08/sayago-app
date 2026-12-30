@@ -52,10 +52,11 @@ ISO = [(96, 6), (85.5, 27), (39, 27), (32.75, 39.5), (50.75, 39.5), (40.25, 60.5
 def iso(m1, m2, esp=.2, bi=.016, t=1.):
     p = [((x - 50) / 100 * t, (50 - y) / 100 * t) for x, y in ISO]; r = [(-x, -y) for x, y in p]; g = vacio(); a, b = prisma('i1', p, 0, esp, m1, bi), prisma('i2', r, 0, esp, m2, bi); a.parent = b.parent = g; return g
 def vacio(): o = bpy.data.objects.new('g', None); C.objects.link(o); return o
+FINO = 2 # curvas de las letras: para girarlas en el móvil basta con menos
 def letras(t, r, m, tam, alto=.012, z=0., abajo=False, sep=.16, l='a'):
     f = bpy.data.fonts.load(LETRA[l], check_existing=True); os_ = []
     for c in t:
-        d = bpy.data.curves.new('t', 'FONT'); d.body = c; d.font = f; d.size = tam; d.extrude = alto; d.bevel_depth = tam * .018; d.bevel_resolution = 2; d.align_x = 'CENTER'; d.materials.append(m); o = bpy.data.objects.new('t', d); C.objects.link(o); os_.append(o)
+        d = bpy.data.curves.new('t', 'FONT'); d.body = c; d.font = f; d.size = tam; d.extrude = alto; d.bevel_depth = tam * .018; d.bevel_resolution = FINO; d.resolution_u = 4 + 4 * FINO; d.align_x = 'CENTER'; d.materials.append(m); o = bpy.data.objects.new('t', d); C.objects.link(o); os_.append(o)
     bpy.context.view_layer.update(); an = [max(o.dimensions.x, tam * .28) + tam * sep for o in os_]; g = vacio()
     if r is None:
         x = -sum(an) / 2
@@ -106,6 +107,14 @@ def e_trofeo():
         x = i * .62; prisma('l', [(x - .22, 3.1), (x + .22, 3.1), (x + .22, 3.32), (x - .22, 3.32)], 0, 5, lama, .02)
     for s in (-1, 1): prisma('t', [(s * 2.02 - .02, 2.9), (s * 2.02 + .02, 2.9), (s * 2.02 + .02, 2.94), (s * 2.02 - .02, 2.94)], 0, 5, tira)
     camara((0, -7.2, 1.35), (0, 0, .82), 92, 5, (0, -.2, 1.1))
+def e_peana():
+    """la sala del museo, con la peana vacía: la pieza la pone la app encima"""
+    mundo('#0b0e13', .3); luz(-2.2, -2.8, 4.4, 300, 0, 0, .9, '#eef3ff', 1.2, 1.2); luz(2.8, 1.4, 2.2, 220, 0, 0, 1, '#ff7a35', .4, 3); luz(0, 2.6, 4.2, 240, 0, 0, 1, '#dbe6ff', 3, .4); suelo(mat('piso', '#08090b', .2, .2, grano=.1, esc=120)); base = mat('obs', '#0d0e11', .1, .2, grano=.05, esc=20, capa=.5); hx = lambda r: [(r * math.cos(i * math.pi / 3), r * math.sin(i * math.pi / 3)) for i in range(6)]
+    prisma('b1', hx(.92), 0, .12, base, .02); prisma('b2', hx(.74), .12, .82, base, .025); a = prisma('an', hx(.77), .82, .85, fuego, .006); prisma('b3', hx(.8), .85, .93, base, .02); g = iso(plata, fuego, .03, .006, .26); g.rotation_euler = (math.radians(90), 0, 0); g.location = (0, -.74 * math.cos(math.pi / 6) + .004, .47)
+    lama = mat('lama', '#0e1013', .4, .45); tira = mat('tira', '#ff5a16', 0, .5, em=('#ff5a16', 7))
+    for i in range(-7, 8): x = i * .62; prisma('l', [(x - .22, 3.1), (x + .22, 3.1), (x + .22, 3.32), (x - .22, 3.32)], 0, 5, lama, .02)
+    for s in (-1, 1): prisma('t', [(s * 2.02 - .02, 2.9), (s * 2.02 + .02, 2.9), (s * 2.02 + .02, 2.94), (s * 2.02 - .02, 2.94)], 0, 5, tira)
+    camara((0, -7.6, 1.75), (0, 0, 1.18), 66, 5.6, (0, -.6, 1))
 def e_objetivo():
     """un trofeo en el suelo del gimnasio, con magnesio"""
     estudio(1.0); suelo(); trofeo(0); d = disco(.9, .2); d.rotation_euler = (math.radians(74), 0, math.radians(-38)); d.location = (1.35, 1.5, .84); camara((-1.5, -6.0, .95), (.18, 0, .78), 60, 3.2, (0, -.2, 1))

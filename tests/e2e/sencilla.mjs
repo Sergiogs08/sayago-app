@@ -18,7 +18,7 @@ await enCada('vista', async ({ p, foto }) => {
 await enCada('descanso', async ({ p }) => {
   // la demostración siempre siembra un día de entreno: se siembra hoy y se abre en los días siguientes hasta dar con uno de descanso
   const D = (n) => new Date(Date.UTC(2026, 11, 30 + n, 9)); await p.clock.install({ time: D(0) }); await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click(); await p.locator('.hoy-cab').waitFor(); let hay = false
-  for (let n = 1; n < 7 && !hay; n++) { await p.clock.setSystemTime(D(n)); await p.reload(); await p.locator('.hoy-cab').waitFor(); hay = /Hoy descansas/.test(await p.locator('.hoy-cab').innerText()) }
+  for (let n = 1; n < 7 && !hay; n++) { await p.clock.setSystemTime(D(n)); await p.reload(); await p.locator('.hoy-cab').waitFor(); hay = /Hoy descansas/i.test(await p.locator('.hoy-cab').innerText()) }
   assert.ok(hay, 'hay un día de descanso en la semana')
   const t = await p.locator('.hoy-cab').innerText(), sig = t.match(/(?:Mañana, |Lo siguiente es )([^.,]+)/)?.[1]; assert.ok(sig, t); await ve(p, '/entreno'); const h = await p.locator('main h1').first().innerText(); assert.equal(h.trim(), sig.trim(), 'Hoy y Entreno proponen la misma sesión')
 }, { tres: false, tamanos: [[390, 844]] })

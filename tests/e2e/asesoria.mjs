@@ -73,7 +73,7 @@ try {
   await c.p.getByRole('button', { name: 'Añadir objetivo' }).click(); await c.p.getByLabel('Kilos').fill('60'); await c.p.getByRole('button', { name: 'Guardar objetivo' }).click()
   await ir(a, 'Hoy'); await a.p.getByRole('checkbox', { name: 'Grabar la sentadilla de lado' }).click(); await c.p.getByText('Hecha', { exact: true }).waitFor(); await c.foto('tareas'); await a.foto('hoy'); paso('tarea asignada, cumplida y vista; objetivo')
   // Registro sin conexión
-  await a.p.getByRole('button', { name: 'Empezar' }).click(); await a.p.locator('.losa').waitFor(); await a.ctx.setOffline(true)
+  await a.p.getByRole('button', { name: 'Empezar entreno' }).click(); await a.p.locator('.losa').waitFor(); await a.ctx.setOffline(true)
   await a.p.getByRole('textbox', { name: 'Kilos' }).fill('40'); await a.p.getByRole('textbox', { name: 'Repeticiones' }).fill('8'); await a.p.locator('.cab').click(); await a.p.locator('.guarda-rir .pide').first().click(); await a.p.locator('.series .hecha').waitFor(); await a.foto('serie')
   await a.p.waitForTimeout(400); assert.ok(!(await local(c)).includes('"kg":40')); await a.ctx.setOffline(false)
   await a.p.getByRole('button', { name: 'Terminar entreno' }).click(); await a.p.getByRole('button', { name: '7', exact: true }).click(); await a.p.getByRole('button', { name: 'Terminar', exact: true }).click()

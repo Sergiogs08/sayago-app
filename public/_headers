@@ -16,3 +16,7 @@
   Cache-Control: public, max-age=604800
 /comidas/*
   Cache-Control: public, max-age=604800
+/medallas/*
+  Cache-Control: public, max-age=604800
+/marca/*
+  Cache-Control: public, max-age=604800

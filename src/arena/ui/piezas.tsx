@@ -33,7 +33,7 @@ export const fotoMedalla = (p: Pieza) => p.foto && `/medallas/${VER_MEDALLA}/${p
 /** Medalla en pequeño: su foto. La que falta por ganar se ve apagada, con su forma y su dibujo. La firma de cada preparador se graba encima. Si la foto no llega, se forja en el móvil. */
 export function Medallon({ p, ya = true, t = 96 }: { p: Pieza; ya?: boolean; t?: number }) {
   const [falla, ponF] = useState(''), u = fotoMedalla(p); if (!u || falla === u) return <MedallonGrabado p={p} ya={ya} t={t} />
-  return <span className={'medallon foto ' + p.forma} data-metal={ya ? p.metal : 'sin'} style={{ width: t, height: t }} aria-hidden="true"><img src={u} alt="" width={t} height={t} loading="lazy" decoding="async" draggable={false} onError={() => ponF(u)} />{p.firma && <svg className="firma-metal" viewBox="0 0 300 120"><path d={p.firma} /></svg>}</span>
+  return <span className={'medallon med-foto ' + p.forma} data-metal={ya ? p.metal : 'sin'} style={{ width: t, height: t }} aria-hidden="true"><img src={u} alt="" width={t} height={t} loading="lazy" decoding="async" draggable={false} onError={() => ponF(u)} />{p.firma && <svg className="firma-metal" viewBox="0 0 300 120"><path d={p.firma} /></svg>}</span>
 }
 /** Medalla en grande, para girarla con el dedo y leer el dorso. Mientras llega la geometría se ve la foto, en la misma postura. */
 export function MedallaViva({ p }: { p: Pieza }) {

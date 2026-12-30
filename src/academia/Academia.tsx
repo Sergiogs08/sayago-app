@@ -1,3 +1,4 @@
+import { Firma } from '../ui/Isotipo.tsx'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -47,7 +48,7 @@ function Portada({ a, rol, yo }: { a: Avance; rol: Rol; yo: string }) {
   const [masN, verN] = useState(false), [vuelta, otras] = useState(0), nuevos = a.callar ? [] : descubre(a, rol, hoy(), vuelta, camino.map((l) => l.id))
   const nuevas = novedades(a, rol), guardadas = a.guardadas.flatMap((id) => leccion(id) ?? []).filter((l) => cursoDe(l.id)?.rol === rol), lo = logros(a.hechas, rol), hallado = q.trim() ? buscaLeccion(q, rol) : null
   return <Lamina titulo="Academy" ancho={1320}><div className="pila ancha">
-    <Apertura foto={elige(['gimnasio'], { fecha: hoy(), persona: yo, gusto: pref.fotos === 'variado' ? 'material' : pref.fotos })}><header><h1>Academy</h1><p className="suave">Aprende la app usándola. Cada lección es una práctica con datos inventados: nada de lo que hagas toca los tuyos.</p></header>
+    <Apertura foto={elige(['gimnasio'], { fecha: hoy(), persona: yo, gusto: pref.fotos === 'variado' ? 'material' : pref.fotos })}><header><h1 className="h1-firma"><Firma de="ACADEMY" /></h1><p className="suave">Aprende la app usándola. Cada lección es una práctica con datos inventados: nada de lo que hagas toca los tuyos.</p></header>
       {sig && <button type="button" className="boton principal lleno" onClick={() => entra({ leccion: sig.id, rol, modo: 'guia', paso: medias ? a.aMedias[sig.id] : undefined })}>{medias ? 'Seguir' : sabe ? 'Siguiente' : 'Empezar'}: {sig.t}</button>}</Apertura>
     <section className="pila"><div className="aca-busca"><Trazo n="buscar" /><input className="entrada" type="search" value={q} onChange={(e) => ponQ(e.target.value)} placeholder={rol === 'atleta' ? '¿Cómo cambio un ejercicio?' : '¿Cómo preparo una descarga?'} aria-label="Qué quieres aprender" enterKeyHint="search" /></div>
       {hallado && (hallado.length ? <Lista ls={hallado.map((h) => h.l)} a={a} mezcla /> : <p className="suave" role="status">No hay ninguna lección sobre eso. Prueba con otra palabra{rol === 'atleta' ? <> o <Link className="enlace" href="/mensajes">pregunta a tu preparador</Link></> : ''}.</p>)}</section>

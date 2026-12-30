@@ -47,6 +47,8 @@
 .isotipo { flex: none; display: block; overflow: visible; } .marca { display: inline-flex; align-items: center; gap: 9px; } .marca .isotipo { width: 21px; height: 21px; }
 .firma-de { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 800; font-stretch: 125%; letter-spacing: 0.03em; line-height: 1; color: var(--tinta); }
 
+h1.h1-firma { font-size: 34px; } .h1-firma .firma-de { font-size: 1em; gap: 12px; font-weight: 800; } .h1-firma .isotipo { width: 40px; height: 40px; } header > .firma-de + h1 { margin-top: 12px; }
+
 /* ——— Barra de secciones ——— Una placa de titanio suelta sobre la pantalla. La pieza que marca dónde estás corre por debajo, cortada como el símbolo */
 @media (max-width: 899px) {
   :root { --nav: calc(80px + env(safe-area-inset-bottom, 0px)); }
