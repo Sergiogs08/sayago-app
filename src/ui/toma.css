@@ -27,3 +27,8 @@
 /* con pestañas encima, el velo baja más: detrás puede caer piel clara */ .app:has(.vistas) .portada.con-toma::before { height: calc(168px + var(--arriba)); background: linear-gradient(rgb(11 13 16 / 0.86), rgb(11 13 16 / 0.8) 58%, transparent); }
 @media (min-width: 900px) { .app:has(.vistas) .portada.con-toma::before { display: block; height: 190px; } }
 /* en ancho, el borde de la foto se apaga hacia el contenido en vez de cortarse */ @media (min-width: 900px) { .hoja.con .portada.con-toma > .toma-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 80%, #0b0d10 99%); } }
+/* en ancho la foto ocupa solo la columna izquierda: el velo no pasa de ella, y el logo y las pestañas que caen encima van en claro también con la app en claro */
+@media (min-width: 900px) {
+  .app .hoja.con .portada.con-toma::before { display: block; right: max(500px, 46%); height: 190px; }
+  :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.vistas, .cabecera-app > :first-child) { --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --elegido: #1c2025; color: #f4f1ea; }
+}

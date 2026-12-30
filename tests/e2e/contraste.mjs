@@ -26,7 +26,7 @@ const mira = async (rol, tema, w) => {
         const nodo = [...e.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()); if (!nodo) return out
         const g = document.createRange(); g.selectNodeContents(nodo); const b = g.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y)
         if (innerWidth < 900 && e.closest('.hoja') && document.querySelector('.nav') && b.bottom > innerHeight - 102) return out // se funde bajo la barra: se mide al desplazar
-        if (innerWidth < 900 && e.closest('.hoja') && document.querySelector('.app[data-baja]') && b.top < document.querySelector('.cabecera-app').getBoundingClientRect().bottom + 22) return out // ni en el fundido de la cabecera
+        if (e.closest('.hoja') && document.querySelector('.app[data-baja]') && b.top < document.querySelector('.cabecera-app').getBoundingClientRect().bottom + 22) return out // ni en el fundido de la cabecera
         const marco = e.closest('.cuerpo-hoja'); if (marco && b.top < marco.getBoundingClientRect().top) return out // medio escondido bajo las pestañas al desplazar
         if (b.width < 2 || b.x < 0 || b.y < 0 || b.right > innerWidth || b.bottom > innerHeight || !top || !(e.contains(top) || top.contains(e) && top === e)) return out
         const px = parseFloat(s.fontSize), der = s.overflowX === 'hidden' ? Math.min(b.right, caja.right) : b.right /* lo que recortan los puntos suspensivos no se ve */; out.push({ t: nodo.textContent.trim().slice(0, 34), x: b.x, y: b.y, w: der - b.x, h: (s.overflowX === 'hidden' ? Math.min(b.bottom, caja.bottom) : b.bottom) - b.y, c: s.color, gr: s.backgroundClip === 'text' ? s.backgroundImage.match(/rgb\([^)]*\)/g) : null, pide: px >= 24 || (px >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5, cl: e.className || e.tagName }); return out
@@ -49,5 +49,5 @@ const mira = async (rol, tema, w) => {
 { const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); await p.goto(U); await p.getByText('Entrar como atleta').click(); await p.locator('.nav').waitFor()
   const min = await p.evaluate(async () => { let m = 1; for (const r of ['/revision/cambios', '/dieta', '/progreso']) { history.pushState(null, '', r); const t = performance.now(); while (performance.now() - t < 450) { await new Promise(requestAnimationFrame); let o = 1; for (let e = document.querySelector('.hoja:not([data-sale]) h1:not(.oculto)'); e; e = e.parentElement) o *= +getComputedStyle(e).opacity; m = Math.min(m, o) } } return m })
   if (min < 1) process.exitCode = 1; console.log(`${min < 1 ? 'MAL ' : 'bien'} opacidad mínima del texto durante la entrada: ${min}`); await ctx.close() }
-await Promise.all(GRUPOS.map(async (rol) => { for (const tema of ['claro', 'oscuro']) await mira(rol, tema, 390) }))
+await Promise.all(GRUPOS.map(async (rol) => { for (const w of (process.env.ANCHOS ?? '390,1440').split(',').map(Number)) for (const tema of ['claro', 'oscuro']) await mira(rol, tema, w) }))
 await nav.close()
