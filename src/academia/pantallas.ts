@@ -33,7 +33,7 @@ export const PANTALLAS: Pantalla[] = [
     [['titulo:Supera tu marca', 'titulo:Tú contra ti'], 'Tu marca anterior en este ejercicio, serie a serie. Es una referencia, no una obligación.'],
     ['boton:Otros días', 'Lo que hiciste en sesiones anteriores.'],
     ['boton:Ejercicio siguiente', 'Pasa al siguiente. También se puede deslizar.'],
-    ['boton:Terminar entreno', 'Cierra la sesión. Puede cerrarse con series pendientes: se guarda como parcial, con cuántas has hecho.'],
+    ['boton:Terminar entreno', 'Cierra la sesión. Puede cerrarse con series pendientes: se guarda como parcial, con cuántas has hecho. Sin ninguna serie no cuenta, y puedes empezarla otra vez.'],
     ['titulo:¿Es la', 'Sale cuando haces la sesión de otro día. Tú dices si vale por esa, y ese día te queda libre, o si es una de más.'],
   ] },
   { id: 'sesiones', rol: 'atleta', t: 'Sesiones', ir: '/progreso/historial', r: /^\/progreso\/historial$/, que: [

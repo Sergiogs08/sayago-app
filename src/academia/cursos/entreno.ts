@@ -277,7 +277,7 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'El encabezado indica las series pendientes, si las hay.', en: 'titulo:Te faltan' },
     { t: 'Valora la sesión con un 8. Es opcional y se puede cambiar.', en: 'boton:8', haz: 'pulsa' },
     { t: 'Abre «Cómo te ha ido» para compararte con la última vez.', en: 'boton:Cómo te ha ido', haz: 'pulsa', opcional: true },
-    { t: 'Con series sin hacer se guarda como sesión parcial. ¿Hay que recuperarlas otro día?', pregunta: { op: ['Sí, sumándolas a la siguiente', 'No, salvo que lo diga tu preparador'], bien: 1, porque: 'Queda registrado cuántas hiciste y tu preparador decide con eso.' } },
+    { t: 'Con series sin hacer se guarda como sesión parcial. ¿Hay que recuperarlas otro día?', pregunta: { op: ['Sí, sumándolas a la siguiente', 'No, salvo que lo diga tu preparador'], bien: 1, porque: 'Queda registrado cuántas hiciste y tu preparador decide con eso. Si la abriste sin querer y la cierras sin ninguna serie, no cuenta: puedes empezarla otra vez.' } },
     { t: 'Haces hoy la sesión de mañana. ¿Qué cambia si dices que cuenta por esa?', pregunta: { op: ['Mañana queda libre', 'Cambia también la dieta'], bien: 0, porque: 'Se mueve el entreno y nada más. El menú solo lo cambia tu preparador.' } },
     { t: 'Cierra la sesión.', en: 'boton:Terminar', haz: 'pulsa' },
   ], criterio: 'Valora la sesión completa: 5 es moderada, 7 dura con margen, 9 casi máxima.', error: 'Dejar la sesión abierta. Sin cerrar, tu preparador no la ve terminada.' },

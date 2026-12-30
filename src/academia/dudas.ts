@@ -3,6 +3,7 @@ import type { Rol } from './tipos.ts'
 export const DUDAS: { rol: Rol; q: string; r: string; leccion: string }[] = [
   { rol: 'atleta', q: '¿Pierdo la sesión si me quedo sin cobertura?', r: 'No. Todo se guarda primero en tu móvil y se envía cuando vuelves a abrir la app con conexión.', leccion: 'sin-conexion' },
   { rol: 'atleta', q: 'He cerrado la app a mitad del entreno.', r: 'La sesión sigue abierta. En Hoy aparece «Seguir entrenando» y vuelves a la serie en la que estabas.', leccion: 'retomar' },
+  { rol: 'atleta', q: 'He abierto el entreno sin querer.', r: 'Pulsa «Terminar entreno» y ciérralo sin apuntar nada. Sin ninguna serie no cuenta, y podrás empezarlo cuando toque.', leccion: 'terminar' },
   { rol: 'atleta', q: 'Me he equivocado al apuntar una serie.', r: 'Toca la serie guardada y corrígela. En una sesión ya cerrada, hazlo desde Entreno, Sesiones.', leccion: 'corregir-serie' },
   { rol: 'atleta', q: '¿Y si no sé cuántas repeticiones me quedaban?', r: 'Guarda la serie sin RIR. Un dato que falta confunde menos que uno inventado.', leccion: 'sin-rir' },
   { rol: 'atleta', q: 'Mi gimnasio no tiene esa máquina.', r: 'Cambia el ejercicio solo para hoy, o guarda otro gimnasio con sus máquinas.', leccion: 'cambiar-ejercicio' },

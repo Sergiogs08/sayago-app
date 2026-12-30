@@ -24,7 +24,7 @@ Se aprende la app usándola: cada lección se hace sobre la propia pantalla, con
 | Revisiones | 6 | | |
 | Comunicación | 5 | | |
 
-Además: 43 dudas frecuentes, ayuda propia en cada pantalla, buscador que perdona faltas, bienvenida según experiencia, novedades, sugerencias, y guías que hace Sergio y envía a quien quiera.
+Además: 44 dudas frecuentes, ayuda propia en cada pantalla, buscador que perdona faltas, bienvenida según experiencia, novedades, sugerencias, y guías que hace Sergio y envía a quien quiera.
 
 **Cuatro formas de hacer una lección:** verla hecha, practicar con guía, practicar sin ayuda y práctica libre.
 
