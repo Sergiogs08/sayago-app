@@ -92,10 +92,20 @@ export function Hoy() {
   // entrenando lo que hoy no tocaba: se dice, sin regañar y sin tocar el menú
   const fuera = abierta && r && !parado && abierta.diaId !== previsto?.id ? `Hoy estaba previsto ${previsto && !ya.has(f) ? previsto.nombre : 'descansar'}.${x.dieta && !previsto ? ' El menú sigue siendo el de descanso.' : ''}` : '', planea = abierta && r ? minutosDe((x.planes.find((p) => p.id === abierta.planId)?.contenido as Rutina | undefined ?? r).dias.find((q) => q.id === abierta.diaId)?.items ?? []) : 0
   const titular = abierta?.nombre ?? (parado ? MOTIVOS[parado.motivo].estado : fin ? parcial(fin) ? `${fin.nombre}, a medias` : `${fin.nombre}, hecho` : dia ? dia.nombre : r ? 'Hoy descansas' : sigue ? 'Empezamos por ti' : 'Tu plan está en camino')
+  // lo que le espera va detrás de lo que anota. La revisión por enviar va sola y delante: es lo único con plazo
+  const espera = <Espera>
+          {sin > 0 && <Aviso ir="/mensajes" t="Tu preparador te ha escrito" q={sin === 1 ? 'Un mensaje sin leer.' : `${sin} mensajes sin leer.`} />}
+          {cine && <Aviso ir={`/cine/${cine.id}`} t={cine.titulo} q={cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}.` : 'Tu preparador te ha montado la revisión.'} />}
+          {corr.map(({ c, e, t }) => <Aviso key={c.id} ir={`/correccion/${c.id}`} mini={t?.mini} t={e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo} q={e === 'enviada' ? 'Corrección nueva de tu preparador.' : e === 'conseguida' ? 'Tu preparador la da por buena.' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez.' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}.` : 'Grábalo la próxima vez que lo hagas.'} />)}
+          {amp && control && control.faltan <= 7 && <Aviso ir="/medidas/nueva" t={control.semana ? 'Control de medidas' : 'Toma tus medidas de partida'} q={cuando(control)} />}
+          {cambio && cambio.id !== x.siguiente?.id && <Aviso ir="/revision/cambios" t={`Tu ${cambio.tipo} ha cambiado`} q={cambio.motivo} />}
+          {x.siguiente && <Aviso ir="/entreno" t={`Tu próximo bloque empieza el ${corta(x.siguiente.contenido.bloque!.inicio)}`} q={`${x.siguiente.contenido.nombre}. Hasta entonces sigues con el de ahora.`} />}
+          {videos > 0 && <Aviso ir="/entreno" t={videos === 1 ? 'Te pide un vídeo esta semana' : `Te pide ${videos} vídeos esta semana`} q="Se graban desde el propio entreno." />}
+        </Espera>
   // el día de un vistazo: entreno, comidas del plan y lo que se anota, cada cosa una marca
   const marcas = [...(dia || abierta || fin ? [!!fin] : []), ...(comidas && !come ? comidas.comidas.map((c) => !!dd?.comidas[c.id]) : []), ...regs.map((k) => k === 'agua' && REG.agua.pct !== undefined ? REG.agua.pct >= 1 : REG[k].v !== null)], hechasHoy = marcas.filter(Boolean).length
   return (
-    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={dia && !fin && !parado ? 71 : abierta ? 62 : 46} portada={<>
+    <Lamina titulo="Hoy" ancho={1080} toma={toma.foto} alto={dia && !fin && !parado ? 66 : abierta ? 56 : 42} portada={<>
           <header className="hoy-cab"><Cartelon t={titular} />
             {abierta ? <p className="linea-datos num"><span><b>{series(abierta).length}</b> de {abierta.previstas} series</span><span><b>{Math.max(1, Math.round((Date.now() - abierta.inicio) / 60000))}</b> {planea > 0 ? `min de unos ${planea}` : 'minutos en marcha'}</span></p>
               : fin && !parado ? <Logro s={fin} />
@@ -112,17 +122,7 @@ export function Hoy() {
         {parado && <MiPausa breve />}
         {nuevo && <section className="tarjeta pila junta"><h2>¿Primera vez aquí?</h2><p className="suave">Cinco minutos con datos inventados: puedes tocarlo todo, no se guarda nada tuyo.</p><div className="fila"><Link href="/academia/bienvenida" className="boton chico">Practicar con la app</Link><button type="button" className="enlace" onClick={() => { guardaAvance(d.usuario.id, (a) => ({ ...a, camino: 'luego' })); ponNuevo(false) }}>Ahora no</button></div></section>}
         {atajos.length > 0 && <nav className="accesos" aria-label="Tus accesos rápidos">{atajos.map((k) => <Link key={k} href={ACCESOS[k][1]}>{ACCESOS[k][0]}<Trazo n="delante" /></Link>)}</nav>}
-        {hora < 11 && !dd?.peso && !abierta ? [registros, mesa] : [mesa, registros]}
-        <Espera>
-          {pend && <Aviso ir="/revision/enviar" t="Envía tu revisión semanal" q={`La de la semana del ${corta(pend)}. Tardas un minuto.`} />}
-          {sin > 0 && <Aviso ir="/mensajes" t="Tu preparador te ha escrito" q={sin === 1 ? 'Un mensaje sin leer.' : `${sin} mensajes sin leer.`} />}
-          {cine && <Aviso ir={`/cine/${cine.id}`} t={cine.titulo} q={cine.narracion ? `Tu preparador te la explica en ${minutos(cine.narracion.dur)}.` : 'Tu preparador te ha montado la revisión.'} />}
-          {corr.map(({ c, e, t }) => <Aviso key={c.id} ir={`/correccion/${c.id}`} mini={t?.mini} t={e === 'conseguida' ? `Conseguida: ${c.titulo}` : c.titulo} q={e === 'enviada' ? 'Corrección nueva de tu preparador.' : e === 'conseguida' ? 'Tu preparador la da por buena.' : e === 'repetir' ? 'Ha mirado tu serie. Toca grabarla otra vez.' : c.para ? `Grábalo de nuevo antes del ${corta(c.para)}.` : 'Grábalo la próxima vez que lo hagas.'} />)}
-          {amp && control && control.faltan <= 7 && <Aviso ir="/medidas/nueva" t={control.semana ? 'Control de medidas' : 'Toma tus medidas de partida'} q={cuando(control)} />}
-          {cambio && cambio.id !== x.siguiente?.id && <Aviso ir="/revision/cambios" t={`Tu ${cambio.tipo} ha cambiado`} q={cambio.motivo} />}
-          {x.siguiente && <Aviso ir="/entreno" t={`Tu próximo bloque empieza el ${corta(x.siguiente.contenido.bloque!.inicio)}`} q={`${x.siguiente.contenido.nombre}. Hasta entonces sigues con el de ahora.`} />}
-          {videos > 0 && <Aviso ir="/entreno" t={videos === 1 ? 'Te pide un vídeo esta semana' : `Te pide ${videos} vídeos esta semana`} q="Se graban desde el propio entreno." />}
-        </Espera>
+        {mesa}{pend && <ul className="lista"><Aviso ir="/revision/enviar" t="Envía tu revisión semanal" q={`La de la semana del ${corta(pend)}. Tardas un minuto.`} /></ul>}{registros}{espera}
         {tareas.length > 0 && <section><h2>{tareas.every((t) => t.repetir === 'diaria') ? 'Hábitos' : 'Tareas'}</h2><ul className="lista">{tareas.map((t) => <li key={t.id} className="fila" style={{ padding: '13px 0' }}><button type="button" className="casilla" role="checkbox" aria-checked={t.hecha} aria-label={t.titulo} onClick={() => void marcarTarea(d, x, t, !t.hecha)} /><div className="crece"><b>{t.titulo}</b>{(t.detalle || t.para || FREC[t.repetir]) && <p className="suave chica">{[t.detalle?.trim().replace(/\.$/, ''), FREC[t.repetir], t.para && `Para el ${corta(t.para)}`].filter(Boolean).join('. ')}</p>}{t.guia && 'voz' in t.guia && t.guia.voz && <VozCorta audio={t.guia.voz} clase="voz-tarea" nombre="Nota de voz de tu preparador" />}</div>{t.guia && !t.hecha && <button type="button" className="boton chico" aria-label={`Aprenderlo: ${t.titulo}`} onClick={() => entra({ ...('propia' in t.guia! ? { propia: t.guia.propia } : { leccion: t.guia!.leccion }), tarea: t.id, rol: 'atleta', modo: 'guia' })}>Aprenderlo</button>}</li>)}</ul></section>}
         {r && <Semana r={r} f={f} ses={ses} comenzar={(id) => void comenzar(id)} />}
         {r && <Mas siempre t="Más opciones" q={parado ? 'Qué se anota y en qué orden' : dia ? 'Vacaciones, lesiones y qué se anota' : 'Entrenar hoy, vacaciones y qué se anota'}>{!dia && !parado && <Link href="/entreno" className="boton lleno">Entrenar otro día de la rutina</Link>}{!parado && <MiPausa />}<Link href="/ajustes?ver=hoy" className="enlace">Elegir qué anoto y en qué orden</Link></Mas>}

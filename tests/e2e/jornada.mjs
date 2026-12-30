@@ -23,7 +23,7 @@ await enCada('jornada', async ({ p, w, foto }) => {
   let toques = 0; const da = async (l) => { toques++; await l.click() }, filtro = (n) => p.getByRole('button', { name: new RegExp(n + '$') }), radar = async () => { await da(p.getByRole('link', { name: /^Radar/ }).first()); await p.locator('.centro-cola').waitFor() }, clases = (id) => p.locator(`.centro-cola [data-id="${id}"]`).evaluateAll((es) => es.map((e) => e.dataset.clase + ' ' + e.innerText.replace(/\n/g, ' ')))
   await foto('radar')
   // El titular y la cola cuentan a la misma gente, o el titular dice quién sobra
-  const cuadra = async () => { const c = await p.locator('.centro-cab').innerText(), n = Number(/Te esperan (\d+)/.exec(c)?.[1] ?? 1), mas = Number(/Otras (\d+)/.exec(c)?.[1] ?? (/Otra persona/.test(c) ? 1 : 0)), todo = Number(/\d+/.exec(await p.locator('.centro-filtros button').first().innerText())[0]); assert.equal(n + mas, todo, c) }; await cuadra()
+  const cuadra = async () => { const c = await p.locator('.centro-cab').innerText(), n = Number(/Te esperan (\d+)/i.exec(c)?.[1] ?? 1), mas = Number(/Otras (\d+)/.exec(c)?.[1] ?? (/Otra persona/.test(c) ? 1 : 0)), todo = Number(/\d+/.exec(await p.locator('.centro-filtros button').first().innerText())[0]); assert.equal(n + mas, todo, c) }; await cuadra()
   // Cada caso raro, donde toca
   await filtro('Revisiones').click(); assert.equal(await p.locator(`.centro-cola [data-id="${RARO.aparte}"]`).count(), 0, 'la pospuesta no vuelve antes de su día')
   await filtro('Todo').click(); const vac = (await clases(RARO.vacas)).join(); assert.doesNotMatch(vac, /sin entrenar|no entrena|días sin/i, 'de vacaciones no se le reclama entrenar: ' + vac)

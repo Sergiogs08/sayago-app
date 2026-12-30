@@ -14,7 +14,7 @@ const mete = async (nombre: string, us: string[]) => {
 }
 let cortado = false
 /** Antes de salir hacia el gimnasio: guarda las fotos de su rutina y su dieta y el atleta en 3D, para que el entreno se vea igual sin cobertura. De paso tira lo de versiones anteriores */
-export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () => Promise<string[]>): () => void {
+export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () => Promise<string[]>, arena?: () => Promise<{ medallas: string[]; marca: string[] }>): () => void {
   if (!('caches' in window) || !navigator.serviceWorker) return () => {}
   let vivo = true, h = 0
   // si la cobertura se fue a medias, al volver sigue por donde iba: lo guardado no se baja otra vez
@@ -26,6 +26,7 @@ export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () =
     await mete(VIVAS[0]!, ids.map(rutaFoto))
     await mete('comidas', [...new Set((dt?.dias ?? []).flatMap((d) => d.comidas.flatMap((c) => { const f = fotoDe(c); return f ? [rutaPlato(f)] : [] })))])
     if (vivo && tomas) await mete('foto-2', await tomas())
+    if (vivo && arena) { const q = await arena(); await mete('medallas-1', q.medallas); await mete('marca-1', q.marca) }
     const red = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
     if (!vivo || red?.saveData || /2g|3g/.test(red?.effectiveType ?? '')) return
     if (ids.length) await mete(VIVAS[1]!, [SALA, `/maniqui/atleta${VER}.${typeof DecompressionStream === 'undefined' ? 'bin' : 'sgz'}`, ...CAPAS.map((c) => `/maniqui/${c}${VER}.webp`)])
