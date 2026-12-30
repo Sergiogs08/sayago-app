@@ -35,7 +35,6 @@ const TROFEOS: [string, Familia, 0 | 1 | 2, number][] = [
   ['Dos seguidas', 'racha', 0, 2], ['Un trimestre', 'racha', 1, 13], ['Un año', 'racha', 2, 52],
   ['Club 100', 'banca', 0, 100], ['Club 140', 'banca', 1, 140], ['Club 200', 'banca', 2, 200],
 ]
-export const UNIDAD: Record<Familia, string> = { dias: 'días entrenados', racha: 'semanas seguidas', banca: 'kg en press banca' }
 export interface Carrera { racha: number; mejorRacha: number; dias: number; semanas: number; xp: number; nivel: number; /** puntos dentro del nivel */ en: number; trofeos: Trofeo[] }
 /** 100 puntos por día entrenado y 200 por semana con al menos un entreno. No dan más por hacer más series: premiar el exceso sería premiar una lesión. */
 /** Conserva los puntos históricos. Desde el siguiente lunes solo puntúa una vez cada día de rutina por semana. */

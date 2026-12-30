@@ -1,6 +1,6 @@
 import type { Expediente } from './analisis.ts'
 import { hoy, iso } from './fechas.ts'
-import { abierta, estadoCorreccion, evaluacionDe, hilo, porCorregir, type EstadoCorreccion } from './tecnica.ts'
+import { abierta, estadoCorreccion, evaluacionDe, hilo, type EstadoCorreccion } from './tecnica.ts'
 import type { Correccion } from './tipos.ts'
 
 /** Coach Intelligence: cómo va el trabajo del preparador. Solo cuenta lo registrado; no juzga la técnica ni saca conclusiones de salud. */
@@ -39,7 +39,6 @@ export interface EnCurso { atletaId: string; quien: string; c: Correccion & { id
 export function enSeguimiento(xs: Expediente[], ahora = new Date()): EnCurso[] {
   return xs.flatMap((x) => x.correcciones.flatMap((c) => { const estado = estadoCorreccion(x, c); return abierta(estado) ? [{ atletaId: x.id, quien: x.ficha.nombre, c, estado, lleva: Math.floor((ahora.getTime() - Date.parse(c.enviada ?? c.creada)) / 864e5) }] : [] })).sort((a, b) => +(b.estado === 'por-validar') - +(a.estado === 'por-validar') || b.lleva - a.lleva)
 }
-export const sinMirar = (xs: Expediente[]) => xs.reduce((a, x) => a + porCorregir(x).length, 0)
 
 const VERE = { conseguida: 'Corrección conseguida', casi: 'Casi conseguida', todavia: 'Todavía no', bien: 'Serie vista, sin nada que corregir' } as const
 export function historial(xs: Expediente[], nombre: (id: string) => string): Intervencion[] {

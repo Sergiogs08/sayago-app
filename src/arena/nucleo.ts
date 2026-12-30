@@ -22,8 +22,6 @@ export interface Req { k: string; n: number }
 export const van = (h: Hitos, q: Req) => Math.min(q.n, h[q.k]?.length ?? 0)
 /** Cuándo se cumplió; null si todavía no */
 export const cuando = (h: Hitos, q: Req): Hito | null => q.n <= 0 ? { f: '' } : h[q.k]?.[q.n - 1] ?? null
-/** El día en que se cumplió el último de varios requisitos */
-export const todos = (h: Hitos, qs: readonly Req[]): string | null => { let f = ''; for (const q of qs) { const c = cuando(h, q); if (!c) return null; if (c.f > f) f = c.f } return f }
 
 /** Dos de cada tres días previstos ya es una buena semana: la vida existe */
 export const CUMPLE = 0.66

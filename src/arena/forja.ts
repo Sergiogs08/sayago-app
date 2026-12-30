@@ -4,7 +4,6 @@ import { cuando, van, type Hito, type Hitos, type Req } from './nucleo.ts'
    Se calculan de los registros, así que conseguir una no depende de haber abierto la app ese día. */
 export type Forma = 'disco' | 'hexagono' | 'engranaje' | 'escudo' | 'estrella' | 'octogono'
 export type Metal = 'hierro' | 'bronce' | 'plata' | 'oro' | 'fuego'
-export const METALES: Metal[] = ['hierro', 'bronce', 'plata', 'oro', 'fuego']
 export interface Familia { id: string; k: string; nombre: string; unidad: [string, string]; dice: string; forma: Forma; glifo: string; grados: [number, string, Metal][] }
 const f = (id: string, k: string, nombre: string, unidad: [string, string], dice: string, forma: Forma, glifo: string, grados: [number, string, Metal][]): Familia => ({ id, k, nombre, unidad, dice, forma, glifo, grados })
 export const FAMILIAS: Familia[] = [

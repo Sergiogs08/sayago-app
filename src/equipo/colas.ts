@@ -17,7 +17,8 @@ export function cambiaVista(p: Partial<Vista>) {
   try { sessionStorage.setItem(CLAVE, JSON.stringify({ g: vista.g, id: vista.id, q: vista.q })); localStorage.setItem(CLAVE, JSON.stringify(vista.ocultos)); localStorage.setItem(CLAVE + '-preguntas', JSON.stringify(vista.guardadas)) } catch { /* sin espacio: vale mientras dure la sesión */ }
   oyen.forEach((f) => f())
 }
-export const olvidaVista = () => { vista = null }
+/** Al cerrar sesión: la búsqueda y las preguntas pueden llevar nombres de clientes. Lo descartado se queda, que son solo identificadores */
+export const olvidaVista = () => { vista = null; try { sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE + '-preguntas') } catch { /* sin almacenamiento no hay nada que borrar */ } }
 export const useVista = () => useSyncExternalStore((f) => { oyen.add(f); return () => oyen.delete(f) }, () => vista ??= leer())
 
 /** Lo que el preparador ha pedido no ver no cuenta en ningún sitio */

@@ -28,8 +28,6 @@ export function Hueco({ pose, tocar, etiqueta, children }: { /** rótulos colgad
     onPointerMove={(e) => { const q = ini.current; if (!q) return; if (!q[2]) { if (Math.abs(e.clientX - q[0]) < 6) return; q[2] = true; r.current!.setPointerCapture(e.pointerId); motor.coge(e.clientX) } motor.arrastra(e.clientX, Math.min(520, r.current!.clientWidth)) }}
     onPointerUp={(e) => { const q = ini.current; if (q && !q[2] && tocar && Math.hypot(e.clientX - q[0], e.clientY - q[1]) < 8) { const m = motor.toca(e.clientX, e.clientY); if (m) { sonar('marca'); tocar(PARTES[m].de, m) } } suelta() }} onPointerCancel={suelta}>{children}</div>
 }
-/** Encuadre de varios músculos a la vez: de frente o de espaldas según dónde esté la mayoría */
-export function poseDe(ms: readonly Musculo[], y = 0.86, alto = 1.42): Pose { const v = ms.reduce((a, m) => a + (Math.abs(VISTA[m][0] - 180) < 40 ? 1 : -1), 0); const bajos = ms.filter((m) => VISTA[m][1] < 0.95), giro = v > 0 ? 202 : 22; return bajos.length * 2 > ms.length ? { giro, y: bajos.reduce((a, m) => a + VISTA[m][1], 0) / bajos.length, alto: alto * 0.94, bajo: true } : { giro, y, alto } }
 export const poseMusculo = (m: Musculo): Pose => { const [giro, y, alto, x] = VISTA[m]; return { giro, y, alto, x: x ?? 0 } }
 
 /** Retrato pequeño para las listas: la misma estatua, compuesta una vez y quieta. Se encuadra sola donde está el oro, de frente o de espaldas. */

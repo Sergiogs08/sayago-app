@@ -3,7 +3,7 @@ import { planDeHoy } from './analisis.ts'
 import { semanaBloque } from './bloque.ts'
 import { diasEntre, sumar } from './fechas.ts'
 import { FOTOS, type Foto, type Tema } from './fotos-sayago.ts'
-import { MUSCULOS, type DiaRutina, type Musculo, type Rutina } from './tipos.ts'
+import type { DiaRutina, Musculo, Rutina } from './tipos.ts'
 
 /** Qué se quiere ver en las fotos. Vive en el dispositivo: es un gusto, no un dato del cliente. */
 export type Gusto = 'variado' | 'hombre' | 'mujer' | 'material'
@@ -74,4 +74,3 @@ export function deLaSemana(x: Pick<Expediente, 'id' | 'ficha'>, r: Rutina, ej: E
   const v = new Map<string, Foto>(); for (let i = 0; i < 7; i++) for (const [hora, hecha] of [[9, false], [18, true], [21, true]] as const) { const { foto } = portadaDe(x, r, ej, { fecha: sumar(fecha, i), hora, hecha, gusto }); v.set(foto.id, foto) }
   return [...v.values()]
 }
-export const NOMBRE_ZONA = (m: Musculo) => MUSCULOS[m].region

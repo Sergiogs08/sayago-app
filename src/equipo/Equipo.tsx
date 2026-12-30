@@ -12,7 +12,6 @@ import { useMarco } from '../ui/contexto.tsx'
 import { FormResponsable, useResponsable } from '../ui/Privacidad.tsx'
 import { Dialogo, Lamina } from '../ui/piezas.tsx'
 
-export { RUTA } from './Analisis.tsx'
 interface Invitacion { id: string; nombre: string; caduca: string; usada: string | null }
 
 export function Equipo() {

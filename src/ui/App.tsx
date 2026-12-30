@@ -17,7 +17,7 @@ import { Escena } from '../escena/Escena.tsx'
 import { motor } from '../escena/motor.ts'
 import { escuchar, sonar } from './sonido.ts'
 import { arrancar, mismaHoja, useRiel } from './movimiento.ts'
-import { useVista, visibles } from '../equipo/colas.ts'
+import { olvidaVista, useVista, visibles } from '../equipo/colas.ts'
 import { aparta, BASE_PRACTICA, devuelve, type Entrada as Practica } from '../academia/puerta.ts'
 import { Acceso } from './Acceso.tsx'
 import { Ajustes } from './Ajustes.tsx'
@@ -103,6 +103,7 @@ function Raiz() {
     localStorage.setItem('sayago-salida', '1'); localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
+    if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda') }
     localStorage.removeItem('sayago-descanso'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
   // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes

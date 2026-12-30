@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { mediaMovil, pesos, signo } from '../dominio/analisis.ts'
-import { corta, DIAS, diaSemana, hoy, larga, num, sumar } from '../dominio/fechas.ts'
-import { anotado, APARTADOS, ESCALAS, proximoControl } from '../dominio/seguimiento.ts'
+import { DIAS, diaSemana, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { anotado, APARTADOS, ESCALAS } from '../dominio/seguimiento.ts'
 import type { Diario } from '../dominio/tipos.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import vacia from '../assets/agua/vacia.webp'
@@ -70,12 +70,6 @@ function Escala({ fecha, k, titulo, a, b }: { fecha: string; k: (typeof ESCALAS)
 function Nota({ fecha }: { fecha: string }) {
   const { d, x } = useSujeto(), v = x.dias.find((q) => q.fecha === fecha)?.nota ?? '', [t, pon] = useState<string | null>(null)
   return <label className="campo"><span>Algo que tu preparador deba saber</span><textarea maxLength={500} value={t ?? v} onChange={(e) => pon(e.target.value)} onBlur={() => { if (t !== null && t.trim() !== v) void guardarDia(d, x, fecha, { nota: t.trim() || null }).then(() => pon(null)) }} /></label>
-}
-/** Cuando se acerca el control de medidas, o se ha pasado */
-export function TocaControl({ fecha }: { fecha: string }) {
-  const { x } = useSujeto(), c = proximoControl(x, fecha)
-  if (!c || c.faltan > 7) return null
-  return <Link href="/medidas/nueva" className="tarjeta" style={{ textDecoration: 'none' }}><b>{c.semana ? `Toca control de medidas, a las ${c.semana} semanas` : 'Toma tus medidas de partida'}</b><br /><span className="suave chica">{c.faltan > 1 ? `Es el ${larga(c.prevista)}.` : c.faltan === 1 ? 'Es mañana.' : c.faltan === 0 ? 'Es hoy.' : `Era el ${corta(c.prevista)}.`} Te guía paso a paso con la cinta en 3D.</span></Link>
 }
 const DIETA = [['si', 'Sí'], ['parcial', 'A medias'], ['no', 'No']] as const, SINO = [['no', 'No'], ['si', 'Sí']] as const
 
