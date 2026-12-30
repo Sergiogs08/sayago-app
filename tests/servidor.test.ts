@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import pg from 'pg'
+import { MAX_AUDIO, validar } from '../src/dominio/validar.ts'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 const estado = Object.fromEntries(execSync('npx supabase status -o env 2>/dev/null').toString().split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).replaceAll('"', '')]))
@@ -446,6 +447,17 @@ describe('avisos en el móvil', () => {
     expect((await sinc(coach, [{ tipo: 'borrar', clase: 'reconocimiento', id: 'ar1', atletaId: leo.id }])).rechazadas).toEqual([]); expect(ver(await sinc(leo), 'ar1')).toMatchObject({ borrado: true })
     // un aviso y solo uno, a quien la recibe, sea cual sea el disparador que haya puesto otra migración
     await rpc(leo.c, 'activar_avisos', movil('leo')); await rpc(eva.c, 'activar_avisos', movil('eva')); await cola(); expect((await sinc(coach, [med('ar4')])).rechazadas).toEqual([]); const av = await cola(); expect(av.map((q) => q.perfil_id)).toEqual([leo.id]); await sinc(coach, [med('ar4', { titulo: 'Corregida' })]); expect(await cola()).toHaveLength(0)
+  }, 30000)
+  test('Academy: la guía es del preparador, la recibe solo quien toca y la voz más larga cabe', async () => {
+    const [iris, noe] = await Promise.all(['Iris', 'Noe'].map(async (n) => { const q = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: `${n} Ficticia` }), `aca-${n.toLowerCase()}@prueba.test`); await rpc(q.c, 'aceptar_consentimiento', { version: '5', texto_sha256: HASH }); return q })) as [Cuenta, Cuenta]
+    const voz = 'data:audio/webm;codecs=opus;base64,' + randomUUID().replaceAll('-', '').repeat(6000).slice(0, MAX_AUDIO - 60), propia = { titulo: 'Así apunto el agua', ruta: '/hoy', v: 1, pasos: [{ t: 'Toca aquí', en: 'boton:Beber', haz: 'pulsa', voz }] }
+    const plantilla = { tipo: 'guardar', clase: 'plantilla', id: 'gu1', atletaId: null, datos: { tipo: 'guia', nombre: 'Agua', creada: '2026-12-30', guia: propia } }, tarea = { tipo: 'guardar', clase: 'tarea', id: 'gt1', atletaId: iris.id, datos: { titulo: 'Aprende: Agua', repetir: 'una', creada: '2026-12-30', activa: true, guia: { propia } } }
+    for (const o of [plantilla, tarea]) validar(o.clase as 'tarea', o.datos)
+    expect((await sinc(coach, [plantilla, tarea])).rechazadas).toEqual([]); expect(ver(await sinc(iris), 'gt1')!.datos).toMatchObject({ guia: { propia: { titulo: 'Así apunto el agua' } } }); expect(ver(await sinc(iris), 'gu1'), 'la plantilla no sale de su mesa').toBeUndefined(); for (const q of [noe, otro]) for (const id of ['gu1', 'gt1']) expect(ver(await sinc(q), id)).toBeUndefined()
+    // la completa quien la recibió, y lo aprendido lo ve su preparador pero no lo escribe
+    const hecha = { tipo: 'guardar', clase: 'cumplida', id: 'gt1:una', atletaId: iris.id, datos: { tareaId: 'gt1', periodo: 'una', hecha: true, at: new Date().toISOString() } }, sabe = (id: string) => ({ tipo: 'guardar', clase: 'vitrina', id, atletaId: iris.id, datos: { tipo: 'leccion', leccion: 'app:rir', fecha: '2026-12-30' } })
+    expect((await sinc(iris, [hecha, sabe('sa1')])).rechazadas).toEqual([]); const c = await sinc(coach); expect(ver(c, 'gt1:una')).toBeDefined(); expect(ver(c, 'sa1')).toBeDefined(); for (const q of [coach, noe, otro]) expect((await sinc(q, [sabe('sa2')])).rechazadas).toHaveLength(1)
+    for (const q of [iris, noe]) expect((await sinc(q, [{ ...tarea, id: 'gt2' }])).rechazadas).toHaveLength(1)
   }, 30000)
   test('pausas: las apuntan los dos, nadie más las ve, callan el recordatorio y avisan sin decir el motivo', async () => {
     const noa = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Paz Ficticia' }), 'pausa@prueba.test'), F = '2026-08-10', p = (id: string, o = {}) => ({ tipo: 'guardar', clase: 'pausa', id, atletaId: noa.id, datos: { desde: '2026-08-08', hasta: '2026-08-20', motivo: 'lesion', nota: 'Rodilla secreta', creada: new Date().toISOString(), ...o } })

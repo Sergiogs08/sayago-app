@@ -26,7 +26,9 @@ const mira = async (rol, tema, w) => {
         if (!caja.width || e.closest('[aria-hidden=true]') || s.visibility === 'hidden' || e.closest('[disabled],[aria-disabled=true],svg')) return []
         if (e.matches('button,a,input,select') && Math.min(caja.width, caja.height) < 40 && !e.matches('.casilla,.enlace,.en-linea,input[type=checkbox],input[type=file],p a') && caja.top > 0 && caja.bottom < innerHeight) out.push({ toque: `${Math.round(caja.width)}×${Math.round(caja.height)}`, t: (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) })
         const nodo = [...e.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()); if (!nodo) return out
-        const g = document.createRange(); g.selectNodeContents(nodo); const b = g.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y)
+        const g = document.createRange(); g.selectNodeContents(nodo); const b = g.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y), borde = document.querySelector('.vistas, .cabecera-app') && Math.max(...[...document.querySelectorAll('.app > .vistas, .cabecera-app')].map((q) => q.getBoundingClientRect().bottom))
+        // lo que asoma cortado por la cabecera se mira en el tramo en que se ve entero
+        if (borde && e.closest('.cuerpo-hoja') && b.top < borde && b.bottom > borde - 2) return out
         if (innerWidth < 900 && e.closest('.hoja') && document.querySelector('.nav') && b.bottom > innerHeight - 102) return out // se funde bajo la barra: se mide al desplazar
         if (e.closest('.hoja') && document.querySelector('.app[data-baja]') && b.top < document.querySelector('.cabecera-app').getBoundingClientRect().bottom + 22) return out // ni en el fundido de la cabecera
         const marco = e.closest('.cuerpo-hoja'); if (marco && b.top < marco.getBoundingClientRect().top) return out // medio escondido bajo las pestañas al desplazar

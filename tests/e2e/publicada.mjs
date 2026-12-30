@@ -21,6 +21,8 @@ await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controll
 await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.waitForFunction(() => { const i = document.querySelector('.toma-foto[data-lista] img'); return i && i.naturalWidth > 0 })
 // el resumen se dibuja aunque nunca se haya visto con conexión
 await p.goto('http://localhost:4199/arena/legacy'); await p.getByRole('button', { name: /^Tu resumen/ }).click(); await p.getByText(/^1 de \d/).waitFor(); assert.equal(await p.getByRole('alert').count(), 0); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor()
+// Academy abre, busca y se practica sin haberla abierto nunca con conexión, y con la política de seguridad de verdad
+await p.goto('http://localhost:4199/academia'); await p.getByLabel('Qué quieres aprender').fill('agua'); await p.locator('.aca-lista a').filter({ hasText: 'Registrar el agua' }).click(); await p.getByRole('button', { name: 'Verlo hecho' }).click(); await p.locator('.academia-carta[data-fase=fin]').waitFor({ timeout: 40000 }); await p.getByRole('button', { name: 'Volver a la app' }).click(); await p.locator('.academia-carta').waitFor({ state: 'detached' }); await p.getByText(/^Hecha el/).waitFor(); await p.goto('http://localhost:4199/entreno'); await p.locator('.nav').waitFor()
 // Y sin cobertura se entrena viendo la máquina
 await p.getByRole('link', { name: 'Hoy', exact: true }).click(); await p.getByRole('button', { name: /^(Empezar|Seguir)/ }).first().click(); await p.locator('.con-vivo .vivo[data-listo]').waitFor({ timeout: 40000 })
 assert.deepEqual(err, []); console.log('bien  compilación publicada: cabeceras, instalable y sin conexión'); await b.close(); s.close(); process.exit()

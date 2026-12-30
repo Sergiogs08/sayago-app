@@ -72,11 +72,11 @@ export async function comprimirVideo(f: Blob, desde: number, hasta: number, avan
 }
 
 /** Nota de voz. Devuelve cómo pararla. */
-export async function grabarVoz(): Promise<{ parar: () => Promise<{ blob: Blob; dur: number }>; tirar: () => void }> {
+export async function grabarVoz(bits = 48_000): Promise<{ parar: () => Promise<{ blob: Blob; dur: number }>; tirar: () => void }> {
   const tipo = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t))
   if (!tipo || !navigator.mediaDevices) throw new Error('Este dispositivo no puede grabar notas de voz.')
   const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(() => { throw new Error('Permite el micrófono a SAYAGO en los ajustes del móvil.') })
-  const g = new MediaRecorder(s, { mimeType: tipo, audioBitsPerSecond: 48_000 }), t: Blob[] = [], ini = Date.now(); g.ondataavailable = (e) => { if (e.data.size) t.push(e.data) }; g.start(500)
+  const g = new MediaRecorder(s, { mimeType: tipo, audioBitsPerSecond: bits }), t: Blob[] = [], ini = Date.now(); g.ondataavailable = (e) => { if (e.data.size) t.push(e.data) }; g.start(500)
   const tirar = () => { if (g.state !== 'inactive') g.stop(); s.getTracks().forEach((q) => q.stop()) }
   return { tirar, parar: () => new Promise((ok) => { const dur = (Date.now() - ini) / 1000; g.onstop = () => { s.getTracks().forEach((q) => q.stop()); ok({ blob: new Blob(t, { type: tipo.split(';')[0]! }), dur }) }; g.stop() }) }
 }

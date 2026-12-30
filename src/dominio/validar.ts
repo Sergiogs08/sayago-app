@@ -58,10 +58,11 @@ const plan: V = (x, r) => {
 /** Trazo de una firma: solo órdenes de dibujo y números */
 const lleno = (m: number): V => (x, r) => { const t = txt(m)(x, r) as string; return t.trim() ? t : no(r, 'no puede ir vacío') }
 const trazo: V = (x, r) => typeof x === 'string' && x.length <= 12000 && /^[MLQ0-9 .-]+$/.test(x) ? x : no(r, 'firma no válida')
-/** Unos 20 s de voz caben de sobra; más grande no viaja bien con mala cobertura */
-export const MAX_AUDIO = 420_000
+/** El servidor no admite registros de más de 200.000 bytes: la voz va dentro del suyo y tiene que caber con todo lo demás */
+export const MAX_AUDIO = 180_000, MAX_GUIA = 190_000
 /** Una guía solo puede señalar por nombre lo que ya hay en pantalla y pedir que se pulse o se escriba. Nada de código. */
 const guiaPropia: V = (x, r) => obj({ titulo: lleno(80), ruta: (q, s) => typeof q === 'string' && /^\/[\w/-]{0,60}$/.test(q) ? q : no(s, 'pantalla no válida'), v: nro(1, 999), pasos: lista(obj({ t: lleno(400), en: opc((q, s) => typeof q === 'string' && /^(boton|enlace|campo|titulo|seccion|toca|css):[^<>{}\n]{1,120}$/.test(q) ? q : no(s, 'señal no válida')), haz: opc((q, s) => q === 'pulsa' ? q : obj({ escribe: lleno(60) })(q, s)), voz: opc(voz) }), 25) })(x, r)
+const cabe = (f: V): V => (x, r) => { const q = f(x, r); return JSON.stringify(q).length > MAX_GUIA ? no(r, 'lleva demasiada voz') : q }
 const guiaTarea: V = (x, r) => obj('propia' in Object(x) ? { propia: guiaPropia, voz: opc(voz) } : { leccion: clave, voz: opc(voz) })(x, r)
 const voz: V = (x, r) => typeof x === 'string' && x.length <= MAX_AUDIO && /^data:audio\/(mp4|webm|ogg|mpeg)(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+/=]+$/.test(x) ? x : no(r, 'nota de voz no válida')
 const clave: V = (x, r) => typeof x === 'string' && /^[\w:-]{1,60}$/.test(x) ? x : no(r, 'clave no válida')
@@ -99,7 +100,7 @@ const ESQUEMAS: Record<Clase, V> = {
   plantilla: (x, r) => {
     const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio', 'indicacion', 'guia') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
     if (b.tipo === 'criterio') return { ...b, criterio: obj({ sesiones: uno(3, 4, 5), caida: uno(1, 2, 3), rir: uno(0, 1, 2) })(o.criterio, 'criterio'), ...(o.para !== undefined && { para: obj({ atletaId: id, ejercicioId: opc(id) })(o.para, 'para') }) }
-    if (b.tipo === 'guia') return { ...b, ...(obj({ guia: guiaPropia, archivada: opc(bool) })(o, r) as object) }
+    if (b.tipo === 'guia') return { ...b, ...(obj({ guia: cabe(guiaPropia), archivada: opc(bool) })(o, r) as object) }
     if (b.tipo === 'indicacion') return { ...b, ...(obj({ texto: txt(300), voz: opc(archivo), ejercicioId: opc(id), error: opc(txt(60)) })(o, r) as object) }
     return b.tipo === 'mensaje' ? { ...b, texto: txt(2000)(o.texto, 'texto') } : { ...b, contenido: (b.tipo === 'rutina' ? rutina : dieta)(o.contenido, 'contenido') }
   },
@@ -139,7 +140,7 @@ const ESQUEMAS: Record<Clase, V> = {
   excepcion: obj({ fecha, meta, motivo: txt(200), creada: instante }),
   aplazada: obj({ clave: txt(80), hasta: fecha }),
   video: obj({ ejercicioId: id, ruta: txt(300), at: instante }),
-  tarea: obj({ guia: opc(guiaTarea), titulo: txt(120), detalle: opc(txt(1000)), repetir: uno('una', 'diaria', 'semanal'), para: opc(fecha), creada: fecha, activa: bool }),
+  tarea: obj({ guia: opc(cabe(guiaTarea)), titulo: txt(120), detalle: opc(txt(1000)), repetir: uno('una', 'diaria', 'semanal'), para: opc(fecha), creada: fecha, activa: bool }),
   cumplida: obj({ tareaId: id, periodo: txt(10), hecha: bool, at: instante }),
   objetivo: obj({ tipo: uno('peso', 'marca', 'libre'), titulo: txt(120), meta: opc(nro(0, 1000)), reps: opc(nro(1, 60)), ejercicioId: opc(id), desde: opc(nro(0, 1000)), para: opc(fecha), estado: uno('abierto', 'logrado', 'cerrado'), creado: fecha, logrado: opc(fecha) }),
   ejercicio: obj({ id, nombre: txt(80), equipo: uno('barra', 'mancuernas', 'polea', 'máquina', 'peso corporal', 'multipower', 'suspensión', 'pesa rusa'), primarios: lista(musc, 6), secundarios: lista(musc, 8), salto: nro(0, 20), preparacion: txt(600), claves: lista(txt(300), 8), error: txt(400), propio: opc(bool) }),

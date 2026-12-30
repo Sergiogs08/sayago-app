@@ -7,6 +7,7 @@ import type { GuiaPropia, GuiaTarea, PasoGuia, Plantilla } from '../dominio/tipo
 import { useMarco } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Confirmar, Dialogo, Fecha, Lamina } from '../ui/piezas.tsx'
+import { MAX_GUIA } from '../dominio/validar.ts'
 import { GrabaCorta } from '../ui/VozCorta.tsx'
 import { Volver } from './Academia.tsx'
 import { buscaLeccion } from './busca.ts'
@@ -15,7 +16,7 @@ import { PANTALLAS } from './pantallas.ts'
 import { entra } from './puerta.ts'
 
 type Mia = Extract<Plantilla, { tipo: 'guia' }> & { id: string }
-const DEL = PANTALLAS.filter((p) => p.rol === 'atleta'), VOCES = 3, sinId = ({ id: _id, ...p }: Mia) => p
+const DEL = PANTALLAS.filter((p) => p.rol === 'atleta'), VOCES = 3, LLENA = 'No cabe más voz en esta guía: hay sitio para unos 45 segundos en total. Acorta alguna.', cabe = (lo: unknown, audio: string) => JSON.stringify(lo).length + audio.length < MAX_GUIA - 1500, sinId = ({ id: _id, ...p }: Mia) => p
 const SECCIONES = [['Hoy', '/hoy'], ['Entreno', '/entreno'], ['Nutrición', '/dieta'], ['Progreso', '/seguimiento'], ['Arena', '/arena']] as const
 /** «boton:Ya la he comido» → «Botón Ya la he comido» */
 const enCristiano = (s: string) => { const i = s.indexOf(':'), t = s.slice(i + 1); return ({ boton: 'Botón', enlace: 'Enlace', campo: 'Casilla', titulo: 'Título', seccion: 'Apartado', toca: '' } as Record<string, string>)[s.slice(0, i)] + ' ' + t }
@@ -50,7 +51,7 @@ export function Mandar({ que, a, cerrar }: { que?: GuiaTarea | undefined; /** a 
       : <><p><b>{t}</b><br /><span className="suave chica">{'propia' in g ? 'Guía tuya' : cursoDe(g.leccion)?.t}</span></p>
         {!a && <div className="varios-quien" role="group" aria-label="A quién">{d.atletas.map((x) => <label key={x.id} className="marcar"><input type="checkbox" checked={van.includes(x.id)} onChange={(e) => ponV(e.target.checked ? [...van, x.id] : van.filter((i) => i !== x.id))} /><i /><span>{x.ficha.nombre}</span></label>)}</div>}
         <label className="campo"><span>Nota, si quieres</span><textarea rows={2} maxLength={500} value={nota} onChange={(e) => ponN(e.target.value)} /></label>
-        <GrabaCorta v={voz} alCambiar={ponVoz} tope={30} /><Fecha etiqueta="Para cuándo, si tiene fecha" min={hoy()} v={para} alCambiar={(f) => ponP(f)} />
+        <GrabaCorta v={voz} alCambiar={(v) => { if (v && !cabe(g, v.audio)) avisar('La guía ya lleva casi toda la voz que cabe. Graba una nota más corta o escríbela.'); else ponVoz(v) }} tope={30} /><Fecha etiqueta="Para cuándo, si tiene fecha" min={hoy()} v={para} alCambiar={(f) => ponP(f)} />
         <button type="button" className="boton principal lleno" disabled={!van.length || ya} onClick={() => void envia()}>{!van.length ? 'Elige a quién' : van.length === 1 ? `Enviar a ${d.atletas.find((x) => x.id === van[0])?.ficha.nombre.split(' ')[0]}` : `Enviar a ${van.length} personas`}</button></>}
   </div></Dialogo>
 }
@@ -75,7 +76,7 @@ function Editor({ g }: { g?: Mia }) {
       <label className="campo"><span>Qué se ilumina</span><select value={p.en ?? ''} onChange={(e) => cambia(i, { en: e.target.value || undefined, haz: undefined })}><option value="">Nada, solo se explica</option>{p.en && !pasa.some((r) => senales(r).includes(p.en!)) && !SECCIONES.some(([n]) => p.en === 'enlace:' + n) && <option value={p.en}>{enCristiano(p.en)}</option>}{pasa.map((r) => <optgroup key={r} label={DEL.find((q) => q.ir === r)?.t ?? r}>{senales(r).map((s) => <option key={s} value={s}>{enCristiano(s)}</option>)}</optgroup>)}<optgroup label="Secciones de la app">{SECCIONES.map(([n]) => <option key={n} value={'enlace:' + n}>{n}</option>)}</optgroup></select></label>
       {toca && <label className="marcar"><input type="checkbox" checked={p.haz === 'pulsa'} onChange={(e) => cambia(i, { haz: e.target.checked ? 'pulsa' : undefined })} /><i /><span>Pedirle que lo toque</span></label>}
       {campo && <label className="campo"><span>Qué tiene que escribir, si quieres que practique</span><input value={pide ?? ''} maxLength={60} onChange={(e) => cambia(i, { haz: e.target.value ? { escribe: e.target.value } : undefined })} /></label>}
-      {(p.voz || voces < VOCES) && <GrabaCorta v={p.voz ? { audio: p.voz, dur: 0 } : null} alCambiar={(v) => cambia(i, { voz: v?.audio })} tope={30} rotulo="Explicarlo con tu voz, hasta 30 segundos" />}</li> })}</ol>
+      {(p.voz || voces < VOCES) && <GrabaCorta v={p.voz ? { audio: p.voz, dur: 0 } : null} alCambiar={(v) => { if (v && !cabe(ps.map((q, k) => k === i ? { ...q, voz: '' } : q), v.audio)) avisar(LLENA); else cambia(i, { voz: v?.audio }) }} tope={30} rotulo="Explicarlo con tu voz, hasta 30 segundos" />}</li> })}</ol>
     {ps.length < 25 && <button type="button" className="boton lleno" onClick={() => ponPs([...ps, { t: '' }])}><Trazo n="mas" />Añadir un paso</button>}
     <div className="fila envuelve"><button type="button" className="boton principal crece" disabled={!lista || ya} onClick={() => void guardar()}>Guardar guía</button><button type="button" className="boton" disabled={!lista} onClick={() => { aMano.set(quien, { t, ruta, ps }); entra({ propia: hecha(1), rol: 'atleta', modo: 'guia' }) }}>Probarla</button></div></div></Lamina>
 }
