@@ -11,14 +11,14 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
 | Publicado | `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
-| Sin publicar | Auditoría del 30/12 (`docs/AUDITORIA_2026-12-30.md`) y décima pasada. Sin migraciones. **Esperan el permiso de Sergio** |
+| Publicado el 30/12 (`33eba70`) | Auditoría del 30/12 (`docs/AUDITORIA_2026-12-30.md`) y décima pasada. Sin migraciones. |
 | Muñeco | Versión 27, **publicada con el visto bueno de Sergio (30/12/2026)** junto con las 238 fotos hechas de nuevo (`foto28`): brazos de escultura anatómica, cuello y cráneo de escaneo, piel mate y la cara de siempre. Se rehace con `tools/render/entrenador/densa/todo.py`. Frente a la 25, cinco roces nuevos de un centímetro con aparatos |
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 14, hechas |
 | Próxima tarea | De Sergio: cambiar la clave provisional de su cuenta de preparador (P0) y decidir si se publica. Después, probar en un iPhone y un Android de verdad |
 
 ## Rediseño «Obsidiana editorial» (30/12/2026)
 
-Rama `claude/inspiring-darwin-8nmq92`, a partir de `2c277fc`. **Sin publicar: espera el permiso de Sergio.** Sin migraciones ni cambios en los datos guardados. Para volver atrás: `docs/VOLVER_ATRAS.md`.
+Rama `claude/inspiring-darwin-8nmq92`, a partir de `2c277fc`. **Publicado el 30/12/2026 con permiso de Sergio.** Sin migraciones ni cambios en los datos guardados. Para volver atrás: `docs/VOLVER_ATRAS.md`.
 
 | Qué | Dónde se cuenta |
 |---|---|
@@ -31,7 +31,7 @@ Rama `claude/inspiring-darwin-8nmq92`, a partir de `2c277fc`. **Sin publicar: es
 
 ## Preparación híbrida y oposiciones (30/12/2026)
 
-Misma rama. **Sin publicar y sin migrar: espera el permiso de Sergio.** Encargo: `docs/DIRECTIVA_HIBRIDO_OPOSICIONES.md`.
+Misma rama. **Publicado y migrado el 30/12/2026 con permiso de Sergio.** Encargo: `docs/DIRECTIVA_HIBRIDO_OPOSICIONES.md`.
 
 | Qué | Dónde se cuenta |
 |---|---|

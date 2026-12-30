@@ -1,6 +1,6 @@
 # Preparación híbrida y oposiciones: entrega
 
-30 de diciembre de 2026. Rama `claude/inspiring-darwin-8nmq92`. **Sin publicar, sin migrar la base real y sin tocar datos de clientes.** Todo se ha probado con personas inventadas.
+30 de diciembre de 2026. Rama `claude/inspiring-darwin-8nmq92`. **Publicado el 30/12/2026 a las 23:33 UTC con permiso de Sergio** (`docs/PUBLICAR.md`). Todo se probó con personas inventadas y ningún dato de clientes cambió.
 
 ![Atleta](hibrido/atleta.webp)
 ![Preparador](hibrido/preparador.webp)
@@ -105,7 +105,7 @@ Los 46 recorridos y Academy a 390 se pasaron antes de los últimos retoques (mat
 
 ## Límites
 
-- **Pendiente antes de publicar: la entrada sola de una versión nueva.** Si alguien no pulsa «Actualizar» y vuelve a abrir la app, a veces la página se queda sin responder en la prueba automática. No se sabe aún si es la app o el navegador de pruebas. No viene de esta parte: la versión anterior falla lo mismo.
+- **Pendiente: la entrada sola de una versión nueva.** Si alguien no pulsa «Actualizar» y vuelve a abrir la app, a veces la página se queda sin responder en la prueba automática. No se sabe aún si es la app o el navegador de pruebas. No viene de esta parte: la versión anterior falla lo mismo.
 - **No lo he probado en un iPhone ni en un Android de verdad**, solo en navegador. Lo primero que hay que mirar es el cronómetro con la pantalla apagada: el tiempo sigue, pero no puede sonar.
 - **No he visto tu archivo real.** La muestra es inventada y sigue tu contrato: cuenta con alguna duda más que resolver.
 - **Los mínimos de SEPA y Oviedo son los que me diste**, sin contrastar. La app lo dice hasta que los marques.

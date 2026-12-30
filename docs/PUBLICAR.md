@@ -4,8 +4,9 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 ## Qué hay ahora publicado
 
-- Web: rama `claude/awesome-shannon-q0fj7m`, versión `13d2bf9`, publicada el 30/12/2026 a las 12:28 UTC con permiso de Sergio (muñeco y fotos). Comprobado en la web real: los archivos del muñeco y dos fotos son los mismos que en la rama. La anterior era `73e4283`.
-- Base real: 18 migraciones registradas. La última es `directo`, aplicada el 30/12/2026 con permiso de Sergio. No repetir.
+- Web: rama `claude/awesome-shannon-q0fj7m`, versión `33eba70`, publicada el 30/12/2026 a las 23:33 UTC con permiso de Sergio (rediseño y preparación híbrida). Comprobado en la web real: responden todos los archivos, los estilos son los de la rama y la entrada carga sin errores en móvil y escritorio. No se ha entrado con ninguna cuenta. La anterior era `2c277fc`.
+- Base real: 19 migraciones registradas. La última es `deporte` (`20261231000002_deporte.sql`), aplicada el 30/12/2026 con permiso de Sergio. No repetir. Las seis funciones tienen la misma huella que en la base de pruebas y ningún registro cambió.
+- Copia previa dentro de la base: esquema `respaldo_20261230`, sin acceso desde la app. Lleva datos de salud: borrarla, junto con `respaldo_20261229`, cuando la versión esté asentada.
 
 ## 1. La migración de «Ver juntos» (ya aplicada)
 
@@ -47,7 +48,7 @@ Quien tenga la app instalada ve el aviso «Hay una versión nueva» y decide cu�
 
 ## 3. Volver atrás
 
-En Vercel, en la lista de despliegues, elegir el anterior (`73e4283`) y promoverlo. Para volver a antes de la fase de excelencia, el de `972d76b`. Es inmediato y no toca la base de datos.
+En Vercel, en la lista de despliegues, elegir el de `2c277fc` y promoverlo. La migración `deporte` no hace falta quitarla. Para volver a antes de la fase de excelencia, el de `972d76b`. Es inmediato y no toca la base de datos.
 
 Comprobado el 30/12/2026, leyendo con el validador de `972d76b` lo que guarda la versión nueva:
 
