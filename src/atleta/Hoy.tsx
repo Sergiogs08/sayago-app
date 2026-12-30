@@ -56,11 +56,11 @@ function Espera({ children }: { children: ReactNode }) {
 
 export function Hoy() {
   const { d, x } = useSujeto(), [, ir] = useLocation(), f = hoy(), { pref, avisar } = useMarco(), { sencilla } = useDetalle()
-  const r = x.rutina?.contenido ?? null, ya = adelantados(x), previsto = r && planDeHoy(r, f), dia = ya.has(f) ? null : previsto, ej = d.ejercicios, sem = r && semanaBloque(r, f)
+  const r = x.rutina?.contenido ?? null, ya = adelantados(x), multi = esMulti(x), hoyTocan = multi ? agenda(x, f) : [], delGym = hoyTocan.find((q) => q.tipo === 'gym') /* con los cambios de día y de versión que haya puesto su preparador */, previsto = multi ? (delGym?.dia as ReturnType<typeof planDeHoy> | undefined) ?? null : r && planDeHoy(r, f), dia = ya.has(f) && !delGym ? null : previsto, ej = d.ejercicios, sem = r && semanaBloque(r, f)
   const abierta = enCurso(x), hecha = x.sesiones.find((s) => s.fecha === f && entrenada(s) && s.diaId === dia?.id) /* cerrada sin una serie, se puede volver a empezar */, ses = abierta ?? hecha
   const dd = x.dias.find((q) => q.fecha === f), comidas = x.dieta && dietaDe(x.dieta.contenido, r, f, delDia(x, f)), faltan = modoDia(x.dieta?.contenido, comidas) === 'cerrada' ? comidas?.comidas.filter((c) => !dd?.comidas[c.id]) ?? [] : [], sig = tocaComer(faltan, horaYa()), atras = faltan.slice(0, faltan.indexOf(sig!)).length, come = !x.dieta || modoDia(x.dieta.contenido, comidas) !== 'cerrada'
   // con más de un deporte, la portada es de la sesión que va ahora, sea de lo que sea
-  const multi = esMulti(x), hoyTocan = multi ? agenda(x, f) : [], ahora = multi ? siguiente(hoyTocan) : null, enDeporte = ahora?.tipo === 'deporte' && !abierta ? ahora : null, abrir = useAbrir(f), quedan = hoyTocan.filter((q) => q.situacion === 'pendiente' && q !== ahora).length
+  const ahora = multi ? siguiente(hoyTocan) : null, enDeporte = ahora?.tipo === 'deporte' && !abierta ? ahora : null, abrir = useAbrir(f), quedan = hoyTocan.filter((q) => q.situacion === 'pendiente' && q !== ahora).length
   const [campo,abrirCampo]=useState<Registro|null>(null), sumando=useRef(false)
   const agua=async()=>{
     if(sumando.current)return
@@ -72,7 +72,7 @@ export function Hoy() {
   // solo a quien acaba de llegar: quien ya usa la app la conoce
   const [nuevo, ponNuevo] = useState(() => { const a = leeAvance(d.usuario.id); return !a.camino && !Object.keys(a.hechas).length && !x.sesiones.length })
   const tareas = tareasDe(x, f), pend = revisionPendiente(x, f), sin = d.noLeidos(x.id), corr = correccionesDe(x), cine = sinVer(x)[0], videos = pedidos(x, d.charla(x.id), f).filter((p) => !p.enviado && !p.toma).length
-  const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
+  const comenzar = async (item?: string) => { const id = abierta?.id ?? (dia && !hecha ? await empezar(d, x, dia, delGym?.variante?.id) : hecha?.id); if (id) ir(`/entreno/${id}${item ? '#' + item : ''}`) }
   const [hora,reloj]=useState(()=>new Date().getHours())
   useEffect(()=>{const actualizar=()=>reloj(new Date().getHours()),t=setInterval(actualizar,60000);document.addEventListener('visibilitychange',actualizar);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',actualizar)}},[])
   const completada=hecha??x.sesiones.findLast(s=>s.fecha===f&&entrenada(s))

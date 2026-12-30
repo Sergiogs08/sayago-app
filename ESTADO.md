@@ -6,11 +6,14 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awes
 
 **Rediseño «Obsidiana editorial» terminado y sin publicar** (30/12/2026), en `claude/inspiring-darwin-8nmq92`. Qué cambia, pruebas y límites: `docs/AUDITORIA_REDISENO_2026-12-30.md`. Reglas de estilo: `docs/SISTEMA_DISENO.md`. Volver a la versión anterior: `docs/VOLVER_ATRAS.md`.
 
+**Preparación híbrida y oposiciones terminada y sin publicar** (30/12/2026), en la misma rama. Informe: `docs/ENTREGA_HIBRIDO.md`. Requisito por requisito: `docs/HIBRIDO_SEGUIMIENTO.md`. Necesita la migración `20261231000002_deporte.sql` **antes** de publicar la web; las dos cosas esperan el permiso de Sergio.
+
 ## Qué hace hoy
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.
 - **Atleta**: entreno con referencia, descanso, discos, aproximación y edición; cambiar un ejercicio por hoy porque está ocupado o porque molesta (y entonces avisa al preparador); dieta con equivalencias y comidas libres; diario, medidas, pliegues, fotos; revisión semanal; chat con vídeo; todo sin conexión.
 - **Nutrición flexible**: el preparador elige dieta cerrada, flexible o híbrida y pone objetivos por tipo de día. En una dieta cerrada puede dejar días libres, y quien no tiene dieta también apunta. El atleta busca entre 239.947 productos y 589 alimentos básicos, apunta, repite y copia, y ve lo que le queda. También escanea códigos de barras, guarda recetas, cuenta la comida con palabras, lee la tabla de una etiqueta con una foto y pide ideas para completar el día. El preparador ve la comida de todos en `/equipo/nutricion` y puede cambiar el objetivo de un día.
+- **Más de un deporte** (sin publicar): carrera, agua y otras 27 modalidades en el mismo plan, varias sesiones al día, cronómetro, convocatorias con marcas y baremos, ritmos que salen de sus tiempos, carga, calendario e importador de planificaciones. Solo lo ve quien lo necesita.
 - **Pausas** (vacaciones, enfermedad, lesión): las apunta cualquiera de los dos. Los días parados no cuentan como fallo, callan avisos y, a la vuelta, el preparador puede retomar el bloque donde se quedó.
 - **Avisos** en el móvil y recordatorio de cierre del día. Solo llegan a quien los activa.
 - **238 ejercicios** con demostración en 3D, foto y fallo típico; cámara que cuenta repeticiones en el dispositivo.

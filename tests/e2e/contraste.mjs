@@ -9,15 +9,18 @@ const RUTAS = {
   preparador: ['/', '/equipo/a01', '/equipo/a01/rutina', '/equipo/a01/dieta', '/equipo/nutricion', '/equipo/a01/seguimiento', '/equipo/a01/seguimiento/medidas', '/equipo/a01/progreso', '/equipo/a01/cuerpo', '/equipo/a01/revision', '/equipo/a01/tareas', '/equipo/a01/mensajes', '/equipo/a01/ficha', '/mensajes', '/biblioteca', '/ajustes', '/estudio', '/equipo/a08/tecnica', '/equipo/a08/tecnica/sentadilla', '/equipo/a01/estudio/a01-tm3', '/equipo/a08/cine/a08-ci1'],
   arena: ['', '/legacy', '/forge', '/expeditions', '/boss', '/contracts', '/mastery', '/hall', '/signature', '/ghost', '/time', '/evolution', '/collections', '/story'].map((q) => '/arena' + q),
   taller: ['/equipo/a01/progreso/logros'],
-}, ENTRA = { academia: 'atleta', academiaprep: 'preparador', arena: 'atleta', taller: 'preparador' }, GRUPOS = process.env.GRUPO ? [process.env.GRUPO] : Object.keys(RUTAS)
+  // quien prepara oposiciones y su preparador. «>» abre lo que lleva ese nombre
+  opositor: ['/hoy', '/pruebas', '/pruebas>Carrera 3.000', '/carga', '/carga>Rodaje', '/rendimiento', '/sesion/nueva', '/seguimiento', '/dieta', '/arena', '/entreno'],
+  opositorprep: ['/equipo/h01', '/equipo/h01/calendario', '/equipo/h01/carga', '/equipo/h01/rendimiento', '/equipo/h01/pruebas', '/equipo/h01/pruebas>Carrera 3.000', '/equipo/h01/preparacion', '/equipo/h01/rutina', '/equipo/h01/dieta', '/equipo/h01/ficha'],
+}, ENTRA = { academia: 'atleta', academiaprep: 'preparador', arena: 'atleta', taller: 'preparador', opositorprep: 'preparador' }, GRUPOS = process.env.GRUPO ? [process.env.GRUPO] : Object.keys(RUTAS)
 const nav = await chromium.launch()
 const mira = async (rol, tema, w) => {
   const ctx = await nav.newContext({ viewport: { width: w, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce' }), p = await ctx.newPage(), malos = new Map(), err = []
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver Message')) err.push(m.text().slice(0, 200)) }); p.on('pageerror', (e) => err.push(e.message))
-  await ctx.addInitScript((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), tema)
+  await ctx.addInitScript((t) => localStorage.setItem('sayago-preferencias', JSON.stringify({ tema: t })), tema); if (rol.startsWith('opositor')) await ctx.addInitScript(() => localStorage.setItem('sayago-demo-h', '1'))
   await p.goto(U); await p.getByText('Entrar como ' + (ENTRA[rol] ?? rol)).click(); await p.locator('.nav').waitFor(); let n = 0, min = 99
   for (const r of RUTAS[rol]) {
-    await p.evaluate((x) => history.pushState(null, '', x), r); await p.waitForTimeout(350); if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor(); if (await p.locator('.escenario').count()) await p.locator('.escenario:not([data-e="abre"])').waitFor()
+    const [ruta, abre] = r.split('>'); await p.evaluate((x) => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')) }, ruta); await p.waitForTimeout(350); if (abre) { await p.getByRole('link', { name: abre }).first().click(); await p.waitForTimeout(500) } if (await p.locator('.medir').count()) await p.locator('.medir[data-listo]').waitFor(); if (await p.locator('.escenario').count()) await p.locator('.escenario:not([data-e="abre"])').waitFor()
     for (let k = 0; k < 6; k++) {
       const sigue = await p.evaluate((k) => { const c = document.querySelector('.cuerpo-hoja, .marcha'); if (!c) return k === 0; const y = k * (c.clientHeight - 80); if (k && y > c.scrollHeight - c.clientHeight + c.clientHeight - 80) return false; c.scrollTo(0, y); return true }, k); if (!sigue) break
       await p.waitForTimeout(60)

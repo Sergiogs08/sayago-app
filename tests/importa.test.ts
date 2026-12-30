@@ -5,6 +5,7 @@ import { compara, huella, interpreta, NoVale, resuelve } from '../src/dominio/de
 import { despliega, metrosDe, pautaEn } from '../src/dominio/deporte/tramos.ts'
 import { validar } from '../src/dominio/validar.ts'
 import type { Expediente } from '../src/dominio/analisis.ts'
+import { copiaSemana } from '../src/equipo/deporte/pauta.ts'
 import { muestra } from '../src/datos/muestraBloque.ts'
 
 const EJERCICIOS = [...BASE, ...ESPECIFICOS], DUDOSOS = ['Avena sin gluten', 'Yogur griego', 'Pan sin gluten'].map((q) => `¿Qué alimento es «${q}»?`) // «sin gluten» nunca se da por bueno solo
@@ -30,3 +31,4 @@ describe('lo que no cuadra', () => {
   test('si la frase y los parciales no cuadran, se dice', () => { const m = muestra(), s = ((m.cardio as { semanas: Record<string, unknown>[] }[])[2]!).semanas[0]!; s.parcialesPrincipalesM = [200, 200, 200]; const r = lee(m); expect(r.dudas.some((q) => /1200 m y los parciales, 600 m/.test(q.que))).toBe(true); expect(metrosDe({ tramos: pautaEn(r.rutina.otras!.find((q) => q.nombre === 'Pista')!, 1).tramos.filter((q) => q.fase === 'principal') }).total).toBe(600) })
   test('sin fecha o con un ejercicio desconocido, no deja crear', () => { const m = muestra(); m.fechaDeInicio = 'pronto'; ((m.gym as { ejercicios: Record<string, unknown>[] }[])[0]!).ejercicios[1]!.nombre = 'Xilófono invertido'; expect(lee(m).dudas.filter((q) => q.frena).map((q) => q.que)).toEqual(['No entiendo la fecha de inicio. Ponla antes de crear el borrador.', '¿Qué ejercicio es «Xilófono invertido»?', ...DUDOSOS]) })
 })
+test('copiar una semana la deja igual que la otra y no toca las demás', () => { const r = copiaSemana(t.rutina, 4, 1), i = (q: typeof r, k: number) => q.dias[0]!.items.map((z) => pautaDe(z, k)), s = (q: typeof r, k: number) => q.otras!.map((z) => pautaEn(z, k + 1)); expect(i(r, 4)).toEqual(i(t.rutina, 1)); expect(s(r, 4)).toEqual(s(t.rutina, 1)); for (const k of [0, 1, 2, 3, 5]) { expect(i(r, k), `semana ${k + 1}`).toEqual(i(t.rutina, k)); expect(s(r, k)).toEqual(s(t.rutina, k)) } })

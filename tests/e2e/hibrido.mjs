@@ -54,6 +54,14 @@ await enCada('cronometro', async ({ p, foto, ctx }) => {
   await p.getByRole('button', { name: 'Acabar' }).click(); await pasa(0.3); await p.getByRole('button', { name: 'Acabar y registrar' }).click(); await pasa(1); await p.locator('.registro-act').waitFor(); await foto('tras-crono')
 }, { tres: false })
 
+await enCada('teclear', async ({ p }) => {
+  // como en un móvil: tecla a tecla, y pulsando el botón sin salir antes del campo
+  await p.clock.setSystemTime(new Date('2027-01-02T18:00:00+01:00')); await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como opositor' }).click(); await p.locator('.dia-multi .fila-boton', { hasText: 'Pista' }).click(); await p.getByRole('button', { name: 'Ya la he hecho' }).click()
+  const g = p.locator('.registro-act'), escribe = async (l, t) => { await l.focus(); for (const c of t) await p.keyboard.press(c); assert.equal(await l.evaluate((e) => e === document.activeElement), true, `${t}: pierde el foco`) }
+  await escribe(g.getByLabel('Distancia, m'), '3200'); await escribe(g.locator('.parciales .tiempo input').first(), '2:31'); await escribe(g.getByLabel('Duración total, min'), '55'); await g.getByRole('button', { name: 'Dar por hecha' }).evaluate((e) => e.click()); await p.locator('.dia-multi').waitFor()
+  await p.locator('.dia-multi .fila-boton', { hasText: 'Pista' }).click(); assert.equal(await g.getByLabel('Distancia, m').inputValue(), '3200'); assert.equal(await g.getByLabel('Duración total, min').inputValue(), '55'); assert.equal(await g.locator('.parciales .tiempo input').first().inputValue(), '2:31')
+}, { tres: false })
+
 await enCada('variante-corta', async ({ p, foto }) => {
   await p.clock.setSystemTime(new Date('2027-01-08T17:00:00+01:00')); await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como opositor' }).click(); await p.locator('.dia-multi').waitFor(); await p.getByRole('button', { name: 'Elegir otra versión' }).click(); await foto('elegir-version'); await p.locator('dialog').getByRole('button', { name: /Viernes corto/ }).click(); await p.locator('.marcha').waitFor(); assert.match(await tx(p.locator('.sobre-escena .pastilla').first()), /1 de 3/); await p.getByRole('group', { name: /cuánto ha costado/ }).waitFor(); await foto('serie-rpe')
 }, { tres: false })

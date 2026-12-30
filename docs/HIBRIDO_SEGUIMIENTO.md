@@ -28,29 +28,24 @@ Estados: PENDIENTE · EN DESARROLLO · HECHO (existe y guarda) · PROBADO (con e
 
 ## Requisitos
 
-| § | Qué | Estado | Dónde |
+| § | Qué | Estado | Dónde se comprueba |
 |---|---|---|---|
-| 2 | Perfiles editables y módulos por cliente | EN DESARROLLO | `Atleta.deporte`, `vista.ts` |
-| 3 | Planificación: temporada, etapas, calendario, copiar, mover, versiones | EN DESARROLLO | `temporada`, `ajuste`, `agenda.ts` |
-| 4 | Modalidades extensibles | HECHO en datos | `modalidades.ts` |
-| 5 | Fuerza: RPE, tiempo, por lado, tempo, top y back-off, técnica aparte del volumen | HECHO en datos | `SeriePauta`, `bloque.ts` |
-| 6 | Carrera | PROBADO el cálculo (`tests/deporte.test.ts`) | `tramos.ts`, `tiempo.ts` |
-| 7 | Cronómetro | PENDIENTE | |
-| 8 | Natación | PROBADO el cálculo | `tramos.ts` (`aPiscina`) |
-| 9 | Convocatorias | HECHO en datos | `convocatoria` |
-| 10 | Pruebas con sus campos | HECHO en datos | `CAMPOS_PRUEBA` |
-| 11 | Marcas, baremos, márgenes | PROBADO el cálculo | `pruebas.ts` |
-| 12 | Referencias y fórmulas | PROBADO el cálculo | `referencias.ts` |
-| 13 | Carga y avisos | PROBADO el cálculo; avisos pendientes | `carga.ts` |
-| 14 | Variantes y reglas | PROBADO el cálculo | `agenda.ts` |
-| 16 | Nutrición por carga | PENDIENTE | |
-| 17 | Seguimiento a medida | PENDIENTE | |
-| 18 | Hoy con varias sesiones | PENDIENTE | |
-| 19 | Panel del preparador | PENDIENTE | |
-| 20 | Informes | PENDIENTE | |
-| 21 | Importar JSON, Excel y CSV | EN DESARROLLO | `importaBloque.ts` |
-| 22 | FIT, GPX, TCX y servicios | PENDIENTE | |
-| 23 | Permisos, unión, sin conexión | HECHO; faltan las pruebas de servidor | `operaciones.ts`, migración |
-| 24 | Academy | PENDIENTE, a propósito, hasta tener las pantallas | |
-| 25 | 18 pruebas obligatorias | 2 a 9, 11, 13 y 17, en su parte de cálculo | |
-| 26 | Auditoría final | PENDIENTE | |
+| 2 | Perfiles editables y módulos por cliente | PROBADO | `hibrido` (un cliente de siempre no ve nada nuevo), lección `configurar-hibrido` |
+| 3 | Temporada, etapas, calendario, copiar, mover, versiones | PROBADO | `hibrido`, lecciones `mover-sesion`, `dobles-sesiones`, `temporada`, `tests/importa.test.ts` (copiar semana) |
+| 4 | 29 modalidades en un catálogo; añadir una es una línea | PROBADO | `tests/deporte.test.ts` |
+| 5 | RPE, segundos, por lado, técnica aparte del volumen | PROBADO | `hibrido` (serie en RPE), `tests/importa.test.ts` |
+| 6 y 8 | Carrera y natación: programar, registrar, adaptar la piscina | PROBADO | `hibrido`, lecciones `registrar-*`, `programar-intervalos` |
+| 7 | Cronómetro que sobrevive a cerrar la app | PROBADO | `tests/crono.test.ts`, `hibrido` |
+| 9 a 11 | Convocatorias, pruebas con sus campos, marcas y baremos | PROBADO | `hibrido`, `tests/deporte.test.ts`, lecciones de pruebas |
+| 12 | Referencias y fórmulas | PROBADO | `tests/deporte.test.ts`, lección `referencias-ritmo` |
+| 13 | Carga y avisos con sus registros | PROBADO | `hibrido`, `tests/deporte.test.ts` |
+| 14 | Variantes y separación de ensayos | PROBADO | `hibrido`, `tests/deporte.test.ts` |
+| 16 | Dieta por modalidad, doble sesión y prueba; días flexibles; cocinado | PROBADO | `tests/nutricion-deporte.test.ts` |
+| 17 | Qué anota, cada cuánto y durante cuánto | HECHO | Ficha, «Qué necesita» |
+| 18 | Hoy con varias sesiones | PROBADO | `hibrido`, `varias-sesiones` |
+| 19 | Radar, semana entera, «Así lo verá» | PROBADO | lecciones `revisar-hibrido`, `asi-lo-vera` |
+| 20 | Rendimiento por disciplina, bloques, informe en PDF, retos en Arena | HECHO; el PDF, a mano | lecciones `mi-rendimiento`, `rendimiento-cliente` |
+| 21 | Importar JSON, Excel y CSV | PROBADO JSON y CSV en navegador; la tabla de Excel usa el mismo camino | `hibrido`, `tests/importa.test.ts` |
+| 22 | FIT, GPX y TCX | PROBADO con archivos inventados | `tests/archivos.test.ts`, `docs/INTEGRACIONES.md` |
+| 23 | Permisos, aislamiento, unión, sin conexión | PROBADO | `tests/servidor.test.ts` |
+| 24 | Academy: 12 lecciones del atleta y 16 del preparador | PROBADO | `academia.mjs hibrido multi` |

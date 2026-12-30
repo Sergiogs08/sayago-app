@@ -1,3 +1,4 @@
+import { lunes, sumar } from '../fechas.ts'
 import { equivale, mediana, media, red } from './tiempo.ts'
 import type { Actividad, Marca, MetaPaso, Paso, Referencia } from './tipos.ts'
 
@@ -29,7 +30,9 @@ export const parciales = (a: Pick<Actividad, 'parciales'>) => Object.values(a.pa
 /** Los que cuentan para medias y referencias */
 export const buenos = (a: Pick<Actividad, 'parciales'>) => parciales(a).filter((p) => !p.malo && (p.segundos ?? 0) > 0)
 export function sale(r: Referencia, d: Datos): { valor: number | null; de: string; n: number } {
-  const f = r.fuente, por = r.por ?? 0, de = (id: string, sem: number[]) => d.actividades.filter((a) => a.sesionId === id && a.fin !== null && !a.no && sem.includes(d.semana(a.fecha, a.planId) ?? -1))
+  const f = r.fuente, por = r.por ?? 0, de = (id: string, sem: number[]) => {
+    // la misma sesión puede estar en dos bloques seguidos: valen los datos del último, sin mezclarlos con los de antes
+    const xs = d.actividades.filter((a) => a.sesionId === id && a.fin !== null && !a.no).flatMap((a) => { const k = d.semana(a.fecha, a.planId); return k !== null && sem.includes(k) ? [{ a, ini: sumar(lunes(a.fecha), -7 * (k - 1)) }] : [] }), u = xs.map((q) => q.ini).sort().at(-1); return xs.filter((q) => q.ini === u).map((q) => q.a) }
   if (f.tipo === 'manual') return { valor: null, de: 'La pone tu preparador', n: 0 }
   if (f.tipo === 'parciales') {
     const ps = de(f.sesionId, [f.semana]).flatMap(buenos).filter((p) => p.metros === f.metros).map((p) => p.segundos!), v = f.como === 'mejor' ? (ps.length ? Math.min(...ps) : null) : (f.como === 'mediana' ? mediana : media)(ps)

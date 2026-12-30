@@ -6,12 +6,13 @@ Se aprende la app usándola: cada lección se hace sobre la propia pantalla, con
 
 | | Asesorado | Preparador |
 |---|---|---|
-| Cursos | 11 | 9 |
-| Lecciones | 168 | 93, dos de ellas solo en ordenador |
-| Pasos | 607 | 314 |
+| Cursos | 12, uno solo para quien hace más de un deporte | 10 |
+| Lecciones | 180 | 109, dos de ellas solo en ordenador |
+| Pasos | 660 | 374 |
 
 | Asesorado | Lecciones | Preparador | Lecciones |
 |---|---|---|---|
+| Varias disciplinas y pruebas | 12 | Preparación multidisciplinar | 16 |
 | Entrenamiento | 45 | Clientes | 20 |
 | Nutrición | 26 | Programación | 20 |
 | Progreso | 21 | Centro de operaciones | 12 |
@@ -58,6 +59,8 @@ Además: 17 dudas frecuentes, ayuda propia en cada pantalla, buscador que perdon
 **Cambia lo que enseña una lección:** súbela en `VERSIONES` (`src/academia/punto.ts`). Quien la hizo la vuelve a ver como novedad.
 
 **Publicas algo nuevo:** una línea en `NOVEDADES`, en el mismo archivo.
+
+**Curso solo para algunos:** `para: 'multi'` lo esconde a quien no tiene esas pantallas. Sus lecciones usan `mundo: 'hibrido'`: hoy siempre hay pista y piscina por hacer.
 
 **Pantalla nueva:** su explicación va en `src/academia/pantallas.ts`.
 

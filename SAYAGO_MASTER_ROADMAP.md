@@ -29,6 +29,18 @@ Rama `claude/inspiring-darwin-8nmq92`, a partir de `2c277fc`. **Sin publicar: es
 
 **Siguiente paso:** Sergio lo revisa en la vista previa y en un iPhone y un Android de verdad. Con su visto bueno, se publica.
 
+## Preparación híbrida y oposiciones (30/12/2026)
+
+Misma rama. **Sin publicar y sin migrar: espera el permiso de Sergio.** Encargo: `docs/DIRECTIVA_HIBRIDO_OPOSICIONES.md`.
+
+| Qué | Dónde se cuenta |
+|---|---|
+| Informe de entrega, con pruebas, límites, publicación y vuelta atrás | `docs/ENTREGA_HIBRIDO.md` |
+| Requisito por requisito | `docs/HIBRIDO_SEGUIMIENTO.md` |
+| Relojes y servicios | `docs/INTEGRACIONES.md` |
+
+**Siguiente paso:** Sergio importa su planificación real en la vista previa o tras publicar, la revisa y la aprueba.
+
 ## Fase de excelencia
 
 Encargo íntegro en `docs/DIRECTIVA_EXCELENCIA.md`. Las medidas de antes y después, abajo.

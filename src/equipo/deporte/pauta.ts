@@ -1,3 +1,5 @@
+import { pautaDe, ponerPauta, semanasDe } from '../../dominio/bloque.ts'
+import type { Rutina } from '../../dominio/tipos.ts'
 import { leeTramos, ponPausas } from '../../dominio/deporte/lee.ts'
 import { diceTramo, pautaEn } from '../../dominio/deporte/tramos.ts'
 import type { FaseTramo, PautaSesion, SesionDeporte } from '../../dominio/deporte/tipos.ts'
@@ -15,4 +17,8 @@ export function ponPautaSesion(s: SesionDeporte, n: number, k: number, sigue: bo
   if (n <= 1) { const { semanas: _s, ...q } = s; return { ...q, pauta: p } }
   const todas = Array.from({ length: n }, (_, w) => w === k || (sigue && w > k) ? p : pautaEn(s, w + 1)), igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
   return { ...s, pauta: todas[0]!, semanas: todas.map((q, w) => w && igual(q, todas[w - 1]) ? null : q) }
+}
+/** Deja la semana `k` igual que la `j`, con todo: gimnasio y lo demás. Las otras no cambian. */
+export function copiaSemana(r: Rutina, k: number, j: number): Rutina {
+  const n = semanasDe(r); return { ...r, dias: r.dias.map((d) => ({ ...d, items: d.items.map((i) => ponerPauta(r, i, k, false, structuredClone(pautaDe(i, j)))) })), ...(r.otras && { otras: r.otras.map((s) => ponPautaSesion(s, n, k, false, structuredClone(pautaEn(s, j + 1)))) }) }
 }

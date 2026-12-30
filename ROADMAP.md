@@ -71,6 +71,6 @@ Puerta cumplida el 30/12/2026. Fases del apartado 24 del plan:
 | 16 a 18. Cobertura, accesibilidad y pruebas | HECHO |
 | 19 y 20. Auditoría integral y entrega | EN CURSO: `docs/ACADEMY.md` y `docs/ENTREGA.md` |
 
-Con el rediseño del 30/12/2026, Academy enseña lo nuevo: 168 lecciones del asesorado y 93 del preparador (`docs/ACADEMY.md`).
+Con el rediseño del 30/12/2026, Academy enseña lo nuevo: 168 lecciones del asesorado y 93 del preparador (`docs/ACADEMY.md`). Con la preparación híbrida, 180 y 109.
 
 Siguiente: afinar un poco más la cara del avatar (petición de Sergio, 30/12/2026). Mismo parecido, mejor acabado.

@@ -352,3 +352,18 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **En el Radar, la cabecera ocupa un tercio.** El cumplimiento del equipo se ve de un vistazo, pero lo primero es la persona que espera.
 - **El objeto 3D acompaña.** No se lee, no se pulsa, no tapa texto y desaparece con los efectos apagados.
 - **Lo ya ganado se ve sin cobertura.** Las medallas conseguidas se guardan en el móvil; las que faltan, no.
+
+## Preparación híbrida (30/12/2026)
+- **El gimnasio no se toca.** Lo demás va en `Rutina.otras`. Quien solo hace pesas guarda y ve exactamente lo mismo que antes.
+- **Se escribe y se convierte.** El preparador escribe «5×400 m a P + 3 con 90 s andando» y sale por intervalos. Lo que no se entiende se pregunta, y lo escrito se guarda siempre.
+- **Un cambio de un día no es un cambio de plan.** Es un `ajuste`: se deshace, lleva su motivo y no cuenta como fallo.
+- **RPE y RIR no se convierten uno en otro.** Se pide y se guarda lo que diga la pauta. Lo técnico no suma series por músculo ni marcas.
+- **Un entreno nunca es una marca de examen.** Solo un ensayo completo y válido, y lo que decida el preparador manda. Si el atleta cambia el resultado, vuelve a quedar por revisar.
+- **La app nunca dice que se aprueba.** Mínimos y puntos son orientativos, y pone si están contrastados con las bases.
+- **Sin dato no hay ritmo.** Si falta la referencia, se ve el esfuerzo. En el bloque siguiente mandan sus datos, no los del anterior.
+- **El calentamiento se cronometra, pero no se guarda como serie.** Estropearía medias y referencias.
+- **El cronómetro guarda horas, no segundos.** Por eso sobrevive a cerrar la app. Con la pantalla apagada no puede sonar, y lo dice.
+- **El buceo pide autorización.** Hasta que el preparador la concede, ni se entrena ni se registra. La app no crea entrenos de apnea.
+- **La dieta no cambia sola.** El preparador deja menús por modalidad, doble sesión o prueba; la app solo elige cuál de los aprobados toca.
+- **Los avisos describen.** Dicen de qué registros salen. Ni diagnósticos ni probabilidades de lesión.
+- **Importar dos veces no duplica.** Los identificadores salen del contenido del archivo.

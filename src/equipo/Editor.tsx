@@ -1,4 +1,5 @@
 import { OtrasSesiones } from './deporte/OtrasSesiones.tsx'
+import { CopiaSemana } from './deporte/CopiaSemana.tsx'
 import { VariantesDia } from './deporte/Variantes.tsx'
 import { PautaEscrita } from './deporte/PautaEscrita.tsx'
 import { MODALIDADES } from '../dominio/deporte/modalidades.ts'
@@ -223,7 +224,7 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
   // El vídeo se pide toda la rutina o, en un bloque, solo las semanas que se elijan
   const video = (i: ItemRutina) => { const v = itemEn(i, k).video; if (!c.bloque) return pi(i.id, { video: v ? undefined : true }); const base = { ...i, video: undefined }, todas = Array.from({ length: n }, (_, w) => { const p = pautaDe(i, w), va = p.video ?? !!i.video; return { ...p, video: w === k || (sigue && w > k) ? !v : va } }); pd({ items: cambiar(dia!.items, i.id, conSemanas(base, todas.some((p) => p.video) ? todas : todas.map((p) => ({ ...p, video: undefined })))) }) }
   return (
-    <section className="pila ancha"><Bloque c={c} pon={pon} k={k} ponK={ponK} sigue={sigue} ponSigue={ponSigue} ponHasta={ponHasta} varios={<Lote key={k+"-"+n} r={c} k={k} pon={pon}/>} />
+    <section className="pila ancha"><Bloque c={c} pon={pon} k={k} ponK={ponK} sigue={sigue} ponSigue={ponSigue} ponHasta={ponHasta} varios={<Lote key={k+"-"+n} r={c} k={k} pon={pon}/>} /><CopiaSemana r={c} k={k} pon={pon} />
       <div className="pila"><Dias dias={c.dias} sel={dia?.id ?? ''} elegir={(id) => { ponS(id); abrir(null) }} anadir={nuevoDia} max={7} />
       {dia && <>
         <Tabla r={c} dia={dia} k={k} pon={items=>pd({items})} abrir={(id,w)=>{ponSigue(false);ponK(w);abrir(id);requestAnimationFrame(()=>document.getElementById('pauta-activa')?.scrollIntoView({block:'center'}))}}/>
