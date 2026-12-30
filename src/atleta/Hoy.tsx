@@ -97,13 +97,13 @@ export function Hoy() {
             <p className="suave">{parado && !abierta ? `Hasta el ${corta(parado.hasta)}. Sin prisa: tu rutina te espera.`
               : !r ? sigue ? 'Tu preparador hace tu plan a medida con lo que le cuentes.' : 'Tu preparador ya tiene tus respuestas. En cuanto apruebe tu rutina, la verás aquí.'
               : fuera ? fuera : [`${DIAS[(aFecha(f).getDay() + 6) % 7]}, ${corta(f)}`, dia && sem ? tituloSemana(r, sem.k) : '', ya.has(f) && !abierta && previsto ? `${previsto.nombre} ya la hiciste antes` : '', !abierta && manana ? `Mañana, ${manana.nombre}` : !dia && proximo ? `Lo siguiente es ${proximo.nombre}, el ${DIAS[(aFecha(proximo.fecha).getDay() + 6) % 7]!.toLowerCase()}` : !abierta && fin && hora >= 20 ? 'Mañana descansas' : ''].filter(Boolean).join('. ') + '.'}</p></header>
-          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : parado ? `Entrenar igualmente, ${dia!.nombre}` : 'Empezar'}</button>}
+          {(dia || abierta) && <button type="button" className={'boton lleno' + ((parado || fin) && !abierta ? '' : ' principal')} data-son="abre" onClick={() => void comenzar()}>{abierta ? 'Seguir entrenando' : hecha ? 'Ver el entreno de hoy' : parado ? `Entrenar igualmente, ${dia!.nombre}` : 'Empezar entreno'}</button>}
           {sigue && <Link href={sigue.ir} className="boton principal lleno">{x.inicial ? 'Seguir con el cuestionario' : 'Responder el cuestionario'}</Link>}
     </>}>
       <div className="pila ancha">
-        {!r && <Primeros />}
+        {!r && <Primeros pesar={() => abrirCampo('peso')} />}
         {parado && <MiPausa breve />}
-        {nuevo && <section className="tarjeta pila junta"><h2>Conoce la app en cinco minutos</h2><p className="suave">Practicas con datos inventados, así que puedes tocarlo todo.</p><div className="fila"><Link href="/academia/bienvenida" className="boton chico">Empezar</Link><button type="button" className="enlace" onClick={() => { guardaAvance(d.usuario.id, (a) => ({ ...a, camino: 'luego' })); ponNuevo(false) }}>Ahora no</button></div></section>}
+        {nuevo && <section className="tarjeta pila junta"><h2>¿Primera vez aquí?</h2><p className="suave">Cinco minutos con datos inventados: puedes tocarlo todo, no se guarda nada tuyo.</p><div className="fila"><Link href="/academia/bienvenida" className="boton chico">Practicar con la app</Link><button type="button" className="enlace" onClick={() => { guardaAvance(d.usuario.id, (a) => ({ ...a, camino: 'luego' })); ponNuevo(false) }}>Ahora no</button></div></section>}
         {hora < 11 && !dd?.peso && !abierta ? [registros, mesa] : [mesa, registros]}
         <Espera>
           {pend && <Aviso ir="/revision/enviar" t="Envía tu revisión semanal" q={`La de la semana del ${corta(pend)}. Tardas un minuto.`} />}

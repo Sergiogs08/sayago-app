@@ -16,7 +16,7 @@ export function Ficha() {
   const vista = (c: { perfil?: Perfil | undefined; detalle?: Detalle | undefined }) => { const v = { ...f.vista, ...c }; for (const k of ['perfil', 'detalle'] as const) if (!v[k]) delete v[k]; const g = { ...f }; if (v.perfil || v.detalle) g.vista = v as NonNullable<Atleta['vista']>; else delete g.vista; pon(g) }
   const probar = async (h: () => Promise<unknown>) => { try { await h(); return true } catch (e) { avisar(explicar(e)); return false } }
   // El signo no cabe en un teclado numérico: se elige si busca subir, bajar o mantener
-  const ritmo = (i: 0 | 1, t: string) => { const n = parseFloat(t.replace(',', '.')); if (!isNaN(n) && Math.abs(n) <= 3) p({ ritmo: i ? [f.ritmo[0], n] : [n, f.ritmo[1]] }) }
+  const ritmo = (i: 0 | 1, t: string) => { const n = Number(t.trim().replace(',', '.').replace('−', '-')); if (t.trim() && !isNaN(n) && Math.abs(n) <= 3) p({ ritmo: i ? [f.ritmo[0], n] : [n, f.ritmo[1]] }) }
   return (
     <Lamina titulo={`Ficha de ${x.ficha.nombre}`} pie={cambio ? <div className="fila"><button type="button" className="boton crece" onClick={() => pon(x.ficha)}>Descartar</button><button type="button" className="boton principal chico crece" disabled={!f.nombre.trim() || !rit} onClick={() => void d.guardar('atleta', x.id, x.id, { ...f, nombre: f.nombre.trim() }).then((ok) => { if (ok) avisar('Ficha guardada.') })}>Guardar ficha</button></div> : undefined}>
       <div className="pila ancha">

@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
+import { leeNumero } from '../dominio/numero.ts'
 import type { Parte } from '../escena/partes.ts'
 import type { Musculo } from '../dominio/tipos.ts'
 import { abre, cierra, tira, useRiel } from './movimiento.ts'
@@ -52,7 +53,7 @@ export function Numero({ v, alCambiar, id, dec = 2, max = 9999, ...r }: { v: num
   useEffect(() => { if (!foco.current || v !== escrito.current) { escrito.current = v; pon(texto) } }, [texto, v])
   return <input {...r} id={id} type="text" inputMode={dec ? 'decimal' : 'numeric'} autoComplete="off" value={t}
     onFocus={(e) => { foco.current = true; e.target.select() }} onBlur={() => { foco.current = false; pon(texto) }}
-    onChange={(e) => { const s = e.target.value; if (!/^\d*[.,]?\d*$/.test(s)) return; pon(s); const n = s === '' ? null : parseFloat(s.replace(',', '.')); if (n === null || (!isNaN(n) && n <= max)) { escrito.current = n; alCambiar(n) } }} />
+    onChange={(e) => { const s = e.target.value; if (!/^\d*[.,]?\d*$/.test(s)) return; const l = leeNumero(s, max); if (l.e === 'invalido' && /\d/.test(s)) return /* se pasa del tope: la tecla no entra, y lo que se ve es lo que se guarda */; pon(s); escrito.current = l.n; alCambiar(l.n) }} />
 }
 
 /** Valor con botones a los lados, para las fichas y los editores */

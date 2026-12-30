@@ -83,3 +83,13 @@ describe('mensajes que no salen', () => {
     code = 'PGRST301'; await a.sincronizar(); expect(dicho).toHaveBeenCalled(); expect(sale(a, 'hola').fallo).toBeUndefined()
   })
 })
+
+describe('dobles toques', () => {
+  test('crear dos veces lo mismo seguido guarda uno solo; cambiarlo o repetirlo más tarde, no', async () => {
+    const a = await abrir(); await listo(a); const nota = () => ({ texto: 'Trabaja a turnos', at: new Date().toISOString() }), n = () => [...a.registros.values()].filter((r) => r.clase === 'nota').length
+    const [x, y] = await Promise.all([a.guardar('nota', 'n1', A, nota()), a.guardar('nota', 'n2', A, nota())]); expect([x, y]).toEqual([true, false]); expect(n()).toBe(1)
+    expect(await a.guardar('nota', 'n3', B, nota())).toBe(true) // otra persona
+    expect(await a.guardar('nota', 'n1', A, nota())).toBe(true); expect(n()).toBe(2) // la misma, corregida
+    await new Promise((r) => setTimeout(r, 1050)); expect(await a.guardar('nota', 'n4', A, nota())).toBe(true); expect(n()).toBe(3)
+  })
+})

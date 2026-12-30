@@ -31,20 +31,28 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
         <p className="rotulo">SAYAGO</p>
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>
-          <h1>{vista === 'entrar' ? 'Entra en tu cuenta' : vista === 'invitacion' ? (inv ? `Hola, ${inv.nombre.split(' ')[0]}` : 'Crea tu cuenta') : 'Pon una contraseña nueva'}</h1>
+          <h1>{vista === 'entrar' ? 'Entra en tu cuenta' : vista === 'invitacion' ? (inv ? `Hola, ${inv.nombre.split(' ')[0]}` : 'Crea tu cuenta') : 'Recupera tu cuenta'}</h1>
           {vista === 'invitacion' && inv && <p className="suave">{inv.preparador ? `${inv.preparador} te ha invitado. ` : ''}Elige con qué correo o nombre de usuario vas a entrar, y una contraseña.</p>}
-          {vista !== 'entrar' && <label className="campo"><span>{vista === 'invitacion' ? 'Código de invitación' : 'Código que te ha dado tu preparador'}</span><input value={codigo} onChange={(e) => ponC(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} required /></label>}
+          {vista === 'recuperar' && <PedirCodigo />}
+          {vista !== 'entrar' && <label className="campo"><span>{vista === 'invitacion' ? 'Código de invitación' : 'Código que te ha mandado'}</span><input value={codigo} onChange={(e) => ponC(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} required /></label>}
           {vista !== 'recuperar' && <label className="campo"><span>Correo o usuario</span><input type="text" inputMode="email" value={correo} onChange={(e) => ponCorreo(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required /></label>}
           <Clave rotulo={vista === 'entrar' ? 'Contraseña' : 'Contraseña, 10 caracteres o más'} v={clave} alCambiar={ponClave} nueva={vista !== 'entrar'} />
           {vista === 'invitacion' && inv?.responsable && <div className="suave chica">Responsable de tus datos: <Quien r={inv.responsable} /></div>}
           {error && <p className="error" role="alert">{error}</p>}
           <button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : vista === 'entrar' ? 'Entrar' : vista === 'invitacion' ? 'Crear cuenta' : 'Guardar y entrar'}</button>
           <div className="enlaces">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
-          {vista === 'recuperar' && <p className="suave">Pide a tu preparador un código de acceso. Sirve una vez y dura 24 horas.</p>}
         </form>}
         {__DEMO__ && demo && <div className="fila"><button type="button" className="boton crece" onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button></div>}
         <p className="legal"><EnlacePrivacidad r={inv?.responsable} /></p>
       </div>
     </main>
   )
+}
+/** Primero cómo se consigue el código y después dónde se pone. La app no sabe aún quién es la persona, así que el mensaje sale por donde ella hable con su preparador. */
+const PIDE = 'Hola. He olvidado mi contraseña de SAYAGO. ¿Me puedes mandar un código de acceso? Sale en mi ficha, en «Ha olvidado la contraseña».'
+function PedirCodigo() {
+  const [dicho, pon] = useState('')
+  const pide = async () => { try { if (navigator.share) return void await navigator.share({ text: PIDE }); await navigator.clipboard.writeText(PIDE); pon('Mensaje copiado. Pégaselo donde habléis: WhatsApp, correo o SMS.') } catch (e) { if ((e as Error).name !== 'AbortError') pon(PIDE) } }
+  return <div className="pasos-codigo pila junta"><ol className="numerada pila junta"><li>Pide un código a tu preparador. Solo él puede dártelo.</li><li>Escríbelo aquí abajo. Sirve una vez y dura 24 horas.</li><li>Elige una contraseña nueva y entras directamente.</li></ol>
+    <button type="button" className="boton lleno" onClick={() => void pide()}>Pedirle el código</button>{dicho && <p className="suave chica" role="status">{dicho}</p>}</div>
 }

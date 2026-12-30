@@ -7,7 +7,11 @@ import type { Dia, DiaRutina, Diario, Extra, Foto3, Medida, Serie, Sesion } from
 
 export const enCurso = (x: Expediente) => x.sesiones.findLast((s) => !s.fin && Date.now() - s.inicio < 12 * 36e5) ?? null
 
-export async function empezar(d: Almacen, x: Expediente, dia: DiaRutina) {
+let abriendo: Promise<string | null> | null = null
+/** Dos toques seguidos, o una sesión que acaba de llegar de otro móvil, no abren un segundo entreno: se sigue con el que hay */
+export const empezar = (d: Almacen, x: Expediente, dia: DiaRutina) => abriendo ??= abre(d, x, dia).finally(() => { abriendo = null })
+async function abre(d: Almacen, x: Expediente, dia: DiaRutina) {
+  const ya = enCurso(d.expediente(x.id) ?? x); if (ya) return ya.id
   const id = nuevoId(), t = Date.now()
   const s: Sesion = { planId: x.rutina!.id, diaId: dia.id, nombre: dia.nombre, fecha: hoy(), inicio: t, fin: null, series: {}, previstas: dia.items.reduce((a, i) => a + i.series, 0), m: {} }
   return (await d.guardar('sesion', id, x.id, s)) ? id : null

@@ -1,4 +1,5 @@
 import {DespensaPlan} from './DespensaPlan.tsx'
+import { useUna } from '../ui/una.ts'
 import { useState, type ReactNode } from 'react'
 import { nuevoId } from '../datos/almacen.ts'
 import { planDeHoy, rutinaVigente } from '../dominio/analisis.ts'
@@ -29,7 +30,7 @@ export function Flexible({ f, ponF, tira }: { f: string; ponF: (f: string) => vo
   const { d, x, soyPreparador } = useSujeto(), { avisar } = useMarco(), h = hoy(), puede = !soyPreparador && f <= h, futuro = !soyPreparador && f > h
   const [abre, ponA] = useState<{ comidaId?: string; edita?: Extra } | null>(null), [menu, ponM] = useState<Hueco | 'dia' | null>(null), [mas, ponMas] = useState(false), [cierra, ponCi] = useState(false)
   const dr = diario(x, f, d.alimentos), o = objetivo(x, f, d.alimentos), quedan = o ? Math.round(o.meta.kcal - dr.v.kcal) : 0, r = rutinaVigente(x, f), en = r && planDeHoy(r, f), notas = x.dieta?.contenido.notas
-  const pon = async (es: Omit<Extra, 'id' | 'at'>[], texto: string) => { if (!es.length) return; if (await guardarDia(d, x, f, { extras: es.map((e) => ({ ...e, id: nuevoId() })) })) { motor.destello(true); avisar(texto) } }
+  const una = useUna(), pon = (es: Omit<Extra, 'id' | 'at'>[], texto: string) => una(async () => { if (!es.length) return; if (await guardarDia(d, x, f, { extras: es.map((e) => ({ ...e, id: nuevoId() })) })) { motor.destello(true); avisar(texto) } })
   const marcar = (c: Hueco) => { void guardarDia(d, x, f, { comida: [c.id, !c.hecha] }); if (!c.hecha) motor.destello(true) }
   const comer = (e: Extra) => { const { previsto: _p, at: _a, ...q } = e; void guardarDia(d, x, f, { extra: q }); motor.destello(true) }
   const ahora = horaYa(), dia = f === h ? 'Hoy' : f === sumar(h, -1) ? 'Ayer' : f === sumar(h, 1) ? 'Mañana' : `${DIAS[diaSemana(f) - 1]!} ${corta(f)}`
@@ -78,13 +79,13 @@ const Puntos = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h
 
 /** Guardar una comida para repetirla, llevarla a otro día o vaciarla */
 function DeToma({ c, f, cerrar }: { c: Hueco; f: string; cerrar: () => void }) {
-  const { d, x } = useSujeto(), { avisar } = useMarco(), [nombre, ponN] = useState(''), [otro, ponO] = useState(sumar(f, 1)), h = hoy(), es = [...c.extras, ...c.previstos], partes = es.flatMap((e) => aParte(e, d.alimentos) ?? [])
+  const { d, x } = useSujeto(), { avisar } = useMarco(), una = useUna(), [nombre, ponN] = useState(''), [otro, ponO] = useState(sumar(f, 1)), h = hoy(), es = [...c.extras, ...c.previstos], partes = es.flatMap((e) => aParte(e, d.alimentos) ?? [])
   return <Dialogo titulo={c.nombre} cerrar={cerrar}>
     <section className="pila junta"><h3>Guardarla para otro día</h3><label className="campo"><span>Nombre</span><input value={nombre} maxLength={80} placeholder="Desayuno de siempre" onChange={(e) => ponN(e.target.value)} /></label>
       {partes.length < es.length && <p className="suave chica">Lo apuntado a mano sin gramos no se puede guardar: entran {partes.length} de {es.length}.</p>}
       <button type="button" className="boton principal lleno" disabled={!nombre.trim() || !partes.length} onClick={() => void d.guardar('despensa', nuevoId(), x.id, { tipo: 'comida', nombre: nombre.trim(), partes, creado: new Date().toISOString() }).then((ok) => { if (ok) { avisar('Guardada. La tienes en «Míos».'); cerrar() } })}>Guardar comida</button></section>
     <section className="pila junta"><h3>Llevarla a otro día</h3><Fecha etiqueta="Día" v={otro} min={sumar(h, -14)} max={sumar(h, 30)} alCambiar={ponO} />
-      <button type="button" className="boton lleno" disabled={!otro || otro === f} onClick={() => void guardarDia(d, x, otro, { extras: es.map((e) => ({ ...comoNuevo(e), id: nuevoId(), ...(otro > h && { previsto: true }) })) }).then((ok) => { if (ok) { avisar(otro > h ? 'Preparada. Ese día solo tendrás que marcarla.' : 'Copiada.'); cerrar() } })}>Copiar</button></section>
+      <button type="button" className="boton lleno" disabled={!otro || otro === f} onClick={() => void una(() => guardarDia(d, x, otro, { extras: es.map((e) => ({ ...comoNuevo(e), id: nuevoId(), ...(otro > h && { previsto: true }) })) }).then((ok) => { if (ok) { avisar(otro > h ? 'Preparada. Ese día solo tendrás que marcarla.' : 'Copiada.'); cerrar() } }))}>Copiar</button></section>
     <button type="button" className="boton lleno peligro" onClick={() => void guardarDia(d, x, f, { extras: es.map(({ at: _, ...e }) => ({ ...e, borrada: true })) }).then((ok) => { if (ok) { avisar(`${c.nombre} vacía.`, { texto: 'Deshacer', hacer: () => void guardarDia(d, x, f, { extras: es.map(({ at: _, ...e }) => e) }) }); cerrar() } })}>Vaciar {c.nombre.toLowerCase()}</button>
   </Dialogo>
 }
@@ -92,7 +93,7 @@ function DeToma({ c, f, cerrar }: { c: Hueco; f: string; cerrar: () => void }) {
 function Copiar({ f, ir, cerrar }: { f: string; ir: (f: string) => void; cerrar: () => void }) {
   const { d, x } = useSujeto(), { avisar } = useMarco(), h = hoy(), [a, ponA] = useState(sumar(f, 1)), hoyEs = diario(x, f, d.alimentos).huecos.flatMap((c) => [...c.extras, ...c.previstos])
   const otros = x.dias.filter((q) => q.fecha !== f && q.fecha >= sumar(f, -30) && q.fecha <= h).reverse().map((q) => ({ f: q.fecha, es: diario(x, q.fecha, d.alimentos).huecos.flatMap((c) => c.extras) })).filter((q) => q.es.length).slice(0, 7)
-  const copia = async (es: Extra[], en: string, texto: string) => { if (await guardarDia(d, x, en, { extras: es.map((e) => ({ ...comoNuevo(e), id: nuevoId(), ...(en > h && { previsto: true }) })) })) { avisar(texto); cerrar() } }
+  const una = useUna(), copia = (es: Extra[], en: string, texto: string) => una(async () => { if (await guardarDia(d, x, en, { extras: es.map((e) => ({ ...comoNuevo(e), id: nuevoId(), ...(en > h && { previsto: true }) })) })) { avisar(texto); cerrar() } })
   return <Dialogo titulo="Copiar o preparar días" cerrar={cerrar}>
     {otros.length > 0 && <section><h3>Traer aquí lo de otro día</h3><ul className="lista selector">{otros.map((q) => <li key={q.f}><button type="button" className="fila-boton" onClick={() => void copia(q.es, f, 'Día copiado.')}><span className="crece"><b>{DIAS[diaSemana(q.f) - 1]} {corta(q.f)}</b><br /><span className="suave chica recorta">{q.es.map((e) => e.nombre).join(', ')}</span></span><span className="num fijo">{num(q.es.reduce((s, e) => s + e.kcal, 0), 0)} kcal</span></button></li>)}</ul></section>}
     {hoyEs.length > 0 && <section className="pila junta"><h3>Llevar este día a otro</h3><Fecha etiqueta="Día" v={a} min={sumar(h, -14)} max={sumar(h, 30)} alCambiar={ponA} /><button type="button" className="boton principal lleno" disabled={!a || a === f} onClick={() => void copia(hoyEs, a, a > h ? 'Preparado. Ese día solo tendrás que marcarlo.' : 'Copiado.').then(() => ir(a))}>Copiar {hoyEs.length} {hoyEs.length === 1 ? 'cosa' : 'cosas'}</button></section>}

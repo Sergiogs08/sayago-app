@@ -29,13 +29,14 @@ function Archivo({ m, abrir }: { m: Mensaje; abrir: () => void }) {
 const aMedias = new Map<string, string>()
 
 export function Chat({ atletaId, con, volver, dentro, junto, videoInicial }: { /** al lado del nombre */ junto?: ReactNode; videoInicial?:string; atletaId: string; con: string; volver?: string; /** el nombre ya está arriba */ dentro?: boolean }) {
-  const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), clave = d.usuario.id + atletaId, [t, escribir] = useState(() => aMedias.get(clave) ?? ''), pon = (q: string) => { if (q) aMedias.set(clave, q); else aMedias.delete(clave); escribir(q) }, fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
+  const d = useDatos(), { avisar } = useMarco(), ms = d.charla(atletaId), clave = d.usuario.id + atletaId, [t, escribir] = useState(() => aMedias.get(clave) ?? ''), pon = (q: string) => { if (q) aMedias.set(clave, q); else aMedias.delete(clave); escribir(q); void d.borradorRevision('chat:' + atletaId, q || null).catch(() => {}) }, fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLTextAreaElement>(null)
   const sin = d.noLeidos(atletaId), [ve, ponVe] = useState<Mensaje | null>(()=>ms.find(m=>m.id===videoInicial&&m.adjunto?.tipo==='video'&&!m.adjunto.borrado)??null), [rap, ponRap] = useState(false), [f, ponF] = useState<File | null>(null), { abrir, entrada } = useElegir(ponF)
   const voz = useRef<Awaited<ReturnType<typeof grabarVoz>> | null>(null), [seg, ponSeg] = useState<number | null>(null)
   useEffect(() => { const f = () => { if (document.visibilityState === 'visible' && sin) void d.marcarLeidos(atletaId) }; f(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [sin, atletaId, d])
   useLayoutEffect(() => { fin.current?.scrollIntoView({ block: 'end' }) }, [ms.length])
   useEffect(() => { if (seg === null) return; const h = setTimeout(() => { if (seg >= 180) void parar(true); else ponSeg(seg + 1) }, 1000); return () => clearTimeout(h) }) // eslint-disable-line
   useEffect(() => () => voz.current?.tirar(), [])
+  useEffect(() => { let v = true; if (!aMedias.has(clave)) void d.borradorRevision('chat:' + atletaId).then((q) => { if (v && q) escribir((a) => a || q) }).catch(() => {}); return () => { v = false } }, [clave]) // eslint-disable-line -- tras cerrarse la app, lo que se quedó a medias
   const enviar = () => { if (!t.trim()) return; void d.enviarMensaje(atletaId, t); pon('') }
   const hablar = async () => { try { voz.current = await grabarVoz(); ponSeg(0) } catch (e) { avisar((e as Error).message) } }
   const parar = async (manda: boolean) => { const v = voz.current; voz.current = null; ponSeg(null); if (!v) return; if (!manda) return v.tirar(); const { blob, dur } = await v.parar(); if (dur < 1) return avisar('Demasiado corta. Pulsa, habla y envía.'); await d.enviarAdjunto(atletaId, '', blob, { tipo: 'audio', dur: Math.round(dur) }) }

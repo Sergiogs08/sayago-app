@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { num } from '../dominio/fechas.ts'
+import { leeNumero } from '../dominio/numero.ts'
 import { Trazo } from './iconos.tsx'
 
 export type Campo = 'kg' | 'reps' | 'rir'
+/** Lo que se puede ir escribiendo en cada campo: nunca más de lo que se puede guardar */
+const ADMITE = { kg: /^\d{0,3}([.,]\d{0,2})?$/, reps: /^\d{0,2}$/, rir: /^(\d|10)?$/ }
 const plano = (v: number | null) => v === null ? '–' : num(v, 2).replace(/\./g, '')
 
 /** Cifra grande: se mueve con los mandos y se puede tocar para escribirla */
@@ -13,7 +16,7 @@ export function Cifra({ v, c, nombre, alCambiar, unidad }: { v: number | null; c
   return (
     <div className={'valor' + (t.length > 4 ? ' xl' : t.length > 3 && c === 'kg' && !t.includes(',') ? ' l' : '')}>
       <input aria-label={nombre} inputMode={c === 'kg' ? 'decimal' : 'numeric'} autoComplete="off" value={escribe ?? (v === null ? '' : t)} onFocus={(e) => { ponE(v === null ? '' : t); e.target.select() }} onBlur={() => ponE(null)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-        onChange={(e) => { const s = e.target.value; if (!(c === 'kg' ? /^\d{0,3}([.,]\d{0,2})?$/ : /^\d{0,2}$/).test(s)) return; ponE(s); alCambiar(s === '' ? (c === 'kg' ? 0 : null) : parseFloat(s.replace(',', '.'))) }} />
+        onChange={(e) => { const s = e.target.value; if (!ADMITE[c].test(s)) return; ponE(s); alCambiar(leeNumero(s).n) }} />
       <span key={t} className={sentido.trim()} aria-hidden="true">{[...t].map((q, i) => q === ',' ? <span key={i} className="coma">,</span> : <span key={i} className={'cifra' + (previo[i] !== q ? ' n' : '')}>{q}</span>)}</span>
       {unidad && <span className="unidad" aria-hidden="true">{unidad}</span>}
     </div>

@@ -194,9 +194,10 @@ export const ENTRENO: Curso = { id: 'entreno', t: 'Entrenamiento', s: 'Leer la p
     { t: 'Te falta una repetición para igualarlo y ya estás en el RIR pautado. ¿La haces?', pregunta: { op: ['Sí', 'No'], bien: 1, porque: 'Manda la pauta. Superar un registro a costa del margen previsto altera la semana.' } },
   ], criterio: 'La referencia orienta. El límite lo marca el RIR.' },
 
-  { id: 'live-coach', t: 'Live Coach', s: 'La orientación que aparece después de cada serie.', desde: '/hoy', previa: [...LISTO, ...pon('40', '8')], sale: EN, nivel: 2, claves: 'live coach consejo recomendacion siguiente serie', pasos: [
-    { t: 'Guarda una serie con mucho margen: RIR 4.', en: 'boton:Guardar con RIR 4', haz: 'pulsa', hasta: 'boton:Editar serie 1' },
-    { t: 'Live Coach contrasta la serie con la pauta y orienta la siguiente.', pq: 'Aplica reglas fijas a tus datos. No decide por tu preparador ni modifica la rutina.', en: 'css:.bajo .tarjeta' },
+  { id: 'live-coach', t: 'El consejo para la siguiente serie', s: 'La orientación que aparece después de cada serie.', desde: '/hoy', previa: [...LISTO, ...pon('40', '8')], sale: EN, nivel: 2, claves: 'live coach consejo recomendacion siguiente serie', pasos: [
+    { t: 'Vas a guardar una serie con mucho margen. Pulsa 4+ para ver los números altos.', en: 'boton:Cuatro o más: elegir cuántas', haz: 'pulsa', hasta: 'boton:Guardar con RIR 4' },
+    { t: 'Ahora sí: guárdala con RIR 4.', en: 'boton:Guardar con RIR 4', haz: 'pulsa', hasta: 'boton:Editar serie 1' },
+    { t: 'La app contrasta la serie con la pauta y orienta la siguiente.', pq: 'Aplica reglas fijas a tus datos. No decide por tu preparador ni modifica la rutina.', en: 'css:.bajo .tarjeta' },
     { t: 'Sugiere subir la carga, pero hoy la técnica no es estable. ¿Qué haces?', pregunta: { op: ['Subo igualmente', 'Mantengo la carga'], bien: 1, porque: 'La app no ve tu ejecución. La carga sube solo si el gesto se mantiene.' } },
   ], criterio: 'Es una orientación calculada con lo que registras: si el RIR no es real, tampoco lo será el consejo.' },
 

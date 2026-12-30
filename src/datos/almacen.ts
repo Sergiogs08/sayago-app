@@ -27,6 +27,8 @@ const abrirBase = (nombre: string) => new Promise<IDBDatabase>((ok, no) => {
 const pedir = <T,>(r: IDBRequest<T>) => new Promise<T>((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
 const hecho = (t: IDBTransaction) => new Promise<void>((ok, no) => { t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error) })
 export const nuevoId = () => crypto.randomUUID()
+/** El contenido sin lo que cambia en cada intento: identificadores e instantes */
+export const huella = (d: unknown) => JSON.stringify(d).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '#').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, '@').replace(/\b\d{13}\b/g, '@')
 
 type EnCola = Operacion & { n: number }
 type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; adjunto?: Adjunto | null; editado?: string | null }
@@ -140,6 +142,7 @@ export class Almacen {
     else store.put(valor,key)
     await fin
   }
+  /** Lo que se deja a medio escribir (una revisión, un mensaje, el final de un entreno). Vive con los datos de la cuenta: se va al cerrar sesión. */
   async borradorRevision(semana:string, contenido?:string|null):Promise<string|undefined>{
     const clave='revision:'+this.usuario.id+':'+semana
     const t=this.db.transaction('meta',contenido===undefined?'readonly':'readwrite'), store=t.objectStore('meta')
@@ -181,7 +184,16 @@ export class Almacen {
     this.turno = p
     return p
   }
-  guardar = <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K]) => this.ejecutar({ opId: nuevoId(), tipo: 'guardar', clase, id, atletaId, datos, at: Date.now() })
+  private recien = new Map<string, { id: string; en: number }>()
+  /** Un doble toque crea dos veces lo mismo con otro número: igual clase, persona y contenido en menos de un segundo. La segunda no entra. */
+  private repetida(clase: Clase, id: string, atletaId: string | null, datos: unknown) {
+    if (this.registros.has(id)) return false // cambiar algo que ya existe no duplica nada
+    const t = Date.now(), k = `${clase}|${atletaId}|${huella(datos)}`, a = this.recien.get(k)
+    for (const [q, v] of this.recien) if (t - v.en > 1000) this.recien.delete(q)
+    if (a && a.id !== id && t - a.en < 1000) return true
+    this.recien.set(k, { id, en: t }); return false
+  }
+  guardar = <K extends Clase>(clase: K, id: string, atletaId: string | null, datos: Contenidos[K]) => this.repetida(clase, id, atletaId, datos) ? Promise.resolve(false) : this.ejecutar({ opId: nuevoId(), tipo: 'guardar', clase, id, atletaId, datos, at: Date.now() }).then((ok) => { if (!ok) this.recien.clear() /* no se guardó: se puede volver a intentar al momento */; return ok })
   private duenyo = (id: string) => this.registros.get(id)?.atletaId ?? null
   borrar = (clase: Clase, id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'borrar', clase, id, atletaId: this.duenyo(id), at: Date.now() })
   aprobar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'aprobar', id, atletaId: this.duenyo(id), at: Date.now() })

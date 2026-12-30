@@ -70,6 +70,12 @@ export function papel(i: ItemRutina, k: number): string {
 }
 export const objetivoSerie = (i: ItemRutina, k: number) => { const s = seriesDe(i), q = s[Math.min(k, s.length - 1)]; return !q ? '' : q.amrap ? 'Todas las que puedas' : `${rango(q)} reps, RIR ${textoRir(q)}` }
 
+/** Lo mismo sin siglas: «6–8 reps, y que aún puedas 2 más» */
+export function objetivoFacil(i: ItemRutina, k: number): string {
+  const s = seriesDe(i), q = s[Math.min(k, s.length - 1)]; if (!q) return ''; if (q.amrap) return 'Todas las que puedas'
+  const m = Math.max(q.rir, q.rirMax ?? 0); return `${rango(q)} reps, ${m === 0 ? 'hasta no poder más' : `y que aún puedas ${m > q.rir ? `${q.rir} o ${m}` : m} más`}`
+}
+
 // ——— Notas que hablan de series ———
 /** Cuántas series de trabajo dice una nota escrita a mano: «TOP + 2 BACK-OFF» son 3; «4 x 10», 4. `null` si no habla de eso o no está claro. */
 export function seriesDeNota(nota: string | undefined): number | null {
