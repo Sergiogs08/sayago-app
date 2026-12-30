@@ -5,7 +5,7 @@
 .portada.con-toma { background: #0b0d10; }
 .portada.con-toma > .toma-foto { position: absolute; inset: 0; pointer-events: none; }
 .portada.con-toma::after { inset: 34% 0 -1px; background: linear-gradient(transparent, rgb(11 13 16 / 0.62) 42%, rgb(11 13 16 / 0.93) 76%, #0b0d10); }
-/* bajo la hora y la barra de la app */ .portada.con-toma::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(110px + var(--arriba)); background: linear-gradient(rgb(11 13 16 / 0.72), transparent); pointer-events: none; }
+/* bajo la hora y la barra de la app */ .portada.con-toma::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(118px + var(--arriba)); background: linear-gradient(rgb(11 13 16 / 0.84), rgb(11 13 16 / 0.7) 40%, transparent); pointer-events: none; }
 .portada.con-toma .portada-texto { z-index: 2; } 
 @media (max-width: 899px) {
   .portada.con-toma { color: #f4f1ea; --tinta: #f4f1ea; --media: #b4b9c0; --media-2: #c4c8cd; --accion: #f4f1ea; --sobre: #0f1215; --alza: rgb(28 32 37 / 0.92); --oro: #ffa24a; --linea: rgb(228 234 244 / 0.16); }
@@ -25,5 +25,5 @@
 @media (min-width: 900px) { .apertura { min-height: 400px; } .apertura-texto { padding: 30px; } .apertura > .toma-foto { left: 34%; } .apertura::after { background: linear-gradient(90deg, #0b0d10 34%, rgb(11 13 16 / 0.5) 62%, rgb(11 13 16 / 0.12)), linear-gradient(transparent 55%, rgb(11 13 16 / 0.7)); } .apertura-cifras { max-width: 520px; } }
 .apertura.baja { min-height: clamp(220px, 32svh, 300px); }
 /* con pestañas encima, el velo baja más: detrás puede caer piel clara */ .app:has(.vistas) .portada.con-toma::before { height: calc(168px + var(--arriba)); background: linear-gradient(rgb(11 13 16 / 0.86), rgb(11 13 16 / 0.8) 58%, transparent); }
-@media (min-width: 900px) { .app:has(.vistas) .portada.con-toma::before { display: block; height: 130px; right: auto; width: 100%; } }
+@media (min-width: 900px) { .app:has(.vistas) .portada.con-toma::before { display: block; height: 190px; } }
 /* en ancho, el borde de la foto se apaga hacia el contenido en vez de cortarse */ @media (min-width: 900px) { .hoja.con .portada.con-toma > .toma-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 80%, #0b0d10 99%); } }

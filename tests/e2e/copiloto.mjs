@@ -1,6 +1,6 @@
 // El preparador cambia el ritmo buscado, la app hace la cuenta y deja el borrador; hasta que él aprueba, el atleta no ve nada. Uso: node tests/e2e/copiloto.mjs [url]
 import { createRequire } from 'node:module'
-const { chromium } = createRequire(import.meta.url)('playwright'), U = process.argv[2] ?? 'http://127.0.0.1:5173/', FOTO = process.env.FOTO
+const { chromium } = createRequire(import.meta.url)('playwright'), U = process.argv[2] ?? process.env.URL_APP ?? 'http://127.0.0.1:5173/', FOTO = process.env.FOTO
 const br = await chromium.launch(), mal = []; let ok = 0
 const ve = (c, t) => { if (c) ok++; else mal.push(t) }
 const pag = async (w, h) => { const c = await br.newContext({ viewport: { width: w, height: h }, locale: 'es-ES', timezoneId: 'Europe/Madrid', serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => m.type() === 'error' && mal.push(m.text())); await p.goto(U); await p.getByText('Entrar como preparador').click(); await p.locator('.nav').waitFor(); return p }
