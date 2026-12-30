@@ -22,9 +22,15 @@ export function Previsto() {
 const TOPE = 6
 /** Una clase de trabajo del día. Con muchas no se lista a todos de entrada: tapaban el resto. */
 function Grupo({ c, ts, hoy: es }: { c: ClaseTrabajo; ts: Tarea[]; hoy: boolean }) {
-  const [todo, ver] = useState(false), k = ts.length, xs = todo || k <= TOPE + 1 ? ts : ts.slice(0, TOPE), responde = c === 'revision' && es ? ts.filter((t) => t.que.startsWith('Responder')).length : 0
-  return <div className="previsto-grupo"><div className="fila entre envuelve"><p><b className="num">{k}</b> {TRABAJO[c][k === 1 ? 0 : 1]}</p>{responde > 1 && <Link className="boton chico" href="/equipo/revisar">Revisar {responde} seguidas</Link>}</div>
-    <ul className="previsto-lista">{xs.map((t, i) => <li key={t.id + i}><Link href={t.ir}><b>{t.quien}</b>{c !== 'revision' && <span className="suave chica">{t.que}</span>}</Link></li>)}</ul>{k > xs.length && <button type="button" className="enlace" onClick={() => ver(true)}>{k - xs.length} más</button>}</div>
+  const llegadas = c === 'revision' ? ts.filter((t) => t.que.startsWith('Responder')) : [], faltan = c === 'revision' ? ts.filter((t) => !t.que.startsWith('Responder')) : []
+  // la misma persona puede tener una por contestar y otra por mandar: juntas parecía un nombre repetido
+  const trozos: [string | null, Tarea[]][] = llegadas.length && faltan.length ? [['Por responder', llegadas], [es ? 'Aún no la han enviado' : 'Por llegar', faltan]] : [[null, ts]]
+  return <div className="previsto-grupo"><div className="fila entre envuelve"><p><b className="num">{ts.length}</b> {TRABAJO[c][ts.length === 1 ? 0 : 1]}</p>{es && llegadas.length > 1 && <Link className="boton chico" href="/equipo/revisar">Revisar {llegadas.length} seguidas</Link>}</div>
+    {trozos.map(([t, xs]) => <Nombres key={t ?? ''} t={t} ts={xs} mudo={c === 'revision' || (ts.length > 1 && ts.every((q) => q.que === ts[0]!.que))} />)}</div>
+}
+function Nombres({ t, ts, mudo }: { t: string | null; ts: Tarea[]; mudo: boolean }) {
+  const [todo, ver] = useState(false), k = ts.length, xs = todo || k <= TOPE + 1 ? ts : ts.slice(0, TOPE)
+  return <>{t && <h4 className="suave chica previsto-trozo">{t}, {k}</h4>}<ul className="previsto-lista">{xs.map((q, i) => <li key={q.id + i}><Link href={q.ir}><b>{q.quien}</b>{!mudo && <span className="suave chica">{q.que}</span>}</Link></li>)}</ul>{k > xs.length && <button type="button" className="enlace" onClick={() => ver(true)}>{k - xs.length} más</button>}</>
 }
 /** Cambiar el día de revisión de varios a la vez: se ve quién se mueve antes de aplicarlo, y se puede deshacer */
 function Repartir({ cerrar }: { cerrar: () => void }) {

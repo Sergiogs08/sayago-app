@@ -166,7 +166,7 @@ export const PANTALLAS: Pantalla[] = [
     ['boton:Invitar cliente', 'Crea un enlace personal para dar de alta a alguien.'], ['campo:Buscar cliente', 'Busca por nombre.'], ['boton:Qué le pasa', 'Ordena por lo que necesita cada uno. También por último entreno, cumplimiento o fin de rutina.'], ['enlace:Álvaro Prieto', 'Cada fila abre la ficha.'],
   ] },
   { id: 'planificar', rol: 'preparador', t: 'Planificar', ir: '/planificar', r: /^\/planificar$/, que: [
-    ['titulo:Lo que viene', 'El trabajo previsto por días. No incluye mensajes ni vídeos, que no se pueden prever.'], ['boton:14 días', 'Mira más lejos: 7, 14 o 30 días.'], ['boton:Repartirlas en más días', 'Propone repartir las revisiones que caen juntas. Ves el resultado antes de aceptar.'],
+    ['titulo:Lo que viene', 'El trabajo previsto por días. Las revisiones se separan en las que tienes que responder y las que aún no han llegado. No incluye mensajes ni vídeos, que no se pueden prever.'], ['boton:14 días', 'Mira más lejos: 7, 14 o 30 días.'], ['boton:Repartirlas en más días', 'Propone repartir las revisiones que caen juntas. Ves el resultado antes de aceptar.'],
     ['css:.tiempos summary', 'Cuánto tardas de verdad en cada clase de tarea. Se mide solo y se queda en este dispositivo.'], ['boton:Preparar los borradores', 'Deja en borrador la continuación de los planes que se acaban. Se aprueban uno a uno.'], ['titulo:Próximas diez semanas', 'Hasta dónde llega la rutina de cada persona, cuándo descarga y cuándo termina la dieta.'],
   ] },
   { id: 'biblioteca', rol: 'preparador', t: 'Biblioteca', ir: '/biblioteca', r: /^\/biblioteca$/, que: [

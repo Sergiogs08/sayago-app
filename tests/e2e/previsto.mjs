@@ -5,6 +5,8 @@ const ir = (p, q) => p.evaluate((q) => { history.pushState({}, '', q); dispatchE
 await enCada('previsto', async ({ p, foto }) => {
   await p.goto(URL_); await p.getByText('Entrar como preparador').click(); await p.locator('.pendientes a').first().waitFor(); await siembra(p)
   await ir(p, '/planificar'); const v = p.locator('.previsto'); await v.waitFor(); assert.equal(await v.locator('.previsto-dias li').count(), 7); await foto('previsto-7')
+  // nadie sale dos veces en la misma lista: por responder y sin enviar van aparte
+  for (const l of await v.locator('.previsto-lista').all()) { const ns = await l.locator('b').allInnerTexts(); assert.equal(new Set(ns).size, ns.length, 'nombre repetido: ' + ns) }
   await v.getByRole('button', { name: '30 días' }).click(); await p.waitForFunction(() => document.querySelectorAll('.previsto-dias li').length === 30); await foto('previsto-30')
   // de domingo a tres días: se ve quién cambia antes de aplicarlo, y se deshace entero
   await v.getByRole('button', { name: 'Repartirlas en más días' }).click(); const h = p.getByRole('dialog'); await h.getByRole('button', { name: /^Miércoles/ }).click(); await h.getByRole('button', { name: /^Viernes/ }).click(); await h.getByRole('heading', { name: 'Cambian 20 personas' }).waitFor(); await foto('previsto-reparte')
