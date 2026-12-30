@@ -64,3 +64,5 @@
 }
 /* cinco apartados caben en un móvil corriente sin deslizar */
 @media (max-width: 480px) { .vistas:has(> a:nth-of-type(5)) { gap: 0; padding-inline: calc(var(--lado) - 6px) !important; } .vistas:has(> a:nth-of-type(5)) a { padding-inline: 6px; font-size: 14px; } .vistas:has(> a:nth-of-type(5)) > .corre::before { inset-inline: 6px; } }
+/* un móvil sin 3D no se queda con el hueco de la figura */
+@media (max-width: 899px) { body:has(canvas[data-gl='no']) .hoja.con:has(.portada:not(.con-toma)) { --portada: 330px !important; } }
