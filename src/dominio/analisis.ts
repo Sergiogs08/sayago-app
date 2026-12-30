@@ -520,8 +520,11 @@ export function revisionPendiente(x: Expediente, ref: string): string | null {
 
 /** Lo que dura un día de la rutina: series, su descanso y unos 45 segundos por serie, redondeado a cinco minutos */
 export const minutosDe = (items: { series: number; descanso: number }[]) => Math.round(items.reduce((a, i) => a + i.series * (i.descanso + 45), 0) / 300) * 5
-/** Días del plan que ya están hechos porque la persona adelantó su sesión y dijo que valía por la de ese día */
-export const adelantados = (x: Pick<Expediente, 'cumplidas'>): ReadonlySet<string> => new Set([...(x.cumplidas?.values() ?? [])].filter((c) => c.tareaId === ADELANTA && c.hecha).map((c) => c.periodo))
+/** Días del plan que ya están hechos porque la persona adelantó su sesión y dijo que valía por la de ese día. Si después cambia la rutina y ese día toca otra, se le pide. */
+export const adelantados = (x: Pick<Expediente, 'cumplidas'> & Partial<Pick<Expediente, 'sesiones' | 'planes' | 'rutina'>>): ReadonlySet<string> => new Set([...(x.cumplidas?.values() ?? [])].filter((c) => c.tareaId === ADELANTA && c.hecha).map((c) => c.periodo).filter((f) => {
+  if (!x.sesiones) return true
+  const r = rutinaVigente({ planes: x.planes ?? [], rutina: x.rutina ?? null }, f), toca = r && planDeHoy(r, f); return !!toca && x.sesiones.some((s) => s.fin && s.diaId === toca.id && s.fecha < f && s.fecha >= lunes(f) && conAlgo(s))
+}))
 const ADELANTA = 'adelanta'
 export const adelanto = (atletaId: string, fecha: string, vale: boolean, at = new Date().toISOString()) => ({ id: `${atletaId}:${ADELANTA}:${fecha}`, datos: { tareaId: ADELANTA, periodo: fecha, hecha: vale, at } })
 /** Si la sesión que se hace en `f` es la de otro día que aún no ha llegado esta semana, cuál. Hacerla antes puede valer por esa o ser una de más: lo decide quien entrena. */

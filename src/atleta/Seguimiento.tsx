@@ -50,7 +50,7 @@ function Detalle({ id }: { id: 'adherencia' | 'recuperacion' }) {
     : [{ t: 'Sueño', u: 'h', xs: v((s) => s.sueno) }, { t: 'Energía', u: 'de 10', xs: v((s) => s.energia) }, { t: 'Estrés', u: 'de 10', xs: v((s) => s.estres) }, { t: 'Hambre', u: 'de 10', xs: v((s) => s.hambre) }]).filter((q) => q.xs.some((k) => k.v))
   return <Lamina titulo={p.nombre} ancho={1080}><div className="pila ancha"><header className="pila junta"><Volver /><h1 className="medio">{p.nombre}</h1><p><b>{p.dice}.</b> {p.detalle}</p></header>
     {id === 'recuperacion' && porConfirmar(x, sumar(f, -41), f).slice(-3).map((q) => <ConfirmaSueno key={q.fecha} dia={q} corrige={() => ir(q.fecha === f ? '/dia' : `/dia/${q.fecha}`)} />)}
-    {hecho && hecho.sesiones > 0 && <dl className="datos"><Dato t="Sesiones" v={hecho.sesiones} u="" />{hecho.series && <Dato t="Series de esas sesiones" v={hecho.series.hechas} u={`de ${hecho.series.previstas}`} />}<Dato t="Días con entreno" v={hecho.dias} u="" /></dl>}
+    {hecho && hecho.sesiones > 0 && <dl className="datos menudos"><Dato t="Sesiones" v={hecho.sesiones} u="" />{hecho.series && <Dato t="Sus series" v={hecho.series.hechas} u={`de ${hecho.series.previstas}`} />}<Dato t="Días" v={hecho.dias} u="" /></dl>}
     {cs.length > 0 && <section className="pila"><h2>Semana a semana</h2><div className="curvas">{cs.map((q) => <Curva key={q.t} {...q} />)}</div><p className="suave chica">Cada cifra es de la última semana completa. La que está en curso va hueca. Toca una semana para ver qué tuvo.</p></section>}
     {id === 'adherencia' && <Grafico que="constancia" />}
     {id === 'recuperacion' && (amp ? <Link className="boton" href="/dia">Anotar mi día</Link> : <Link className="boton" href="/permiso">Activar sueño y energía</Link>)}

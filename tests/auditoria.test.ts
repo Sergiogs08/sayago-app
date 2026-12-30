@@ -46,6 +46,11 @@ describe('adelantar una sesión', () => {
     expect(sesionDeTurno(rutina, hoy, undefined, 'dia2', si)).toEqual({ id: 'dia3', cuando: 'proxima', fecha: '2027-01-02' }); expect(sesionDeTurno(rutina, '2026-12-31', undefined, undefined, si)?.id).toBe('dia3')
     expect(sesionDeTurno(rutina, '2026-12-31', undefined, undefined, no)).toEqual({ id: 'dia2', cuando: 'hoy', fecha: '2026-12-31' }); expect(adelanta(rutina, hoy, 'dia2', si)).toBeNull()
   })
+  it('el día queda libre solo si esa sesión está hecha y el plan sigue pidiendo la misma', () => {
+    const x = (dia: number, series: number, r: Rutina = rutina) => ({ ...con([dia], series), rutina: { contenido: r }, cumplidas: mapa(adelanto('a', '2026-12-31', true)) }) as Expediente, de = (q: Expediente) => { q.sesiones[0]!.diaId = 'dia2'; return [...adelantados(q)] }
+    expect(de(x(29, 3))).toEqual(['2026-12-31']); expect(de(x(29, 0))).toEqual([]) // sin series no hay nada adelantado
+    expect(de(x(29, 3, { ...rutina, dias: rutina.dias.map((d) => ({ ...d, id: 'n' + d.id, items: d.items })) }))).toEqual([]) // rutina nueva: el jueves toca otra cosa
+  })
   it('el servidor ya admite lo que se guarda', () => { for (const q of [adelanto('a', hoy, true), confirmacion('a', hoy)]) { expect(validar('cumplida', q.datos)).toEqual(q.datos); expect(q.id.length).toBeLessThan(120) } })
 })
 describe('una noche de 24 horas', () => {

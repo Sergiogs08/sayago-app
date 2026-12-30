@@ -177,7 +177,7 @@ export const PANTALLAS: Pantalla[] = [
     ['boton:Crear ejercicio', 'Añade un ejercicio tuyo, con sus músculos y sus indicaciones.'], ['boton:Alimentos', 'Los alimentos y sus valores por cien gramos.'], ['campo:Buscar', 'Busca por nombre, músculo o material. También entiende nombres en inglés.'], ['boton:Pecho', 'Filtra por grupo.'], ['boton:Ver ejecución', 'La demostración, igual que la ve el asesorado.'],
   ] },
   { id: 'nutricion-equipo', rol: 'preparador', t: 'Nutrición del equipo', ir: '/equipo/nutricion', r: /^\/equipo\/nutricion$/, que: [
-    ['titulo:Nutrición', 'Los últimos siete días de cada persona frente a su objetivo.'], ['enlace:Daniel Ortega', 'Primero, quien más se aparta. La raya es el objetivo; las barras claras están cerca de él. Un día sin apuntar no es un día sin comer.'],
+    ['titulo:Nutrición', 'Los últimos siete días de cada persona frente a su objetivo.'], ['enlace:Daniel Ortega', 'Primero, quien más se aparta. La raya es el objetivo; las barras más marcadas están cerca de él. Un día sin apuntar no es un día sin comer.'],
   ] },
   { id: 'intervenciones', rol: 'preparador', t: 'Cambios y resultados', ir: '/planificar/intervenciones', r: /^\/planificar\/intervenciones$/, que: [
     ['campo:Buscar', 'Busca por persona, fase o lo que cambiaste.'], ['boton:Calorías', 'Filtra por tipo de cambio.'], ['boton:Subir 56 kcal', 'Qué hiciste, por qué y qué se midió después. Que mejore después no demuestra que sea por el cambio.'],

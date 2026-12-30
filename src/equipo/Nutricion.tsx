@@ -21,7 +21,7 @@ export function Nutricion() {
   return <Lamina titulo="Nutrición" ancho={1320}><div className="pila ancha">
     <header><h1>Nutrición</h1><p className="suave">{xs.length ? `Los últimos siete días. ${bien ? `${bien} de ${xs.length} ${bien === 1 ? 'va' : 'van'} en su objetivo.` : 'Nadie va todavía en su objetivo.'}` : 'Cuando tengas clientes, aquí verás qué comen frente a lo previsto.'}</p></header>
     <ul className="lista comensales">{xs.map(({ x, v }) => <li key={x.id}><Link href={`/equipo/${x.id}/dieta`} className="fila-boton"><span className="crece"><b>{x.ficha.nombre}</b><br /><span className={v.peso >= 70 ? 'aviso-n' : 'suave'}>{v.aviso}</span><br /><span className="suave chica num">{[x.dieta ? MODO[v.modo] : '', v.media !== null ? `${num(v.media, 0)}${v.meta ? ` de ${num(v.meta, 0)}` : ''} kcal` : '', v.ritmo !== null ? `peso ${signo(v.ritmo, 1)} % por semana` : ''].filter(Boolean).join(', ')}</span></span><Siete v={v} /></Link></li>)}</ul>
-    {xs.length > 0 && <p className="suave chica">La raya es el objetivo de cada día. Las barras claras están a menos de un 10 %; las apagadas, más lejos; el punto es un día sin apuntar.</p>}
+    {xs.length > 0 && <p className="suave chica">La raya es el objetivo de cada día. Las barras marcadas están a menos de un 10 %; las apagadas, más lejos; el punto es un día sin apuntar.</p>}
   </div></Lamina>
 }
 
