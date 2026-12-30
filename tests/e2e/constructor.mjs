@@ -11,6 +11,9 @@ await enCada('constructor', async ({ p, foto }) => {
   await B('Modificar la rutina').click(); await p.getByLabel('Nombre', { exact: true }).fill('Torso y pierna, ajustada'); await p.locator('.cambios li').first().waitFor()
   // series y descanso del primer ejercicio, y se deshace con el teclado
   await p.locator('.fila-boton[aria-expanded]').first().click(); await B('Subir series').first().click(); await hay(/Press banca/); const n1 = await p.locator('.cambios li').count(); await p.locator('h2').first().click(); await p.keyboard.press('Control+z'); await p.waitForFunction((n) => document.querySelectorAll('.cambios li').length < n, n1); await p.keyboard.press('Control+Shift+Z'); await p.waitForFunction((n) => document.querySelectorAll('.cambios li').length === n, n1)
+  // varios ejercicios a la vez, y de vuelta con un solo deshacer
+  const lin = () => p.locator('.cambios li').allInnerTexts(), l0 = JSON.stringify(await lin()); await B('Editar varios ejercicios a la vez').click(); assert.ok(await D.locator('.boton.principal').isDisabled()); await D.getByLabel('Ajuste por serie').selectOption('rep+'); await B('Elegir todos').click(); await foto('varios'); await D.getByRole('button', { name: /^Aplicar a \d+ series/ }).click(); await D.waitFor({ state: 'detached' })
+  await p.waitForTimeout(150); assert.notEqual(JSON.stringify(await lin()), l0, 'el ajuste se ve en los cambios'); await B('Deshacer').first().click(); await p.waitForTimeout(150); assert.equal(JSON.stringify(await lin()), l0, 'un solo deshacer lo devuelve todo')
   await B('Subir descanso').click(); await B('Bajar en el orden').click()
   // cambiar un ejercicio por otro parecido, añadir uno y un día nuevo
   await B('Cambiar ejercicio').click(); await D.locator('.fila-boton').first().click(); await B('Añadir ejercicio').click(); await D.getByRole('searchbox').fill('face pull'); await D.locator('.fila-boton').first().click(); await hay(/Face pull/i)
