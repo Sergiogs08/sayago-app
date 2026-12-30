@@ -115,7 +115,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
         <aside className="pila ancha">
           {plan.tipo === 'rutina' && <Volumen c={c as Rutina} k={Math.min(sem, semanasDe(c as Rutina) - 1)} pon={ponSem} />}
           <section className="pila" ref={decision}><h2>{base ? 'Qué cambia' : 'Qué incluye'}</h2>{cs.length ? <ul className="cambios">{cs.map((q) => <li key={q}>{q}</li>)}</ul> : <p className="suave">Nada todavía.</p>}
-            <label className="campo"><span>Motivo. Lo leerá {n1}</span><textarea value={motivo} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Por qué haces este cambio" /></label>
+            <label className="campo"><span>Motivo. Lo leerá {n1}</span><textarea value={motivo} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Por qué haces este cambio" /></label>{!motivo.trim() && cs.length > 0 && <button type="button" className="enlace" onClick={() => ponM(`${cs.slice(0, 4).join('. ')}${cs.length > 4 ? `. Y ${cs.length - 4} cambios más` : ''}.`.slice(0, 1000))}>Empezar con lo que cambia</button>}
             <Fecha etiqueta="Dura hasta, si quieres que te avise para renovarla" min={hoy()} v={hasta} alCambiar={(q) => {if(q!==hasta){ponC(c);ponH(q)}}} />
             <button type="button" className="boton principal lleno" disabled={!!falta || ocupado} onClick={() => void aprobar()}>{falta || `Aprobar ${plan.tipo}`}</button>
             <button type="button" className="boton lleno" disabled={!lleno} onClick={() => ponPl(true)}>Guardar como plantilla</button>
