@@ -30,3 +30,9 @@ Respuesta punto por punto. Los arreglos están en la rama de trabajo, **sin publ
 ## Lo que no se puede cerrar desde aquí
 
 Cinco personas nuevas sin ayuda, iPhone y Android de verdad, dos jornadas cronometradas y una llamada entre dos redes. `tests/servidor.test.ts` necesita Docker y no se ha repetido.
+
+## Pruebas pasadas y pendientes
+
+Con los arreglos puestos: tipos, 530 de unidad, y en pantalla `auditoria`, `series` (a 390), `gimnasio`, `sencilla` (a 360, 390 y 1440) y las cuatro lecciones cambiadas de Academy a 390.
+
+**Falta repetir** el resto de `tests/e2e` a todos los anchos, sobre todo `turno`, `radar`, `colas`, `empezar`, `arena`, `dieta`, `nutricion`, `pilares`, `progreso`, `escenarios`, `anchos`, `contraste` y Academy entera. Aquí van despacio: de dos en dos y con `ANCHO` para partirlas.

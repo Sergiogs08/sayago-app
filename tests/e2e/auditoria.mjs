@@ -2,7 +2,7 @@
    Uso: URL_APP=… node tests/e2e/auditoria.mjs */
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 const ve = async (p, r) => { await p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r); await p.waitForTimeout(400) }, dia = (n) => new Date(Date.UTC(2026, 11, 30 + n, 9)), UNO = { tres: false, tamanos: [[390, 844]] }
-const celebra = async (p) => { const g = p.locator('dialog.gloria'); await p.waitForTimeout(500); for (let i = 0; i < 5 && await g.count(); i++) { await g.getByRole('button').last().click(); await p.waitForTimeout(400) } }
+const celebra = async (p) => { const g = p.locator('dialog.gloria'); await g.waitFor({ timeout: 2500 }).catch(() => {}); for (let i = 0; i < 5 && await g.count(); i++) { await g.getByRole('button', { name: /^(Siguiente|Seguir)$/ }).click(); await p.waitForTimeout(500) } }
 const serie = async (p, kg) => { const s = p.getByRole('button', { name: 'Saltar', exact: true }); if (await s.count()) await s.first().click(); await p.getByRole('textbox', { name: /Kilos|Lastre/ }).fill(kg); await p.locator('.cab').click(); await p.locator('.guarda-rir button').nth(2).click(); const q = p.getByRole('dialog').getByRole('button', { name: /^Sí, guardar/ }); await q.or(p.getByText('Serie guardada')).or(p.locator('.descanso')).first().waitFor(); if (await q.count()) await q.click(); await celebra(p) }
 await enCada('adelantar', async ({ p, foto }) => {
   await p.clock.install({ time: dia(0) }); await p.goto(URL_); await p.getByRole('button', { name: 'Entrar como atleta' }).click(); await p.locator('.hoy-cab').waitFor(); let n = 0
