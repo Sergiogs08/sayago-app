@@ -32,12 +32,15 @@ i,j=np.nonzero(caja); w=np.clip(lisa[i,j]-.10,0,1)*np.interp(s_[i,j],[-.1,.12,.3
 cen=np.array([np.average(y[ce&(np.abs(s_-q)<.08)],weights=lisa[ce&(np.abs(s_-q)<.08)]) for q in np.linspace(0,1,9)]); alto=np.clip((y[i,j]-np.interp(u,np.linspace(0,1,9),cen))/.05,-1,1)
 an=np.radians(np.interp(u,[0,.15,.4,.7,1],[74,48,20,-8,-26])-24*alto*su(.05,.3,u)+az.normal(0,7,len(u))); an=np.where(x[i,j]<0,np.pi-an,an)
 tr=pelos(i,j,an,np.interp(u,[0,.3,.8,1],[.055,.080,.075,.055])*az.uniform(.8,1.2,len(u)),az.uniform(.6,1.,len(u)),az.uniform(.45,.95,len(u)))
-fu=su(.0,.12,cv2.GaussianBlur((caja&(lisa>.08)).astype('f4'),(0,0),5)); pel=pelo.copy(); nu=np.clip(.62*lisa+.42*tr,0,.90); pel=pel*(1-fu)+nu*fu; piel_=float(np.median(ti[delante&(y>8.6)&(y<8.9)&(ax<.4)])); ti=ti*(1-fu)+fu*(piel_-(piel_-60)*np.clip(.55*lisa+.38*tr,0,1))
+fu=su(.0,.12,cv2.GaussianBlur((caja&(lisa>.08)).astype('f4'),(0,0),5)); pel=pelo.copy(); nu=np.clip(.40*lisa+.46*tr,0,.74); pel=pel*(1-fu)+nu*fu; piel_=float(np.median(ti[delante&(y>8.6)&(y<8.9)&(ax<.4)])); ti=ti*(1-fu)+fu*(piel_-(piel_-60)*np.clip(.36*lisa+.40*tr,0,1))
 # --- barba de dos días: la misma cantidad en cada sitio, en puntos
 labio=cv2.dilate((delante&(ax<.36)&(y>7.30)&(y<7.62)&(N[...,2]>.2)&(cv2.GaussianBlur(ti,(0,0),2.5)<172)).astype('u1'),np.ones((7,7)))>0; nariz=cv2.dilate((delante&(pelo>.8)&(y<8)).astype('u1'),np.ones((9,9)))>0
 ba=vivo&~ojo&(y<8.20)&(y>6.75)&~labio&~nariz&(P[...,2]>-.1); d=media(pelo,ba,9.)*ba; fb=cv2.GaussianBlur(ba.astype('f4'),(0,0),2.)*su(8.20,8.05,y)*su(6.98,7.14,y)*(~labio)*(~nariz)*ba
 i,j=np.nonzero(ba&(d>.02)); w=d[i,j]; e=np.flatnonzero(az.random(len(i))<w*.115); i,j=i[e],j[e]; print('puntos de barba',len(i))
 an=np.radians(-90+az.normal(0,22,len(i)))+np.where(x[i,j]<0,-1,1)*.35; tb=pelos(i,j,an,az.uniform(.010,.022,len(i)),az.uniform(.9,1.35,len(i)),az.uniform(.55,1.,len(i)))
 k=ba&(d>.05); fa=.42*d[k].mean()/max(tb[k].mean(),1e-3); print('cuánto pesa cada punto',round(float(fa),2),'pelo medio antes y ahora',round(float(pel[k].mean()),3),end=' '); nu=np.clip(.58*d+min(fa,1.1)*tb,0,.95); pel=pel*(1-fb)+nu*fb; ti_l=media(t[...,0],ba,9.); ti=ti*(1-fb)+(ti_l+6-34*np.clip(tb,0,1))*fb; print(round(float(pel[k].mean()),3))
-t[...,2]=np.clip(pel*255,0,255); t[...,0]=np.clip(ti,0,255); im=Image.fromarray(np.round(t).astype('u1')); im.save(PUB+'piel-t25.webp',quality=92,method=6)
+# --- labios: con su color y su borde, sin barba dentro. El de abajo, más lleno
+ar=7.485+.022*np.exp(-((ax-.075)/.05)**2)-.012*np.exp(-(ax/.03)**2)-.30*np.clip(ax-.10,0,1)**1.5; ab=7.325+1.15*np.clip(ax-.03,0,1)**2; la_=(delante&(ax<.33)&(N[...,2]>.0)).astype('f4')*su(ab-.012,ab+.012,y)*su(ar+.010,ar-.010,y)*su(.30,.25,ax); la_=cv2.GaussianBlur(la_,(0,0),1.2); linea=np.exp(-((y-7.425)/.010)**2)*la_
+pel=pel*(1-la_); ti=ti*(1-la_)+la_*(140-24*su(7.42,7.44,y)-46*linea)
+t[...,2]=np.clip(pel*255,0,255); t[...,0]=np.clip(ti,0,255); im=Image.fromarray(np.round(t).astype('u1')); im.save(PUB+'piel-t26.webp',quality=92,method=6)
 if len(sys.argv)>1: np.savez(sys.argv[1]+'/cab.npz',P=P,N=N,vivo=vivo,pelo=pel,ti=ti)

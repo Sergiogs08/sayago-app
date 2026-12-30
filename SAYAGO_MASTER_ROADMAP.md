@@ -10,7 +10,8 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | | |
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
-| Publicado | `d487cb3` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 10:37 UTC. La anterior era `972d76b` |
+| Publicado | `73e4283` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 11:34 UTC: la versión nueva entra sola al abrir la app (`version`). La anterior era `d487cb3` |
+| Sin publicar | Avatar 26: brazos y cara rehechos (`tools/render/entrenador/densa/forma.py`). **Espera el visto bueno de Sergio: no subir a producción nada posterior a `73e4283` sin él.** Al aprobarlo: rematar la muesca del codo al estirar el brazo, rehacer las 238 fotos y quitar los ficheros 25 |
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 13, hechas |
 | Próxima tarea | Fase 14: diez pasadas y entrega |
 
