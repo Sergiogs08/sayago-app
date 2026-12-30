@@ -3,7 +3,7 @@ import {Energia} from './Energia.tsx'
 import {Lote} from './Lote.tsx'
 import {SemanaDieta} from './Planificacion.tsx'
 import {mapa} from './planificacion.ts'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import { nuevoId } from '../datos/almacen.ts'
 import { descarga, dietaDe, diferencias, macros, macrosDia, nivelVolumen, volumenPrevisto } from '../dominio/analisis.ts'
@@ -76,7 +76,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
 }
 
 function Borrador({ plan }: { plan: Plan & { id: string } }) {
-  const { d, x } = useSujeto(), { avisar } = useMarco(), [c, fijar] = useState(plan.contenido), [motivo, ponM] = useState(plan.motivo), [hasta, ponH] = useState(plan.hasta ?? ''), [guardado, ponG] = useState(true), [fuera, ponF] = useState(false), [ocupado, ponO] = useState(false), [plantilla, ponPl] = useState(false), [sem, ponSem] = useState(() => plan.tipo === 'rutina' ? semanaBloque(plan.contenido as Rutina, hoy())?.k ?? 0 : 0)
+  const { d, x } = useSujeto(), { avisar } = useMarco(), [c, fijar] = useState(plan.contenido), [motivo, ponM] = useState(plan.motivo), [hasta, ponH] = useState(plan.hasta ?? ''), [guardado, ponG] = useState(true), [fuera, ponF] = useState(false), [ocupado, ponO] = useState(false), [plantilla, ponPl] = useState(false), [todos, ponT] = useState(false), [sem, ponSem] = useState(() => plan.tipo === 'rutina' ? semanaBloque(plan.contenido as Rutina, hoy())?.k ?? 0 : 0)
   const atras=useRef<{c:typeof c;hasta:string}[]>([]), delante=useRef<typeof atras.current>([])
   const ponC=(nuevo:typeof c)=>{
     atras.current=[...atras.current.slice(-29),{c,hasta}]
@@ -90,6 +90,9 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
     destino.current.push({c,hasta})
     fijar(anterior.c);ponH(anterior.hasta)
   }
+  // Ctrl+Z en toda la pantalla, menos mientras se escribe: ahí manda el del propio campo
+  const teclas = useRef(mover); teclas.current = mover
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || (e.target as HTMLElement).closest?.('input, textarea, select') || document.querySelector('dialog[open]')) return; e.preventDefault(); teclas.current(!e.shiftKey) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const base = x.planes.find((p) => p.id === plan.basadoEn)?.contenido ?? null, act = plan.tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, n1 = x.ficha.nombre.split(' ')[0], decision = useRef<HTMLElement>(null)
   // Se guarda solo, medio segundo después del último cambio y también al salir de la pantalla
   const vivo = useRef({ c, motivo, hasta, sucio: false, cerrado: false }); vivo.current.c = c; vivo.current.motivo = motivo; vivo.current.hasta = hasta
@@ -102,24 +105,23 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
   const lleno = plan.tipo === 'rutina' ? (c as Rutina).dias.some((q) => q.items.length) : (c as Dieta).dias.some((q) => ((q.libre || modoDe(c as Dieta) !== 'cerrada') && q.meta) || q.comidas.some((m) => m.items.length || m.libre)), falta = !lleno ? 'Añade contenido antes de aprobar' : motivo.trim().length < 8 ? 'Escribe el motivo para aprobar' : base && !cs.length ? 'Todavía no hay cambios' : ''
   const irADecidir = () => { decision.current?.scrollIntoView({ behavior: desliza(), block: 'start' }); decision.current?.querySelector('textarea')?.focus({ preventScroll: true }) }
   return (
-    <Lamina titulo={`Borrador de ${plan.tipo}`} ancho={1180} pie={<div className="fila"><span className="crece suave chica" role="status">{guardado ? 'Borrador guardado.' : 'Guardando.'} {cs.length ? `${cs.length} ${cs.length === 1 ? 'cambio' : 'cambios'}` : 'Sin cambios'}</span><button type="button" className="boton chico" onClick={irADecidir}>Revisar y aprobar</button></div>}>
-      <div className="dos lado">
+    <Lamina titulo={`Borrador de ${plan.tipo}`} ancho={1480} pie={<div className="fila"><span className="crece suave chica" role="status">{guardado ? 'Borrador guardado.' : 'Guardando.'} {cs.length ? `${cs.length} ${cs.length === 1 ? 'cambio' : 'cambios'}` : 'Sin cambios'}</span><button type="button" className="boton chico" onClick={irADecidir}>Revisar y aprobar</button></div>}>
+      <div className="dos lado editor">
         <div className="pila ancha">
-          <header className="pila"><p className="suave">Borrador. {n1} {act ? `sigue viendo la versión ${act.version}` : 'todavía no ve nada'}.</p>
+          <header className="pila"><div className="fila entre cab-borrador"><p className="suave crece">Borrador. {n1} {act ? `sigue viendo la versión ${act.version}` : 'todavía no ve nada'}.</p><div className="fila"><button type="button" className="boton chico" title="Ctrl + Z" disabled={!atras.current.length||ocupado} onClick={()=>mover(true)}>Deshacer</button><button type="button" className="boton chico" title="Ctrl + Mayús + Z" disabled={!delante.current.length||ocupado} onClick={()=>mover(false)}>Rehacer</button></div></div>
             <label className="campo"><span>Nombre</span><input value={c.nombre} maxLength={80} onChange={(e) => ponC({ ...c, nombre: e.target.value })} /></label></header>
-          <div className="fila"><button type="button" className="boton chico" disabled={!atras.current.length||ocupado} onClick={()=>mover(true)}>Deshacer</button><button type="button" className="boton chico" disabled={!delante.current.length||ocupado} onClick={()=>mover(false)}>Rehacer</button></div>
           {plan.tipo === 'dieta' && <SemanaDieta c={c as Dieta} />}
           {plan.tipo === 'rutina' ? <Rutina_ c={c as Rutina} pon={ponC} k={Math.min(sem, semanasDe(c as Rutina) - 1)} ponK={ponSem} ponHasta={ponH} /> : <Dieta_ c={c as Dieta} pon={ponC} />}
           <label className="campo"><span>Indicaciones generales</span><textarea value={c.notas ?? ''} maxLength={2000} onChange={(e) => ponC({ ...c, notas: e.target.value || undefined })} /></label>
         </div>
         <aside className="pila ancha">
-          {plan.tipo === 'rutina' && <Volumen c={c as Rutina} k={Math.min(sem, semanasDe(c as Rutina) - 1)} pon={ponSem} />}
-          <section className="pila" ref={decision}><h2>{base ? 'Qué cambia' : 'Qué incluye'}</h2>{cs.length ? <ul className="cambios">{cs.map((q) => <li key={q}>{q}</li>)}</ul> : <p className="suave">Nada todavía.</p>}
+          <section className="pila" ref={decision}><h2>{base ? 'Qué cambia' : 'Qué incluye'}</h2>{cs.length ? <><ul className="cambios">{(todos ? cs : cs.slice(0, 6)).map((q) => <li key={q}>{q}</li>)}</ul>{cs.length > 6 && <button type="button" className="enlace" aria-expanded={todos} onClick={() => ponT(!todos)}>{todos ? 'Ver menos' : `Ver los ${cs.length} cambios`}</button>}</> : <p className="suave">Nada todavía.</p>}
             <label className="campo"><span>Motivo. Lo leerá {n1}</span><textarea value={motivo} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Por qué haces este cambio" /></label>{!motivo.trim() && cs.length > 0 && <button type="button" className="enlace" onClick={() => ponM(`${cs.slice(0, 4).join('. ')}${cs.length > 4 ? `. Y ${cs.length - 4} cambios más` : ''}.`.slice(0, 1000))}>Empezar con lo que cambia</button>}
             <Fecha etiqueta="Dura hasta, si quieres que te avise para renovarla" min={hoy()} v={hasta} alCambiar={(q) => {if(q!==hasta){ponC(c);ponH(q)}}} />
             <button type="button" className="boton principal lleno" disabled={!!falta || ocupado} onClick={() => void aprobar()}>{falta || `Aprobar ${plan.tipo}`}</button>
             <button type="button" className="boton lleno" disabled={!lleno} onClick={() => ponPl(true)}>Guardar como plantilla</button>
             <button type="button" className="boton lleno peligro" onClick={() => ponF(true)}>Descartar borrador</button></section>
+          {plan.tipo === 'rutina' && <Volumen c={c as Rutina} k={Math.min(sem, semanasDe(c as Rutina) - 1)} pon={ponSem} />}
         </aside>
       </div>
       {plantilla && <GuardarPlantilla tipo={plan.tipo} contenido={c} cerrar={() => ponPl(false)} />}
@@ -130,12 +132,16 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
 
 /** Series por grupo frente a su objetivo. En un bloque, semana a semana. */
 function Volumen({ c, k, pon }: { c: Rutina; k: number; pon: (k: number) => void }) {
-  const { d, x } = useSujeto(), n = semanasDe(c), vs = useMemo(() => Array.from({ length: n }, (_, w) => volumenPrevisto(rutinaSemana(c, w), d.ejercicios)), [c, n, d.ejercicios]), v = vs[k]!, ms = IDS_MUSCULO.filter((m) => vs.some((q) => q[m] > 0) || x.ficha.volumen[m])
+  const { d, x } = useSujeto(), [todas, abrir] = useState(false), n = semanasDe(c), vs = useMemo(() => Array.from({ length: n }, (_, w) => volumenPrevisto(rutinaSemana(c, w), d.ejercicios)), [c, n, d.ejercicios]), v = vs[k]!, ms = IDS_MUSCULO.filter((m) => vs.some((q) => q[m] > 0) || x.ficha.volumen[m])
   if (!ms.length) return null
   const fuera = (q: number, o?: [number, number], baja?: boolean) => { const z = nivelVolumen(q, o); return o && (z === 'alto' || (!baja && (z === 'bajo' || z === 'nada'))) ? 'fuera' : '' }
-  if (n === 1) return <section><h2>Series por semana</h2><ul className="lista">{ms.map((m) => { const o = x.ficha.volumen[m]; return <li key={m} className="fila entre" style={{ padding: '8px 0' }}><span>{MUSCULOS[m].nombre}</span><span className="num fijo"><b className={fuera(v[m], o)}>{num(v[m])}</b>{o && <span className="suave"> / {o[0]}–{o[1]}</span>}</span></li> })}</ul></section>
-  return <section className="pila junta"><h2>Series por semana</h2><div className="ancho-libre" tabIndex={0} role="region" aria-label="Series de cada grupo por semana"><table className="volumen"><thead><tr><th>Grupo</th>{vs.map((_, w) => <th key={w}><button type="button" aria-pressed={w === k} aria-label={`Ver la semana ${w + 1}`} onClick={() => pon(w)}>{w + 1}</button></th>)}<th>Objetivo</th></tr></thead>
-    <tbody>{ms.map((m) => { const o = x.ficha.volumen[m]; return <tr key={m}><th scope="row">{MUSCULOS[m].nombre}</th>{vs.map((q, w) => <td key={w} className={(w === k ? 'aqui ' : '') + fuera(q[m], o, c.bloque?.semanas[w]?.descarga)}>{q[m] ? num(q[m]) : '–'}</td>)}<td className="suave">{o ? `${o[0]}–${o[1]}` : ''}</td></tr> })}</tbody></table></div></section>
+  const metas = ms.filter((m) => x.ficha.volumen[m]), dentro = metas.filter((m) => !fuera(v[m], x.ficha.volumen[m], c.bloque?.semanas[k]?.descarga)).length
+  return <section className="pila junta"><div className="fila entre"><h2 className="crece">Series por semana</h2>{n > 1 && <button type="button" className="enlace" onClick={() => abrir(true)}>Las {n} semanas</button>}</div>
+    <p className="suave chica">{n > 1 && `Semana ${k + 1}. `}{metas.length ? `${dentro} de ${metas.length} grupos dentro de su objetivo.` : 'Sin objetivos puestos en su ficha.'}</p>
+    <ul className="volumen-ya">{ms.map((m) => { const o = x.ficha.volumen[m], z = fuera(v[m], o, c.bloque?.semanas[k]?.descarga); return <li key={m}><span className="crece">{MUSCULOS[m].nombre}</span><b className={'num ' + z}>{num(v[m])}</b><span className="suave num">{o ? `${o[0]}–${o[1]}` : ''}</span></li> })}</ul>
+    {todas && <Dialogo titulo="Series por semana" cerrar={() => abrir(false)}><div className="ancho-libre" tabIndex={0} role="region" aria-label="Series de cada grupo por semana"><table className="volumen"><thead><tr><th>Grupo</th>{vs.map((_, w) => <th key={w}><button type="button" aria-pressed={w === k} aria-label={`Ver la semana ${w + 1}`} onClick={() => pon(w)}>{w + 1}</button></th>)}<th>Objetivo</th></tr></thead>
+      <tbody>{ms.map((m) => { const o = x.ficha.volumen[m]; return <tr key={m}><th scope="row">{MUSCULOS[m].nombre}</th>{vs.map((q, w) => <td key={w} className={(w === k ? 'aqui ' : '') + fuera(q[m], o, c.bloque?.semanas[w]?.descarga)}>{q[m] ? num(q[m]) : '–'}</td>)}<td className="suave">{o ? `${o[0]}–${o[1]}` : ''}</td></tr> })}</tbody></table></div></Dialogo>}
+  </section>
 }
 
 function Dias<T extends { id: string; nombre: string }>({ dias, sel, elegir, anadir, libre, max }: { libre?: () => void; dias: T[]; sel: string; elegir: (id: string) => void; anadir: () => void; max: number }) {
@@ -143,16 +149,16 @@ function Dias<T extends { id: string; nombre: string }>({ dias, sel, elegir, ana
 }
 
 /** Duración, objetivo de cada semana y a cuáles afecta lo que se cambie */
-function Bloque({ c, pon, k, ponK, sigue, ponSigue, ponHasta }: { c: Rutina; pon: (c: Rutina) => void; k: number; ponK: (k: number) => void; sigue: boolean; ponSigue: (s: boolean) => void; ponHasta: (f: string) => void }) {
+function Bloque({ c, pon, k, ponK, sigue, ponSigue, ponHasta, varios }: { varios: ReactNode; c: Rutina; pon: (c: Rutina) => void; k: number; ponK: (k: number) => void; sigue: boolean; ponSigue: (s: boolean) => void; ponHasta: (f: string) => void }) {
   const [abierto, abrir] = useState(false), [fuera, ponF] = useState(false), b = c.bloque, n = b?.semanas.length ?? 6, baja = !!b?.semanas.at(-1)?.descarga
   const riel = useRiel<HTMLDivElement>(`${sigue} ${k} ${n}`)
   const fija = (n2: number, ini: string, d2: boolean) => { pon(conBloque(c, n2, lunes(ini), d2)); ponHasta(sumar(lunes(ini), n2 * 7 - 1)); if (k >= n2) ponK(n2 - 1) }
   const ps = (q: Partial<SemanaBloque>) => pon({ ...c, bloque: { ...b!, semanas: b!.semanas.map((s, i) => i === k ? { ...s, ...q } : s) } })
-  if (!b) return <button type="button" className="boton lleno" onClick={() => { fija(6, hoy(), true); ponK(0); abrir(true) }}>Planificar por semanas</button>
+  if (!b) return <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => { fija(6, hoy(), true); ponK(0); abrir(true) }}>Planificar por semanas</button>{varios}</div>
   return <div className="pila">
     <Semanas r={c} k={k} pon={ponK} hoy={semanaBloque(c, hoy())} rir={mapa(c).map((f) => f.rango)} />
     <div className="pila junta"><span className="suave chica" id="alcance">Lo que cambies en series, repeticiones, RIR y técnicas vale para</span><div className="segmento" role="group" aria-labelledby="alcance" ref={riel}><i className="corre" aria-hidden="true" /><button type="button" aria-pressed={!sigue || k === n - 1} onClick={() => ponSigue(false)}>Solo la semana {k + 1}</button><button type="button" aria-pressed={sigue && k < n - 1} disabled={k === n - 1} onClick={() => ponSigue(true)}>De aquí en adelante</button></div>{sigue && baja && k < n - 1 && <span className="suave chica">La descarga no se toca.</span>}</div>
-    <button type="button" className="enlace" style={{ justifySelf: 'start' }} aria-expanded={abierto} onClick={() => abrir(!abierto)}>{abierto ? 'Cerrar los ajustes del bloque' : 'Ajustar el bloque'}</button>
+    <div className="fila envuelve"><button type="button" className="boton chico" aria-expanded={abierto} onClick={() => abrir(!abierto)}>{abierto ? 'Cerrar los ajustes del bloque' : 'Ajustar el bloque'}</button>{varios}</div>
     {abierto && <div className="pila detalle">
       <div className="ajustes"><Ajuste nombre="Semanas" v={n} min={baja ? 2 : 1} max={16} alCambiar={(q) => fija(q, b.inicio, baja)} /></div>
       <Fecha etiqueta="Empieza la semana del" v={b.inicio} alCambiar={(q) => { if (q) fija(n, q, baja) }} />
@@ -203,15 +209,14 @@ function Rutina_({ c, pon, k, ponK, ponHasta }: { c: Rutina; pon: (c: Rutina) =>
   // El vídeo se pide toda la rutina o, en un bloque, solo las semanas que se elijan
   const video = (i: ItemRutina) => { const v = itemEn(i, k).video; if (!c.bloque) return pi(i.id, { video: v ? undefined : true }); const base = { ...i, video: undefined }, todas = Array.from({ length: n }, (_, w) => { const p = pautaDe(i, w), va = p.video ?? !!i.video; return { ...p, video: w === k || (sigue && w > k) ? !v : va } }); pd({ items: cambiar(dia!.items, i.id, conSemanas(base, todas.some((p) => p.video) ? todas : todas.map((p) => ({ ...p, video: undefined })))) }) }
   return (
-    <section className="pila ancha"><Bloque c={c} pon={pon} k={k} ponK={ponK} sigue={sigue} ponSigue={ponSigue} ponHasta={ponHasta} />
-      <Lote key={k+"-"+n} r={c} k={k} pon={pon}/>
+    <section className="pila ancha"><Bloque c={c} pon={pon} k={k} ponK={ponK} sigue={sigue} ponSigue={ponSigue} ponHasta={ponHasta} varios={<Lote key={k+"-"+n} r={c} k={k} pon={pon}/>} />
       <div className="pila"><Dias dias={c.dias} sel={dia?.id ?? ''} elegir={(id) => { ponS(id); abrir(null) }} anadir={nuevoDia} max={7} />
       {dia && <>
         <Tabla r={c} dia={dia} k={k} pon={items=>pd({items})} abrir={(id,w)=>{ponSigue(false);ponK(w);abrir(id);requestAnimationFrame(()=>document.getElementById('pauta-activa')?.scrollIntoView({block:'center'}))}}/>
         <div className="rejilla"><label className="campo"><span>Nombre del día</span><input value={dia.nombre} maxLength={60} onChange={(e) => pd({ nombre: e.target.value })} /></label><label className="campo"><span>Cuándo</span><select value={dia.dia ?? ''} onChange={(e) => pd({ dia: e.target.value ? +e.target.value : null })}><option value="">Día libre</option>{DIAS.map((q, i) => <option key={q} value={i + 1}>{q}</option>)}</select></label></div>
         {dia.items.length > 0 && <p className="suave chica">Pulsa la cámara en los ejercicios que quieras que te grabe{c.bloque ? ` ${sigue && k < n - 1 ? `desde la semana ${k + 1}` : `la semana ${k + 1}`}` : ' cada semana'}.</p>}
         <ol className="lista">{dia.items.map((i, z) => { const ej = d.ejercicios.get(i.ejercicioId), a = ab === i.id, q = itemEn(i, k); return (
-          <li key={i.id}><div className="fila con-camara"><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : i.id)}><FotoEj ej={ej} /><span className="crece"><b>{ej?.nombre ?? 'Ejercicio retirado'}</b><br /><span className="suave num chica">{resumenItem(q)}, descanso {i.descanso} s</span>{q.tecnica && <span className="oro chica"><br />{TECNICAS[q.tecnica.tipo].nombre}</span>}</span><span className="oro">{a ? 'Cerrar' : 'Cambiar'}</span></button><button type="button" className="camara" aria-pressed={!!q.video} aria-label={`Pedir vídeo de ${ej?.nombre ?? 'este ejercicio'}`} onClick={() => video(i)}><Trazo n="camara" /></button></div>
+          <li key={i.id}><div className="fila con-camara"><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : i.id)}><FotoEj ej={ej} /><span className="crece"><b>{ej?.nombre ?? 'Ejercicio retirado'}</b><br /><span className="suave num chica">{resumenItem(q)}, descanso {i.descanso} s</span>{q.tecnica && <span className="oro chica"><br />{TECNICAS[q.tecnica.tipo].nombre}</span>}</span><span className="abre-fila"><span>{a ? 'Cerrar' : 'Cambiar'}</span><Trazo n="delante" /></span></button><button type="button" className="camara" aria-pressed={!!q.video} aria-label={`Pedir vídeo de ${ej?.nombre ?? 'este ejercicio'}`} onClick={() => video(i)}><Trazo n="camara" /></button></div>
             {a && <div id="pauta-activa" className="pila detalle"><Pauta key={k} p={pautaDe(i, k)} pon={(p) => pp(i, p)} bloque={!!c.bloque} />
               {c.bloque && <p className="suave chica num">{c.bloque.semanas.map((_, w) => { const h = itemEn(i, w); return `S${w + 1}: ${h.series ? `${h.series} × RIR ${[...new Set(h.pauta.map(textoRir))].join('/')}${h.tecnica ? ` ${TECNICAS[h.tecnica.tipo].corto}` : ''}` : 'nada'}` }).join('. ')}.</p>}
               <div className="ajustes"><Ajuste nombre="Descanso" u="s" v={i.descanso} paso={15} max={600} alCambiar={(descanso) => pi(i.id, { descanso })} /></div>
@@ -257,9 +262,9 @@ function Dieta_({ c, pon }: { c: Dieta; pon: (c: Dieta) => void }) {
         {suelto && <FechasDe fs={dia.fechas ?? []} pon={fechasA} />}
         {md !== 'flexible' && c.dias.length < 7 && dia.comidas.length > 0 && <button type="button" className="boton lleno" onClick={semana}>Separar de lunes a domingo</button>}
         {md === 'hibrida' && <h3>Lo que suman las comidas puestas</h3>}
-        {md !== 'flexible' && <dl className="datos tarjeta">{([['Energía', m.kcal, 'kcal'], ['Proteína', m.p, 'g'], ['Hidratos', m.h, 'g'], ['Grasa', m.g, 'g']] as const).map(([t, v, u]) => <div key={t} className="dato"><dt>{t}</dt><dd>{num(v, 0)}<small> {u}</small>{kg && u === 'g' && <p className="suave chica num">{num(v / kg, 1)} g/kg</p>}</dd></div>)}</dl>}
+        {md !== 'flexible' && <dl className="datos tarjeta">{([['Energía', m.kcal, 'kcal'], ['Proteína', m.p, 'g'], ['Hidratos', m.h, 'g'], ['Grasa', m.g, 'g']] as const).map(([t, v, u]) => <div key={t} className="dato"><dt>{t}</dt><dd>{num(v, 0)}<small> {u}</small>{kg && u === 'g' && <span className="por-kilo">{num(v / kg, 1)} g por kilo</span>}</dd></div>)}</dl>}
         <ol className="lista">{dia.comidas.map((co, k) => { const a = ab === co.id, t = macros(co.items, d.alimentos); return (
-          <li key={co.id}><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : co.id)}><span className="crece"><b>{co.nombre}</b> <span className="suave num">{co.hora}</span><br /><span className="suave num chica">{md === 'flexible' || (md === 'hibrida' && !co.items.length) ? 'La elige y la apunta' : `${num(t.kcal, 0)} kcal, ${num(t.p, 0)} g de proteína`}</span></span><span className="oro">{a ? 'Cerrar' : 'Cambiar'}</span></button>
+          <li key={co.id}><button type="button" className="fila-boton" aria-expanded={a} onClick={() => abrir(a ? null : co.id)}><span className="crece"><b>{co.nombre}</b> <span className="suave num">{co.hora}</span><br /><span className="suave num chica">{md === 'flexible' || (md === 'hibrida' && !co.items.length) ? 'La elige y la apunta' : `${num(t.kcal, 0)} kcal, ${num(t.p, 0)} g de proteína`}</span></span><span className="abre-fila"><span>{a ? 'Cerrar' : 'Cambiar'}</span><Trazo n="delante" /></span></button>
             {a && <div className="pila detalle">{md !== 'flexible' && <><Foto c={co} clase="redonda" /><button type="button" className="boton chico" style={{ justifySelf: 'start' }} onClick={() => ponFoto(co.id)}>{fotoDe(co) ? 'Cambiar foto' : 'Poner foto'}</button></>}<div className="rejilla"><label className="campo"><span>Nombre</span><input value={co.nombre} maxLength={60} onChange={(e) => pc(co.id, { nombre: e.target.value })} /></label><label className="campo"><span>Hora</span><input type="time" value={co.hora} onChange={(e) => e.target.value && pc(co.id, { hora: e.target.value })} /></label></div>
               {md !== 'flexible' && <ul className="pila">{co.items.map((i) => { const al = d.alimentos.get(i.alimentoId); return <li key={i.id} className="fila"><button type="button" className="crece" style={{ minHeight: 48 }} onClick={() => ponB(`${co.id}|${i.id}`)}><b>{al?.nombre ?? 'Alimento retirado'}</b><br /><span className="suave chica num">{num(macros([i], d.alimentos).kcal, 0)} kcal{al?.unidad && `, ${num(i.gramos / al.unidad.gramos, 1)} ${al.unidad.nombre}`}</span></button><Numero className="entrada" style={{ width: 82, textAlign: 'center' }} aria-label={`Gramos de ${al?.nombre}`} dec={0} max={3000} v={i.gramos} alCambiar={(n) => pc(co.id, { items: cambiar(co.items, i.id, { gramos: n ?? 0 }) })} /><span className="suave">g</span><button type="button" className="enlace" aria-label={`Quitar ${al?.nombre}`} onClick={() => pc(co.id, { items: co.items.filter((q) => q.id !== i.id) })}>Quitar</button></li> })}</ul>}
               {md === 'cerrada' && <label className="marcar"><input type="checkbox" checked={!!co.libre} onChange={(e) => pc(co.id, { libre: e.target.checked || undefined })} /><i /><span><b>Comida libre</b><br /><span className="suave chica">Come lo que quiera y lo apunta. Tú lo ves aquí.</span></span></label>}
