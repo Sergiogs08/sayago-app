@@ -25,8 +25,8 @@ export function Tareas() {
   )
 }
 function NuevaTarea({ cerrar }: { cerrar: () => void }) {
-  const { d, x } = useSujeto(), { avisar } = useMarco(), [t, pon] = useState<{ titulo: string; detalle: string; repetir: Tarea['repetir']; para: string }>({ titulo: '', detalle: '', repetir: 'una', para: '' })
-  const crear = async () => { if (await d.guardar('tarea', nuevoId(), x.id, { titulo: t.titulo.trim(), ...(t.detalle.trim() && { detalle: t.detalle.trim() }), repetir: t.repetir, ...(t.repetir === 'una' && t.para && { para: t.para }), creada: hoy(), activa: true })) { avisar('Tarea enviada.'); cerrar() } }
+  const { d, x } = useSujeto(), { avisarEnvio } = useMarco(), [t, pon] = useState<{ titulo: string; detalle: string; repetir: Tarea['repetir']; para: string }>({ titulo: '', detalle: '', repetir: 'una', para: '' })
+  const crear = async () => { if (await d.guardar('tarea', nuevoId(), x.id, { titulo: t.titulo.trim(), ...(t.detalle.trim() && { detalle: t.detalle.trim() }), repetir: t.repetir, ...(t.repetir === 'una' && t.para && { para: t.para }), creada: hoy(), activa: true })) { avisarEnvio('Tarea enviada.'); cerrar() } }
   return <Dialogo titulo="Añadir tarea" cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); void crear() }}>
     <label className="campo"><span>Qué tiene que hacer</span><input value={t.titulo} maxLength={120} required autoFocus onChange={(e) => pon({ ...t, titulo: e.target.value })} /></label>
     <label className="campo"><span>Detalle, si hace falta</span><textarea value={t.detalle} maxLength={1000} onChange={(e) => pon({ ...t, detalle: e.target.value })} /></label>

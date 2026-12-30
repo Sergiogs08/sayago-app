@@ -81,7 +81,7 @@ function Sesiones({ semana }: { semana: string }) {
 const EMPIEZA = ['Mantenemos el plan porque', 'Esta semana ajustamos', 'Antes de decidir, necesito saber']
 /** Contestar una revisión. Sola, o dentro de «Revisar seguidas», donde el borrador ya viene escrito y al enviar se pasa a la siguiente. */
 export function Responder({ rev: r, seguida }: { rev: Rev; seguida?: { /** se precarga; no se envía hasta pulsar */ borrador: string; hecho: () => void } }) {
-  const { d, x } = useSujeto(), { avisar } = useMarco(), res = x.respuestas.get(r.id), id = r.id + '-resp', clave = `respuesta:${x.id}:${r.id}`, n1 = x.ficha.nombre.split(' ')[0]
+  const { d, x } = useSujeto(), { avisarEnvio } = useMarco(), res = x.respuestas.get(r.id), id = r.id + '-resp', clave = `respuesta:${x.id}:${r.id}`, n1 = x.ficha.nombre.split(' ')[0]
   const [texto, editar] = useState(res?.texto ?? ''), [listo, habilitar] = useState(false), [estado, indicar] = useState(''), [ocupado, bloquear] = useState(false), original = useRef(res?.texto ?? ''), caja = useRef<HTMLTextAreaElement>(null)
   const { ps, todo } = useCola(), sig = revisiones(ps).find((p) => p.huella !== r.id), resto = todo.find((p) => p.huella !== r.id), distinto = original.current !== (res?.texto ?? ''), bloqueada = !listo || ocupado || distinto
   useEffect(() => {
@@ -93,7 +93,7 @@ export function Responder({ rev: r, seguida }: { rev: Rev; seguida?: { /** se pr
   const anade = (t: string) => { escribir(texto ? `${texto}\n\n${t}` : t); requestAnimationFrame(() => caja.current?.focus()) }
   const guardar = async () => {
     if (bloqueada || !texto.trim()) return; bloquear(true)
-    try { const t = texto.trim(); if (!await d.guardar('respuesta', id, x.id, { revisionId: r.id, texto: t, at: new Date().toISOString() })) return; original.current = t; editar(t); indicar(''); await d.borradorRevision(clave, null).catch(() => {}); avisar(d.conexion === 'sin-conexion' ? 'Respuesta guardada. Se envía al volver la conexión.' : 'Respuesta enviada.'); seguida?.hecho() } finally { bloquear(false) }
+    try { const t = texto.trim(); if (!await d.guardar('respuesta', id, x.id, { revisionId: r.id, texto: t, at: new Date().toISOString() })) return; original.current = t; editar(t); indicar(''); await d.borradorRevision(clave, null).catch(() => {}); avisarEnvio('Respuesta enviada.'); seguida?.hecho() } finally { bloquear(false) }
   }
   return <section className="pila rev-responde"><header><h2>{res ? `Lo que le has contestado` : `Contestar a ${n1}`}</h2>{res && <p className="suave chica" role="status">{d.modo === 'demo' ? 'Respuesta de demostración.' : d.registros.get(id)?.seq ? 'Enviada.' : 'Guardada en este dispositivo, pendiente de enviar.'}</p>}</header>
     {distinto && <div role="alert" className="pila junta"><p>La respuesta ha cambiado en otro dispositivo. Copia lo tuyo antes de cargar la versión actual.</p><button type="button" className="boton" onClick={() => { original.current = res?.texto ?? ''; escribir(original.current) }}>Cargar la versión actual</button></div>}

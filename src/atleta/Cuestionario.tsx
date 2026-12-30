@@ -38,7 +38,7 @@ const limpio = (v: Inicial): Inicial => { const r = { ...v } as Record<string, u
 
 /** Una pregunta por pantalla; la barra dice cuánto queda. Se guarda en cada paso y se puede dejar a medias. */
 export function Cuestionario() {
-  const { d, x } = useSujeto(), [, ir] = useLocation(), { avisar } = useMarco(), [v, ponV] = useState<Inicial>(x.inicial ?? {}), [ocupado, ponO] = useState(false)
+  const { d, x } = useSujeto(), [, ir] = useLocation(), { avisarEnvio } = useMarco(), [v, ponV] = useState<Inicial>(x.inicial ?? {}), [ocupado, ponO] = useState(false)
   const [n, ponN] = useState(() => { if (!x.inicial || x.inicial.enviada) return 0; const q = PASOS.findIndex((p) => p.falta?.(x.inicial!)); return q < 0 ? PASOS.length - 1 : q })
   const p = PASOS[n]!, ult = n === PASOS.length - 1, tit = useRef<HTMLHeadingElement>(null), primera = useRef(true), falta = PASOS.findIndex((q) => q.falta?.(v))
   useEffect(() => { if (primera.current) { primera.current = false; return } document.querySelector('.cuerpo-hoja')?.scrollTo({ top: 0 }); tit.current?.focus({ preventScroll: true }) }, [n])
@@ -47,7 +47,7 @@ export function Cuestionario() {
   const sigue = async () => {
     if (!ult) { sonar('marca'); void guarda(); return ponN(n + 1) }
     if (falta >= 0) return ponN(falta)
-    ponO(true); if (await guarda({ enviada: new Date().toISOString() })) { sonar('ejercicio'); avisar('Enviado. Tu preparador ya puede hacer tu plan.'); ir('/hoy') } else ponO(false)
+    ponO(true); if (await guarda({ enviada: new Date().toISOString() })) { sonar('ejercicio'); avisarEnvio('Enviado. Tu preparador ya puede hacer tu plan.'); ir('/hoy') } else ponO(false)
   }
   return (
     <Lamina titulo="Cuestionario inicial" ancho={640}><div className="pila"><header className="pila junta"><div className="avance-cuest" role="progressbar" aria-label="Avance del cuestionario" aria-valuemin={1} aria-valuemax={PASOS.length} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / PASOS.length) * 100}%` }} /></div><p className="pista num">Pregunta {n + 1} de {PASOS.length}</p><h1 className="medio" ref={tit} tabIndex={-1}>{p.t}</h1><p className="suave">{p.q}</p></header>

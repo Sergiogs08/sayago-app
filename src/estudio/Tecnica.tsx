@@ -127,12 +127,12 @@ function VerToma({ t, con, f, cerrar }: { t: T; con?: T | null; f: FichaTecnica;
 
 // ——— Una corrección ———
 export function Una({ id }: { id: string }) {
-  const s = useSujeto(), { d, x, base, soyPreparador } = s, { avisar } = useMarco(), [, ir] = useLocation(), c = x.correcciones.find((q) => q.id === id), [duda, ponDuda] = useState<string | null>(null), [borra, ponB] = useState(false), [cierra, ponC] = useState(false), dicho = useRef(false), ej = c && d.ejercicios.get(c.ejercicioId), nom = x.ficha.nombre.split(' ')[0]
+  const s = useSujeto(), { d, x, base, soyPreparador } = s, { avisar, avisarEnvio } = useMarco(), [, ir] = useLocation(), c = x.correcciones.find((q) => q.id === id), [duda, ponDuda] = useState<string | null>(null), [borra, ponB] = useState(false), [cierra, ponC] = useState(false), dicho = useRef(false), ej = c && d.ejercicios.get(c.ejercicioId), nom = x.ficha.nombre.split(' ')[0]
   // Abrirla ya cuenta como vista: no todo el mundo llega al final
   useEffect(() => { if (c && !soyPreparador && !dicho.current) { dicho.current = true; void acusar(d, x, c.id, 'correccion') } }, [!!c]) // eslint-disable-line
   if (!c) return <Lamina titulo="Corrección"><div className="pila"><h1>Esta corrección ya no está</h1><Link href={`${base}/tecnica`} className="boton">Ver la técnica</Link></div></Lamina>
   const e = estadoCorreccion(x, c), a = x.acuses.get(c.id), ev = evaluacionDe(x, c.id), h = hilo(x, c), r = respuestaDe(x, c.id), eco = x.ecos.findLast((q) => q.correccionId === c.id && q.activa)
-  const contesta = async (respuesta: 'entendida' | 'duda', texto?: string) => { if (await acusar(d, x, c.id, 'correccion', { respuesta, at: new Date().toISOString(), texto })) { avisar(respuesta === 'duda' ? 'Pregunta enviada.' : 'Tu preparador ya sabe que lo tienes claro.'); ponDuda(null) } }
+  const contesta = async (respuesta: 'entendida' | 'duda', texto?: string) => { if (await acusar(d, x, c.id, 'correccion', { respuesta, at: new Date().toISOString(), texto })) { avisarEnvio(respuesta === 'duda' ? 'Pregunta enviada.' : 'Tu preparador ya sabe que lo tienes claro.'); ponDuda(null) } }
   return <Lamina titulo={c.titulo || 'Corrección'} ancho={1080}><div className="pila ancha correccion">
     <header className="pila junta"><Link href={`${base}/tecnica/${c.ejercicioId}`} className="enlace">{ej?.nombre}</Link><div className="fila entre"><h1 className="medio">{c.titulo || 'Corrección'}</h1><Estado e={e} texto={ESTADOS[e][soyPreparador ? 'coach' : 'atleta']} /></div></header>
     <div className="dos par"><Proyector c={c} x={x} />
@@ -160,14 +160,14 @@ export function Una({ id }: { id: string }) {
 
 /** Cierra el ciclo: la serie corregida y la nueva, una al lado de la otra, y el veredicto del preparador */
 function Validar({ id }: { id: string }) {
-  const { d, x, base, soyPreparador } = useSujeto(), { avisar } = useMarco(), [, ir] = useLocation(), c = x.correcciones.find((q) => q.id === id), n = c && respuestaDe(x, c.id), antes = c && x.tomas.find((t) => t.id === c.tomaId), f = c && fichaTecnica(x, c.ejercicioId), nom = x.ficha.nombre.split(' ')[0]
+  const { d, x, base, soyPreparador } = useSujeto(), { avisarEnvio } = useMarco(), [, ir] = useLocation(), c = x.correcciones.find((q) => q.id === id), n = c && respuestaDe(x, c.id), antes = c && x.tomas.find((t) => t.id === c.tomaId), f = c && fichaTecnica(x, c.ejercicioId), nom = x.ficha.nombre.split(' ')[0]
   const cs = f?.pasaporte?.criterios.length ? f.pasaporte.criterios : [], previas = f ? aprendizaje(f) : [], [notas, ponN] = useState<Record<string, number>>(() => Object.fromEntries(previas.flatMap((p) => p.ahora ? [[p.id, p.ahora]] : []))), [t, ponT] = useState(''), [v, ponV] = useState<'conseguida' | 'casi' | 'todavia' | null>(null), [mejor, ponM] = useState(true), [repaso, ponR] = useState(REPASO), [ya, ponYa] = useState(false), con = useMemo(() => n && comparar(x, n, antes), [n?.id, antes?.id]) // eslint-disable-line
   if (!soyPreparador || !c || !n || !con) return <Lamina titulo="Validar"><div className="pila"><h1>{c?.titulo ?? 'Corrección'}</h1><p className="suave">Todavía no hay una serie nueva para comparar.</p><Link href={`${base}/tecnica`} className="boton">Ver la técnica</Link></div></Lamina>
   const guardar = async (seguir: boolean) => {
     if (!v || ya) return; ponYa(true)
     if (!(await evaluar(d, x, { ejercicioId: c.ejercicioId, tomaId: n.id, correccionId: c.id, veredicto: v, notas, texto: t.trim() }))) return ponYa(false)
     if (v === 'conseguida') { for (const e of x.ecos.filter((q) => q.activa && hilo(x, c).some((k) => k.id === q.correccionId))) await ponerEco(d, x, e, false); await ponerPasaporte(d, x, c.ejercicioId, { ...(mejor && { mejor: n.id }), reevaluar: repaso ? sumar(hoy(), repaso) : undefined }) }
-    avisar(v === 'conseguida' ? `Corrección conseguida. ${nom} ya lo sabe.` : `Guardado. ${nom} volverá a grabarla.`); ir(seguir ? `${base}/estudio/${n.id}` : `${base}/tecnica/${c.ejercicioId}`)
+    avisarEnvio(v === 'conseguida' ? `Corrección conseguida. ${nom} ya lo sabe.` : `Guardado. ${nom} volverá a grabarla.`); ir(seguir ? `${base}/estudio/${n.id}` : `${base}/tecnica/${c.ejercicioId}`)
   }
   return <Lamina titulo="Validar" ancho={1080}><div className="pila ancha correccion"><header className="pila junta"><Link href={`${base}/tecnica/ver-${c.id}`} className="enlace">Ver la corrección</Link><h1 className="medio">{c.titulo}</h1>{c.texto && <p className="suave">{c.texto}</p>}</header>
     <div className="dos par"><div className="pila junta"><Proyector c={con} x={x} rotulos={['Nueva', 'Corregida']} />{n.nota && <p className="suave">{nom} te dice: «{n.nota}»</p>}</div>

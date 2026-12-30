@@ -27,7 +27,7 @@ export function Corregir({ base, m, enviado, cerrar }: { base: HTMLCanvasElement
     ponS(true)
     try {
       const b = await new Promise<Blob>((si, no) => r.current!.toBlob((q) => q ? si(q) : no(new Error('No se ha podido preparar la imagen.')), 'image/jpeg', 0.92)), { blob, ...med } = await comprimirFoto(b), a = m.adjunto!
-      if (await d.enviarAdjunto(m.atletaId, texto, blob, { tipo: 'foto', ...med, ...(a.titulo && { titulo: a.titulo }), detalle: 'Corrección', ...(a.ejercicioId && { ejercicioId: a.ejercicioId }) })) { avisar(navigator.onLine ? 'Corrección enviada.' : 'Sin conexión. Saldrá sola en cuanto vuelva.'); enviado() } else ponS(false)
+      if (await d.enviarAdjunto(m.atletaId, texto, blob, { tipo: 'foto', ...med, ...(a.titulo && { titulo: a.titulo }), detalle: 'Corrección', ...(a.ejercicioId && { ejercicioId: a.ejercicioId }) })) { avisar(navigator.onLine ? 'Corrección en camino. Verás en el chat cuándo llega.' : 'Sin conexión. Saldrá sola en cuanto vuelva.'); enviado() } else ponS(false)
     } catch (e) { avisar(explicar(e)); ponS(false) }
   }
   return <div className="pila corregir">

@@ -185,6 +185,15 @@ export class Almacen {
   private duenyo = (id: string) => this.registros.get(id)?.atletaId ?? null
   borrar = (clase: Clase, id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'borrar', clase, id, atletaId: this.duenyo(id), at: Date.now() })
   aprobar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'aprobar', id, atletaId: this.duenyo(id), at: Date.now() })
+  private rechazos = 0
+  /** Si lo que se acaba de guardar ha llegado al servidor: sí, no (sigue en la cola y saldrá solo) o null si lo ha rechazado, que ya se avisa aparte.
+      Sirve para no decir «enviado» de algo que todavía está solo en este dispositivo. */
+  llegado(ms = 5000): Promise<boolean | null> {
+    const n = this.rechazos, mira = (cae: boolean) => this.rechazos !== n ? null : this.modo !== 'servidor' || !this.pendientes ? true : cae && (this.conexion === 'sin-conexion' || this.conexion === 'error') ? false : undefined
+    const ya = mira(false); if (ya !== undefined) return Promise.resolve(ya)
+    if (!navigator.onLine) return Promise.resolve(false)
+    return new Promise((k) => { const fin = (v: boolean | null) => { clearTimeout(h); quita(); k(v) }, h = setTimeout(() => fin(false), ms), quita = this.suscribir(() => { const v = mira(true); if (v !== undefined) fin(v) }) })
+  }
   descartar = (id: string) => this.ejecutar({ opId: nuevoId(), tipo: 'descartar', id, atletaId: this.duenyo(id), at: Date.now() })
 
   // ——— Chat ———
@@ -405,6 +414,7 @@ export class Almacen {
         const cola = (await pedir(this.db.transaction('cola').objectStore('cola').getAll(null, 100))) as EnCola[]
         const d = await llamar<Respuesta>('sincronizar', { desde: this.seq, operaciones: cola.map(({ n: _n, ...o }) => o) })
         if (this.cerrado) return
+        this.rechazos += d.rechazadas.length // antes de vaciar la cola: quien espera la confirmación tiene que verlo
         await (this.turno = this.turno.then(() => this.incorporar(d, cola)))
         d.rechazadas.forEach((x) => this.avisar(x.motivo))
         mas = d.mas || this.pendientes > 0 || d.rechazadas.length > 0

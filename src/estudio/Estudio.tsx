@@ -167,7 +167,7 @@ function Mandar({ id, c, nombre, ejercicio, cambia, cerrar, hecha, alSalir, eval
     if (!(await d.publicar('correccion', id, x.id, lista, rutas))) return ponS(false)
     if (c.sigue) for (const e of x.ecos.filter((q) => q.correccionId === c.sigue && q.activa)) { const { id: ide, ...q } = e; await d.guardar('eco', ide, x.id, { ...q, activa: false }) }
     if (eco) { const ruta = voz && (await d.guardarArchivo(x.id, voz.blob, true)); await d.publicar('eco', nuevoId(), x.id, { ejercicioId: c.ejercicioId, texto, ...(ruta && { voz: { ruta, dur: voz!.dur, bytes: voz!.blob.size } }), cuando, correccionId: id, activa: true, creada: ahora }, ruta ? [ruta] : []) }
-    avisar(d.modo === 'demo' ? 'Corrección guardada en la demostración.' : navigator.onLine ? `Corrección enviada a ${nombre}.` : 'Sin conexión. Le llegará en cuanto vuelva.'); hecha()
+    avisar(d.modo === 'demo' ? 'Corrección guardada en la demostración.' : navigator.onLine ? `Corrección en camino. ${nombre} la recibe en cuanto termine de subir.` : 'Sin conexión. Le llegará en cuanto vuelva.'); hecha()
   }
   return <Dialogo titulo={`Enviar a ${nombre}`} cerrar={cerrar}>
     <section className="pila junta"><h3>{titulo}</h3><p className="suave">{[c.narracion && `Explicación de ${tiempo(c.narracion.dur / 1000)}`, c.figuras.length && `${c.figuras.length} ${c.figuras.length === 1 ? 'trazo' : 'trazos'}`, c.apuntes.length && `${c.apuntes.length} ${c.apuntes.length === 1 ? 'apunte' : 'apuntes'}`, c.con && 'comparación'].filter(Boolean).join(', ') || 'Solo texto'}.</p></section>

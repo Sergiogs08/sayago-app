@@ -114,7 +114,7 @@ function Mandar({ id, c, cambia, cerrar, hecha, alSalir, alVolver }: { id: strin
   const mandar = async () => {
     ponS(true); alSalir(); const ahora = new Date().toISOString(), titulo = c.titulo.trim() || `Semana del ${rango(c.semana)}`, sube = await d.publicar('cine', id, x.id, { ...lista, titulo, estado: 'enviada', enviada: ahora }, archivosDe(c)); if (!sube) { alVolver(); return ponS(false) }
     if (r && responde) await d.guardar('respuesta', r.id + '-resp', x.id, { revisionId: r.id, texto: `Te la cuento en vídeo: ${titulo}.`, at: ahora })
-    avisar(d.modo === 'demo' ? 'Revisión guardada en la demostración.' : navigator.onLine ? `Revisión enviada a ${nombre}.` : 'Sin conexión. Le llegará en cuanto vuelva.'); hecha()
+    avisar(d.modo === 'demo' ? 'Revisión guardada en la demostración.' : navigator.onLine ? `Revisión en camino. ${nombre} la recibe en cuanto termine de subir.` : 'Sin conexión. Le llegará en cuanto vuelva.'); hecha()
   }
   return <Dialogo titulo={`Enviar a ${nombre}`} cerrar={cerrar}><label className="campo"><span>Título</span><input value={c.titulo} maxLength={80} onChange={(q) => cambia({ titulo: q.target.value })} /></label>
     <p className="suave">{lista.escenas.length} {lista.escenas.length === 1 ? 'escena' : 'escenas'}{c.narracion ? ` y tu explicación, ${minutos(c.narracion.dur)}` : ', sin voz: las pasará a mano'}.{fuera > 0 ? ` ${fuera === 1 ? 'Una se queda fuera por estar vacía' : `${fuera} se quedan fuera por estar vacías`}.` : ''} Solo la verá {nombre}.</p>

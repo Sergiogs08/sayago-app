@@ -163,6 +163,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   const caja = useRef<HTMLDivElement>(null); useLayoutEffect(() => { caja.current?.removeAttribute('data-baja'); mismaHoja(); if (prep) recuerda(ruta) }, [ruta])
   const avisar = useCallback<Marco['avisar']>((t, a) => { ponAviso({ t, a }); sonar('aviso') }, [])
   useEffect(() => { if (!aviso) return; const h = setTimeout(() => ponAviso(null), aviso.a ? 9000 : 4500); return () => clearTimeout(h) }, [aviso])
+  const avisarEnvio = useCallback<Marco['avisarEnvio']>((si) => { const h = setTimeout(() => avisar('Guardado. Enviando.'), 600); void almacen.llegado().then((v) => { clearTimeout(h); if (v !== null) avisar(v ? si : 'Guardado en este dispositivo. Se envía solo al volver la conexión.') }) }, [almacen, avisar])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => void salir(false) }) }, [almacen, avisar, salir])
   // aparte de los demás avisos: ninguno lo tapa para siempre, y no sale a mitad de un entreno
   const [nueva, ponNueva] = useState<(() => void) | null>(null); useEffect(() => { const f = (e: Event) => ponNueva(() => (e as CustomEvent<() => void>).detail); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
@@ -173,7 +174,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep || almacen.nombre === BASE_PRACTICA ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido, async () => { if (!suyo?.rutina) return []; const [{ deLaSemana }, { rutaToma }] = await Promise.all([import('../dominio/portada.ts'), import('../dominio/fotos-sayago.ts')]); return deLaSemana(suyo, suyo.rutina.contenido, d.ejercicios, hoy(), pref.fotos).map((f) => rutaToma(f.id, 832)) }), [prep, planes, pref.fotos]) // eslint-disable-line
   // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
   const [premios, celebrar] = useState<Premio[]>([])
-  const marco = useMemo<Marco>(() => ({ pref, avisar, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, salir])
+  const marco = useMemo<Marco>(() => ({ pref, avisar, avisarEnvio, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, avisarEnvio, salir])
   useEffect(() => prep ? undefined : adelanta(), [prep])
   const riel = useRiel<HTMLElement>(`${ruta} ${prep || d.consiente}`)
   if (!prep && d.consiente !== true) return <CtxMarco value={marco}><Consentimiento />{aviso && <Flota {...aviso} cerrar={() => ponAviso(null)} />}</CtxMarco>
