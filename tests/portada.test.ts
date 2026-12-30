@@ -24,7 +24,9 @@ test('manda el volumen y no el nombre del día', () => {
   expect(temasDe(dia('Vacío', 1), EJ)).toEqual(['gimnasio'])
 })
 test('con un ejercicio del día en la biblioteca, sale ese', () => {
-  for (const [e, nombre] of [['hack', 'cuadriceps-1'], ['prensa', 'cuadriceps-3'], ['hip-thrust', 'gluteo-1'], ['bulgara', 'gluteo-2']] as const) expect(deDia(rutina(dia('x', 1, [e, 5])), dia('x', 1, [e, 5]), EJ, { fecha: LUN, persona: 'z', gusto: e === 'hack' || e === 'bulgara' ? 'hombre' : 'mujer' }).foto.id).toBe(nombre)
+  for (const [e, nombre] of [['hack', 'cuadriceps-1'], ['hip-thrust', 'gluteo-1'], ['bulgara', 'gluteo-2']] as const) expect(deDia(rutina(dia('x', 1, [e, 5])), dia('x', 1, [e, 5]), EJ, { fecha: LUN, persona: 'z', gusto: e === 'hack' || e === 'bulgara' ? 'hombre' : 'mujer' }).foto.id).toBe(nombre)
+  // la de la prensa se retiró (tenía un pie de más): sin foto propia, sale una de pierna
+  expect(deDia(rutina(dia('x', 1, ['prensa', 5])), dia('x', 1, ['prensa', 5]), EJ, { fecha: LUN, persona: 'z', gusto: 'mujer' }).foto.temas).toContain('pierna')
 })
 test('cada momento del día tiene la suya', () => {
   expect(HOY().momento).toBe('antes'); expect(HOY({ abierta: true }).momento).toBe('durante')

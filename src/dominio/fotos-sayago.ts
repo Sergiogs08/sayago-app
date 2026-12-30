@@ -3,7 +3,7 @@ export type Tema = 'pecho' | 'espalda' | 'hombro' | 'brazos' | 'core' | 'cuadric
 export interface Foto { id: string; temas: Tema[]; quien: 'hombre' | 'mujer' | 'material'; /** ejercicios que de verdad enseña */ ejs?: string[]; /** qué se ve, para quien no la ve */ alt: string; /** qué parte manda al recortar, en % desde arriba */ y?: number }
 const f = (id: string, quien: Foto['quien'], temas: Tema[], alt: string, ejs: string[] = [], y = 40): Foto => ({ id, quien, temas, alt, y, ...(ejs.length && { ejs }) })
 const H = 'hombre', M = 'mujer', Q = 'material'
-const PRESS_BANCA = ['press-banca', 'press-banca-pausa', 'press-cerrado', 'press-plano-manc'], INCLINADO = ['press-inclinado-manc', 'press-inclinado-barra', 'press-inclinado-multipower', 'press-inclinado-maquina', 'aperturas-inclinadas'], DOMINADAS = ['dominadas', 'dominadas-asistidas', 'dominadas-neutras', 'dominadas-supinas'], JALON = ['jalon', 'jalon-neutro', 'jalon-supino', 'jalon-estrecho', 'jalon-maquina', 'jalon-una'], REMO = ['remo-barra', 'remo-pendlay', 'remo-t', 'remo-multipower', 'remo-supino', 'remo-mancuernas'], POLEA = ['remo-polea', 'remo-polea-una', 'remo-polea-ancho', 'remo-maquina'], LATERAL = ['elevacion-lateral', 'lateral-polea', 'elevacion-lateral-sentado', 'elevacion-lateral-maquina'], PRESS_H = ['press-hombro-manc', 'press-arnold', 'press-militar', 'press-militar-sentado', 'press-hombro-maquina'], CURL = ['curl-ez', 'curl-barra', 'curl-predicador', 'curl-scott-ez'], CURL_M = ['curl-mancuernas', 'curl-martillo', 'curl-inclinado', 'curl-concentrado'], TRICEPS = ['triceps-cuerda', 'extension-polea', 'triceps-una', 'extension-cabeza'], HACK = ['hack', 'hack-inversa', 'sentadilla-v', 'pendulo'], SENTADILLA = ['sentadilla', 'sentadilla-frontal', 'sentadilla-multipower', 'sentadilla-libre'], PRENSA = ['prensa', 'prensa-alta', 'prensa-estrecha', 'prensa-horizontal', 'prensa-una', 'prensa-vertical'], RUMANO = ['rumano', 'rumano-multipower', 'buenos-dias'], RUMANO_M = ['rumano-mancuernas', 'rumano-una', 'peso-muerto-mancuernas'], HIP = ['hip-thrust', 'hip-thrust-maquina', 'hip-thrust-multipower', 'puente-gluteo'], BULGARA = ['bulgara', 'bulgara-multipower'], ZANCADA = ['zancadas', 'zancada-inversa', 'zancada-multipower'], MUERTO = ['peso-muerto', 'peso-muerto-sumo', 'peso-muerto-hexagonal', 'peso-muerto-parcial'], FONDOS = ['fondos', 'fondos-asistidos', 'fondos-maquina']
+const PRESS_BANCA = ['press-banca', 'press-banca-pausa', 'press-cerrado', 'press-plano-manc'], INCLINADO = ['press-inclinado-manc', 'press-inclinado-barra', 'press-inclinado-multipower', 'press-inclinado-maquina', 'aperturas-inclinadas'], DOMINADAS = ['dominadas', 'dominadas-asistidas', 'dominadas-neutras', 'dominadas-supinas'], JALON = ['jalon', 'jalon-neutro', 'jalon-supino', 'jalon-estrecho', 'jalon-maquina', 'jalon-una'], REMO = ['remo-barra', 'remo-pendlay', 'remo-t', 'remo-multipower', 'remo-supino', 'remo-mancuernas'], POLEA = ['remo-polea', 'remo-polea-una', 'remo-polea-ancho', 'remo-maquina'], LATERAL = ['elevacion-lateral', 'lateral-polea', 'elevacion-lateral-sentado', 'elevacion-lateral-maquina'], PRESS_H = ['press-hombro-manc', 'press-arnold', 'press-militar', 'press-militar-sentado', 'press-hombro-maquina'], CURL = ['curl-ez', 'curl-barra', 'curl-predicador', 'curl-scott-ez'], CURL_M = ['curl-mancuernas', 'curl-martillo', 'curl-inclinado', 'curl-concentrado'], TRICEPS = ['triceps-cuerda', 'extension-polea', 'triceps-una', 'extension-cabeza'], HACK = ['hack', 'hack-inversa', 'sentadilla-v', 'pendulo'], SENTADILLA = ['sentadilla', 'sentadilla-frontal', 'sentadilla-multipower', 'sentadilla-libre'], RUMANO = ['rumano', 'rumano-multipower', 'buenos-dias'], RUMANO_M = ['rumano-mancuernas', 'rumano-una', 'peso-muerto-mancuernas'], HIP = ['hip-thrust', 'hip-thrust-maquina', 'hip-thrust-multipower', 'puente-gluteo'], BULGARA = ['bulgara', 'bulgara-multipower'], ZANCADA = ['zancadas', 'zancada-inversa', 'zancada-multipower'], MUERTO = ['peso-muerto', 'peso-muerto-sumo', 'peso-muerto-hexagonal', 'peso-muerto-parcial'], FONDOS = ['fondos', 'fondos-asistidos', 'fondos-maquina']
 
 export const FOTOS: Foto[] = [
   f('pecho-1', H, ['pecho', 'torso'], 'Press inclinado con mancuernas en un gimnasio a oscuras', INCLINADO),
@@ -22,10 +22,8 @@ export const FOTOS: Foto[] = [
   f('brazos-1', H, ['brazos', 'torso'], 'Curl con barra y el bíceps contraído', CURL),
   f('brazos-2', H, ['brazos', 'torso'], 'Extensión de tríceps con cuerda en polea', TRICEPS),
   f('brazos-3', M, ['brazos', 'torso'], 'Una atleta en curl con mancuernas', CURL_M),
-  f('brazos-4', Q, ['brazos', 'fuerza', 'espalda'], 'Un puño cerrado sobre la mancuerna'),
   f('cuadriceps-1', H, ['cuadriceps', 'pierna'], 'Las piernas de un atleta en la hack squat', HACK),
   f('cuadriceps-2', H, ['cuadriceps', 'pierna', 'fuerza'], 'Sentadilla profunda dentro del rack', SENTADILLA),
-  f('cuadriceps-3', M, ['cuadriceps', 'pierna'], 'Una atleta en la prensa', PRENSA),
   f('femoral-1', H, ['femoral', 'pierna'], 'Peso muerto rumano con la barra bajo la rodilla', RUMANO),
   f('femoral-2', M, ['femoral', 'gluteo', 'pierna'], 'Una atleta en peso muerto rumano con mancuernas', RUMANO_M),
   f('gluteo-1', M, ['gluteo', 'pierna'], 'Una atleta con la barra en la cadera, lista para el hip thrust', HIP),
@@ -57,7 +55,7 @@ export const FOTOS: Foto[] = [
   f('gimnasio-1', Q, ['gimnasio', 'completo', 'calma'], 'Un gimnasio privado, en penumbra'),
 ]
 /** Cambia al rehacer las fotos: los móviles guardan las anteriores */
-export const VER_TOMA = 1
+export const VER_TOMA = 2
 export const rutaToma = (id: string, ancho: 480 | 832, tipo: 'avif' | 'webp' = 'avif') => `/foto/${VER_TOMA}/${id}-${ancho}.${tipo}`
 /** Lo mismo, para la de la entrada */
 export const VER_PORTADA = 1

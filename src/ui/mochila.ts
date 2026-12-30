@@ -4,7 +4,7 @@ import type { Dieta, Rutina } from '../dominio/tipos.ts'
 import { rutaFoto } from './FotoEj.tsx'
 
 declare const __CATALOGO__: string
-const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-12'], DE = /^(fotos|maniqui|figura-hd)-/
+const VIVAS = [`fotos-${VER_FOTO}`, `maniqui-${VER}`, 'figura-hd-12', 'foto-2'], DE = /^(fotos?|maniqui|figura-hd)-/
 /** Guarda lo que falte. Una que falle no deja al resto fuera, y una página en lugar de una imagen no se guarda como si lo fuera. */
 const mete = async (nombre: string, us: string[]) => {
   const c = await caches.open(nombre), ya = new Set((await c.keys()).map((r) => { const u = new URL(r.url); return u.pathname + u.search })), faltan = us.filter((u) => !ya.has(u)); let mal = 0
@@ -24,7 +24,7 @@ export function llena(r: Rutina | undefined, dt: Dieta | undefined, tomas?: () =
     const ids = [...new Set((r?.dias ?? []).flatMap((d) => d.items.map((i) => i.ejercicioId)))].filter(tieneDemo)
     await mete(VIVAS[0]!, ids.map(rutaFoto))
     await mete('comidas', [...new Set((dt?.dias ?? []).flatMap((d) => d.comidas.flatMap((c) => { const f = fotoDe(c); return f ? [rutaPlato(f)] : [] })))])
-    if (vivo && tomas) await mete('foto-1', await tomas())
+    if (vivo && tomas) await mete('foto-2', await tomas())
     const red = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
     if (!vivo || red?.saveData || /2g|3g/.test(red?.effectiveType ?? '')) return
     if (ids.length) await mete(VIVAS[1]!, [SALA, `/maniqui/atleta${VER}.${typeof DecompressionStream === 'undefined' ? 'bin' : 'sgz'}`, ...CAPAS.map((c) => `/maniqui/${c}${VER}.webp`)])
