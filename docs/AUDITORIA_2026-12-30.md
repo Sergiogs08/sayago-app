@@ -27,6 +27,21 @@ Respuesta punto por punto. Los arreglos están en la rama de trabajo, **sin publ
 | Avisos de Supabase | Los 3 anónimos son alta, invitación y recuperación, que tienen que funcionar sin cuenta. Los 26 con cuenta comprueban el rol por dentro. Sigue apagada la protección de claves filtradas: la activa Sergio |
 | Copia `respaldo_20261229` | Sin borrar. Falta que Sergio ponga fecha |
 
+## Lo que apareció al repetir las pruebas
+
+Todo arreglado en la rama de trabajo. Ninguna prueba se ha quitado ni recortado.
+
+| Qué fallaba | Arreglo | Prueba |
+|---|---|---|
+| Abrir el entreno sin querer y cerrarlo sin series contaba como entreno, callaba «lleva días sin entrenar» y no dejaba empezarlo | Una sola regla, `entrenada`: sesión cerrada con al menos una serie. Se dice al cerrar, en la ayuda y en la lección | `tests/auditoria.test.ts`, `auditoria` («vacia») |
+| Un día adelantado seguía libre aunque se aprobara otra rutina y tocara otra sesión | Queda libre solo si el plan sigue pidiendo la que se hizo | `tests/auditoria.test.ts` |
+| Un peso mal tecleado (181,3 por 81,3) se guardaba y movía la media y el ritmo con el que se ajusta la dieta | Se pregunta antes de guardarlo. Hasta un 5 % de un día a otro no molesta | `tests/auditoria.test.ts`, `auditoria` («peso») |
+| Las tres cifras nuevas de Adherencia echaban la gráfica fuera de la pantalla a 360 | En una fila | `pilares` |
+| Radar con letra grande: «Revisar 3 seguidas» se salía | Los botones pasan a dos filas si no caben | `lectura` |
+| Calentar con zoom del 200 %: textos montados por la línea nueva «Después, serie 1» | En pantallas muy bajas no sale: el objetivo aparece al empezar la serie | `lectura` |
+| Tema claro: la leyenda de Nutrición del equipo llamaba «claras» a barras negras | «Marcadas» | mirado |
+| El enlace al último cambio, en Revisar y Jornada, medía 18 px | Responde en 44 | medido a 390 |
+
 ## Lo que no se puede cerrar desde aquí
 
 Cinco personas nuevas sin ayuda, iPhone y Android de verdad, dos jornadas cronometradas y una llamada entre dos redes. `tests/servidor.test.ts` necesita Docker y no se ha repetido.
