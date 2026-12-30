@@ -561,3 +561,43 @@ describe('Coaching Studio', () => {
     expect((await lola.c.storage.from(B).remove([r])).data).toHaveLength(1); await rpc(lola.c, 'aceptar_consentimiento', { version: '6', texto_sha256: HASH }); expect((await sinc(lola, [{ tipo: 'borrar', id: 'lo-t9', atletaId: lola.id }])).rechazadas).toEqual([])
   })
 })
+
+describe('preparación con más de un deporte', () => {
+  const ahora = () => new Date().toISOString(), op = (tipo: string, clase: string, id: string, atletaId: string, datos?: unknown, at = Date.now()) => ({ tipo, clase, id, atletaId, ...(datos !== undefined && { datos }), at })
+  const act = (x: Record<string, unknown> = {}) => ({ planId: null, sesionId: null, modalidad: 'carrera', nombre: 'Rodaje', fecha: '2027-01-05', inicio: null, fin: null, v: {}, parciales: {}, m: {}, ...x })
+  const conv = (nombre: string) => ({ nombre, bases: { version: 'v1' }, creada: ahora(), pruebas: [{ id: 'cuerda', nombre: 'Cuerda', tipo: 'cuerda', unidad: 's', sentido: 'menos', corte: 12 }] }), marca = (conv: string, x: Record<string, unknown> = {}) => ({ convocatoriaId: conv, pruebaId: 'cuerda', clase: 'ensayo', fecha: '2027-01-05', valor: 11.5, valida: true, datos: {}, creada: ahora(), ...x })
+  type R = { rechazadas: { motivo: string }[]; cambios: { id: string; borrado?: boolean; datos: Record<string, any> }[] }
+  const s = (c: Cuenta, ops: unknown[] = []) => sinc(c, ops) as Promise<R>
+  let clara: Cuenta, dario: Cuenta, K: string
+  beforeAll(async () => { K = randomUUID().slice(0, 8); clara = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Clara Ficticia' }), `clara${K}@prueba.test`); dario = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Dario Ficticio' }), `dario${K}@prueba.test`); for (const c of [clara, dario]) await rpc(c.c, 'aceptar_consentimiento', { version: '6', texto_sha256: HASH }) }, 30000)
+  afterAll(async () => { for (const c of [clara, dario]) if (c) await rpc(c.c, 'eliminar_cliente', { atleta: c.id }).catch(() => {}) })
+  test('lo que define el preparador no lo toca el atleta, y lo del atleta no pasa a otro', async () => {
+    const C = `${K}-sepa`, r = await s(coach, [op('guardar', 'convocatoria', C, clara.id, conv('Una')), op('guardar', 'referencia', `${K}-p`, clara.id, { clave: 'P', nombre: 'Vuelta', unidad: 's', fuente: { tipo: 'manual' }, valor: 100, creada: ahora() })]); expect(r.rechazadas).toEqual([])
+    for (const clase of ['convocatoria', 'referencia', 'temporada', 'ajuste', 'autorizacion']) expect((await s(clara, [op('guardar', clase, `${K}-x-${clase}`, clara.id, { que: 'Buceo', estado: 'si', creada: ahora() })])).rechazadas.length, clase).toBe(1)
+    expect((await s(clara, [op('guardar', 'actividad', `${K}-a1`, clara.id, act({ v: { minutos: 30, rpe: 3 }, m: { 'v:minutos': 1, 'v:rpe': 1 } })), op('guardar', 'marca', `${K}-m1`, clara.id, marca(C))])).rechazadas).toEqual([])
+    const suyo = await s(clara), ajeno = await s(dario), otroP = await s(otro); expect(ver(suyo, C)).toBeTruthy(); for (const id of [C, `${K}-p`, `${K}-a1`, `${K}-m1`]) { expect(ver(ajeno, id), id).toBeUndefined(); expect(ver(otroP, id), id).toBeUndefined() }
+    expect((await dario.c.from('registros').select('id').eq('atleta_id', clara.id)).data ?? []).toEqual([])
+    for (const x of [op('guardar', 'actividad', `${K}-a1`, clara.id, act({ fin: 5 })), op('guardar', 'marca', `${K}-m9`, clara.id, marca(C)), op('borrar', 'marca', `${K}-m1`, clara.id)]) expect((await s(dario, [x])).rechazadas.length).toBe(1)
+    expect((await s(otro, [op('guardar', 'convocatoria', C, clara.id, conv('Robada'))])).rechazadas.length).toBe(1); expect(ver(await s(clara), C)!.datos.nombre).toBe('Una')
+  })
+  test('el atleta no se valida a sí mismo, y no pisa lo que decidió su preparador', async () => {
+    const C = `${K}-sepa`, id = `${K}-m2`; await s(clara, [op('guardar', 'marca', id, clara.id, marca(C, { visto: { at: ahora(), valida: true } }))]); expect(ver(await s(coach), id)!.datos.visto).toBeUndefined()
+    await s(coach, [op('guardar', 'marca', id, clara.id, marca(C, { visto: { at: ahora(), valida: false, nota: 'Salida nula' } }))]); await s(clara, [op('guardar', 'marca', id, clara.id, marca(C, { nota: 'Con viento' }))]); expect(ver(await s(clara), id)!.datos).toMatchObject({ nota: 'Con viento', visto: { valida: false } })
+    // si cambia el resultado, vuelve a quedar por revisar
+    await s(clara, [op('guardar', 'marca', id, clara.id, marca(C, { valor: 11.2 }))]); expect(ver(await s(clara), id)!.datos.visto).toBeUndefined()
+  })
+  test('dos móviles sobre la misma sesión: se unen, no se duplican, y lo tardío no pisa lo nuevo', async () => {
+    const id = `${K}-a2`, t = Date.now() - 60000, p = (q: string, seg: number, at: number) => ({ [q]: { id: q, orden: +q.slice(1), metros: 400, segundos: seg, at } })
+    await s(clara, [op('guardar', 'actividad', id, clara.id, act({ v: { rpe: 6 }, m: { 'v:rpe': t + 10 }, parciales: p('p1', 98, t + 10) }), t + 10)])
+    await s(clara, [op('guardar', 'actividad', id, clara.id, act({ v: { minutos: 50 }, m: { 'v:minutos': t + 20 }, parciales: { ...p('p2', 102, t + 20), ...p('p1', 150, t + 1) } }), t + 20)])
+    // el móvil que estuvo sin red manda después lo que apuntó antes
+    await s(clara, [op('guardar', 'actividad', id, clara.id, act({ v: { rpe: 9 }, m: { 'v:rpe': t + 5 } }), t + 5)])
+    const xs = (await s(clara)).cambios.filter((c) => c.id === id); expect(xs).toHaveLength(1); expect(xs[0]!.datos.v).toEqual({ rpe: 6, minutos: 50 }); expect(Object.keys(xs[0]!.datos.parciales).sort()).toEqual(['p1', 'p2']); expect(xs[0]!.datos.parciales.p1.segundos).toBe(98)
+  })
+  test('un plan solo con carrera se puede aprobar; uno vacío, no', async () => {
+    const con = `${K}-r1`, sin = `${K}-r2`, contenido = { nombre: 'Solo carrera', dias: [], otras: [{ id: 's', nombre: 'Rodaje', modalidad: 'carrera', dia: 2, pauta: { tramos: [] } }] }
+    expect((await s(coach, [plan(clara.id, con, { contenido }), plan(clara.id, sin, { contenido: { nombre: 'Nada', dias: [] } })])).rechazadas).toEqual([])
+    expect((await s(coach, [{ tipo: 'aprobar', clase: 'plan', id: sin, atletaId: clara.id }])).rechazadas.length).toBe(1); expect((await s(coach, [{ tipo: 'aprobar', clase: 'plan', id: con, atletaId: clara.id }])).rechazadas).toEqual([]); expect(ver(await s(clara), con)!.datos.estado).toBe('activo')
+  })
+  test('al exportar a un cliente sale todo lo suyo, también lo nuevo', async () => { const e = JSON.stringify(await rpc(coach.c, 'exportar_cliente', { atleta: clara.id })); for (const q of [`${K}-sepa`, `${K}-a2`, `${K}-m2`, `${K}-p`]) expect(e, q).toContain(q) })
+})

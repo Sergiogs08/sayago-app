@@ -49,8 +49,8 @@ export const semanasDe = (r: Rutina) => Math.max(1, r.bloque?.semanas.length ?? 
 // ——— Texto ———
 const dos = (r: [number, number]) => r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`, rango = (s: SeriePauta) => s.amrap ? 'máx.' : s.seg ? `${dos(s.seg)} s` : s.repMin === s.repMax ? `${s.repMin}` : `${s.repMin}–${s.repMax}`
 /** «RIR 2» o «RPE 7», según cómo lo pida la pauta: son dos escalas y no se mezclan */
-export const textoEsfuerzo = (s: SeriePauta) => s.amrap ? '' : s.rpe ? `RPE ${dos(s.rpe).replace(/\./g, ',')}` : `RIR ${textoRir(s)}`
-const cuantas = (s: SeriePauta) => s.seg ? rango(s) : `${rango(s)} reps${s.lado ? ' por lado' : ''}`
+export const textoEsfuerzo = (s: SeriePauta) => s.amrap ? '' : s.rpe ? `RPE ${s.rpe[0] === 0 && s.rpe[1] > 0 ? `≤${s.rpe[1]}` : dos(s.rpe)}`.replace(/\./g, ',') : `RIR ${textoRir(s)}`
+const cuantas = (s: SeriePauta) => s.seg ? rango(s) : `${rango(s)} ${rango(s) === '1' ? 'rep' : 'reps'}${s.lado ? ' por lado' : ''}`
 export const textoRir = (s: SeriePauta) => s.amrap ? '–' : s.rirMax !== undefined && s.rirMax > s.rir ? `${s.rir}–${s.rirMax}` : `${s.rir}`
 const juntos = (xs: string[]) => xs.filter((q, i) => q !== xs[i - 1])
 /** «3 × 5–7 / 7–9  RIR 1 / 1 / 0» */

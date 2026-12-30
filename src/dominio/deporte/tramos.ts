@@ -43,7 +43,7 @@ export function segundosDe(p: PautaSesion, objetivo: (i: Intervalo) => number | 
 export const minutosPauta = (p: PautaSesion, s?: SesionDeporte): number | null => { const q = p.minutos ?? segundosDe(p); return p.minutos ?? (q ? Math.round(q / 60) : null) ?? s?.pauta.minutos ?? null }
 
 const rango = (r: [number, number], f: (n: number) => string = (n) => String(n).replace('.', ',')) => r[0] === r[1] ? f(r[0]) : `${f(r[0])}–${f(r[1])}`
-export const diceRpe = (r: [number, number]) => `RPE ${rango(r)}`
+export const diceRpe = (r: [number, number]) => `RPE ${r[0] === 0 && r[1] > 0 ? `≤${String(r[1]).replace('.', ',')}` : rango(r)}`
 export const diceMetros = (m: number) => m >= 5000 ? `${String(m / 1000).replace('.', ',')} km` : `${m.toLocaleString('es-ES', { useGrouping: 'always' } as never)} m`
 export const dicePausa = (d: PausaPaso) => [d.segundos && diceTiempo(d.segundos), d.metros && diceMetros(d.metros)].filter(Boolean).join(' o ') + (d.activa ? ' en movimiento' : '')
 export function diceMeta(m: MetaPaso | undefined, agua = false): string {
