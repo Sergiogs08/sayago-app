@@ -97,8 +97,9 @@
 .enlace.breve { min-width: 44px; justify-content: center; }
 
 /* Todos los apartados de una persona caben a la vez en el móvil: la letra se estrecha antes que esconder uno */
-@media (max-width: 899px) { .pestanas { padding: 4px 10px 6px; gap: 0; justify-content: space-between; } .pestanas a { flex: 1 1 auto; justify-content: center; padding: 0 3px; min-height: 44px; font-size: 13.5px; font-stretch: 78%; letter-spacing: -0.01em; } .pestanas .cuenta { position: absolute; top: 2px; right: -1px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 11px; } }
-@media (max-width: 389px) { .pestanas { padding-inline: 6px; } .pestanas a { padding: 0 2px; font-size: 13px; font-stretch: 70%; } }
+@media (max-width: 899px) { .pestanas { padding: 4px 10px 6px; gap: 0; justify-content: space-between; } .pestanas a { flex: 1 0 auto; justify-content: center; padding: 0 3px; min-width: 44px; min-height: 48px; font-size: 14px; font-stretch: 80%; letter-spacing: -0.01em; } /* el aviso va encima de la palabra, no sobre ella */ .pestanas .cuenta { position: absolute; top: 0; right: 0; min-width: 15px; height: 15px; padding: 0 4px; font-size: 11px; line-height: 15px; } }
+@media (max-width: 389px) { .pestanas { padding-inline: 6px; } .pestanas a { padding-inline: 1px; font-size: 13px; font-stretch: 72%; } }
 @media (max-width: 899px) { .vistas:has(> a:nth-of-type(5)) a { font-stretch: 86%; } } @media (max-width: 389px) { .vistas:has(> a:nth-of-type(5)) a { font-size: 13.5px; font-stretch: 78%; padding-inline: 5px; } }
 /* seis secciones en la barra del preparador */ @media (max-width: 899px) { .nav:has(> a:nth-of-type(6)) a { font-size: 11.5px; font-stretch: 86%; } .nav:has(> a:nth-of-type(6)) > .corre::before { left: 3px; right: 3px; } }
 @media (min-width: 600px) and (max-width: 899px) { .pestanas a { font-size: 15px; font-stretch: 100%; } .centro-filtros { justify-content: flex-start; } }
+@media (max-width: 350px) { .pestanas { padding-inline: 4px; } .pestanas a { padding-inline: 0; font-size: 12.5px; font-stretch: 68%; } .nav:has(> a:nth-of-type(6)) { padding-inline: 2px; } .nav:has(> a:nth-of-type(6)) a { font-stretch: 74%; } }

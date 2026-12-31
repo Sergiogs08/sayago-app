@@ -45,9 +45,9 @@ const GRUPOS: readonly { t: string; op: readonly (readonly [string, string])[] }
   { t: 'Resumen', op: [['', 'Situación'], ['perfil', 'Cómo responde'], ['alta', 'Primer plan']] },
   { t: 'Entreno', op: [['rutina', 'Rutina'], ['progreso/historial', 'Sesiones'], ['tecnica', 'Técnica'], ['cuerpo', 'Músculos']] },
   { t: 'Preparación', op: [['calendario', 'Calendario'], ['carga', 'Carga'], ['rendimiento', 'Rendimiento'], ['pruebas', 'Pruebas'], ['preparacion', 'Convocatorias y ritmos']] },
-  { t: 'Nutrición', op: [['dieta', 'Dieta']] },
+  { t: 'Dieta', op: [['dieta', 'Dieta']] },
   { t: 'Progreso', op: [['seguimiento', 'Seguimiento'], ['progreso', 'Fuerza'], ['progreso/peso', 'Peso'], ['progreso/comparar', 'Comparar'], ['progreso/logros', 'Arena']] },
-  { t: 'Revisiones', op: [['revision', 'Revisiones']] },
+  { t: 'Revisión', op: [['revision', 'Revisiones']] },
   { t: 'Mensajes', op: [['mensajes', 'Mensajes']] },
   { t: 'Ficha', op: [['ficha', 'Datos'], ['tareas', 'Tareas y objetivos']] },
 ]
@@ -68,7 +68,7 @@ export function Atleta({ id, que = '', sub, mas }: { id: string; que?: string; s
   return (
     <Sujeto id={id}>
       <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href={vuelta.ir} className="icono" aria-label={`Volver a ${vuelta.t}`}><Trazo n="atras" /></Link><p className="nombre crece recorta">{x.ficha.nombre}</p><p className="suave chica solo-ancho">{enQueAnda(x)}</p><OtraPersona id={id} que={entera} /></div>
-        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{GR.map((g) => { const n = g.t === 'Mensajes' ? sin : g.t === 'Entreno' ? tec : g.t === 'Revisiones' ? por : 0; return <Link key={g.t} href={hacia(base, g.op[0]![0])} aria-current={g === grupo ? 'page' : undefined}>{g.t}{n > 0 && <b className="cuenta">{n}</b>}</Link> })}</nav>
+        <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{GR.map((g) => { const n = g.t === 'Mensajes' ? sin : g.t === 'Entreno' ? tec : g.t === 'Revisión' ? por : 0; return <Link key={g.t} href={hacia(base, g.op[0]![0])} aria-current={g === grupo ? 'page' : undefined}>{g.t}{n > 0 && <b className="cuenta">{n}</b>}</Link> })}</nav>
         {grupo.op.length > 1 && <Vistas key={grupo.t} nombre={`Vistas de ${grupo.t}`} v={hacia(base, entera)} op={grupo.op.filter(([k]) => k !== 'alta' || (!!x.inicial?.enviada && (!x.rutina || !x.dieta)) || que === 'alta').map(([k, t]) => ({ ir: hacia(base, k), t, n: k === 'tecnica' ? tec : 0 }))} />}</section>
       {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : PREPA.includes(que) || que === 'sesion' ? <Suspense fallback={<Lamina titulo="Preparación"><span /></Lamina>}>{que === 'calendario' ? <Calendario /> : que === 'carga' ? <Carga /> : que === 'rendimiento' ? <Rendimiento /> : que === 'pruebas' ? <Pruebas conv={sub} prueba={mas} /> : que === 'sesion' ? <SesionDeporte fecha={sub ?? ''} clave={mas ?? ''} /> : <Preparar />}</Suspense> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'alta' ? <Suspense fallback={<Lamina titulo="Primer plan"><span /></Lamina>}><Alta /></Suspense> : que === 'revision' ? <Revision que={sub} /> : que === 'cine' ? sub ? <PaginaCine id={sub} /> : <Revision /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Conversacion id={id} sub={sub} /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
