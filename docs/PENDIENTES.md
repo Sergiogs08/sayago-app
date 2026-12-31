@@ -4,16 +4,14 @@
 
 ## P0. Impiden utilizar la aplicación
 
-| Qué | Archivos | Estado | Falta | Hecho cuando |
-|---|---|---|---|---|
-| Publicar la versión nueva | `docs/PUBLICAR.md`, migraciones 20270103 y 20270104 | Probada en local. **Espera el permiso de Sergio** | Copia, migración 20270104, web, migración 20270103 | Una cuenta de prueba se da de alta en la web real |
+Ninguna conocida. Publicada el 31/12/2026.
 
 ## P1. Necesarias antes de incorporar clientes
 
 | Qué | Archivos | Estado | Falta | Hecho cuando |
 |---|---|---|---|---|
 | Probar en un iPhone y un Android de verdad | `src/ui/PaginaInstalar.tsx`, `src/ui/Acceso.tsx` | Solo simulado | Enlace desde WhatsApp, instalar, código, cuenta, avisos y un entreno en modo avión | Los pasos salen sin ayuda en los dos |
-| Contraseñas provisionales | Migración 20270103 | Casi todas las cuentas reales la tienen | Avisar a los asesorados antes de aplicarla | Todos entran con una suya |
+| Contraseñas provisionales | `privado.claves_provisionales` | Obligatorio cambiarla desde el 31/12/2026. Quedan seis cuentas | Que cada uno ponga la suya al entrar | La tabla está vacía |
 | Tarifas de los clientes de antes | *Negocio*, *Poner tarifa a varios* | Hecho; nadie viene marcado | Sergio marca a quién, y quién es familia, prueba o cuenta propia | Nadie sale en «sin acuerdo» |
 | Repositorio público | GitHub | Sin claves ni datos de clientes, pero se ve el código | Decidir si pasa a privado | Decidido |
 

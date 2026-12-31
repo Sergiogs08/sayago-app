@@ -20,8 +20,8 @@ React 19.3, TypeScript 7 (`exactOptionalPropertyTypes`), Vite 8 con `vite-plugin
 |---|---|
 | Repositorio | `sergiogs08/sayago-app` |
 | Versión más avanzada | `claude/inspiring-darwin-8nmq92`. El último commit válido es la punta de la rama: `git log -1` |
-| Producción | `claude/awesome-shannon-q0fj7m`, versión `c89fec0`, en https://sayago-app.vercel.app |
-| Diferencias | Todo lo de `docs/ENTREGA_LANZAMIENTO.md`, la app privada por enlace, la economía, los relevos preparados y las migraciones 20270103 y 20270104, **sin aplicar en la base real** |
+| Producción | `claude/awesome-shannon-q0fj7m`, versión `5ef26d1`, en https://sayago-app.vercel.app. Publicada el 31/12/2026 |
+| Diferencias | Ninguna en la app: después solo hay documentación |
 
 ## 7-8. Carpetas y archivos principales
 
@@ -51,19 +51,14 @@ React 19.3, TypeScript 7 (`exactOptionalPropertyTypes`), Vite 8 con `vite-plugin
 
 ## 10-11. Migraciones
 
-Aplicadas en la base real: hasta `20270102000001_salud.sql`. **Pendientes, en este orden:**
+Aplicadas en la base real: todas, hasta `20270104000001_instalacion.sql`. **No hay ninguna pendiente.** Para la próxima: copia previa en un esquema `respaldo_AAAAMMDD`, y si la web de ahora se entiende con ella, la migración antes que la web; si no, después.
 
-1. Copia previa en un esquema `respaldo_AAAAMMDD`.
-2. `20270104000001_instalacion.sql`. Solo añade; la web de ahora sigue funcionando con ella. Reversión: `supabase/reversion/20270104_instalacion.sql`.
-3. Publicar la web.
-4. `20270103000001_clave_obligada.sql`. **Después de la web**: la publicada no sabe pedir la contraseña nueva. Reversión: `supabase/reversion/20270103_clave_obligada.sql`.
-
-Las dos están probadas aplicadas, revertidas y repetidas en local. **Nunca `supabase db push`** contra la real: allí tienen otra numeración (`docs/PUBLICAR.md`).
+Reversión de las dos últimas, en este orden: `supabase/reversion/20270103_clave_obligada.sql` y `supabase/reversion/20270104_instalacion.sql`. Las dos están probadas aplicadas, revertidas y repetidas en local. **Nunca `supabase db push`** contra la real: allí tienen otra numeración (`docs/PUBLICAR.md`).
 
 ## 12-13. Acceso y permisos
 
 - Supabase Auth con usuario o correo y contraseña. Sin registro libre: el disparador `privado.al_registrarse` rechaza a quien no traiga una invitación válida.
-- Quien entra con la contraseña provisional no lee ni escribe nada hasta poner una suya (`privado.clave_propia()`), cuando esté puesta la migración 20270103.
+- Quien entra con la contraseña provisional no lee ni escribe nada hasta poner una suya (`privado.clave_propia()`).
 - Recuperación: el preparador crea un código de un uso y 24 horas. No depende del correo.
 - Permisos por fila: cada atleta ve lo suyo; el preparador, solo a sus clientes con permiso vigente. Se prueban en `tests/servidor.test.ts`.
 
@@ -152,4 +147,4 @@ Con permiso de Sergio: puntos 10-11 y `docs/PUBLICAR.md`. Antes, `npm run build`
 
 ## 32. Siguiente tarea
 
-Con el permiso de Sergio, publicar en el orden de 10-11 y hacer el recorrido real en un iPhone y un Android: enlace, instalar, código, cuenta, entreno sin cobertura. Es lo único que falta para trabajar con clientes. Después, P1 de `docs/PENDIENTES.md`.
+Hacer el recorrido real en un iPhone y un Android con una persona inventada: enlace desde WhatsApp, instalar, código, cuenta, avisos y un entreno en modo avión. Corregir lo que salga. Después, P1 de `docs/PENDIENTES.md`.

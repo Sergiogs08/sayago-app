@@ -2,7 +2,7 @@
 
 31 de diciembre de 2026. Encargo íntegro: `docs/DIRECTIVA_LANZAMIENTO.md`.
 
-**Es una versión candidata. La web pública y la base real no se han tocado.** Sigue publicada `c89fec0`. La candidata está en `claude/inspiring-darwin-8nmq92`.
+**Publicada el 31/12/2026** con permiso de Sergio (`docs/PUBLICAR.md`).
 
 ## Lo primero: seguridad
 
@@ -109,13 +109,12 @@ Sobre el código final de la candidata, con gente inventada y un servidor local.
 |---|---|
 | Android | Compila en GitHub con el icono nuevo. Sin firmar y sin publicar |
 | iOS | Compila en GitHub con el icono nuevo. Sin firmar y sin publicar |
-| Web | `c89fec0`, sin cambios |
-| Base real | Sin cambios. Queda una migración preparada, con su vuelta atrás probada |
+| Web | `5ef26d1`, publicada |
+| Base real | Las dos migraciones aplicadas, con copia previa |
 
 ## Lo que solo puedes hacer tú
 
 1. **Ver la identidad** y decir si sale.
-2. **Autorizar la publicación.** Orden en `docs/PUBLICAR.md`.
 3. **Avisar a tus atletas** de que tendrán que poner una contraseña.
 4. **Probarla en tu iPhone y en un Android** el primer día, con una cuenta inventada.
 5. **Decir quién paga qué** en *Negocio*, y quién no paga.

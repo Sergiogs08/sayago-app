@@ -4,21 +4,16 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 ## Qué hay ahora publicado
 
-- Web: rama `claude/awesome-shannon-q0fj7m`, versión `e375b5b` (después, solo una lección de Academy y documentación), publicada el 31/12/2026 con permiso de Sergio (*Decidir*, reglas y avisos, *Salud y dispositivos*, textos). Comprobado en la web real a 390 y 1440 px: abre sin errores, es instalable y funciona sin conexión. La anterior del 30/12 es `33eba70`.
+- Antes de eso, web: rama `claude/awesome-shannon-q0fj7m`, versión `e375b5b` (después, solo una lección de Academy y documentación), publicada el 31/12/2026 con permiso de Sergio (*Decidir*, reglas y avisos, *Salud y dispositivos*, textos). Comprobado en la web real a 390 y 1440 px: abre sin errores, es instalable y funciona sin conexión. La anterior del 30/12 es `33eba70`.
 - Base real: 21 migraciones registradas. Las dos últimas, `decidir` (`20270101000001_decidir.sql`) y `salud` (`20270102000001_salud.sql`), aplicadas el 31/12/2026 con permiso de Sergio. No repetir. Sus funciones tienen la misma huella que en la base de pruebas, y los 186 registros y 29 mensajes no cambiaron. Copias previas en los esquemas `respaldo_20261231` y `respaldo_20261231b`: llevan datos de salud, hay que borrarlas cuando la versión esté asentada.
 - Copia previa dentro de la base: esquema `respaldo_20261230`, sin acceso desde la app. Lleva datos de salud: borrarla, junto con `respaldo_20261229`, cuando la versión esté asentada.
 
-## Candidata pendiente (31/12/2026): qué falta para publicarla
+## Publicada el 31/12/2026 con permiso de Sergio
 
-Está en `claude/inspiring-darwin-8nmq92`. Orden, cuando Sergio diga que sí:
-
-1. **Copia previa** en un esquema `respaldo_AAAAMMDD`, como en las anteriores.
-2. **Migración** `supabase/migrations/20270104000001_instalacion.sql`. Solo añade: la web publicada sigue funcionando con ella. Vuelta atrás probada: `supabase/reversion/20270104_instalacion.sql`.
-3. **La web.** Si saliera antes que el paso 2, las invitaciones funcionarían con el código largo, sin código corto ni datos de uso.
-4. **Migración** `supabase/migrations/20270103000001_clave_obligada.sql`, siempre después de la web: la publicada no sabe enseñar la pantalla de contraseña. Vuelta atrás probada: `supabase/reversion/20270103_clave_obligada.sql`.
-5. Al entrar, a quien siga con la contraseña provisional se le pide una suya. El 31/12/2026 eran la cuenta del preparador y cinco de los seis atletas. Conviene avisarles antes.
-
-La identidad nueva va en la misma web. Para publicarla sin ella: `MARCA = 'encaje'` y `node tools/icono.mjs` (`docs/IDENTIDAD.md`).
+- Web: `5ef26d1`, en `claude/awesome-shannon-q0fj7m`. La anterior era `c89fec0`: promoverla en Vercel vuelve atrás.
+- Base real: `instalacion` y `clave_obligada` aplicadas, en ese orden, con la web en medio. **No repetir.** Sus funciones tienen la misma huella que en la base de pruebas y los 187 registros y 29 mensajes no cambiaron. Vuelta atrás: `supabase/reversion/20270103_clave_obligada.sql` y `supabase/reversion/20270104_instalacion.sql`.
+- Copia previa: esquema `respaldo_20261231c`, sin acceso desde la app. Lleva datos de salud: borrarla, con las demás, cuando la versión esté asentada.
+- Comprobado en la web real a 390 y 1440 px, sin sesión: abre sin errores, funciona sin conexión, rechaza un código falso y no enseña la demostración. **No se ha entrado con ninguna cuenta real.**
 
 ## 1. La migración de «Ver juntos» (ya aplicada)
 
