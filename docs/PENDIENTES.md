@@ -19,6 +19,8 @@ Ninguna conocida. Publicada el 31/12/2026.
 
 | Qué | Archivos | Estado | Falta | Hecho cuando |
 |---|---|---|---|---|
+| Bloques por repasar | *Biblioteca, Rutinas, Por repasar* | 17 de 278: la hoja original no dice toda la pauta. No se proponen solos salvo que toque en su ruta, y piden revisión | Que Sergio diga la pauta que falta | Quedan en «Listas» |
+| Planes de la biblioteca en un entreno real | `src/dominio/rutas.ts` | Probado con gente inventada | Un bloque entero con una persona | Hecho un bloque sin corregir la pauta |
 | Salud desde Atajos de iPhone | `src/salud/`, `src/dominio/importar.ts` | Investigado, sin hacer | Leer el texto que copia el atajo (fecha, pasos, sueño, peso), enseñarlo antes de guardar y la guía para crearlo | Un texto de ejemplo entra sin duplicar días |
 | Abrir el Radar con 100 clientes | `src/datos/almacen.ts`, `src/dominio/pendientes.ts` | 5,8 s en un móvil lento simulado. Con 30, 2,6 s | No calcular todas las propuestas al abrir | Menos de 3 s con 100 |
 | Tiempo por cliente en varios dispositivos | `src/equipo/tiempos.ts` | Se mide y se queda en cada dispositivo | Guardarlo en su cuenta | El mismo total en móvil y ordenador |

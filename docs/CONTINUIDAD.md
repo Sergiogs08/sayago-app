@@ -20,7 +20,7 @@ React 19.3, TypeScript 7 (`exactOptionalPropertyTypes`), Vite 8 con `vite-plugin
 |---|---|
 | Repositorio | `sergiogs08/sayago-app` |
 | Versión más avanzada | `claude/inspiring-darwin-8nmq92`. El último commit válido es la punta de la rama: `git log -1` |
-| Producción | `claude/awesome-shannon-q0fj7m`, versión `5ef26d1`, en https://sayago-app.vercel.app. Publicada el 31/12/2026 |
+| Producción | `claude/awesome-shannon-q0fj7m`, versión `73dc432`, en https://sayago-app.vercel.app. Publicada el 31/12/2026 |
 | Diferencias | Ninguna en la app: después solo hay documentación |
 
 ## 7-8. Carpetas y archivos principales
@@ -51,7 +51,7 @@ React 19.3, TypeScript 7 (`exactOptionalPropertyTypes`), Vite 8 con `vite-plugin
 
 ## 10-11. Migraciones
 
-Aplicadas en la base real: todas, hasta `20270104000001_instalacion.sql`. **No hay ninguna pendiente.** Para la próxima: copia previa en un esquema `respaldo_AAAAMMDD`, y si la web de ahora se entiende con ella, la migración antes que la web; si no, después.
+Aplicadas en la base real: todas, hasta `20270105000001_biblioteca.sql`. **No hay ninguna pendiente.** Para la próxima: copia previa en un esquema `respaldo_AAAAMMDD`, y si la web de ahora se entiende con ella, la migración antes que la web; si no, después.
 
 Reversión de las dos últimas, en este orden: `supabase/reversion/20270103_clave_obligada.sql` y `supabase/reversion/20270104_instalacion.sql`. Las dos están probadas aplicadas, revertidas y repetidas en local. **Nunca `supabase db push`** contra la real: allí tienen otra numeración (`docs/PUBLICAR.md`).
 

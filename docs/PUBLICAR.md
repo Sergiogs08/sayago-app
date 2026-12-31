@@ -8,6 +8,13 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 - Base real: 21 migraciones registradas. Las dos últimas, `decidir` (`20270101000001_decidir.sql`) y `salud` (`20270102000001_salud.sql`), aplicadas el 31/12/2026 con permiso de Sergio. No repetir. Sus funciones tienen la misma huella que en la base de pruebas, y los 186 registros y 29 mensajes no cambiaron. Copias previas en los esquemas `respaldo_20261231` y `respaldo_20261231b`: llevan datos de salud, hay que borrarlas cuando la versión esté asentada.
 - Copia previa dentro de la base: esquema `respaldo_20261230`, sin acceso desde la app. Lleva datos de salud: borrarla, junto con `respaldo_20261229`, cuando la versión esté asentada.
 
+## Biblioteca de rutinas, publicada el 31/12/2026 por encargo de Sergio
+
+- Web: `73dc432`. La anterior era `5ef26d1`: promoverla en Vercel vuelve atrás.
+- Base real: migración `biblioteca` aplicada. **No repetir.** Vuelta atrás: `supabase/reversion/20270105_biblioteca.sql`.
+- Carga: 278 referencias en la cuenta del preparador (237 listas, 17 por repasar, 23 repetidas y 1 sin contenido), con la misma huella que lo preparado. Los registros, planes y mensajes no cambiaron. La puerta temporal quedó cerrada.
+- **No se ha entrado con la cuenta real:** se comprobó por lectura en la base y con un recorrido en la base local con el mismo contenido.
+
 ## Publicada el 31/12/2026 con permiso de Sergio
 
 - Web: `5ef26d1`, en `claude/awesome-shannon-q0fj7m`. La anterior era `c89fec0`: promoverla en Vercel vuelve atrás.
