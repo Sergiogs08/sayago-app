@@ -1,0 +1,40 @@
+# Compila las apps de iPhone y Android y pasa sus pruebas. No firma ni publica nada: no usa ninguna clave.
+name: Apps del móvil
+on:
+  push:
+    branches: ['claude/inspiring-darwin-8nmq92']
+    paths: ['ios/**', 'android/**', 'nativo/**', 'capacitor.config.ts', '.github/workflows/moviles.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: moviles-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run build && npx cap sync android
+      - name: Compilar y probar
+        run: |
+          cd android && ./gradlew --console=plain :sayago-salud:testDebugUnitTest :app:assembleDebug :sayago-salud:lintDebug > ../salida.txt 2>&1 && echo "::notice::Android compila y sus pruebas pasan" || { grep -E "^e: |error:|FAILED|went wrong|> " ../salida.txt | head -25 | sed 's/^/::error::/'; tail -60 ../salida.txt; exit 1; }
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: El Xcode más nuevo que haya
+        run: |
+          X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); sudo xcode-select -s "$X"; echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
+      - run: npm ci && npm run build && npx cap sync ios
+      - name: Compilar
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > salida.txt 2>&1 && echo "::notice::iOS compila" || { grep -E "error:|failed" salida.txt | sort -u | head -25 | sed 's/^/::error::/'; tail -60 salida.txt; exit 1; }
