@@ -70,27 +70,29 @@ Los avisos siguen apagados hasta que los enciendas.
 
 ## Pruebas
 
-Sobre la candidata, con gente inventada y un servidor local.
+Sobre el código final de la candidata, con gente inventada y un servidor local. **Todo es simulado en Chromium. Nada se ha probado en un iPhone o un Android de verdad.**
 
 | Qué | Resultado |
 |---|---|
 | Tipos y compilación | Bien |
-| Unidad | 751 de 751 |
-| Permisos y servidor | 89 de 89, con la migración nueva: aplicada, revertida y repetida |
-| Recorridos con cuentas reales de prueba | 9: asesoría completa, técnica, vídeo en directo, avisos, cortes de red, seguridad, decisiones en dos dispositivos, salud e híbrido |
-| Recorridos en la app | 50 a 390 px y 50 a 1440 px |
-| Botones y enlaces, uno a uno a 390 px | 1.808 |
-| Anchos de 320 a 1920 px | 80 pantallas en 8 anchos, sin desbordes ni toques pequeños |
-| Textos cortados o encimados, también con letra grande | Bien |
-| Contraste, claro y oscuro | 9 grupos de pantallas |
-| Lecciones de Academy, hechas enteras | 297, a 390 y 1440 px. Las nuevas, además, los siete días de la semana |
-| Primer plan desde el cuestionario | 420 combinaciones de rutina y 75 de dieta, todas válidas |
-| Actualización de quien ya tiene la app | Bien |
-| 30 clientes: atender todas sus revisiones | 38 pulsaciones, 1,3 por persona, sin cambiar de pantalla |
+| Unidad y servidor | 875 de 875, 98 de ellas contra la base local |
+| Migraciones 20270103 y 20270104 | Aplicadas, revertidas y repetidas |
+| Del enlace al primer entreno (`privada.mjs`) | Alta, WhatsApp, QR, Safari, código, app instalada, contraseña, cuestionario, plan, entreno sin cobertura, cerrar y abrir, envío sin duplicar, cierre de sesión sin rastro, renovar, revocar |
+| Asesoría completa (`asesoria.mjs`) | Revisión semanal, propuesta, aprobación y recepción, en dos cuentas |
+| Otros recorridos con servidor | Seguridad, vídeo, en directo, avisos, cortes de red, decisiones, salud e híbrido |
+| Recorridos en la app | 51 a 390 px y 51 a 1440 px |
+| Actualizaciones | Llegan solas; nunca con un entreno abierto ni con un mensaje a medias; volver atrás también llega |
+| Lecciones de Academy, hechas enteras | 298 a 390 px y 300 a 1440 px |
+| Anchos, textos y contraste | 80 pantallas en 8 anchos, 5 pasadas de textos, 9 grupos de contraste |
 
-Dos comprobaciones fallaron una vez con la máquina saturada, un botón de *Músculos* y la lección «Marca nueva». Repetidas a solas, bien todas las veces.
+**Con más clientes.** Móvil lento simulado; tiempo hasta poder usarla.
 
-La batería encontró tres cosas mías que corregí: el saludo no se leía sobre algunas fotos, la pestaña *Ficha* quedaba pequeña para el dedo y el aviso de *Entreno* pisaba la palabra.
+| Clientes | Radar | Clientes | Una ficha | Planificar |
+|---|---|---|---|---|
+| 10 | 1,4 s | 0,4 s | 0,3 s | 0,2 s |
+| 30 | 2,6 s | 0,4 s | 0,3 s | 0,2 s |
+| 50 | 3,6 s | 0,4 s | 0,3 s | 0,2 s |
+| 100 | 5,8 s | 0,7 s | 0,3 s | 0,3 s |
 
 ## Riesgos y límites
 
@@ -113,6 +115,7 @@ La batería encontró tres cosas mías que corregí: el saludo no se leía sobre
 ## Lo que solo puedes hacer tú
 
 1. **Ver la identidad** y decir si sale.
-2. **Autorizar la publicación.** Orden: web, copia de la base, migración (`docs/PUBLICAR.md`).
+2. **Autorizar la publicación.** Orden en `docs/PUBLICAR.md`.
 3. **Avisar a tus atletas** de que tendrán que poner una contraseña.
-4. **Las tiendas:** cuentas de Apple (99 $ al año) y Google (25 $), y confirmar el identificador `com.sayago.app`.
+4. **Probarla en tu iPhone y en un Android** el primer día, con una cuenta inventada.
+5. **Decir quién paga qué** en *Negocio*, y quién no paga.

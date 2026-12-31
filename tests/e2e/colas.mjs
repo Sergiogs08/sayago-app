@@ -17,6 +17,6 @@ await enCada('colas', async ({ p, w, foto }) => {
   await radar(); await filtra(p, 'Cobros'); const pago = p.locator('.centro-cola [data-clase="cobro"]').first(), quien = (await pago.locator('b').first().innerText()).trim(); if (ancho) { if (!await p.getByRole('article', { name: new RegExp(quien) }).count()) await pago.getByRole('link').first().click(); await p.getByRole('article', { name: new RegExp(quien) }).waitFor() } if (!ancho) await fila(quien).getByRole('link').first().click(); else await p.locator('.panel-hacer .principal').click()
   const d = p.locator('dialog:modal'); await d.getByRole('heading', { name: quien }).waitFor(); assert.match(p.url(), /negocio\?de=/); await foto('pago')
   const n = await d.getByRole('button', { name: 'Ya lo ha pagado' }).count(); assert.ok(n > 0); for (let i = 0; i < n; i++) { await d.getByRole('button', { name: 'Ya lo ha pagado' }).first().click(); await p.waitForFunction((k) => document.querySelectorAll('dialog:modal .neg-deuda li').length === k, n - 1 - i) }
-  await p.locator('.siguiente').waitFor(); await foto('tras-pago'); await p.reload(); await p.locator('.neg-cifras').waitFor(); await d.getByText('No debe nada').waitFor()
+  await p.locator('.siguiente').waitFor(); await foto('tras-pago'); await p.reload(); await p.locator('.neg-cifras').first().waitFor(); await d.getByText('No debe nada').waitFor()
 })
 await fin()
