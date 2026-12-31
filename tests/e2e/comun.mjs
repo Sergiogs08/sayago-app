@@ -27,4 +27,9 @@ export async function enCada(nombre, prueba, { tres = true, tamanos = TAMANOS } 
   }))
   if (mal) process.exitCode = 1
 }
+/** Un caso en «Decidir»: la caja, el botón que aprueba y cómo dejarlo listo. Lo que obliga a leer se marca; lo que pide respuesta se contesta. */
+export const decidir = (una) => { const de = una.locator('.decide'), caja = de.locator('textarea[aria-label^="Tu respuesta"]'), aprueba = de.locator('.decide-pie .principal'); return { de, caja, aprueba,
+  listo: async () => { await caja.waitFor(); await una.page().waitForFunction(() => { const t = document.querySelector('.decide textarea[aria-label^="Tu respuesta"]'); return t && !t.disabled }) },
+  frena: () => de.locator('.decide-freno').count(),
+  /** devuelve si hubo que escribir a mano */ atiende: async (texto) => { let mano = false; if (await de.locator('.decide-freno').count()) await de.locator('.decide-freno .marcar').click(); if (!(await caja.inputValue()).trim()) { mano = true; await caja.fill(texto) } else if (await de.locator('.decide-pide .marcar').count()) await de.locator('.decide-pide .marcar').click(); return mano } } }
 export const fin = async () => { await nav?.close() }

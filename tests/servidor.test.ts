@@ -601,3 +601,52 @@ describe('preparación con más de un deporte', () => {
   })
   test('al exportar a un cliente sale todo lo suyo, también lo nuevo', async () => { const e = JSON.stringify(await rpc(coach.c, 'exportar_cliente', { atleta: clara.id })); for (const q of [`${K}-sepa`, `${K}-a2`, `${K}-m2`, `${K}-p`]) expect(e, q).toContain(q) })
 })
+
+describe('decidir de una vez', () => {
+  let ana: Cuenta, beto: Cuenta, otro: Cuenta
+  beforeAll(async () => { const K = randomUUID().slice(0, 8), cod = 'OTRO-PREP-' + K.slice(0, 4).toUpperCase() + '-ZZ23-4567'
+    ana = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Ana Ficticia' }), `anad${K}@prueba.test`); beto = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Beto Ficticio' }), `betod${K}@prueba.test`)
+    await bd.query("insert into public.invitaciones (nombre, codigo_hash, caduca) values ('Otro', privado.huella($1), now() + interval '1 day')", [cod]); otro = await alta(cod, `otrod${K}@prueba.test`); for (const c of [ana, beto]) await rpc(c.c, 'aceptar_consentimiento', { version: '6', texto_sha256: HASH }) }, 30000)
+  afterAll(async () => { for (const c of [ana, beto]) if (c) await rpc(c.c, 'eliminar_cliente', { atleta: c.id }).catch(() => {}); if (otro) await bd.query('delete from auth.users where id=$1', [otro.id]) })
+  const lote = (atletaId: string, ops: Record<string, unknown>[], si: unknown[] = [], visto = 0, opId = randomUUID()) => ({ opId, tipo: 'lote', id: opId, atletaId, at: Date.now(), ops: ops.map((o) => ({ opId: randomUUID(), at: Date.now(), atletaId, ...o })), si, visto })
+  const seq = async (x: Cuenta) => { let d = 0; for (;;) { const r = await sinc(x, [], d); d = r.seq; if (!r.mas) return d } }
+  const de = async (id: string, atletaId: string) => (await bd.query('select datos, at, borrado from public.registros where espacio=$1 and id=$2', [atletaId, id])).rows[0]
+  const activo = async (atletaId: string) => (await bd.query("select id, at from public.registros where atleta_id=$1 and clase='plan' and datos->>'tipo'='rutina' and datos->>'estado'='activo'", [atletaId])).rows
+
+  test('publica plan, respuesta, nota, mensaje y leídos a la vez; repetido no hace nada', async () => {
+    await rpc(ana.c, 'enviar_mensaje', { id: randomUUID(), atleta: ana.id, texto: '¿Puedo cambiar el press?' })
+    const id = randomUUID(), m = randomUUID(), antes = await activo(ana.id), l = lote(ana.id, [plan(ana.id, id), { tipo: 'aprobar', id }, { tipo: 'guardar', clase: 'nota', id: 'decision-v1-' + id, datos: { texto: 'Decisión', at: new Date().toISOString() } }, { tipo: 'mensaje', id: m, texto: 'Te lo cambio.' }, { tipo: 'leidos', hasta: new Date(Date.now() + 1000).toISOString() }], antes.map((r) => ({ id: r.id, at: Number(r.at) })), await seq(coach))
+    expect((await sinc(coach, [l])).rechazadas).toEqual([]); expect((await activo(ana.id)).map((r) => r.id)).toEqual([id]); expect((await bd.query("select count(*)::int n from public.mensajes where atleta_id=$1 and autor_id=$1 and leido is null", [ana.id])).rows[0].n).toBe(0)
+    const v = (await de(id, ana.id)).datos.version, r2 = await sinc(coach, [l, l]); expect(r2.rechazadas).toEqual([]); expect((await de(id, ana.id)).datos.version).toBe(v); expect((await bd.query('select count(*)::int n from public.mensajes where id=$1', [m])).rows[0].n).toBe(1)
+  })
+  test('si una parte no vale no entra ninguna, y se dice qué hay de cada cosa', async () => {
+    const id = randomUUID(), m = randomUUID(), hay = await activo(ana.id), r = await sinc(coach, [lote(ana.id, [plan(ana.id, id), { tipo: 'mensaje', id: m, texto: 'No debería salir' }, { tipo: 'aprobar', id: 'no-existe' }], [], await seq(coach))])
+    expect(r.rechazadas[0].motivo).toMatch(/ya no existe/); expect(r.rechazadas[0].hay).toEqual([{ id, hay: null }, { id, hay: null }, { id: 'no-existe', hay: null }].slice(1)); expect(await de(id, ana.id)).toBeUndefined(); expect((await bd.query('select 1 from public.mensajes where id=$1', [m])).rowCount).toBe(0); expect((await activo(ana.id)).map((q) => q.id)).toEqual(hay.map((q) => q.id))
+  })
+  test('si el plan ha cambiado, si ya se contestó o si ella envía algo mientras, no se publica', async () => {
+    const [p] = await activo(ana.id), nota = (id = randomUUID()) => ({ tipo: 'guardar', clase: 'nota', id, datos: { texto: 'x', at: new Date().toISOString() } }), s = await seq(coach)
+    expect((await sinc(coach, [lote(ana.id, [nota()], [{ id: p!.id, at: Number(p!.at) - 1 }], s)])).rechazadas[0].motivo).toMatch(/cambiado sus datos/)
+    expect((await sinc(coach, [lote(ana.id, [nota()], [{ id: p!.id, at: null }], s)])).rechazadas[0].motivo).toMatch(/otro dispositivo/)
+    await sinc(ana, [{ tipo: 'guardar', clase: 'revision', id: 'rev-lote', atletaId: ana.id, datos: { semana: '2026-12-21', enviada: new Date().toISOString(), energia: 3, sueno: 3, hambre: 3, estres: 3, agujetas: 3, dieta: 3, molestias: 'el hombro', comentario: '' } }])
+    expect((await sinc(coach, [lote(ana.id, [nota()], [], s)])).rechazadas[0].motivo).toMatch(/algo nuevo/); expect((await sinc(coach, [lote(ana.id, [nota()], [], await seq(coach))])).rechazadas).toEqual([])
+  })
+  test('ni otro preparador, ni el cliente, ni una decisión que toque a dos personas', async () => {
+    const n = (atletaId: string) => ({ tipo: 'guardar', clase: 'nota', id: randomUUID(), atletaId, datos: { texto: 'x', at: new Date().toISOString() } })
+    for (const [quien, l] of [[otro, lote(ana.id, [n(ana.id)])], [ana, lote(ana.id, [n(ana.id)])], [coach, lote(ana.id, [n(beto.id)], [], 1e12)]] as const) expect((await sinc(quien, [l])).rechazadas, quien.correo).toHaveLength(1)
+  })
+  test('las reglas y los avisos son del preparador: nadie más los ve ni los escribe', async () => {
+    const id = randomUUID(), g = (clase: string, datos: unknown, i = randomUUID()) => ({ tipo: 'guardar', clase, id: i, atletaId: null, datos }); expect((await sinc(coach, [g('regla', { que: 'suelo', n: 1500, activa: true, creada: new Date().toISOString() }, id)])).rechazadas.map((q: { motivo: string }) => q.motivo)).toEqual([])
+    expect(ver(await sinc(coach), id)).toBeTruthy(); for (const q of [ana, otro]) { expect(ver(await sinc(q), id)).toBeUndefined(); expect((await q.c.from('registros').select('id').eq('id', id)).data).toEqual([]) } expect((await sinc(ana, [g('regla', { que: 'suelo', activa: true })])).rechazadas).toHaveLength(1); expect((await sinc(coach, [{ tipo: 'borrar', id, atletaId: null }])).rechazadas).toEqual([])
+  })
+  test('un aviso automático sale solo si se ha encendido y autorizado, en su horario, una vez y nunca en una pausa', async () => {
+    const hoy = '2027-02-10', a = (h: string) => `${hoy}T${h}:00+01:00`, sale = async (t: string) => (await bd.query('select privado.enviar_flujos($1) n', [t])).rows[0].n, cuantos = async () => (await bd.query("select count(*)::int n from public.mensajes where texto like 'AUTO %' and atleta_id=$1", [ana.id])).rows[0].n
+    const f = (extra: object) => ({ tipo: 'guardar', clase: 'flujo', id: 'flujo-registros', atletaId: null, at: Date.now(), datos: { que: 'registros', activo: true, solo: true, dias: 3, desde: '10:00', hasta: '20:00', texto: 'AUTO {nombre}, ¿todo bien?', ...extra } })
+    await bd.query("update public.registros set datos = datos || '{\"aprobado\":\"2027-01-05T10:00:00.000Z\"}' where atleta_id = $1 and clase = 'plan' and datos ? 'aprobado'", [ana.id]); await bd.query("insert into public.registros (espacio,id,clase,atleta_id,datos,at,autor) values ($1,'dia-auto','dia',$1,'{\"fecha\":\"2027-02-05\",\"comidas\":{},\"m\":{}}',1,$1)", [ana.id])
+    await sinc(coach, [f({})]); expect(await sale(a('12:00'))).toBe(0) // sin su autorización, no
+    await sinc(coach, [f({ autorizado: new Date().toISOString() })]); expect(await sale(a('08:00'))).toBe(0)
+    await bd.query("insert into public.registros (espacio,id,clase,atleta_id,datos,at,autor) values ($1,'pausa-auto','pausa',$1,'{\"desde\":\"2027-02-09\",\"hasta\":\"2027-02-11\",\"motivo\":\"vacaciones\"}',1,$1)", [ana.id]); await sale(a('12:00')); expect(await cuantos()).toBe(0)
+    await bd.query("update public.registros set borrado = true where id = 'pausa-auto'"); await sale(a('12:00')); expect(await cuantos()).toBe(1); await sale(a('12:30')); await sale('2027-02-11T12:00:00+01:00'); expect(await cuantos()).toBe(1)
+    expect((await bd.query("select texto from public.mensajes where texto like 'AUTO %' and atleta_id=$1", [ana.id])).rows[0].texto).toBe('AUTO Ana, ¿todo bien?')
+    await sinc(coach, [f({ que: 'cobro', autorizado: new Date().toISOString() })]); await bd.query('delete from privado.flujos_enviados'); expect(await sale('2027-02-12T12:00:00+01:00')).toBe(0) // el dinero nunca sale solo
+  })
+})

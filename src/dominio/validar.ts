@@ -125,6 +125,8 @@ const ESQUEMAS: Record<Clase, V> = {
     meta: opc(txt(300)), para: opc(fecha), experiencia: opc(uno('nada', 'menos1', 'de1a3', 'mas3')), dias: opc(lista(nro(1, 7), 7)), minutos: opc(nro(10, 300)), lugar: opc(uno('gimnasio', 'casa', 'ambos')), material: opc(txt(500)), gusta: opc(txt(500)), evita: opc(txt(500)),
     lesiones: opc(txt(500)), salud: opc(txt(450)), comidas: opc(nro(1, 8)), horario: opc(uno('mañana', 'mediodía', 'tarde', 'noche')), alergias: opc(txt(500)), noCome: opc(txt(500)), trabajo: opc(uno('sentado', 'de pie', 'físico')), sueno: opc(nro(0, 24)), alturaCm: opc(nro(100, 230)), nacimiento: opc(nro(1920, 2020)), sexo: opc(uno('hombre', 'mujer')), mas: opc(txt(1000)), enviada: opc(instante),
   }),
+  regla: obj({ que: uno('mitad', 'tope', 'suelo', 'proteina', 'plazo', 'sin', 'pasos', 'saludo', 'cierre', 'texto'), de: opc(clave), n: opc(nro(0, 20000)), t: opc(txt(600)), activa: bool, creada: instante, vista: opc(txt(300)) }),
+  flujo: obj({ que: uno('cuestionario', 'revision', 'registros', 'vence', 'renovar', 'cobro', 'tras'), activo: bool, solo: bool, dias: nro(0, 60), desde: hora, hasta: hora, texto: txt(1500), autorizado: opc(instante) }),
   plantilla: (x, r) => {
     const b = obj({ nombre: txt(80), creada: fecha, tipo: uno('rutina', 'dieta', 'mensaje', 'criterio', 'indicacion', 'guia', 'convocatoria', 'sesion') })(x, r) as Record<string, unknown>, o = x as Record<string, unknown>
     if (b.tipo === 'criterio') return { ...b, criterio: obj({ sesiones: uno(3, 4, 5), caida: uno(1, 2, 3), rir: uno(0, 1, 2) })(o.criterio, 'criterio'), ...(o.para !== undefined && { para: obj({ atletaId: id, ejercicioId: opc(id) })(o.para, 'para') }) }

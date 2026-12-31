@@ -13,8 +13,9 @@ import { useDatos } from '../datos/almacen.ts'
 import { Equipo } from './Equipo.tsx'
 import { Mensajes } from './Mensajes.tsx'
 import Oficio from '../estudio/Oficio.tsx'
+import { Reglas } from './Reglas.tsx'
 import { Revisar } from './Revisar.tsx'
-import { Jornada, Pulso, VolverAJornada } from './Jornada.tsx'
+import { Jornada, Pulso, Uno, VolverAJornada } from './Jornada.tsx'
 import { Buscador, Siguiente } from './Turno.tsx'
 import { Atajos } from './Atajos.tsx'
 
@@ -26,7 +27,8 @@ export default function Rutas() {
   return (
     <><Switch>
       <Route path="/equipo"><Inicio /></Route>
-      <Route path="/planificar"><Planificar /></Route><Route path="/planificar/intervenciones"><Intervenciones /></Route><Route path="/negocio"><Negocio/></Route>
+      <Route path="/planificar"><Planificar /></Route><Route path="/planificar/intervenciones"><Intervenciones /></Route><Route path="/planificar/reglas"><Reglas /></Route><Route path="/negocio"><Negocio/></Route>
+      <Route path="/equipo/:id/decidir">{(p: { id: string }) => <Uno key={p.id} id={decodeURIComponent(p.id)} />}</Route>
       <Route path="/clientes"><Equipo /></Route>
       <Route path="/equipo/revisar"><Revisar /></Route>
       <Route path="/equipo/jornada"><Jornada /></Route>

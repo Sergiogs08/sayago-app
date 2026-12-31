@@ -2,7 +2,7 @@
 import { assert, enCada, fin, URL_ } from './comun.mjs'
 await enCada('turno', async ({ p }) => {
   await p.goto(URL_); await p.getByText('Entrar como preparador').click(); await p.locator('.pendientes a').first().waitFor()
-  await p.locator('.pendientes a').filter({ hasText: 'Mensaje sin leer' }).first().click(); if (p.viewportSize().width >= 1100) await p.locator('.panel-hacer .principal').click() // en pantalla grande se abre su análisis al lado
+  await p.locator('.pendientes a').filter({ hasText: 'Mensaje sin leer' }).first().click(); if (p.viewportSize().width >= 1100) await p.locator('.panel-hacer').getByRole('link', { name: 'Leer y contestar' }).click() // en pantalla grande se abre su análisis al lado
   const s = p.locator('.siguiente:not([data-sale])'); await s.waitFor()
   await p.waitForFunction(() => !document.getAnimations().some((q) => q.timeline === document.timeline && q.playState === 'running' && q.effect?.getTiming().iterations === 1)) // las dos llegan en movimiento
   const pastilla = await p.locator('.pestanas .corre').boundingBox(), activa = await p.locator('.pestanas [aria-current]').boundingBox(); assert.ok(Math.abs(pastilla.x - activa.x) < 2 && Math.abs(pastilla.width - activa.width) < 2, 'la pastilla no está bajo la pestaña abierta')

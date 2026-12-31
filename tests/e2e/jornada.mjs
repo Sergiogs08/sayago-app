@@ -1,6 +1,6 @@
 /* Una jornada entera con 30 asesorados inventados: 16 van bien, 8 con ajustes, 4 con cambios y 2 que piden atención, más vacaciones, datos a medias, molestia, vídeo, pago vencido, mensajes y una revisión pospuesta.
    Comprueba que se llega al final, que cada caso raro está donde toca y que nada se envía, aprueba o borra solo. Cuenta pulsaciones; no mide a una persona. */
-import { assert, enCada, fin, URL_ } from './comun.mjs'
+import { assert, decidir, enCada, fin, URL_ } from './comun.mjs'
 import { siembra } from './equipo30.mjs'
 const DIA = 864e5, iso = (n) => { const d = new Date(Date.now() + n * DIA); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const RARO = { vacas: 'z03', medias: 'z05', escribe: 'z07', debe: 'z10', aparte: 'z12', video: 'z14', escribe2: 'z20' }
@@ -28,22 +28,22 @@ await enCada('jornada', async ({ p, w, foto }) => {
   await filtro('Revisiones').click(); assert.equal(await p.locator(`.centro-cola [data-id="${RARO.aparte}"]`).count(), 0, 'la pospuesta no vuelve antes de su día')
   await filtro('Todo').click(); const vac = (await clases(RARO.vacas)).join(); assert.doesNotMatch(vac, /sin entrenar|no entrena|días sin/i, 'de vacaciones no se le reclama entrenar: ' + vac)
   // Las revisiones, seguidas y con lo que propone cada borrador; donde no hay, se escribe
-  await da(p.locator('.centro-revisa')); let hechas = 0, escritas = 0
+  await da(p.locator('.centro-revisa')); let hechas = 0, escritas = 0, conCambio = 0, seguidas = 0
   for (;;) {
-    const c = p.locator('.tanda-una'); await c.locator('.rev-responde textarea:not([disabled])').waitFor(); const n = await c.locator('h2').first().innerText(), campo = c.locator('.rev-responde textarea'); assert.notEqual(n, N[RARO.aparte], 'la pospuesta no entra en la tanda')
-    if (!await campo.inputValue()) { escritas++; toques++; await campo.fill('Lo he visto. Hoy te escribo con calma y vemos esa molestia antes de tocar nada.') }
-    if (!hechas) await foto('tanda'); await da(c.getByRole('button', { name: 'Enviar y siguiente' })); hechas++
+    const c = p.locator('.tanda-una'); const q0 = decidir(c); await q0.listo(); const n = await c.locator('h2').first().innerText(); assert.notEqual(n, N[RARO.aparte], 'la pospuesta no entra en la tanda')
+    const frena = await q0.frena() > 0, cambia = !frena && !/No cambia su plan/.test(await q0.de.locator('.opciones-caso [data-si]').first().innerText()); if (cambia) { conCambio++; await da(q0.de.locator('.decide-mas').getByRole('button', { name: 'Mantener' })) } if (await q0.atiende('Lo he visto. Hoy te escribo con calma y vemos esa molestia antes de tocar nada.')) { escritas++; toques++ } if (frena) toques++; if (!frena && !cambia) seguidas++
+    if (!hechas) await foto('tanda'); await da(q0.aprueba); hechas++
     await p.waitForFunction((q) => { const h = document.querySelector('.tanda-una h2'); return !h || h.innerText !== q }, n); if (!await c.count()) break
   }
-  await foto('tanda-fin'); const tr = toques, d1 = await lee(p); assert.equal(d1.respuestas - antes.respuestas, hechas, 'una respuesta por cada envío, ni una más'); assert.equal(hechas, 29); assert.deepEqual(d1.planes, antes.planes, 'responder no toca ningún plan'); assert.ok(escritas >= 1 && escritas <= 4, 'solo se escribe a mano donde hay molestias: ' + escritas)
-  // Mensajes
-  await radar(); await filtro('Mensajes').click(); toques++; for (const id of [RARO.escribe, RARO.escribe2]) assert.ok((await clases(id)).length, 'falta el mensaje de ' + N[id])
-  await foto('mensajes'); assert.equal((await lee(p)).mios, antes.mios, 'ningún mensaje sale solo')
+  await foto('tanda-fin'); const tr = toques, d1 = await lee(p); assert.equal(d1.respuestas - antes.respuestas, hechas, 'una respuesta por cada envío, ni una más'); assert.equal(hechas, 29); assert.deepEqual(d1.planes, antes.planes, 'mantener no toca ningún plan'); assert.ok(escritas >= 1 && escritas <= 6, 'solo se escribe a mano donde hay que leer despacio: ' + escritas); assert.ok(seguidas >= 12, 'los que van bien se aprueban de un toque: ' + seguidas)
+  // Mensajes: quien también envió su revisión queda atendido en la misma decisión, con lo suyo leído
+  await radar(); assert.equal(await filtro('Mensajes').count(), 0, 'no queda ningún mensaje por abrir'); for (const id of [RARO.escribe, RARO.escribe2]) assert.ok(!(await clases(id)).join().includes('mensajes'), N[id])
+  assert.equal((await lee(p)).mios, antes.mios, 'ningún mensaje sale solo')
   // Vídeo sin mirar
   await filtro('Técnica').click(); toques++; assert.ok((await clases(RARO.video)).length, 'falta el vídeo de ' + N[RARO.video])
   // Planes que se acaban: borradores, sin aprobar ninguno
   const d2 = await lee(p), activos = (d) => d.planes.filter((q) => !q.endsWith('borrador')); assert.deepEqual(activos(d2), activos(antes)); assert.equal(d2.sesiones, antes.sesiones, 'el historial no se toca')
   await filtro('Todo').click(); const quedan = await p.locator('.centro-cola [data-id]').evaluateAll((es) => new Set(es.map((e) => e.dataset.id)).size); await cuadra(); await foto('final')
-  console.log(JSON.stringify({ ancho: w, abre_ms: abre, revisiones: hechas, a_mano: escritas, pulsaciones_revisiones: tr, pulsaciones: toques, quedan_en_radar: quedan }))
+  console.log(JSON.stringify({ ancho: w, abre_ms: abre, revisiones: hechas, a_mano: escritas, de_un_toque: seguidas, con_cambio_preparado: conCambio, pulsaciones_revisiones: tr, pulsaciones: toques, quedan_en_radar: quedan }))
 }, { tres: false })
 await fin()

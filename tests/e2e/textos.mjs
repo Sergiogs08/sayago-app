@@ -16,7 +16,7 @@ const mira = () => {
     const alto = parseFloat(s.lineHeight); if (c.length > 1 && largo > 60 && alto / px < 1.2) pon('líneas pegadas', t)
   }
   // palabras partidas en un título
-  for (const h of document.querySelectorAll('main :is(h1, h2, h3)')) { if (!ve(h)) continue; const q = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); for (let n; (n = q.nextNode());) for (const t of n.textContent.matchAll(/[\p{L}\d]{3,}/gu)) { const r = document.createRange(); r.setStart(n, t.index); r.setEnd(n, t.index + t[0].length); if (new Set([...r.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.top / 4))).size > 1) pon('palabra partida', t[0]) } }
+  for (const h of document.querySelectorAll('main :is(h1, h2, h3, h4, b, span, p, li, dt, dd, button, a, td, th, label)')) { if (!ve(h) || ![...h.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; for (const n of h.childNodes) if (n.nodeType === 3) for (const t of n.textContent.matchAll(/(?<![\p{L}\d/@.-])\p{L}{3,18}(?![\p{L}\d/@.-])/gu)) { const r = document.createRange(); r.setStart(n, t.index); r.setEnd(n, t.index + t[0].length); if (new Set([...r.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.top / 4))).size > 1) pon('palabra partida', t[0]) } }
   // un texto encima de otro
   const caja = textos.flatMap((x) => x.c.map((r) => ({ ...x, r }))); caja.sort((a, b) => a.r.top - b.r.top)
   const fijo = (e) => { for (let q = e; q; q = q.parentElement) if (/fixed|sticky/.test(getComputedStyle(q).position)) return true; return false }

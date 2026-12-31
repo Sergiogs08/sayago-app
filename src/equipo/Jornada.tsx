@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useSearch } from 'wouter'
+import { Link, Redirect, useLocation, useSearch } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { corta, hoy, iso, num, sumar } from '../dominio/fechas.ts'
 import { resumenMensaje } from '../dominio/envios.ts'
@@ -18,7 +18,8 @@ import { HACER, RESUELVE } from './hacer.ts'
 import { alDia, claseDe, laJornada, nueva, personaDe, ponJornada, toca, useJornada } from './jornada.ts'
 import { Memoria } from './Memoria.tsx'
 import { Rapidas } from './Plantillas.tsx'
-import { Una } from './Revisar.tsx'
+import { SinLeer, Una } from './Revisar.tsx'
+import { Decidir, Fondo, useCaso, useCasos } from './Decidir.tsx'
 import { apunta, aprox, dura, leerTiempos, NOMBRE, prevision } from './tiempos.ts'
 import './revisar.css'
 import './jornada.css'
@@ -51,7 +52,7 @@ export function Jornada() {
     <header className="tanda-cab" ref={cabeza}><div className="crece"><Link href="/equipo" className="enlace">Volver al Radar</Link><h1>{p ? quedan === 1 ? 'Queda una cosa' : `Quedan ${quedan}` : quedan ? 'Lo demás, para luego' : 'Jornada terminada'}</h1></div>
       {p && <p className="suave num" role="status">{hechas ? `${cosas(hechas)} ${hechas === 1 ? 'hecha' : 'hechas'}` : `De ${gente} ${gente === 1 ? 'persona' : 'personas'}`}{prev.con > 0 && `. ${aprox(prev.seg).replace(/^./, (c) => c.toUpperCase())}${prev.sin ? `, sin contar ${prev.sin} que aún no has medido` : ''}`}.</p>}
       {ids.length > 1 && <div className="tanda-barra" aria-hidden="true">{ids.map((id) => <i key={id} data-e={j.hechas.includes(id) ? 'si' : id === p?.id ? 'va' : j.luego.includes(id) ? 'luego' : undefined} />)}</div>}</header>
-    {p ? <Sujeto key={p.atletaId} id={p.atletaId}><Tarea key={p.id} p={p} salidas={<Salidas p={p} del={del} luego={luego} sola={libres === 1} />} /></Sujeto>
+    {p ? <Sujeto key={p.atletaId} id={p.atletaId}><Tarea key={p.id} p={p} hecho={() => { const q = laJornada(); if (q) ponJornada({ ...q, luego: [...new Set([...q.luego, ...todo.filter((z) => z.atletaId === p.atletaId && (z.clase === 'revision' || seDecide(z))).map((z) => z.id)])] }) }} sola={quedan === 1} salidas={<Salidas p={p} del={del} luego={luego} sola={libres === 1} />} /></Sujeto>
       : <div className="pila tanda-fin jor-fin"><h2 tabIndex={-1}>{hechas ? `Has resuelto ${cosas(hechas)}${seg >= 60 ? ` en ${dura(seg)}` : ''}` : quedan ? 'Todavía no has resuelto nada' : 'Nadie está esperando nada de ti'}</h2>
         {hechas > 0 && <p className="suave">{[...new Set(j.hechas.map(claseDe))].map((c) => { const n = j.hechas.filter((id) => claseDe(id) === c).length; return `${n} ${NOMBRE[c][n === 1 ? 0 : 1]}` }).join(', ')}.{seg >= 60 && ' El tiempo es el que has tenido cada cosa delante.'}</p>}
         {quedan > 0 && <><p>{quedan === 1 ? 'Has dejado una para luego.' : `Has dejado ${quedan} para luego.`}</p><button type="button" className="boton principal" onClick={() => ponJornada({ ...j, luego: [], en: todo.find((q) => j.luego[0] === q.id)?.id ?? todo[0]!.id })}>Seguir con {quedan === 1 ? 'ella' : 'ellas'}</button></>}
@@ -61,14 +62,35 @@ export function Jornada() {
 }
 /** Lo que se puede hacer con ella además de resolverla */
 function Salidas({ p, del, luego, sola }: { p: Pendiente; del: Pendiente[]; luego: (ids: string[]) => void; sola: boolean }) {
-  const d = useDatos(), { avisar } = useMarco(), [abre, pon] = useState(false)
-  return <div className="jor-salidas">{!sola && <button type="button" className="boton chico" onClick={() => luego([p.id])}>Para luego</button>}<button type="button" className="boton chico" onClick={() => pon(true)}>Posponer</button>{descartable(p) && <button type="button" className="boton chico" onClick={() => void aparta(d, avisar, p, NUNCA, 'Descartado.')}>Descartar</button>}{del.length > 0 && !sola && <button type="button" className="enlace" onClick={() => luego([p.id, ...del.map((q) => q.id)])}>Siguiente persona</button>}
-    {del.length > 0 && <p className="suave chica">Después, de {p.quien.split(' ')[0]}: {del.map((q) => q.que.toLowerCase()).join(', ')}.</p>}{abre && <Apartar p={p} cerrar={() => pon(false)} />}</div>
+  // lo que se resuelve en la misma decisión no se anuncia como lo siguiente
+  const d = useDatos(), { avisar } = useMarco(), [abre, pon] = useState(false), junta = p.clase === 'revision' || seDecide(p), tras = junta ? del.filter((q) => q.clase !== 'revision' && !seDecide(q)) : del
+  return <div className="jor-salidas">{!sola && <button type="button" className="boton chico" onClick={() => luego([p.id])}>Para luego</button>}{p.clase !== 'revision' && !seDecide(p) && <button type="button" className="boton chico" onClick={() => pon(true)}>Posponer</button>}{descartable(p) && <button type="button" className="boton chico" onClick={() => void aparta(d, avisar, p, NUNCA, 'Descartado.')}>Descartar</button>}{del.length > 0 && !sola && <button type="button" className="enlace" onClick={() => luego([p.id, ...del.map((q) => q.id)])}>Siguiente persona</button>}
+    {tras.length > 0 && <p className="suave chica">Después, de {p.quien.split(' ')[0]}: {tras.map((q) => q.que.toLowerCase()).join(', ')}.</p>}{abre && <Apartar p={p} cerrar={() => pon(false)} />}</div>
 }
 
-function Tarea({ p, salidas }: { p: Pendiente; salidas: React.ReactNode }) {
-  const { d, x } = useSujeto(), r = p.clase === 'revision' ? x.revisiones.find((q) => q.id === p.huella) : undefined, pv = useMemo(() => r && previa(x, r, d.ejercicios, d.alimentos, hoy()), [r, x, d.ejercicios, d.alimentos])
-  if (r && pv) return <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={() => {}} luego={() => {}} ultima pie={salidas} /></div>
+const CASO = new Set<Pendiente['clase']>(['mensajes', 'caduca', 'reevaluar', 'carga'])
+/** Lo que se resuelve decidiendo. Una prueba terminada, no: tiene su propio cierre, con lo que se midió. */
+export const seDecide = (p: Pick<Pendiente, 'clase' | 'ir'>) => CASO.has(p.clase) && !p.ir.endsWith('/perfil')
+/** Sin revisión de por medio: lo que ha escrito, lo que se acaba o lo que tocaba volver a mirar */
+function Suelto({ p, salidas, sola, hecho = () => {} }: { /** sin nada en la cola: se abre porque hay un cambio preparado */ p?: Pendiente | undefined; salidas: React.ReactNode; sola: boolean; hecho?: () => void }) {
+  const { x } = useSujeto(), { c, sin } = useCaso(), [abre, pon] = useState(false), peso = c.f.semanas.findLast((s) => s.peso !== null)?.peso
+  return <div className="tanda-una jor-una"><section className="tanda-lee pila"><header>{p && <Prisas p={p} />}<h2 tabIndex={-1}>{x.ficha.nombre}</h2><p className="suave">{[x.ficha.fase, x.ficha.nivel, peso ? `${num(peso, 1)} kg` : ''].filter(Boolean).join(', ')}</p></header><p className="panel-frase">{p && <><b>{p.que}.</b>{p.clase !== 'mensajes' && ` ${p.detalle}`} </>}<span className="suave">{c.conclusion}</span></p><SinLeer ms={sin} /><Senales x={x} f={c.f} max={3} /><Fondo /><Memoria breve /><Antecedentes /></section>
+    <aside className="tanda-escribe pila" aria-label="Decidir y responder"><Decidir c={c} sin={sin} hecho={hecho} posponer={p ? () => pon(true) : hecho} sola={sola} />{p?.clase === 'mensajes' && <Leido />}{salidas}</aside>{abre && p && <Apartar p={p} cerrar={() => pon(false)} />}</div>
+}
+/** Una sola persona, abierta desde el Radar o desde su ficha. Al aprobar pasa a la siguiente que tenga algo preparado. */
+export function Uno({ id }: { id: string }) {
+  const d = useDatos(), x = d.expediente(id), [, ir] = useLocation(), { todo } = useCola(), casos = useCasos(), ps = todo.filter((p) => p.atletaId === id), rev = ps.find((p) => p.clase === 'revision'), r = rev && x?.revisiones.find((q) => q.id === rev.huella), [abre, pon] = useState(false)
+  const pv = useMemo(() => x && r && previa(x, r, d.ejercicios, d.alimentos, hoy()), [x, r, d.ejercicios, d.alimentos]), sig = [...todo.filter((p) => p.clase === 'revision' || seDecide(p)).map((p) => p.atletaId), ...casos.filter((c) => c.listo).map((c) => c.id)].find((q) => q !== id), sigue = () => ir(sig ? `/equipo/${sig}/decidir` : '/equipo')
+  if (!x) return <Redirect to="/equipo" replace />
+  return <Lamina titulo="Decidir" ancho={1320}><Sujeto id={id}><div className="tanda jornada"><header className="tanda-cab"><div className="crece"><Link href="/equipo" className="enlace">Volver al Radar</Link></div></header>{r && pv ? <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={sigue} luego={sigue} ultima={!sig} posponer={() => pon(true)} />{abre && rev && <Apartar p={rev} cerrar={() => pon(false)} />}</div> : <Suelto p={ps.find((p) => seDecide(p))} sola={!sig} hecho={sigue} salidas={null} />}</div></Sujeto></Lamina>
+}
+function Leido() { const { d, x, base } = useSujeto(); return <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => void d.marcarLeidos(x.id)}>Visto, sin respuesta</button><Link className="enlace" href={`${base}/mensajes`} onClick={alSalir}>Conversación entera</Link></div> }
+
+function Tarea({ p, salidas, sola, hecho }: { p: Pendiente; salidas: React.ReactNode; sola: boolean; /** decidido: lo que siga pendiente de esa persona se queda en la cola, pero se pasa a la siguiente */ hecho: () => void }) {
+  const [abre, pon] = useState(false), { d, x } = useSujeto(), rev = useCola().todo.find((q) => q.atletaId === p.atletaId && q.clase === 'revision'), /* si además espera respuesta a su revisión, todo se decide con ella delante */ r = p.clase === 'revision' || (rev && seDecide(p)) ? x.revisiones.find((q) => q.id === (rev ?? p).huella) : undefined, pv = useMemo(() => r && previa(x, r, d.ejercicios, d.alimentos, hoy()), [r, x, d.ejercicios, d.alimentos])
+  if (r && pv) return <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={hecho} luego={() => {}} posponer={() => pon(true)} ultima={sola} pie={salidas} />{abre && <Apartar p={p} cerrar={() => pon(false)} />}</div>
+  // lo que se resuelve decidiendo se decide aquí, con todo lo de esa persona a la vez
+  if (seDecide(p)) return <Suelto p={p} salidas={salidas} sola={sola} hecho={hecho} />
   return <div className="tanda-una jor-una"><header className="jor-cab"><Prisas p={p} /><h2 tabIndex={-1}>{x.ficha.nombre}</h2><p className="panel-frase"><b>{p.que}.</b>{p.clase !== 'mensajes' && ` ${p.detalle}`}</p></header>
     <aside className="jor-hace pila" aria-label="Qué hacer"><Accion p={p} />{salidas}</aside>
     {DE[p.clase] !== 'cobros' && <Contexto />}</div>
@@ -88,7 +110,6 @@ function Contexto() {
 /** Lo que se puede resolver escribiendo se resuelve aquí; lo demás abre su sitio y se vuelve con un toque */
 function Accion({ p }: { p: Pendiente }) {
   const { x } = useSujeto(), sinCuestionario = p.clase === 'sin-plan' && !x.inicial?.enviada
-  if (p.clase === 'mensajes') return <Escribe p={p} leyendo />
   if (p.clase === 'sin-registrar') return <Escribe p={p} semilla={`Hola, {nombre}. Hace unos días que no apuntas nada. ¿Va todo bien? Si te está costando seguir el plan, dímelo y lo ajustamos.`} />
   if (p.clase === 'sin-grabar') return <Escribe p={p} espera semilla="Hola, {nombre}. ¿Has podido probar lo que te corregí? Cuando hagas ese ejercicio, grábame una serie y lo miro." enlace />
   if (sinCuestionario) return <Escribe p={p} espera semilla="Hola, {nombre}. Para prepararte el plan necesito que respondas el cuestionario que tienes al entrar en la app. Si algo no lo ves claro, dímelo y te ayudo." enlace />

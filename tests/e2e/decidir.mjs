@@ -1,0 +1,34 @@
+/* Decidir: una sola aprobación publica el cambio, escribe a la persona, deja la decisión anotada y pasa a la siguiente. Se comprueba el doble toque, el borrador a medias,
+   las reglas del preparador y los avisos ya escritos. Nada sale sin pulsarlo. */
+import { assert, decidir, enCada, fin, URL_ } from './comun.mjs'
+const lee = (p) => p.evaluate(async () => { const db = await new Promise((s) => { const q = indexedDB.open('sayago-demo-3'); q.onsuccess = () => s(q.result) }), g = (t) => new Promise((s) => { const q = db.transaction(t).objectStore(t).getAll(); q.onsuccess = () => s(q.result) }), rs = (await g('registros')).filter((r) => !r.borrado), ms = await g('mensajes'); db.close(); return { rs, ms } })
+const de = (d, id, clase) => d.rs.filter((r) => r.atletaId === id && r.clase === clase), va = (p, r) => p.evaluate((q) => { history.pushState({}, '', q); dispatchEvent(new PopStateEvent('popstate')) }, r)
+await enCada('decidir', async ({ p, foto, movil }) => {
+  await p.goto(URL_); await p.getByText('Entrar como preparador').click(); await p.locator('.centro-cola').waitFor(); const una = p.locator('.tanda-una'), D = decidir(una), op = (t) => D.de.locator('.opciones-caso > li').filter({ hasText: t })
+  // el Radar dice quién tiene un cambio preparado
+  await p.getByRole('button', { name: /Listos para aprobar$/ }).click(); assert.ok(await p.locator('.centro-cola [data-id="a11"]').count(), 'Héctor tiene su bloque preparado')
+  await va(p, '/equipo/a11/decidir'); await D.listo(); const antes = await lee(p); await foto('decidir-bloque')
+  assert.match(await op('Bloque siguiente').innerText(), /La que propone la app/); assert.ok((await D.caja.inputValue()).includes('bloque siguiente')); assert.match(await D.de.locator('.decide-pie p').innerText(), /Publica la rutina, le escribe y vuelve/)
+  // dieta y entreno a la vez; dos cosas de la misma rutina, no
+  await op('Subir los pasos').getByRole('button').first().click(); assert.equal(await D.de.locator('.opciones-caso > [data-si]').count(), 2); assert.match(await D.caja.inputValue(), /pasos/)
+  await op('Una serie más').getByRole('button').first().click(); assert.equal(await D.de.locator('.opciones-caso > [data-si]').count(), 2); assert.equal(await op('Bloque siguiente').getAttribute('data-si'), null); await op('Bloque siguiente').getByRole('button').first().click()
+  assert.equal(JSON.stringify((await lee(p)).rs.length), JSON.stringify(antes.rs.length), 'mirar no guarda nada')
+  // lo que se escribe se queda, aunque se salga a medias
+  const suyo = (await D.caja.inputValue()) + ' Cuéntame cómo lo ves.'; await D.caja.fill(suyo); await D.caja.blur(); await D.de.getByText('Borrador guardado.').waitFor(); await va(p, '/equipo'); await p.locator('.centro-cola').waitFor(); await va(p, '/equipo/a11/decidir'); await D.de.getByText('Borrador recuperado.').waitFor(); assert.equal(await D.caja.inputValue(), suyo); assert.equal(await D.de.locator('.opciones-caso > [data-si]').count(), 2)
+  // dos toques seguidos publican una vez
+  await D.aprueba.evaluate((b) => { b.click(); b.click() }); await p.waitForFunction(() => !location.pathname.includes('a11')); const d = await lee(p), plan = (z) => de(z, 'a11', 'plan').filter((r) => r.datos.tipo === 'rutina')
+  assert.equal(plan(d).length, plan(antes).length + 1); assert.equal(plan(d).filter((r) => r.datos.estado === 'activo').length, 1); assert.equal(plan(d).filter((r) => r.datos.estado === 'anterior').length, plan(antes).filter((r) => r.datos.estado === 'anterior').length + 1, 'el de antes se conserva')
+  const ms = d.ms.filter((m) => m.atletaId === 'a11' && m.autorId === 'demo-preparador'); assert.equal(ms.filter((m) => m.texto === suyo).length, 1, 'un mensaje y no dos'); assert.equal(de(d, 'a11', 'nota').filter((r) => /Propuesta · bloque/.test(r.datos.texto)).length, 1); assert.equal(de(d, 'a11', 'nota').filter((r) => r.id.startsWith('pendiente-v1-')).length, 0, 'el borrador se va con la decisión'); assert.equal(de(d, 'a11', 'atleta')[0].datos.pasos % 500, 0)
+  // y se puede volver a la versión anterior
+  await va(p, '/equipo/a11/rutina'); await p.getByRole('button', { name: 'Empezar otra rutina' }).click(); await p.getByRole('dialog').getByRole('button', { name: /^Recuperar versión/ }).first().waitFor(); await p.keyboard.press('Escape')
+  await va(p, '/equipo/a10/decidir'); await D.listo(); assert.match(await op('Otro rango').innerText(), /La que propone/); assert.ok(!await D.aprueba.isDisabled())
+  // reglas: se ponen, cuentan y se quitan
+  await va(p, '/planificar/reglas'); await p.getByRole('button', { name: 'Añadir una regla' }).click(); const dl = p.getByRole('dialog'); await dl.getByLabel('Qué quieres fijar').selectOption('sin'); await dl.getByLabel('De qué').selectOption('estimulo'); await dl.getByRole('button', { name: 'Guardar' }).click(); await dl.waitFor({ state: 'detached' }); await p.getByText('No proponer cambiar el rango o el ejercicio').waitFor(); await foto('reglas')
+  await va(p, '/equipo/a10/decidir'); await D.listo(); assert.match(await op('Mantener el plan').innerText(), /La que propone/); assert.match(await op('Otro rango').innerText(), /Regla tuya/)
+  await va(p, '/planificar/reglas'); await p.getByRole('switch', { name: /No proponer/ }).click({ force: true }); await p.getByText('Apagada: no cuenta.').waitFor(); await va(p, '/equipo/a10/decidir'); await D.listo(); assert.match(await op('Otro rango').innerText(), /La que propone/)
+  // avisos: apagados de entrada; encendido, aparece escrito y lo envía él; salir solo pide autorizarlo
+  await va(p, '/equipo'); await p.locator('.centro-cola').waitFor(); assert.equal(await p.getByRole('heading', { name: 'Avisos preparados' }).count(), 0); await va(p, '/planificar/reglas'); assert.equal(await p.getByRole('switch', { name: /: preparado$/, checked: true }).count(), 0)
+  await p.getByRole('switch', { name: 'Su plan se acaba: preparado' }).click({ force: true }); await p.getByText('Lo envías tú').first().waitFor(); await p.getByRole('button', { name: /^Sin registrar nada/ }).click(); await dl.getByRole('button', { name: 'Sale solo' }).click(); await dl.getByRole('button', { name: 'Revisar y autorizar' }).click(); await p.getByRole('dialog').getByText('sin que lo revises').waitFor(); await foto('aviso-autoriza'); await p.keyboard.press('Escape'); assert.equal((await lee(p)).rs.filter((r) => r.clase === 'flujo' && r.datos.solo).length, 0, 'sin autorizar no se guarda')
+  await va(p, '/equipo'); const av = p.locator('.preparados'); await av.waitFor(); const n = await av.locator('li').count(), m0 = (await lee(p)).ms.length; assert.ok(n >= 1); await foto('avisos'); await av.getByRole('button', { name: 'Enviar' }).first().evaluate((b) => { b.click(); b.click() }); await p.waitForFunction((k) => document.querySelectorAll('.preparados li').length === k, n - 1); assert.equal((await lee(p)).ms.length, m0 + 1, 'sale uno')
+}, { tres: false })
+await fin()

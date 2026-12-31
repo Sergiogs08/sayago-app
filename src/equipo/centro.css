@@ -21,3 +21,5 @@
 
 /* en el móvil los filtros se ven todos: el último quedaba cortado */
 @media (max-width: 899px) { .centro-filtros { flex-wrap: wrap; overflow: visible; -webkit-mask: none; mask: none; animation: none !important; gap: 0 16px; } .centro-filtros button { min-height: 44px; font-size: 14px; gap: 5px; } .centro-filtros b { font-size: 21px; } }
+
+/* el nombre va entero en una línea o se recorta: partido en dos no se reconoce */ .pulso li .recorta { display: block; width: 100%; text-align: center; white-space: nowrap; overflow-wrap: normal; } .pulso ul:has(> li:nth-child(20)) { gap: 4px; } .pulso ul:has(> li:nth-child(20)) .recorta { font-size: 12px; letter-spacing: -0.01em; }

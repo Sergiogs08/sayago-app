@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import type { ClasePendiente, Pendiente } from '../dominio/pendientes.ts'
 
-export type Grupo = 'todo' | 'revisiones' | 'mensajes' | 'videos' | 'planes' | 'seguir' | 'senales' | 'cobros'
+export type Grupo = 'todo' | 'revisiones' | 'mensajes' | 'videos' | 'planes' | 'seguir' | 'senales' | 'cobros' | 'listos' | 'bien'
 export const DE: Record<ClasePendiente, Grupo> = { revision: 'revisiones', mensajes: 'mensajes', video: 'videos', borrador: 'planes', 'sin-plan': 'planes', caduca: 'planes', cuestionario: 'planes', 'sin-registrar': 'seguir', medidas: 'seguir', carga: 'seguir', pausa: 'seguir', vuelta: 'seguir', reevaluar: 'seguir', cobro: 'cobros', renovar: 'cobros', validar: 'videos', tecnica: 'videos', duda: 'videos', remirar: 'videos', 'sin-grabar': 'videos' }
 
 /** Cómo está puesto el Radar. Lo comparten todas las colas: si cada una lo leyera por su cuenta, el siguiente de una no sería el de otra. */

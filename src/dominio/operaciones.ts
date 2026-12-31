@@ -1,5 +1,5 @@
 import type { Actividad, Marca, Parcial } from './deporte/tipos.ts'
-import type { Clase, Correccion, Dia, Medida, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Toma, Usuario } from './tipos.ts'
+import type { Clase, Correccion, Dia, Lote, Medida, Operacion, Plan, Registro, Rutina, Dieta, Sesion, Toma, Usuario } from './tipos.ts'
 import { validar } from './validar.ts'
 
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
@@ -11,17 +11,19 @@ const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa', 'toma', 'marca'
 /** Lo del estudio que el atleta no ve hasta que está enviado y sus archivos han llegado */
 const CON_BORRADOR: Clase[] = ['correccion', 'cine']
 /** Lo que el preparador puede retirar */
-const BORRABLES: Clase[] = ['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion', 'toma', 'correccion', 'evaluacion', 'eco', 'cine', 'reconocimiento', 'marca', 'convocatoria', 'referencia', 'temporada', 'ajuste', 'autorizacion']
+const BORRABLES: Clase[] = ['nota', 'aplazada', 'ejercicio', 'alimento', 'tarea', 'objetivo', 'video', 'medida', 'plantilla', 'pausa', 'despensa', 'excepcion', 'toma', 'correccion', 'evaluacion', 'eco', 'cine', 'reconocimiento', 'regla', 'flujo', 'marca', 'convocatoria', 'referencia', 'temporada', 'ajuste', 'autorizacion']
 /** Campos del día que se unen uno a uno. Los mismos que en privado.unir_dia. */
 export const CAMPOS_DIA = ['peso', 'pasos', 'agua', 'sueno', 'cardio', 'calidad', 'energia', 'hambre', 'estres', 'digestion', 'molestia', 'dieta', 'entreno', 'nota'] as const
 const SOLO_PREPARADOR: Clase[] = ['nota', 'aplazada']
-const COMUNES: Clase[] = ['ejercicio', 'alimento', 'video', 'plantilla']
+const COMUNES: Clase[] = ['ejercicio', 'alimento', 'video', 'plantilla', 'regla', 'flujo']
+/** De lo común, lo que es solo del preparador */
+const SUYAS: Clase[] = ['plantilla', 'regla', 'flujo']
 
 /** Qué puede leer cada usuario. El servidor aplica la misma regla por su cuenta (privado.visible). */
 export function puedeVer(u: Usuario, r: Registro): boolean {
   if (u.rol === 'preparador') return true
   if (SOLO_PREPARADOR.includes(r.clase)) return false
-  if (r.atletaId === null) return COMUNES.includes(r.clase) && r.clase !== 'plantilla'
+  if (r.atletaId === null) return COMUNES.includes(r.clase) && !SUYAS.includes(r.clase)
   if (r.atletaId !== u.atletaId) return false
   if (r.clase === 'plan') { const e = (r.datos as Plan).estado; return e === 'activo' || e === 'anterior' }
   if (CON_BORRADOR.includes(r.clase)) { const c = r.datos as Correccion; return c.estado !== 'borrador' && !!c.lista }
@@ -33,6 +35,7 @@ export function puedeVer(u: Usuario, r: Registro): boolean {
  * Da la respuesta inmediata en el teléfono; la decisión final la toma el servidor con las mismas reglas (privado.aplicar).
  */
 export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Registro[]> {
+  if (op.tipo === 'lote') return aplicarLote(op, u, db)
   const previo = await db.get(op.id)
   const firma = { at: op.at, autor: u.id }
 
@@ -89,6 +92,21 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
   else if (previo && !previo.borrado && clase === 'medida') datos = unirMedida(previo.datos as Medida, datos as Medida)
   else if (previo && previo.at > op.at) return [] // había una escritura posterior
   return [{ clase, id, atletaId, datos, ...firma, at: Math.max(op.at, previo?.at ?? 0) } as Registro]
+}
+
+/** Varias a la vez, o ninguna. Cada una ve lo que han dejado las anteriores. La misma regla que privado.aplicar_lote. */
+async function aplicarLote(op: Lote, u: Usuario, db: Lector): Promise<Registro[]> {
+  if (u.rol !== 'preparador') throw new Rechazo('Solo el preparador puede decidir')
+  for (const q of op.si) { const r = await db.get(q.id), hay = r && !r.borrado
+    if (q.at === null ? hay : !hay || r!.at !== q.at) throw new Rechazo(q.at === null ? 'Esto ya se ha decidido en otro dispositivo. Revísalo antes de aprobar.' : 'Han cambiado sus datos o su plan mientras decidías. No se ha publicado nada: revisa la propuesta nueva.') }
+  const m = new Map<string, Registro>(), encima: Lector = { get: async (id) => m.get(id) ?? db.get(id), planes: async (a, t) => { const v = (await db.planes(a, t)).filter((r) => !m.has(r.id)); return [...v, ...[...m.values()].filter((r): r is Registro<'plan'> => r.clase === 'plan' && !r.borrado && r.atletaId === a && (r.datos as Plan).tipo === t)] } }
+  for (const q of op.ops) {
+    if (q.tipo === 'mensaje') { if (!q.texto.trim() || q.texto.length > 4000) throw new Rechazo('El mensaje no es válido'); continue }
+    if (q.tipo === 'leidos') continue
+    if (q.atletaId !== op.atletaId) throw new Rechazo('Una decisión es de una sola persona')
+    for (const r of await aplicar(q, u, encima)) m.set(r.id, r)
+  }
+  return [...m.values()]
 }
 
 const contenidoCompleto = (p: Plan) => p.tipo === 'rutina'

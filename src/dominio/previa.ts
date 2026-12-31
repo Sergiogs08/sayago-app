@@ -32,7 +32,7 @@ export function confianza(f: Pick<Informe, 'cobertura'>, x: Pick<Expediente, 'fi
   return { nivel: q.length && n >= 0.75 ? 'alta' : n >= 0.5 ? 'media' : 'baja', falta: q.filter(([ok]) => !ok).map(([, t]) => t) }
 }
 export function previa(x: Expediente, r: Revision, ej: Ejercicios, al: Alimentos, ref = hoy()): Previa {
-  const f = informe(x, ej, al, [sumar(r.semana, 7), ref].sort()[0]!), { nivel, falta } = confianza(f, x), mol = molestia(r.molestias), vivas = f.senales.filter((s) => !s.hasta), alerta = vivas.filter((s) => s.tono === 'alerta'), mira = vivas.filter((s) => s.tono === 'mira')
+  const f = informe(x, ej, al, [sumar(r.semana, 13), ref].sort()[0]! /* recién enviada se lee con los datos de hoy, los mismos con los que se decide */), { nivel, falta } = confianza(f, x), mol = molestia(r.molestias), vivas = f.senales.filter((s) => !s.hasta), alerta = vivas.filter((s) => s.tono === 'alerta'), mira = vivas.filter((s) => s.tono === 'mira')
   const v: Veredicto = mol || alerta.some((s) => SALUD.has(s.id)) || alerta.length > 1 ? 'atencion'
     : f.estado === 'sin-datos' ? 'insuficiente'
       : alerta.length || f.propuestas.some((p) => AJUSTA.has(p.id)) ? 'ajuste'

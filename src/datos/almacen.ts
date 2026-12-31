@@ -8,7 +8,7 @@ import { DESDE } from '../dominio/consentimiento.ts'
 import { bajar, esCorte, guardarDelChat, llamar, quitarEnvios, servidor, subirEnvio, subirPorPartes, urlEnvio } from './servidor.ts'
 import { pendientes, separar, type Aparte, type Pendiente } from '../dominio/pendientes.ts'
 import { hoy, iso } from '../dominio/fechas.ts'
-import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, Mensaje, Operacion, Plan, Plantilla, Registro, Usuario, VideoPropio } from '../dominio/tipos.ts'
+import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, EnLote, Flujo, Lote, Mensaje, Operacion, Plan, Plantilla, Registro, Regla, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
 /** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
@@ -30,9 +30,9 @@ export const nuevoId = () => crypto.randomUUID()
 /** El contenido sin lo que cambia en cada intento: identificadores e instantes */
 export const huella = (d: unknown) => JSON.stringify(d).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '#').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, '@').replace(/\b\d{13}\b/g, '@')
 
-type EnCola = Operacion & { n: number }
+type EnCola = Operacion & { n: number; /** de una decisión, para devolverla si el servidor no la acepta: su borrador y lo que se dio por leído. No se envía. */ local?: { borrador?: [string, string] | undefined; leidos: string[] } }
 type FilaMensaje = { id: string; atleta_id: string; autor_id: string; texto: string; creado: string; leido: string | null; adjunto?: Adjunto | null; editado?: string | null }
-type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string; /** lo que hay de verdad en el servidor; sin definir si aún no sabe decirlo */ hay?: Registro | null }[]; atletas: Cliente[] }
+type Respuesta = { cambios: Registro[]; seq: number; mas: boolean; rechazadas: { opId: string; id: string; motivo: string; /** lo que hay de verdad en el servidor; sin definir si aún no sabe decirlo */ hay?: Registro | null | /** de una decisión, lo de cada cosa que llevaba */ { id: string; hay: Registro | null }[] }[]; atletas: Cliente[] }
 
 /** El servidor ha entendido la petición y no la acepta: repetirla daría lo mismo. Un corte, una sesión caducada o una base saturada no son esto. */
 const noAdmitido = (e: unknown) => /^(22|23|42501|P0001)/.test((e as { code?: string }).code ?? '')
@@ -183,6 +183,22 @@ export class Almacen {
     })
     this.turno = p
     return p
+  }
+  /** Una decisión entera en una sola escritura: planes, respuesta, nota, mensaje y leídos. Si algo no vale, no entra nada; y si el servidor no la acepta, vuelve todo a como estaba, con lo escrito a salvo. */
+  decidir(atletaId: string, ops: EnLote[], si: Lote['si'], borrador?: [clave: string, valor: string]): Promise<boolean> {
+    const id = nuevoId(), at = Date.now(), op: Lote = { opId: id, tipo: 'lote', id, atletaId, at, ops: ops.map((q) => 'opId' in q ? { ...q, at } : q), si, visto: this.seq }, p = this.turno.then(async () => {
+      try {
+        const rs = await aplicar(op, this.usuario, this.lector), hasta = ops.find((q) => q.tipo === 'leidos'), manda = this.modo === 'servidor', leidos = hasta ? [...this.mensajes.values()].filter((m) => m.atletaId === atletaId && m.autorId !== this.usuario.id && !m.leido && m.creado <= (hasta as { hasta: string }).hasta) : []
+        const nuevos: Mensaje[] = [...leidos.map((m) => ({ ...m, leido: new Date(at).toISOString() })), ...ops.flatMap((q): Mensaje[] => q.tipo === 'mensaje' ? [{ id: q.id, atletaId, autorId: this.usuario.id, texto: q.texto.trim(), creado: new Date(at).toISOString(), leido: null, ...(manda && { pendiente: true, lote: id }) }] : [])]
+        const t = this.db.transaction(['registros', 'cola', 'mensajes'], 'readwrite'), antes = rs.map((r) => [r.id, this.registros.get(r.id)] as const), charla = nuevos.map((m) => [m.id, this.mensajes.get(m.id)] as const)
+        for (const r of rs) { this.poner(r); t.objectStore('registros').put(r) } for (const m of nuevos) { this.mensajes.set(m.id, m); t.objectStore('mensajes').put(m) }
+        if (manda) t.objectStore('cola').add({ ...op, local: { borrador, leidos: leidos.map((m) => m.id) } })
+        const fin = hecho(t); t.commit?.()
+        try { await fin } catch (e) { for (const [k, r] of antes) if (r) this.poner(r); else this.olvidar(k); for (const [k, m] of charla) if (m) this.mensajes.set(k, m); else this.mensajes.delete(k); throw e }
+        if (manda) this.pendientes++; this.emitir(); if (manda) void this.sincronizar(); return true
+      } catch (e) { this.avisar(e instanceof Rechazo ? e.message : 'No se ha podido guardar en este dispositivo. Comprueba el espacio libre.'); return false }
+    })
+    this.turno = p; return p
   }
   private recien = new Map<string, { id: string; en: number }>()
   /** Un doble toque crea dos veces lo mismo con otro número: igual clase, persona y contenido en menos de un segundo. La segunda no entra. */
@@ -387,7 +403,7 @@ export class Almacen {
   }
   private async sincronizarMensajes() {
     if (!this.consiente) return
-    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente && !q.adjunto && !q.fallo).sort((a, b) => a.creado.localeCompare(b.creado))) {
+    for (const m of [...this.mensajes.values()].filter((q) => q.pendiente && !q.adjunto && !q.fallo && !q.lote).sort((a, b) => a.creado.localeCompare(b.creado))) {
       // Uno que el servidor no admite se queda marcado, con su motivo: no puede frenar a los demás ni a la conversación
       try { await llamar('enviar_mensaje', { id: m.id, atleta: m.atletaId, texto: m.texto }) } catch (e) { if (!noAdmitido(e)) throw e; await this.ponerMensajes([{ ...m, fallo: 'No se ha podido enviar.' }]); continue }
       const { pendiente: _p, ...q } = this.mensajes.get(m.id)!; await this.ponerMensajes([q])
@@ -424,7 +440,7 @@ export class Almacen {
       if (!session) { this.conexion = 'error'; this.emitir(); this.alCaducar(); return }
       for (let mas = true; mas && !this.cerrado;) {
         const cola = (await pedir(this.db.transaction('cola').objectStore('cola').getAll(null, 100))) as EnCola[]
-        const d = await llamar<Respuesta>('sincronizar', { desde: this.seq, operaciones: cola.map(({ n: _n, ...o }) => o) })
+        const d = await llamar<Respuesta>('sincronizar', { desde: this.seq, operaciones: cola.map(({ n: _n, local: _l, ...o }) => o) })
         if (this.cerrado) return
         this.rechazos += d.rechazadas.length // antes de vaciar la cola: quien espera la confirmación tiene que verlo
         await (this.turno = this.turno.then(() => this.incorporar(d, cola)))
@@ -445,9 +461,16 @@ export class Almacen {
     const quitar = (id: string) => { this.olvidar(id); rs.delete(id) }
     for (const o of cola) cs.delete(o.n)
     // Lo rechazado se deshace: vuelve lo que hay en el servidor. Si no lo dice, se olvida aquí y se vuelve a pedir todo.
-    for (const x of d.rechazadas) quitar(x.id)
-    const desdeCero = this.seq === 0; this.seq = d.rechazadas.some((x) => x.hay === undefined) ? 0 : d.seq
-    for (const c of [...d.rechazadas.flatMap((x) => x.hay ? [x.hay] : []), ...d.cambios]) {
+    for (const x of d.rechazadas) if (Array.isArray(x.hay)) x.hay.forEach((q) => quitar(q.id)); else quitar(x.id)
+    // Las decisiones que han entrado sueltan su mensaje; las que no, se deshacen enteras y lo escrito vuelve a su borrador
+    const mal = new Set(d.rechazadas.map((x) => x.opId)), ms = t.objectStore('mensajes')
+    for (const o of cola) if (o.tipo === 'lote') {
+      const no = mal.has(o.opId)
+      for (const q of o.ops) if (q.tipo === 'mensaje') { const { pendiente: _p, lote: _t, ...m } = this.mensajes.get(q.id) ?? {} as Mensaje; if (no) { this.mensajes.delete(q.id); ms.delete(q.id) } else if (m.id) { this.mensajes.set(q.id, m as Mensaje); ms.put(m) } }
+      if (no) { for (const k of o.local?.leidos ?? []) { const m = this.mensajes.get(k); if (m) { const v = { ...m, leido: null }; this.mensajes.set(k, v); ms.put(v) } } if (o.local?.borrador) t.objectStore('meta').put(o.local.borrador[1], 'revision:' + this.usuario.id + ':' + o.local.borrador[0]) }
+    }
+    const desdeCero = this.seq === 0; /* aprobar cambia también el plan de antes, y de ese no dicen nada */ this.seq = d.rechazadas.some((x) => x.hay === undefined || cola.some((o) => o.opId === x.opId && o.tipo === 'aprobar')) ? 0 : d.seq
+    for (const c of [...d.rechazadas.flatMap((x) => Array.isArray(x.hay) ? x.hay.flatMap((q) => q.hay ? [q.hay] : []) : x.hay ? [x.hay] : []), ...d.cambios]) {
       const r: Registro = { ...c, at: Number(c.at), seq: Number(c.seq) }
       try { if (!r.borrado) validar(r.clase, r.datos); this.poner(r); rs.put(r) } catch { console.warn('Registro ignorado', r.clase) }
     }
@@ -488,6 +511,9 @@ export class Almacen {
   get ejercicios(): Ejercicios { return this.memoComun('ej', () => new Map([...EJERCICIOS, ...ESPECIFICOS, ...(this.deClase('ejercicio') as Ejercicio[])].map((e) => [e.id, e]))) }
   get alimentos(): Alimentos { return this.memoComun('al', () => new Map([...ALIMENTOS, ...ALIMENTOS_MAS, ...(this.deClase('alimento') as Alimento[])].map((e) => [e.id, e]))) }
   videoPropio(id: string): VideoPropio | undefined { return this.memoComun('vp', () => new Map((this.deClase('video') as VideoPropio[]).map((v) => [v.ejercicioId, v]))).get(id) }
+  /** Lo que el preparador ha fijado para que se tenga en cuenta al proponer */
+  get reglas(): (Regla & { id: string })[] { return this.memoComun('rg', () => this.comunes('regla').map((r) => ({ ...(r.datos as Regla), id: r.id })).sort((a, b) => a.creada.localeCompare(b.creada))) }
+  get flujos(): (Flujo & { id: string })[] { return this.memoComun('fl', () => this.comunes('flujo').map((r) => ({ ...(r.datos as Flujo), id: r.id }))) }
   get plantillas(): (Plantilla & { id: string })[] { return this.memoComun('pl', () => this.comunes('plantilla').map((r) => ({ ...(r.datos as Plantilla), id: r.id })).sort((a, b) => a.nombre.localeCompare(b.nombre))) }
   expediente(id: string): Expediente | null {
     const dia = hoy(), f = this.fichas.get(id); if (f?.dia === dia) return f.x

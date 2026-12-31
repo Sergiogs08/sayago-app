@@ -121,7 +121,7 @@ export interface Objetivo { tipo: 'peso' | 'marca' | 'libre'; titulo: string; me
 /** Vídeo propio del preparador que sustituye al de la biblioteca. `ruta` en el almacén privado. */
 export interface VideoPropio { ejercicioId: string; ruta: string; at: string }
 export interface Adjunto { tipo: 'video' | 'foto' | 'audio'; ruta: string; /** miniatura en data URI */ mini?: string; ancho?: number; alto?: number; dur?: number; /** ejercicio y lugar de la rutina que se ha grabado */ ejercicioId?: string; itemId?: string; /** cómo se llama el ejercicio y qué serie es */ titulo?: string; detalle?: string; borrado?: boolean }
-export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; editado?: string | null; adjunto?: Adjunto; /** por qué no se pudo enviar */ fallo?: string; /** aún en este dispositivo */ pendiente?: boolean; leidoPendiente?: boolean }
+export interface Mensaje { id: string; atletaId: string; autorId: string; texto: string; creado: string; leido: string | null; editado?: string | null; adjunto?: Adjunto; /** por qué no se pudo enviar */ fallo?: string; /** aún en este dispositivo */ pendiente?: boolean; /** sale con una decisión, no por su cuenta */ lote?: string; leidoPendiente?: boolean }
 /** Tiempo sin entrenar que se avisa: lo apunta el atleta o su preparador. Las dos fechas entran. */
 export interface Pausa { desde: string; hasta: string; motivo: 'vacaciones' | 'enfermedad' | 'lesion' | 'otro'; nota?: string; creada: string }
 /** Ingrediente o parte de una comida guardada: lleva sus valores por 100 g, así no depende de que el alimento siga existiendo */
@@ -194,7 +194,7 @@ export interface Contenidos {
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento
   actividad: Actividad; marca: Marca; convocatoria: Convocatoria; referencia: Referencia; temporada: Temporada; ajuste: Ajuste; autorizacion: Autorizacion
-  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; pausa: Pausa; despensa: Despensa; excepcion: Excepcion; reconocimiento: Reconocimiento; vitrina: Vitrina
+  tarea: Tarea; cumplida: Cumplida; objetivo: Objetivo; video: VideoPropio; medida: Medida; inicial: Inicial; plantilla: Plantilla; regla: Regla; flujo: Flujo; pausa: Pausa; despensa: Despensa; excepcion: Excepcion; reconocimiento: Reconocimiento; vitrina: Vitrina
 }
 export type Clase = keyof Contenidos
 export interface Registro<K extends Clase = Clase> {
@@ -206,3 +206,12 @@ export type Operacion =
   | { opId: string; tipo: 'borrar'; clase: Clase; id: string; atletaId: string | null; at: number }
   | { opId: string; tipo: 'aprobar'; id: string; atletaId: string | null; at: number }
   | { opId: string; tipo: 'descartar'; id: string; atletaId: string | null; at: number }
+  | Lote
+/** Una decisión entera: plan, respuesta, nota, mensaje y leídos. O entra todo o no entra nada. `si` es lo que se tenía delante al decidir (sin `at`, no existía) y `visto`, lo último suyo que había llegado: si algo de eso cambia, no se publica. */
+export interface Lote { opId: string; tipo: 'lote'; id: string; atletaId: string; at: number; ops: EnLote[]; si: { id: string; at: number | null }[]; visto: number }
+export type EnLote = Exclude<Operacion, Lote> | { tipo: 'mensaje'; id: string; texto: string } | { tipo: 'leidos'; hasta: string }
+
+/** Una regla del preparador: lo que quiere que se tenga en cuenta al proponer. Solo la ve él, la edita y la borra cuando quiere. */
+export interface Regla { que: 'mitad' | 'tope' | 'suelo' | 'proteina' | 'plazo' | 'sin' | 'pasos' | 'saludo' | 'cierre' | 'texto'; /** a qué propuesta se refiere, si es de una */ de?: string; n?: number; t?: string; activa: boolean; creada: string; /** la app la propuso al ver lo que decide y él la aceptó */ vista?: string }
+/** Un aviso administrativo preparado. Apagado mientras no lo encienda él; `solo` deja que salga sin que lo mire uno a uno. */
+export interface Flujo { que: 'cuestionario' | 'revision' | 'registros' | 'vence' | 'renovar' | 'cobro' | 'tras'; activo: boolean; solo: boolean; dias: number; desde: string; hasta: string; texto: string; /** cuándo dio permiso para que salga solo */ autorizado?: string }
