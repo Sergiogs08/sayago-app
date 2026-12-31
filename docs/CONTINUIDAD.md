@@ -96,7 +96,7 @@ Rutina: días, ejercicios y pauta por semanas dentro de un bloque. Un plan aprob
 
 ## 20. Automatizaciones
 
-Radar ordenado por urgencia; propuesta y mensaje por revisión; primer plan desde el cuestionario; relevo de la rutina y la dieta diez días antes, como borrador, con lo que justifican sus registros; reglas propias; aprobar varios; recordatorios de alta preparados. **Todo queda pendiente de aprobación. Los avisos y envíos automáticos nacen apagados.**
+Radar ordenado por urgencia; propuesta y mensaje por revisión; primer plan desde el cuestionario; bloque siguiente de la rutina ya propuesto 14 días antes en *Decidir*, con lo que justifican sus registros (no se guarda ningún borrador hasta que se pulsa: guardarlo solo creaba planes duplicados); dietas que caducan, a un botón en *Planificar*; reglas propias; aprobar varios; recordatorios de alta preparados. **Todo queda pendiente de aprobación. Los avisos y envíos automáticos nacen apagados.**
 
 ## 21-22. Salud, Android e iOS
 

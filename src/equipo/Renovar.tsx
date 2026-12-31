@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { nuevoId, useDatos } from '../datos/almacen.ts'
 import { corta, hoy } from '../dominio/fechas.ts'
 import { borradorDe, idRelevo, porRenovar } from '../dominio/renovar.ts'
@@ -18,11 +18,4 @@ export function Renovar() {
       <ul className="lista renovar-lista">{ps.map((p) => <li key={p.plan.id}><label className="marcar"><input type="checkbox" checked={!no.includes(p.plan.id)} onChange={(e) => quita(e.target.checked ? no.filter((q) => q !== p.plan.id) : [...no, p.plan.id])} /><i /><span className="crece"><b>{p.x.ficha.nombre}</b><span className="suave chica">{p.tipo === 'rutina' ? 'Rutina' : 'Dieta'}. {p.fin < hoy() ? 'Acabó' : 'Acaba'} el {corta(p.fin)}</span><span className="chica">Del {corta(p.desde)} al {corta(p.hasta)}</span></span></label></li>)}</ul>
       <button type="button" className="boton principal lleno" disabled={!n || ocupado} onClick={() => void crea()}>{n ? n === 1 ? 'Crear un borrador' : `Crear ${n} borradores` : 'Elige al menos uno'}</button></div></Dialogo>}
   </section>
-}
-
-/** Con diez días por delante, el borrador del siguiente ya está hecho cuando se abre el Radar. Uno por plan aunque haya dos dispositivos, y si se descarta no vuelve. Nadie ve nada hasta que se apruebe. */
-export function PreparaRelevos() {
-  const d = useDatos(), al = d.modo === 'servidor' && d.conexion === 'al-dia'
-  useEffect(() => { if (!al) return; const h = setTimeout(() => void (async () => { for (const p of porRenovar(d.atletas, hoy(), 10)) if (!p.x.planes.some((q) => q.id === idRelevo(p))) await d.guardar('plan', idRelevo(p), p.x.id, borradorDe(p, new Date().toISOString(), d.ejercicios)) })(), 1500); return () => clearTimeout(h) }, [al, d])
-  return null
 }

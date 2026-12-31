@@ -19,8 +19,8 @@ export function Siguiente() {
   useEffect(() => { const n = new Set(todo.map((p) => p.id)); if (dentro && [...antes.current].some((q) => !n.has(q))) ponVer(true); antes.current = n }, [ids]) // eslint-disable-line
   // al salir a la lista o entrar en otra pantalla ya ha cumplido
   useEffect(() => { ponVer(false) }, [ruta, busca])
-  // la revisión lleva su propio «Siguiente» junto a la respuesta
-  if (enJornada || !ver || !dentro || ruta.includes('/revision/') || ruta === '/equipo/revisar' || ruta === '/equipo/jornada') return null
+  // la revisión y la decisión llevan su propio «Siguiente» junto al botón: encima lo taparía
+  if (enJornada || !ver || !dentro || ruta.includes('/revision/') || ruta.endsWith('/decidir') || ruta === '/equipo/revisar' || ruta === '/equipo/jornada') return null
   const p = siguiente(ps, todo, quien), suyo = p && p.atletaId === quien, n = new Set(todo.map((q) => q.atletaId)).size
   return <div className="siguiente" role="status">{p ? <><Link href={p.ir} className="fila-boton"><span className="crece"><span className="suave chica">{suyo ? 'De la misma persona' : n === 1 ? 'Solo queda una persona' : `Quedan ${n} personas. La siguiente`}</span><br /><b>{p.quien}.</b> {p.que}</span><Trazo n="delante" /></Link></> : <Link href="/equipo" className="fila-boton"><span className="crece"><b>Todo resuelto.</b><br /><span className="suave chica">Nadie está esperando nada de ti.</span></span><Trazo n="delante" /></Link>}</div>
 }
