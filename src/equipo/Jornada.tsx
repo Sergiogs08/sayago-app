@@ -32,6 +32,14 @@ export function Pulso() {
   useEffect(() => { const f = () => { toque.current = Date.now() }, es = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'pointermove'] as const; for (const e of es) addEventListener(e, f, { passive: true }); return () => { for (const e of es) removeEventListener(e, f) } }, [])
   // con la app detrás, o si nadie toca nada en minuto y medio, no se está trabajando en esto
   useEffect(() => { if (!suyo) return; const h = setInterval(() => { const q = laJornada(); if (q?.en && !document.hidden && Date.now() - toque.current < 9e4) ponJornada({ ...q, seg: { ...q.seg, [q.en]: (q.seg[q.en] ?? 0) + 1 } }, true) }, 1000); return () => clearInterval(h) }, [suyo])
+  const cola = useRef(vivos); cola.current = vivos
+  // decidir desde el Radar también es trabajo: cuenta mientras se toca el caso, no por tenerlo delante
+  useEffect(() => {
+    if (ruta !== '/equipo') return; let ult = 0, id: string | null = null
+    const f = (e: Event) => { const c = (e.target as Element | null)?.closest?.('.panel-caso'); if (c) { ult = Date.now(); id = c.getAttribute('data-id') } }, es = ['pointerdown', 'pointermove', 'keydown', 'wheel'] as const; for (const e of es) addEventListener(e, f, { passive: true })
+    const h = setInterval(() => { const h0 = laJornada(), en = id, q = h0?.dia === dia && h0.de === yo ? h0 : nueva(dia, yo, cola.current); if (en && !document.hidden && Date.now() - ult < 3e4) ponJornada({ ...q, seg: { ...q.seg, [en]: (q.seg[en] ?? 0) + 1 } }, true) }, 1000)
+    return () => { clearInterval(h); for (const e of es) removeEventListener(e, f) }
+  }, [ruta, dia, yo])
   return null
 }
 

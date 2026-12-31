@@ -33,4 +33,9 @@ await enCada('compra', async ({ p, foto }) => {
   await c.getByRole('button', { name: /Apuntar lo que ya tengo/ }).click(); await c.getByLabel(/^Patata: gramos/).fill('300'); await foto('compra-casa'); await c.getByRole('button', { name: 'Listo' }).click(); await cosa('Patata').getByText(/Descontado lo que tienes/).waitFor(); assert.ok(await cuanto('Patata') <= entera - 250)
   await p.reload(); await cosa('Patata').getByText(/Descontado lo que tienes/).waitFor(); await c.getByRole('button', { name: 'Fechas' }).click(); await c.getByLabel('Desde').first().waitFor()
 }, { tres: false })
+// decidir en el Radar, sin abrir la jornada, también cuenta su tiempo
+await enCada('tiempo-radar', async ({ p }) => {
+  await p.goto(URL_); await p.getByText('Entrar como preparador').click(); await p.locator('.panel-caso').waitFor(); const seg = () => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('sayago-jornada') ?? '{"seg":{}}').seg).reduce((a, b) => a + b, 0)); await p.waitForTimeout(2200); assert.equal(await seg(), 0, 'tenerlo delante no cuenta')
+  await p.locator('.panel-caso .tanda-lee').first().hover(); await p.waitForFunction(() => Object.values(JSON.parse(localStorage.getItem('sayago-jornada') ?? '{"seg":{}}').seg).some((n) => n >= 2))
+}, { tres: false, tamanos: [[1440, 900]].filter(([w]) => !process.env.ANCHO || process.env.ANCHO === String(w)) })
 await fin()
