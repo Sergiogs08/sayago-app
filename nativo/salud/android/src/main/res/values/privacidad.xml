@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por nativo/salud/textos.ts. No se edita a mano. -->
+<resources>
+    <string-array name="sayago_salud_privacidad" translatable="false">
+        <item>Qué se lee</item>
+        <item>Solo lo que marques abajo. Se guarda un resumen por día, nunca lecturas sueltas ni dónde has estado. La app no escribe nada en Apple Salud ni en Health Connect.</item>
+        <item>Para qué</item>
+        <item>Para que no tengas que apuntarlo y para que tu plan se ajuste a lo que haces de verdad. No sirve para diagnosticar nada.</item>
+        <item>Quién lo ve</item>
+        <item>Tú. Tu preparador, solo si lo aceptas abajo. Nadie más: ni publicidad, ni terceros, ni servicios de inteligencia artificial.</item>
+        <item>Durante cuánto</item>
+        <item>13 meses, para poder comparar con el año anterior. Después se borra solo. Puedes borrarlo antes cuando quieras.</item>
+        <item>Si cambias de idea</item>
+        <item>Aquí mismo quitas un dato, dejas de compartirlo con tu preparador, desconectas el móvil o borras lo recogido.</item>
+    </string-array>
+</resources>

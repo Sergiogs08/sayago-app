@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SAYAGO</string>
+    <string name="title_activity_main">SAYAGO</string>
+    <string name="package_name">com.sayago.app</string>
+    <string name="custom_url_scheme">com.sayago.app</string>
+</resources>
