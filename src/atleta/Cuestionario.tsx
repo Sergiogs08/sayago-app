@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
 import { DIAS, hoy } from '../dominio/fechas.ts'
-import { BUSCA, GRUPOS_M, type Busca } from '../dominio/borrador.ts'
+import { BUSCA, GRUPOS_M, type Busca } from '../dominio/busca.ts'
 import type { Grupo, Inicial } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Fecha, Lamina, Numero, Segmento } from '../ui/piezas.tsx'

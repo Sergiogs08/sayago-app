@@ -399,3 +399,17 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Con la app cerrada manda una llave propia,** no la sesión. Solo sirve para subir resúmenes de esa persona, y en el servidor está su huella.
 - **No va en las copias de seguridad.** Vuelve a salir del móvil, y lo borrado tiene que quedar borrado.
 - **Compartir caduca al cambiar de preparador.** El nuevo no hereda el permiso.
+
+## Fase de lanzamiento (31/12/2026, candidata)
+
+- **La candidata vive en la rama de trabajo.** Ni web ni migraciones en la base real hasta el visto bueno de Sergio: la autorización anterior era para otro encargo y pidió ver la identidad antes.
+- **Contraseña provisional:** la obliga a cambiar el servidor, no la pantalla. Sin cambiarla no se lee ni se escribe nada; sin conexión se sigue con lo que hay en el móvil.
+- **Radar:** la decisión se toma dentro, al lado de la cola. «Listos» exige un cambio completo, sin molestias ni preguntas pendientes, y abre la propuesta, no la rutina.
+- **Aprobar varios:** solo cambios del mismo tipo, nada marcado de entrada, con lo que recibe cada uno a la vista. Cada decisión se guarda por separado: si una falla, las demás no.
+- **Primer plan desde el cuestionario:** reglas fijas, sin IA y en el dispositivo. Lo que falta se pide. Con mareos, dolor en el pecho, embarazo, diabetes, enfermedad renal o un trastorno de la comida no hay borrador: lo hace el preparador. Una lesión no lo impide, pero aparta lo que más carga esa zona y obliga a leerla.
+- **Energía de partida:** Mifflin-St Jeor, actividad y entrenos. Se dice que puede fallar un 15 % y nunca baja del gasto en reposo ni del mínimo del preparador.
+- **Criterios:** seis preguntas que guardan reglas normales. La primera opción es siempre lo que hace la app sin reglas, y volver a ella apaga la regla.
+- **Compra:** por defecto, la semana del menú, la misma que se ve en «Semana», sin los días pasados. Lo tachado va en gramos: si el menú pide más, vuelve a salir.
+- **Progreso con pocos datos:** no se dibuja nada que no se sostenga. Se dice qué hay, qué viene y cuánto falta, con los mismos mínimos que usan los análisis.
+- **Barra inferior:** apoyada en el borde y opaca. Flotante era más vistosa, pero dejaba ver texto por detrás.
+- **Identidad:** `docs/IDENTIDAD.md`.

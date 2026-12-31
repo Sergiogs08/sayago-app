@@ -8,6 +8,17 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 - Base real: 21 migraciones registradas. Las dos últimas, `decidir` (`20270101000001_decidir.sql`) y `salud` (`20270102000001_salud.sql`), aplicadas el 31/12/2026 con permiso de Sergio. No repetir. Sus funciones tienen la misma huella que en la base de pruebas, y los 186 registros y 29 mensajes no cambiaron. Copias previas en los esquemas `respaldo_20261231` y `respaldo_20261231b`: llevan datos de salud, hay que borrarlas cuando la versión esté asentada.
 - Copia previa dentro de la base: esquema `respaldo_20261230`, sin acceso desde la app. Lleva datos de salud: borrarla, junto con `respaldo_20261229`, cuando la versión esté asentada.
 
+## Candidata pendiente (31/12/2026): qué falta para publicarla
+
+Está en `claude/inspiring-darwin-8nmq92`. Orden, cuando Sergio diga que sí:
+
+1. **Primero la web.** La versión publicada no sabe enseñar la pantalla de contraseña: si la migración entra antes, quien siga con la provisional vería un error sin salida.
+2. **Copia previa** en un esquema `respaldo_AAAAMMDD`, como en las anteriores.
+3. **Migración** `supabase/migrations/20270103000001_clave_obligada.sql`. Solo cambia funciones y permisos: no toca datos. Vuelta atrás probada: `supabase/reversion/20270103_clave_obligada.sql`.
+4. Al entrar, a quien siga con la contraseña provisional se le pide una suya. El 31/12/2026 eran la cuenta del preparador y cinco de los seis atletas. Conviene avisarles antes.
+
+La identidad nueva va en la misma web. Para publicarla sin ella: `MARCA = 'encaje'` y `node tools/icono.mjs` (`docs/IDENTIDAD.md`).
+
 ## 1. La migración de «Ver juntos» (ya aplicada)
 
 Comprobado en la base real: las dos reglas existen, sin sesión no se puede usar y un canal con otro nombre se rechaza.

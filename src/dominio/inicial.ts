@@ -1,5 +1,5 @@
 import { corta, DIAS, num } from './fechas.ts'
-import { BUSCA, GRUPOS_M } from './borrador.ts'
+import { BUSCA, GRUPOS_M } from './busca.ts'
 import type { Inicial } from './tipos.ts'
 
 const EXP = { nada: 'Empieza ahora', menos1: 'Menos de un año', de1a3: 'De uno a tres años', mas3: 'Más de tres años' } as const, LUGAR = { gimnasio: 'Gimnasio', casa: 'En casa', ambos: 'Gimnasio y casa' } as const

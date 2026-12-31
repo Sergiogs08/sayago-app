@@ -1,5 +1,6 @@
 import type { Alimentos, Ejercicios, Expediente } from './analisis.ts'
 import { macrosDia } from './analisis.ts'
+import { BUSCA, buscaDe, GRUPOS_M, type Busca } from './busca.ts'
 import { conBloque, conSemanas, finBloque, pautaDescarga } from './bloque.ts'
 import { llano } from './buscar.ts'
 import { vetos } from './completar.ts'
@@ -7,7 +8,7 @@ import { equivalente } from './compra.ts'
 import { DIAS, lunes, num, sumar } from './fechas.ts'
 import { serio } from './preguntas.ts'
 import type { PautaSesion, SesionDeporte } from './deporte/tipos.ts'
-import type { Alimento, Atleta, Comida, Dieta, Ejercicio, Fase, Grupo, Inicial, ItemDieta, ItemRutina, Musculo, PautaSemana, Regla, Rutina, TipoDia } from './tipos.ts'
+import type { Alimento, Atleta, Comida, Dieta, Ejercicio, Fase, Grupo, Inicial, ItemDieta, ItemRutina, PautaSemana, Regla, Rutina, TipoDia } from './tipos.ts'
 
 /* Del cuestionario al primer plan. Son plantillas y cuentas de siempre, elegidas con lo que ha respondido: no hay nada adivinado.
    Lo que falta se dice y no se rellena; lo delicado se aparta y lo decide el preparador. El resultado es un borrador: el atleta no ve nada. */
@@ -15,16 +16,6 @@ import type { Alimento, Atleta, Comida, Dieta, Ejercicio, Fase, Grupo, Inicial, 
 export interface Hecho<C> { contenido: C; /** último día, si caduca */ hasta?: string; /** de qué respuesta sale cada decisión */ porque: string[]; /** lo que hay que mirar antes de aprobar */ ojo: string[] }
 export interface NoHay { falta: string[] }
 export const hecho = <C,>(q: Hecho<C> | NoHay): q is Hecho<C> => 'contenido' in q
-export type Busca = NonNullable<Inicial['busca']>
-export const BUSCA: Record<Busca, string> = { perder: 'Perder grasa', ganar: 'Ganar músculo', mantener: 'Mantenerme y estar en forma', fuerza: 'Ganar fuerza', oposicion: 'Preparar una oposición' }
-export const GRUPOS_M: Record<Grupo, { t: string; m: Musculo[] }> = { pecho: { t: 'Pecho', m: ['pecho_superior', 'pecho_medio'] }, espalda: { t: 'Espalda', m: ['dorsal', 'trapecio_medio'] }, hombro: { t: 'Hombro', m: ['deltoides_lateral', 'deltoides_anterior', 'deltoides_posterior'] }, brazo: { t: 'Brazo', m: ['biceps', 'triceps', 'braquial'] }, pierna: { t: 'Pierna', m: ['cuadriceps', 'isquios', 'gemelos'] }, gluteo: { t: 'Glúteo', m: ['gluteo_mayor', 'gluteo_medio'] } }
-/** Si no lo ha elegido, se lee de sus palabras; y si tampoco, se pregunta */
-export function buscaDe(i: Inicial): Busca | null {
-  if (i.busca) return i.busca
-  const t = llano(i.meta ?? '')
-  return /oposicion|bombero|policia|guardia civil|militar|ejercito/.test(t) ? 'oposicion' : /perder|adelgaz|bajar (de )?peso|grasa|definir|definicion|secar|quitarme/.test(t) ? 'perder' : /fuerza|levantar mas|powerlift/.test(t) ? 'fuerza' : /ganar|volumen|masa|musculo|crecer|hipertrofia|mejorar (la |el )?(espalda|pecho|hombro|brazo|pierna|gluteo)/.test(t) ? 'ganar' : /manten|en forma|salud|sentirme/.test(t) ? 'mantener' : null
-}
-
 // ——— La ficha ———
 const FASE: Record<Busca, Fase> = { perder: 'definición', ganar: 'volumen', mantener: 'mantenimiento', fuerza: 'volumen', oposicion: 'preparación' }, RITMO: Record<Busca, [number, number]> = { perder: [-0.8, -0.4], ganar: [0.1, 0.3], mantener: [-0.2, 0.2], fuerza: [0, 0.25], oposicion: [-0.2, 0.2] }
 /** Fase, ritmo y pasos de partida, para que el seguimiento compare con algo. Solo toca lo que estaba sin personalizar. */
