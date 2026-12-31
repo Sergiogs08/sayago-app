@@ -26,6 +26,6 @@ await enCada('nutricion', async ({ p, foto }) => {
   // Completar: propone, se quita algo que no apetece y se deja previsto; no apunta nada por su cuenta
   const pr = await p.getByText(/^Previsto/).count(); await boton('Completar lo que falta').click(); const nom = () => D.locator('.fila-mas b').allInnerTexts(), a1 = await nom(); assert.ok(a1.length >= 1 && a1.length <= 4, String(a1)); await foto('nutri-completar'); await boton('Otra idea').click(); assert.notDeepEqual(await nom(), a1); const quita = (await nom())[0]; await boton(`${quita}: hoy no`).click(); assert.ok(!(await nom()).includes(quita)); const cuantas = (await nom()).length; await boton('Dejarlo previsto').click(); await D.waitFor({ state: 'detached' }); assert.equal(await p.getByText(/^Previsto/).count(), pr + cuantas); assert.equal(await cifra(), 0)
   // Lo ve el preparador
-  await salir(); await entrar('Entrar como preparador'); await p.goto(URL_ + 'equipo/a01/dieta'); await p.getByText('3 cosas apuntadas').waitFor(); await p.getByText(/Ha apuntado \d de/).waitFor(); await foto('nutri-coach2')
+  await salir(); await entrar('Entrar como preparador'); await p.goto(URL_ + 'equipo/a01/dieta'); { const c = p.locator('details.pliega', { hasText: 'Lo que ha comido' }); await c.waitFor(); if (await c.getAttribute('open') === null) await c.locator('summary').click() } await p.getByText('3 cosas apuntadas').waitFor(); await p.getByText(/Ha apuntado \d de/).waitFor(); await foto('nutri-coach2')
 }, { tres: false })
 await fin()

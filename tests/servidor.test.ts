@@ -723,3 +723,64 @@ describe('Apple Salud y Health Connect', () => {
     await consiente(beto, ['pasos']); await sinc(beto, [conexion(beto, 'm2'), resumen(beto, 399, { pasos: 7000 }, 'm2'), resumen(beto, 300, { pasos: 7000 }, 'm2')]); await bd.query('select privado.salud_caduca()'); expect((await de(beto, 399))).toMatchObject({ borrado: true, datos: {} }); expect((await de(beto, 300)).borrado).toBe(false)
   })
 })
+
+describe('app privada: invitaciones y uso', () => {
+  const mira = (codigo: string, corto = false, c = nuevo()) => rpc(c, 'mirar_invitacion', { codigo, con_corto: corto }) as Promise<{ estado: string; nombre?: string; corto?: string; caduca?: string }>
+  const invita = (nombre: string) => rpc(coach.c, 'nueva_invitacion', { nombre, ficha: {} }) as Promise<{ id: string; codigo: string }>
+  const crea = (codigo: string, correo: string, clave = CONTRASENA) => rpc(nuevo(), 'crear_cuenta', { codigo, correo, clave }) as Promise<string>
+  const borra = async (correo: string) => { await bd.query('delete from auth.users where email = $1', [correo]) }
+  const fila = async (id: string) => (await bd.query('select * from public.invitaciones where id = $1', [id])).rows[0]
+  let ana: Cuenta, beto: Cuenta; beforeAll(async () => { ana = await alta((await invita('Ada Ficticia')).codigo, 'ada@prueba.test'); beto = await alta((await invita('Blas Ficticio')).codigo, 'blas@prueba.test') })
+  const limpia = () => bd.query('delete from privado.intentos')
+
+  test('abrir el enlace lo deja apuntado, y el código corto sirve para dar de alta una sola vez', async () => {
+    await limpia(); const i = await invita('Eva Ficticia'); expect((await fila(i.id)).abierta).toBeNull()
+    const a = await mira(i.codigo, true); expect(a).toMatchObject({ estado: 'vale', nombre: 'Eva Ficticia', preparador: 'Preparador Prueba' }); expect(a.corto).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/)
+    expect((await fila(i.id)).abierta).not.toBeNull()
+    expect((await mira(a.corto!.toLowerCase().replace('-', ' '))).estado).toBe('vale')
+    // dos a la vez con el largo y el corto: entra uno
+    const r = await Promise.allSettled([crea(a.corto!, 'eva1'), crea(i.codigo, 'eva2')]); expect(r.filter((q) => q.status === 'fulfilled')).toHaveLength(1)
+    expect((await mira(a.corto!)).estado).toBe('usada'); expect((await mira(i.codigo)).estado).toBe('usada')
+    await expect(crea(a.corto!, 'eva3')).rejects.toThrow(/INVITACION/)
+    expect((await bd.query("select raw_user_meta_data m from auth.users where email like 'eva%@sayago.invalid'")).rows).toEqual([{ m: {} }])
+    await borra('eva1@sayago.invalid'); await borra('eva2@sayago.invalid')
+  })
+  test('pedir otro código corto anula el anterior, y uno caducado no vale', async () => {
+    await limpia(); const i = await invita('Fer Ficticio'), a = (await mira(i.codigo, true)).corto!, b = (await mira(i.codigo, true)).corto!; expect(a).not.toBe(b); expect((await mira(a)).estado).toBe('no')
+    await bd.query("update privado.activaciones set caduca = now() - interval '1 minute' where invitacion_id = $1", [i.id]); expect((await mira(b)).estado).toBe('no'); await expect(crea(b, 'fer')).rejects.toThrow(/INVITACION/)
+  })
+  test('renovar cambia el enlace y deja sin valor el de antes y su código corto', async () => {
+    await limpia(); const i = await invita('Gala Ficticia'), corto = (await mira(i.codigo, true)).corto!; await bd.query("update public.invitaciones set caduca = now() - interval '1 day' where id = $1", [i.id]); expect((await mira(i.codigo)).estado).toBe('caducada')
+    await expect(rpc(otro.c, 'renovar_invitacion', { invitacion: i.id })).rejects.toThrow(/renovar/); await expect(rpc(ana.c, 'renovar_invitacion', { invitacion: i.id })).rejects.toThrow()
+    const n = await rpc(coach.c, 'renovar_invitacion', { invitacion: i.id }) as { codigo: string }; expect((await mira(i.codigo)).estado).toBe('no'); expect((await mira(corto)).estado).toBe('no'); expect((await mira(n.codigo)).estado).toBe('vale')
+    await rpc(coach.c, 'anular_invitacion', { invitacion: i.id }); expect((await mira(n.codigo)).estado).toBe('no')
+  })
+  test('«enviada» solo la marca su preparador', async () => {
+    const i = await invita('Hugo Ficticio'); await rpc(otro.c, 'marcar_invitacion', { invitacion: i.id, si: true }); expect((await fila(i.id)).enviada).toBeNull()
+    await rpc(coach.c, 'marcar_invitacion', { invitacion: i.id, si: true }); expect((await fila(i.id)).enviada).not.toBeNull()
+    expect((await otro.c.from('invitaciones').select('id').eq('id', i.id)).data).toEqual([])
+  })
+  test('probar códigos a ciegas se frena, y no se guarda la dirección de nadie', async () => {
+    await limpia(); let ultimo = ''; for (let k = 0; k < 31; k++) ultimo = (await mira('ZZZZ-ZZZZ')).estado; expect(ultimo).toBe('espera')
+    const q = (await bd.query('select quien from privado.intentos')).rows; expect(q).toHaveLength(1); expect(q[0].quien).toHaveLength(32); await limpia()
+  })
+  test('la contraseña no puede ser el usuario', async () => { const i = await invita('Iris Ficticia'); await expect(crea(i.codigo, 'irisficticia', 'IrisFicticia')).rejects.toThrow(/no puede ser tu usuario/) })
+  test('sin sesión, solo se puede mirar una invitación y darse de alta con ella', async () => {
+    for (const [f, a] of [['nueva_invitacion', { nombre: 'X' }], ['renovar_invitacion', { invitacion: randomUUID() }], ['marcar_invitacion', { invitacion: randomUUID(), si: true }], ['latido', { datos: {} }], ['uso_clientes', {}], ['mi_uso', {}], ['olvidar_aparato', { aparato: randomUUID() }]] as const) await expect(rpc(nuevo(), f, a), f).rejects.toThrow()
+    await expect(rpc(ana.c, 'nueva_invitacion', { nombre: 'X' })).rejects.toThrow(/preparador/)
+  })
+  test('el uso: cada cual apunta el suyo, su preparador lo ve y nadie más', async () => {
+    const dispositivo = randomUUID(), datos = { dispositivo, modo: 'instalada', sistema: 'ios', version: 'abc1234', avisos: 'no', pendientes: 2, sinc: true }
+    expect(await rpc(ana.c, 'latido', { datos })).toEqual({ contrato: 1 }); await rpc(ana.c, 'latido', { datos: { ...datos, pendientes: 0, sinc: false, tutorial: true, version: 'def5678' } })
+    const v = (await rpc(coach.c, 'uso_clientes') as { id: string; tutorial: string | null; aparatos: { dispositivo: string; version: string; pendientes: number; sinc: string | null }[]; invitacion: { usada: string } | null }[]), a = v.find((q) => q.id === ana.id)!, b = v.find((q) => q.id === beto.id)!
+    expect(a.aparatos).toHaveLength(1); expect(a.aparatos[0]).toMatchObject({ dispositivo, version: 'def5678', pendientes: 0 }); expect(a.aparatos[0]!.sinc).not.toBeNull(); expect(a.tutorial).not.toBeNull(); expect(a.invitacion?.usada).toBeTruthy()
+    expect(b.aparatos).toEqual([]); expect(b.tutorial).toBeNull() // no se sabe: no es lo mismo que «no»
+    expect(await rpc(otro.c, 'uso_clientes')).toEqual([]); await expect(rpc(ana.c, 'uso_clientes')).rejects.toThrow()
+    expect((await rpc(ana.c, 'mi_uso') as { id: string }).id).toBe(ana.id); await rpc(beto.c, 'olvidar_aparato', { aparato: dispositivo }); expect((await rpc(ana.c, 'mi_uso') as { aparatos: unknown[] }).aparatos).toHaveLength(1)
+    await rpc(ana.c, 'olvidar_aparato', { aparato: dispositivo }); expect((await rpc(ana.c, 'mi_uso') as { aparatos: unknown[] }).aparatos).toHaveLength(0)
+  })
+  test('diez aparatos como mucho, y datos fuera de lugar no entran', async () => {
+    for (let k = 0; k < 12; k++) await rpc(beto.c, 'latido', { datos: { dispositivo: randomUUID(), modo: 'navegador', sistema: 'android', version: 'x' } }); expect((await rpc(beto.c, 'mi_uso') as { aparatos: unknown[] }).aparatos).toHaveLength(10)
+    await expect(rpc(beto.c, 'latido', { datos: { dispositivo: randomUUID(), modo: 'otro', sistema: 'ios', version: 'x' } })).rejects.toThrow()
+  })
+})
