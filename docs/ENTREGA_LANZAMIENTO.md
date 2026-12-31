@@ -55,7 +55,7 @@ Sobre la candidata, con gente inventada y un servidor local.
 | Tipos y compilación | Bien |
 | Unidad | 751 de 751 |
 | Permisos y servidor | 89 de 89, con la migración nueva: aplicada, revertida y repetida |
-| Recorridos con cuentas reales de prueba | 10: asesoría completa, técnica, vídeo en directo, avisos, cortes de red, seguridad, decisiones, salud, híbrido y dos dispositivos a la vez |
+| Recorridos con cuentas reales de prueba | 9: asesoría completa, técnica, vídeo en directo, avisos, cortes de red, seguridad, decisiones en dos dispositivos, salud e híbrido |
 | Recorridos en la app | 50 a 390 px y 50 a 1440 px |
 | Botones y enlaces, uno a uno a 390 px | 1.808 |
 | Anchos de 320 a 1920 px | 80 pantallas en 8 anchos, sin desbordes ni toques pequeños |
