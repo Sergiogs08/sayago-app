@@ -32,4 +32,7 @@ export const decidir = (una) => { const de = una.locator('.decide'), caja = de.l
   listo: async () => { await caja.waitFor(); await una.page().waitForFunction(() => { const t = document.querySelector('.decide textarea[aria-label^="Tu respuesta"]'); return t && !t.disabled }) },
   frena: () => de.locator('.decide-freno').count(),
   /** devuelve si hubo que escribir a mano */ atiende: async (texto) => { let mano = false; if (await de.locator('.decide-freno').count()) await de.locator('.decide-freno .marcar').click(); if (!(await caja.inputValue()).trim()) { mano = true; await caja.fill(texto) } else if (await de.locator('.decide-pide .marcar').count()) await de.locator('.decide-pide .marcar').click(); return mano } } }
+/** Un filtro del Radar: los de cada día son botones y el resto está en «Más filtros» */
+export const filtra = async (p, n) => { const b = p.locator('.centro-filtros').getByRole('button', { name: new RegExp(n + '$') }); if (await b.count()) return b.click(); const s = p.getByLabel('Más filtros'), v = await s.locator('option').evaluateAll((os, q) => os.find((o) => o.textContent.startsWith(q))?.value, n); assert.ok(v, 'no está el filtro ' + n); await s.selectOption(v) }
+export const hayFiltro = async (p, n) => await p.locator('.centro-filtros').getByRole('button', { name: new RegExp(n) }).count() + await p.locator('.mas-filtros option').filter({ hasText: n }).count() > 0
 export const fin = async () => { await nav?.close() }

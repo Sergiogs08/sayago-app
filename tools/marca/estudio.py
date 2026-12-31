@@ -48,16 +48,37 @@ def torno(n, perfil, m, seg=160, bi=0.):
     o = malla(n, vs, fs, m); o.data.update(); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT'); o.select_set(False)
     return bisel(o, bi, 3, 20) if bi else o
 # ——— el isotipo, en una caja de 1 × 1 centrada ———
-ISO = [(96, 6), (85.5, 27), (39, 27), (32.75, 39.5), (50.75, 39.5), (40.25, 60.5), (8.5, 60.5), (4, 52), (23.5, 13), (36, 6)]
+def dibujo(d):
+    """un trazado recto de identidad.ts (M, H, V, L y pares), en puntos"""
+    import re
+    ps, x, y, q, c = [], 0, 0, re.findall(r'[MHVLZ]|-?[\d.]+', d), 'M'; i = 0
+    while i < len(q):
+        if q[i].isalpha(): c = q[i]; i += 1; continue
+        if c == 'H': x = float(q[i]); i += 1
+        elif c == 'V': y = float(q[i]); i += 1
+        else: x, y = float(q[i]), float(q[i + 1]); i += 2
+        ps.append((x, y))
+    return ps
+TS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/ui/identidad.ts'), encoding='utf8').read(); import re as _re
+CUAL = os.environ.get('MARCA') or _re.search(r"MARCA: [^=]+= '(\w+)'", TS)[1]; _m = _re.search(CUAL + r": \{ caja: \[(\d+), (\d+)\], a: '([^']+)', b: '([^']+)'", TS); CAJA = float(_m[1]), float(_m[2]); PIEZAS = dibujo(_m[3]), dibujo(_m[4])
+SUYAS = dict(_re.findall(r"([SAYGO]): '(M[^']+)'", TS)) if CUAL != 'encaje' else {}
 def iso(m1, m2, esp=.2, bi=.016, t=1.):
-    p = [((x - 50) / 100 * t, (50 - y) / 100 * t) for x, y in ISO]; r = [(-x, -y) for x, y in p]; g = vacio(); a, b = prisma('i1', p, 0, esp, m1, bi), prisma('i2', r, 0, esp, m2, bi); a.parent = b.parent = g; return g
+    k = max(CAJA); f = lambda ps: [((x - CAJA[0] / 2) / k * t, (CAJA[1] / 2 - y) / k * t) for x, y in ps]; g = vacio(); a, b = prisma('i1', f(PIEZAS[0]), 0, esp, m1, bi), prisma('i2', f(PIEZAS[1]), 0, esp, m2, bi); a.parent = b.parent = g; return g
+def propia(c, m, tam, alto):
+    """una letra del logotipo. La O, que tiene hueco, va en dos mitades"""
+    e = tam * .72 / 100; P = dibujo(SUYAS[c]); an = max(x for x, _ in P); f = lambda ps: [((x - an / 2) * e, (100 - y) * e) for x, y in ps]; g = vacio()
+    for q in ([P] if c != 'O' else [[(50, 0), (22, 0), (2, 20), (2, 80), (22, 100), (50, 100), (50, 74), (39, 74), (31, 66), (31, 34), (39, 26), (50, 26)], [(50, 0), (78, 0), (98, 20), (98, 80), (78, 100), (50, 100), (50, 74), (61, 74), (69, 66), (69, 34), (61, 26), (50, 26)]]): o = prisma('p' + c, f(q), 0, alto * 2, m, tam * .012); o.parent = g
+    g['an'] = an * e; return g
 def vacio(): o = bpy.data.objects.new('g', None); C.objects.link(o); return o
 FINO = 2 # curvas de las letras: para girarlas en el móvil basta con menos
 def letras(t, r, m, tam, alto=.012, z=0., abajo=False, sep=.16, l='a'):
     f = bpy.data.fonts.load(LETRA[l], check_existing=True); os_ = []
+    suya = t == 'SAYAGO' and SUYAS and l == 'a'
     for c in t:
+        if suya: os_.append(propia(c, m, tam, alto)); continue
         d = bpy.data.curves.new('t', 'FONT'); d.body = c; d.font = f; d.size = tam; d.extrude = alto; d.bevel_depth = tam * .018; d.bevel_resolution = FINO; d.resolution_u = 4 + 4 * FINO; d.align_x = 'CENTER'; d.materials.append(m); o = bpy.data.objects.new('t', d); C.objects.link(o); os_.append(o)
-    bpy.context.view_layer.update(); an = [max(o.dimensions.x, tam * .28) + tam * sep for o in os_]; g = vacio()
+    bpy.context.view_layer.update(); an = [(o['an'] + tam * .1 if suya else max(o.dimensions.x, tam * .28) + tam * sep) for o in os_]; g = vacio()
+    if suya: an = [w - (tam * .13 if t[i] in 'AY' else 0) for i, w in enumerate(an)] # las diagonales se acercan
     if r is None:
         x = -sum(an) / 2
         for o, w in zip(os_, an): o.location = (x + w / 2, 0, z); x += w; o.parent = g

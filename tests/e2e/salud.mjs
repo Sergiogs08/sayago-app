@@ -1,6 +1,6 @@
 /* Salud y dispositivos de punta a punta, con un móvil de mentira que se porta como iOS o Android: solo existe en la compilación de pruebas.
    Conectar dato a dato, rellenar el diario sin pisar lo escrito, cambiar, desconectar, borrar; la web sin móvil; y lo que ve el preparador. No prueba HealthKit ni Health Connect: eso solo se puede en un móvil. */
-import { assert, enCada, fin, URL_ } from './comun.mjs'
+import { assert, enCada, fin, URL_, filtra, hayFiltro } from './comun.mjs'
 const entrar = async (p, rol) => { await p.goto(URL_); await p.getByText('Entrar como ' + rol).click(); await p.locator('.nav').waitFor(); await p.waitForTimeout(300) }
 /** Lo que habría en el móvil: 28 días, con huecos, y una semana final más floja */
 export const movil = (de = 'apple') => `(() => {
@@ -29,11 +29,11 @@ if (process.argv[1].endsWith('salud.mjs')) {
   })
   // lo que ve el preparador: quién se ha cortado, qué ha cambiado y con qué límites, sin salir de la decisión
   await enCada('salud-preparador', async ({ p }) => {
-    await entrar(p, 'preparador'); assert.equal(await p.getByRole('button', { name: /Sin datos del móvil/ }).count(), 0, 'sin nadie conectado, el filtro no está')
+    await entrar(p, 'preparador'); assert.equal(await hayFiltro(p, 'Sin datos del móvil'), false, 'sin nadie conectado, el filtro no está')
     await p.evaluate(async () => { const D = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), db = await new Promise((s) => { const q = indexedDB.open('sayago-demo-3'); q.onsuccess = () => s(q.result) }), t = db.transaction('registros', 'readwrite'), R = t.objectStore('registros')
       const con = (id, ultima, x = {}) => R.put({ clase: 'conexion', id: id + '-movil', atletaId: id, at: 1, autor: id, datos: { de: 'apple', aparato: 'iPhone', metricas: ['pasos', 'sueno', 'fcr'], estado: 'activa', alta: D(40) + 'T08:00:00.000Z', ultima: D(ultima) + 'T08:00:00.000Z', ...x } }), dia = (id, n, v) => R.put({ clase: 'salud', id: `${id}:salud:${D(n)}`, atletaId: id, at: 1, autor: id, datos: { fecha: D(n), de: 'apple', conexion: id + '-movil', v, completo: n > 0, zona: 'Europe/Madrid', leido: D(0) + 'T08:00:00.000Z' } })
       con('a11', 0); for (let n = 1; n < 36; n++) dia('a11', n, { fcr: n <= 7 ? 63 : 52 + n % 4 }); con('a10', 6, { vacias: ['sueno'] }); for (let n = 6; n < 30; n++) dia('a10', n, { pasos: 9000 + n * 13 }); await new Promise((s) => { t.oncomplete = s }); db.close() })
-    await p.reload(); await p.locator('.centro-cola').waitFor(); const f = p.getByRole('button', { name: /Sin datos del móvil/ }); await f.waitFor(); await f.click(); assert.ok((await p.locator('.centro-cola [data-id]').evaluateAll((q) => q.map((z) => z.dataset.id))).includes('a10'))
+    await p.reload(); await p.locator('.centro-cola').waitFor(); await filtra(p, 'Sin datos del móvil'); assert.ok((await p.locator('.centro-cola [data-id]').evaluateAll((q) => q.map((z) => z.dataset.id))).includes('a10'))
     await va(p, '/equipo/a11/decidir'); const m = p.locator('details').filter({ hasText: 'Su móvil' }); await m.locator('summary').click(); await m.getByText('Pulso en reposo más alto que el suyo').waitFor(); await m.getByText(/no como prueba médica/).first().waitFor(); await m.getByRole('columnheader', { name: '28 días' }).waitFor()
     await va(p, '/equipo/a10/decidir'); await m.locator('summary').click(); await m.getByText(/No llega nada desde/).waitFor(); await m.getByText(/Pedido y sin llegar: sueño/).waitFor(); await m.getByText(/no cuentan como fallo/).first().waitFor()
   }, { tres: false })

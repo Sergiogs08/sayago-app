@@ -90,7 +90,7 @@ export const PANTALLAS: Pantalla[] = [
     ['boton:Ya la he comido', 'La registra con sus cantidades. Se puede deshacer.'],
     ['seccion:El resto del día', 'Las demás comidas. Se abren al tocarlas y se marcan en su casilla.'],
     ['enlace:Semana', 'La dieta de los siete días.'],
-    ['enlace:Compra', 'La lista de la compra, sumada a partir de las comidas de la semana.'],
+    ['enlace:Compra', 'La lista de la compra, sumada a partir de tu menú: la semana, los próximos siete días o las fechas que quieras, descontando lo que ya tienes.'],
     ['boton:Con lo que tengo', 'Propone comidas equivalentes con los ingredientes que tengas en casa.'],
     [['boton:Calorías y macros', 'css:.macros'], 'Lo que llevas y lo que falta del día.'],
     ['boton:He comido otra cosa', 'Anota lo que has comido en lugar de lo previsto, sin perder la comida del plan.'],

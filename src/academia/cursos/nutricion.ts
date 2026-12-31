@@ -26,8 +26,10 @@ export const NUTRICION: Curso = { id: 'nutricion', t: 'Nutrición', s: 'Seguir l
 
   { id: 'compra', t: 'La lista de la compra', s: 'Calcular cantidades para varios días.', desde: '/dieta', sale: EN, claves: 'compra supermercado lista ingredientes', pasos: [
     { t: 'Abre la compra.', en: 'enlace:Compra', haz: 'pulsa' },
-    { t: 'Ajústala a una semana.', en: 'boton:Una semana', haz: 'pulsa' },
-    { t: 'Marca lo que ya tienes en casa.', en: 'boton:Patata', haz: 'pulsa' },
+    { t: 'Elige para qué días. Sale con la semana del menú, la misma que ves en Semana. Prueba con los próximos siete días.', en: 'boton:Próximos 7 días', haz: 'pulsa' },
+    { t: 'Aquí apuntas lo que ya tienes en casa y se descuenta. Ábrelo.', en: 'boton:Apuntar lo que ya tengo', haz: 'pulsa' },
+    { t: 'Cierra para volver a la lista.', en: 'boton:Listo', haz: 'pulsa' },
+    { t: 'Tacha lo que vayas metiendo en la bolsa.', en: 'boton:Patata', haz: 'pulsa' },
     { t: 'Las cantidades suman todas las comidas del periodo.', en: 'titulo:Carne, pescado' },
   ], criterio: 'Compra el fresco para 3 días y la despensa para dos semanas.' },
 

@@ -29,7 +29,7 @@ import { Ajustes } from './Ajustes.tsx'
 import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
-import { Isotipo } from './Isotipo.tsx'
+import { Isotipo, Palabra } from './Isotipo.tsx'
 import { Red } from './Red.tsx'
 import { Vistas, vistasDe } from './Vistas.tsx'
 import { recuerda } from './origen.ts'
@@ -249,7 +249,7 @@ function Cabecera({ prep, ruta, sin }: { prep: boolean; ruta: string; sin: numbe
   const d = useDatos(), [clase, t0] = ESTADO[d.conexion], texto = d.nombre === BASE_PRACTICA ? 'Práctica' : t0, aqui = (r: string) => ruta === r ? 'page' as const : undefined
   return (
     <header className="cabecera-app">
-      <Link href="/" className="marca" aria-label="SAYAGO, inicio"><Isotipo />SAYAGO</Link>
+      <Link href="/" className="marca" aria-label="SAYAGO, inicio"><Isotipo t={22} /><Palabra t={13} /></Link>
       <span className="estado" role="status" data-bien={d.conexion === 'al-dia' && !d.pendientes || undefined}><i className={'punto ' + clase} /><span className="texto">{texto}{d.pendientes > 0 && ` (${d.pendientes})`}</span></span>
       <Guia avisa={d.nombre !== BASE_PRACTICA && ruta === (prep ? '/equipo' : '/hoy') ? prep ? 'preparador' : 'atleta' : undefined} key={ruta} ruta={ruta} id={d.usuario.id} />
       {prep && ruta !== '/equipo' && <button type="button" className="icono busca-movil" aria-label="Buscar" onClick={() => dispatchEvent(new Event('sayago-buscar'))}><Trazo n="buscar" /></button>}

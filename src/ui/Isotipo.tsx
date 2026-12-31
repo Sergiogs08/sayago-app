@@ -1,8 +1,11 @@
-/** El símbolo de SAYAGO: dos piezas que encajan, quien entrena y quien prepara, con un corte inclinado entre ellas.
-    La misma geometría sale en los iconos (`tools/icono.mjs`), en las medallas y en los discos (`tools/marca/`). */
-export const ISO_A = 'M96 6 85.500 27H39L32.750 39.500H50.750L40.250 60.500H8.500L4 52 23.500 13 36 6Z', ISO_B = 'M4 94 14.500 73H61L67.250 60.500H49.250L59.750 39.500H91.500L96 48 76.500 87 64 94Z'
+import { ANCHO_PALABRA, ISO, LETRAS, MARCA, PALABRA } from './identidad.ts'
+
+/** El símbolo de SAYAGO. `t` es el alto. La misma geometría sale en los iconos, en las medallas y en los discos. */
 export function Isotipo({ t = 24, tono = 'dos', clase }: { t?: number; /** dos: plata y brasa · uno: del color del texto */ tono?: 'dos' | 'uno'; clase?: string }) {
-  return <svg className={'isotipo' + (clase ? ' ' + clase : '')} viewBox="0 0 100 100" width={t} height={t} aria-hidden="true"><path d={ISO_A} fill="currentColor" /><path d={ISO_B} fill={tono === 'dos' ? 'var(--fuego)' : 'currentColor'} /></svg>
+  const [w, h] = ISO.caja
+  return <svg className={'isotipo' + (clase ? ' ' + clase : '')} viewBox={`0 0 ${w} ${h}`} width={(t * w) / h} height={t} style={{ aspectRatio: `${w} / ${h}` }} aria-hidden="true"><path className="iso-a" d={ISO.a} fill="currentColor" /><path className="iso-b" d={ISO.b} fill={tono === 'dos' ? 'var(--fuego)' : 'currentColor'} /></svg>
 }
+/** SAYAGO con sus letras. La acompaña siempre un texto para quien no la ve. */
+export const Palabra = ({ t = 15, clase }: { t?: number; clase?: string }) => MARCA === 'encaje' ? <span className={clase}>SAYAGO</span> : <svg className={'palabra' + (clase ? ' ' + clase : '')} viewBox={`0 0 ${ANCHO_PALABRA} 100`} height={t} width={(t * ANCHO_PALABRA) / 100} aria-hidden="true">{PALABRA.map(([l, x], k) => <path key={k} transform={`translate(${x})`} fillRule="evenodd" d={LETRAS[l]} fill="currentColor" />)}</svg>
 /** Arena, Academy y Coaching Studio: la misma palabra ancha del logotipo junto al símbolo */
-export const Firma = ({ de }: { de: 'ARENA' | 'ACADEMY' | 'COACHING STUDIO' }) => <span className="firma-de"><Isotipo t={20} /><span>{de}</span></span>
+export const Firma = ({ de }: { de: 'ARENA' | 'ACADEMY' | 'COACHING STUDIO' }) => <span className="firma-de"><Isotipo t={18} /><span>{de}</span></span>

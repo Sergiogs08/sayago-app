@@ -1,3 +1,4 @@
+import { Isotipo, Palabra } from './Isotipo.tsx'
 import { useEffect, useState, type FormEvent } from 'react'
 import { claveSecreta, configurado, entrar, explicar, recuperar, registrar, verInvitacion } from '../datos/servidor.ts'
 import { EnlacePrivacidad, Quien } from './Privacidad.tsx'
@@ -28,7 +29,7 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
     <main className="acceso portico">
       <Frontis />
       <div className="portico-dentro">
-        <p className="rotulo">SAYAGO</p>
+        <p className="rotulo" aria-label="SAYAGO"><Isotipo t={64} /><Palabra t={40} /></p>
         {claveSecreta && <p className="error" role="alert">La clave configurada es la secreta. Cámbiala por la pública (publishable) en el servidor web y genera una secreta nueva en Supabase.</p>}
         {configurado && <form className="pila" onSubmit={(e) => void enviar(e)}>
           <h1>{vista === 'entrar' ? 'Entra en tu cuenta' : vista === 'invitacion' ? (inv ? `Hola, ${inv.nombre.split(' ')[0]}` : 'Crea tu cuenta') : 'Recupera tu cuenta'}</h1>

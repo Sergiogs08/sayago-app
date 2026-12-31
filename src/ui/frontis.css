@@ -5,24 +5,24 @@
 .frontis::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(8 9 11 / 0.35), transparent 18%, transparent 38%, rgb(8 9 11 / 0.72) 72%, #08090b 98%); }
 .portico-dentro { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding: calc(var(--arriba) + 24px) var(--lado) calc(20px + var(--abajo)); }
 .portico-dentro > * { width: 100%; max-width: 440px; margin-inline: auto; }
-.rotulo { font-weight: 800; font-stretch: 125%; font-size: min(17.2vw, 82px); line-height: 0.78; letter-spacing: -0.015em; color: #f5f3ee; } .portico-dentro > .rotulo { translate: -0.05em 0; }
+.rotulo { display: grid; justify-items: start; gap: 18px; color: #f5f3ee; } .rotulo .isotipo { height: 68px; width: auto; } .rotulo .palabra { width: 100%; height: auto; }
 .portico h1 { font-size: 26px; font-stretch: 74%; line-height: 1.08; } .portico .pista { color: var(--media-2); }
 .portico form { gap: 14px; } .portico .campo input { background: rgb(22 25 30 / 0.86); min-height: 52px; } .portico .enlaces { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; } .portico .enlaces .enlace, .portico .legal .enlace { min-height: 44px; font-size: 15px; } .portico .legal { font-size: 14px; }
 /* el botón de ver va fuera del campo: dentro lo tapaban los iconos de los gestores de contraseñas */ .clave-caja { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 8px; } .clave-caja button { min-height: 54px; display: grid; place-items: center; color: var(--media-2); border-radius: var(--r); background: var(--hundido); } .clave-caja svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .clave-caja button[aria-pressed='true'] { color: var(--tinta); }
 .clave input::-ms-reveal { display: none; }
 /* con el teclado abierto o en horizontal manda el formulario */
-@media (max-width: 899px) and (max-height: 560px) { .rotulo { font-size: 34px; } .portico .frontis { height: 100%; } .frontis::after { background: rgb(8 9 11 / 0.82); } }
+@media (max-width: 899px) and (max-height: 560px) {   .rotulo .isotipo { display: none; } .rotulo .palabra { width: 180px; } .portico .frontis { height: 100%; } .frontis::after { background: rgb(8 9 11 / 0.82); } }
 @media (min-width: 600px) and (max-width: 899px) { .portico .frontis { height: 78svh; } }
 @media (min-width: 900px) {
   .portico .frontis { position: fixed; inset: 0; height: 100%; } .frontis img { object-position: 0 40%; }
   .frontis::after { background: linear-gradient(90deg, transparent 34%, rgb(8 9 11 / 0.86) 68%, #08090b 86%), linear-gradient(transparent 62%, rgb(8 9 11 / 0.7)); }
   .portico-dentro { min-height: 100dvh; justify-content: center; gap: 34px; padding: 48px clamp(48px, 7vw, 132px) 48px 0; } .portico-dentro > * { max-width: 420px; margin: 0 0 0 auto; }
-  .rotulo { font-size: 79px; } .portico h1 { font-size: 30px; } .portico-dentro > .rotulo { translate: -0.07em 0; }
+  .rotulo .isotipo { height: 84px; } .portico h1 { font-size: 30px; }
 }
 .quieto .frontis img { transition: none; }
 @media (prefers-reduced-motion: reduce) { .frontis img { transition: none; } }
 /* móviles bajos: la foto se queda arriba y el formulario, sobre negro */
 @media (max-width: 899px) and (min-height: 561px) and (max-height: 740px) {
   .portico .frontis { height: 52svh; } .frontis img { object-position: 50% 12%; } .frontis::after { background: linear-gradient(rgb(8 9 11 / 0.3), rgb(8 9 11 / 0.12) 22%, rgb(8 9 11 / 0.86) 44%, #08090b 70%); }
-  .portico-dentro { gap: 14px; } .rotulo { font-size: min(13vw, 54px); } .portico h1 { font-size: 22px; } .portico form { gap: 10px; } .portico .enlaces .enlace { font-size: 14px; }
+  .portico-dentro { gap: 14px; } .rotulo { gap: 12px; } .rotulo .isotipo { height: 44px; } .rotulo .palabra { width: 70%; } .portico h1 { font-size: 22px; } .portico form { gap: 10px; } .portico .enlaces .enlace { font-size: 14px; }
 }

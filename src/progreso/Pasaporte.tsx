@@ -1,4 +1,4 @@
-import { isoEn } from '../ui/Cartel.tsx'
+import { firmaEn } from '../ui/Cartel.tsx'
 import {useEffect,useRef,useState} from 'react'
 import {Dialogo} from '../ui/piezas.tsx'
 import type {Carrera} from './calculo.ts'
@@ -22,7 +22,7 @@ export function Pasaporte({c,cerrar}:{c:Carrera;cerrar:()=>void}){
   if(!activo)return
   const fondo=g.createRadialGradient(760,420,0,760,420,1000);fondo.addColorStop(0,'#2b323a');fondo.addColorStop(1,'#090a0c')
   g.fillStyle=fondo;g.fillRect(0,0,1080,1350);g.textAlign='left';g.textBaseline='alphabetic'
-  g.fillStyle='#f5f3ee';letra(800,44,false);isoEn(g,80,86,54);g.fillText('SAYAGO',152,130)
+  g.fillStyle='#f5f3ee';letra(800,44,false);firmaEn(g,80,86,54)
   g.fillStyle='#ff641f';letra(700,560);g.fillText(String(c.nivel),66,700,940)
   g.fillStyle='#a9afb6';letra(600,40,false);g.fillText('Nivel',80,250)
   g.fillStyle='#f5f3ee';letra(700,104);g.fillText(nombre,80,880,920)

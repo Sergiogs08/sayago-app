@@ -527,3 +527,5 @@ details.tarjeta > summary { min-height: 26px; } details.tarjeta[open] > summary 
 .escala legend small { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; }
 /* enlace dentro de una frase: se ve igual y responde en 44 px de alto */
 .dedo { position: relative; } .dedo::after { content: ''; position: absolute; inset: -13px -6px; }
+.compra-semana { gap: 10px; } .compra-semana p { flex: 1; text-align: center; line-height: 1.35; } .compra-semana .mando:disabled { opacity: 0.3; } .compra-casa { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; } .compra-casa .crece { display: grid; } .compra-casa .campo { width: 86px; } .compra-casa input { text-align: center; } .compra-casa > :last-child { width: 26px; }
+@media (min-width: 1100px) { .compra > .pasillos { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; } .compra > .boton.lleno, .compra > .pila { max-width: 720px; } }

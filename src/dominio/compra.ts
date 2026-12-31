@@ -1,6 +1,6 @@
-import { dietaDe, enCrudo, type Alimentos, type QueHay } from './analisis.ts'
-import { num, sumar } from './fechas.ts'
-import type { Alimento, Dieta, Rutina } from './tipos.ts'
+import { dietaDe, enCrudo, itemsDe, type Alimentos, type QueHay } from './analisis.ts'
+import { diasEntre, lunes, num, sumar } from './fechas.ts'
+import type { Alimento, Dia, Dieta, Rutina } from './tipos.ts'
 
 /** «1 pieza», «2 rebanadas» */
 export const plural = (n: string, c: number) => c <= 1 ? n : /[aeiouáéó]$/.test(n) ? n + 's' : n.endsWith('ón') ? n.slice(0, -2) + 'ones' : n.endsWith('l') ? n + 'es' : n + (n.endsWith('s') ? '' : 'es')
@@ -46,9 +46,18 @@ export function paraComprar(a: Alimento, g: number): string {
   const l = /^(leche|bebida|caldo)/i.test(a.nombre), r = Math.ceil((g - 0.5) / (g < 200 ? 10 : 50)) * (g < 200 ? 10 : 50); return r >= 1000 ? `${num(r / 1000, 2)} ${l ? 'l' : 'kg'}` : `${r} ${l ? 'ml' : 'g'}`
 }
 /** Todo lo del plan en `dias` días desde `desde`, sumado y por pasillos. Las comidas libres no cuentan */
-export function compra(d: Dieta, r: Rutina | null, desde: string, dias: number, al: Alimentos, /** qué entrena cada día quien hace más de un deporte */ hay: (f: string) => QueHay | null = () => null): { pasillo: Pasillo; cosas: Cosa[] }[] {
+export function compra(d: Dieta, r: Rutina | null, desde: string, dias: number, al: Alimentos, /** qué entrena cada día quien hace más de un deporte */ hay: (f: string) => QueHay | null = () => null, /** el diario de cada fecha: si ya ha elegido otra de las opciones para ese día, se compra esa */ suyo: (f: string) => Dia | undefined = () => undefined): { pasillo: Pasillo; cosas: Cosa[] }[] {
   const suma = new Map<string, { g: number; n: number }>()
-  for (let i = 0; i < dias; i++) for (const c of dietaDe(d, r, sumar(desde, i), hay(sumar(desde, i)))?.comidas ?? []) for (const q of c.items) { const s = suma.get(q.alimentoId) ?? { g: 0, n: 0 }; suma.set(q.alimentoId, { g: s.g + enCrudo(q, al.get(q.alimentoId)), n: s.n + 1 }) }
+  for (let i = 0; i < dias; i++) for (const c of dietaDe(d, r, sumar(desde, i), hay(sumar(desde, i)))?.comidas ?? []) for (const q of itemsDe(c, suyo(sumar(desde, i)))) { const s = suma.get(q.alimentoId) ?? { g: 0, n: 0 }; suma.set(q.alimentoId, { g: s.g + enCrudo(q, al.get(q.alimentoId)), n: s.n + 1 }) }
   const cosas = [...suma].flatMap(([id, { g, n }]) => { const a = al.get(id); return a && g > 0 ? [{ p: /^(patata|boniato|batata|calabaza)/i.test(a.nombre) ? 'Fruta y verdura' as const : PASILLO[a.grupo], c: { id, nombre: a.nombre, gramos: g, cuanto: paraComprar(a, g), veces: n } }] : [] })
   return ORDEN.map((pasillo) => ({ pasillo, cosas: cosas.filter((q) => q.p === pasillo).map((q) => q.c).sort((a, b) => b.gramos - a.gramos) })).filter((q) => q.cosas.length)
+}
+
+export type Modo = 'menu' | 'siete' | 'fechas'
+/** Qué días cubre la lista. La semana del menú va de lunes a domingo, como en la pestaña Semana, pero lo que ya ha pasado no se compra. */
+export function periodo(modo: Modo, ref: string, tarde: boolean, sem = 0, fechas: { desde: string; hasta: string } | null = null): { desde: string; hasta: string; dias: number; /** la semana entera del menú de la que sale */ de?: [string, string] } {
+  const sale = tarde ? sumar(ref, 1) : ref, con = (desde: string, hasta: string, de?: [string, string]) => ({ desde, hasta, dias: Math.max(1, diasEntre(desde, hasta) + 1), ...(de && { de }) })
+  if (modo === 'fechas' && fechas) { const a = fechas.desde < ref ? ref : fechas.desde; return con(a, [a, fechas.hasta, sumar(a, 27)].sort()[1]! < a ? a : fechas.hasta > sumar(a, 27) ? sumar(a, 27) : fechas.hasta < a ? a : fechas.hasta) }
+  if (modo === 'menu') { const l = sumar(lunes(ref), sem * 7), d = sumar(l, 6); return con(sem || sale > d ? sem ? l : ref : sale, d, [l, d]) }
+  return con(sale, sumar(sale, 6))
 }
