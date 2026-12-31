@@ -20,7 +20,7 @@ La cuenta de preparador que vio la auditoría era la tuya, no una de pruebas. Pa
 | Radar en ordenador | La decisión estaba en otra pantalla | Cola, datos y decisión, juntos. Apruebas sin salir |
 | *Listos para aprobar* | A veces llevaba a una rutina que caducaba | Solo entra quien tiene un cambio completo, y abre esa propuesta |
 | Alta de un cliente | Rutina y dieta a mano | Las dos salen hechas de su cuestionario, en borrador |
-| Ficha en móvil | Pestañas fuera de la pantalla | Las siete a la vista desde 320 px |
+| Ficha en móvil | Pestañas fuera de la pantalla | Las siete a la vista desde 320 px (con preparación de oposición son ocho y en los más estrechos se deslizan) |
 | Estudio en móvil | Escondido en Planificar | En la barra de abajo |
 | Hoy | El titular ocupaba media pantalla en descanso | Saluda por el nombre; la siguiente comida y los registros, a la vista |
 | Compra | Otros días que el menú | La misma semana que el menú, los próximos siete días o las fechas que elijas, descontando lo que ya hay en casa |
@@ -48,7 +48,27 @@ Los avisos siguen apagados hasta que los enciendas.
 
 ## Pruebas
 
-PRUEBAS_AQUI
+Sobre la candidata, con gente inventada y un servidor local.
+
+| Qué | Resultado |
+|---|---|
+| Tipos y compilación | Bien |
+| Unidad | 751 de 751 |
+| Permisos y servidor | 89 de 89, con la migración nueva: aplicada, revertida y repetida |
+| Recorridos con cuentas reales de prueba | 10: asesoría completa, técnica, vídeo en directo, avisos, cortes de red, seguridad, decisiones, salud, híbrido y dos dispositivos a la vez |
+| Recorridos en la app | 50 a 390 px y 50 a 1440 px |
+| Botones y enlaces, uno a uno a 390 px | 1.808 |
+| Anchos de 320 a 1920 px | 80 pantallas en 8 anchos, sin desbordes ni toques pequeños |
+| Textos cortados o encimados, también con letra grande | Bien |
+| Contraste, claro y oscuro | 9 grupos de pantallas |
+| Lecciones de Academy, hechas enteras | 297, a 390 y 1440 px. Las nuevas, además, los siete días de la semana |
+| Primer plan desde el cuestionario | 420 combinaciones de rutina y 75 de dieta, todas válidas |
+| Actualización de quien ya tiene la app | Bien |
+| 30 clientes: atender todas sus revisiones | 38 pulsaciones, 1,3 por persona, sin cambiar de pantalla |
+
+Dos comprobaciones fallaron una vez con la máquina saturada, un botón de *Músculos* y la lección «Marca nueva». Repetidas a solas, bien todas las veces.
+
+La batería encontró tres cosas mías que corregí: el saludo no se leía sobre algunas fotos, la pestaña *Ficha* quedaba pequeña para el dedo y el aviso de *Entreno* pisaba la palabra.
 
 ## Riesgos y límites
 
