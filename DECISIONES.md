@@ -413,3 +413,14 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Progreso con pocos datos:** no se dibuja nada que no se sostenga. Se dice qué hay, qué viene y cuánto falta, con los mismos mínimos que usan los análisis.
 - **Barra inferior:** apoyada en el borde y opaca. Flotante era más vistosa, pero dejaba ver texto por detrás.
 - **Identidad:** `docs/IDENTIDAD.md`.
+
+## Segunda vuelta de la candidata (31/12/2026)
+
+- **Secciones que se pliegan (`Pliega`, en `src/ui/vista.tsx`):** cerradas dicen el dato por el que casi siempre se abrirían, nunca «ver más». Arriba queda lo que pide una decisión. En escritorio, las de consulta diaria salen abiertas.
+- **Pantallas del atleta en su propio archivo (`src/atleta/Rutas.tsx`):** quien está en la puerta no las descarga. Se piden al arrancar si ya hay sesión, y se pintan sin parpadeo una vez cargadas.
+- **Mientras llega el 3D, la foto del mismo ejercicio.** Antes salía un busto que no enseñaba nada.
+- **La figura cumple lo que dice su ficha.** El hip thrust recoge la barbilla y el press militar mete la cabeza al pasar la barra.
+- **Comparar periodos:** bloque contra bloque si hay dos. Hoy no cuenta hasta que se ha entrenado. Menos de un 1 % es igual. Sueño y energía salen de los días apuntados, con las mismas unidades que el resto, y con menos de tres días no hay media.
+- **Primer plan, el reparto:** el deltoides posterior tiene su sitio con cuatro días; con seis, los brazos no superan mucho a la pierna; dominadas de principal, solo con más de tres años o si las pide; a quien empieza, ni búlgaras ni zancadas.
+- **Primer plan, los platos:** un cazo entero o ninguno, raciones mínimas y máximas por alimento, y el hidrato cierra las calorías reales de cada alimento. Quien no come pescado tampoco se encuentra marisco.
+- **Identidad:** «Empuje» sustituye a «Estructura» en la candidata, porque «Estructura» se leía como una X.

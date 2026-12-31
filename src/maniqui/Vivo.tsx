@@ -46,7 +46,7 @@ export default function Vivo({ ej, kg, hecho, golpe, listo, falla }: { ej: Ejerc
         // la chapa del objetivo tapa el suelo: la escena sube un poco
         const c: Encuadre = enmarca(base, base.giro + e.giro, base.alza, W / H); c.radio *= 1.1 - 0.04 * e.golpe; c.centro = [c.centro[0], c.centro[1] - c.radio * 0.07, c.centro[2]]
         const enciende = Math.min(1, 0.74 + 0.26 * e.luz + e.golpe), oL = luzDeLado(lados, otro, e.t, !!d.alterna && !!d.solo).map((v) => v * enciende)
-        c.comba = barra.paso((r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, ca.kg); c.gesto = cara(quieto ? 0 : e.t, quieto || d.quieto || parado ? 0 : esfuerzo(e.t, d.baja, ej.id) * (1 - e.risa), e.risa); tAntes = e.t
+        c.comba = barra.paso((r.manos[0].p[1] + r.manos[1].p[1]) / 2, e.t - tAntes, ca.kg); c.gesto = cara(quieto ? 0 : e.t, quieto || d.quieto || parado ? 0 : esfuerzo(e.t, d.baja, ej.id) * (1 - e.risa), e.risa); c.gesto.aire = quieto ? 1 : respiracion; tAntes = e.t
         try { ta.e.pintar(r, piezas, oL, Math.min(1, 0.2 + activo * 0.6 + e.golpe * 0.5), c, contrae(ta.c, r, oL, 0.75 + activo * 0.35 + e.golpe * 0.4)) } catch { falla(); return }
         if (!avisado) { avisado = true; cj.dataset.listo = ''; listo() }
         if (sigue) raf = requestAnimationFrame(pinta); else antes = 0

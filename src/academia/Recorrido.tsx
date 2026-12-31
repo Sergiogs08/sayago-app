@@ -34,10 +34,11 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
   const foco = useRef<HTMLDivElement>(null), dedo = useRef<HTMLDivElement>(null), carta = useRef<HTMLDivElement>(null), diana = useRef<HTMLElement | null>(null), sigue = useRef(alAvanzar), modoYa = useRef(modo); sigue.current = alAvanzar; modoYa.current = modo
 
   // ——— Llegar a un paso ———
-  async function da(q: Paso, vivo: () => boolean) {
+  async function da(q: Paso, vivo: () => boolean, previa = false) {
     if (q.ir) { ir(q.ir); await espera(120) }
     if (!q.haz) return true
     const e = await aguarda(q.en!, q.opcional ? 1200 : 7000, vivo); if (!e) return !!q.opcional
+    if (previa && q.hasta && busca(q.hasta)) return true // en ancho ya está abierto: pulsar lo cerraría
     for (let i = 0; i < (q.veces ?? 1); i++) { const x = busca(q.en!); if (x) actua(q, x); await espera(70) }
     if (q.hasta) return !!(await aguarda(q.hasta, 7000, vivo))
     await espera(60); return true
@@ -45,7 +46,7 @@ export function Recorrido({ leccion: l, modo: m0, paso = 0, repone, ir, alAvanza
   async function salta(hasta: number, limpia: boolean) {
     const yo = ++turno.current, vivo = () => yo === turno.current; ponFase('prepara'); ponMal(''); diana.current = null
     if (limpia && repone) await repone()
-    if (repone) for (const q of [...(l.previa ?? []), ...l.pasos.slice(0, hasta)]) { if (!vivo()) return; if (!await da(q, vivo)) break }
+    if (repone) for (const [i, q] of [...(l.previa ?? []), ...l.pasos.slice(0, hasta)].entries()) { if (!vivo()) return; if (!await da(q, vivo, i < (l.previa?.length ?? 0))) break }
     if (vivo()) entraEn(hasta)
   }
   function entraEn(n: number) {

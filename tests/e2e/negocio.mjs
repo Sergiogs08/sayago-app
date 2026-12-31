@@ -9,6 +9,6 @@ await enCada('negocio', async ({ p, foto }) => {
   await caja.getByLabel('Cobrada el, si ya lo está').fill(''); await guardar.click(); await caja.waitFor({ state: 'detached' }); await p.getByText('73 €').first().waitFor()
   // Un pago: la fecha de hoy ya está puesta y sin fecha no se puede guardar
   await p.getByRole('button', { name: 'Registrar un pago' }).click(); await rellena('41'); await caja.getByLabel('Concepto').fill('Prueba de pago'); const dia = caja.getByLabel('Pagado el'); assert.match(await dia.inputValue(), /^\d{2}\/\d{2}\/\d{4}$/)
-  const puesta = await dia.inputValue(); await dia.fill(''); assert.equal(await guardar.isDisabled(), true); await dia.fill(puesta); await foto('pago'); await guardar.click(); await caja.waitFor({ state: 'detached' }); await p.getByText('41 €').first().waitFor()
+  const puesta = await dia.inputValue(); await dia.fill(''); assert.equal(await guardar.isDisabled(), true); await dia.fill(puesta); await foto('pago'); await guardar.click(); await caja.waitFor({ state: 'detached' }); const hechas = p.locator('details.pliega', { hasText: 'Cobradas' }); await hechas.getByText('La última, Marcos Vidal').waitFor(); await hechas.locator('summary').click(); await hechas.getByText('41 €').first().waitFor()
 })
 await fin()
