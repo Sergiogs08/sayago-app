@@ -334,7 +334,7 @@ export const ESTUDIO: Curso = { id: 'studio', t: 'Coaching Studio', s: 'Corregir
   { id: 'estudio-mes', t: 'Tu actividad del mes', s: 'Qué corriges más y a quién.', desde: '/estudio', sale: ['/estudio'], nivel: 2, claves: 'mes resumen actividad correcciones', pasos: [
     { t: 'Correcciones por mes.', en: 'titulo:Tu mes' },
     { t: 'Los fallos que más se repiten.', en: 'titulo:Lo que más corriges' },
-    { t: 'Filtra el historial.', en: 'boton:Correcciones', haz: 'pulsa' },
+    { t: 'Y abajo, todo lo que has hecho, plegado con lo último a la vista.', en: 'titulo:Historial' },
   ], criterio: 'Un fallo repetido en varias personas suele indicar que falta una explicación en la rutina.' },
 ] }
 

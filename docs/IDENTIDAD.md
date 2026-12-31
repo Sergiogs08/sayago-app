@@ -5,13 +5,15 @@
 - Propuestas: [`identidad/propuestas.png`](identidad/propuestas.png)
 - Elegida y sus usos: [`identidad/elegida.png`](identidad/elegida.png)
 
-## Estructura, la elegida
+## Empuje, la elegida
 
-La Y sobre la A: las letras del centro de S-AYA-GO. Juntas dibujan hombros anchos, cintura y base firme, la proporción que se busca y se puntúa en el culturismo natural. La cintura es un corte en ángulo, no una línea recta: es lo que evita que se lea una X.
+Dos piezas iguales que forman la S de SAYAGO: la segunda es la primera girada media vuelta. La de abajo sostiene y empuja a la de arriba. Viene de la que se usa hoy (Encaje), con la mitad de cortes y más ángulo, así que quien ya conoce la app la reconoce.
 
-Son dos piezas. Se reconoce a 13 píxeles y no necesita el nombre al lado.
+Se lee una S a 13 píxeles, en un solo color y sin el nombre al lado.
 
-La palabra está dibujada para esto, no es una tipografía. La A no lleva travesaño y repite la base del símbolo; la Y repite sus hombros. S, G y O van cortadas en el mismo ángulo.
+**Por qué hubo segunda ronda.** La primera eligió «Estructura», la Y sobre la A. Estaba bien construida, pero lo primero que se leía era una X. Sigue en `src/ui/identidad.ts`; sus renders de metal están en el historial.
+
+La palabra está dibujada para esto, no es una tipografía. La A no lleva travesaño, y S, G y O van cortadas en ángulo, como el símbolo.
 
 | | |
 |---|---|

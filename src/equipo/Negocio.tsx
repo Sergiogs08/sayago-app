@@ -5,6 +5,7 @@ import { aCentimos, acuerdo, alMes, CADA, cuotas, deudas, idCuota, masMeses, por
 import { aFecha, corta, hoy, sumar } from '../dominio/fechas.ts'
 import { CUOTA, PLAN_COBRO } from '../dominio/notas.ts'
 import { useMarco } from '../ui/contexto.tsx'
+import { Pliega } from '../ui/vista.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { Dialogo, Fecha, Lamina, Segmento } from '../ui/piezas.tsx'
 import { descargarMovimientos } from './movimientos.ts'
@@ -25,6 +26,8 @@ export function Negocio() {
   const una = (f: () => Promise<unknown>) => { if (ocupado) return; ocupa(true); void f().finally(() => ocupa(false)) }
   const cobrar = (q: CuotaDe) => una(async () => { const { id, cliente, nombre, ...c } = q; if (await pon(cliente, id, { ...c, cobro: ref })) avisar(`Cobrado: ${euros(q.centimos)} de ${nombre}.`, { texto: 'Deshacer', hacer: () => void pon(cliente, id, c) }) })
   const apunta = (t: Toca, cobro = '') => pon(t.cliente, idCuota(t.cliente, t.vence), { centimos: t.centimos, vence: t.vence, cobro, concepto: t.concepto, anulada: false })
+  // lo que falta, a la vista; lo cobrado, plegado con su suma
+  const abiertasL = lista.filter((q) => !q.cobro && !q.anulada), hechasL = lista.filter((q) => q.cobro || q.anulada), fila = (q: CuotaDe) => { const tarde = !q.cobro && !q.anulada && q.vence < ref; return <li key={q.id} className="neg-fila"><button type="button" className="fila-boton" onClick={() => abrir({ que: 'cuota', q })}><span className="crece"><b>{q.nombre}</b><br /><span className="suave chica">{q.concepto}. {q.anulada ? 'Anulada' : q.cobro ? `Cobrada el ${corta(q.cobro)}` : `${tarde ? 'Venció' : 'Vence'} el ${corta(q.vence)}`}</span></span><b className={'num neg-importe' + (q.anulada ? ' tachado' : tarde ? ' oro' : '')}>{euros(q.centimos)}</b></button>{!q.cobro && !q.anulada && <button type="button" className="boton chico" disabled={ocupado} onClick={() => cobrar(q)}>Cobrada</button>}</li> }
   return <Lamina titulo="Negocio" ancho={1760}><div className="pila ancha">
     <header className="cab-pagina"><h1>Negocio</h1><div className="acciones-pagina"><button type="button" className="boton principal" disabled={!xs.length} onClick={() => abrir({ que: 'cuota', pago: true })}>Registrar un pago</button><button type="button" className="boton" disabled={!xs.length} onClick={() => abrir({ que: 'cuota' })}>Apuntar una cuota</button></div></header>
     {!xs.length ? <p className="suave">Cuando tengas clientes, aquí llevarás sus cuotas y sus renovaciones.</p> : <>
@@ -34,7 +37,7 @@ export function Negocio() {
       <div className="rev neg">
         <section className="pila"><Segmento nombre="Qué se ve" v={ve} op={[['mes', 'Este mes'], ['vencidas', 'Vencidas'], ['clientes', 'Clientes']]} alCambiar={ponVe} />
           {ve === 'clientes' ? <ul className="lista">{[...xs].sort((a, b) => a.ficha.nombre.localeCompare(b.ficha.nombre, 'es')).map((x) => { const a = acuerdo(x), deuda = resumen(cuotas([x]), '-', ref).vencido; return <li key={x.id}><button type="button" className="fila-boton" onClick={() => abrir({ que: 'acuerdo', cliente: x.id })}><span className="crece"><b>{x.ficha.nombre}</b><br /><span className="suave chica">{a ? `${CADA[a.meses]}, desde el ${corta(a.desde)}${a.hasta ? ` hasta el ${corta(a.hasta)}` : ''}` : 'Sin acuerdo apuntado'}{deuda > 0 && `. Debe ${euros(deuda)}`}</span></span><b className="num neg-importe">{a ? euros(a.centimos) : ''}</b></button></li> })}</ul>
-            : lista.length ? <ul className="lista">{lista.map((q) => { const tarde = !q.cobro && !q.anulada && q.vence < ref; return <li key={q.id} className="neg-fila"><button type="button" className="fila-boton" onClick={() => abrir({ que: 'cuota', q })}><span className="crece"><b>{q.nombre}</b><br /><span className="suave chica">{q.concepto}. {q.anulada ? 'Anulada' : q.cobro ? `Cobrada el ${corta(q.cobro)}` : `${tarde ? 'Venció' : 'Vence'} el ${corta(q.vence)}`}</span></span><b className={'num neg-importe' + (q.anulada ? ' tachado' : tarde ? ' oro' : '')}>{euros(q.centimos)}</b></button>{!q.cobro && !q.anulada && <button type="button" className="boton chico" disabled={ocupado} onClick={() => cobrar(q)}>Cobrada</button>}</li> })}</ul>
+            : lista.length ? <>{abiertasL.length > 0 ? <ul className="lista">{abiertasL.map(fila)}</ul> : <p>Todo cobrado{mes === ref.slice(0, 7) ? ' por ahora' : ''}.</p>}{hechasL.length > 0 && <div className="pliegas"><Pliega t="Cobradas" n={hechasL.length} q={`${euros(hechasL.reduce((a, q) => a + (q.anulada ? 0 : q.centimos), 0))}. La última, ${[...hechasL].sort((a, b) => b.cobro.localeCompare(a.cobro))[0]!.nombre}.`}><ul className="lista">{hechasL.map(fila)}</ul></Pliega></div>}</>
             : <p className="suave">{ve === 'vencidas' ? 'Nadie te debe nada.' : 'Sin cuotas apuntadas este mes.'}</p>}
           {ve !== 'clientes' && lista.length > 0 && <div><button type="button" className="enlace" onClick={() => descargarMovimientos(lista, ref)}>Descargar esta lista en CSV</button><p className="suave chica">Lleva nombres y pagos: guárdala en un sitio privado.</p></div>}
         </section>
