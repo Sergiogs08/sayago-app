@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "claude/blissful-cori-spzm8r": false
+      "claude/blissful-cori-spzm8r": false,
+      "claude/inspiring-darwin-8nmq92": false
     }
   },
   "framework": "vite",
@@ -10,7 +11,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!maniqui/|rango/|vision/|assets/|figura/|foto/|comidas/|alimentos/|medallas/|marca/).*)",
+      "source": "/((?!maniqui/|rango/|vision/|assets/|apertura/|capturas/|iconos/|figura/|foto/|comidas/|alimentos/|medallas/|marca/).*)",
       "destination": "/index.html"
     }
   ],

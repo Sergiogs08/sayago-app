@@ -31,6 +31,7 @@ import { Red } from './Red.tsx'
 import { Vistas, vistasDe } from './Vistas.tsx'
 import { recuerda } from './origen.ts'
 import { PaginaPrivacidad } from './Privacidad.tsx'
+import { marcaEntreno } from './ocupado.ts'
 import { descanso } from '../atleta/descanso.ts'
 import { modoDe } from '../dominio/analisis.ts'
 
@@ -111,7 +112,7 @@ function Raiz() {
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(2000, import('../salud/motor.ts').then((q) => q.duerme())); await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
     if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda'); localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')) }
-    localStorage.removeItem('sayago-descanso'); localStorage.removeItem('sayago-crono'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
+    marcaEntreno(null); localStorage.removeItem('sayago-aparato'); localStorage.removeItem('sayago-descanso'); localStorage.removeItem('sayago-crono'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
   // en la app del móvil, lo de Apple Salud o Health Connect se pone al día al abrirla; en la web no se descarga nada de esto
   useEffect(() => { if (almacen?.usuario.rol !== 'atleta' || !(nativa() || (__DEMO__ && '__movilPrueba' in globalThis))) return; let m: { para: () => void } | undefined, vivo = true; void import('../salud/uso.ts').then((q) => { if (vivo) m = q.motorDe(almacen) }); return () => { vivo = false; m?.para() } }, [almacen])
@@ -185,6 +186,8 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; document.documentElement.classList.toggle('quieto', pref.movimiento === 'no') /* en la raíz: los diálogos y avisos cuelgan del cuerpo */; motor.despierta() }, [pref.movimiento])
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep || almacen.nombre === BASE_PRACTICA ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido, async () => { if (!suyo?.rutina) return []; const [{ deLaSemana }, { rutaToma }] = await Promise.all([import('../dominio/portada.ts'), import('../dominio/fotos-sayago.ts')]); return deLaSemana(suyo, suyo.rutina.contenido, d.ejercicios, hoy(), pref.fotos).map((f) => rutaToma(f.id, 832)) }, async () => suyo ? (await import('../arena/llevar.ts')).paraLlevar(suyo, d.ejercicios, hoy()) : { medallas: [], marca: [] }), [prep, planes, pref.fotos]) // eslint-disable-line
   alcance.multi = !suyo || esMulti(suyo) || conPruebas(suyo)
+  // con un entreno sin terminar, ninguna versión nueva entra sola, aunque se cierre y se vuelva a abrir la app
+  const abierto = suyo && almacen.nombre !== BASE_PRACTICA ? suyo.sesiones.findLast((s) => !s.fin && !s.traida && Date.now() - s.inicio < 6 * 36e5)?.inicio ?? null : null; useEffect(() => { if (almacen.nombre !== BASE_PRACTICA && (prep || suyo)) marcaEntreno(abierto) }, [abierto, prep, !suyo]) // eslint-disable-line
   // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
   const [premios, celebrar] = useState<Premio[]>([])
   const marco = useMemo<Marco>(() => ({ pref, avisar, avisarEnvio, celebrar, salir, ponerPref: (p: Partial<Preferencias>) => ponP((v) => { const n = { ...v, ...p }; guardarPref(n); return n }) }), [pref, avisar, avisarEnvio, salir])

@@ -27,20 +27,25 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         id: '/', name: 'SAYAGO', short_name: 'SAYAGO', lang: 'es',
         description: 'Entrenamiento, nutrición y seguimiento con tu preparador.',
-        start_url: '/', scope: '/', display: 'standalone', dir: 'ltr', prefer_related_applications: false, orientation: 'portrait',
+        start_url: '/', scope: '/', display: 'standalone', dir: 'ltr', prefer_related_applications: false,
+        display_override: ['standalone', 'minimal-ui'], launch_handler: { client_mode: ['navigate-existing', 'auto'] },
         background_color: '#090a0c', theme_color: '#090a0c', categories: ['fitness', 'health'],
         icons: [
           { src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/iconos/icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/iconos/aviso-96.png', sizes: '96x96', type: 'image/png', purpose: 'monochrome' },
         ],
+        shortcuts: [{ name: 'Entrenar', url: '/entreno' }, { name: 'Nutrición', url: '/dieta' }, { name: 'Mensajes', url: '/mensajes' }].map((q) => ({ ...q, icons: [{ src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png' }] })),
+        // capturas de la app de verdad, con gente inventada: Android las enseña al instalar (tools/capturas.mjs)
+        screenshots: ['hoy', 'entreno', 'dieta', 'progreso'].map((q) => ({ src: `/capturas/${q}.webp`, sizes: '780x1688', type: 'image/webp', form_factor: 'narrow' as const, label: ({ hoy: 'Tu día', entreno: 'Tu entreno, serie a serie', dieta: 'Tu nutrición', progreso: 'Tu progreso' } as Record<string, string>)[q]! })),
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,webp}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/(maniqui|vision|alimentos|texto)\//],
-        globIgnores: ['**/tesseract-core*', '**/worker.min-*.js', '**/figura/12/hd/**', /* de frente y de espaldas basta para arrancar; los otros 30 ángulos, 3,5 MB, los guarda la mochila cuando la app ya está en uso */ '**/figura/12/[mox]!(02|18).webp', '**/comidas/**', '**/maniqui/**', '**/vision/**', '**/foto/**', '**/arena-3d*', '**/rango/*g.webp', '**/medallas/**', '**/marca/vitrina-*'],
+        globIgnores: ['**/apertura/**', '**/capturas/**', '**/compartir.png', '**/tesseract-core*', '**/worker.min-*.js', '**/figura/12/hd/**', /* de frente y de espaldas basta para arrancar; los otros 30 ángulos, 3,5 MB, los guarda la mochila cuando la app ya está en uso */ '**/figura/12/[mox]!(02|18).webp', '**/comidas/**', '**/maniqui/**', '**/vision/**', '**/foto/**', '**/arena-3d*', '**/rango/*g.webp', '**/medallas/**', '**/marca/vitrina-*'],
         // la versión de alta resolución se guarda según se va viendo
         runtimeCaching: [{ urlPattern: /\/medallas\//, handler: 'CacheFirst', options: { cacheName: 'medallas-1', expiration: { maxEntries: 120 }, cacheableResponse: { statuses: [200] } } }, { urlPattern: /\/marca\/(vitrina|objeto)/, handler: 'CacheFirst', options: { cacheName: 'marca-1', expiration: { maxEntries: 12 }, cacheableResponse: { statuses: [200] } } }, { urlPattern: /\/foto\//, handler: 'CacheFirst', options: { cacheName: 'foto-2', expiration: { maxEntries: 90 }, cacheableResponse: { statuses: [200] } } }, { urlPattern: /\/assets\/arena-3d/, handler: 'CacheFirst', options: { cacheName: 'arena-3d-1', expiration: { maxEntries: 8 } } }, { urlPattern: /\/rango\/.+g\.webp/, handler: 'CacheFirst', options: { cacheName: 'rango-1', expiration: { maxEntries: 14 } } }, { urlPattern: /\/assets\/(tesseract-core|worker\.min)|\/texto\//, handler: 'CacheFirst', options: { cacheName: 'texto-1', expiration: { maxEntries: 4 } } }, { urlPattern: /zxing_reader.*\.wasm/, handler: 'CacheFirst', options: { cacheName: 'lector-1', expiration: { maxEntries: 2 } } }, { urlPattern: /\/vision\//, handler: 'CacheFirst', options: { cacheName: 'vision-1', expiration: { maxEntries: 4 } } }, { urlPattern: /\/maniqui\/foto/, handler: 'CacheFirst', options: { cacheName: `fotos-${VER_FOTO}`, expiration: { maxEntries: 260 } } }, { urlPattern: /\/maniqui\//, handler: 'CacheFirst', options: { cacheName: `maniqui-${VER}`, expiration: { maxEntries: 14 } } }, { urlPattern: /\/figura\/\d+\/[mox]\d\d\.webp/, handler: 'CacheFirst', options: { cacheName: 'figura-12', expiration: { maxEntries: 110 }, cacheableResponse: { statuses: [200] } } }, { urlPattern: /\/figura\/\d+\/hd\//, handler: 'CacheFirst', options: { cacheName: 'figura-hd-12', expiration: { maxEntries: 100 } } }, { urlPattern: /\/sala\//, handler: 'CacheFirst', options: { cacheName: 'sala-1', expiration: { maxEntries: 30 } } }, { urlPattern: /\/alimentos\//, handler: 'CacheFirst', options: { cacheName: 'alimentos-' + CATALOGO, expiration: { maxEntries: 6 } } }, { urlPattern: /\/comidas\//, handler: 'CacheFirst', options: { cacheName: 'comidas', expiration: { maxEntries: 80 } } }],
         cleanupOutdatedCaches: true, importScripts: ['/avisos.js'],

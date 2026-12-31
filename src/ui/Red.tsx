@@ -15,7 +15,7 @@ export class Red extends Component<Props, { error: Error | null }> {
     return (
       <main className={'hoja' + (this.props.total ? ' caida' : '')} aria-label="Algo ha fallado"><div className="cuerpo-hoja"><div className="entra pila ancha" role="alert">
         <header><h1>{vieja ? 'Hay una versión nueva' : 'Esta pantalla ha fallado'}</h1><p className="suave">{vieja ? 'Vuelve a cargar SAYAGO para seguir.' : 'Lo que ya habías guardado sigue en tu dispositivo y no se ha perdido nada.'}</p></header>
-        <button type="button" className="boton principal lleno" onClick={() => vieja || this.props.total ? location.reload() : this.setState({ error: null })}>{vieja || this.props.total ? 'Volver a cargar' : 'Probar otra vez'}</button>
+        <button type="button" className="boton principal lleno" onClick={() => vieja || this.props.total ? void Promise.resolve((window as { sayagoRepara?: () => Promise<void> }).sayagoRepara?.()).catch(() => {}).then(() => location.reload()) : this.setState({ error: null })}>{vieja || this.props.total ? 'Volver a cargar' : 'Probar otra vez'}</button>
         <button type="button" className="boton lleno" onClick={() => location.assign('/')}>Ir al inicio</button>
         {!vieja && <p className="suave chica">Si se repite, manda una captura a tu preparador con este detalle: {e.message.slice(0, 160)}</p>}
       </div></div></main>
