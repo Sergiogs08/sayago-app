@@ -89,6 +89,15 @@ export const CLIENTES: Curso = { id: 'clientes', t: 'Clientes', s: 'Alta, ficha,
     { t: 'Repeticiones.', en: 'campo:Repeticiones', haz: { escribe: '5' } },
     { t: 'Guárdalo.', en: 'boton:Guardar objetivo', haz: 'pulsa' },
   ], criterio: 'Comprueba la tendencia actual antes de fijar la cifra: debe ser posible a ese ritmo.' },
+  { id: 'alta-enlace', t: 'Dar de alta a un cliente con su enlace', s: 'Del mensaje de WhatsApp a su primer plan.', desde: '/clientes', sale: ['/clientes', '/equipo'], claves: 'alta invitar invitacion enlace whatsapp qr nuevo cliente', pasos: [
+    { t: 'Aquí se crea su enlace. En la práctica no se genera ninguno.', en: 'boton:Nuevo cliente', haz: 'pulsa', hasta: 'boton:Cerrar' },
+    { t: 'Con tu cuenta salen el mensaje de WhatsApp escrito, el enlace y un QR. Ciérralo.', en: 'boton:Cerrar', haz: 'pulsa' },
+    { t: 'Se te pierde el enlace. ¿Qué haces?', pregunta: { op: ['Le paso mi usuario', 'Creo uno nuevo en «Por entrar»'], bien: 1, porque: 'El de antes deja de valer en ese momento. Nunca compartas una cuenta: ahí hay datos de salud.' } },
+  ], criterio: 'Mándalo y dile que te avise si se atasca. En «Por entrar» ves si lo ha abierto.' },
+  { id: 'su-app', t: 'Saber cómo va con la app', s: 'Qué está confirmado, qué falta y qué no se sabe.', desde: '/equipo/a13', sale: ['/equipo/a13'], claves: 'app instalada version sincronizacion avisos tutorial estado', pasos: [
+    { t: 'Abre «Su app».', en: 'boton:Su app', haz: 'pulsa', hasta: 'css:.alta-pasos' },
+    { t: 'Cada paso dice sí, todavía no o no se sabe. «No se sabe» no es que no lo haya hecho.', en: 'css:.alta-pasos' },
+  ], criterio: 'Si alguien se queda a medias, aparece un recordatorio escrito. Lo lees, lo cambias y lo mandas tú.' },
   { id: 'nota-privada', t: 'Notas privadas', s: 'Registrar contexto que solo ves tú.', desde: '/equipo/a01', sale: RUT, claves: 'nota privada apuntar contexto', previa: [{ t: '', en: 'boton:Notas privadas', haz: 'pulsa', hasta: 'campo:Nota nueva' }], pasos: [
     { t: 'Escribe la nota.', en: 'campo:Nota nueva', haz: { escribe: 'Prefiere entrenar por la mañana. Cambia de turno en marzo.' } },
     { t: 'Guárdala. El cliente no tiene acceso a ella.', en: 'boton:Guardar', haz: 'pulsa' },
