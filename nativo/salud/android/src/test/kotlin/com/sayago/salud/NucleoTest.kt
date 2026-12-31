@@ -15,7 +15,7 @@ class NucleoTest {
         for (i in 0 until casos.length()) {
             val c = casos.getJSONObject(i); val zona = ZoneId.of(c.getString("zona")); val ts = c.getJSONArray("tramos")
             val r = Nucleo.suenoPorDia(Nucleo.sueno((0 until ts.length()).map { k -> val t = ts.getJSONArray(k); Tramo(Instant.parse(t.getString(0)), Instant.parse(t.getString(1)), t.getString(2), t.getString(3)) }, zona))
-            val e = c.getJSONObject("espera"); val espera = e.keySet().associateWith { f -> val q = e.getJSONObject(f); q.keySet().associateWith { q.getDouble(it) } }
+            val e = c.getJSONObject("espera"); val espera = e.keys().asSequence().toSet().associateWith { f -> val q = e.getJSONObject(f); q.keys().asSequence().toSet().associateWith { k -> q.getDouble(k) } }
             assertEquals(c.getString("nombre"), espera, r)
         }
     }
