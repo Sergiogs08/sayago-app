@@ -32,10 +32,13 @@ export class Motor {
     this.p = await puente(); if (this.parado) return
     if (!this.p) return this.pinta({ fase: 'web' })
     document.addEventListener('visibilitychange', this.alVolver)
+    // si se conecta otro móvil o se desconecta desde otro sitio, este se entera en cuanto llega, sin esperar a que se vuelva a abrir
+    this.suelta = this.d.suscribir(() => { const id = this.activa()?.id ?? ''; if (id !== this.cual) { this.cual = id; if (!this.e.leyendo) void this.mira() } })
     await this.mira(); const mio = lee(), a = this.activa(); if (this.e.fase === 'lista' && mio?.dormido && a) { const { dormido: _, ...m } = mio; pon(m); await this.trasElFondo(a.metricas, true) }
     await this.sincroniza()
   }
-  para() { this.parado = true; document.removeEventListener('visibilitychange', this.alVolver) }
+  private cual = ''; private suelta: (() => void) | null = null
+  para() { this.parado = true; this.suelta?.(); document.removeEventListener('visibilitychange', this.alVolver) }
   private alVolver = () => { if (!document.hidden) void this.mira().then(() => this.sincroniza()) }
   private activa() { return this.d.expediente(this.yo)?.conexiones.findLast((c) => c.estado === 'activa') ?? null }
   /** Qué puede hacer este móvil y si es el conectado */
@@ -84,7 +87,7 @@ export class Motor {
     try {
       if (si && this.d.modo === 'servidor') {
         const llave = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join(''), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(llave)))].map((b) => b.toString(16).padStart(2, '0')).join('')
-        await this.d.sincronizar(); await llamar('salud_llave', { conexion: a.id, huella: h })
+        await this.d.hasta(() => !this.d.pendientes); await llamar('salud_llave', { conexion: a.id, huella: h })
         activo = (await this.p.fondo({ url: import.meta.env.VITE_SUPABASE_URL!.trim(), clave: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY!.trim(), llave, metricas })).activo
       } else if (si) activo = (await this.p.fondo({ url: 'https://demo.invalid', clave: '', llave: '', metricas })).activo
       else await this.p.apagar()

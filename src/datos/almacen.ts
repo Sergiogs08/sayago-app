@@ -281,13 +281,15 @@ export class Almacen {
   ampliado = (atletaId: string) => this.permitido(atletaId, 'ampliado')
   /** El de los vídeos de técnica, que se guardan mientras dure la asesoría. Sin él, los vídeos siguen yendo por el chat y caducan. */
   tecnica = (atletaId: string) => this.permitido(atletaId, 'tecnica')
+  /** Sincroniza hasta que se cumpla. Pedirlo una vez no basta: si ya había una en marcha, vuelve sin traer lo último. */
+  async hasta(listo: () => boolean, ms = 12000) { for (const t = Date.now(); !listo();) { if (Date.now() - t > ms || this.cerrado) throw new Error('El servidor no ha contestado.'); await this.sincronizar(); if (!listo()) await new Promise((r) => setTimeout(r, 150)) } }
   // ——— Apple Salud y Health Connect ———
   permisoSalud = (atletaId: string): PermisoSalud | null => this.clientes.find((c) => c.id === atletaId)?.salud ?? null
   /** Se apunta en el servidor, con la versión y la huella de lo leído: sin conexión no se puede aceptar */
   async consentirSalud(metricas: string[], compartir: boolean) {
     const yo = this.usuario.id
     if (this.modo === 'demo') await this.ponerPermisoSalud(yo, { metricas, compartir, version: VERSION_SALUD, dado: new Date().toISOString() })
-    else { await llamar('salud_consentir', { metricas, compartir, version: VERSION_SALUD, texto_sha256: await huellaSalud() }); await this.sincronizar() }
+    else { await llamar('salud_consentir', { metricas, compartir, version: VERSION_SALUD, texto_sha256: await huellaSalud() }); await this.hasta(() => { const q = this.permisoSalud(yo); return !!q && q.compartir === compartir && [...q.metricas].sort().join() === [...metricas].sort().join() }) }
   }
   /** Deja de leerse; lo recogido sigue como estaba. Con `borrar` se retira el permiso y desaparece todo, aquí, en el servidor y en los dispositivos de su preparador. */
   async retirarSalud(borrar: boolean) {
