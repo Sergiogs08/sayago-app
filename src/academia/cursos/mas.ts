@@ -246,6 +246,26 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Cuándo volver a mirarlo. Ese día vuelve a tu lista, con lo que se ha medido.', en: 'campo:Volver a mirarlo' },
       { t: 'Aquí dice qué se va a publicar exactamente. Apruébalo.', pq: 'Entra todo o no entra nada. Si te llega algo suyo mientras decides, no se publica y te lo dice.', en: 'boton:Aprobar', haz: 'pulsa' },
     ], criterio: 'Un cambio cada vez es más fácil de valorar. Junta dos solo cuando tocan cosas distintas.', error: 'Aprobar sin leer qué cambia: la línea de encima del botón lo resume.' },
+    { id: 'aprobar-varios', t: 'Aprobar varios a la vez', s: 'Cambios del mismo tipo, viendo qué recibe cada persona.', desde: '/equipo', sale: ['/equipo'], claves: 'aprobar varios lote bloque juntos listos rapido', pasos: [
+      { t: 'Aquí solo está quien tiene un cambio completo, sin molestias ni preguntas por contestar.', en: 'boton:Listos', haz: 'pulsa' },
+      { t: 'Abre la lista.', en: 'boton:Aprobar varios', haz: 'pulsa', hasta: 'boton:Marca al menos uno' },
+      { t: 'Nada viene marcado. Antes de marcar, mira qué le cambia a cada persona y qué se le escribe.', pq: 'Al marcar uno, los de otro tipo se apagan: mezclar una descarga con una subida de calorías no se puede repasar bien.', en: 'css:.en-bloque details summary', haz: 'pulsa' },
+      { t: 'Cierra sin aprobar nada. Cuando lo hagas de verdad, cada decisión se guarda por separado.', en: 'boton:Cerrar', haz: 'pulsa' },
+    ], criterio: 'Júntalos cuando el motivo sea el mismo, como renovar bloques que terminan. Lo demás, uno a uno.', error: 'Marcar todos sin abrir ninguno.' },
+    { id: 'primer-plan', t: 'El primer plan de un cliente', s: 'Una rutina y una dieta hechas con su cuestionario, para que las revises.', desde: '/equipo/a13/alta', sale: ['/equipo/a13/alta'], claves: 'alta nuevo cuestionario primer plan borrador automatico rutina dieta generar', pasos: [
+      { t: 'La app ha leído sus respuestas y ha preparado una rutina y una dieta. No las ve nadie más que tú.', en: 'titulo:Su primer plan' },
+      { t: 'Lo delicado, lo primero: molestias, alergias y lo que no ha sabido interpretar.', en: 'titulo:Míralo antes de aprobar' },
+      { t: 'Si no estás de acuerdo con lo que busca, cámbialo y todo se vuelve a calcular.', en: 'campo:Qué busca' },
+      { t: 'Cada decisión dice de qué respuesta sale. Recorre las semanas para ver cómo aprieta.', en: 'boton:Semana 3', haz: 'pulsa' },
+      { t: 'Apruébalo tal cual o guárdalo en borrador para retocarlo en el editor de siempre.', en: 'boton:Guardar en borrador y retocar' },
+      { t: 'Una persona cuenta que se marea al entrenar. ¿Qué hace la app?', pregunta: { op: ['Prepara una rutina suave', 'No la prepara y te lo dice'], bien: 1, porque: 'Con mareos, dolor en el pecho, un embarazo o una enfermedad no hay fórmula que valga: lo decides tú, con quien la trate.' } },
+    ], criterio: 'Trátalo como el trabajo de un ayudante: te ahorra escribir, no pensar.', error: 'Fiarse de las calorías como si fueran una medida. Son una fórmula: en dos o tres semanas manda su peso.' },
+    { id: 'mis-criterios', t: 'Configurar tus criterios', s: 'Seis preguntas para que proponga como tú.', desde: '/planificar/reglas', sale: ['/planificar/reglas'], claves: 'criterios reglas asistente configurar kcal bloque estancado confianza avisos', pasos: [
+      { t: 'Empieza aquí. Tardas un par de minutos.', en: ['boton:Configurar mis criterios', 'boton:Repasar mis criterios'], haz: 'pulsa', hasta: 'boton:Siguiente' },
+      { t: 'La primera respuesta es siempre lo que hace la app si no dices nada. Elige la tuya.', en: 'boton:Pasos cortos', haz: 'pulsa' },
+      { t: 'Sigue. Hasta el final no se guarda nada, y antes te enseña qué va a cambiar.', en: 'boton:Siguiente', haz: 'pulsa' },
+      { t: 'Cierra: es una prueba.', en: 'boton:Cerrar', haz: 'pulsa' },
+    ], criterio: 'Pocas reglas y claras. Cada una sale citada en las propuestas en las que ha contado.', error: 'Poner tantas condiciones que ya no propone nada.' },
     { id: 'datos-del-movil', t: 'Leer los datos del móvil', s: 'Qué dicen los pasos, el sueño y el pulso, y qué no.', desde: '/equipo/a11/decidir', sale: ['/equipo/a11/decidir'], claves: 'apple salud health connect reloj pasos sueño pulso hrv variabilidad movil sincronizacion sin datos', pasos: [
       { t: 'Si alguien conecta su móvil y lo comparte contigo, aquí debajo aparece «Su móvil»: las medias de 7, 14 y 28 días junto a su franja de siempre.', en: 'boton:Dos, cuatro y ocho semanas' },
       { t: 'Sus pasos, su peso y su sueño cuentan ya en todo lo demás: las medias, la revisión y las propuestas. Lo que apunta a mano manda siempre.' },

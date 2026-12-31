@@ -105,3 +105,5 @@
 
 .museo-sala { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .escenario.museo canvas { z-index: 1; } .escenario.museo .museo-mando { z-index: 2; } .escenario.museo { height: min(62svh, 560px); }
 .ar-pie { grid-template-columns: minmax(0, 1fr); } @media (max-width: 340px) { .ar-insignias .medallon + .medallon { margin-left: -14px; } }
+
+.ar-como summary { min-height: 56px; border-top: 1px solid var(--linea); } .ar-como dl { display: grid; gap: 14px; margin: 0; padding: 4px 0 16px; } .ar-como dt { font-weight: 640; } .ar-como dd { margin: 2px 0 0; color: var(--media-2); line-height: 1.45; } @media (min-width: 900px) { .ar-como dl { grid-template-columns: 1fr 1fr; gap: 18px 48px; } }

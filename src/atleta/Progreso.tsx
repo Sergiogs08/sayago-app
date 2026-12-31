@@ -1,4 +1,5 @@
 
+import { Desbloqueos } from '../progreso/Desbloqueos.tsx'
 import { Respuesta } from '../progreso/Respuesta.tsx'
 import { useMemo, useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
@@ -43,7 +44,7 @@ export function Progreso({ que }: { que?: string }) {
       {conCurva && p && <p className="fila entre heroe-dia"><span className="suave">{larga(p.fecha).split(',')[0]}, {corta(p.fecha)}</span><b className="num grande">{p.texto}</b></p>}
       {vista === 'historial' && <Grafico que="constancia" />}</>} arriba={!conCurva && vista !== 'logros'}>
       <div className="pila ancha">
-        {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila"><p>Aquí verás cada ejercicio subir semana a semana, tus marcas y tu constancia. Empieza a contar con tu primer entreno.</p><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
+        {!base && !ids.length && vista !== 'peso' && vista !== 'logros' && <div className="pila ancha"><Desbloqueos max={7} /><div className="fila envuelve"><Link href="/progreso/peso" className="boton chico">Ver mi peso</Link><Link href="/medidas" className="boton chico">Ver mis medidas</Link></div></div>}
         {vista === 'fuerza' && ej && <FichaEjercicio key={x.id + ej.id} ej={ej} />}
         {vista === 'fuerza' && ej && base && <Respuesta key={'r' + x.id + ej.id} id={ej.id} />}
         {vista === 'logros' && <Logros />}

@@ -63,6 +63,7 @@ export function Centro() {
     {!solo && <><Consulta q={v.q} pon={(q) => cambia({ q })} />
       <Preparados />
       {ancho && d.atletas.length > 1 && <Pulso ps={ps} ref_={ref} />}
+      {!d.reglas.length && !d.flujos.some((f) => f.activo) && <Link href="/planificar/reglas?criterios" className="fila-boton criterios-pide"><span className="crece"><b>Dile a la app cómo decides tú</b><br /><span className="suave chica">Seis preguntas: cuánto mover las calorías, cuándo cambiar un ejercicio, cuánto dura un bloque. Hasta entonces usa los suyos.</span></span><Trazo n="delante" /></Link>}
       <Apartados />
       <Hechos />
       {(ve('calendario') || ve('actividad')) && <Equipo calendario={ve('calendario')} actividad={ve('actividad')} />}

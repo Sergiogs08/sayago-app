@@ -24,7 +24,7 @@ export const CENTRO: Curso = { id: 'centro', t: 'Centro de operaciones', s: 'Dec
   ], criterio: 'La app ordena y prepara. Contestar, aprobar y descartar lo haces tú.', error: 'Dejar una molestia para luego.' },
   { id: 'radar-filtros', t: 'Filtrar por tipo de tarea', s: 'Resolver en bloque revisiones, técnica o cobros.', desde: '/equipo', sale: EQ, claves: 'filtrar revisiones mensajes tecnica cobros bloque', pasos: [
     { t: 'Muestra solo las revisiones.', en: 'boton:Revisiones', haz: 'pulsa' },
-    { t: 'Ahora la técnica.', pq: 'Agrupar tareas iguales evita cambiar de criterio y de herramienta con cada persona.', en: 'boton:Técnica', haz: 'pulsa' },
+    { t: 'El resto de filtros está aquí: técnica, planes, seguimiento, cobros.', pq: 'Agrupar tareas iguales evita cambiar de criterio y de herramienta con cada persona.', en: 'campo:Más filtros' },
     { t: 'Vuelve a la vista completa.', en: 'boton:Todo', haz: 'pulsa' },
   ], criterio: 'Primero por urgencia, después por bloques.' },
   { id: 'radar-posponer', t: 'Posponer o descartar un aviso', s: 'Apartar lo que no toca sin perderlo.', desde: '/equipo', sale: EQ, claves: 'posponer descartar aviso manana apartar', pasos: [

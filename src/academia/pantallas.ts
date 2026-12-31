@@ -253,7 +253,7 @@ export const PANTALLAS: Pantalla[] = [
     ['css:.decide-pie p', 'Qué se va a publicar exactamente.'], ['boton:Aprobar', 'Lo publica todo a la vez y pasa a la siguiente persona. Si llega algo suyo mientras decides, no publica nada y te avisa.'], ['boton:Modificar propuesta', 'Abre el cambio en el editor, como borrador.'], ['boton:Pedir información', 'No cambia nada: le pide el dato que falta.'],
   ] },
   { id: 'reglas', rol: 'preparador', t: 'Reglas y avisos', ir: '/planificar/reglas', r: /^\/planificar\/reglas$/, que: [
-    ['boton:Añadir una regla', 'Topes, mínimos, plazos, qué no proponer y cómo empiezan y terminan tus mensajes.'], ['titulo:Qué haces con las propuestas', 'Cuántas apruebas tal cual, cuántas cambias y cuántas dejas pasar.'], ['titulo:Avisos de siempre', 'Los mensajes administrativos, ya escritos. Apagados hasta que los enciendas.'], ['css:.reglas .interruptor', 'Encendido, el mensaje aparece en el Radar cuando a alguien le toca. Lo envías tú, salvo que autorices que salga solo.'],
+    ['boton:mis criterios', 'Seis preguntas para que la app proponga como tú. No cambia nada hasta que guardas.'], ['boton:Añadir una regla', 'Topes, mínimos, plazos, qué no proponer y cómo empiezan y terminan tus mensajes.'], ['titulo:Qué haces con las propuestas', 'Cuántas apruebas tal cual, cuántas cambias y cuántas dejas pasar.'], ['titulo:Avisos de siempre', 'Los mensajes administrativos, ya escritos. Apagados hasta que los enciendas.'], ['css:.reglas .interruptor', 'Encendido, el mensaje aparece en el Radar cuando a alguien le toca. Lo envías tú, salvo que autorices que salga solo.'],
   ] },
   { id: 'intervenciones', rol: 'preparador', t: 'Cambios y resultados', ir: '/planificar/intervenciones', r: /^\/planificar\/intervenciones$/, que: [
     ['campo:Buscar', 'Busca por persona, fase o lo que cambiaste.'], ['boton:Calorías', 'Filtra por tipo de cambio.'], ['boton:Subir 56 kcal', 'Qué hiciste, por qué y qué se midió después. Que mejore después no demuestra que sea por el cambio.'],
@@ -298,6 +298,9 @@ export const PANTALLAS: Pantalla[] = [
   ] },
   { id: 'ficha-tareas', rol: 'preparador', t: 'Tareas y objetivos', ir: '/equipo/a01/tareas', r: new RegExp(`^${ID}/tareas$`), que: [
     ['boton:Añadir tarea', 'Un encargo que no es entreno ni dieta. Aparece en su Hoy.'], ['boton:Añadir objetivo', 'Un peso, una marca o una meta escrita.'], ['boton:Marcar logrado', 'Ciérralo cuando se cumpla.'],
+  ] },
+  { id: 'ficha-alta', rol: 'preparador', t: 'Primer plan', ir: '/equipo/a13/alta', r: new RegExp(`^${ID}/alta$`), que: [
+    ['campo:Qué busca', 'De aquí sale todo. Cámbialo si no estás de acuerdo y se vuelve a calcular.'], ['titulo:Míralo antes de aprobar', 'Molestias, alergias y lo que no ha sabido interpretar.'], ['titulo:Rutina', 'Sus días, sus series y cómo aprieta cada semana.'], ['titulo:Dieta', 'Cantidades, cambios equivalentes y las cuentas de las que sale.'],
   ] },
   { id: 'ficha-perfil', rol: 'preparador', t: 'Cómo responde', ir: '/equipo/a01/perfil', r: new RegExp(`^${ID}/perfil$`), que: [
     ['titulo:Para tener presente', 'Lo que se repite en esta persona. Solo queda guardado lo que tú confirmas.'], ['boton:Dónde progresa más', 'Cada frase dice con cuántos datos cuenta y qué puede engañar.'], ['titulo:Laboratorio', 'Compara dos opciones sobre su plan antes de decidir. No cambia nada.'],

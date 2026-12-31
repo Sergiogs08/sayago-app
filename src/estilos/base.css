@@ -184,14 +184,14 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--hoja); box-sha
 /* el vídeo ocupa toda la pantalla y los mandos flotan encima; lo demás sube por delante al deslizar */
 .demo-hoja { gap: 14px; position: relative; } .demo-hoja .demo-vistas { margin: 0; } .demo-hoja .demo-mando, .demo-hoja .demo-juicio { margin-top: 0; }
 @media (max-width: 899px) {
-  .cine .demo { gap: 0; } .cine .demo-escena { height: 100dvh; position: sticky; top: 0; border-radius: 0; } .cine .demo-escena::after { inset: 0; height: auto; background: linear-gradient(rgb(8 9 11 / 0.72), transparent 150px), linear-gradient(transparent calc(100% - 330px), rgb(8 9 11 / 0.72) calc(100% - 190px), rgb(8 9 11 / 0.94)); }
-  .cine .demo-hoja { margin: -272px -22px 0; padding: 0 22px 6px; z-index: 1; min-height: 272px; }
-  .cine .demo-hoja::before { content: ''; position: absolute; inset: 200px 0 -400px; background: linear-gradient(transparent, rgb(8 9 11 / 0.94) 110px); z-index: -1; } .cine .dialogo > .fila.envuelve { position: relative; z-index: 2; } .cine .demo-dice { min-height: 50px; display: flex; flex-direction: column; justify-content: flex-end; } /* una frase más larga crece hacia arriba: los mandos no se mueven del sitio */ .cine .demo:not([data-mal]) .demo-dice { height: 50px; } .cine .demo-clave { font-size: 24px; min-height: 0; text-shadow: 0 1px 14px rgb(0 0 0 / 0.7); } .cine .demo-bien { margin-top: 4px; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 10px #000; }
+  /* la figura no se pierde: se queda arriba, entera, y los mandos pasan por debajo */ .cine .demo { gap: 0; } .cine .demo-escena { height: 54dvh; position: sticky; top: 0; z-index: 2; border-radius: 0; } .cine .demo-escena::after { inset: 0; height: auto; background: linear-gradient(rgb(8 9 11 / 0.72), transparent 130px), linear-gradient(transparent calc(100% - 40px), var(--fondo-2)); }
+  .cine .demo-hoja { margin: 0 -22px; padding: 8px 22px 6px; z-index: 1; }
+  .cine .dialogo > .fila.envuelve { position: relative; z-index: 2; } .cine .demo-dice { min-height: 50px; display: flex; flex-direction: column; justify-content: flex-end; } /* una frase más larga crece hacia arriba: los mandos no se mueven del sitio */ .cine .demo:not([data-mal]) .demo-dice { height: 50px; } .cine .demo-clave { font-size: 24px; min-height: 0; text-shadow: 0 1px 14px rgb(0 0 0 / 0.7); } .cine .demo-bien { margin-top: 4px; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 10px #000; }
   .cine .demo-vistas button { flex: 1; padding: 0 4px; text-align: center; } .cine .demo-juicio { background: rgb(28 32 37 / 0.9); }
 }
 /* con el teléfono tumbado los mandos van al lado: encima no dejarían sitio al atleta */
 @media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) {
-  .cine { width: 100%; border-radius: 0; } .cine .demo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 20px; } .cine .demo > * { grid-column: 2; } .cine .demo > .demo-escena { grid-column: 1; grid-row: 1 / 12; margin: 0 0 0 -22px; } .cine .demo-escena::after { background: linear-gradient(rgb(8 9 11 / 0.72), transparent 120px); }
+  .cine { width: 100%; border-radius: 0; } .cine .demo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 20px; } .cine .demo > * { grid-column: 2; } .cine .demo > .demo-escena { grid-column: 1; grid-row: 1 / 12; margin: 0 0 0 -22px; height: 100dvh; } .cine .demo-escena::after { background: linear-gradient(rgb(8 9 11 / 0.72), transparent 120px); }
   .cine .demo-hoja { margin: 0; padding: 70px 0 16px; min-height: 0; } .cine .demo-hoja::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-escena canvas, .demo-clave { animation: none; } }

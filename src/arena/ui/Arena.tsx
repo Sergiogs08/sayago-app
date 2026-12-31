@@ -91,6 +91,11 @@ function Inicio() {
       {prox && <section className="pila junta"><h2>Tu próxima medalla</h2><Link href="/arena/forge" className="fila-boton"><Medallon p={piezaDe(prox)} ya={false} t={72} /><span className="crece"><b>{prox.nombre}</b><br /><span className="suave chica">{mayus(enPalabras(prox))}. Llevas {llevas(prox)}.</span><Barra pct={(prox.v / prox.meta) * 100} /></span></Link></section>}
       {ult && ult.que !== 'medalla' && <section className="pila junta"><h2>Tu último logro</h2><Link href={ult.ir} className="fila-boton"><Glifo n={QUE[ult.que][1]} t={30} /><span className="crece"><b>{ult.nombre}</b><br /><span className="suave chica">{QUE[ult.que][0]}, {hace(ult.f, ref)}{otras.length > 1 && `. Y ${otras.length - 1} ${otras.length === 2 ? 'nuevo' : 'nuevos'} más desde la última vez`}</span></span></Link></section>}
       {sencilla ? <Link href="/arena/explorar" className="boton lleno">Explorar Arena</Link> : <Salas />}
+      <details className="ar-como"><summary><b>Objetivos, retos y niveles: qué es cada cosa</b></summary><dl>
+        <div><dt>Objetivos de tu plan</dt><dd>Los pone tu preparador: un peso, una marca, una prueba. Miden tu resultado y están en Progreso.</dd></div>
+        <div><dt>Retos</dt><dd>Cosas concretas de hoy, de esta semana o de este bloque. Salen de lo que ya pide tu plan: nunca te piden entrenar más ni comer menos.</dd></div>
+        <div><dt>Niveles</dt><dd>Suben con todo lo que cumples, cada mil puntos, y no bajan nunca.</dd></div>
+        <div><dt>Descansos, lesiones y vacaciones</dt><dd>No restan. Los descansos de tu plan no se piden, y una semana en pausa es neutra: ni suma ni rompe la racha.</dd></div></dl></details>
       <p className="suave chica">Tu Arena es privada: solo la ves tú, y tu preparador. No hay clasificaciones ni comparaciones con nadie.</p>
     </div>
   </Lamina>
