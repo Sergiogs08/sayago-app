@@ -1,11 +1,8 @@
 /* Todas las pantallas en los ocho anchos: nada se sale, todo control tiene nombre y tamaño para el dedo, y cada página tiene un título */
 import { createRequire } from 'node:module'
+import { RUTAS } from './rutas.mjs'
 const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5173/'
 const ANCHOS = (process.env.ANCHOS ?? '320,375,390,430,768,1024,1440,1920').split(',').map(Number)
-const RUTAS = { atleta: ['hoy', 'entreno', 'progreso/historial', 'tecnica', 'dieta', 'dieta/semana', 'dieta/compra', 'seguimiento', 'progreso', 'progreso/peso', 'cuerpo', 'medidas', 'medidas/nueva', 'revision', 'revision/enviar', 'dia', 'arena', 'mensajes', 'ajustes', 'cuestionario', 'academia', 'academia/curso/entreno', 'academia/leccion/rir', 'academia/logros', 'academia/dudas', 'academia/bienvenida'],
-  preparador: ['equipo', 'clientes', 'planificar', 'planificar/intervenciones', 'equipo/nutricion', 'biblioteca', 'estudio', 'mensajes', 'negocio', 'ajustes', 'equipo/a01', 'equipo/a01/perfil', 'equipo/a01/rutina', 'equipo/a01/dieta', 'equipo/a01/progreso', 'equipo/a01/seguimiento', 'equipo/a01/seguimiento/medidas', 'equipo/a01/revision', 'equipo/a01/ficha', 'equipo/a04/revision', 'equipo/a08/tecnica', 'academia', 'academia/guias', 'academia/guias/nueva', 'academia/estado', 'academia/leccion/revisar-seguidas'],
-  opositor: ['hoy', 'pruebas', 'pruebas>Carrera 3.000', 'carga', 'carga>Rodaje', 'rendimiento', 'sesion/nueva', 'seguimiento', 'dieta', 'arena', 'entreno'],
-  opositorprep: ['equipo/h01', 'equipo/h01/calendario', 'equipo/h01/carga', 'equipo/h01/rendimiento', 'equipo/h01/pruebas', 'equipo/h01/pruebas>Carrera 3.000', 'equipo/h01/preparacion', 'equipo/h01/rutina', 'equipo/h01/dieta', 'equipo/h01/ficha'] }
 const nav = await chromium.launch(), cola = ANCHOS.flatMap((w) => Object.keys(RUTAS).map((rol) => [w, rol])), males = new Map()
 const mira = (dedo) => {
   const v = document.documentElement, m = [], hojas = document.querySelectorAll('main'), ve = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) }, dice = (e) => (e.getAttribute('aria-label') || e.textContent || e.className || e.tagName).trim().slice(0, 40)

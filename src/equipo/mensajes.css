@@ -7,7 +7,7 @@
 .varios-grupos { display: flex; flex-wrap: wrap; gap: 8px; } .varios-grupos button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--hundido); font-size: 15px; } .varios-grupos [aria-pressed='true'] { background: var(--accion); color: var(--sobre); }
 .varios-quien { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 16px; max-height: 26dvh; overflow-y: auto; margin-top: 6px; } .varios-quien .marcar { align-items: center; min-height: 44px; }
 .varios-ve { padding: 14px 16px; border-radius: var(--r); background: var(--hundido); } .varios-ve p + p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.cab-mensajes { display: flex; align-items: flex-end; gap: 12px; }
+.cab-mensajes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; } .cab-mensajes > .crece { min-width: min-content; }
 .varios-datos { gap: 4px 16px; margin-top: -8px; } .varios-datos .enlace { min-height: 36px; } .varios-ve .mando { width: 40px; height: 40px; } .varios-ve .mando svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; } .varios-ve .mando:disabled { opacity: 0.35; } .varios-ve textarea { width: 100%; margin-top: 8px; }
 /* la conversación de la ficha con sus datos al lado */
 .charla-datos { grid-row: 3; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); } .charla-datos > * { min-height: 0; grid-row: auto; } .charla-datos > aside { padding: 20px var(--lado) 40px 28px; border-left: 1px solid var(--linea); }

@@ -10,7 +10,7 @@
 @media (max-width: 899px) {
   .portada.con-toma { color: #f5f3ee; --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --accion: #f5f3ee; --sobre: #0f1215; --alza: rgb(28 32 37 / 0.92); --oro: #ff8a4f; --linea: rgb(226 230 238 / 0.16); }
   :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.cabecera-app, .vistas) { --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --accion: #f5f3ee; --sobre: #0f1215; --alza: #1d2024; --elegido: #1d2024; --linea: rgb(226 230 238 / 0.16); color: #f5f3ee; }
-  :root:not([data-tema='oscuro']) .con-toma + .losa-hoja { border-radius: 18px 18px 0 0; margin-top: -14px; }
+  :root:not([data-tema='oscuro']) .con-toma + .losa-hoja { border-radius: 18px 18px 0 0; margin-top: -14px; padding-top: 30px; }
 }
 @media (min-width: 900px) {
   .hoja.con .portada.con-toma > .toma-foto { position: sticky; inset: 0 auto auto; grid-area: 1 / 1 / 3 / 2; height: 100vh; }
@@ -32,5 +32,6 @@
   .app .hoja.con .portada.con-toma::before { display: block; right: max(500px, 46%); height: 190px; }
   :root:not([data-tema='oscuro']) .app:not([data-baja]):has(.con-toma) :is(.vistas, .cabecera-app > :first-child) { --tinta: #f5f3ee; --media: #b8bec7; --media-2: #c4c8cd; --elegido: #1d2024; color: #f5f3ee; }
 }
+/* en ancho y en claro, lo escrito va fuera de la foto, sobre el fondo de la app: sus botones y la letra del día, también */ @media (min-width: 900px) { :root:not([data-tema='oscuro']) .hoja.con .portada.con-toma .portada-texto { --luz: rgb(255 255 255 / 0.95); --filo: rgb(19 22 26 / 0.1); --canto: #c9cbcc; --tecla-1: #ffffff; --tecla-2: #f0f1f1; --tecla-sombra: 0 2px 5px -1px rgb(19 22 26 / 0.16); } :root:not([data-tema='oscuro']) .hoja.con .cartelon .segunda { color: var(--fuego); } }
 /* la revisión, en ancho: las semanas a la izquierda y lo que acompaña a la derecha */ @media (min-width: 900px) { .rev-lista { grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; } .rev-lista > aside { order: 2; position: sticky; top: 0; } .rev-lista > section { margin-top: -14px; } }
 /* el velo va con el texto, esté donde esté: así se lee igual con una foto clara y con un titular de dos líneas */ @media (max-width: 899px) { .portada.con-toma .portada-texto::before { content: ''; position: absolute; z-index: -1; inset: -72px -24px 14px; background: linear-gradient(transparent, rgb(9 10 12 / 0.6) 76px, rgb(9 10 12 / 0.66)); pointer-events: none; } }

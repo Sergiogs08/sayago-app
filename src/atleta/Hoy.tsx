@@ -83,7 +83,7 @@ export function Hoy() {
   const estado = ESCALAS.filter(([k]) => dd?.[k] !== undefined).length, regs = registrosDe(x.ficha, pref.registros, hora, amp, f), nutre = conModulo(x.ficha, 'nutricion') && (x.ficha.servicio !== 'entreno' || !!x.dieta)
   const REG: Record<Registro, { v: string | null; q: string; di?: string; hace?: () => void; pct?: number | undefined }> = {
     peso: { v: dd?.peso ? `${num(dd.peso, 2)} kg` : null, q: 'En ayunas' }, sueno: { v: dd?.sueno == null ? null : `${num(dd.sueno)} h`, q: metas?.sueno ? `Objetivo, ${num(metas.sueno)} h` : 'Horas dormidas' },
-    agua: { v: dd?.agua ? `${num(dd.agua, 2)} l` : null, q: metas?.agua ? `+ 250 ml, de ${num(metas.agua, 1)} l` : '+ 250 ml', di: 'Beber 250 ml de agua', hace: () => void agua(), pct: metas?.agua ? (dd?.agua ?? 0) / metas.agua : undefined },
+    agua: { v: dd?.agua ? `${num(dd.agua, 2)} l` : null, q: metas?.agua ? `+ 250\u00a0ml, de ${num(metas.agua, 1)}\u00a0l` : '+ 250\u00a0ml', di: 'Beber 250 ml de agua', hace: () => void agua(), pct: metas?.agua ? (dd?.agua ?? 0) / metas.agua : undefined },
     pasos: { v: dd?.pasos == null ? null : num(dd.pasos, 0), q: x.ficha.pasos ? `Objetivo, ${num(x.ficha.pasos, 0)}` : 'De tu móvil', pct: x.ficha.pasos ? (dd?.pasos ?? 0) / x.ficha.pasos : undefined }, estado: { v: estado ? `${estado} de ${ESCALAS.length}` : null, q: 'Energía, hambre, estrés' },
   }
   const come1 = async () => { if (!sig) return; await guardarDia(d, x, f, { comida: [sig.id, true] }); avisar(`${sig.nombre}, hecha`, { texto: 'Deshacer', hacer: () => void guardarDia(d, x, f, { comida: [sig.id, false] }) }) }

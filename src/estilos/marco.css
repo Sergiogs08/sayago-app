@@ -25,11 +25,11 @@
 .a-la-par { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; } .a-la-par:empty { display: none; } .a-la-par .boton { padding: 0 10px; }
 /* sin anotar no es naranja: el color es para lo hecho */
 .escala10[data-vacia] .linea-tiempo { opacity: 1; } .escala10[data-vacia] .linea-tiempo::-webkit-slider-thumb { background: var(--media); } .escala10[data-vacia] .linea-tiempo::-moz-range-thumb { background: var(--media); }
-@media (max-width: 899px) { .cab-pagina:has(> .acciones-pagina > :only-child) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+/* el título no se parte nunca: si no cabe junto al botón, el botón baja a su línea */ @media (max-width: 899px) { .cab-pagina:has(> .acciones-pagina > :only-child) { display: flex; flex-wrap: wrap; align-items: end; } .cab-pagina:has(> .acciones-pagina > :only-child) > :first-child { flex: 1 1 0; min-width: min-content; } }
 .nav .cuenta { left: calc(50% + 8px); top: 4px; }
 
 /* la ficha de un cliente: quién es y en qué punto está, siempre a la vista */
-.sujeto-nombre { min-height: 46px; } .sujeto-nombre .nombre { flex: 0 1 auto; } .sujeto-nombre > .suave { min-width: 0; margin-left: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* un objetivo o una nota pueden ser largos: se leen como una frase, no como un cartel */ h2.frase { font-size: 21px; line-height: 1.26; font-stretch: 84%; } .sujeto-nombre { min-height: 46px; } @media (max-width: 899px) { .sujeto-nombre .nombre { font-size: clamp(19px, 5.4vw, 24px); line-height: 1.12; } } .sujeto-nombre .nombre { flex: 0 1 auto; } .sujeto-nombre > .suave { min-width: 0; margin-left: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (min-width: 900px) {
   :root { --cab: 74px; } .app[data-vistas] { --cab: 122px; }
@@ -91,3 +91,7 @@
 /* la hoja ya lleva el nombre arriba: dentro solo lo oye el lector de pantalla */
 .una-cosa :is(.cifra-dia, .peso-dia) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .una-cosa .peso-dia > header:not(:has(.pastilla)) { display: contents; }
 .cifra-dia .pozo input:focus { outline-offset: -6px; }
+
+/* en un móvil estrecho la explicación ocupa todo el ancho y el mando va debajo */ @media (max-width: 374px) { .fila.ajuste-fila { flex-wrap: wrap; } .fila.ajuste-fila > .crece { flex-basis: 100%; } }
+/* un enlace dentro de una frase no separa las líneas */ p:not(.fila) > .enlace:not(:only-child, :first-child), .previsto-nota p > .enlace { display: inline; min-height: 0; padding-block: 10px; }
+.enlace.breve { min-width: 44px; justify-content: center; }
