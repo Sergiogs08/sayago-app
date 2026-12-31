@@ -1,3 +1,4 @@
+import { atencion } from '../dominio/atencion.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearch } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -123,8 +124,9 @@ function Contexto() {
 
 /** Lo que se puede resolver escribiendo se resuelve aquí; lo demás abre su sitio y se vuelve con un toque */
 function Accion({ p }: { p: Pendiente }) {
-  const { x } = useSujeto(), sinCuestionario = p.clase === 'sin-plan' && !x.inicial?.enviada
+  const { d, x } = useSujeto(), sinCuestionario = p.clase === 'sin-plan' && !x.inicial?.enviada
   if (p.clase === 'sin-registrar') return <Escribe p={p} semilla={`Hola, {nombre}. Hace unos días que no apuntas nada. ¿Va todo bien? Si te está costando seguir el plan, dímelo y lo ajustamos.`} />
+  if (p.clase === 'atencion') return <Escribe p={p} semilla={atencion(x, d.charla(x.id), d.usuario.id, hoy(), d.ejercicios)?.texto ?? 'Hola, {nombre}. ¿Cómo lo llevas?'} />
   if (p.clase === 'sin-grabar') return <Escribe p={p} espera semilla="Hola, {nombre}. ¿Has podido probar lo que te corregí? Cuando hagas ese ejercicio, grábame una serie y lo miro." enlace />
   if (sinCuestionario) return <Escribe p={p} espera semilla="Hola, {nombre}. Para prepararte el plan necesito que respondas el cuestionario que tienes al entrar en la app. Si algo no lo ves claro, dímelo y te ayudo." enlace />
   return <Ir p={p} />

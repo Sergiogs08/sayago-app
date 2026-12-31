@@ -1,3 +1,4 @@
+import { PreparaRelevos } from './Renovar.tsx'
 import {Planificar} from './Planificar.tsx'
 import { Intervenciones } from './Intervenciones.tsx'
 import {Negocio} from './Negocio.tsx'
@@ -40,6 +41,6 @@ export default function Rutas() {
       <Route path="/academia/:que?/:sub?">{(p: { que?: string; sub?: string }) => <Suspense fallback={<Lamina titulo="Academy"><p className="suave" role="status">Abriendo</p></Lamina>}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
       <Route path="/ajustes"><Ajustes /></Route>
       <Route><Redirect to="/equipo" replace /></Route>
-    </Switch><Siguiente /><Pulso /><VolverAJornada /><Buscador /><Atajos /></>
+    </Switch><Siguiente /><Pulso /><PreparaRelevos /><VolverAJornada /><Buscador /><Atajos /></>
   )
 }

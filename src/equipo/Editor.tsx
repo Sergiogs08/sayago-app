@@ -1,3 +1,4 @@
+import { balanceBloque, type Suerte } from '../dominio/renovar.ts'
 import { OtrasSesiones } from './deporte/OtrasSesiones.tsx'
 import { CopiaSemana } from './deporte/CopiaSemana.tsx'
 import { VariantesDia } from './deporte/Variantes.tsx'
@@ -52,6 +53,15 @@ export function EditorPlan({ tipo }: { tipo: Tipo }) {
   return b ? <Borrador key={b.id} plan={b} /> : <Vigente tipo={tipo} />
 }
 
+/** Qué ha pasado con cada ejercicio en el bloque que acaba. Es lo que justifica cada cambio del borrador, y lo que funciona se queda. */
+function DelBloque({ plan }: { plan: { basadoEn: string | null } }) {
+  const { d, x } = useSujeto(), act = x.rutina && plan.basadoEn === x.rutina.id ? x.rutina : null, b = useMemo(() => act ? balanceBloque(x, act, d.ejercicios) : null, [act, x, d.ejercicios]); if (!b || b.xs.every((q) => q.pct === null)) return null
+  const n = (k: Suerte['que']) => b.xs.filter((q) => q.que === k).length, cambian = b.xs.filter((q) => q.cambia), DICE = { sube: 'Sube', igual: 'Parado', baja: 'Baja', poco: 'Pocos datos', nunca: 'Sin hacer' }
+  return <div className="pliegas"><Pliega t="Cómo ha ido el bloque que acaba" abierta={cambian.length > 0 || b.mira.length > 0} q={`Sube en ${n('sube')}, parado en ${n('igual')}, baja en ${n('baja')}${n('poco') ? `, pocos datos en ${n('poco')}` : ''}.`}>
+    {b.mira.length > 0 && <ul className="pila junta">{b.mira.map((q) => <li key={q} className="ojo-con">{q}</li>)}</ul>}
+    <table className="tabla"><thead><tr><th>Ejercicio</th><th>En el bloque</th><th>Qué propondría</th></tr></thead><tbody>{[...b.xs].sort((p, q) => Number(!!q.cambia) - Number(!!p.cambia)).map((q) => <tr key={q.ejercicioId}><th scope="row">{q.nombre}</th><td className="num">{DICE[q.que]}{q.pct !== null && ` ${q.pct > 0 ? '+' : ''}${num(q.pct, 1)} %`}</td><td>{q.cambia ?? 'Se queda igual'}</td></tr>)}</tbody></table>
+    <p className="suave chica">Compara las dos primeras sesiones de cada ejercicio con las dos últimas. Hacen falta cuatro. Si el borrador lo preparó la app, ya lleva estos cambios; ningún ejercicio se sustituye solo.</p></Pliega></div>
+}
 /** Lo que ve ahora el atleta. Modificarlo crea un borrador: lo aprobado nunca se edita. */
 function Vigente({ tipo }: { tipo: Tipo }) {
   const [, ir] = useLocation()
@@ -128,6 +138,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
         <div className="pila ancha">
           <header className="pila"><div className="fila entre cab-borrador"><p className="suave crece">Borrador. {n1} {act ? `sigue viendo la versión ${act.version}` : 'todavía no ve nada'}.</p><div className="fila"><button type="button" className="boton chico" title="Ctrl + Z" disabled={!atras.current.length||ocupado} onClick={()=>mover(true)}>Deshacer</button><button type="button" className="boton chico" title="Ctrl + Mayús + Z" disabled={!delante.current.length||ocupado} onClick={()=>mover(false)}>Rehacer</button></div></div>
             <label className="campo"><span>Nombre</span><input value={c.nombre} maxLength={80} onChange={(e) => ponC({ ...c, nombre: e.target.value })} /></label></header>
+          {plan.tipo === 'rutina' && <DelBloque plan={plan} />}
           {plan.tipo === 'dieta' && <SemanaDieta c={c as Dieta} />}
           {plan.tipo === 'rutina' ? <Rutina_ c={c as Rutina} pon={ponC} k={Math.min(sem, semanasDe(c as Rutina) - 1)} ponK={ponSem} ponHasta={ponH} /> : <Dieta_ c={c as Dieta} pon={ponC} />}
           <label className="campo"><span>Indicaciones generales</span><textarea value={c.notas ?? ''} maxLength={2000} onChange={(e) => ponC({ ...c, notas: e.target.value || undefined })} /></label>

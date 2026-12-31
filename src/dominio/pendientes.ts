@@ -1,3 +1,4 @@
+import { atencion } from './atencion.ts'
 import { conPruebas, esMulti } from './deporte/agenda.ts'
 import { avisosCarga } from './deporte/avisos.ts'
 import type { Expediente } from './analisis.ts'
@@ -14,7 +15,7 @@ import { diasDesde, ESPERA, estadoCorreccion, evaluacionDe, fichaTecnica, porCor
 import type { Ejercicios } from './analisis.ts'
 import type { Mensaje } from './tipos.ts'
 
-export type ClasePendiente = 'carga' | 'video' | 'reevaluar' | 'cobro' | 'renovar' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar'
+export type ClasePendiente = 'carga' | 'video' | 'reevaluar' | 'cobro' | 'renovar' | 'revision' | 'mensajes' | 'borrador' | 'sin-plan' | 'caduca' | 'sin-registrar' | 'medidas' | 'cuestionario' | 'pausa' | 'vuelta' | 'validar' | 'tecnica' | 'duda' | 'remirar' | 'sin-grabar' | 'atencion'
 export interface Pendiente { id: string; atletaId: string; clase: ClasePendiente; urgencia: number; quien: string; que: string; detalle: string; ir: string; /** qué lo provoca: apartado esto, si pasa otra cosa vuelve a salir */ huella: string }
 /** Días sin registrar nada a partir de los que hay que escribirle, y días de aviso antes de que caduque un plan */
 export const SILENCIO = 4, ANTES = 7
@@ -86,6 +87,8 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
       const n = diasEntre(ult, ref), escrito = ms.findLast((m) => m.autorId === yo)
       if (n >= SILENCIO && !parado && !(escrito && ahora.getTime() - Date.parse(escrito.creado) < 3 * DIA)) add('sin-registrar', '', 48 + Math.min(40, n * 3), `${dias(n)} sin registrar nada`, 'Escríbele para saber qué pasa.', '/mensajes', ult)
     }
+    // solo si no hay ya otra cosa suya que obligue a hablarle: entonces sobra
+    if (!ps.some((p) => p.atletaId === x.id && ['mensajes', 'revision', 'sin-registrar', 'sin-plan', 'cuestionario', 'video'].includes(p.clase))) { const t = atencion(x, ms, yo, ref, ejercicios); if (t) add('atencion', '', t.motivos.length > 1 ? 54 : 44, t.que, t.motivos.join(' '), '/mensajes', t.desde) }
   }
   return ps.sort((a, b) => b.urgencia - a.urgencia || a.quien.localeCompare(b.quien) || a.id.localeCompare(b.id))
 }
