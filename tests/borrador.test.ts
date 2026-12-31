@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { macrosDia } from '../src/dominio/analisis.ts'
+import { macrosDia, volumenPrevisto } from '../src/dominio/analisis.ts'
 import { ALIMENTOS, EJERCICIOS } from '../src/dominio/biblioteca.ts'
 import { ALIMENTOS_MAS } from '../src/dominio/alimentos-mas.ts'
 import { pautaDe } from '../src/dominio/bloque.ts'
@@ -32,6 +32,14 @@ describe('rutina desde el cuestionario', () => {
   it('sin respuestas suficientes dice cuáles faltan', () => { const r = borradorRutina(x({ dias: [], minutos: undefined, busca: undefined, meta: 'Lo que tú veas' }), EJ, REF, id); expect(hecho(r) ? [] : r.falta).toHaveLength(3) })
   it('usa la duración de bloque de sus criterios', () => { const r = borradorRutina(x(), EJ, REF, id, [{ que: 'bloque', n: 4, activa: true, creada: '' }]); expect(hecho(r) && r.contenido.bloque!.semanas).toHaveLength(4) })
   it('entiende qué busca por sus palabras', () => { expect(buscaDe({ meta: 'Quiero perder barriga y grasa' })).toBe('perder'); expect(buscaDe({ meta: 'Oposición de bomberos' })).toBe('oposicion'); expect(buscaDe({ meta: 'No sé' })).toBeNull() })
+})
+describe('lo que un preparador corregiría', () => {
+  const vol = (c: Partial<Inicial>) => volumenPrevisto(rut(c).contenido, EJ), ids = (c: Partial<Inicial>) => rut(c).contenido.dias.flatMap((d) => d.items.map((i) => i.ejercicioId))
+  it('con cuatro días, el deltoides posterior trabaja', () => { for (const experiencia of ['nada', 'menos1', 'de1a3', 'mas3'] as const) for (const minutos of [60, 90]) expect(vol({ experiencia, minutos }).deltoides_posterior, experiencia).toBeGreaterThanOrEqual(3) })
+  it('con seis días, los brazos no llevan mucho más trabajo que la pierna', () => { for (const minutos of [60, 75, 90]) { const v = vol({ dias: [1, 2, 3, 4, 5, 6], experiencia: 'mas3', minutos }); expect(Math.max(v.biceps, v.triceps)).toBeLessThanOrEqual(Math.max(v.cuadriceps, v.isquios) * 1.35) } })
+  it('dominadas de principal, solo a quien lleva años o las pide; búlgaras y zancadas, no a quien empieza', () => { expect(ids({}).join()).not.toMatch(/dominadas/); expect(ids({ gusta: 'Dominadas' }).join()).toMatch(/dominadas/); expect(ids({ experiencia: 'nada', dias: [1, 3, 5] }).join()).not.toMatch(/bulgara|zancada|sissy/) })
+  it('raciones que alguien se comería', () => { for (const peso of [50, 65, 80, 100]) for (const comidas of [3, 4, 5]) for (const busca of ['perder', 'ganar'] as const) for (const d of die({ peso, comidas, busca, alturaCm: peso < 60 ? 160 : 178 }).contenido.dias) for (const c of d.comidas) for (const i of c.items) { const q = `${peso} ${comidas} ${busca} ${c.nombre}: ${i.alimentoId} ${i.gramos}`; if (i.alimentoId === 'whey') expect(i.gramos, q).toBeGreaterThanOrEqual(30); if (i.alimentoId === 'tortitas') expect(i.gramos, q).toBeLessThanOrEqual(64); if (i.alimentoId === 'aguacate') expect(i.gramos, q).toBeGreaterThanOrEqual(30); if (i.alimentoId === 'avena') expect(i.gramos, q).toBeLessThanOrEqual(160) } })
+  it('quien no come carne ni pescado no se encuentra gambas', () => { const t = JSON.stringify(die({ noCome: 'carne, pescado, huevo, lácteos' }).contenido); expect(t).not.toMatch(/gambas|mejillon|sepia|salmon|pollo|whey|yogur-griego/) })
 })
 describe('dieta desde el cuestionario', () => {
   const media = (r: ReturnType<typeof die>, k: number) => { const m = r.contenido.dias.map((d) => macrosDia(d, AL)); return m.length > 1 ? (m[0]!.kcal * k + m[1]!.kcal * (7 - k)) / 7 : m[0]!.kcal }
