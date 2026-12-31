@@ -54,7 +54,7 @@ export const CLIENTES: Curso = { id: 'clientes', t: 'Clientes', s: 'Alta, ficha,
     { t: 'Abre su ficha.', en: 'enlace:Marcos Vidal', haz: 'pulsa', hasta: 'titulo:Qué dicen sus datos' },
   ] },
   { id: 'invitar', t: 'Dar de alta a un cliente', s: 'Invitación, cuestionario y primer plan.', desde: '/clientes', sale: ['/clientes'], claves: 'invitar alta nuevo cliente asesorado', pasos: [
-    { t: 'Las invitaciones se crean desde aquí. En la práctica no se genera ninguna.', en: 'boton:Invitar cliente' },
+    { t: 'Las invitaciones se crean desde aquí. En la práctica no se genera ninguna.', en: 'boton:Nuevo cliente' },
     { t: 'La persona crea su cuenta con el enlace, responde al cuestionario y aparece en tu lista.' },
     { t: '¿Qué conviene hacer antes de escribir la primera rutina?', pregunta: { op: ['Copiar la de otro cliente', 'Leer el cuestionario y aclarar lesiones y material'], bien: 1, porque: 'Son las dos cosas que invalidan un plan bien diseñado.' } },
   ], criterio: 'No envíes el enlace por canales compartidos: identifica a esa persona.' },

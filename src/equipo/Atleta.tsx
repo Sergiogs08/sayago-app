@@ -19,6 +19,7 @@ import { Chat } from '../ui/Chat.tsx'
 import { Sujeto, useMedia, useSujeto } from '../ui/contexto.tsx'
 import { Pliega } from '../ui/vista.tsx'
 import { useCaso } from './Decidir.tsx'
+import { SuApp } from './SuApp.tsx'
 import { balance } from '../dominio/balance.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { motor } from '../escena/motor.ts'
@@ -125,6 +126,7 @@ function Resumen() {
           <div className="pliegas">
             <Pliega t="Objetivo" q={<>{x.ficha.objetivo || 'Sin objetivo escrito.'}{meta && <><br />{meta.titulo}{va?.pct != null ? `, al ${Math.round(va.pct)} %` : ''}{objs.length > 1 ? `, y ${objs.length - 1} más` : ''}.</>}</>} enAncho><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p>{objs.length > 0 && <Objetivos x={x} objs={objs} />}</Pliega>
             {conPlan && <Pliega t="Su plan" q={[x.rutina && `${x.rutina.contenido.nombre}${sb && !sb.antes && !sb.despues ? `, semana ${sb.k + 1} de ${sb.n}` : ''}${x.rutina.hasta ? `, hasta el ${corta(x.rutina.hasta)}` : ''}`, x.dieta && x.dieta.contenido.nombre].filter(Boolean).join('. ') + '.'}><div className="fila envuelve">{x.rutina && <Link className="boton" href={`${base}/rutina`}>Abrir la rutina</Link>}{x.dieta && <Link className="boton" href={`${base}/dieta`}>Abrir la dieta</Link>}<Link className="boton" href={`${base}/revision/cambios`}>Versiones</Link></div></Pliega>}
+            <SuApp />
             <Pliega t="Notas privadas" {...(notas.length && { n: notas.length })} q={notas[0]?.texto ?? 'Lo que solo ves tú.'} enAncho><p className="suave chica">No aparecen en su app. Si pide una copia de sus datos, van incluidas.</p>
               <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>
               {notas.length > 0 && <ul className="lista">{notas.map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}</Pliega>

@@ -24,6 +24,7 @@ const TRADUCE: [RegExp, string][] = [
   [/CLAVE_PROVISIONAL/, 'Pon una contraseña tuya para seguir.'],
   [/already registered|already been registered/i, 'Ese correo ya tiene una cuenta. Entra con ella.'],
   [/database error|INVITACION_NO_VALIDA/i, 'La invitación no es válida o ya se ha usado. Pide otra a tu preparador.'],
+  [/DEMASIADOS_INTENTOS/, 'Demasiados intentos seguidos. Espera un cuarto de hora.'],
   [/not confirmed/i, 'Falta desactivar «Confirm email» en Supabase. Avisa a tu preparador.'],
   [/rate limit|too many/i, 'Demasiados intentos seguidos. Espera unos minutos.'],
   [/fetch|network|load failed|timed? ?out|abort/i, 'No hay conexión con el servidor. Comprueba internet e inténtalo de nuevo.'],

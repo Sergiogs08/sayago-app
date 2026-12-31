@@ -2,6 +2,8 @@ import { Link } from 'wouter'
 import type { Expediente } from '../dominio/analisis.ts'
 import type { Almacen } from '../datos/almacen.ts'
 import { nativa } from '../salud/puente.ts'
+import { leeAvance } from '../academia/progreso.ts'
+import { instalada, sistema } from '../ui/instalar.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { useSujeto } from '../ui/contexto.tsx'
 
@@ -13,6 +15,9 @@ export function pasosPrimeros(d: Almacen, x: Expediente) {
     { t: 'Toma tus medidas de partida', q: 'Con una cinta y, si quieres, tres fotos. Verás cuánto cambias.', ir: ir('/medidas/nueva'), hecho: x.medidas.length > 0 },
     { t: 'Anota tu peso', q: 'En ayunas, al levantarte. Es solo un número.', ir: '#peso-hoy', hecho: x.dias.some((q) => q.peso) },
     ...(nativa() || x.conexiones.length ? [{ t: 'Conecta tu móvil', q: 'Rellena por ti los pasos, el peso y el sueño. Es opcional.', ir: '/dispositivos', hecho: x.conexiones.length > 0 }] : []),
+    ...(!instalada() && sistema() !== 'ordenador' ? [{ t: 'Instala SAYAGO', q: 'Se abre desde su icono y funciona sin cobertura.', ir: '/instalar', hecho: false }] : []),
+    { t: 'Aprende lo básico', q: 'Un recorrido corto sobre la propia app, con datos inventados.', ir: '/academia', hecho: Object.keys(leeAvance(d.usuario.id).hechas).length > 0 },
+    { t: 'Ajústala a ti', q: 'Cuánto quieres ver, el aspecto y los avisos. Todo es opcional.', ir: '/ajustes', hecho: !!localStorage.getItem('sayago-preferencias') },
     { t: 'Preséntate a tu preparador', q: 'Un mensaje o una nota de voz con tus dudas.', ir: '/mensajes', hecho: d.charla(x.id).some((m) => m.autorId === d.usuario.id) },
   ]
 }

@@ -26,3 +26,5 @@
   .portico .frontis { height: 52svh; } .frontis img { object-position: 50% 12%; } .frontis::after { background: linear-gradient(rgb(8 9 11 / 0.3), rgb(8 9 11 / 0.12) 22%, rgb(8 9 11 / 0.86) 44%, #08090b 70%); }
   .portico-dentro { gap: 14px; } .rotulo { gap: 12px; } .rotulo .isotipo { height: 44px; } .rotulo .palabra { width: 70%; } .portico h1 { font-size: 22px; } .portico form { gap: 10px; } .portico .enlaces .enlace { font-size: 14px; }
 }
+
+.con-pegar { grid-template-columns: minmax(0, 1fr) 88px; } .con-pegar button { font-weight: 640; background: rgb(22 25 30 / 0.86); } .con-pegar input { letter-spacing: 0.06em; text-transform: uppercase; }

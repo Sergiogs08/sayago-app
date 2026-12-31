@@ -32,6 +32,8 @@ import { Vistas, vistasDe } from './Vistas.tsx'
 import { recuerda } from './origen.ts'
 import { PaginaPrivacidad } from './Privacidad.tsx'
 import { marcaEntreno } from './ocupado.ts'
+import { latir } from '../datos/uso.ts'
+import { leeAvance } from '../academia/progreso.ts'
 import { descanso } from '../atleta/descanso.ts'
 import { modoDe } from '../dominio/analisis.ts'
 
@@ -41,6 +43,7 @@ export const traeAtleta = () => pide ??= import('../atleta/Rutas.tsx').then((m) 
 /** Una vez cargadas se pintan en el acto: con `lazy`, cada pantalla parpadearía la primera vez que se abre */
 const de = <K extends keyof Pantallas>(k: K) => function Pantalla(p: Pantallas[K] extends () => unknown ? object : Parameters<Pantallas[K]>[0]) { if (!suyas) throw traeAtleta(); const C = suyas[k] as unknown as ComponentType<object>; return <C {...p as object} /> }
 const Hoy = de('Hoy'), Entreno = de('Entreno'), EnCurso = de('EnCurso'), Cuestionario = de('Cuestionario'), Dieta = de('Dieta'), Cuerpo = de('Cuerpo'), Medidas = de('Medidas'), MiDia = de('MiDia'), Progreso = de('Progreso'), Revision = de('Revision'), Seguimiento = de('Seguimiento'), Chat = de('Chat'), Ajustes = de('Ajustes')
+const PaginaInstalar = lazy(() => import('./PaginaInstalar.tsx'))
 const Dispositivos = lazy(() => import('../atleta/Dispositivos.tsx').then((m) => ({ default: m.Dispositivos })))
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const traeArena = () => import('../arena/ui/Arena.tsx'), Arena = lazy(traeArena)
@@ -73,7 +76,7 @@ function Raiz() {
   const [almacen, ponAlmacen] = useState<Almacen | null>(null), [listo, ponListo] = useState(false), [lugar, ir] = useLocation()
   const abrir = useCallback(async (a: Entrada) => {
     const m = __DEMO__ && a.modo === 'demo' ? await import('../datos/demo.ts') : undefined, op = !!m && conOpositor(), s = await Almacen.abrir(a.modo, a.usuario, m && (op ? () => m.datosDemo(undefined, true) : m.datosDemo), m?.MUESTRAS, undefined, op ? 'sayago-demo-h1' : undefined)
-    localStorage.setItem(ACCESO, JSON.stringify(a)); localStorage.removeItem('sayago-salida'); fijarAlmacen(s); ponAlmacen(s)
+    localStorage.setItem(ACCESO, JSON.stringify(a)); localStorage.setItem('sayago-conocido', '1'); localStorage.removeItem('sayago-salida'); fijarAlmacen(s); ponAlmacen(s)
   }, [])
   const [fallo, errorLocal] = useState(false)
   useEffect(() => {
@@ -144,6 +147,7 @@ function Raiz() {
   }, [almacen, siembra])
   useEffect(() => { if (__DEMO__) void import('../academia/cursos/indice.ts') }, [])
   if (lugar === '/privacidad') return <PaginaPrivacidad />
+  if (lugar === '/instalar') return <Suspense fallback={null}><PaginaInstalar /></Suspense>
   if (!listo) return <Lamina titulo="Cargando"><p role="status" className="suave tarda">Abriendo tu sesión</p></Lamina>
   if (fallo) return <Lamina titulo="Recuperar acceso"><h1>No se pudo abrir la sesión</h1><p>Comprueba la conexión y el espacio disponible. Conservamos los registros pendientes.</p><button className="boton principal" onClick={() => location.reload()}>Reintentar</button><button className="boton" onClick={() => errorLocal(false)}>Volver al acceso</button></Lamina>
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
@@ -179,13 +183,14 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
   const avisarEnvio = useCallback<Marco['avisarEnvio']>((si) => { const h = setTimeout(() => avisar('Guardado. Enviando.'), 600); void almacen.llegado().then((v) => { clearTimeout(h); if (v !== null) avisar(v ? si : 'Guardado en este dispositivo. Se envía solo al volver la conexión.') }) }, [almacen, avisar])
   useEffect(() => { almacen.avisar = (t) => avisar(t); almacen.alCaducar = () => avisar('Tu acceso ha caducado. Lo pendiente sigue guardado aquí.', { texto: 'Entrar', hacer: () => void salir(false) }) }, [almacen, avisar, salir])
   // aparte de los demás avisos: ninguno lo tapa para siempre, y no sale a mitad de un entreno
-  const [nueva, ponNueva] = useState<(() => void) | null>(null); useEffect(() => { const f = (e: Event) => ponNueva(() => (e as CustomEvent<() => void>).detail); addEventListener('sayago-version', f); return () => removeEventListener('sayago-version', f) }, [])
+  const [nueva, ponNueva] = useState<(() => void) | null>(null); useEffect(() => { const f = (e: Event) => ponNueva(() => (e as CustomEvent<() => void>).detail); addEventListener('sayago-version', f); /* el servidor ya no entiende esta versión: se busca la nueva en cuanto se puede */ const v = () => void import('./version.ts').then((q) => q.buscaVersion()).then((entra) => { if (entra) ponNueva(() => entra) }, () => {}); addEventListener('sayago-vieja', v); return () => { removeEventListener('sayago-version', f); removeEventListener('sayago-vieja', v) } }, [])
   useEffect(() => { if (almacen.modo === 'servidor') void refrescarAvisos().catch(() => {}) }, [almacen])
   // tocar un aviso con la app abierta lleva a su pantalla
   useEffect(() => { const s = navigator.serviceWorker, f = (e: MessageEvent<{ sayago?: string; ir?: string }>) => { if (e.data?.sayago === 'ir' && e.data.ir?.startsWith('/')) irA(e.data.ir) }; s?.addEventListener('message', f); return () => s?.removeEventListener('message', f) }, [irA])
   useEffect(() => { motor.quieto = pref.movimiento === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches; document.documentElement.classList.toggle('quieto', pref.movimiento === 'no') /* en la raíz: los diálogos y avisos cuelgan del cuerpo */; motor.despierta() }, [pref.movimiento])
   const suyo = prep ? null : d.expediente(almacen.usuario.atletaId ?? ''), planes = `${suyo?.rutina?.id} ${suyo?.dieta?.id}`; useEffect(() => prep || almacen.nombre === BASE_PRACTICA ? undefined : llena(suyo?.rutina?.contenido, suyo?.dieta?.contenido, async () => { if (!suyo?.rutina) return []; const [{ deLaSemana }, { rutaToma }] = await Promise.all([import('../dominio/portada.ts'), import('../dominio/fotos-sayago.ts')]); return deLaSemana(suyo, suyo.rutina.contenido, d.ejercicios, hoy(), pref.fotos).map((f) => rutaToma(f.id, 832)) }, async () => suyo ? (await import('../arena/llevar.ts')).paraLlevar(suyo, d.ejercicios, hoy()) : { medallas: [], marca: [] }), [prep, planes, pref.fotos]) // eslint-disable-line
   alcance.multi = !suyo || esMulti(suyo) || conPruebas(suyo)
+  const guiado = !prep && !!Object.keys(leeAvance(almacen.usuario.id).hechas).length; useEffect(() => { if (almacen.nombre !== BASE_PRACTICA) void latir(almacen, guiado) }, [d.conexion, d.pendientes, guiado]) // eslint-disable-line
   // con un entreno sin terminar, ninguna versión nueva entra sola, aunque se cierre y se vuelva a abrir la app
   const abierto = suyo && almacen.nombre !== BASE_PRACTICA ? suyo.sesiones.findLast((s) => !s.fin && !s.traida && Date.now() - s.inicio < 6 * 36e5)?.inicio ?? null : null; useEffect(() => { if (almacen.nombre !== BASE_PRACTICA && (prep || suyo)) marcaEntreno(abierto) }, [abierto, prep, !suyo]) // eslint-disable-line
   // la celebración vive fuera de la pantalla que la gana: así cerrar la app a media fiesta no deja a nadie en un entreno ya terminado
