@@ -344,6 +344,13 @@ export const ECONOMIA: Curso = { id: 'economia', t: 'Economía', s: 'Cuotas, pag
     { t: 'Consulta las cuotas vencidas.', en: 'boton:Vencidas', haz: 'pulsa' },
     { t: 'Y la vista por clientes.', en: 'boton:Clientes', haz: 'pulsa' },
   ], criterio: 'Es un registro de cobros. No sustituye la facturación ni las obligaciones fiscales.' },
+  { id: 'tarifas-bajas', t: 'Tarifas, bajas y cuentas sin cuota', s: 'Lo que paga cada uno, y quién no cuenta.', desde: '/negocio', sale: ['/negocio'], claves: 'tarifa precio cuota baja retencion familia prueba', pasos: [
+    { t: 'Aquí ves cuánto entra de media, cuántos siguen y las altas y bajas.', en: 'titulo:Cómo va' },
+    { t: 'Abre la vista por clientes.', en: 'boton:Clientes', haz: 'pulsa' },
+    { t: 'Elige a alguien.', en: 'boton:Marcos Vidal', haz: 'pulsa', hasta: 'campo:Situación' },
+    { t: 'Su tarifa se cambia aquí, solo la suya.', en: 'campo:Paga, en euros' },
+    { t: 'Y aquí dices si no paga o si se ha dado de baja. No borra sus datos ni le avisa.', en: 'campo:Situación' },
+  ], criterio: 'Marca las bajas el día que pasan, con su motivo si lo sabes. Es lo único que enseña por qué se va la gente.' },
   { id: 'registrar-pago', t: 'Registrar un pago recibido', s: 'Cliente, importe, concepto y fecha.', desde: '/negocio', sale: ['/negocio'], claves: 'pago registrar cobro recibido', pasos: [
     { t: 'Abre el registro.', en: 'boton:Registrar un pago', haz: 'pulsa', hasta: 'campo:Cliente' },
     { t: 'Selecciona el cliente.', en: 'campo:Cliente', haz: { elige: 'Marcos Vidal' } },

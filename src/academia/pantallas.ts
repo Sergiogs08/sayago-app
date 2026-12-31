@@ -266,7 +266,7 @@ export const PANTALLAS: Pantalla[] = [
     ['boton:Escribir a varios', 'Manda el mismo texto a varias personas, a cada una por separado y con su nombre.'], ['campo:Buscar conversación', 'Busca por nombre.'], ['enlace:CSCarmen Soto', 'Las conversaciones. Se marcan como leídas al abrirlas.'],
   ] },
   { id: 'negocio', rol: 'preparador', t: 'Negocio', ir: '/negocio', r: /^\/negocio$/, que: [
-    ['boton:Registrar un pago', 'Anota un pago ya recibido. La app no cobra.'], ['boton:Apuntar una cuota', 'Anota lo que alguien tiene que pagar.'], ['css:.datos, dl', 'Lo cobrado, lo pendiente y lo vencido del mes.'], ['boton:Vencidas', 'Las cuotas fuera de plazo.'], ['titulo:Toca apuntar', 'Lo que corresponde según lo acordado con cada persona.'], ['boton:Descargar esta lista', 'La lista en un archivo para tu contabilidad.'],
+    ['boton:Registrar un pago', 'Anota un pago ya recibido. La app no cobra.'], ['boton:Apuntar una cuota', 'Anota lo que alguien tiene que pagar.'], ['seccion:Cómo va', 'Media por cliente, cuántos siguen, altas, bajas y lo cobrado por hora medida.'], ['css:.datos, dl', 'Lo cobrado, lo pendiente y lo vencido del mes.'], ['boton:Vencidas', 'Las cuotas fuera de plazo.'], ['titulo:Toca apuntar', 'Lo que corresponde según lo acordado con cada persona.'], ['boton:Descargar esta lista', 'La lista en un archivo para tu contabilidad.'],
   ] },
   { id: 'ajustes-coach', rol: 'preparador', t: 'Ajustes', ir: '/ajustes', r: /^\/ajustes$/, que: [
     ['titulo:Aspecto', 'Claro, oscuro o el que use tu equipo.'], ['titulo:App en tu móvil', 'Los pasos para instalarla.'], ['titulo:Versión de la app', 'De qué día es la tuya. El botón trae la última.'], ['titulo:Protección de datos', 'El responsable y la política que ven tus asesorados.'],

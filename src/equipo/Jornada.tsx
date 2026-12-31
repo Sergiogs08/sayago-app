@@ -27,7 +27,7 @@ import './jornada.css'
 /** Mantiene la jornada de acuerdo con la cola y cuenta el tiempo de lo que se tiene delante. Va siempre puesto: también cuenta mientras se resuelve en la ficha o en el estudio. */
 export function Pulso() {
   const d = useDatos(), dia = hoy(), yo = d.usuario.id, j = useJornada(dia, yo), [ruta] = useLocation(), busca = useSearch(), vivos = d.pendientesMios, aparte = d.apartados
-  useEffect(() => { if (!j) return; const n = alDia(j, vivos, aparte.map((a) => a.p.id)); if (n === j) return; for (const id of n.hechas) if (!j.hechas.includes(id)) apunta(yo, claseDe(id), n.seg[id] ?? 0, dia); ponJornada(n) }, [j, vivos, aparte, dia, yo])
+  useEffect(() => { if (!j) return; const n = alDia(j, vivos, aparte.map((a) => a.p.id)); if (n === j) return; for (const id of n.hechas) if (!j.hechas.includes(id)) apunta(yo, claseDe(id), n.seg[id] ?? 0, dia, personaDe(id)); ponJornada(n) }, [j, vivos, aparte, dia, yo])
   const suyo = !!j?.en && (ruta === '/equipo/jornada' || (!!j.fuera && (ruta.split('/').includes(personaDe(j.en)) || ruta.startsWith('/estudio') || (ruta === '/negocio' && /(^|&)de=/.test(busca))))), toque = useRef(Date.now())
   useEffect(() => { const f = () => { toque.current = Date.now() }, es = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'pointermove'] as const; for (const e of es) addEventListener(e, f, { passive: true }); return () => { for (const e of es) removeEventListener(e, f) } }, [])
   // con la app detrás, o si nadie toca nada en minuto y medio, no se está trabajando en esto

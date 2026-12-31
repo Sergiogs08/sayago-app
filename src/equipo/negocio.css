@@ -4,3 +4,4 @@
 .neg-fila { display: flex; align-items: center; gap: 12px; padding: 4px 0; } .neg-fila > .fila-boton { flex: 1; min-width: 0; } .neg-fila > span { padding: 10px 0; } .neg-importe { font-size: 21px !important; font-stretch: 74%; } .tachado { text-decoration: line-through; color: var(--media); }
 @media (max-width: 520px) { .neg-grafico ol { gap: 3px; } .neg-grafico .num { font-size: 12px; } .neg-grafico li:nth-child(-n+2) { display: none; } .neg-grafico ol { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .neg-deuda li { display: grid; gap: 14px; padding: 6px 0 18px; } .neg-deuda li + li { border-top: 1px solid var(--linea); padding-top: 18px; } .neg-deuda .neg-importe { font-size: 34px !important; line-height: 1.05; }
+.neg-va { grid-template-columns: repeat(2, minmax(0, 1fr)); } .neg-va dd small { display: block; font-size: 14px; font-weight: 400; font-stretch: 100%; line-height: 1.35; }
