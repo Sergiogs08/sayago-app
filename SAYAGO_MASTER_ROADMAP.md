@@ -10,11 +10,24 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 | | |
 |---|---|
 | Rama de trabajo | `claude/blissful-cori-spzm8r` |
-| Publicado | `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
+| Publicado | `e375b5b` en `claude/awesome-shannon-q0fj7m`, desde el 31/12/2026. Antes, `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
 | Publicado el 30/12 (`33eba70`) | Auditoría del 30/12 (`docs/AUDITORIA_2026-12-30.md`) y décima pasada. Sin migraciones. |
 | Muñeco | Versión 27, **publicada con el visto bueno de Sergio (30/12/2026)** junto con las 238 fotos hechas de nuevo (`foto28`): brazos de escultura anatómica, cuello y cráneo de escaneo, piel mate y la cara de siempre. Se rehace con `tools/render/entrenador/densa/todo.py`. Frente a la 25, cinco roces nuevos de un centímetro con aparatos |
 | Fase | Fase de excelencia (30/12/2026), `docs/DIRECTIVA_EXCELENCIA.md`. De la 0 a la 14, hechas |
 | Próxima tarea | De Sergio: cambiar la clave provisional de su cuenta de preparador (P0) y decidir si se publica. Después, probar en un iPhone y un Android de verdad |
+
+## Decidir de una vez y Salud y dispositivos (31/12/2026)
+
+Rama `claude/inspiring-darwin-8nmq92`. **Publicado y migrado el 31/12/2026 con permiso de Sergio**, web `e375b5b`.
+
+| Qué | Estado | Dónde se cuenta |
+|---|---|---|
+| Textos cortados o mal partidos | COMPLETADO. `tests/e2e/textos.mjs`, también con textos largos | `DECISIONES.md` |
+| Preparador: casos preparados, aprobación única, reglas y avisos | COMPLETADO. `tests/decidir.test.ts`, `decidir.mjs`, `decidir-servidor.mjs`, `eficiencia.mjs` | `docs/ENTREGA_PREPARADOR.md` |
+| Apple Salud y Health Connect: servidor, app y panel | PROBADO con un móvil de mentira. `tests/salud*.test.ts`, `salud.mjs`, `salud-servidor.mjs` | `docs/ENTREGA_SALUD.md` |
+| Apps de iPhone y Android | IMPLEMENTADO. Compilan en GitHub. **Sin probar en un móvil ni publicar** | `docs/ENTREGA_SALUD.md` |
+
+**Siguiente paso, de Sergio:** probar la app en un móvil con los pasos de `docs/ENTREGA_SALUD.md`. Sin eso no se puede dar por validada la lectura de datos.
 
 ## Rediseño «Obsidiana editorial» (30/12/2026)
 

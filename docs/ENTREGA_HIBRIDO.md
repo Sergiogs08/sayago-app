@@ -105,7 +105,7 @@ Los 46 recorridos y Academy a 390 se pasaron antes de los últimos retoques (mat
 
 ## Límites
 
-- **Pendiente: la entrada sola de una versión nueva.** Si alguien no pulsa «Actualizar» y vuelve a abrir la app, a veces la página se queda sin responder en la prueba automática. No se sabe aún si es la app o el navegador de pruebas. No viene de esta parte: la versión anterior falla lo mismo.
+- La entrada sola de una versión nueva, que a veces dejaba la página sin responder, quedó corregida el 31/12/2026: el navegador solo atiende la primera petición de relevo y se recargaba dos veces.
 - **No lo he probado en un iPhone ni en un Android de verdad**, solo en navegador. Lo primero que hay que mirar es el cronómetro con la pantalla apagada: el tiempo sigue, pero no puede sonar.
 - **No he visto tu archivo real.** La muestra es inventada y sigue tu contrato: cuenta con alguna duda más que resolver.
 - **Los mínimos de SEPA y Oviedo son los que me diste**, sin contrastar. La app lo dice hasta que los marques.

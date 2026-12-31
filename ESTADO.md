@@ -8,7 +8,7 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awes
 
 **Preparación híbrida y oposiciones publicada, con su migración aplicada** (30/12/2026), en la misma rama. Informe: `docs/ENTREGA_HIBRIDO.md`. Requisito por requisito: `docs/HIBRIDO_SEGUIMIENTO.md`.
 
-**Decidir de una vez** (31/12/2026): el caso de cada persona con los cambios preparados y una sola aprobación. Informe: `docs/ENTREGA_PREPARADOR.md`.
+**Decidir de una vez** (publicado el 31/12/2026): el caso de cada persona con los cambios preparados y una sola aprobación. Informe: `docs/ENTREGA_PREPARADOR.md`.
 
 **Apple Salud y Health Connect** (31/12/2026): servidor, app y panel hechos; las apps de iPhone y Android, sin probar en un móvil ni publicar. Informe y pasos: `docs/ENTREGA_SALUD.md`. Textos para las tiendas: `docs/TIENDAS.md`.
 

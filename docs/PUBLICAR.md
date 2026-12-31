@@ -4,8 +4,8 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 ## Qué hay ahora publicado
 
-- Web: rama `claude/awesome-shannon-q0fj7m`, versión `33eba70`, publicada el 30/12/2026 a las 23:33 UTC con permiso de Sergio (rediseño y preparación híbrida). Comprobado en la web real: responden todos los archivos, los estilos son los de la rama y la entrada carga sin errores en móvil y escritorio. No se ha entrado con ninguna cuenta. La anterior era `2c277fc`.
-- Base real: 19 migraciones registradas. La última es `deporte` (`20261231000002_deporte.sql`), aplicada el 30/12/2026 con permiso de Sergio. No repetir. Las seis funciones tienen la misma huella que en la base de pruebas y ningún registro cambió.
+- Web: rama `claude/awesome-shannon-q0fj7m`, versión `e375b5b`, publicada el 31/12/2026 con permiso de Sergio (*Decidir*, reglas y avisos, *Salud y dispositivos*, textos). Comprobado en la web real a 390 y 1440 px: abre sin errores, es instalable y funciona sin conexión. La anterior del 30/12 es `33eba70`.
+- Base real: 21 migraciones registradas. Las dos últimas, `decidir` (`20270101000001_decidir.sql`) y `salud` (`20270102000001_salud.sql`), aplicadas el 31/12/2026 con permiso de Sergio. No repetir. Sus funciones tienen la misma huella que en la base de pruebas, y los 186 registros y 29 mensajes no cambiaron. Copias previas en los esquemas `respaldo_20261231` y `respaldo_20261231b`: llevan datos de salud, hay que borrarlas cuando la versión esté asentada.
 - Copia previa dentro de la base: esquema `respaldo_20261230`, sin acceso desde la app. Lleva datos de salud: borrarla, junto con `respaldo_20261229`, cuando la versión esté asentada.
 
 ## 1. La migración de «Ver juntos» (ya aplicada)

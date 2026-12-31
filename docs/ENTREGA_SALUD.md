@@ -42,7 +42,9 @@ Migración `20270102000001_salud.sql`; vuelta atrás, `supabase/reversion/202701
 
 El móvil de esas pruebas es de mentira, y solo existe en la compilación de pruebas.
 
-@@NATIVO@@
+**Compilación real** (GitHub, 31/12/2026, `.github/workflows/moviles.yml`): la app de iPhone compila con Xcode 26.6 y el HealthKit de verdad. La de Android compila, pasa sus pruebas y la revisión de Google. Se repite sola al tocar esa parte. No firma ni publica nada.
+
+**Publicado** en la web y en la base real el 31/12/2026, con copia previa. En la web, *Salud y dispositivos* explica que hace falta la app.
 
 ## Sin validar: hace falta un móvil
 

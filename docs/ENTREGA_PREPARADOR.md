@@ -51,6 +51,18 @@ El mismo caso, antes y ahora: descarga para una persona con cansancio, avisarla 
 
 **El objetivo de 60 a 90 minutos para 30 personas no está demostrado.** Sale a dos o tres minutos por persona. Tus tiempos reales se miden solos en *Planificar*, *Tus tiempos*.
 
+## Pruebas
+
+| Qué | Resultado |
+|---|---|
+| Motor de decisiones, preguntas, reglas y avisos | `tests/decidir.test.ts` |
+| Servidor: todo o nada, repetir no duplica, permisos, avisos | 6 pruebas |
+| Dos dispositivos, corte de red, doble toque, datos que llegan a mitad, borrador en otro móvil | `decidir-servidor.mjs` |
+| Asesoría completa contra servidor, de la invitación al borrado | `asesoria.mjs` |
+| El resto de recorridos, a 390 y 1440 px | 48 en cada ancho |
+
+**Publicado** el 31/12/2026, con copia previa. Nada de lo guardado cambió.
+
 ## Límites
 
 - **No hay inteligencia artificial externa.** Todo sale de reglas fijas en tu dispositivo: los datos de tus clientes no salen de aquí. A cambio, los mensajes son correctos pero sobrios, y no convierte una instrucción suelta en una carta.
