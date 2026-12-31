@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Redirect, useLocation, useSearch } from 'wouter'
+import { Link, useLocation, useSearch } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { corta, hoy, iso, num, sumar } from '../dominio/fechas.ts'
 import { resumenMensaje } from '../dominio/envios.ts'
@@ -81,8 +81,9 @@ function Suelto({ p, salidas, sola, hecho = () => {} }: { /** sin nada en la col
 export function Uno({ id }: { id: string }) {
   const d = useDatos(), x = d.expediente(id), [, ir] = useLocation(), { todo } = useCola(), casos = useCasos(), ps = todo.filter((p) => p.atletaId === id), rev = ps.find((p) => p.clase === 'revision'), r = rev && x?.revisiones.find((q) => q.id === rev.huella), [abre, pon] = useState(false)
   const pv = useMemo(() => x && r && previa(x, r, d.ejercicios, d.alimentos, hoy()), [x, r, d.ejercicios, d.alimentos]), sig = [...todo.filter((p) => p.clase === 'revision' || seDecide(p)).map((p) => p.atletaId), ...casos.filter((c) => c.listo).map((c) => c.id)].find((q) => q !== id), sigue = () => ir(sig ? `/equipo/${sig}/decidir` : '/equipo')
-  if (!x) return <Redirect to="/equipo" replace />
-  return <Lamina titulo="Decidir" ancho={1320}><Sujeto id={id}><div className="tanda jornada"><header className="tanda-cab"><div className="crece"><Link href="/equipo" className="enlace">Volver al Radar</Link></div></header>{r && pv ? <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={sigue} luego={sigue} ultima={!sig} posponer={() => pon(true)} />{abre && rev && <Apartar p={rev} cerrar={() => pon(false)} />}</div> : <Suelto p={ps.find((p) => seDecide(p))} sola={!sig} hecho={sigue} salidas={null} />}</div></Sujeto></Lamina>
+  // sin mandar a otro sitio: en un dispositivo recién abierto sus datos pueden estar llegando, y entonces aparece aquí mismo
+  if (!x) return <Lamina titulo="Decidir"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al Radar</Link></Lamina>
+  return <Lamina titulo="Decidir" ancho={1320}><Sujeto id={id}><div className="tanda jornada"><header className="tanda-cab"><div className="crece"><h1 className="oculto">Decidir: {x.ficha.nombre}</h1><Link href="/equipo" className="enlace">Volver al Radar</Link></div></header>{r && pv ? <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={sigue} luego={sigue} ultima={!sig} posponer={() => pon(true)} />{abre && rev && <Apartar p={rev} cerrar={() => pon(false)} />}</div> : <Suelto p={ps.find((p) => seDecide(p))} sola={!sig} hecho={sigue} salidas={null} />}</div></Sujeto></Lamina>
 }
 function Leido() { const { d, x, base } = useSujeto(); return <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => void d.marcarLeidos(x.id)}>Visto, sin respuesta</button><Link className="enlace" href={`${base}/mensajes`} onClick={alSalir}>Conversación entera</Link></div> }
 
