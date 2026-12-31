@@ -8,6 +8,8 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awes
 
 **Preparación híbrida y oposiciones publicada, con su migración aplicada** (30/12/2026), en la misma rama. Informe: `docs/ENTREGA_HIBRIDO.md`. Requisito por requisito: `docs/HIBRIDO_SEGUIMIENTO.md`.
 
+**Decidir de una vez** (31/12/2026): el caso de cada persona con los cambios preparados y una sola aprobación. Informe: `docs/ENTREGA_PREPARADOR.md`.
+
 ## Qué hace hoy
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.

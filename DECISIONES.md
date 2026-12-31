@@ -367,3 +367,23 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **La dieta no cambia sola.** El preparador deja menús por modalidad, doble sesión o prueba; la app solo elige cuál de los aprobados toca.
 - **Los avisos describen.** Dicen de qué registros salen. Ni diagnósticos ni probabilidades de lesión.
 - **Importar dos veces no duplica.** Los identificadores salen del contenido del archivo.
+
+## Decidir de una vez (31/12/2026)
+
+- **Una decisión es una sola operación.** Plan, respuesta, nota, mensaje y leídos van en un «lote» que entra entero o no entra. Repetirlo no hace nada: el servidor recuerda cuáles ha hecho.
+- **Lo que se decide se comprueba al publicar.** Si el plan, la revisión o su ficha han cambiado, o ha llegado una sesión, una revisión, una pausa o una molestia, el servidor no publica. Un vaso de agua apuntado no lo frena.
+- **Lo escrito nunca se pierde.** Si no se publica, vuelve a su borrador. El borrador viaja a los demás dispositivos como una nota privada y se borra al aprobar.
+- **Todo sale de reglas fijas, en el dispositivo.** Ningún dato de clientes va a un servicio de IA. Por eso tampoco hay dictado propio: el del navegador envía la voz fuera.
+- **Donde hay que leer, no se escribe por él.** Molestias, síntomas, lesiones, cansancio alto y datos que se contradicen piden marcar que se ha leído.
+- **Un cambio pequeño cada vez.** Dos cambios del mismo plan no se publican juntos: no se sabría cuál funcionó. Uno de dieta y otro de entreno, sí.
+- **Aprender es ofrecer, no hacer.** Cinco veces y un 70 % para proponer una regla. Decir que no también se guarda, para no volver a preguntarlo.
+- **El dinero nunca se reclama solo.** Tampoco renovaciones ni vencimientos. Los otros cuatro avisos pueden salir solos con su permiso expreso, uno a uno.
+
+## Actualizar la app (31/12/2026)
+
+- **El relevo se pide en calma y se recarga una vez.** El navegador solo atiende la primera petición: si la versión vieja está sirviendo algo, se queda esperando. Recargar encima dejaba la pantalla en blanco.
+- **La página dice de qué versión es.** Si el dispositivo ya sirve otra, se recarga o se avisa.
+
+## Textos (31/12/2026)
+
+- **Lo que escribe una persona se lee entero en su pantalla y en dos líneas en una lista.** Nunca en una. Un título no se parte: si no cabe junto a un botón, baja el botón. Lo vigila `textos.mjs`, también con textos largos.
