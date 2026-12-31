@@ -1,9 +1,10 @@
 import { nativa } from '../salud/puente.ts'
-import { Clave } from './Clave.tsx'
+import { FormClave } from './Clave.tsx'
 import { Link } from 'wouter'
 import { useEffect, useRef, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
-import { cambiarClave, claveCorta, explicar, llamar, miraClave, vaciarEnvios, olvidarSesion } from '../datos/servidor.ts'
+import { claveCorta, explicar, llamar, miraClave, vaciarEnvios, olvidarSesion, cerrarOtras } from '../datos/servidor.ts'
+import { entra } from '../academia/puerta.ts'
 import { hoy } from '../dominio/fechas.ts'
 import { SeccionAvisos } from './Avisos.tsx'
 import { SeccionInstalar } from './Instalar.tsx'
@@ -19,18 +20,6 @@ const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']
 const COPIA = 'sayago-ultima-copia'
 
 /** Con `sabida`, la actual se acaba de escribir al entrar y no se vuelve a pedir */
-function FormClave({ listo }: { listo: () => void }) {
-  const [actual, ponA] = useState(''), [nueva, ponN] = useState(''), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
-  return <form className="pila" onSubmit={(e) => {
-    e.preventDefault(); if (ocupado) return
-    if (nueva.length < 10) return ponE('La nueva necesita al menos 10 caracteres.')
-    if (nueva === actual) return ponE('La nueva tiene que ser distinta de la actual.')
-    ponO(true); ponE(''); cambiarClave(actual, nueva).then(listo).catch((x) => ponE(explicar(x))).finally(() => ponO(false))
-  }}>
-    <Clave rotulo="Contraseña actual" v={actual} alCambiar={ponA} />
-    <Clave rotulo="Contraseña nueva, 10 caracteres o más" v={nueva} alCambiar={ponN} nueva />
-    {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={ocupado}>{ocupado ? 'Un momento' : 'Guardar contraseña'}</button></form>
-}
 
 /** Cuánto se enseña y qué se anota en Hoy. Sin tocar nada, lo que le ha recomendado su preparador. */
 function ComoLoVes() {
@@ -85,7 +74,9 @@ export function Ajustes() {
         {!demo && <section className="pila junta"><h2>Datos</h2><p className="suave">{d.pendientes ? `${d.pendientes} cambios esperan para enviarse. Están guardados en este dispositivo.` : 'Todo está enviado.'}</p>
           <button type="button" className="boton lleno" onClick={() => void d.sincronizar()}>Sincronizar ahora</button></section>}
         {!demo && <section className="pila"><h2>Contraseña</h2>{facil && <p className="suave">La tuya es provisional y fácil de adivinar. Cámbiala cuando puedas: aquí guardas datos de salud.</p>}{clave ? <FormClave listo={() => { ponClave(false); ponFacil(false); avisar('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.') }} />
-          : <button type="button" className="boton lleno" onClick={() => ponClave(true)}>Cambiar contraseña</button>}</section>}
+          : <button type="button" className="boton lleno" onClick={() => ponClave(true)}>Cambiar contraseña</button>}
+          <button type="button" className="boton lleno" disabled={!!ocupado} onClick={() => void hacer('fuera', cerrarOtras).then((ok) => { if (ok) avisar('Sesión cerrada en tus otros dispositivos.') })}>Cerrar sesión en mis otros dispositivos</button></section>}
+        {prep && !demo && <section className="pila"><header><h2>Enseñar la app</h2><p className="suave">Se abre con doce personas inventadas. Tus clientes no aparecen y nada de lo que hagas ahí se guarda.</p></header><div className="fila envuelve"><button type="button" className="boton crece" onClick={() => entra({ rol: 'preparador', presenta: true })}>Como preparador</button><button type="button" className="boton crece" onClick={() => entra({ rol: 'atleta', presenta: true })}>Como cliente</button></div></section>}
         </>}
         {(prep||seccion===1)&&<><section className="pila" id="responsable"><h2>Protección de datos</h2>
           {prep && !edita && resp === null && <p>Rellena quién responde de los datos. Lo verán tus clientes antes de dar su permiso, y sin esto no puedes invitarlos.</p>}

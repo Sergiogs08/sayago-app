@@ -22,7 +22,7 @@ export function Guiado({ e, real, practica, repone, cerrar }: { e: Entrada; /** 
   const avanza = useCallback((k: number) => { if (e.leccion && l) pausa(yo, l.id, k) }, [yo, l]) // eslint-disable-line
   const acaba = useCallback((limpia?: boolean) => { if (!l || e.pantalla !== undefined) return; apunta(real, l, e.tarea); if (limpia && e.leccion) sola(yo, l.id) }, [real, l]) // eslint-disable-line
   if (!listo) return null
-  if (libre || !l) return practica ? createPortal(<div className="academia-libre" role="region" aria-label="Modo práctica"><span>Práctica</span><button type="button" onClick={() => void reponer()}>Empezar de nuevo</button><button type="button" onClick={cerrar}>Salir</button></div>, document.body) : null
+  if (libre || !l) return practica ? createPortal(<div className="academia-libre" role="region" aria-label={e.presenta ? 'Presentación' : 'Modo práctica'}><span>{e.presenta ? 'Datos inventados' : 'Práctica'}</span><button type="button" onClick={() => void reponer()}>Empezar de nuevo</button><button type="button" onClick={cerrar}>Salir</button></div>, document.body) : null
   const s = e.leccion ? siguienteDe(l.id) : undefined
   return <Recorrido leccion={l} modo={e.modo ?? 'guia'} paso={e.paso} repone={practica ? reponer : undefined} ir={(r) => ir(r)} alAvanzar={avanza} alAcabar={acaba} cerrar={cerrar}
     siguiente={s && { t: s.t, hacer: () => entra({ leccion: s.id, rol: cursoDe(s.id)!.rol, modo: 'guia' }) }} explorar={practica ? () => ponLibre(true) : undefined} />

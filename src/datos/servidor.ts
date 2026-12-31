@@ -21,6 +21,7 @@ export const servidor = () => cliente ??= import('@supabase/supabase-js').then((
 
 const TRADUCE: [RegExp, string][] = [
   [/invalid login/i, 'El usuario o la contraseña no coinciden.'],
+  [/CLAVE_PROVISIONAL/, 'Pon una contraseña tuya para seguir.'],
   [/already registered|already been registered/i, 'Ese correo ya tiene una cuenta. Entra con ella.'],
   [/database error|INVITACION_NO_VALIDA/i, 'La invitación no es válida o ya se ha usado. Pide otra a tu preparador.'],
   [/not confirmed/i, 'Falta desactivar «Confirm email» en Supabase. Avisa a tu preparador.'],
@@ -44,7 +45,7 @@ export async function quienSoy(): Promise<Usuario> {
   const p = data as { id: string; rol: Usuario['rol']; nombre: string }
   return { ...p, atletaId: p.rol === 'atleta' ? p.id : null }
 }
-/** Entró con una contraseña provisional o de menos de 10 caracteres: Ajustes le propone cambiarla, sin obligar */
+/** Entró con una contraseña provisional o de menos de 10 caracteres: hay que cambiarla antes de seguir (`ClaveObligada`) */
 const CORTA = 'sayago-clave-corta'
 export const claveCorta = () => localStorage.getItem(CORTA) === '1'
 /** Quien ya tenía la sesión abierta también se entera: lo dice el servidor */
@@ -71,6 +72,8 @@ export async function cambiarClave(actual: string, nueva: string) {
   localStorage.removeItem(CORTA)
   await c.auth.signOut({ scope: 'others' })
 }
+/** Un móvil perdido o prestado: se cierra desde cualquier otro, sin cambiar la contraseña */
+export async function cerrarOtras() { const { error } = await (await servidor()).auth.signOut({ scope: 'others' }); if (error) throw error }
 export async function cerrarSesion() { await (await servidor()).auth.signOut({ scope: 'local' }) }
 /** Tras borrar la cuenta, o sin conexión, no hay sesión que cerrar en el servidor: basta con olvidarla aquí */
 export const olvidarSesion = () => localStorage.removeItem('sayago-sesion')

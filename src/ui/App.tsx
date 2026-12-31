@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
 import { nativa } from '../salud/puente.ts'
+import { ClaveObligada } from './ClaveObligada.tsx'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, HIBRIDO, PREPARADOR } from '../datos/demo-ids.ts'
@@ -150,9 +151,9 @@ function Raiz() {
   if (fallo) return <Lamina titulo="Recuperar acceso"><h1>No se pudo abrir la sesión</h1><p>Comprueba la conexión y el espacio disponible. Conservamos los registros pendientes.</p><button className="boton principal" onClick={() => location.reload()}>Reintentar</button><button className="boton" onClick={() => errorLocal(false)}>Volver al acceso</button></Lamina>
   const pasar = (a: Entrada) => void abrir(a).then(() => ir('/', { replace: true }))
   if (!almacen) return <Acceso demo={__DEMO__ ? (rol) => { if (rol === 'opositor') localStorage.setItem(LLAVE_H, '1'); pasar({ modo: 'demo', usuario: usuarioDemo(rol) }) } : undefined} entrar={(usuario) => pasar({ modo: 'servidor', usuario })} />
-  const vivo = practica?.a ?? almacen
-  return <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} />
+  const vivo = practica?.a ?? almacen, dentro = <><Dentro key={vivo.nombre + vivo.usuario.id + (practica?.s ?? '')} almacen={vivo} salir={practica ? async () => dejar() : salir} />
     {(practica || recorre) && <Suspense fallback={null}><Guiado key={practica?.n ?? 'aqui'} e={practica?.e ?? recorre!} real={almacen} practica={!!practica} repone={() => siembra(practica!.e, practica!.n)} cerrar={() => practica ? dejar() : ponRecorre(null)} /></Suspense>}</>
+  return almacen.modo === 'servidor' ? <ClaveObligada prep={almacen.usuario.rol === 'preparador'} salir={() => void salir()}>{dentro}</ClaveObligada> : dentro
 }
 
 type Destino = readonly [string, string, Icono_]
