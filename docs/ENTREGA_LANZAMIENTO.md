@@ -29,9 +29,31 @@ La cuenta de preparador que vio la auditoría era la tuya, no una de pruebas. Pa
 
 Capturas: `docs/comparativa/lanzamiento/`.
 
+## Segunda vuelta: lo que se quedó corto
+
+Alto de cada pantalla, en pantallas de móvil (390 px) o de ordenador (1440 px).
+
+| Pantalla | Antes | Ahora |
+|---|---|---|
+| Ficha del cliente, móvil | 3,7 | 1,7 |
+| Ficha del cliente, ordenador | 3,5 | 1,7 |
+| Planificar, móvil | 4,8 | 2,8 |
+| Rutina del cliente, móvil | 3,8 | 2,3 |
+| Dieta del cliente, móvil | 4,0 | 2,4 |
+| Estudio, móvil | 3,3 | 1,7 |
+| Negocio, móvil | 3,0 | 2,4 |
+| Comparar periodos, móvil | 2,8 | 1,8 |
+
+- **Nada se ha quitado.** Lo que no pide una decisión queda plegado, y plegado ya dice su dato.
+- **Entreno en marcha:** guardar una serie es un toque, el del RIR. Desde el primer instante se ve el ejercicio; antes salía un busto mientras cargaba el 3D. En móviles bajos, los pesos de calentar ya no quedan bajo los botones.
+- **Primera visita:** de 2,0 a 1,6 segundos con un móvil medio simulado, y el archivo inicial, de 425 a 232 KB. **Volver a abrir la app instalada tarda lo mismo que antes, unos 1,2 segundos.**
+- **3D:** el pecho se llena y se vacía. El hip thrust recoge la barbilla y el press militar mete la cabeza, como dice su ficha.
+- **Progreso:** bloque contra bloque, con una conclusión y cada ejercicio. El comparador medía sueño y energía en otra escala y contaba el día de hoy sin terminar; corregido.
+- **Primer plan automático:** revisado con 40 rutinas y 360 dietas de perfiles distintos. Corregidos el reparto (deltoides posterior, brazos frente a pierna, dominadas a quien empieza) y los platos (15 g de proteína en polvo, 14 tortitas de arroz, gambas a quien no come pescado). **Son criterios míos: revísalos antes de fiarte.**
+
 ## Identidad
 
-`docs/IDENTIDAD.md`. Cinco direcciones dibujadas y una elegida, «Estructura»: la Y sobre la A, el centro del nombre. Está en la app, los iconos, la apertura, los discos, las máquinas, la sala y los trofeos de Arena. Se vuelve a la anterior cambiando una línea.
+`docs/IDENTIDAD.md`. Dos rondas. La elegida es «Empuje»: dos piezas iguales que forman la S. La de la primera ronda se leía como una X. Está en la app, los iconos, la apertura, los discos, las máquinas y los trofeos de Arena. Se vuelve a la publicada cambiando una línea.
 
 ## Automatizaciones
 
