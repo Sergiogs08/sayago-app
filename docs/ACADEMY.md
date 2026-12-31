@@ -7,14 +7,14 @@ Se aprende la app usándola: cada lección se hace sobre la propia pantalla, con
 | | Asesorado | Preparador |
 |---|---|---|
 | Cursos | 12, uno solo para quien hace más de un deporte | 10 |
-| Lecciones | 181 | 116, dos de ellas solo en ordenador |
-| Pasos | 668 | 407 |
+| Lecciones | 181 | 118, dos de ellas solo en ordenador |
+| Pasos | 668 | 419 |
 
 | Asesorado | Lecciones | Preparador | Lecciones |
 |---|---|---|---|
 | Varias disciplinas y pruebas | 12 | Preparación multidisciplinar | 16 |
 | Entrenamiento | 45 | Clientes | 20 |
-| Nutrición | 26 | Programación | 20 |
+| Nutrición | 26 | Programación | 22 |
 | Progreso | 21 | Centro de operaciones | 19 |
 | Arena | 15 | Nutrición | 10 |
 | La pantalla Hoy | 11 | Coaching Studio | 10 |

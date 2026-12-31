@@ -28,6 +28,7 @@ import './clientes.css'
 import { origen } from '../ui/origen.ts'
 import { Vistas } from '../ui/Vistas.tsx'
 import { semanaBloque } from '../dominio/bloque.ts'
+import { pideBloque } from '../dominio/rutas.ts'
 import { SuPausa } from '../ui/Pausa.tsx'
 import { Dato, Lamina } from '../ui/piezas.tsx'
 import { nuevoId } from '../datos/almacen.ts'
@@ -55,6 +56,7 @@ const GRUPOS: readonly { t: string; op: readonly (readonly [string, string])[] }
   { t: 'Ficha', op: [['ficha', 'Datos'], ['tareas', 'Tareas y objetivos']] },
 ]
 
+const Proponer = lazy(() => import('./Proponer.tsx').then((m) => ({ default: m.Proponer })))
 const Alta = lazy(() => import('./Alta.tsx').then((m) => ({ default: m.Alta })))
 const Rendimiento = lazy(() => import('../progreso/Rendimiento.tsx').then((m) => ({ default: m.Rendimiento }))), Calendario = lazy(() => import('./deporte/Calendario.tsx').then((m) => ({ default: m.Calendario }))), Preparar = lazy(() => import('./deporte/Preparar.tsx').then((m) => ({ default: m.Preparar }))), Carga = lazy(() => import('../progreso/Carga.tsx').then((m) => ({ default: m.Carga }))), Pruebas = lazy(() => import('../progreso/Pruebas.tsx').then((m) => ({ default: m.Pruebas }))), SesionDeporte = lazy(() => import('../atleta/deporte/Sesion.tsx').then((m) => ({ default: m.SesionDeporte })))
 export function Atleta({ id, que = '', sub, mas }: { id: string; que?: string; sub?: string; /** tercer nivel: una prueba, una sesión */ mas?: string }) {
@@ -73,7 +75,7 @@ export function Atleta({ id, que = '', sub, mas }: { id: string; que?: string; s
       <section className="sujeto" aria-label="Atleta"><div className="sujeto-nombre"><Link href={vuelta.ir} className="icono" aria-label={`Volver a ${vuelta.t}`}><Trazo n="atras" /></Link><p className="nombre crece recorta">{x.ficha.nombre}</p><p className="suave chica solo-ancho">{enQueAnda(x)}</p><OtraPersona id={id} que={entera} /></div>
         <nav className="pestanas" aria-label={`Apartados de ${x.ficha.nombre}`} ref={tira}><i className="corre" aria-hidden="true" />{GR.map((g) => { const n = g.t === 'Mensajes' ? sin : g.t === 'Entreno' ? tec : g.t === 'Revisión' ? por : 0; return <Link key={g.t} href={hacia(base, g.op[0]![0])} aria-current={g === grupo ? 'page' : undefined}>{g.t}{n > 0 && <b className="cuenta">{n}</b>}</Link> })}</nav>
         {grupo.op.length > 1 && <Vistas key={grupo.t} nombre={`Vistas de ${grupo.t}`} v={hacia(base, entera)} op={grupo.op.filter(([k]) => k !== 'alta' || (!!x.inicial?.enviada && (!x.rutina || !x.dieta)) || que === 'alta').map(([k, t]) => ({ ir: hacia(base, k), t, n: k === 'tecnica' ? tec : 0 }))} />}</section>
-      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : PREPA.includes(que) || que === 'sesion' ? <Suspense fallback={<Lamina titulo="Preparación"><span /></Lamina>}>{que === 'calendario' ? <Calendario /> : que === 'carga' ? <Carga /> : que === 'rendimiento' ? <Rendimiento /> : que === 'pruebas' ? <Pruebas conv={sub} prueba={mas} /> : que === 'sesion' ? <SesionDeporte fecha={sub ?? ''} clave={mas ?? ''} /> : <Preparar />}</Suspense> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'alta' ? <Suspense fallback={<Lamina titulo="Primer plan"><span /></Lamina>}><Alta /></Suspense> : que === 'revision' ? <Revision que={sub} /> : que === 'cine' ? sub ? <PaginaCine id={sub} /> : <Revision /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Conversacion id={id} sub={sub} /> : que === 'ficha' ? <Ficha /> : <Resumen />}
+      {que === 'rutina' || que === 'dieta' ? <EditorPlan key={que} tipo={que} /> : que === 'seguimiento' ? <Seguimiento sub={sub} /> : PREPA.includes(que) || que === 'sesion' ? <Suspense fallback={<Lamina titulo="Preparación"><span /></Lamina>}>{que === 'calendario' ? <Calendario /> : que === 'carga' ? <Carga /> : que === 'rendimiento' ? <Rendimiento /> : que === 'pruebas' ? <Pruebas conv={sub} prueba={mas} /> : que === 'sesion' ? <SesionDeporte fecha={sub ?? ''} clave={mas ?? ''} /> : <Preparar />}</Suspense> : que === 'progreso' ? <Progreso que={sub} /> : que === 'cuerpo' ? <Cuerpo m={sub} /> : que === 'perfil' ? <Perfil /> : que === 'proponer' ? <Suspense fallback={<Lamina titulo="Proponer rutina"><span /></Lamina>}><Proponer /></Suspense> : que === 'alta' ? <Suspense fallback={<Lamina titulo="Primer plan"><span /></Lamina>}><Alta /></Suspense> : que === 'revision' ? <Revision que={sub} /> : que === 'cine' ? sub ? <PaginaCine id={sub} /> : <Revision /> : que === 'tecnica' ? <Tecnica que={sub} /> : que === 'tareas' ? <Tareas /> : que === 'mensajes' ? <Conversacion id={id} sub={sub} /> : que === 'ficha' ? <Ficha /> : <Resumen />}
     </Sujeto>
   )
 }
@@ -112,6 +114,7 @@ function Resumen() {
         <div className="pila ancha">
           {x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}
           {conPlan && <section className="ficha-prop" aria-label="Qué se propone"><div className="crece"><small>{por ? 'Su revisión espera respuesta' : c.freno.length ? 'Léelo antes de decidir' : 'Qué valoraría'}</small><b>{c.freno.length ? c.freno[0]!.que : prop.titulo}</b><p className="suave">{c.freno[0]?.frase ? `«${c.freno[0].frase.replace(/^[«"]|[»"]$/g, '')}»` : prop.porque[0]}</p></div><Link className="boton principal" href={`${base}/decidir`}>{por ? 'Responder y decidir' : 'Decidir'}</Link></section>}
+          {pideBloque(x, hoy()) && <Link href={`${base}/proponer`} className="fila-boton ficha-bor"><span className="crece"><b>Proponer rutina</b><br /><span className="suave chica">{x.rutina ? 'Su bloque se acaba y no hay otro detrás.' : 'Un bloque de tu biblioteca, adaptado a lo que ha contado.'}</span></span><Trazo n="delante" /></Link>}
           <Respuestas />
           {bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="fila-boton ficha-bor"><span className="crece"><b>{p.tipo === 'rutina' ? 'Rutina' : 'Dieta'} en borrador</b><br /><span className="suave chica">{n1} no la ve hasta que la apruebes.</span></span><Trazo n="delante" /></Link>)}
           <section className="pila junta"><h2>Qué dicen sus datos</h2>{mira.senales.length > 0 ? <Senales x={x} f={mira} aplazar max={4} /> : <p className="suave">{f.senales.length ? 'Nada que obligue a mirar.' : 'Todavía no hay registros suficientes.'}</p>}

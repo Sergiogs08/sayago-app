@@ -71,6 +71,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
   const deNuevo = (c: Rutina | Dieta) => tipo === 'rutina' ? desdeLunes(c as Rutina, hoy()) : c, sig = rut?.bloque && [sumar(finBloque(rut)!, 1), lunes(hoy())].sort().at(-1)!
   const opciones: [string, string, () => void][] = [
     ...(x.inicial?.enviada ? [['Desde su cuestionario', 'La app la prepara con lo que ha respondido y te dice de dónde sale cada cosa.', () => ir(`${base}/alta`)] as [string, string, () => void]] : []),
+    ...(tipo === 'rutina' ? [['Proponer de tu biblioteca', 'Un bloque de tus rutas, adaptado a sus días, su material y lo que ha contado.', () => ir(`${base}/proponer`)] as [string, string, () => void]] : []),
     ...x.planes.filter(p=>p.tipo===tipo&&p.estado==='anterior').sort((a,b)=>b.version-a.version).map(p=>['Recuperar versión '+p.version,p.contenido.nombre+'. Abre una copia como borrador para revisar.',()=>void crear(deNuevo(structuredClone(p.contenido)))] as [string,string,()=>void]),
     ...(rut && sig ? [['Preparar el siguiente bloque', `Parte de este y empieza el ${corta(sig)}. Cambias lo que quieras.`, () => void crear(desdeLunes(rut, hoy(), sig))] as [string, string, () => void]] : []),
     tipo === 'rutina' ? ['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] as [string, string, () => void] : ['Traer una dieta de Excel', 'Tu plan nutricional, con los siete días.', () => ponHoja(true)],

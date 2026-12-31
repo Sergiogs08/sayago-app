@@ -8,10 +8,11 @@ import { Dialogo, Lamina, Numero, Segmento } from '../ui/piezas.tsx'
 import { tieneDemo } from '../maniqui/indice.ts'
 import { BotonVideo } from '../ui/Video.tsx'
 import { mayus } from './Equipo.tsx'
+import { BibliotecaRutinas } from './BibliotecaRutinas.tsx'
 
 const ZONAS: string[] = [...new Set(IDS_MUSCULO.map((m) => MUSCULOS[m].region))]
 export function Biblioteca() {
-  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos'>('ejercicios'), [q, ponQ] = useState(() => new URLSearchParams(location.search).get('q') ?? ''), [ab, abrir] = useState<string | null>(null), [zona, ponZ] = useState(''), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
+  const d = useDatos(), [v, ponV] = useState<'ejercicios' | 'alimentos' | 'rutinas'>(() => new URLSearchParams(location.search).has('rutinas') ? 'rutinas' : 'ejercicios'), [q, ponQ] = useState(() => new URLSearchParams(location.search).get('q') ?? ''), [ab, abrir] = useState<string | null>(null), [zona, ponZ] = useState(''), [edita, ponE] = useState<Ejercicio | Alimento | 'nuevo' | null>(null)
   const casa = (t: string) => { const u = llano(t); return llano(q).split(/\s+/).every((w) => u.includes(w)) }, por = <T extends { nombre: string }>(a: T, b: T) => a.nombre.localeCompare(b.nombre)
   const zonas = v === 'ejercicios' ? ZONAS : [...new Set([...d.alimentos.values()].map((a) => a.grupo))].sort(), de = (z: string) => !zona || z === zona
   const es = buscarEjercicios(q, [...d.ejercicios.values()].filter((e) => e.primarios.some((m) => de(MUSCULOS[m].region))).sort(por)), as = [...d.alimentos.values()].filter((a) => de(a.grupo) && casa(a.nombre + ' ' + a.grupo)).sort(por)
@@ -20,15 +21,16 @@ export function Biblioteca() {
   return (
     <Lamina titulo="Biblioteca" ancho={1760}>
       <div className="pila ancha">
-        <header className="fila entre"><h1>Biblioteca</h1><button type="button" className="boton chico" onClick={() => ponE('nuevo')}>{v === 'ejercicios' ? 'Crear ejercicio' : 'Crear alimento'}</button></header>
-        <div className="pila"><Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos']]} alCambiar={(n) => { ponV(n); ponZ(''); abrir(null) }} />
+        <header className="fila entre"><h1>Biblioteca</h1>{v !== 'rutinas' && <button type="button" className="boton chico" onClick={() => ponE('nuevo')}>{v === 'ejercicios' ? 'Crear ejercicio' : 'Crear alimento'}</button>}</header>
+        <div className="pila"><Segmento nombre="Qué ver" v={v} op={[['ejercicios', 'Ejercicios'], ['alimentos', 'Alimentos'], ['rutinas', 'Rutinas']]} alCambiar={(n) => { ponV(n); ponZ(''); abrir(null) }} />
+        {v === 'rutinas' ? <BibliotecaRutinas /> : <>
         <input className="entrada" type="search" aria-label="Buscar" placeholder={v === 'ejercicios' ? 'Nombre, músculo o material' : 'Nombre o grupo'} value={q} onChange={(e) => ponQ(e.target.value)} />
         <div className="zonas" role="group" aria-label="Filtrar">{['', ...zonas].map((z) => <button key={z} type="button" aria-pressed={zona === z} onClick={() => { ponZ(z); abrir(null) }}>{z ? mayus(z) : 'Todos'}</button>)}</div>
-        <div className={q.trim() || zona || v === 'alimentos' ? 'fila entre' : 'oculto'}><p className="suave chica num" role="status">{(v === 'ejercicios' ? es : as).length} {v}</p>{(q.trim() || zona) && <button type="button" className="enlace" onClick={() => { ponQ(''); ponZ(''); abrir(null) }}>Quitar filtros</button>}</div></div>
+        <div className={q.trim() || zona || v === 'alimentos' ? 'fila entre' : 'oculto'}><p className="suave chica num" role="status">{(v === 'ejercicios' ? es : as).length} {v}</p>{(q.trim() || zona) && <button type="button" className="enlace" onClick={() => { ponQ(''); ponZ(''); abrir(null) }}>Quitar filtros</button>}</div>
         {v === 'ejercicios' ? grupos.map(([z, xs]) => <section key={z || 'todo'} className="pila junta">{z && <h2 className="fila entre"><span>{mayus(z)}</span><span className="suave num">{xs.length}</span></h2>}<ul className="galeria">{(z ? xs.slice(0, 8) : xs).map((e) => <li key={e.id} className={ab === e.id ? 'abierto' : undefined}><BotonVideo ej={e} foto /><button type="button" className="galeria-pie" aria-expanded={ab === e.id} onClick={() => abrir(ab === e.id ? null : e.id)}><b>{e.nombre}</b><span className="suave chica">{MUSCULOS[e.primarios[0]!].nombre}{e.propio && ', tuyo'}</span></button>{!tieneDemo(e.id) && !d.videoPropio(e.id) && <BotonVideo ej={e} />}
           {ab === e.id && <div className="pila junta detalle"><p className="suave">{e.primarios.map((m) => MUSCULOS[m].nombre).join(', ')}. {mayus(e.equipo)}.</p><p>{e.preparacion}</p><ol className="numerada">{e.claves.map((c) => <li key={c}>{c}</li>)}</ol>{e.error && <p><b>Error habitual.</b> {e.error}</p>}<div><BotonVideo ej={e} falla /></div>{e.propio && <button type="button" className="boton chico" onClick={() => ponE(e)}>Editar</button>}</div>}</li>)}</ul>{z && xs.length > 8 && <button type="button" className="boton chico" style={{ justifySelf: 'start' }} onClick={() => { ponZ(z); abrir(null); document.querySelector('.hoja .cuerpo-hoja')?.scrollTo({ top: 0 }) }}>Ver todo {z.toLowerCase()}</button>}</section>)
           : <ul className="lista doble">{as.map((a) => <li key={a.id} className="fila-boton"><span className="crece"><b>{a.nombre}</b>{a.propio && <span className="oro chica"> Tuyo</span>}<br /><span className="suave chica num">P {num(a.p)}, H {num(a.h)}, G {num(a.g)} por 100 g</span></span><span className="num fijo">{num(a.kcal, 0)} kcal</span>{a.propio && <button type="button" className="enlace" onClick={() => ponE(a)}>Editar</button>}</li>)}</ul>}
-        {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide{q && ` con «${q}»`}{zona && ` en ${zona.toLowerCase()}`}.</p>}
+        {!(v === 'ejercicios' ? es : as).length && <p className="suave">Nada coincide{q && ` con «${q}»`}{zona && ` en ${zona.toLowerCase()}`}.</p>}</>}</div>
       </div>
       {edita && (v === 'ejercicios' ? <FormEj e={edita === 'nuevo' ? null : edita as Ejercicio} cerrar={() => ponE(null)} /> : <FormAl a={edita === 'nuevo' ? null : edita as Alimento} cerrar={() => ponE(null)} />)}
     </Lamina>

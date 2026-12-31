@@ -1,0 +1,21 @@
+/* Proponer una rutina en la demostración: Radar, comparar, vetar, gimnasio, descartar, editar y aprobar. node tests/e2e/proponer.mjs (con dist-pruebas servida) */
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+const { chromium } = createRequire('/')('playwright'), U = process.env.URL_APP ?? 'http://localhost:5181/', W = +(process.env.ANCHO ?? 390), b = await chromium.launch(), rotos = []
+const p = await (await b.newContext({ viewport: { width: W, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(12000); p.on('pageerror', (e) => rotos.push(e.message))
+const va = (r) => p.evaluate((z) => { history.pushState({}, '', z); dispatchEvent(new PopStateEvent('popstate')) }, r), T = p.locator('.propuesta')
+try {
+  await p.goto(U); await p.getByRole('button', { name: /Entrar como preparador/ }).click(); await p.locator('.nav').waitFor(); await va('/equipo')
+  const R = p.locator('.bloques-radar'); await R.locator('.kpis').waitFor(); const n0 = await R.locator('h2').first().innerText(); assert.match(n0, /rutinas? por preparar/); assert.equal(await R.locator('.propuesta').count(), 1, 'una sola tarjeta')
+  assert.ok(await R.getByRole('button', { name: /^Aprobar/ }).isDisabled(), 'con una lesión contada hay que mirarlo antes'); await R.locator('.decide-freno .marcar').click(); assert.ok(await R.getByRole('button', { name: /^Aprobar/ }).isEnabled())
+  await va('/equipo/a11/proponer'); await T.locator('.kpis').waitFor(); await T.getByRole('button', { name: /^Volumen de entrada/ }).click(); await T.getByText('Qué cambia.').waitFor(); const antes = await T.locator('.propuesta-dias li b').first().innerText()
+  await T.getByRole('button', { name: `Cambiar ${antes}` }).first().click(); await p.getByRole('dialog').getByText('Le molesta').click(); await T.getByText('Adaptado a').waitFor(); await T.getByText('comprueba que el cambio le va bien').waitFor(); assert.ok(await T.getByRole('button', { name: /^Aprobar/ }).isDisabled(), 'una molestia pide revisión')
+  assert.equal(await T.locator('.propuesta-dias li b').getByText(antes, { exact: true }).count(), 0); assert.ok(await T.getByText('los kilos de uno no valen para otro').count())
+  await T.getByText('Su gimnasio y lo que se le aparta').click(); await T.getByLabel('Nombre del gimnasio').fill('Barrio'); await T.getByRole('button', { name: 'Añadir', exact: true }).click(); await T.getByText('Qué hay en Barrio').waitFor(); await T.locator('.propuesta-equipo .marcar', { hasText: 'Polea' }).click(); await T.getByText('No lo tiene en su gimnasio').first().waitFor()
+  await T.getByRole('button', { name: /^Volumen de entrada/ }).click(); await T.getByRole('button', { name: 'Descartar' }).click(); await p.getByText('No vuelve a salir').waitFor(); assert.equal(await T.getByRole('button', { name: /^Volumen de entrada/ }).count(), 0, 'descartada')
+  // aprobar «repetir»: una sola versión nueva, y desaparece del Radar
+  await T.getByRole('button', { name: /^Repetir el bloque de ahora/ }).click(); await T.locator('.decide-freno .marcar').click({ timeout: 1000 }).catch(() => {}); await T.getByRole('button', { name: /^Aprobar/ }).evaluate((x) => { x.click(); x.click() }); await p.getByText(/Aprobada\. Héctor la empieza/).waitFor(); await va('/equipo'); await p.waitForTimeout(500); const n1 = await R.locator('h2').first().innerText(); assert.notEqual(n1, n0)
+  await va('/biblioteca'); await p.getByRole('button', { name: 'Rutinas', exact: true }).click(); await p.locator('.rutas-lista li').first().waitFor(); assert.equal(await p.locator('.rutas-lista li').count(), 8); await p.getByLabel('Días por semana').selectOption('4'); assert.equal(await p.locator('.rutas-lista li').count(), 4); await p.getByLabel('Buscar bloques').fill('calidad'); assert.equal(await p.locator('.rutas-lista li').count(), 1)
+  assert.equal(await p.evaluate(() => { const e = document.querySelector('.hoja .cuerpo-hoja') ?? document.scrollingElement; return e.scrollWidth > e.clientWidth + 1 }), false, 'no se sale por el lado'); assert.deepEqual(rotos, []); console.log('bien  proponer', W)
+} catch (e) { process.exitCode = 1; console.log('MAL  ', String(e.stack).slice(0, 700), rotos); await p.screenshot({ path: `${process.env.FOTOS ?? '/tmp'}/proponer-${W}.png` }) }
+await b.close()

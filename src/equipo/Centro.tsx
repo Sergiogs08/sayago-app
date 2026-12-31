@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { adherencia, enSemana, entrenada, semanaDe } from '../dominio/analisis.ts'
@@ -28,6 +28,7 @@ import { Preparados } from './Preparados.tsx'
 import { aprox, leerTiempos, prevision } from './tiempos.ts'
 import './centro.css'
 
+const BloquesDelRadar = lazy(() => import('./Proponer.tsx').then((m) => ({ default: m.BloquesDelRadar })))
 const TONO = { alerta: 'alerta', revisar: 'mira', bien: 'bien', 'sin-datos': 'falta' } as const
 const BLOQUES = [['calendario', 'Calendario'], ['actividad', 'Actividad del equipo'], ['cobros', 'Pagos y renovaciones']] as const
 
@@ -61,6 +62,7 @@ export function Centro() {
       {(ancho || solo) && t && <Panel key={t.id} t={t} apartar={apartar} solo={solo} pos={`${i + 1} de ${ts.length}`} sola={ts.length === 1} listo={listos.has(t.id)} sigue={() => {}} concentrar={() => concentrar(!solo)} antes={i > 0 ? () => mueve(-1) : undefined} despues={i < ts.length - 1 ? () => mueve(1) : undefined} />}
     </div> : <p role="status" className="grande">Sin tareas pendientes. Ninguna señal que mirar.</p>}
     {!solo && <><Consulta q={v.q} pon={(q) => cambia({ q })} />
+      <Suspense fallback={null}><BloquesDelRadar /></Suspense>
       <Preparados />
       {ancho && d.atletas.length > 1 && <Pulso ps={ps} ref_={ref} />}
       {!d.reglas.length && !d.flujos.some((f) => f.activo) && <Link href="/planificar/reglas?criterios" className="fila-boton criterios-pide"><span className="crece"><b>Dile a la app cómo decides tú</b><br /><span className="suave chica">Seis preguntas: cuánto mover las calorías, cuándo cambiar un ejercicio, cuánto dura un bloque. Hasta entonces usa los suyos.</span></span><Trazo n="delante" /></Link>}

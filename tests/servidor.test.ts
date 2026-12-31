@@ -724,6 +724,21 @@ describe('Apple Salud y Health Connect', () => {
   })
 })
 
+describe('biblioteca privada de rutinas', () => {
+  const fila = (ref: string, nombre: string, huella: string) => ({ ficha: { ref, nombre, estado: 'valida' }, contenido: { sesiones: [], secreto: 'S-' + nombre }, huella, traza: { sha256: 'x' } }), carga = async (a: string, fs: unknown[]) => (await bd.query('select privado.cargar_biblioteca($1,$2) r', [a, JSON.stringify(fs)])).rows[0].r
+  test('se carga sin duplicar y lo que cambia entra como versión nueva', async () => {
+    expect(await carga(coach.id, [fila('T-001', 'Uno', 'h1'), fila('T-002', 'Dos', 'h2')])).toEqual({ nuevas: 2, cambiadas: 0, iguales: 0 }); expect(await carga(coach.id, [fila('T-001', 'Uno', 'h1'), fila('T-002', 'Dos b', 'h3')])).toEqual({ nuevas: 0, cambiadas: 1, iguales: 1 })
+    const ix = await rpc(coach.c, 'biblioteca_indice') as { ref: string; v: number; nombre: string }[]; expect(ix.map((f) => [f.ref, f.v, f.nombre])).toEqual([['T-001', 1, 'Uno'], ['T-002', 2, 'Dos b']]); expect(JSON.stringify(ix)).not.toContain('secreto')
+    expect(await rpc(coach.c, 'biblioteca_ver', { referencia: 'T-002' })).toMatchObject({ v: 2, contenido: { secreto: 'S-Dos b' } }); await expect(carga(randomUUID(), [fila('T-001', 'x', 'y')])).rejects.toThrow(/no es un preparador/)
+  })
+  test('ni un cliente, ni otro preparador, ni nadie sin entrar la ve; y no viaja al sincronizar', async () => {
+    const ana = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Lectora' }) as string, 'lectora@prueba.test')
+    for (const f of ['biblioteca_indice', 'biblioteca_ver'] as const) { const a = f === 'biblioteca_ver' ? { referencia: 'T-001' } : {}; await expect(rpc(ana.c, f, a)).rejects.toThrow(/permiso/i); await expect(rpc(nuevo(), f, a)).rejects.toThrow() }
+    expect(await rpc(otro.c, 'biblioteca_indice')).toEqual([]); expect(await rpc(otro.c, 'biblioteca_ver', { referencia: 'T-001' })).toBeNull()
+    for (const q of [ana, coach]) expect(JSON.stringify(await sinc(q))).not.toContain('S-Uno'); for (const q of [ana.c, coach.c]) { await expect(rpc(q, 'cargar_biblioteca', { duenyo: coach.id, filas: [] })).rejects.toThrow(); expect((await q.from('biblioteca' as never).select('*')).error).toBeTruthy() }
+  })
+})
+
 describe('app privada: invitaciones y uso', () => {
   const mira = (codigo: string, corto = false, c = nuevo()) => rpc(c, 'mirar_invitacion', { codigo, con_corto: corto }) as Promise<{ estado: string; nombre?: string; corto?: string; caduca?: string }>
   const invita = (nombre: string) => rpc(coach.c, 'nueva_invitacion', { nombre, ficha: {} }) as Promise<{ id: string; codigo: string }>

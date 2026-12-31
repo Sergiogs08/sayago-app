@@ -189,7 +189,7 @@ export function propuesta(item: ItemRutina, ej: Ejercicio, previa: Previa | null
 }
 
 /** El entreno de una fecha, con las series que tocan esa semana del bloque */
-export const planDeHoy = (r: Rutina, fecha: string): DiaSemana | null => rutinaEn(r, fecha).dias.find((d) => d.dia === diaSemana(fecha) && (d.items.length > 0 || !r.dias.find((q) => q.id === d.id)!.items.length)) ?? null
+export const planDeHoy = (r: Rutina, fecha: string): DiaSemana | null => r.bloque && fecha < r.bloque.inicio ? null /* aún no ha empezado: antes de su lunes no toca nada */ : rutinaEn(r, fecha).dias.find((d) => d.dia === diaSemana(fecha) && (d.items.length > 0 || !r.dias.find((q) => q.id === d.id)!.items.length)) ?? null
 export const diasFijos = (r: Rutina) => r.dias.filter((d) => d.dia).length || r.dias.length
 
 /** La rutina que tocaba ese día: la última aprobada para entonces cuyo bloque ya había empezado. Cambiar de rutina no reescribe lo que se le pedía antes. */

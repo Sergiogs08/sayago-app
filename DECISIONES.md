@@ -424,3 +424,12 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 - **Primer plan, el reparto:** el deltoides posterior tiene su sitio con cuatro días; con seis, los brazos no superan mucho a la pierna; dominadas de principal, solo con más de tres años o si las pide; a quien empieza, ni búlgaras ni zancadas.
 - **Primer plan, los platos:** un cazo entero o ninguno, raciones mínimas y máximas por alimento, y el hidrato cierra las calorías reales de cada alimento. Quien no come pescado tampoco se encuentra marisco.
 - **Identidad:** «Empuje» sustituye a «Estructura» en la candidata, porque «Estructura» se leía como una X.
+
+## Biblioteca de rutinas (31/12/2026)
+
+- El contenido vive en la base, fuera de la sincronización y del repositorio público: es del preparador, no de la app.
+- Una plantilla guarda qué toca en cada aparición, no en cada semana. Así A y B en tres días avanzan bien y un bloque de cuatro sesiones se puede hacer en tres días por turnos.
+- Donde la hoja no dice el esfuerzo se pone RIR 2 y se avisa. Lo que no se puede leer deja el bloque «por repasar» y fuera de las propuestas.
+- Pasar al siguiente bloque pide haber hecho al menos el 65 % de los entrenos, sin contar las pausas apuntadas.
+- El cliente recibe su copia con un nombre neutro. No ve de qué bloque sale.
+

@@ -49,7 +49,7 @@ const sesionD = obj({ id, nombre: txt(60), modalidad, dia: nulo(nro(1, 7)), hora
 const rutina = obj({
   nombre: txt(80), notas: opc(txt(4000)), bloque: opc(obj({ inicio: fecha, semanas: lista(obj({ nombre: opc(txt(60)), nota: opc(txt(300)), descarga: opc(bool) }), 16) })),
   dias: lista(obj({
-    id, nombre: txt(60), dia: nulo(nro(1, 7)), hora: opc(hora), intro: opc(txt(1500)), variantes: opc(lista(variante, 8)), items: lista(item, 20),
+    id, nombre: txt(60), dia: nulo(nro(1, 7)), hora: opc(hora), intro: opc(txt(1500)), variantes: opc(lista(variante, 8)), items: lista(item, 60),
   }), 7), otras: opc(lista(sesionD, 21)),
 })
 const resto = { fib: opc(nro(0, 1500)), az: opc(nro(0, 1500)), sat: opc(nro(0, 1000)), sal: opc(nro(0, 1000)) }, valores = { kcal: nro(0, 10000), p: nro(0, 1000), h: nro(0, 1500), g: nro(0, 1000), ...resto }, sin = opc(lista(uno('p', 'h', 'g'), 3)), codigo = opc(txt(14))

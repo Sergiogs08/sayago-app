@@ -145,6 +145,15 @@ Con permiso de Sergio: puntos 10-11 y `docs/PUBLICAR.md`. Antes, `npm run build`
 - Base: los archivos de `supabase/reversion/`, y la copia previa.
 - Un móvil que no abre: *Volver a cargar*. Si sigue, desinstalar e instalar; lo enviado está en el servidor.
 
+## Biblioteca privada de rutinas
+
+- **Dónde está.** Tabla `privado.biblioteca`, por dueño, referencia y versión. No hay acceso directo: `biblioteca_indice()` da las fichas y `biblioteca_ver(ref)` un bloque, solo a su dueño. No entra en la sincronización ni se guarda en el dispositivo (`src/datos/rutasPrivadas.ts`). El contenido, el catálogo y el paquete original **no se suben al repositorio**.
+- **Reglas** (`src/dominio/rutas.ts`): `desplegar` reparte las sesiones por orden sin reiniciar cada lunes; `adaptar` cambia lo vetado, lo que molesta o lo que no hay; `siguientes` sigue la ruta; `proponer` compara seguir, repetir, descargar o cambiar; `preparar` pone fechas, volumen y avisos.
+- **Pantallas:** `src/equipo/Proponer.tsx` (tarjeta del Radar y `/equipo/:id/proponer`) y `BibliotecaRutinas.tsx` (*Biblioteca, Rutinas*). Aprobar va en un lote atómico, con revisión de versión.
+- **Lo que se recuerda de cada persona:** notas privadas `entorno-v1-` (gimnasios, vetos, molestias) y `camino-v1-` (bloques dados y descartados).
+- **Volver a cargar o corregir:** `tools/biblioteca/preparar.mjs CARPETA SALIDA.json`, abrir la puerta con `supabase/carga/abrir.sql`, `tools/biblioteca/cargar.mjs SALIDA.json` y cerrarla con `cerrar.sql`. Repetirlo no duplica: lo que cambia entra como versión nueva.
+- **Pruebas:** `tests/rutas.test.ts`, bloque «biblioteca privada» de `tests/servidor.test.ts`, `tests/e2e/proponer.mjs` y `tests/e2e/biblioteca-servidor.mjs`.
+
 ## 32. Siguiente tarea
 
 Hacer el recorrido real en un iPhone y un Android con una persona inventada: enlace desde WhatsApp, instalar, código, cuenta, avisos y un entreno en modo avión. Corregir lo que salga. Después, P1 de `docs/PENDIENTES.md`.

@@ -3,8 +3,8 @@ import type { Mensaje } from './tipos.ts'
 
 /* La nota privada es el sitio donde el preparador guarda lo suyo sobre un cliente sin que le aparezca en su app. Además de texto libre lleva
    datos con forma, y el prefijo del identificador dice cuáles. */
-export const CUOTA = 'cuota-v1-', DECISION = 'decision-v1-', VIDEO = 'video-v1-', PRUEBA = 'prueba-v1-', PLAN_COBRO = 'cobro-v1-', MEMORIA = 'memoria-v1-', /** una decisión a medias, para seguirla en otro dispositivo */ BORRADOR = 'pendiente-v1-', /** si paga o no y si se ha dado de baja */ SITUACION = 'situacion-v1-'
-const DE_LA_APP = [CUOTA, DECISION, VIDEO, PRUEBA, PLAN_COBRO, MEMORIA, BORRADOR, SITUACION]
+export const CUOTA = 'cuota-v1-', DECISION = 'decision-v1-', VIDEO = 'video-v1-', PRUEBA = 'prueba-v1-', PLAN_COBRO = 'cobro-v1-', MEMORIA = 'memoria-v1-', /** una decisión a medias, para seguirla en otro dispositivo */ BORRADOR = 'pendiente-v1-', /** si paga o no y si se ha dado de baja */ SITUACION = 'situacion-v1-', /** su gimnasio y lo que no quiere o le molesta */ ENTORNO = 'entorno-v1-', /** qué bloques de la biblioteca ha llevado */ CAMINO = 'camino-v1-'
+const DE_LA_APP = [CUOTA, DECISION, VIDEO, PRUEBA, PLAN_COBRO, MEMORIA, BORRADOR, SITUACION, ENTORNO, CAMINO]
 /** Lo que el preparador ha escrito a mano */
 export const libres = (x: Pick<Expediente, 'notas'>) => x.notas.filter((n) => !DE_LA_APP.some((p) => n.id.startsWith(p)))
 

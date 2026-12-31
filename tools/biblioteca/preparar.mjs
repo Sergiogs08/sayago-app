@@ -1,0 +1,48 @@
+/* Convierte el paquete privado en filas para la biblioteca del preparador. No sube nada y no deja contenido en el repositorio.
+   node --experimental-transform-types --no-warnings tools/biblioteca/preparar.mjs CARPETA_DEL_PAQUETE SALIDA.json
+   En la carpeta: catalogo.json, secuencias.json, alternativas.json, fuentes/ y rutas.json (familias, orden entre ellas, fases y marcas que se quitan). Todo eso es privado y no va en el repositorio. */
+import { registerHooks } from 'node:module'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+registerHooks({ load: (u, c, n) => /\.(webm|mp4|webp|jpg|png|css)/.test(u) ? { format: 'module', source: 'export default ""', shortCircuit: true } : n(u, c) })
+const { EJERCICIOS } = await import('../../src/dominio/biblioteca.ts'), R = await import('../../src/dominio/rutas.ts'), { validar } = await import('../../src/dominio/validar.ts')
+const { sesionesDe, dePagina } = await import('./leer.mjs'), { plantillaDe } = await import('./plantilla.mjs'), { uno, llano } = await import('./ejercicios.mjs')
+const [, , D, SALIDA] = process.argv, lee = (f) => JSON.parse(readFileSync(`${D}/${f}`)), cat = lee('catalogo.json'), sec = lee('secuencias.json'), alt = lee('alternativas.json'), ej = new Map(EJERCICIOS.map((e) => [e.id, e]))
+const NO = /diario|volumen|maximal|vs \d|logic|haarch|m&r|calc/i, sha = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
+// ——— Rutas: la familia, el número del título y lo que dice la propia hoja ———
+const CFG = lee('rutas.json'), RUTAS = CFG.rutas.map(([re, ...x]) => [new RegExp(re), ...x]), [REV0, REV1] = CFG.sigue.revisada
+const limpio = (n) => n.replace(/^(2º MACRO|DOBLE \w+)\s*-\s*/i, '').replace(/\.(xlsx?|pdf)$|xls$/gi, '').replace(new RegExp(CFG.marcas, 'gi'), '').replace(/_s\b/g, "'s").replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
+const SIGLAS = new RegExp(`^(ABC|ABCD|ABCDE|ABAC|ABACAB|ABACD|ABCAD|\\d*RM|II|III|I|${CFG.siglas})$`), titulo = (n) => { const t = n.replace(/\(?\bGIRLS?\b\)?/g, (m) => m[0] === '(' ? '(mujer)' : 'mujer').replace(/[\wÀ-ÿ'’]+/g, (w) => SIGLAS.test(w) || w !== w.toUpperCase() || !/[A-ZÀ-Ý]{2}/.test(w) ? w : w.toLowerCase()); return t[0].toUpperCase() + t.slice(1) }
+const FASES = CFG.fases.map(([re, f]) => [new RegExp(re), f])
+const deContenido = (ss) => { const r = ss.flatMap((s) => s.items.slice(0, 1).flatMap((i) => i.ap.flat().filter((z) => !z.amrap && !z.seg).map((z) => z.repMax))); const m = r.reduce((a, b) => a + b, 0) / (r.length || 1); return m && m <= 5 ? 'Fuerza' : m <= 8 ? 'Híbrido' : m <= 14 ? 'Volumen' : 'Base' }
+const VAR = [[/girls?\b/i, 'mujer'], [/hulk/i, 'cinco días'], [/torso/i, 'torso'], [/leg|pierna/i, 'pierna'], [/brazos?|arms/i, 'brazo'], [/pecho|chest|bench/i, 'pecho'], [/espalda|back(?! -)|deadlift/i, 'espalda'], [/hombros?/i, 'hombro'], [/squat/i, 'sentadilla'], [/physique/i, 'physique'], [/lower/i, 'pierna'], [/upper/i, 'torso'], [/deloading\)/i, 'descarga'], [/doble sesi/i, 'doble sesión'], [/mono\)/i, 'monoarticular'], [/multi\)/i, 'multiarticular'], [/push pull/i, 'empuje, tirón y pierna'], [/lesion/i, 'espalda delicada']]
+const orden = new Map(Object.values(sec).flatMap((xs) => xs.flatMap((q, i) => [q].flat().map((r) => [r, i + 1]))))
+const PRE = new Map(alt.map((a) => [uno(a.key), [...new Set(a.alternatives.map((z) => uno(z.alternative)).filter((z) => z && ej.has(z)))]]).filter(([k]) => k))
+const filas = [], quejas = []
+for (const c of cat) {
+  const nombre = limpio(c.nombre), [, ruta, familia, nivel, luego] = RUTAS.find(([re]) => re.test(c.familia)), num = nombre.match(/^\D{0,24}?(\d+)\s*º/)?.[1], extra = /^extra/i.test(nombre), v = VAR.filter(([re]) => re.test(nombre.replace(/powerbuilding|natural|LOCK/gi, ''))).map(([, t]) => t), tag = nombre.match(/\b(ABC ABC|ABACAB|ABCDE|ABACD|ABCAD|ABCD|ABAC|ABC)\b/)?.[1]
+  const pasoT = extra ? null : +(num ?? orden.get(c.id) ?? 0) || null, dos = /(\d)º y (\d)º/.exec(nombre), base = { ref: c.id.replace(/^\w+-/, 'B-'), nombre: nombre.replace(/^(\d+º( y \d+º)?\s*(meso ?ciclo|trabajo|mes)?\s*[-_]?\s*|2º MACRO -\s*\d+º Mesociclo\s*)/i, '').replace(/^[-\s]+/, '').replace(/\s*\(\s*/g, ' (').replace(/\s*\)/g, ')').slice(0, 90) || nombre, familia, ruta: ruta === REV0 && /trabajo/i.test(nombre) ? REV1 : ruta, paso: orden.get(c.id) ?? (/2º parte/.test(nombre) ? 1.5 : pasoT), ...(dos && { hasta: +dos[2] }), ...((v.length || tag) && { variante: [...new Set(v), ...(tag ? [tag] : [])].join(', ') }), nivel, ...(luego && { luego }) }
+  base.nombre = titulo(base.nombre)
+  if (base.ruta === REV1) base.familia += ', edición revisada'
+  if (ruta === CFG.sigue.dosPasos && dos) base.paso = +dos[1]; else if (ruta === CFG.sigue.dosPasos && base.paso > 2) base.paso = pasoT
+  if (!c.ruta) { filas.push({ ficha: { ...base, v: 1, estado: 'incidencia', fase: 'Fuerza', dias: [], sesiones: 0, apariciones: 0, equipo: [], minutos: 0, vol: {}, avisos: { esfuerzo: 0, dudas: 0, huecos: 0, faltan: 0 }, motivo: 'El archivo original está vacío.' }, contenido: null, firma: 'x' + c.id, traza: { sha256: c.sha256 } }); continue }
+  const d = lee(c.ruta), hojas = d[0].celdas ? d.filter((h) => !NO.test(h.hoja)) : d.map(dePagina).filter(Boolean), diario = d[0].celdas ? Object.entries(d[0].celdas).filter(([k]) => +k.replace(/\D/g, '') <= 12).map(([, q]) => String(q)) : d[0].palabras.map((w) => w[2]).join(' ').split(/(?<=SEMANALES)/)
+  let ss = hojas.flatMap((h) => sesionesDe(h)); const bien = ss.filter((s) => !/calculadora|last week/i.test(s.hoja) && s.items.length > 1); if (bien.length) ss = bien
+  // la hoja también dice qué número de bloque es: si no cuadra con el título, se apunta
+  const interno = diario.map((t) => t.match(/(\d+)º\s*(meso|trabajo)/i)?.[1]).find(Boolean); if (interno && base.paso && +interno !== Math.floor(base.paso) && !orden.has(c.id) && !dos) quejas.push(`${base.ref}: título ${base.paso}, hoja ${interno}`)
+  const cab = [...diario, ...ss.flatMap((s) => s.notas), ...(d[0].celdas ? d.flatMap((h) => Object.entries(h.celdas).filter(([k]) => +k.replace(/\D/g, '') <= 5).map(([, q]) => String(q))).filter((t) => /veces/i.test(t)) : [])], p = plantillaDe(c.id, ss, cab, new RegExp(CFG.marcas, 'gi')), cu = p.cuerpo
+  if (ss.length > 7) cu.frecuencias = [4]
+  for (const s of cu.sesiones) for (const i of s.items) { const h = (PRE.get(i.ejercicioId) ?? []).filter((q) => q !== i.ejercicioId); if (h.length) cu.alternativas[i.id] = [...new Set([...(cu.alternativas[i.id] ?? []), ...h])].slice(0, 6) }
+  const fase = FASES.find(([re]) => re.test(llano(nombre)))?.[1] ?? deContenido(ss), n = cu.sesiones.length, f = Math.min(n, cu.frecuencias[0]), r = R.desplegar(cu, R.diasPara(cu.frecuencias[0]), '2027-01-04', 'x'), items = cu.sesiones.flatMap((s) => s.items)
+  const eq = {}; for (const i of items) { const e = ej.get(i.ejercicioId); if (e && e.equipo !== 'peso corporal') eq[e.equipo] = (eq[e.equipo] ?? 0) + 1 }
+  const malos = p.faltan.length + p.dudas.length, estado = malos ? 'revisar' : 'valida'
+  // la validación de la app, con la rutina ya repartida: si no pasa, no se carga como buena
+  try { const cc = structuredClone(cu); for (const s of cc.sesiones) s.items = s.items.filter((i) => i.ejercicioId && i.ap.some((a) => a.series.length)); for (const q of cu.frecuencias) validar('plan', { tipo: 'rutina', estado: 'borrador', version: 0, motivo: '', contenido: R.desplegar(cc, R.diasPara(q), '2027-01-04', 'x'), basadoEn: null, creado: '2027-01-01T00:00:00.000Z' }) } catch (e) { quejas.push(`${base.ref}: ${e.message}`); base.motivo = 'No pasa la validación.' }
+  filas.push({ ficha: { ...base, v: 1, estado: base.motivo ? 'revisar' : estado, fase, dias: cu.frecuencias, sesiones: n, apariciones: cu.apariciones, equipo: Object.entries(eq).filter(([, k]) => k > items.length * 0.04).map(([k]) => k), minutos: R.minutosPlan(cu), vol: R.volumenDe(r, ej), avisos: { esfuerzo: p.sinEsfuerzo.length, dudas: p.inciertos.length, huecos: cu.huecos.length, faltan: p.faltan.length } }, contenido: cu, firma: p.firma, traza: { sha256: c.sha256, donde: p.traza, ...(p.dudas.length && { dudas: p.dudas }) }, nivelF: f })
+}
+// ——— Repetidos: el mismo contenido, o la misma hoja en otro formato ———
+const clave = (f) => `${f.ficha.ruta}|${llano(f.ficha.nombre).replace(/[^a-z0-9]/g, '').replace(/abac|abcd|abc/g, (m) => m)}|${f.ficha.paso}`, nota = (f) => (f.ficha.estado === 'valida' ? 0 : 100) + f.ficha.avisos.dudas, fmt = new Map(cat.map((c) => [c.id.replace(/^\w+-/, 'B-'), c.formato]))
+for (const por of [(f) => `${f.ficha.ruta}|${f.firma}`, clave]) { const g = new Map(); for (const f of filas) if (f.contenido && f.ficha.estado !== 'duplicado') { const k = por(f); g.set(k, [...(g.get(k) ?? []), f]) } for (const v of g.values()) if (v.length > 1) { v.sort((a, b) => nota(a) - nota(b) || Number(fmt.get(a.ficha.ref) !== 'xlsx') - Number(fmt.get(b.ficha.ref) !== 'xlsx') || a.ficha.ref.localeCompare(b.ficha.ref)); for (const z of v.slice(1)) { z.ficha.estado = 'duplicado'; z.ficha.igual = v[0].ficha.ref } } }
+for (const f of filas) { delete f.nivelF; f.huella = sha([f.ficha, f.contenido]) }
+writeFileSync(SALIDA, JSON.stringify(filas)); const cu = {}; for (const f of filas) cu[f.ficha.estado] = (cu[f.ficha.estado] ?? 0) + 1
+console.log(JSON.stringify({ filas: filas.length, ...cu, ejercicios: filas.reduce((a, f) => a + (f.contenido?.sesiones.reduce((b, s) => b + s.items.length, 0) ?? 0), 0), kb: Math.round(JSON.stringify(filas).length / 1024), indiceKb: Math.round(JSON.stringify(filas.map((f) => f.ficha)).length / 1024) })); if (quejas.length) console.log(quejas.length, 'avisos:', quejas.slice(0, 25).join(' · '))

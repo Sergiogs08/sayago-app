@@ -112,6 +112,7 @@ function Raiz() {
     if (saliendo.current) return; saliendo.current = true
     const real = almacen?.modo === 'servidor'
     localStorage.setItem('sayago-salida', '1'); localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
+    void import('../datos/rutasPrivadas.ts').then((m) => m.olvidaBiblioteca())
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
     if (real) { await comoMucho(2000, import('../salud/motor.ts').then((q) => q.duerme())); await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
     if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda'); localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')) }

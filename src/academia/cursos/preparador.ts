@@ -203,6 +203,22 @@ export const PROGRAMA: Curso = { id: 'programacion', t: 'Programación', s: 'Con
     { t: 'Los borradores sin aprobar.', en: 'titulo:Borradores' },
     { t: 'Y los objetivos con fecha.', en: 'titulo:Objetivos con fecha' },
   ], criterio: 'Prepara el siguiente bloque una semana antes de que acabe el actual.' },
+  { id: 'proponer-rutina', t: 'Proponer el bloque siguiente', s: 'Del bloque que se acaba al que toca, adaptado y con sus fechas.', desde: '/equipo/a11/proponer', sale: ['/equipo/a11/proponer', '/equipo', '/equipo/a11/rutina'], nivel: 2, claves: 'proponer rutina bloque siguiente ruta biblioteca renovar aprobar programar', criterio: 'Pasar de bloque depende de lo que ha hecho, no de que se acabe la fecha.', error: 'Cambiar de ruta porque el bloque se ha acabado, aunque siga subiendo.', pasos: [
+    { t: 'La app compara lo que tiene ahora con lo que podría venir después y elige una opción. Aquí está, con su motivo.', en: 'titulo:Repetir el bloque de ahora', pq: 'Si ha hecho pocos entrenos, no propone avanzar: propone repetir.' },
+    { t: 'Cuándo empieza, cuánto dura y cuántas series lleva frente a las de ahora.', en: 'css:.propuesta .kpis' },
+    { t: 'Mira las demás: repetir, descargar antes o un bloque de tu biblioteca. Toca «Volumen de entrada».', en: 'boton:Volumen de entrada', haz: 'pulsa' },
+    { t: 'Al cambiar de bloque ves qué ejercicios entran y cuáles salen.', en: 'css:.propuesta .kpis' },
+    { t: 'Si algo no le va, cámbialo aquí. Toca «Cambiar» en el primero.', en: 'css:.propuesta-dias .enlace', haz: 'pulsa', hasta: 'boton:No lo quiere' },
+    { t: 'El motivo decide si se recuerda. «Solo esta vez» no se guarda; los demás se tienen en cuenta en los próximos bloques.', en: 'boton:No lo quiere', haz: 'pulsa', pq: 'Una molestia, además, hace que la app te pida revisarlo antes de aprobar.' },
+    { t: 'La app pone otro que trabaja lo mismo, con las mismas series. Empieza sin kilos: los de una máquina no valen para otra.', en: ['titulo:Adaptado a', 'css:.propuesta .kpis'] },
+    { t: 'Con «Aprobar y programar» le llega y empieza ese lunes. Con «Editar» se queda en borrador y no ve nada.', en: 'boton:Aprobar y programar', pregunta: { op: ['Cuando la app la propone', 'Cuando tú la apruebas', 'El lunes que empieza'], bien: 1, porque: 'La app prepara. Publicar es siempre cosa tuya.' } },
+  ] },
+  { id: 'biblioteca-rutinas', t: 'Tu biblioteca de rutinas', s: 'Encontrar un bloque y dárselo a alguien.', desde: '/biblioteca', sale: ['/biblioteca'], claves: 'biblioteca rutinas bloques rutas asignar cliente filtrar', pasos: [
+    { t: 'Tus bloques están en la Biblioteca, en «Rutinas». Solo los ves tú.', en: 'boton:Rutinas', haz: 'pulsa', hasta: 'campo:Ruta' },
+    { t: 'Van por rutas y en orden: el 2 sigue al 1. Filtra por ruta, objetivo, días o material.', en: 'campo:Días por semana', haz: { elige: '4' } },
+    { t: 'Abre uno para ver sus sesiones.', en: 'boton:Volumen de entrada', haz: 'pulsa', hasta: 'boton:Asignar a cliente' },
+    { t: 'Con «Asignar a cliente» eliges a quién. Se abre su propuesta, ya adaptada; todavía no se publica nada.', en: 'boton:Asignar a cliente', pq: 'Cada persona recibe una copia. Cambiarla no toca tu biblioteca ni la de nadie más.' },
+  ] },
   { id: 'crear-ejercicio', t: 'Crear un ejercicio propio', s: 'Añadirlo a la biblioteca con sus datos.', desde: '/biblioteca', sale: ['/biblioteca'], nivel: 2, claves: 'crear ejercicio biblioteca nuevo propio', pasos: [
     { t: 'Crea uno.', en: 'boton:Crear ejercicio', haz: 'pulsa', hasta: 'campo:Nombre' },
     { t: 'Nombre.', en: 'campo:Nombre', haz: { escribe: 'Remo landmine a una mano' } },
