@@ -32,12 +32,14 @@ const guardado = (q) => q.p.evaluate(async () => { const o = []; for (const b of
 const filas = async (clase) => (await bd.query('select id, datos from public.registros where atleta_id = $1 and clase = $2 and not borrado order by seq', [A.id, clase])).rows, hasta = async (f, que) => { for (let i = 0; i < 100; i++) { const r = await f(); if (r) return r; await new Promise((k) => setTimeout(k, 150)) } throw new Error('no llega: ' + que) }
 const graba = async (q, boton, archivo = SERIE) => { const [e] = await Promise.all([q.p.waitForEvent('filechooser'), boton.click()]); await e.setFiles(archivo); await q.b('Enviar').click() }
 // El Radar agrupa por persona: se elige la fila y se abre lo suyo desde el panel
-const atiende = async (q, t, quien = 'Ana') => {
+const abre = async (q, t, quien = 'Ana') => {
   const fila = q.p.locator('.pendientes li').filter({ hasText: quien }).first(); await q.p.waitForFunction(([t, w]) => [...document.querySelectorAll('.pendientes li')].some((e) => e.innerText.includes(w) && (e.innerText + (e.querySelector('.fijo')?.title ?? '')).includes(t)), [t, quien])
   if (q.p.viewportSize().width < 1100) { const mas = fila.getByRole('button', { name: /^y \d+ más/ }); if (!(await fila.locator('a').first().innerText()).includes(t)) { await mas.click(); return fila.locator('.resto a').filter({ hasText: t }).first().click() } return fila.locator('a').first().click() }
-  if (!(await fila.locator('a[aria-current]').count())) await fila.locator('a').click(); await q.p.locator('.panel h2').filter({ hasText: quien }).waitFor()
-  const otra = q.p.locator('.panel-resto a').filter({ hasText: t }); if (await otra.count()) await otra.first().click(); else await q.p.locator('.panel-hacer .principal').click()
+  if (!(await fila.locator('a[aria-current]').count())) await fila.locator('a').click(); await q.p.locator('.panel > header h2').filter({ hasText: quien }).waitFor()
+  const otra = q.p.locator('.panel-resto a').filter({ hasText: t }); if (await otra.count()) await otra.first().click(); else if (await q.p.locator('.panel-caso').count()) await q.p.goto(new URL(await fila.locator('a').first().getAttribute('href'), q.p.url()).href); else await q.p.locator('.panel-hacer .principal').click()
 }
+// sin plan y con el cuestionario contestado, el Radar lleva al primer plan ya preparado; aquí se comprueba el camino a mano
+const atiende = async (q, t, quien = 'Ana') => { await abre(q, t, quien); if (/^Sin /.test(t)) { await q.p.waitForURL('**/alta'); await q.p.goto(q.p.url().replace(/alta$/, /rutina/.test(t) ? 'rutina' : 'dieta')) } }
 let c, a, b; paso('cuentas y rutinas')
 try {
   ;[c, a, b] = await Promise.all([persona('coach', WC, 'dark', 'coach'), persona('ana', WA, 'light', 'ana'), persona('beto', 360, 'dark', 'beto')]); paso('los tres dentro')

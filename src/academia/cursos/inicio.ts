@@ -36,7 +36,8 @@ export const PRIMEROS: Curso = { id: 'primeros', t: 'Primeros pasos', s: 'Qué e
   ] },
 
   { id: 'cuestionario', t: 'El cuestionario inicial', s: 'Los datos con los que se construye tu plan.', desde: '/cuestionario', sale: ['/cuestionario'], claves: 'cuestionario objetivo experiencia material inicial', pasos: [
-    { t: 'Escribe el objetivo en términos concretos.', en: 'campo:Tu objetivo', haz: { escribe: 'Ganar fuerza en los básicos sin subir de peso' } },
+    { t: 'Elige lo principal. De aquí sale la primera propuesta que verá tu preparador.', en: 'boton:Ganar fuerza', haz: 'pulsa' },
+    { t: 'Ahora, en términos concretos.', en: 'campo:Cuéntalo con tus palabras', haz: { escribe: 'Ganar fuerza en los básicos sin subir de peso' } },
     { t: 'La fecha solo se indica si existe un compromiso real: una competición, una prueba.', en: 'campo:¿Hay una fecha' },
     { t: 'Continúa.', en: 'boton:Siguiente', haz: 'pulsa' },
     { t: '¿Cuál de estos objetivos permite planificar mejor?', pregunta: { op: ['Estar en forma', 'Volver a hacer 5 dominadas sin ayuda'], bien: 1, porque: 'Se puede medir, se sabe cuándo se ha cumplido y orienta la elección de ejercicios.' } },
