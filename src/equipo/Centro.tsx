@@ -94,9 +94,9 @@ const grupoDe = (t: Turno) => t.ps[0] ? PRISAS[prisa(t.ps[0])] : 'Conviene mirar
 const DECIDE = (p?: Pendiente) => !p || p.clase === 'revision' || seDecide(p)
 /** Los filtros en una sola línea: los de cada día a la vista y el resto en un menú, con el elegido siempre nombrado */
 function Filtros({ n, g, pon, ancho }: { n: Record<Grupo, number>; g: Grupo; pon: (g: Grupo) => void; ancho: boolean }) {
-  const hay = GRUPOS.filter(([k]) => k === 'todo' || n[k] > 0), corto = useMedia('(max-width: 374px)'), caben = ancho ? 7 : corto ? 2 : 3, vistos = hay.slice(0, caben), mas = hay.slice(caben), otro = mas.find(([k]) => k === g)
+  const hay = GRUPOS.filter(([k]) => k === 'todo' || n[k] > 0), corto = useMedia('(max-width: 374px)'), medio = useMedia('(min-width: 700px)'), caben = ancho ? 7 : medio ? 5 : corto ? 2 : 3, vistos = hay.slice(0, caben), mas = hay.slice(caben), otro = mas.find(([k]) => k === g)
   const CORTO: Partial<Record<Grupo, string>> = { listos: 'Listos' }
-  return <div className="centro-filtros" role="group" aria-label="Filtrar la cola">{vistos.map(([k, tx]) => <button key={k} type="button" aria-pressed={g === k} aria-label={`${n[k]} ${tx}`} onClick={() => pon(k)}><b className="num">{n[k]}</b>{ancho ? tx : CORTO[k] ?? tx}</button>)}
+  return <div className="centro-filtros" role="group" aria-label="Filtrar la cola">{vistos.map(([k, tx]) => <button key={k} type="button" aria-pressed={g === k} aria-label={`${n[k]} ${tx}`} onClick={() => pon(k)}><b className="num">{n[k]}</b>{ancho || medio ? tx : CORTO[k] ?? tx}</button>)}
     {mas.length > 0 && <label className="mas-filtros" data-si={otro ? '' : undefined}><span aria-hidden="true">{otro ? <><b className="num">{n[otro[0]]}</b>{otro[1]}</> : 'Más'}<Trazo n="abajo" /></span><select aria-label="Más filtros" value={otro?.[0] ?? ''} onChange={(e) => pon((e.target.value || 'todo') as Grupo)}><option value="">Más filtros</option>{mas.map(([k, tx]) => <option key={k} value={k}>{tx} ({n[k]})</option>)}</select></label>}</div>
 }
 function Uno({ t, ya, ancho, elige, apartar, grupo, caso }: { /** con el filtro de listos: lo que se va a proponer */ caso?: Caso | undefined; /** encabeza su parte de la cola */ grupo?: string | undefined; t: Turno; apartar: (p: Pendiente) => void; ya: boolean; ancho: boolean; elige?: (() => void) | undefined }) {
