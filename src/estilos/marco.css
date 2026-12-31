@@ -103,3 +103,4 @@
 /* seis secciones en la barra del preparador */ @media (max-width: 899px) { .nav:has(> a:nth-of-type(6)) a { font-size: 11.5px; font-stretch: 86%; } .nav:has(> a:nth-of-type(6)) > .corre::before { left: 3px; right: 3px; } }
 @media (min-width: 600px) and (max-width: 899px) { .pestanas a { font-size: 15px; font-stretch: 100%; } .centro-filtros { justify-content: flex-start; } }
 @media (max-width: 350px) { .pestanas { padding-inline: 4px; } .pestanas a { padding-inline: 0; font-size: 12.5px; font-stretch: 68%; } .nav:has(> a:nth-of-type(6)) { padding-inline: 2px; } .nav:has(> a:nth-of-type(6)) a { font-stretch: 74%; } }
+/* lo que se lleva a la vista, con el teclado o al enfocar, no queda detrás de la cabecera ni de la barra */ @media (max-width: 899px) { .cuerpo-hoja { scroll-padding: calc(var(--arriba) + 116px) 0 calc(var(--nav) + 16px); } }
