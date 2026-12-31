@@ -86,9 +86,9 @@ export const NUTRICION: Curso = { id: 'nutricion', t: 'Nutrición', s: 'Seguir l
   ], criterio: 'Mismo grupo, mismo nutriente principal, cantidad recalculada.' },
 
   { id: 'cambiar-alimento', t: 'Usar una alternativa del plan', s: 'Cambiar hoy un alimento por otro que ha dejado tu preparador.', desde: '/dieta', previa: [{ t: '', en: 'boton:Comida', haz: 'pulsa', opcional: true }], sale: EN, claves: 'cambiar alimento alternativa arroz pasta no tengo sustituir hoy opcion', pasos: [
-    { t: 'Debajo de cada alimento se indica si tiene cambios. Abre la pechuga.', en: 'boton:Pechuga de pollo', haz: 'pulsa', hasta: 'boton:Cerrar' },
-    { t: 'Cada alternativa lleva su cantidad y la diferencia real con lo previsto. Elige el pavo.', pq: 'Solo salen las que ha dejado tu preparador. La app no inventa sustituciones.', en: 'boton:Hoy Pechuga de pavo', haz: 'pulsa' },
-    { t: 'Hoy ya aparece el pavo, y al marcar la comida se suman sus valores. Mañana vuelve lo del plan.', en: 'boton:Pechuga de pavo' },
+    { t: 'Debajo de cada alimento se indica si tiene cambios. Abre el arroz o la pasta, lo que te toque hoy.', en: ['boton:Arroz blanco', 'boton:Pasta'], haz: 'pulsa', hasta: 'boton:Cerrar' },
+    { t: 'Cada alternativa lleva su cantidad y la diferencia real con lo previsto. Elige la primera.', pq: 'Solo salen las que ha dejado tu preparador. La app no inventa sustituciones.', en: ['boton:Hoy Pasta', 'boton:Hoy Arroz'], haz: 'pulsa' },
+    { t: 'Hoy ya aparece tu cambio, y al marcar la comida se suman sus valores. Mañana vuelve lo del plan.', en: ['boton:Pasta', 'boton:Arroz blanco'] },
   ], criterio: 'Usa el cambio con su cantidad, no con la del alimento original.' },
 
   { id: 'medidas-casa', t: 'Piezas, tallas y cocinado', s: 'Cumplir los gramos sin complicarte.', desde: '/dieta', sale: EN, claves: 'huevos talla medio huevo cucharada pieza medidas caseras cocido crudo pesa', pasos: [
