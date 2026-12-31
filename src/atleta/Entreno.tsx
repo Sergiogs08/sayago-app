@@ -32,6 +32,7 @@ import { correccionViva } from '../dominio/tecnica.ts'
 import { BotonPedido, Pedidos } from '../ui/Pedidos.tsx'
 import { pedidos } from '../dominio/envios.ts'
 import { tieneDemo } from '../maniqui/indice.ts'
+import { rutaFoto } from '../ui/FotoEj.tsx'
 import { useDespierta } from '../ui/despierta.ts'
 import { Cambio, Comparado, guardaCambio, leeCambios, olvidaCambios } from './Cambio.tsx'
 import { Tecnica } from './Tecnica.tsx'
@@ -168,7 +169,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
   useEffect(() => { ponFila(null); ponOtra(false); pon(edita ? { kg: edita.kg, reps: edita.seg ?? edita.reps, rir: edita.rpe ?? edita.rir } : {...valoresSerie(item, previa, k, hechas.filter((h) => h.ejercicioId === ej.id)),rir:null}) }, [k, edita]) // eslint-disable-line
   useEffect(() => { if (!luce) return; const h = setTimeout(() => ponLuce(false), 1400); return () => clearTimeout(h) }, [luce])
   // El plató con el ejercicio de verdad. Si el móvil no puede con él, o no hay red la primera vez, se queda la estatua
-  const [vivo, ponVivo] = useState<'' | 'si' | 'no'>(() => tieneDemo(ej.id) ? '' : 'no'), [golpe, ponGolpe] = useState(0)
+  const [vivo, ponVivo] = useState<'' | 'si' | 'no'>(() => tieneDemo(ej.id) ? '' : 'no'), [sinFoto, ponSinFoto] = useState(false), [golpe, ponGolpe] = useState(0)
   // La cámara propone las repeticiones; se guardan con la serie solo si no se han cambiado a mano
   const patron = patronDe(ej.id), [cam, ponCam] = useState(false), medida = useRef<{ g: number[]; s: number[] } | null>(null), espera = patron ? Math.abs(patron[2] - patron[1]) : 90
   const contadas = (rs: Repe[]) => { const r = resume(ej.id, rs); ponCam(false); if (!r) return; const xs = rs.slice(-r.n); medida.current = { g: xs.map((q) => Math.round(q.g)), s: xs.map((q) => Math.round(q.sube * 10) / 10) }; pon((a) => ({ ...a, reps: r.n })); avisar(`${r.n} ${r.n === 1 ? 'repetición apuntada' : 'repeticiones apuntadas'}. Revisa el peso y guarda.`) }
@@ -213,7 +214,7 @@ function Registro({ enVezDe, cambiar, semana, inicio, oro, item, ej, hechas, ses
   return (
     <main className={'marcha' + (luce ? ' guardada' : '') + (calienta ? ' calienta' : '')} data-n={n} aria-label={ej.nombre} onPointerDownCapture={quieto} onKeyDownCapture={quieto}>
       <div className="vista">
-        <section className={'portada' + (vivo === 'si' ? ' con-vivo' : '')}>{vivo !== 'no' && !cam && <Suspense fallback={null}><Vivo ej={ej} kg={calienta?.kg ?? v.kg} hecho={Math.min(1, k / item.series)} golpe={golpe} listo={() => ponVivo('si')} falla={() => ponVivo('no')} /></Suspense>}{vivo !== 'si' && <Hueco pose={{ ...poseMusculo(ej.primarios[0]!), oro, foco: ej.primarios[0]!, fuerza: 0.3 }} etiqueta={`${MUSCULOS[ej.primarios[0]!].nombre}: se enciende con cada serie`} />}</section>
+        <section className={'portada' + (vivo === 'si' ? ' con-vivo' : '')}>{vivo !== 'no' && !cam && <Suspense fallback={null}><Vivo ej={ej} kg={calienta?.kg ?? v.kg} hecho={Math.min(1, k / item.series)} golpe={golpe} listo={() => ponVivo('si')} falla={() => ponVivo('no')} /></Suspense>}{!vivo && !sinFoto && !cam ? <img className="espera-vivo" src={rutaFoto(ej.id)} alt="" onError={() => ponSinFoto(true)} /> : vivo !== 'si' && <Hueco pose={{ ...poseMusculo(ej.primarios[0]!), oro, foco: ej.primarios[0]!, fuerza: 0.3 }} etiqueta={`${MUSCULOS[ej.primarios[0]!].nombre}: se enciende con cada serie`} />}</section>
         <div className="sobre-escena"><Link href="/entreno" className="boton redondo" aria-label="Volver a la rutina"><Trazo n="atras" /></Link><button type="button" className="boton redondo cambia" aria-label={`Cambiar ${ej.nombre} por otro`} onClick={cambiar}><Trazo n="cambio" /></button>
           <span className="fila" style={{ gap: 6 }}><button type="button" className="boton redondo" aria-label="Ejercicio anterior" disabled={!n} onClick={() => ir(n - 1)}><Trazo n="arriba" /></button><span className="pastilla">{n + 1} de {de}</span><button type="button" className="boton redondo" aria-label="Ejercicio siguiente" disabled={n + 1 >= de} onClick={() => ir(n + 1)}><Trazo n="abajo" /></button></span>
           <span className="dos-botones"><BotonVideo ej={ej} icono kg={v.kg} usar={(kg) => pon((a) => ({ ...a, kg }))} />{(item.video || correccionViva(x, ej.id)) && <BotonPedido item={item} redondo sesionId={sesion.id} serie={ultima && { kg: ultima.kg, reps: ultima.reps, rir: ultima.rir }} detalle={ultima ? `Serie ${k}: ${textoSerie(ultima, ej)}${ultima.rir !== null ? `, RIR ${ultima.rir}` : ''}` : undefined} />}</span></div>
