@@ -10,9 +10,9 @@ Ninguna conocida. Publicada el 31/12/2026.
 
 | Qué | Archivos | Estado | Falta | Hecho cuando |
 |---|---|---|---|---|
-| Probar en un iPhone y un Android de verdad | `src/ui/PaginaInstalar.tsx`, `src/ui/Acceso.tsx` | Solo simulado | Enlace desde WhatsApp, instalar, código, cuenta, avisos y un entreno en modo avión | Los pasos salen sin ayuda en los dos |
-| Contraseñas provisionales | `privado.claves_provisionales` | Obligatorio cambiarla desde el 31/12/2026. Quedan seis cuentas | Que cada uno ponga la suya al entrar | La tabla está vacía |
-| Tarifas de los clientes de antes | *Negocio*, *Poner tarifa a varios* | Hecho; nadie viene marcado | Sergio marca a quién, y quién es familia, prueba o cuenta propia | Nadie sale en «sin acuerdo» |
+| Probar la versión del 31/12/2026 en un iPhone y un Android de verdad | `src/ui/PaginaInstalar.tsx`, `src/ui/Acceso.tsx` | La versión anterior se ha usado en iPhone, con avisos. La nueva, solo simulada. En Android no consta ningún uso | Enlace desde WhatsApp, instalar, código, cuenta, avisos y un entreno en modo avión | Los pasos salen sin ayuda en los dos |
+| Cuentas de prueba | Base real | Sergio confirmó el 31/12/2026 que las siete cuentas son de pruebas: no hay clientes reales. No se ha borrado ninguna | Su permiso expreso para borrar, y cuáles. Quien siga con contraseña provisional la cambia al entrar | Antes del primer cliente solo quedan las que él quiera |
+| Tarifas | *Negocio*, *Poner tarifa a varios* | Hecho; nadie viene marcado | Marcar como prueba las cuentas que se queden, y poner la tarifa a cada cliente que entre | Nadie sale en «sin acuerdo» |
 | Repositorio público | GitHub | Sin claves ni datos de clientes, pero se ve el código | Decidir si pasa a privado | Decidido |
 
 ## P2. Mejoras de productividad
