@@ -172,7 +172,7 @@ export function datosDemo(ref = hoy(), /** con la persona que prepara oposicione
           ser[id] = { id, ejercicioId: i.ejercicioId, itemId: i.id, orden: o++, kg: carga, reps, rir: Math.max(0, i.rir - (cae < 1 ? 1 : 0) + (r() < 0.25 ? 1 : 0) - (r() < 0.2 ? 1 : 0)), at: t }
         }
       }
-      const ses: Sesion = { planId: `${p.id}-r2`, diaId: entreno.id, nombre: entreno.nombre, fecha: f, inicio: t0, fin: t + 6e4, esfuerzo: cae < 1 ? 9 : 7 + Math.round(r()), previstas: entreno.items.reduce((a, i) => a + i.series, 0), series: ser, m: { fin: t, esfuerzo: t } }
+      const ses: Sesion = { planId: f < cambio.slice(0, 10) ? `${p.id}-r1` : `${p.id}-r2`, diaId: entreno.id, nombre: entreno.nombre, fecha: f, inicio: t0, fin: t + 6e4, esfuerzo: cae < 1 ? 9 : 7 + Math.round(r()), previstas: entreno.items.reduce((a, i) => a + i.series, 0), series: ser, m: { fin: t, esfuerzo: t } }
       poner('sesion', `${p.id}-s-${f}`, p.id, ses, t, p.id)
     }
 

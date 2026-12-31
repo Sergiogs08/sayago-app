@@ -108,6 +108,7 @@ export const PANTALLAS: Pantalla[] = [
     [['titulo:Cómo te encuentras', 'seccion:Calidad del sueño'], 'Cinco escalas de sensaciones. Sirven a tu preparador para interpretar el rendimiento de la semana.'],
   ] },
   { id: 'progreso', rol: 'atleta', t: 'Resumen de progreso', ir: '/seguimiento', r: /^\/seguimiento$/, que: [
+    ['css:.del-bloque', 'Lo que has ganado en este bloque frente al anterior. Ábrelo para verlo ejercicio a ejercicio.'],
     ['css:.apertura', 'En qué día de la semana estás y qué llevas. No se compara con semanas enteras.'],
     ['enlace:Evolución física', 'Hacia dónde va tu peso y si es lo que busca tu plan. Lleva a tu peso y tus medidas.'],
     ['enlace:Rendimiento', 'En cuántos ejercicios mejoras, te mantienes o bajas. Lleva a la curva de cada uno.'],
@@ -142,8 +143,8 @@ export const PANTALLAS: Pantalla[] = [
     ['seccion:Tu peso, semana a semana', 'La media de cada semana. Es la referencia para valorar un cambio.'],
   ] },
   { id: 'comparar', rol: 'atleta', t: 'Comparar periodos', ir: '/progreso/comparar', r: /^\/progreso\/comparar$/, que: [
-    ['boton:4 semanas', 'La duración de cada periodo.'], ['campo:Último día del periodo reciente', 'Hasta qué día llega el periodo más reciente. El otro es el inmediatamente anterior.'],
-    ['css:.tabla, table', 'Las medias de los dos periodos, una al lado de la otra.'],
+    ['css:.panel-frase', 'Lo que ha cambiado, en una frase.'], ['boton:4 semanas', 'La duración de cada periodo. «Bloque» compara este plan con el anterior.'], ['campo:Último día del periodo reciente', 'Hasta qué día llega el periodo más reciente. El otro es el inmediatamente anterior.'],
+    ['css:.tabla, table', 'Las medias de los dos periodos, una al lado de la otra.'], ['seccion:Ejercicio a ejercicio', 'Tu mejor serie de cada periodo. A la derecha de la raya sube.'],
   ] },
   { id: 'musculos', rol: 'atleta', t: 'Músculos', ir: '/cuerpo', r: /^\/cuerpo/, que: [
     ['css:.portada', 'Tu semana sobre el cuerpo. Gíralo con el dedo y toca un músculo para verlo.'],

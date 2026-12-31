@@ -3,9 +3,10 @@ import { Desbloqueos } from '../progreso/Desbloqueos.tsx'
 import { Respuesta } from '../progreso/Respuesta.tsx'
 import { useMemo, useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
-import { avance, cargaDe, evolucion, mediaMovil, pesos, resumenPeriodo, ritmoPeso, series, signo, textoSerie } from '../dominio/analisis.ts'
-import { corta, dia, hoy, larga, num, sumar } from '../dominio/fechas.ts'
+import { avance, cargaDe, evolucion, mediaMovil, pesos, ritmoPeso, series, signo, textoSerie } from '../dominio/analisis.ts'
+import { corta, dia, hoy, larga, num } from '../dominio/fechas.ts'
 import type { Expediente } from '../dominio/analisis.ts'
+import { bloques, cerrado, coteja, seguidos } from '../dominio/compara.ts'
 import { useSujeto } from '../ui/contexto.tsx'
 import { Grafico } from '../graficos/Graficos.tsx'
 import { Curva, Titular } from '../ui/Heroe.tsx'
@@ -73,19 +74,18 @@ export function Objetivos({ x, objs }: { x: Expediente; objs: Expediente['objeti
 
 const DUR = [['14', '2 semanas'], ['28', '4 semanas'], ['56', '8 semanas']] as const
 function Comparar({ x }: { x: Expediente }) {
-  const { d } = useSujeto(), [n, pon] = useState<'14' | '28' | '56'>('28'), [fin, ponF] = useState(hoy()), q = +n
-  const b = [sumar(fin, 1 - q), fin] as const, a = [sumar(b[0], -q), sumar(b[0], -1)] as const, A = resumenPeriodo(x, ...a, d.ejercicios), B = resumenPeriodo(x, ...b, d.ejercicios)
-  const filas: [string, number | null, number | null, number][] = [['Sesiones por semana', A.porSemana, B.porSemana, 1], ['Series por semana', A.series, B.series, 0], ['Peso medio (kg)', A.peso, B.peso, 1], ['Energía (1 a 5)', A.energia, B.energia, 1], ['Sueño (1 a 5)', A.sueno, B.sueno, 1]]
-  const ej = [...B.mejores].flatMap(([id, e]) => { const o = A.mejores.get(id); return o && o.rm && e.rm ? [{ id, o, e, pct: (e.rm / o.rm - 1) * 100 }] : [] }).sort((p, r) => r.pct - p.pct)
-  return <section className="pila">
-    <header><p className="suave">Del {corta(a[0])} al {corta(a[1])}, frente al {corta(b[0])} a {corta(b[1])}.</p></header>
+  const { d } = useSujeto(), [fin, ponF] = useState(() => cerrado(x)), pareja = useMemo(() => bloques(x, fin), [x, fin]), [n0, pon] = useState<'bloque' | '14' | '28' | '56'>(pareja ? 'bloque' : '28'), n = n0 === 'bloque' && !pareja ? '28' : n0, [todos, ponT] = useState(false)
+  const [a, b] = n === 'bloque' ? pareja! : seguidos(fin, +n), c = useMemo(() => coteja(x, a, b, d.ejercicios), [x, n, fin, d.ejercicios]) // eslint-disable-line
+  const ej = todos ? c.ejercicios : c.ejercicios.slice(0, 6), que = n === 'bloque' ? ['Anterior', 'Este'] : ['Antes', 'Ahora'], tope = Math.max(4, ...c.ejercicios.map((q) => Math.abs(q.pct)))
+  return <section className="pila ancha">
+    <div className="pila junta"><p className="panel-frase">{c.frase}</p><p className="suave">Antes, del {corta(a[0])} al {corta(a[1])}. Ahora, del {corta(b[0])} al {corta(b[1])}. Que dos cosas cambien a la vez no quiere decir que una cause la otra.</p></div>
     <div className="compara-mando">
-    <Segmento nombre="Duración" v={n} op={DUR} alCambiar={pon} />
+    <Segmento nombre="Qué comparar" v={n} op={pareja ? [['bloque', 'Bloque'], ...DUR] : DUR} alCambiar={pon} />
     <Fecha etiqueta="Último día del periodo reciente" max={hoy()} v={fin} alCambiar={(q) => q && ponF(q)} />
     </div>
     <div className="compara-tablas">
-    <table className="tabla"><thead><tr><th>Media</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{filas.map(([t, p, r, dec]) => <tr key={t}><th>{t}</th><td className="num">{p === null ? 'Sin datos' : num(p, dec)}</td><td className="num"><b>{r === null ? 'Sin datos' : num(r, dec)}</b></td></tr>)}</tbody></table>
-    {ej.length > 0 && <table className="tabla"><thead><tr><th>Mejor serie</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>{ej.map(({ id, o, e, pct }) => <tr key={id}><th>{d.ejercicios.get(id)?.nombre}</th><td className="num">{textoSerie(o.mejor, d.ejercicios.get(id))}</td><td className="num"><b>{textoSerie(e.mejor, d.ejercicios.get(id))}</b><br /><span className="suave">{signo(pct)} %</span></td></tr>)}</tbody></table>}
+    <table className="tabla cotejo"><thead><tr><th>Por semana y en media</th><th>{que[0]}</th><th>{que[1]}</th></tr></thead><tbody>{c.filas.map((f) => <tr key={f.t}><th>{f.t}</th>{[f.a, f.b].map((v, i) => <td key={i} className="num">{v === null ? <span className="suave">Sin datos</span> : i ? <b>{num(v, f.dec)}{f.u && <small> {f.u}</small>}</b> : <>{num(v, f.dec)}{f.u && <small> {f.u}</small>}</>}</td>)}</tr>)}</tbody></table>
+    {ej.length > 0 && <div className="pila junta"><h2>Ejercicio a ejercicio</h2><ul className="lista cotejo-ej">{ej.map((q) => <li key={q.id}><span className="crece"><b>{d.ejercicios.get(q.id)?.nombre}</b><span className="suave chica num">{textoSerie(q.a, d.ejercicios.get(q.id))} y ahora {textoSerie(q.b, d.ejercicios.get(q.id))}</span></span><span className="num fijo" data-sube={q.pct >= 1 || undefined}>{Math.abs(q.pct) < 1 ? 'Igual' : `${signo(q.pct)} %`}</span><i aria-hidden="true"><i data-baja={q.pct <= -1 || undefined} style={{ width: `${Math.min(50, (Math.abs(q.pct) / tope) * 50)}%` }} /></i></li>)}</ul>{c.ejercicios.length > 6 && !todos && <button type="button" className="boton" onClick={() => ponT(true)}>Ver los {c.ejercicios.length}</button>}<p className="suave chica">Mejor serie de cada periodo, pasada a máximo estimado. Menos de un 1 % cuenta como igual.</p></div>}
     </div>
   </section>
 }

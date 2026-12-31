@@ -1,3 +1,4 @@
+import { Pliega } from '../ui/vista.tsx'
 import { useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { propuesta, textoSerie } from '../dominio/analisis.ts'
@@ -62,8 +63,8 @@ export function FichaEjercicio({ ej }: { ej: Ejercicio }) {
     {(curva.length > 1 || sig) && <section className="pila"><h2>{sig ? soyPreparador ? 'Lo que le dirá la app la próxima vez' : 'La próxima vez' : 'Con el mismo peso'}</h2>{sig && <p>{soyPreparador ? `«${sig}»` : sig}</p>}{curva.length > 1 && <div className="pila junta"><ol className="columnas" aria-label={`Repeticiones con ${num(u.mejor.kg, 2)} kg`}>{curva.map((q, i) => <li key={q.fecha + i} className={i === curva.length - 1 ? 'hoy' : ''}><b className="num">{q.s.reps}</b><i style={{ height: `${12 + 60 * (q.s.reps / alto)}px` }} /><span className="suave num">{corta(q.fecha)}</span></li>)}</ol><p className="suave chica">Repeticiones con {textoSerie({ kg: u.mejor.kg, reps: 0 }, ej).replace(/\s×\s0$|^0\sreps$/, '') || 'tu cuerpo'}, sesión a sesión.</p></div>}</section>}
     {h.filas.length > 1 && <section className="pila"><div className="fila entre"><h2>{soyPreparador ? 'Sus' : 'Tus'} mejores marcas</h2>{ult && !soyPreparador && <button type="button" className="boton chico" onClick={() => ponP(true)} aria-label="Compartir el récord">Compartir</button>}</div>
       <ol className="podio">{mejores.map(({ f, n }, i) => <li key={f.id}><span className="orden">{i + 1}</span><b className="num">{textoSerie(f.mejor, ej)}</b><span className="suave num">{n > 1 && `${n} días, desde el `}{corta(f.fecha)}{f.fecha.slice(0, 4) !== ref.slice(0, 4) && ` ${f.fecha.slice(0, 4)}`}</span></li>)}</ol></section>}
-    {h.filas.length > 1 && <details className="pliega"><summary><h2>Comparar bloques</h2></summary><Lab ej={ej} h={h} /></details>}
-    {rec.length > 0 && <details className="pliega"><summary><h2>{rec.length} {rec.length === 1 ? 'récord' : 'récords'}</h2></summary><ul className="lista">{[...rec].reverse().slice(0, 20).map((f) => <li key={f.id} className="fila entre"><span>{tipo[f.marca as 'serie']}<br /><span className="suave chica num">{corta(f.fecha)} {f.fecha.slice(0, 4)}</span></span><b className="num">{textoSerie(f.premiada, ej)}</b></li>)}</ul></details>}
+    {h.filas.length > 1 && <Pliega t="Comparar bloques" q="Este tramo de entrenos frente al anterior, en este ejercicio."><Lab ej={ej} h={h} /></Pliega>}
+    {rec.length > 0 && <Pliega t={`${rec.length} ${rec.length === 1 ? 'récord' : 'récords'}`} q={`El último, el ${corta(ult!.fecha)}: ${textoSerie(ult!.mejor, ej)}.`}><ul className="lista">{[...rec].reverse().slice(0, 20).map((f) => <li key={f.id} className="fila entre"><span>{tipo[f.marca as 'serie']}<br /><span className="suave chica num">{corta(f.fecha)} {f.fecha.slice(0, 4)}</span></span><b className="num">{textoSerie(f.premiada, ej)}</b></li>)}</ul></Pliega>}
     {postal && ult && <Postal que={{ tipo: 'marca', m: { e: ej, s: ult.premiada, fecha: ult.fecha, tipo: tipo[ult.marca as 'serie'], antes: (() => { const a = h.filas[h.filas.indexOf(ult) - 1]; return a ? `La vez anterior, ${textoSerie(a.mejor, ej)}` : null })() } }} cerrar={() => ponP(false)} />}
   </>
 }

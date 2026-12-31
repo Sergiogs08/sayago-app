@@ -104,8 +104,10 @@ export const PROGRESO: Curso = { id: 'progreso', t: 'Progreso', s: 'Interpretar 
   ] },
 
   { id: 'comparar-periodos', t: 'Comparar dos periodos', s: 'Entrenamiento, dieta y recuperación en paralelo.', desde: '/progreso/comparar', sale: ['/progreso'], nivel: 2, claves: 'comparar periodo semanas antes despues', pasos: [
+    { t: 'Si has cambiado de bloque, de entrada se comparan los dos últimos. La frase resume lo que ha cambiado.', en: 'css:.panel-frase' },
     { t: 'Elige ventanas de 4 semanas.', en: 'boton:4 semanas', haz: 'pulsa' },
     { t: 'Las dos columnas tienen la misma duración y no se solapan.', en: 'titulo:Comparar periodos' },
+    { t: 'Ejercicio a ejercicio: a la derecha de la raya sube, a la izquierda baja.', en: 'titulo:Ejercicio a ejercicio' },
     { t: 'En el segundo periodo duermes más y progresas más. ¿Queda demostrado que es por el sueño?', pregunta: { op: ['Sí', 'No: coinciden, pero pudo cambiar algo más'], bien: 1, porque: 'Dos cosas que ocurren a la vez no tienen por qué ser causa y efecto. Es una hipótesis para probar.' } },
   ] },
 

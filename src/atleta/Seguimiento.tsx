@@ -3,7 +3,9 @@ import '../progreso/progreso.css'
 import { semanaSeguimiento } from '../dominio/vista.ts'
 import { Link, Redirect, useLocation } from 'wouter'
 import { adherenciaDieta, revisionPendiente } from '../dominio/analisis.ts'
-import { corta, hoy, lunes, sumar } from '../dominio/fechas.ts'
+import { useMemo } from 'react'
+import { bloques, cerrado, coteja } from '../dominio/compara.ts'
+import { corta, diasEntre, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { balanza, pilares, semanas, type Pilar } from '../dominio/pilares.ts'
 import { elige, temasObjetivo } from '../dominio/portada.ts'
 import { ejecucion, porConfirmar, semana } from '../dominio/seguimiento.ts'
@@ -33,10 +35,17 @@ function Resumen() {
   return <Lamina titulo="Progreso" ancho={1080}><div className="pila ancha"><Apertura clase="baja" foto={elige(temasObjetivo(x.ficha.objetivo), { fecha, persona: x.id, gusto: pref.fotos })}><header><h1>Tu progreso</h1><p className="suave num">{van}{seg?.dentro ? ` Semana ${seg.n} de ${seg.de} de tu seguimiento.` : ''}</p></header>
     {pend && <Link className="boton principal lleno" href="/revision/enviar">Enviar la revisión de la semana</Link>}</Apertura>
       <Desbloqueos />
+      <DelBloque />
       <ul className="pilares" aria-label="Cómo vas">{ps.filter((p) => p.tono !== 'sin' || ps.every((q) => q.tono !== 'sin') || p.id === 'recuperacion').map((p) => <li key={p.id} data-tono={p.tono}><Link href={p.tono === 'sin' && p.id === 'recuperacion' && !amp ? '/permiso' : IR[p.id]} className="pilar"><span className="suave chica">{p.nombre}</span>{p.cifra && <span className="pilar-cifra num" aria-hidden="true">{p.cifra.v}<small>{p.cifra.u}</small></span>}<b>{p.dice}</b><span className="suave">{p.detalle}</span><Trazo n="delante" /><Muestra p={p} /></Link></li>)}</ul>
       <div className="fila envuelve"><Link className="boton" href="/seguimiento/analisis">Ver análisis completo</Link></div>
     </div>
   </Lamina>
+}
+/** Lo ganado en el bloque frente al de antes. Con menos de dos semanas de bloque no se dice nada: todavía no lo hay. */
+function DelBloque() {
+  const { d, x } = useSujeto(), c = useMemo(() => { const fin = cerrado(x), p = bloques(x, fin); return p && diasEntre(...p[1]) >= 13 ? coteja(x, ...p, d.ejercicios) : null }, [x, d.ejercicios]), suben = c?.ejercicios.filter((q) => q.pct >= 1).slice(0, 3) ?? []
+  if (!c || !suben.length) return null
+  return <Link href="/progreso/comparar" className="del-bloque"><span className="crece"><small>Este bloque, frente al anterior</small><b>{c.frase}</b></span><Trazo n="delante" /><span className="del-bloque-ej num">{suben.map((q) => <span key={q.id}><b>+{num(q.pct, 1)} %</b> {d.ejercicios.get(q.id)?.nombre}</span>)}</span></Link>
 }
 /** El dibujo de cada pilar: el mínimo que hace falta para creerse la frase */
 function Muestra({ p }: { p: Pilar }) {
