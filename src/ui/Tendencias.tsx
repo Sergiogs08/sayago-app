@@ -26,7 +26,7 @@ export function Tendencias({ x, hasta, titulo = 'Tendencias', de = '8' }: { x: E
     { g: 'Adherencia', t: 'Agua', u: 'l', xs: v((s) => s.agua) },
   ].filter((q) => q.xs.some((p) => p.v)), sin = 13 - todas.length
   const raras = ss.filter((s) => s.dice && s.marca !== 'antes')
-  return <section className="pila"><div className="fila entre envuelve"><h2>{titulo}</h2><div className="semanas-ver"><Segmento nombre="Semanas que se miran" v={n} op={[['4', '4'], ['8', '8'], ['12', '12'], ['24', '24']]} alCambiar={pon} /><span className="suave chica">semanas</span></div></div>
+  return <section className="pila"><div className="fila entre envuelve">{titulo && <h2>{titulo}</h2>}<div className="semanas-ver"><Segmento nombre="Semanas que se miran" v={n} op={[['4', '4'], ['8', '8'], ['12', '12'], ['24', '24']]} alCambiar={pon} /><span className="suave chica">semanas</span></div></div>
     {todas.length ? PILARES.map((g) => { const qs = todas.filter((q) => q.g === g); return qs.length > 0 && <div key={g} className="pilar-curvas"><h3>{g}</h3><div className="curvas">{qs.map(({ g: _, ...q }) => <Curva key={q.t} {...q} />)}</div></div> }) : <p className="suave">Todavía no hay registros en estas semanas.</p>}
     {todas.length > 0 && <p className="suave chica">Cada cifra es de la última semana completa.{ss.at(-1)!.marca === 'curso' && ' La que está en curso va hueca: todavía no se puede comparar.'}{sin > 0 && ' Lo que nunca se ha registrado no aparece.'}</p>}
     {raras.length > 0 && <details className="aun"><summary className="enlace">Semanas distintas a las demás</summary><ul className="chica">{raras.map((s) => <li key={s.lunes}><b>{corta(s.lunes)}</b>, {s.dice}</li>)}</ul></details>}

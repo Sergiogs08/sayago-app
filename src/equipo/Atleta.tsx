@@ -1,5 +1,5 @@
 import { SemanaDeporte } from './deporte/SemanaDeporte.tsx'
-import { ESTADOS, Propuestas, Senales, useInforme } from './Analisis.tsx'
+import { ESTADOS, Senales, useInforme } from './Analisis.tsx'
 import { Historia } from './Historia.tsx'
 import { Informe } from './Informe.tsx'
 import { Semana } from './RevisionCoach.tsx'
@@ -10,14 +10,16 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { conPruebas, esMulti } from '../dominio/deporte/agenda.ts'
 import { Link, useLocation } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
-import { adherencia, adherenciaDieta, entrenada, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
+import { adherencia, adherenciaDieta, avance, entrenada, ritmoPeso, signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, hace, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { Objetivos, Progreso } from '../atleta/Progreso.tsx'
 import { Cuerpo } from '../atleta/Cuerpo.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 import { Chat } from '../ui/Chat.tsx'
 import { Sujeto, useMedia, useSujeto } from '../ui/contexto.tsx'
-import { EnMovil } from '../ui/vista.tsx'
+import { Pliega } from '../ui/vista.tsx'
+import { useCaso } from './Decidir.tsx'
+import { balance } from '../dominio/balance.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { motor } from '../escena/motor.ts'
 import { useRiel } from '../ui/movimiento.ts'
@@ -92,36 +94,43 @@ function AlLado() {
   return <aside className="cuerpo-hoja" aria-label="Sus datos, mientras le contestas"><div className="pila"><header><h2>{ESTADOS[f.estado]}</h2><p className="suave">{f.frase}</p></header>{x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}<section className="pila junta"><h3>Qué dicen sus datos</h3><Senales x={x} f={f} max={4} /></section></div></aside>
 }
 
+/** La persona en una pantalla: cómo va, qué se propone y qué hay que mirar. Lo demás, plegado con su dato a la vista. */
 function Resumen() {
   // sin datos se dice una vez, arriba, y con lo que falta
-  const { d, x, base } = useSujeto(), ref = hoy(), f0 = useInforme(x), f = useMemo(() => f0.estado === 'sin-datos' ? { ...f0, senales: f0.senales.filter((q) => q.id !== 'faltan') } : f0, [f0]), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter(entrenada).at(-1)
-  const [nota, ponN] = useState(''), [k, semanas] = useState(1), l = sumar(lunes(ref), -7 * k), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto'), por = x.revisiones.find((r) => !x.respuestas.has(r.id))
+  const { d, x, base } = useSujeto(), ref = hoy(), f0 = useInforme(x), f = useMemo(() => f0.estado === 'sin-datos' ? { ...f0, senales: f0.senales.filter((q) => q.id !== 'faltan') } : f0, [f0]), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter(entrenada).at(-1), n1 = x.ficha.nombre.split(' ')[0]!
+  const [nota, ponN] = useState(''), [k, semanas] = useState(1), l = sumar(lunes(ref), -7 * k), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto'), por = x.revisiones.find((r) => !x.respuestas.has(r.id)), { c } = useCaso(por), prop = c.opciones.find((o) => o.id === c.elegida)!, conPlan = !!x.rutina || !!x.dieta
+  const mira = { ...f, senales: f.senales.filter((q) => q.tono === 'alerta' || q.tono === 'mira' || q.hasta) }, resto = { ...f, senales: f.senales.filter((q) => !mira.senales.includes(q)) }, b = balance(x, l), sb = x.rutina && semanaBloque(x.rutina.contenido, ref), notas = libres(x), meta = objs[0], va = meta && avance(x, meta)
+  const suSemana = [b.previstos || b.entrenos ? `${b.entrenos}${b.previstos ? ` de ${b.previstos}` : ''} entrenos` : '', b.peso !== null ? `${num(b.peso, 1)} kg` : '', b.dieta ? `${b.dieta.bien} de ${b.dieta.total} días de dieta` : '', b.sueno !== null ? `${num(b.sueno, 1)} h de sueño` : ''].filter(Boolean).join(', ')
   return (
     <Lamina titulo={`Resumen de ${x.ficha.nombre}`} ancho={1320}>
       <div className="rev ficha">
-        <header className="rev-cab"><div className="crece"><h1>{ESTADOS[f.estado]}</h1><p className="panel-frase">{f.frase}</p>{x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}</div>{por && <Link className="boton principal" href={`${base}/revision/${por.semana}`}>Responder su revisión</Link>}</header>
+        <header className="rev-cab"><div className="crece"><h1>{ESTADOS[f.estado]}</h1><p className="panel-frase">{f.frase}</p></div></header>
         {(ad || dt || peso || rp) && <dl className="datos kpis">
-            <Dato t="Entrenos, 4 semanas" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Comidas marcadas" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="Ritmo por semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
+            <Dato t="Entrenos" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Dieta" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="A la semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
         </dl>}
         <div className="pila ancha">
+          {x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}
+          {conPlan && <section className="ficha-prop" aria-label="Qué se propone"><div className="crece"><small>{por ? 'Su revisión espera respuesta' : c.freno.length ? 'Léelo antes de decidir' : 'Qué valoraría'}</small><b>{c.freno.length ? c.freno[0]!.que : prop.titulo}</b><p className="suave">{c.freno[0]?.frase ? `«${c.freno[0].frase.replace(/^[«"]|[»"]$/g, '')}»` : prop.porque[0]}</p></div><Link className="boton principal" href={`${base}/decidir`}>{por ? 'Responder y decidir' : 'Decidir'}</Link></section>}
           <Respuestas />
-          {f.senales.length > 0 && <section className="pila junta"><h2>Qué dicen sus datos</h2><Senales x={x} f={f} aplazar /></section>}
-          {f.propuestas.length > 0 && <section className="pila"><header><h2>Qué valoraría</h2><p className="suave chica">Decides tú. Abrirlo no cambia nada de su plan.</p></header><Propuestas x={x} f={f} /></section>}
+          {bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="fila-boton ficha-bor"><span className="crece"><b>{p.tipo === 'rutina' ? 'Rutina' : 'Dieta'} en borrador</b><br /><span className="suave chica">{n1} no la ve hasta que la apruebes.</span></span><Trazo n="delante" /></Link>)}
+          <section className="pila junta"><h2>Qué dicen sus datos</h2>{mira.senales.length > 0 ? <Senales x={x} f={mira} aplazar max={4} /> : <p className="suave">{f.senales.length ? 'Nada que obligue a mirar.' : 'Todavía no hay registros suficientes.'}</p>}
+            {resto.senales.length > 0 && <Pliega t="Va como toca" q={resto.senales.slice(0, 3).map((q, i) => i ? q.titulo[0]!.toLowerCase() + q.titulo.slice(1) : q.titulo).join(', ') + '.'}><Senales x={x} f={resto} /></Pliega>}</section>
           <SemanaDeporte l={l} />
-          <Semana semana={l} mando={<div className="fila paso-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => semanas(k + 1)}><Trazo n="atras" /></button><span className="num">{k ? `Del ${corta(l)}` : 'En curso'}</span><button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={!k} onClick={() => semanas(k - 1)}><Trazo n="delante" /></button></div>} />
-          <EnMovil t="Tendencias" q="Peso, fuerza, constancia y recuperación, semana a semana"><Tendencias x={x} hasta={l} /></EnMovil>
-          <Informe inicio={l} />
+          <div className="pliegas">
+            <Pliega t="La semana en datos" q={suSemana ? `${suSemana}.` : 'Sin registros esa semana.'} enAncho><Semana sin semana={l} mando={<div className="fila paso-semana"><button type="button" className="boton redondo" aria-label="Semana anterior" onClick={() => semanas(k + 1)}><Trazo n="atras" /></button><span className="num">{k ? `Del ${corta(l)}` : 'En curso'}</span><button type="button" className="boton redondo" aria-label="Semana siguiente" disabled={!k} onClick={() => semanas(k - 1)}><Trazo n="delante" /></button></div>} /></Pliega>
+            <Pliega t="Tendencias" q="Peso, fuerza, constancia y recuperación, semana a semana."><Tendencias x={x} hasta={l} titulo="" /></Pliega>
+          </div>
         </div>
         <div className="pila ancha">
-          {bor.length > 0 && <section className="pila junta"><h2>Borradores sin aprobar</h2><p className="suave">{x.ficha.nombre.split(' ')[0]} no los ve hasta que los apruebes.</p>{bor.map((p) => <Link key={p.id} href={`${base}/${p.tipo}`} className="boton lleno">Seguir con la {p.tipo}</Link>)}</section>}
-          <section><h2 className="frase">{x.ficha.objetivo || 'Sin objetivo escrito'}</h2><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p></section>
-          {objs.length > 0 && <Objetivos x={x} objs={objs} />}
-          <section className="pila"><header><h2>Notas privadas</h2><p className="suave chica">No aparecen en su app. Si pide una copia de sus datos, van incluidas.</p></header>
-            <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>
-            {libres(x).length > 0 && <ul className="lista">{libres(x).map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}
-          </section>
-          <SuPausa />
-          <EnMovil t="Historial" q="Planes, revisiones, medidas y decisiones"><Historia /></EnMovil>
+          <div className="pliegas">
+            <Pliega t="Objetivo" q={<>{x.ficha.objetivo || 'Sin objetivo escrito.'}{meta && <><br />{meta.titulo}{va?.pct != null ? `, al ${Math.round(va.pct)} %` : ''}{objs.length > 1 ? `, y ${objs.length - 1} más` : ''}.</>}</>} enAncho><p className="suave">{x.ficha.fase[0]!.toUpperCase() + x.ficha.fase.slice(1)}, nivel {x.ficha.nivel}. Contigo desde el {corta(x.ficha.alta)}. {u ? `Última sesión: ${u.nombre}, ${hace(u.fecha)}.` : 'Sin sesiones todavía.'}</p>{objs.length > 0 && <Objetivos x={x} objs={objs} />}</Pliega>
+            {conPlan && <Pliega t="Su plan" q={[x.rutina && `${x.rutina.contenido.nombre}${sb && !sb.antes && !sb.despues ? `, semana ${sb.k + 1} de ${sb.n}` : ''}${x.rutina.hasta ? `, hasta el ${corta(x.rutina.hasta)}` : ''}`, x.dieta && x.dieta.contenido.nombre].filter(Boolean).join('. ') + '.'}><div className="fila envuelve">{x.rutina && <Link className="boton" href={`${base}/rutina`}>Abrir la rutina</Link>}{x.dieta && <Link className="boton" href={`${base}/dieta`}>Abrir la dieta</Link>}<Link className="boton" href={`${base}/revision/cambios`}>Versiones</Link></div></Pliega>}
+            <Pliega t="Notas privadas" {...(notas.length && { n: notas.length })} q={notas[0]?.texto ?? 'Lo que solo ves tú.'} enAncho><p className="suave chica">No aparecen en su app. Si pide una copia de sus datos, van incluidas.</p>
+              <form className="fila" onSubmit={(e) => { e.preventDefault(); if (nota.trim()) void d.guardar('nota', nuevoId(), x.id, { texto: nota.trim(), at: new Date().toISOString() }).then((ok) => { if (ok) ponN('') }) }}><input className="entrada crece" aria-label="Nota nueva" placeholder="Apunta algo" maxLength={3000} value={nota} onChange={(e) => ponN(e.target.value)} /><button className="boton chico" disabled={!nota.trim()}>Guardar</button></form>
+              {notas.length > 0 && <ul className="lista">{notas.map((n) => <li key={n.id} className="fila" style={{ padding: '10px 0' }}><span className="crece">{n.texto}<br /><span className="suave chica">{corta(n.at.slice(0, 10))}</span></span><button type="button" className="enlace" onClick={() => void d.borrar('nota', n.id)}>Borrar</button></li>)}</ul>}</Pliega>
+            <Pliega t="Historial" q="Planes, revisiones, medidas y decisiones."><Historia sin /></Pliega>
+          </div>
+          <SuPausa /><Informe inicio={l} />
         </div>
       </div>
     </Lamina>

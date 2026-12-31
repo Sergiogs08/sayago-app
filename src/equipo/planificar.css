@@ -13,3 +13,7 @@
 .renovar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 20px; border-radius: var(--r); background: var(--hundido); } .renovar > p { flex: 1 1 260px; } .renovar-lista { max-height: 44dvh; overflow-y: auto; } .renovar-lista .marcar { align-items: center; padding: 10px 0; } .renovar-lista .crece { display: grid; gap: 1px; }
 /* en ancho, cada clase de trabajo en su columna: se ven todas a la vez */ @media (min-width: 1100px) { .previsto-grupos { columns: 3 300px; column-gap: 40px; } .previsto-grupo { break-inside: avoid; } .previsto-grupos > .previsto-grupo { border-top: 0; } .previsto-grupos .previsto-lista { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
 .previsto-trozo { margin: 6px 0 0; font-weight: 560; }
+
+/* los nombres, seguidos: tres personas son una línea, no tres filas */ .previsto-lista { display: flex; flex-wrap: wrap; gap: 0 18px; } .previsto-lista a { min-height: 44px; padding: 6px 0; align-content: center; } .previsto-grupo { padding: 8px 0 4px; } .previsto-grupo > .fila { min-height: 34px; } .previsto-dias button { grid-template-rows: 18px 56px auto; }
+@media (min-width: 1100px) { .pliegas.en-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; align-items: start; } }
+@media (max-width: 700px) { .mapa-fila { padding: 7px 0 0; min-height: 0; } .mapa-fila > div { height: 26px; } .tramo { top: 7px; } .fin-dieta { top: 1px; } }

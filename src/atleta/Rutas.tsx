@@ -1,0 +1,13 @@
+/* Las pantallas de quien entrena, en su propio archivo: quien solo va a entrar no las descarga, y a quien ya ha entrado le llegan a la vez que sus datos. */
+export { Hoy } from './Hoy.tsx'
+export { Entreno, EnCurso } from './Entreno.tsx'
+export { Cuestionario } from './Cuestionario.tsx'
+export { Dieta } from './Dieta.tsx'
+export { Cuerpo } from './Cuerpo.tsx'
+export { Medidas } from './Medidas.tsx'
+export { MiDia } from './MiDia.tsx'
+export { Progreso } from './Progreso.tsx'
+export { Revision } from './Revision.tsx'
+export { Seguimiento } from './Seguimiento.tsx'
+export { Chat } from '../ui/Chat.tsx'
+export { Ajustes } from '../ui/Ajustes.tsx'

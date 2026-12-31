@@ -61,7 +61,8 @@ export const CLIENTES: Curso = { id: 'clientes', t: 'Clientes', s: 'Alta, ficha,
   { id: 'situacion', t: 'Leer la situación de un cliente', s: 'Diagnóstico, señales y tendencias.', desde: '/equipo/a01', sale: RUT, claves: 'resumen ficha situacion estado cliente', pasos: [
     { t: 'La conclusión en una línea.', en: 'css:main h1' },
     { t: 'Los datos que la sostienen, con su periodo.', en: 'titulo:Qué dicen sus datos' },
-    { t: 'Compara la semana con otra anterior.', en: 'titulo:La semana en datos' },
+    { t: 'Aquí está lo que propone la app. Decidir lo publica, si tú lo apruebas.', en: 'css:.ficha-prop' },
+    { t: 'Plegada, cada sección ya dice lo suyo. Ábrela para comparar con otra semana.', en: 'titulo:La semana en datos' },
     { t: 'La fuerza sube, el peso baja al ritmo buscado y la adherencia es del 91 %. ¿Qué ajustas?', pregunta: { op: ['Recorto calorías para acelerar', 'Nada'], bien: 1, porque: 'Cuando todo avanza al ritmo previsto, el mejor cambio es ninguno.' } },
   ], criterio: 'Antes de cambiar algo, comprueba si se ha cumplido lo anterior.' },
   { id: 'editar-ficha', t: 'Configurar la ficha', s: 'Objetivo, limitaciones, ritmo y rangos.', desde: '/equipo/a01/ficha', sale: RUT, claves: 'ficha objetivo limitaciones fase ritmo configurar', pasos: [
@@ -88,7 +89,7 @@ export const CLIENTES: Curso = { id: 'clientes', t: 'Clientes', s: 'Alta, ficha,
     { t: 'Repeticiones.', en: 'campo:Repeticiones', haz: { escribe: '5' } },
     { t: 'Guárdalo.', en: 'boton:Guardar objetivo', haz: 'pulsa' },
   ], criterio: 'Comprueba la tendencia actual antes de fijar la cifra: debe ser posible a ese ritmo.' },
-  { id: 'nota-privada', t: 'Notas privadas', s: 'Registrar contexto que solo ves tú.', desde: '/equipo/a01', sale: RUT, claves: 'nota privada apuntar contexto', pasos: [
+  { id: 'nota-privada', t: 'Notas privadas', s: 'Registrar contexto que solo ves tú.', desde: '/equipo/a01', sale: RUT, claves: 'nota privada apuntar contexto', previa: [{ t: '', en: 'boton:Notas privadas', haz: 'pulsa', hasta: 'campo:Nota nueva' }], pasos: [
     { t: 'Escribe la nota.', en: 'campo:Nota nueva', haz: { escribe: 'Prefiere entrenar por la mañana. Cambia de turno en marzo.' } },
     { t: 'Guárdala. El cliente no tiene acceso a ella.', en: 'boton:Guardar', haz: 'pulsa' },
   ], criterio: 'Aunque sea privada, escríbela como si pudiera leerla. Tiene derecho a pedir sus datos.' },

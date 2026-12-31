@@ -1,3 +1,4 @@
+import { Pliega } from '../ui/vista.tsx'
 import { useState } from 'react'
 import './clientes.css'
 import { Link } from 'wouter'
@@ -28,10 +29,10 @@ export function Nutricion() {
 /** Lo que come y lo que le pasa al cuerpo, con las mismas semanas en todas las filas. Se toca una semana y todas dicen su valor. */
 export function ComidaYCuerpo() {
   const { d, x } = useSujeto(), t = comidaYCuerpo(x, d.alimentos, hoy()), [k, ponK] = useState(t.semanas.length - 1); if (t.filas.length < 2) return null
-  return <section className="pila junta"><header><h2>Comida y cuerpo</h2><p className="suave num">Semana del {corta(t.semanas[k]!)}. {t.apuntados[k] ? `${t.apuntados[k]} ${t.apuntados[k] === 1 ? 'día' : 'días'} con comida apuntada.` : 'Sin comida apuntada.'}</p></header>
+  return <div className="pliegas"><Pliega t="Comida y cuerpo" enAncho q="Calorías, proteína, peso, pasos y kilos movidos, semana a semana."><p className="suave num">Semana del {corta(t.semanas[k]!)}. {t.apuntados[k] ? `${t.apuntados[k]} ${t.apuntados[k] === 1 ? 'día' : 'días'} con comida apuntada.` : 'Sin comida apuntada.'}</p>
     <div className="partitura" role="group" aria-label="Elegir semana">
       {t.filas.map((f) => { const hay = f.v.filter((q): q is number => q !== null), min = Math.min(...hay), max = Math.max(...hay), base = min - Math.max((max - min) * 0.35, max * 0.01), v = f.v[k]; return <div key={f.id}><p><span className="suave">{f.nombre}</span><br /><b className="num">{v === null || v === undefined ? 'Sin dato' : num(v, f.dec)}</b> {v !== null && <span className="suave chica">{f.u}</span>}</p><span className="barritas" aria-hidden="true">{f.v.map((q, i) => <i key={i} data-sel={i === k || undefined} data-hay={q !== null || undefined} style={q === null ? undefined : { height: `${((q - base) / (max - base)) * 100}%` }} />)}</span></div> })}
       <div className="toques">{t.semanas.map((l, i) => <button key={l} type="button" aria-pressed={i === k} aria-label={`Semana del ${corta(l)}: ${t.filas.map((f) => `${f.nombre} ${f.v[i] === null ? 'sin dato' : num(f.v[i]!, f.dec)}`).join(', ')}`} onClick={() => ponK(i)} />)}</div>
     </div>
-    <p className="suave chica">Que dos cosas cambien a la vez no quiere decir que una cause la otra. La escala de cada fila empieza cerca de su mínimo, para que se vea el cambio.</p></section>
+    <p className="suave chica">Que dos cosas cambien a la vez no quiere decir que una cause la otra. La escala de cada fila empieza cerca de su mínimo, para que se vea el cambio.</p></Pliega></div>
 }

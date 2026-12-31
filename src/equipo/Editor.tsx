@@ -17,7 +17,7 @@ import { descarga, dietaDe, diferencias, macros, macrosDia, nivelVolumen, volume
 import { FotoEj } from '../ui/FotoEj.tsx'
 import { buscarEjercicios, equivalencia } from '../dominio/buscar.ts'
 import { coccion, deMacros, modoDe } from '../dominio/nutricion.ts'
-import { corta, DIAS, diasEntre, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
+import { corta, DIAS, diaSemana, diasEntre, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { vetos } from '../dominio/completar.ts'
 import { enCocina, equivalente, plural } from '../dominio/compra.ts'
 import { IDS_MUSCULO, MUSCULOS, type Comida, type DiaRutina, type Dieta, type ItemDieta, type ItemRutina, type Meta, type Modo, type PautaSemana, type Plan, type Rutina, type SemanaBloque, type SeriePauta, type Tecnica, type TipoDia } from '../dominio/tipos.ts'
@@ -33,6 +33,7 @@ import { AjusteDatos } from './AjusteDatos.tsx'
 import { MenuActivo } from './Menu.tsx'
 import { Pedidos } from '../ui/Pedidos.tsx'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
+import { Pliega } from '../ui/vista.tsx'
 import { Trazo } from '../ui/iconos.tsx'
 import { desliza, useRiel } from '../ui/movimiento.ts'
 import { Ajuste, Confirmar, Dialogo, Fecha, Lamina, Numero, Segmento, Selector } from '../ui/piezas.tsx'
@@ -76,7 +77,7 @@ function Vigente({ tipo }: { tipo: Tipo }) {
           <button type="button" className={'boton' + (act ? '' : ' principal')} onClick={() => ponMenu(true)}>{act ? `Empezar otra ${tipo}` : `Crear la ${tipo}`}</button>
         </div></header>
         {rut && <Semanas r={rut} k={k} pon={ponK} hoy={aqui} />}
-        {rut && <div className="dos par">{rutinaSemana(rut, k).dias.map((q) => <section key={q.id}><h2>{q.nombre}{q.dia && <span className="suave">, {DIAS[q.dia - 1]!.toLowerCase()}</span>}</h2><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}<br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span></li>)}</ul></section>)}</div>}
+        {rut && <div className="pliegas en-dos">{rutinaSemana(rut, k).dias.map((q, qi, qs) => <Pliega key={q.id} t={`${q.nombre}${q.dia ? `, ${DIAS[q.dia - 1]!.toLowerCase()}` : ''}`} enAncho abierta={qi === Math.max(0, qs.findIndex((z) => (z.dia ?? 0) >= diaSemana(hoy())))} q={`${q.items.length} ejercicios, ${q.items.reduce((a, z) => a + z.series, 0)} series: ${q.items.slice(0, 3).map((z, i) => { const nn = d.ejercicios.get(z.ejercicioId)?.nombre ?? ''; return i ? nn[0]?.toLowerCase() + nn.slice(1) : nn }).join(', ')}${q.items.length > 3 ? '…' : '.'}`}><ul className="lista">{q.items.map((i) => <li key={i.id} className="fila entre" style={{ padding: '10px 0' }}><FotoEj ej={d.ejercicios.get(i.ejercicioId)} /><span className="crece">{d.ejercicios.get(i.ejercicioId)?.nombre}<br /><span className="suave num chica">{resumenItem(i)}{i.tecnica && <span className="oro">, {TECNICAS[i.tecnica.tipo].nombre.toLowerCase()}</span>}</span></span></li>)}</ul></Pliega>)}</div>}
         {rut && !!rut.otras?.length && <section className="pila junta"><h2>Otras sesiones</h2><ul className="lista">{[...rut.otras].sort((a, b) => (a.dia ?? 9) - (b.dia ?? 9)).map((s) => { const p = pautaEn(s, rut.bloque ? k + 1 : null); return <li key={s.id} style={{ padding: '10px 0' }}><b>{s.nombre}</b>{s.dia && <span className="suave">, {DIAS[s.dia - 1]!.toLowerCase()}{s.hora && ` a las ${s.hora}`}</span>}<br /><span className="suave chica num">{p.libre ? 'Esta semana no toca' : resumenPauta(p, s.modalidad) || (p.minutos ? `${p.minutos} min` : '')}</span></li> })}</ul></section>}
         {act && tipo === 'dieta' && <AjusteDatos dieta={act.contenido as Dieta} crear={(c, m) => void crear(c, m, act.hasta)} />}
         {act && tipo === 'dieta' && <MenuActivo dieta={act.contenido as Dieta} />}

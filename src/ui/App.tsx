@@ -1,10 +1,9 @@
 import { alcance } from '../academia/punto.ts'
 import { conModulo } from '../dominio/vista.ts'
 import { conPruebas, esMulti } from '../dominio/deporte/agenda.ts'
-import { Seguimiento } from '../atleta/Seguimiento.tsx'
 import { Guia } from './Guia.tsx'
 import { createPortal } from 'react-dom'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, type ComponentType, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
 import { nativa } from '../salud/puente.ts'
 import { ClaveObligada } from './ClaveObligada.tsx'
@@ -25,8 +24,6 @@ import { arrancar, mismaHoja, useRiel } from './movimiento.ts'
 import { olvidaVista, useVista, visibles } from '../equipo/colas.ts'
 import { aparta, BASE_PRACTICA, devuelve, type Entrada as Practica } from '../academia/puerta.ts'
 import { Acceso } from './Acceso.tsx'
-import { Ajustes } from './Ajustes.tsx'
-import { Chat } from './Chat.tsx'
 import { Consentimiento } from './Consentimiento.tsx'
 import { Lamina } from './piezas.tsx'
 import { Isotipo, Palabra } from './Isotipo.tsx'
@@ -35,17 +32,14 @@ import { Vistas, vistasDe } from './Vistas.tsx'
 import { recuerda } from './origen.ts'
 import { PaginaPrivacidad } from './Privacidad.tsx'
 import { descanso } from '../atleta/descanso.ts'
-import { Hoy } from '../atleta/Hoy.tsx'
-import { Entreno, EnCurso } from '../atleta/Entreno.tsx'
-import { Cuestionario } from '../atleta/Cuestionario.tsx'
-import { Dieta } from '../atleta/Dieta.tsx'
 import { modoDe } from '../dominio/analisis.ts'
-import { Cuerpo } from '../atleta/Cuerpo.tsx'
-import { Medidas } from '../atleta/Medidas.tsx'
-import { MiDia } from '../atleta/MiDia.tsx'
-import { Progreso } from '../atleta/Progreso.tsx'
-import { Revision } from '../atleta/Revision.tsx'
 
+type Pantallas = typeof import('../atleta/Rutas.tsx')
+let suyas: Pantallas | undefined, pide: Promise<unknown> | undefined
+export const traeAtleta = () => pide ??= import('../atleta/Rutas.tsx').then((m) => { suyas = m }, (e: unknown) => { pide = undefined; throw e })
+/** Una vez cargadas se pintan en el acto: con `lazy`, cada pantalla parpadearía la primera vez que se abre */
+const de = <K extends keyof Pantallas>(k: K) => function Pantalla(p: Pantallas[K] extends () => unknown ? object : Parameters<Pantallas[K]>[0]) { if (!suyas) throw traeAtleta(); const C = suyas[k] as unknown as ComponentType<object>; return <C {...p as object} /> }
+const Hoy = de('Hoy'), Entreno = de('Entreno'), EnCurso = de('EnCurso'), Cuestionario = de('Cuestionario'), Dieta = de('Dieta'), Cuerpo = de('Cuerpo'), Medidas = de('Medidas'), MiDia = de('MiDia'), Progreso = de('Progreso'), Revision = de('Revision'), Seguimiento = de('Seguimiento'), Chat = de('Chat'), Ajustes = de('Ajustes')
 const Dispositivos = lazy(() => import('../atleta/Dispositivos.tsx').then((m) => ({ default: m.Dispositivos })))
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const traeArena = () => import('../arena/ui/Arena.tsx'), Arena = lazy(traeArena)
@@ -62,6 +56,8 @@ const Preparador = lazy(() => import('../equipo/Rutas.tsx'))
 const ACCESO = 'sayago-acceso'
 type Entrada = { modo: Modo; usuario: Usuario }
 const leerAcceso = () => { try { const a = JSON.parse(localStorage.getItem(ACCESO) ?? 'null') as Entrada | null; return a && a.usuario.id + a.modo } catch { return null } }
+// quien ya entró en este móvil no espera a que la app arranque para pedir sus pantallas; quien está en la puerta, tampoco las espera al entrar
+if (leerAcceso()) void traeAtleta().catch(() => {}); else setTimeout(() => void traeAtleta().catch(() => {}), 1200)
 /** Salir nunca se queda esperando: cada paso tiene un tope y un fallo no detiene los demás */
 const comoMucho = (ms: number, p: Promise<unknown>) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, ms))])
 const LLAVE_H = 'sayago-demo-h', conOpositor = () => localStorage.getItem(LLAVE_H) === '1' || /[?&]hibrido\b/.test(location.search)
@@ -205,7 +201,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
           <Suspense fallback={<Lamina titulo="Cargando"><span /></Lamina>}><Preparador /></Suspense>
         ) : (
           <Sujeto id={yo}>
-            <Switch>
+            <Suspense fallback={<Abriendo />}><Switch>
               <Route path="/seguimiento/:que?">{(p) => <Seguimiento que={p.que} />}</Route>
               <Route path="/arena/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Arena que={p.que} sub={p.sub} /></Suspense>}</Route>
               <Route path="/academia/:que?/:sub?">{(p) => <Suspense fallback={<Abriendo />}><Academia que={p.que} sub={p.sub} /></Suspense>}</Route>
@@ -232,7 +228,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/mensajes"><Chat atletaId={yo} con="Tu preparador" /></Route>
               <Route path="/ajustes"><Ajustes /></Route>
               <Route><Redirect to="/hoy" replace /></Route>
-            </Switch>
+            </Switch></Suspense>
           </Sujeto>
         )}</Red>
         {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA.filter(([r]) => !suyo || (r === '/dieta' ? conModulo(suyo.ficha, 'nutricion') || !!suyo.dieta : r === '/arena' ? conModulo(suyo.ficha, 'arena') : r === '/entreno' ? conModulo(suyo.ficha, 'gimnasio') || !!suyo.rutina : true))).map(([r, t, i]) => <Link key={r} href={r} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
