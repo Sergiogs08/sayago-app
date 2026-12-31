@@ -10,6 +10,8 @@ Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awes
 
 **Decidir de una vez** (31/12/2026): el caso de cada persona con los cambios preparados y una sola aprobación. Informe: `docs/ENTREGA_PREPARADOR.md`.
 
+**Apple Salud y Health Connect** (31/12/2026): servidor, app y panel hechos; las apps de iPhone y Android, sin probar en un móvil ni publicar. Informe y pasos: `docs/ENTREGA_SALUD.md`. Textos para las tiendas: `docs/TIENDAS.md`.
+
 ## Qué hace hoy
 - **Acceso**: invitación de un uso, usuario o correo, contraseña propia de 10 caracteres (a quien se le dio una provisional se le propone cambiarla en Ajustes, sin obligar), recuperación, consentimiento con versión y retirada, exportar y borrar cuenta.
 - **Preparador**: «Pendiente de mí» por urgencia, rutina y dieta con borrador, diferencias y aprobación, plantillas, bloques por semanas, copiar planes, respuesta semanal escrita con los datos, gasto real calculado, corrección de vídeos, importador de Excel, buscador con Ctrl K.

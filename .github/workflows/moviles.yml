@@ -15,21 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci && npm run build && npx cap sync android
       - name: Compilar y probar
         run: |
-          cd android && ./gradlew --console=plain :sayago-salud:testDebugUnitTest :app:assembleDebug :sayago-salud:lintDebug > ../salida.txt 2>&1 && echo "::notice::Android compila y sus pruebas pasan" || { grep -E "^e: |error:|FAILED|went wrong|> " ../salida.txt | head -25 | sed 's/^/::error::/'; tail -60 ../salida.txt; exit 1; }
+          cd android && ./gradlew --console=plain :sayago-salud:testDebugUnitTest :app:assembleDebug :sayago-salud:lintDebug > ../salida.txt 2>&1 && echo "::notice::Android compila y sus pruebas pasan" || { echo "::error::$(grep -vE '^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)?$' ../salida.txt | grep -E '^e: |error:|Error:|went wrong|^> |Could not|expected' | sort -u | head -30 | cut -c1-400 | sed 's/$/%0A/' | tr -d '\n')"; tail -80 ../salida.txt; exit 1; }
   ios:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - name: El Xcode más nuevo que haya
         run: |
@@ -37,4 +37,4 @@ jobs:
       - run: npm ci && npm run build && npx cap sync ios
       - name: Compilar
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > salida.txt 2>&1 && echo "::notice::iOS compila" || { grep -E "error:|failed" salida.txt | sort -u | head -25 | sed 's/^/::error::/'; tail -60 salida.txt; exit 1; }
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > salida.txt 2>&1 && echo "::notice::iOS compila" || { echo "::error::$(grep -E 'error:|failed' salida.txt | sort -u | head -30 | cut -c1-400 | sed 's/$/%0A/' | tr -d '\n')"; tail -60 salida.txt; exit 1; }

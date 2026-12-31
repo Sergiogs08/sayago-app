@@ -137,7 +137,7 @@ final class Lector {
         case .jumpRope: return "comba"
         case .traditionalStrengthTraining, .functionalStrengthTraining, .crossTraining, .coreTraining: return "fuerza"
         case .yoga, .pilates, .flexibility, .mindAndBody, .cooldown, .preparationAndRecovery: return "movilidad"
-        case .soccer, .basketball, .tennis, .paddleball, .pickleball, .volleyball, .handball, .rugby, .badminton, .squash, .tableTennis, .hockey: return "deporte"
+        case .soccer, .basketball, .tennis, .racquetball, .pickleball, .volleyball, .handball, .rugby, .badminton, .squash, .tableTennis, .hockey: return "deporte"
         case .boxing, .kickboxing, .martialArts, .wrestling: return "combate"
         default: return "otro"
         }

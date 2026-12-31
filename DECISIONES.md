@@ -387,3 +387,15 @@ Ramas, conflictos y pruebas: `COORDINACION.md`.
 ## Textos (31/12/2026)
 
 - **Lo que escribe una persona se lee entero en su pantalla y en dos líneas en una lista.** Nunca en una. Un título no se parte: si no cabe junto a un botón, baja el botón. Lo vigila `textos.mjs`, también con textos largos.
+
+## Apple Salud y Health Connect (31/12/2026)
+
+- **Lo del móvil no se escribe en el diario.** Va en su registro, y `expediente()` completa los huecos al leer. Así lo escrito a mano manda sin tener que recordarlo en cada pantalla, y desconectar o borrar no toca el diario.
+- **Puentes propios.** El complemento mantenido pide permisos de escritura y no sirve con la app cerrada. Lo que no depende del sistema se prueba con los mismos casos en Swift y en Kotlin.
+- **Se relee, no se siguen los cambios.** Las marcas de cambios caducan, y los borrados no dicen de qué día eran. Releer 28 días de sumas cuesta milésimas y corrige las dos cosas.
+- **Si no llega nada de un dato, no se borra lo que había.** iOS no distingue entre «no hay» y «no me dejan». Se conserva y se dice.
+- **Un solo móvil activo.** Dos mandando lo mismo se pisarían. El nuevo sustituye al anterior.
+- **Cada persona, frente a sí misma.** Avisa con cinco de siete días fuera de su franja habitual (la mitad central de sus 28 días anteriores). Sin cifras generales, y sin mezclar SDNN con RMSSD.
+- **Con la app cerrada manda una llave propia,** no la sesión. Solo sirve para subir resúmenes de esa persona, y en el servidor está su huella.
+- **No va en las copias de seguridad.** Vuelve a salir del móvil, y lo borrado tiene que quedar borrado.
+- **Compartir caduca al cambiar de preparador.** El nuevo no hereda el permiso.
