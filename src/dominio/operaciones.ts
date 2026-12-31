@@ -5,7 +5,7 @@ import { validar } from './validar.ts'
 export interface Lector { get(id: string): Promise<Registro | null>; planes(atletaId: string, tipo: 'rutina' | 'dieta'): Promise<Registro<'plan'>[]> }
 export class Rechazo extends Error {}
 
-const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial', 'vitrina', 'acuse', 'actividad']
+const DEL_ATLETA: Clase[] = ['sesion', 'revision', 'cumplida', 'inicial', 'vitrina', 'acuse', 'actividad', 'salud', 'conexion']
 /** También los puede escribir el preparador: las medidas que toma él, los días que trae de sus hojas y las pausas que le cuentan de palabra */
 const DE_AMBOS: Clase[] = ['dia', 'medida', 'pausa', 'despensa', 'toma', 'marca']
 /** Lo del estudio que el atleta no ve hasta que está enviado y sus archivos han llegado */
@@ -58,9 +58,10 @@ export async function aplicar(op: Operacion, u: Usuario, db: Lector): Promise<Re
 
   if (op.tipo === 'borrar') {
     if (!previo) return []
-    const suya = ['medida', 'pausa', 'despensa', 'toma', 'marca', 'actividad'].includes(previo.clase) && previo.atletaId === u.atletaId
+    const suya = ['medida', 'pausa', 'despensa', 'toma', 'marca', 'actividad', 'salud', 'conexion'].includes(previo.clase) && previo.atletaId === u.atletaId
     if (!suya && (u.rol !== 'preparador' || !BORRABLES.includes(previo.clase))) throw new Rechazo('No se puede borrar este dato')
-    return [{ ...previo, ...firma, borrado: true }]
+    // de lo que viene del móvil no queda ni el contenido, solo la marca de que se borró
+    return [{ ...previo, ...firma, borrado: true, ...((previo.clase === 'salud' || previo.clase === 'conexion') && { datos: {} as never }) }]
   }
 
   const { clase, atletaId, id } = op

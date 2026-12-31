@@ -3,6 +3,7 @@ import { nuevoId } from '../datos/almacen.ts'
 import { itemsDe, tipoEn, type Expediente } from '../dominio/analisis.ts'
 import { porcion, total } from '../dominio/nutricion.ts'
 import { hoy } from '../dominio/fechas.ts'
+import { suyo } from '../dominio/salud.ts'
 import type { Dia, DiaRutina, Diario, Extra, Foto3, Medida, Serie, Sesion } from '../dominio/tipos.ts'
 
 export const enCurso = (x: Expediente) => x.sesiones.findLast((s) => !s.fin && Date.now() - s.inicio < 12 * 36e5) ?? null
@@ -25,7 +26,7 @@ export const editarSesion = (d: Almacen, x: Expediente, s: Sesion & { id: string
 type Anotar = { [K in keyof Diario]?: Diario[K] | null }
 /** Anota uno o varios datos del día. `null` borra lo que hubiera. */
 export function guardarDia(d: Almacen, x: Expediente, fecha: string, { comida: marca, cambio, extra, extras, ...c }: Anotar & { comida?: [string, boolean]; /** comida, ítem y la opción del plan que come hoy; `null` vuelve a la primera */ cambio?: [string, string, string | null]; extra?: Omit<Extra, 'at'>; /** varias a la vez: una comida entera o un día copiado */ extras?: Omit<Extra, 'at'>[] }) {
-  const t = Date.now(), a: Dia = d.expediente(x.id)?.dias.find((q) => q.fecha === fecha) ?? { fecha, comidas: {}, m: {} }
+  const t = Date.now(), h = d.expediente(x.id)?.dias.find((q) => q.fecha === fecha), /* sin lo que ha puesto el móvil: guardarlo lo convertiría en escrito a mano */ a: Dia = h ? suyo(h) : { fecha, comidas: {}, m: {} }
   const { id: _i, ...sin } = a as Dia & { id?: string }, n: Dia = { ...sin, comidas: { ...a.comidas }, m: { ...a.m } }
   for (const [k, v] of Object.entries(c)) { if (v === undefined) continue; if (v === null) delete n[k as keyof Diario]; else Object.assign(n, { [k]: v }); n.m[k] = t }
   if (cambio) { const [, i, q] = cambio, { [i]: _, ...z } = n.cambios ?? {}; n.cambios = q ? { ...z, [i]: q } : z; n.m['k:' + i] = t }

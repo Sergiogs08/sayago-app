@@ -189,7 +189,19 @@ export type Vitrina =
   | { tipo: 'estilo'; titulo?: string; marco?: string; fondo?: string; /** entorno elegido, entre los que ya ha alcanzado */ entorno?: string; /** pieza de cada hueco del gimnasio */ piezas?: Record<string, string>; /** medallas que lleva en la tarjeta */ insignias?: string[]; /** temporada que está siguiendo */ expedicion?: string }
   | { tipo: 'leccion'; leccion: string; fecha: string }
 
+// ——— Apple Salud y Health Connect ———
+export type Fuente = 'apple' | 'android'
+/** Un entreno contado por el reloj o por otra app. Las horas, en milisegundos. */
+export interface EntrenoSalud { tipo: string; ini: number; fin: number; /** minutos de esfuerzo, sin pausas */ min: number; km?: number; /** estimación del dispositivo */ kcal?: number; /** pulso medio */ fc?: number; /** app que lo apuntó */ app?: string }
+/** Resumen de un día según el móvil: nunca lecturas sueltas. Lo que falta no está; nunca es un cero. */
+export interface Salud { fecha: string; de: Fuente; conexion: string; v: Record<string, number>; /** se leyó con el día ya acabado */ completo: boolean; entrenos?: EntrenoSalud[]; /** cómo mide la variabilidad: las dos no se comparan */ hrvm?: 'sdnn' | 'rmssd'; /** apps y aparatos de los que sale */ origen?: string[]; zona: string; leido: string }
+/** El móvil que comparte. Solo hay uno activo: al conectar otro, el anterior queda sustituido. */
+export interface Conexion { de: Fuente; aparato: string; metricas: string[]; estado: 'activa' | 'quitada' | 'sustituida'; alta: string; ultima?: string; /** también con la app cerrada, si el sistema lo permite */ fondo?: boolean; fallo?: string; /** pedidas y de las que no llega nada: puede ser que no haya datos o que falte el permiso */ vacias?: string[] }
+/** Lo que ha aceptado compartir, aparte del permiso general */
+export interface PermisoSalud { metricas: string[]; /** también con su preparador */ compartir: boolean; version: string; dado: string }
+
 export interface Contenidos {
+  salud: Salud; conexion: Conexion
   toma: Toma; correccion: Correccion; acuse: Acuse; evaluacion: Evaluacion; pasaporte: Pasaporte; eco: Eco; cine: Cine
   atleta: Atleta; plan: Plan; sesion: Sesion; dia: Dia; revision: Revision; respuesta: Respuesta
   nota: Nota; aplazada: Aplazada; ejercicio: Ejercicio; alimento: Alimento

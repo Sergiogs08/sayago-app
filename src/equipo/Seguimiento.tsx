@@ -4,6 +4,7 @@ import { cuando, Evolucion, Tomar } from '../atleta/Medidas.tsx'
 import { idMedida, vista } from '../atleta/acciones.ts'
 import { signo, type Expediente } from '../dominio/analisis.ts'
 import { corta, DIAS, diaSemana, hoy, num, sumar } from '../dominio/fechas.ts'
+import { suyo } from '../dominio/salud.ts'
 import type { Traido } from '../dominio/importar.ts'
 import { cuadro, ESCALAS, proximoControl, semanas, type Semana } from '../dominio/seguimiento.ts'
 import type { Atleta } from '../dominio/tipos.ts'
@@ -51,7 +52,7 @@ function Traer({ cerrar }: { cerrar: () => void }) {
   const nuevas = t?.medidas.filter((m) => !x.medidas.some((q) => q.fecha === m.fecha)) ?? [], kg = t?.dias.findLast((q) => q.peso)?.peso, pct = t?.ritmo !== undefined && kg ? Math.round((t.ritmo / kg) * 10000) / 100 : null
   const guarda = async () => {
     if (!t) return; let k = 0; ponVan(0)
-    const previos = new Map(x.dias.map((q) => [q.fecha, q]))
+    const previos = new Map(x.dias.map((q) => [q.fecha, suyo(q)]))
     for (const q of t.dias) { if (para.current) return; const a = previos.get(q.fecha); if (!await d.guardar('dia', `${x.id}:${q.fecha}`, x.id, a ? { ...q, comidas: a.comidas, ...(a.extras && { extras: a.extras }) } : q)) { ponVan(null); return ponE(`Se ha parado en el ${corta(q.fecha)}. Puedes volver a intentarlo: no se duplica nada.`) } ponVan(++k) }
     for (const m of nuevas) { if (!await d.guardar('medida', idMedida(x, m.fecha), x.id, m)) { ponVan(null); return ponE(`Se ha parado en las medidas del ${corta(m.fecha)}. Puedes volver a intentarlo.`) } await vista(d, x, m.fecha); ponVan(++k) }
     const f: Atleta = { ...x.ficha, metas: { ...x.ficha.metas, ...t.metas }, ...(t.pasos && { pasos: t.pasos }) }

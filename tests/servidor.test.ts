@@ -650,3 +650,72 @@ describe('decidir de una vez', () => {
     await sinc(coach, [f({ que: 'cobro', autorizado: new Date().toISOString() })]); await bd.query('delete from privado.flujos_enviados'); expect(await sale('2027-02-12T12:00:00+01:00')).toBe(0) // el dinero nunca sale solo
   })
 })
+
+describe('Apple Salud y Health Connect', () => {
+  let ana: Cuenta, beto: Cuenta, otro: Cuenta; const dia = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), T0 = Date.now()
+  const consiente = (x: Cuenta, metricas: string[], compartir = true) => rpc(x.c, 'salud_consentir', { metricas, compartir, version: '1', texto_sha256: HASH })
+  const conexion = (x: Cuenta, id: string, extra = {}) => ({ tipo: 'guardar', clase: 'conexion', id, atletaId: x.id, datos: { de: 'apple', aparato: 'iPhone', metricas: ['pasos'], estado: 'activa', alta: new Date().toISOString(), ...extra } })
+  const resumen = (x: Cuenta, n: number, v: Record<string, unknown>, con: string, extra = {}) => ({ tipo: 'guardar', clase: 'salud', id: `${x.id}:salud:${dia(n)}`, atletaId: x.id, datos: { fecha: dia(n), de: 'apple', conexion: con, v, completo: true, zona: 'Europe/Madrid', leido: new Date().toISOString(), ...extra } })
+  const de = async (x: Cuenta, n: number) => (await bd.query('select datos, borrado, at from public.registros where espacio=$1 and id=$2', [x.id, `${x.id}:salud:${dia(n)}`])).rows[0]
+  beforeAll(async () => { const K = randomUUID().slice(0, 8), cod = 'OTRO-SALU-' + K.slice(0, 4).toUpperCase() + '-ZZ23-4567'
+    ana = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Ana Salud' }), `anas${K}@prueba.test`); beto = await alta(await rpc(coach.c, 'crear_invitacion', { nombre: 'Beto Salud' }), `betos${K}@prueba.test`)
+    await bd.query("insert into public.invitaciones (nombre, codigo_hash, caduca) values ('Otro', privado.huella($1), now() + interval '1 day')", [cod]); otro = await alta(cod, `otros${K}@prueba.test`); for (const c of [ana, beto]) await rpc(c.c, 'aceptar_consentimiento', { version: '7', texto_sha256: HASH }) }, 30000)
+  afterAll(async () => { for (const c of [ana, beto]) if (c) await rpc(c.c, 'eliminar_cliente', { atleta: c.id }).catch(() => {}); if (otro) await bd.query('delete from auth.users where id=$1', [otro.id]) })
+
+  test('sin su permiso propio no entra nada, aunque tenga el general', async () => {
+    const r = await sinc(ana, [conexion(ana, 'mov-0'), resumen(ana, 1, { pasos: 8000 }, 'mov-0')]); expect(r.rechazadas.map((q: { motivo: string }) => q.motivo)).toEqual(Array(2).fill('Falta aceptar el permiso de Salud y dispositivos'))
+    await expect(consiente(ana, [])).rejects.toThrow(/al menos un dato/); await expect(consiente(ana, ['inventada'])).rejects.toThrow(); await expect(consiente(coach, ['pasos'])).rejects.toThrow(/permiso/i)
+  })
+  test('solo lo aceptado, con valores posibles y desde el móvil conectado', async () => {
+    await consiente(ana, ['pasos', 'sueno']); expect((await sinc(ana, [conexion(ana, 'mov-1'), resumen(ana, 1, { pasos: 9000, sueno: 7.5 }, 'mov-1')])).rechazadas).toEqual([])
+    const mal = async (o: object) => (await sinc(ana, [o])).rechazadas[0]?.motivo
+    expect(await mal(resumen(ana, 2, { pasos: 9000, peso: 70 }, 'mov-1'))).toMatch(/no has aceptado/); expect(await mal(resumen(ana, 2, { pasos: 0 }, 'mov-1'))).toMatch(/imposible/); expect(await mal(resumen(ana, 2, { pasos: '9000' }, 'mov-1'))).toMatch(/no válidos/); expect(await mal(resumen(ana, 2, { ubicacion: 1 }, 'mov-1'))).toMatch(/no válidos/)
+    expect(await mal(resumen(ana, 2, { pasos: 9000 }, 'mov-x'))).toMatch(/ya no es el conectado/); expect(await mal(resumen(ana, 2, { pasos: 9000 }, 'mov-1', { entrenos: [] }))).toMatch(/no has aceptado/); expect(await mal({ ...resumen(ana, 2, { pasos: 9000 }, 'mov-1'), id: ana.id + ':salud:otro' })).toMatch(/no válidos/); expect(await mal(resumen(ana, 900, { pasos: 9000 }, 'mov-1'))).toMatch(/no válidos/)
+  })
+  test('nadie más lo escribe ni lo lee: ni su preparador escribe, ni otra persona, ni otro preparador, ni sin cuenta', async () => {
+    for (const x of [coach, beto, otro]) expect((await sinc(x, [resumen(ana, 3, { pasos: 1 }, 'mov-1')])).rechazadas).toHaveLength(1)
+    expect((await sinc(coach, [{ tipo: 'borrar', clase: 'salud', id: `${ana.id}:salud:${dia(1)}`, atletaId: ana.id }])).rechazadas).toHaveLength(1)
+    const lee = async (c: SupabaseClient) => (await c.from('registros').select('id').eq('atleta_id', ana.id).in('clase', ['salud', 'conexion'])).data ?? []
+    expect(await lee(ana.c)).toHaveLength(2); expect(await lee(coach.c)).toHaveLength(2); expect(await lee(beto.c)).toEqual([]); expect(await lee(otro.c)).toEqual([]); expect(await lee(nuevo())).toEqual([])
+    for (const x of [beto, otro]) expect(JSON.stringify(await sinc(x))).not.toContain(ana.id + ':salud'); expect((await coach.c.from('salud_consentimientos').select('*')).data).toEqual([]); expect((await ana.c.from('salud_consentimientos').select('metricas')).data).toHaveLength(1); expect((await ana.c.from('salud_consentimientos').insert({ perfil_id: ana.id })).error).toBeTruthy()
+  })
+  test('al dejar de compartir, desaparece también de los dispositivos de su preparador', async () => {
+    const id = `${ana.id}:salud:${dia(1)}`, a = await sinc(coach); expect(ver(a, id)!.datos.v).toEqual({ pasos: 9000, sueno: 7.5 }); let s = a.seq; expect(a.atletas.find((q: { id: string }) => q.id === ana.id).salud.compartir).toBe(true)
+    await consiente(ana, ['pasos', 'sueno'], false); const b = await sinc(coach, [], s); s = b.seq; expect(ver(b, id)).toMatchObject({ borrado: true, datos: {} }); expect(b.atletas.find((q: { id: string }) => q.id === ana.id).salud).toBeNull()
+    expect(ver(await sinc(ana), id)!.borrado).toBe(false); expect((await coach.c.from('registros').select('id').eq('clase', 'salud')).data).toEqual([]); expect(JSON.stringify(await rpc(coach.c, 'exportar_cliente', { atleta: ana.id }))).not.toContain(id); expect(JSON.stringify(await rpc(ana.c, 'exportar_cliente', { atleta: ana.id }))).toContain(id)
+    await consiente(ana, ['pasos', 'sueno']); expect(ver(await sinc(coach, [], s), id)).toMatchObject({ borrado: false, datos: { v: { pasos: 9000 } } })
+  })
+  test('si cambia de preparador, el nuevo no hereda el permiso', async () => {
+    const quien = async () => (await bd.query('select privado.comparte_salud($1) c', [ana.id])).rows[0].c; expect(await quien()).toBe(true)
+    await bd.query('update public.perfiles set preparador_id=$1 where id=$2', [otro.id, ana.id]); expect(await quien()).toBe(false); expect(JSON.stringify(await sinc(otro))).not.toContain('"pasos"'); await bd.query('update public.perfiles set preparador_id=$1 where id=$2', [coach.id, ana.id]); expect(await quien()).toBe(true)
+  })
+  test('quitar un dato borra lo recogido de ese dato y queda constancia de lo aceptado antes', async () => {
+    await consiente(ana, ['pasos']); expect((await de(ana, 1)).datos.v).toEqual({ pasos: 9000 }); expect((await bd.query('select metricas, retirado is not null r from public.salud_consentimientos where perfil_id=$1 order by id', [ana.id])).rows.at(-2)).toEqual({ metricas: ['pasos', 'sueno'], r: true })
+  })
+  test('la llave del móvil solo sirve para mandar resúmenes de esa persona, une sin borrar y repetir no cambia nada', async () => {
+    const llave = randomUUID() + randomUUID(), h = (await bd.query("select encode(sha256(convert_to($1,'utf8')),'hex') h", [llave])).rows[0].h, anon = nuevo(); await rpc(ana.c, 'salud_llave', { conexion: 'mov-1', huella: h })
+    expect((await bd.query('select huella from privado.salud_llaves where perfil_id=$1', [ana.id])).rows).toEqual([{ huella: h }])
+    const d = [{ fecha: dia(1), v: { pasos: 9100 }, completo: true, zona: 'Europe/Madrid' }, { fecha: dia(0), v: { pasos: 3000 }, completo: false, zona: 'Europe/Madrid' }]
+    expect(await rpc(anon, 'salud_subir', { llave, dias: d })).toBe(2); expect((await de(ana, 1)).datos).toMatchObject({ v: { pasos: 9100 }, conexion: 'mov-1', de: 'apple' }); expect(await rpc(anon, 'salud_subir', { llave, dias: d })).toBe(0)
+    await expect(rpc(anon, 'salud_subir', { llave, dias: [{ fecha: dia(1), v: { peso: 70 }, completo: true }] })).rejects.toThrow(/no has aceptado/); await expect(rpc(anon, 'salud_subir', { llave: 'otra', dias: [] })).rejects.toThrow(/permiso/i); await expect(rpc(anon, 'salud_subir', { llave: null, dias: [] })).rejects.toThrow(/permiso/i)
+    await expect(rpc(beto.c, 'salud_llave', { conexion: 'mov-1', huella: h })).rejects.toThrow(/permiso/i); await expect(rpc(anon, 'salud_consentir', { metricas: ['pasos'], compartir: true, version: '1', texto_sha256: HASH })).rejects.toThrow()
+    // una lectura vieja que llega tarde desde la app no pisa la nueva
+    await sinc(ana, [{ ...resumen(ana, 1, { pasos: 5 }, 'mov-1'), at: T0 - 864e5 }]); expect((await de(ana, 1)).datos.v.pasos).toBe(9100)
+    // otro móvil: el anterior queda sustituido y su llave deja de valer
+    expect((await sinc(ana, [conexion(ana, 'mov-2', { de: 'android', aparato: 'Pixel' })])).rechazadas).toEqual([]); expect((await bd.query("select id, datos->>'estado' e from public.registros where espacio=$1 and clase='conexion' order by id", [ana.id])).rows).toEqual([{ id: 'mov-1', e: 'sustituida' }, { id: 'mov-2', e: 'activa' }])
+    await expect(rpc(anon, 'salud_subir', { llave, dias: d })).rejects.toThrow(/permiso/i); expect((await sinc(ana, [resumen(ana, 1, { pasos: 1000 }, 'mov-1')])).rechazadas[0].motivo).toMatch(/ya no es/); expect((await sinc(ana, [conexion(ana, 'mov-1')])).rechazadas[0].motivo).toMatch(/ya no es/)
+  })
+  test('las copias no lo llevan, y borrar no deja contenido en ninguna parte', async () => {
+    expect(JSON.stringify((await rpc(coach.c, 'copia_completa')).registros)).not.toContain(':salud:'); await bd.query('select privado.copiar()'); expect((await bd.query("select datos::text t from privado.copias where espacio=$1", [ana.id])).rows.map((r) => r.t).join()).not.toContain(':salud:')
+    const s = (await sinc(coach)).seq; await rpc(ana.c, 'salud_retirar', { borrar: true }); expect((await bd.query("select count(*)::int n from public.registros where espacio=$1 and clase in ('salud','conexion') and (not borrado or datos <> '{}')", [ana.id])).rows[0].n).toBe(0)
+    expect((await sinc(coach, [], s)).cambios.filter((q: { clase: string }) => q.clase === 'salud').every((q: { borrado: boolean; datos: object }) => q.borrado && !Object.keys(q.datos).length)).toBe(true); expect((await sinc(ana, [resumen(ana, 1, { pasos: 9000 }, 'mov-2')])).rechazadas[0].motivo).toMatch(/Falta aceptar/)
+  })
+  test('desconectar sin borrar conserva lo recogido, y con el permiso general retirado la llave no sirve', async () => {
+    await consiente(beto, ['pasos']); await sinc(beto, [conexion(beto, 'm'), resumen(beto, 1, { pasos: 7000 }, 'm')]); const llave = randomUUID(); await rpc(beto.c, 'salud_llave', { conexion: 'm', huella: (await bd.query("select encode(sha256(convert_to($1,'utf8')),'hex') h", [llave])).rows[0].h })
+    await rpc(beto.c, 'retirar_consentimiento'); await expect(rpc(nuevo(), 'salud_subir', { llave, dias: [] })).rejects.toThrow(/permiso/i); await rpc(beto.c, 'aceptar_consentimiento', { version: '7', texto_sha256: HASH })
+    await rpc(beto.c, 'salud_retirar', { borrar: false }); expect((await de(beto, 1)).datos.v).toEqual({ pasos: 7000 }); expect((await bd.query("select datos->>'estado' e from public.registros where espacio=$1 and id='m'", [beto.id])).rows[0].e).toBe('quitada'); expect(ver(await sinc(coach), `${beto.id}:salud:${dia(1)}`)!.datos.v).toEqual({ pasos: 7000 }); expect((await sinc(beto, [resumen(beto, 2, { pasos: 7000 }, 'm')])).rechazadas[0].motivo).toMatch(/ya no es el conectado/)
+  })
+  test('a los 13 meses se borra solo', async () => {
+    await consiente(beto, ['pasos']); await sinc(beto, [conexion(beto, 'm2'), resumen(beto, 399, { pasos: 7000 }, 'm2'), resumen(beto, 300, { pasos: 7000 }, 'm2')]); await bd.query('select privado.salud_caduca()'); expect((await de(beto, 399))).toMatchObject({ borrado: true, datos: {} }); expect((await de(beto, 300)).borrado).toBe(false)
+  })
+})

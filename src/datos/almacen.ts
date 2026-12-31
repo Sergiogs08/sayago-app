@@ -4,15 +4,15 @@ import { ALIMENTOS, EJERCICIOS, ESPECIFICOS } from '../dominio/biblioteca.ts'
 import { expediente, type Alimentos, type Ejercicios, type Expediente } from '../dominio/analisis.ts'
 import { aplicar, puedeVer, Rechazo, type Lector } from '../dominio/operaciones.ts'
 import { validar } from '../dominio/validar.ts'
-import { DESDE } from '../dominio/consentimiento.ts'
+import { DESDE, VERSION_SALUD, huellaSalud } from '../dominio/consentimiento.ts'
 import { bajar, esCorte, guardarDelChat, llamar, quitarEnvios, servidor, subirEnvio, subirPorPartes, urlEnvio } from './servidor.ts'
 import { pendientes, separar, type Aparte, type Pendiente } from '../dominio/pendientes.ts'
 import { hoy, iso } from '../dominio/fechas.ts'
-import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, EnLote, Flujo, Lote, Mensaje, Operacion, Plan, Plantilla, Registro, Regla, Usuario, VideoPropio } from '../dominio/tipos.ts'
+import type { Adjunto, Alimento, Clase, Contenidos, Ejercicio, EnLote, Flujo, Lote, Mensaje, Operacion, PermisoSalud, Plan, Plantilla, Registro, Regla, Usuario, VideoPropio } from '../dominio/tipos.ts'
 
 export type Modo = 'demo' | 'servidor'
 /** Clientes del preparador (o uno mismo) según el servidor, hayan dado ya su consentimiento o no */
-export interface Cliente { id: string; nombre: string; consiente: boolean; /** versión del permiso que ha aceptado */ permiso?: number }
+export interface Cliente { id: string; nombre: string; consiente: boolean; /** versión del permiso que ha aceptado */ permiso?: number; /** lo que ha aceptado compartir de su móvil. A su preparador solo le llega si lo comparte con él. */ salud?: PermisoSalud | null }
 export type Conexion = 'local' | 'al-dia' | 'enviando' | 'sin-conexion' | 'error'
 
 const abrirBase = (nombre: string) => new Promise<IDBDatabase>((ok, no) => {
@@ -281,6 +281,21 @@ export class Almacen {
   ampliado = (atletaId: string) => this.permitido(atletaId, 'ampliado')
   /** El de los vídeos de técnica, que se guardan mientras dure la asesoría. Sin él, los vídeos siguen yendo por el chat y caducan. */
   tecnica = (atletaId: string) => this.permitido(atletaId, 'tecnica')
+  // ——— Apple Salud y Health Connect ———
+  permisoSalud = (atletaId: string): PermisoSalud | null => this.clientes.find((c) => c.id === atletaId)?.salud ?? null
+  /** Se apunta en el servidor, con la versión y la huella de lo leído: sin conexión no se puede aceptar */
+  async consentirSalud(metricas: string[], compartir: boolean) {
+    const yo = this.usuario.id
+    if (this.modo === 'demo') await this.ponerPermisoSalud(yo, { metricas, compartir, version: VERSION_SALUD, dado: new Date().toISOString() })
+    else { await llamar('salud_consentir', { metricas, compartir, version: VERSION_SALUD, texto_sha256: await huellaSalud() }); await this.sincronizar() }
+  }
+  /** Deja de leerse; lo recogido sigue como estaba. Con `borrar` se retira el permiso y desaparece todo, aquí, en el servidor y en los dispositivos de su preparador. */
+  async retirarSalud(borrar: boolean) {
+    const x = this.expediente(this.usuario.id); if (this.modo === 'servidor') await llamar('salud_retirar', { borrar })
+    else { for (const c of x?.conexiones ?? []) if (borrar) await this.borrar('conexion', c.id); else if (c.estado === 'activa') { const { id, ...q } = c; await this.guardar('conexion', id, this.usuario.id, { ...q, estado: 'quitada' }) } if (borrar) for (const s of x?.salud ?? []) await this.borrar('salud', s.id); if (borrar) await this.ponerPermisoSalud(this.usuario.id, null) }
+    if (this.modo === 'servidor') await this.sincronizar()
+  }
+  private async ponerPermisoSalud(id: string, salud: PermisoSalud | null) { this.clientes = [...this.clientes.filter((c) => c.id !== id), { ...(this.clientes.find((c) => c.id === id) ?? { id, nombre: this.usuario.nombre, consiente: true }), salud }]; const t = this.db.transaction('meta', 'readwrite'); t.objectStore('meta').put(this.clientes, 'clientes'); await hecho(t); this.emitir() }
   private permitido = (atletaId: string, que: keyof typeof DESDE) => this.modo === 'demo' || (this.clientes.find((c) => c.id === atletaId)?.permiso ?? 0) >= DESDE[que]
 
   // ——— Fotos de control: se guardan aquí y suben cuando haya conexión ———

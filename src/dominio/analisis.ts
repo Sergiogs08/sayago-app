@@ -3,7 +3,8 @@ import { DIAS, corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from '
 import { cumple, delDia, esMulti } from './deporte/agenda.ts'
 import { pautaEn, resumenPauta } from './deporte/tramos.ts'
 import type { Actividad, Ajuste, Autorizacion, Convocatoria, Marca, Referencia, Temporada } from './deporte/tipos.ts'
-import type { ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
+import { rellena } from './salud.ts'
+import type { Conexion, Salud, ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
 import { molestia } from './molestia.ts'
@@ -24,6 +25,7 @@ export interface Expediente {
   /** medallas y validaciones de su preparador, por fecha */ reconocimientos: (Reconocimiento & { id: string })[]; /** lo que el atleta elige y aprende en Arena */ vitrina: (Vitrina & { id: string })[]
   /** Preparación multidisciplinar: lo hecho fuera del gimnasio, sus marcas, sus convocatorias y lo que se calcula con ellas */ actividades: Con<Actividad>[]; marcas: Con<Marca>[]; convocatorias: Con<Convocatoria>[]; referencias: Con<Referencia>[]; temporadas: Con<Temporada>[]; ajustes: Con<Ajuste>[]; autorizaciones: Con<Autorizacion>[]
   /** Coaching Studio, de antiguo a reciente */ tomas: (Toma & { id: string })[]; correcciones: (Correccion & { id: string })[]; evaluaciones: (Evaluacion & { id: string })[]; ecos: (Eco & { id: string })[]; cines: (Cine & { id: string })[]
+  /** un resumen por día de lo que manda su móvil, y los móviles que ha conectado */ salud: (Salud & { id: string })[]; conexiones: (Conexion & { id: string })[]
   /** por lo que se ha visto */ acuses: Map<string, Acuse>; /** por ejercicio */ pasaportes: Map<string, Pasaporte & { id: string }>
 }
 export type Ejercicios = Map<string, Ejercicio>
@@ -38,10 +40,11 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
   const activo = (t: string) => planes.findLast((p) => p.tipo === t && p.estado === 'activo') ?? null
   // Un bloque aprobado con antelación no quita el que se está haciendo: se cambia el día que empieza
   const act = activo('rutina') as Expediente['rutina'], antes = act?.contenido.bloque && act.contenido.bloque.inicio > ref ? planes.findLast((p) => p.tipo === 'rutina' && p.estado === 'anterior' && !((p.contenido as Rutina).bloque && (p.contenido as Rutina).bloque!.inicio > ref)) as Expediente['rutina'] ?? null : null
+  const sesiones = sacar<Sesion>('sesion').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio), actividades = sacar<Actividad>('actividad').sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.inicio ?? a.fin ?? 0) - (b.inicio ?? b.fin ?? 0)), salud = sacar<Salud>('salud').sort((a, b) => a.fecha.localeCompare(b.fecha))
   return {
-    id, ficha, planes,
-    sesiones: sacar<Sesion>('sesion').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio),
-    dias: sacar<Dia>('dia').sort((a, b) => a.fecha.localeCompare(b.fecha)),
+    id, ficha, planes, sesiones, salud, conexiones: sacar<Conexion>('conexion').sort((a, b) => a.alta.localeCompare(b.alta)),
+    // los huecos del diario se completan con lo que manda el móvil; lo escrito a mano no se toca
+    dias: rellena(id, sacar<Dia>('dia').sort((a, b) => a.fecha.localeCompare(b.fecha)), salud, salud.length ? [...sesiones, ...actividades] : []) as (Dia & { id: string })[],
     revisiones: sacar<Revision>('revision').sort((a, b) => a.semana.localeCompare(b.semana)),
     respuestas: new Map(sacar<Respuesta>('respuesta').map((r) => [r.revisionId, r])),
     rutina: antes ?? act, siguiente: antes ? act : null, dieta: activo('dieta') as Expediente['dieta'],
@@ -52,7 +55,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
     reconocimientos: sacar<Reconocimiento>('reconocimiento').sort((a, b) => a.fecha.localeCompare(b.fecha)), vitrina: sacar<Vitrina>('vitrina'),
     pausas: sacar<Pausa>('pausa').sort((a, b) => a.desde.localeCompare(b.desde)),
     medidas: sacar<Medida>('medida').sort((a, b) => a.fecha.localeCompare(b.fecha)),
-    actividades: sacar<Actividad>('actividad').sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.inicio ?? a.fin ?? 0) - (b.inicio ?? b.fin ?? 0)), marcas: sacar<Marca>('marca').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.creada.localeCompare(b.creada)), convocatorias: sacar<Convocatoria>('convocatoria').sort((a, b) => a.creada.localeCompare(b.creada)), referencias: sacar<Referencia>('referencia').sort((a, b) => a.creada.localeCompare(b.creada)), temporadas: sacar<Temporada>('temporada').sort((a, b) => a.desde.localeCompare(b.desde)), ajustes: sacar<Ajuste>('ajuste').sort((a, b) => a.creado.localeCompare(b.creado)), autorizaciones: sacar<Autorizacion>('autorizacion').sort((a, b) => a.creada.localeCompare(b.creada)),
+    actividades, marcas: sacar<Marca>('marca').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.creada.localeCompare(b.creada)), convocatorias: sacar<Convocatoria>('convocatoria').sort((a, b) => a.creada.localeCompare(b.creada)), referencias: sacar<Referencia>('referencia').sort((a, b) => a.creada.localeCompare(b.creada)), temporadas: sacar<Temporada>('temporada').sort((a, b) => a.desde.localeCompare(b.desde)), ajustes: sacar<Ajuste>('ajuste').sort((a, b) => a.creado.localeCompare(b.creado)), autorizaciones: sacar<Autorizacion>('autorizacion').sort((a, b) => a.creada.localeCompare(b.creada)),
     tomas: sacar<Toma>('toma').sort((a, b) => a.creada.localeCompare(b.creada)), correcciones: sacar<Correccion>('correccion').sort((a, b) => a.creada.localeCompare(b.creada)), evaluaciones: sacar<Evaluacion>('evaluacion').sort((a, b) => a.at.localeCompare(b.at)),
     ecos: sacar<Eco>('eco').sort((a, b) => a.creada.localeCompare(b.creada)), cines: sacar<Cine>('cine').sort((a, b) => a.semana.localeCompare(b.semana) || a.creada.localeCompare(b.creada)),
     acuses: new Map(sacar<Acuse>('acuse').map((a) => [a.sobre, a])), pasaportes: new Map(sacar<Pasaporte>('pasaporte').map((p) => [p.ejercicioId, p])),

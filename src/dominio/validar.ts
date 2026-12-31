@@ -6,6 +6,7 @@ import { MUSCULOS } from './tipos.ts'
 import { IDS_MODALIDAD } from './deporte/modalidades.ts'
 import { usa } from './deporte/referencias.ts'
 import { Rechazo } from './operaciones.ts'
+import { LIMITES, METRICAS } from './salud.ts'
 
 /** Validación de forma y límites. Lo que no está en el esquema se elimina. */
 type V = (x: unknown, ruta: string) => unknown
@@ -104,7 +105,11 @@ const convocatoria = obj({ nombre: txt(120), organismo: opc(txt(120)), localidad
 const dato: V = (x, r) => typeof x === 'boolean' ? x : typeof x === 'string' ? txt(1000)(x, r) : nro(-1e6, 1e7)(x, r)
 const orden: (a: string, b: string) => (f: V) => V = (a, b) => (f) => (x, r) => { const q = f(x, r) as Record<string, string>; return q[b]! < q[a]! ? no(r, 'termina antes de empezar') : q }
 
+const fuente = uno('apple', 'android'), claveS = uno(...METRICAS.map((q) => q.id))
+const vSalud: V = (x, r) => { const o = mapa(nro(0, 150000), 24)(x, r) as Record<string, number>; for (const [k, n] of Object.entries(o)) { const l = LIMITES[k]; if (!l || n < l[0] || n > l[1]) no(`${r}.${k}`, 'valor no admitido') } return o }
 const ESQUEMAS: Record<Clase, V> = {
+  salud: obj({ fecha, de: fuente, conexion: id, v: vSalud, completo: bool, entrenos: opc(lista(obj({ tipo: txt(40), ini: tiempo, fin: tiempo, min: nro(0, 1440), km: opc(nro(0, 1000)), kcal: opc(nro(0, 15000)), fc: opc(nro(25, 250)), app: opc(txt(80)) }), 40)), hrvm: opc(uno('sdnn', 'rmssd')), origen: opc(lista(txt(80), 12)), zona: txt(60), leido: instante }),
+  conexion: obj({ de: fuente, aparato: txt(80), metricas: lista(claveS, 20), estado: uno('activa', 'quitada', 'sustituida'), alta: instante, ultima: opc(instante), fondo: opc(bool), fallo: opc(txt(200)), vacias: opc(lista(claveS, 20)) }),
   actividad: obj({ planId: nulo(id), sesionId: nulo(id), modalidad, nombre: txt(60), fecha, hora: opc(hora), inicio: nulo(tiempo), fin: nulo(tiempo), variante: opc(id), no: opc(txt(300)), v: mapa((x, r) => typeof x === 'string' ? txt(1000)(x, r) : nro(-1000, 1e6)(x, r), 40),
     parciales: mapa(obj({ id: txt(80), orden: nro(0, 1e6), k: opc(txt(120)), metros: opc(nro(0, 300000)), segundos: opc(nro(0, 86400)), pausa: opc(nro(0, 86400)), rpe: opc(nro(0, 10)), brazadas: opc(nro(0, 2000)), nota: opc(txt(300)), malo: opc(bool), at: tiempo, borrada: opc(bool) }), 300), m: mapa(tiempo, 80) }),
   marca: obj({ convocatoriaId: id, pruebaId: clave, clase: claveMarca, fecha, hora: opc(hora), valor: nulo(cifraP), apto: opc(bool), valida: bool, porque: opc(txt(300)), intentos: opc(lista(obj({ v: nulo(cifraP), valido: bool, nota: opc(txt(200)) }), 20)), datos: mapa(dato, 40), rpe: opc(nro(0, 10)), nota: opc(txt(1000)), actividadId: opc(id), tomaId: opc(id), creada: instante, visto: opc(obj({ at: instante, valida: bool, nota: opc(txt(500)) })) }),
