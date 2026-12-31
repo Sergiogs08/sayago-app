@@ -16,7 +16,7 @@ export function resumir(e: unknown): string | null {
   return limpiar(`${m} ${sitio}`).slice(0, 900)
 }
 export function anotarFallo(e: unknown) {
-  if (!configurado || !import.meta.env.PROD) return
+  if (!configurado || !import.meta.env.PROD || __DEMO__) return // la demostración no escribe en el servidor de verdad
   const texto = resumir(e); if (!texto || vistos.has(texto) || vistos.size >= TOPE) return
   vistos.add(texto); llamar('anotar_fallo', { version: __VERSION__, texto, pantalla: pantalla(location.pathname) }).catch(() => undefined) // sin sesión o sin red no se insiste
 }

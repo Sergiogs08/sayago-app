@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => ({
   define: { __DEMO__: JSON.stringify(mode !== 'production'), __CATALOGO__: JSON.stringify(CATALOGO), __VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)), __HECHA__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(), vision(),
+    { name: 'marca-de-version', transformIndexHtml: (h: string) => h.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta name="version" content="${Date.now().toString(36)}" />`) }, // para saber si la página abierta es la misma que hay guardada
     VitePWA({
       registerType: 'prompt', injectRegister: false,
       includeAssets: ['iconos/*.png'],
