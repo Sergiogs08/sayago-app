@@ -15,7 +15,7 @@ export function Cifra({ v, c, nombre, alCambiar, unidad, foco }: { /** en una ve
   const sentido = a.t === t ? '' : (v ?? -1) > (a.v ?? -1) ? ' sube' : ' baja', previo = a.t.length === t.length ? a.t : ''
   return (
     <div className={'valor' + (t.length > 4 ? ' xl' : t.length > 3 && c === 'kg' && !t.includes(',') ? ' l' : '')}>
-      <input aria-label={nombre} data-foco={foco ? '' : undefined} inputMode={c === 'kg' ? 'decimal' : 'numeric'} autoComplete="off" value={escribe ?? (v === null ? '' : t)} onFocus={(e) => { ponE(v === null ? '' : t); e.target.select() }} onBlur={() => ponE(null)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+      <input aria-label={nombre} data-foco={foco ? '' : undefined} inputMode={c === 'kg' ? 'decimal' : 'numeric'} autoComplete="off" placeholder={c === 'kg' && v === null ? '0' : undefined} value={escribe ?? (v === null ? '' : t)} onFocus={(e) => { ponE(v === null ? '' : t); e.target.select() }} onBlur={() => ponE(null)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onChange={(e) => { const s = e.target.value; if (!ADMITE[c].test(s)) return; ponE(s); alCambiar(leeNumero(s).n) }} />
       <span key={t} className={sentido.trim()} aria-hidden="true">{[...t].map((q, i) => q === ',' ? <span key={i} className="coma">,</span> : <span key={i} className={'cifra' + (previo[i] !== q ? ' n' : '')}>{q}</span>)}</span>
       {unidad && <span className="unidad" aria-hidden="true">{unidad}</span>}
