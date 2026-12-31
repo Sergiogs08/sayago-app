@@ -12,10 +12,11 @@ Nada de esto se hace sin el permiso expreso de Sergio.
 
 Está en `claude/inspiring-darwin-8nmq92`. Orden, cuando Sergio diga que sí:
 
-1. **Primero la web.** La versión publicada no sabe enseñar la pantalla de contraseña: si la migración entra antes, quien siga con la provisional vería un error sin salida.
-2. **Copia previa** en un esquema `respaldo_AAAAMMDD`, como en las anteriores.
-3. **Migración** `supabase/migrations/20270103000001_clave_obligada.sql`. Solo cambia funciones y permisos: no toca datos. Vuelta atrás probada: `supabase/reversion/20270103_clave_obligada.sql`.
-4. Al entrar, a quien siga con la contraseña provisional se le pide una suya. El 31/12/2026 eran la cuenta del preparador y cinco de los seis atletas. Conviene avisarles antes.
+1. **Copia previa** en un esquema `respaldo_AAAAMMDD`, como en las anteriores.
+2. **Migración** `supabase/migrations/20270104000001_instalacion.sql`. Solo añade: la web publicada sigue funcionando con ella. Vuelta atrás probada: `supabase/reversion/20270104_instalacion.sql`.
+3. **La web.** Si saliera antes que el paso 2, las invitaciones funcionarían con el código largo, sin código corto ni datos de uso.
+4. **Migración** `supabase/migrations/20270103000001_clave_obligada.sql`, siempre después de la web: la publicada no sabe enseñar la pantalla de contraseña. Vuelta atrás probada: `supabase/reversion/20270103_clave_obligada.sql`.
+5. Al entrar, a quien siga con la contraseña provisional se le pide una suya. El 31/12/2026 eran la cuenta del preparador y cinco de los seis atletas. Conviene avisarles antes.
 
 La identidad nueva va en la misma web. Para publicarla sin ella: `MARCA = 'encaje'` y `node tools/icono.mjs` (`docs/IDENTIDAD.md`).
 

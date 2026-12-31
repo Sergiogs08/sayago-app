@@ -1,3 +1,5 @@
+> **Aparcado el 31/12/2026.** Sergio ha decidido no publicar en las tiendas: la app es privada y se instala por enlace. Se conserva por si cambia.
+
 # Textos para las tiendas
 
 Borradores. No se ha enviado nada. Lo marcado con ⚖️ necesita a un profesional antes de publicar.
