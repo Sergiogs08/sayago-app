@@ -3,7 +3,7 @@ import { DIAS, corta, diasEntre, diaSemana, hoy, iso, lunes, num, sumar } from '
 import { cumple, delDia, esMulti } from './deporte/agenda.ts'
 import { pautaEn, resumenPauta } from './deporte/tramos.ts'
 import type { Actividad, Ajuste, Autorizacion, Convocatoria, Marca, Referencia, Temporada } from './deporte/tipos.ts'
-import { rellena } from './salud.ts'
+import { rellena, sinRepetir } from './salud.ts'
 import type { Conexion, Salud, ItemDieta, Comida, Acuse, Alimento, Aplazada, Atleta, Cine, Correccion, Cumplida, Despensa, Dia, Dieta, Eco, Ejercicio, Evaluacion, Excepcion, Extra, Inicial, ItemRutina, Medida, Modo, Musculo, Nota, Objetivo, Pasaporte, Pausa, Plan, Reconocimiento, Registro, Respuesta, Revision, Rutina, Serie, SeriePauta, Sesion, Tarea, TipoDia, Toma, Valores, Vitrina } from './tipos.ts'
 import { IDS_MUSCULO } from './tipos.ts'
 import { conSemanas, itemEn, mismoRango, pautaDe, pautaDescarga, rutinaEn, semanaBloque, semanasDe, seriesDe, sinBloque, TECNICAS, textoRir, resumenItem, type DiaSemana } from './bloque.ts'
@@ -40,7 +40,7 @@ export function expediente(id: string, rs: Registro[], ref = hoy()): Expediente 
   const activo = (t: string) => planes.findLast((p) => p.tipo === t && p.estado === 'activo') ?? null
   // Un bloque aprobado con antelación no quita el que se está haciendo: se cambia el día que empieza
   const act = activo('rutina') as Expediente['rutina'], antes = act?.contenido.bloque && act.contenido.bloque.inicio > ref ? planes.findLast((p) => p.tipo === 'rutina' && p.estado === 'anterior' && !((p.contenido as Rutina).bloque && (p.contenido as Rutina).bloque!.inicio > ref)) as Expediente['rutina'] ?? null : null
-  const sesiones = sacar<Sesion>('sesion').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio), actividades = sacar<Actividad>('actividad').sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.inicio ?? a.fin ?? 0) - (b.inicio ?? b.fin ?? 0)), salud = sacar<Salud>('salud').sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const sesiones = sacar<Sesion>('sesion').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio - b.inicio), actividades = sacar<Actividad>('actividad').sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.inicio ?? a.fin ?? 0) - (b.inicio ?? b.fin ?? 0)), salud = sacar<Salud>('salud').map((s) => s.entrenos && s.entrenos.length > 1 ? { ...s, entrenos: sinRepetir(s.entrenos) } : s).sort((a, b) => a.fecha.localeCompare(b.fecha))
   return {
     id, ficha, planes, sesiones, salud, conexiones: sacar<Conexion>('conexion').sort((a, b) => a.alta.localeCompare(b.alta)),
     // los huecos del diario se completan con lo que manda el móvil; lo escrito a mano no se toca

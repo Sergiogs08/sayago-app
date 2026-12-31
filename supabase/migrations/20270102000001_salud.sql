@@ -178,7 +178,7 @@ begin
 end $$;
 /* Envío con la app cerrada, sin sesión: solo con la llave. Solo añade o actualiza; borrar un día es cosa de la app abierta. */
 create or replace function public.salud_subir(llave text, dias jsonb) returns integer language plpgsql security definer set search_path = '' as $$
-declare k privado.salud_llaves; p public.perfiles; c jsonb; q jsonb; antes public.registros; n int := 0; t bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; nuevo jsonb; _id text;
+declare k privado.salud_llaves; p public.perfiles; c jsonb; q jsonb; antes public.registros; n int := 0; t bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; nuevo jsonb; _id text; suyas text[]; v jsonb;
 begin
   select * into k from privado.salud_llaves where huella = encode(sha256(convert_to(coalesce(llave, ''), 'utf8')), 'hex');
   if k.huella is null or not privado.consiente(k.perfil_id) then raise exception 'Sin permiso' using errcode = '42501'; end if;
@@ -186,10 +186,14 @@ begin
   select * into p from public.perfiles where id = k.perfil_id; select datos into c from public.registros where espacio = p.id and id = k.conexion and not borrado;
   if c is null then raise exception 'Sin permiso' using errcode = '42501'; end if;
   perform pg_advisory_xact_lock(hashtextextended(coalesce(p.preparador_id, p.id)::text, 7));
+  suyas := (privado.salud_de(p.id)).metricas; if suyas is null then raise exception 'Sin permiso' using errcode = '42501'; end if;
   for q in select * from jsonb_array_elements(dias) loop
+    -- lo que no ha aceptado o es imposible se deja fuera: aquí no hay nadie delante para corregirlo, y un valor raro no debe parar los demás
+    select coalesce(jsonb_object_agg(e.key, e.value), '{}') into v from jsonb_each(case when jsonb_typeof(q -> 'v') = 'object' then q -> 'v' else '{}' end) e cross join lateral privado.clave_salud(e.key) l where jsonb_typeof(e.value) = 'number' and l.metrica = any (suyas) and (e.value #>> '{}')::numeric between l.a and l.b;
+    if not 'entrenos' = any (suyas) then q := q - 'entrenos'; end if; if v = '{}' and not q ? 'entrenos' then continue; end if;
     _id := p.id || ':salud:' || coalesce(q ->> 'fecha', '');
     select * into antes from public.registros where espacio = p.id and id = _id for update;
-    nuevo := jsonb_build_object('fecha', q -> 'fecha', 'de', c -> 'de', 'conexion', k.conexion, 'v', (case when antes.id is null or antes.borrado then '{}'::jsonb else antes.datos -> 'v' end) || coalesce(q -> 'v', '{}'), 'completo', coalesce(q -> 'completo', 'false'), 'zona', left(coalesce(q ->> 'zona', ''), 60), 'leido', now());
+    nuevo := jsonb_build_object('fecha', q -> 'fecha', 'de', c -> 'de', 'conexion', k.conexion, 'v', (case when antes.id is null or antes.borrado then '{}'::jsonb else antes.datos -> 'v' end) || v, 'completo', coalesce(q -> 'completo', 'false'), 'zona', left(coalesce(q ->> 'zona', ''), 60), 'leido', now());
     nuevo := nuevo || jsonb_strip_nulls(jsonb_build_object('entrenos', coalesce(q -> 'entrenos', case when not antes.borrado then antes.datos -> 'entrenos' end), 'hrvm', coalesce(q -> 'hrvm', case when not antes.borrado then antes.datos -> 'hrvm' end), 'origen', coalesce(q -> 'origen', case when not antes.borrado then antes.datos -> 'origen' end)));
     if antes.id is not null and not antes.borrado and antes.datos - 'leido' = nuevo - 'leido' then continue; end if;
     insert into public.registros (espacio, id, clase, atleta_id, datos, at, autor) values (p.id, _id, 'salud', p.id, nuevo, t, p.id)
