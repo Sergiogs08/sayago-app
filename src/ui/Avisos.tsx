@@ -1,3 +1,4 @@
+import { nativa } from '../salud/puente.ts'
 import { useEffect, useState } from 'react'
 import { useDatos } from '../datos/almacen.ts'
 import { explicar, llamar } from '../datos/servidor.ts'
@@ -25,7 +26,7 @@ export function SeccionAvisos() {
       avisar('Prueba local solicitada. Comprueba el centro de notificaciones.')
     }catch{avisar('No se pudo mostrar la prueba. Revisa los permisos del sistema.')}
   }
-  return <section className="pila junta"><h2>Avisos en este móvil</h2><p className="suave">{e === 'instalar' ? 'En iPhone solo llegan con SAYAGO instalada. Instálala, ábrela desde su icono y vuelve aquí.' : e === 'no-puede' ? 'Este navegador no puede recibirlos. Prueba con la app instalada.' : e === 'bloqueado' ? 'Los tienes bloqueados. Actívalos en los ajustes del móvil, en las notificaciones de SAYAGO o del navegador.' : `${QUE(prep)} Nunca llevan datos de salud ni el texto del mensaje.`}</p>
+  return <section className="pila junta"><h2>Avisos en este móvil</h2><p className="suave">{e === 'instalar' ? 'En iPhone solo llegan con SAYAGO instalada. Instálala, ábrela desde su icono y vuelve aquí.' : e === 'no-puede' ? nativa() ? 'La app instalada desde la tienda todavía no recibe avisos. Tus mensajes te esperan aquí dentro.' : 'Este navegador no puede recibirlos. Prueba con la app instalada.' : e === 'bloqueado' ? 'Los tienes bloqueados. Actívalos en los ajustes del móvil, en las notificaciones de SAYAGO o del navegador.' : `${QUE(prep)} Nunca llevan datos de salud ni el texto del mensaje.`}</p>
     {e === 'no' && <button type="button" className="boton lleno" disabled={ocupado} onClick={() => void activar()}>Activar avisos</button>}{e === 'si' && <button type="button" className="boton lleno" disabled={ocupado} onClick={() => void quitar()}>Dejar de recibirlos</button>}{e==='si'&&prep&&<><button type="button" className="boton lleno" onClick={()=>void probar()}>Probar en este dispositivo</button><p className="suave chica">La prueba comprueba la visualización local. La entrega desde el servidor se verifica al recibir un aviso real.</p></>}{e === 'si' && !prep && <Cierre />}</section>
 }
 const HORAS = ['20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '23:30']

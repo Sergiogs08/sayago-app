@@ -1,3 +1,4 @@
+import { avisosSalud } from './salud.ts'
 import { adherencia, adherenciaDieta, entre, enSemana, entrenada, nivelVolumen, porFicha, ritmoPeso, senalesFatiga, series, signo, tendencias, volumenHecho, type Alimentos, type Aviso, type Ejercicios, type Expediente } from './analisis.ts'
 import { finBloque, notaNoCuadra, rutinaEn } from './bloque.ts'
 import { ajusteDieta } from './copiloto.ts'
@@ -90,6 +91,8 @@ const hacer = (al: Alimentos) => porFicha((x: Expediente, ej: Ejercicios, ref: s
   if (fat.length >= 2) senal('fatiga', 'alerta', `${mas(fat.length, 'señal', 'señales')} de cansancio a la vez`, y(fat).replace(/^./, (c) => c.toUpperCase()) + '.', 'Última revisión y últimas 2 semanas', 'seguimiento')
   // Lo que no se sabe
   const faltan = parado ? [] : [come && cobertura.peso < 6 ? `peso (${cobertura.peso} de 14 días)` : '', come && x.dieta && cobertura.dieta < 7 ? `comidas (${cobertura.dieta} de 14 días)` : '', entrena && cobertura.rir !== null && cobertura.rir < 70 ? `RIR (${cobertura.rir} % de las series)` : '', entrena && x.rutina && !cobertura.sesiones ? 'entrenos' : ''].filter(Boolean)
+  // lo que cambia según su móvil y dura días, comparado con lo suyo; si dormir menos ya sale arriba, no se repite
+  for (const a of avisosSalud(x, ref)) senal('movil-' + a.k, 'mira', a.que, `${a.detalle} ${a.limite}`, 'Últimos 7 días', 'seguimiento')
   if (faltan.length) senal('faltan', 'falta', 'Faltan registros', `${y(faltan).replace(/^./, (c) => c.toUpperCase())}. Las conclusiones sobre eso valen menos.`, 'Últimas 2 semanas', 'seguimiento')
   // Calendario
   const fin = x.rutina ? [finBloque(x.rutina.contenido), x.rutina.hasta].filter((q): q is string => !!q).sort()[0] : undefined, queda = fin ? diasEntre(ref, fin) : null

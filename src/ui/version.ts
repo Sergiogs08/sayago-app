@@ -1,4 +1,5 @@
 import { registerSW } from 'virtual:pwa-register'
+import { nativa } from '../salud/puente.ts'
 
 declare const __HECHA__: string
 /** Cuándo se preparó la versión que está abierta */
@@ -23,6 +24,7 @@ async function cruzada(): Promise<string | null> {
 }
 /** Busca una versión nueva al abrir, al volver a la app y, si se queda abierta, cada media hora. Recién abierta y sin haber tocado nada, la versión nueva entra sola; después espera a que la persona la acepte: nunca recarga a mitad de una serie. */
 export function vigilaVersion() {
+  if (nativa()) return // la app de las tiendas lleva su versión dentro: se actualiza desde la tienda
   let ultima = Date.now(), dicho = 0, tocado = false
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { tocado = true }, { once: true, capture: true })
   /** Una sola vez por apertura: si algo fallase, no se queda recargando */

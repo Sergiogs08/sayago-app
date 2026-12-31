@@ -1,3 +1,4 @@
+import { nativa } from '../salud/puente.ts'
 import { Clave } from './Clave.tsx'
 import { Link } from 'wouter'
 import { useEffect, useRef, useState } from 'react'
@@ -48,7 +49,7 @@ function Version() {
   const { avisar } = useMarco(), [mira, ponM] = useState(false), f = new Date(HECHA)
   const buscar = async () => { ponM(true); try { const entra = await buscaVersion(); if (entra) return entra(); avisar('Ya tienes la última versión.') } catch { avisar('No se ha podido comprobar. Mira tu conexión y vuelve a probar.') } ponM(false) }
   return <section className="pila"><header><h2>Versión de la app</h2><p className="suave">La que tienes abierta es del {f.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}, a las {f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.</p></header>
-    <button type="button" className="boton lleno" disabled={mira} onClick={() => void buscar()}>{mira ? 'Buscando la última versión' : 'Buscar versión nueva'}</button></section>
+    {nativa() ? <p className="suave chica">Las versiones nuevas llegan por la tienda de tu móvil.</p> : <button type="button" className="boton lleno" disabled={mira} onClick={() => void buscar()}>{mira ? 'Buscando la última versión' : 'Buscar versión nueva'}</button>}</section>
 }
 export function Ajustes() {
   const d = useDatos(), { pref, ponerPref, salir, avisar } = useMarco(), prep = d.usuario.rol === 'preparador', demo = d.modo === 'demo'
@@ -67,7 +68,7 @@ export function Ajustes() {
         <header><h1>{prep?'Ajustes':'Mi perfil'}</h1><p className="suave">{d.usuario.nombre}, {prep ? 'preparador' : 'atleta'}{demo && '. Demostración con datos inventados'}</p></header>
         {(prep||seccion===2)&&<ul className="lista" aria-label="Aprender"><li><Link className="fila-boton" href="/academia"><span className="crece"><b>SAYAGO Academy</b><span className="suave chica" style={{ display: 'block' }}>{prep ? 'Lecciones, práctica y guías para tus asesorados.' : 'Lecciones prácticas de todo lo que hace la app.'}</span></span><Trazo n="delante" /></Link></li></ul>}{!prep&&seccion===2&&<p className="suave">El botón «?» de cada pantalla te la explica en el momento.</p>}
         {!prep&&seccion===1&&demo&&<p>Cuenta de demostración. La gestión de contraseña y datos está disponible al iniciar sesión.</p>}
-        {!prep&&<ul className="lista" aria-label="Mi asesoría"><li><Link className="fila-boton baja" href="/mensajes"><b className="crece">Mensajes con tu preparador</b><Trazo n="delante" /></Link></li><li><Link className="fila-boton baja" href="/revision/cambios"><b className="crece">Qué ha cambiado en tu plan</b><Trazo n="delante" /></Link></li></ul>}
+        {!prep&&<ul className="lista" aria-label="Mi asesoría"><li><Link className="fila-boton baja" href="/mensajes"><b className="crece">Mensajes con tu preparador</b><Trazo n="delante" /></Link></li><li><Link className="fila-boton baja" href="/revision/cambios"><b className="crece">Qué ha cambiado en tu plan</b><Trazo n="delante" /></Link></li><li><Link className="fila-boton baja" href="/dispositivos"><b className="crece">Salud y dispositivos</b><Trazo n="delante" /></Link></li></ul>}
         {!prep && <Segmento nombre="Apartados del perfil" v={String(seccion) as '0' | '1' | '2'} op={[['0', 'Preferencias'], ['1', 'Cuenta'], ['2', 'Ayuda']]} alCambiar={(v) => elegirSeccion(+v)} />}
         {!prep && seccion === 0 && <ComoLoVes />}
         {(prep||seccion===0)&&<><section className="pila"><h2>Aspecto</h2><Segmento nombre="Aspecto" v={pref.tema} op={TEMAS} alCambiar={(tema) => ponerPref({ tema })} />{pref.tema === 'auto' && <p className="suave chica">Sigue el modo claro u oscuro de tu móvil.</p>}</section>

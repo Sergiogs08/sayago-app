@@ -1,6 +1,7 @@
 import { Link } from 'wouter'
 import type { Expediente } from '../dominio/analisis.ts'
 import type { Almacen } from '../datos/almacen.ts'
+import { nativa } from '../salud/puente.ts'
 import { Trazo } from '../ui/iconos.tsx'
 import { useSujeto } from '../ui/contexto.tsx'
 
@@ -11,6 +12,7 @@ export function pasosPrimeros(d: Almacen, x: Expediente) {
     { t: 'Responde el cuestionario', q: x.inicial && !x.inicial.enviada ? 'Lo tienes a medias. Sigue donde lo dejaste.' : 'Nueve preguntas. De aquí sale tu plan.', ir: ir('/cuestionario'), hecho: !!x.inicial?.enviada },
     { t: 'Toma tus medidas de partida', q: 'Con una cinta y, si quieres, tres fotos. Verás cuánto cambias.', ir: ir('/medidas/nueva'), hecho: x.medidas.length > 0 },
     { t: 'Anota tu peso', q: 'En ayunas, al levantarte. Es solo un número.', ir: '#peso-hoy', hecho: x.dias.some((q) => q.peso) },
+    ...(nativa() || x.conexiones.length ? [{ t: 'Conecta tu móvil', q: 'Rellena por ti los pasos, el peso y el sueño. Es opcional.', ir: '/dispositivos', hecho: x.conexiones.length > 0 }] : []),
     { t: 'Preséntate a tu preparador', q: 'Un mensaje o una nota de voz con tus dudas.', ir: '/mensajes', hecho: d.charla(x.id).some((m) => m.autorId === d.usuario.id) },
   ]
 }

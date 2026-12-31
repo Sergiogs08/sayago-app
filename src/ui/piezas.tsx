@@ -1,3 +1,4 @@
+import { nativa } from '../salud/puente.ts'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { num } from '../dominio/fechas.ts'
 import { leeNumero } from '../dominio/numero.ts'
@@ -114,7 +115,14 @@ export function Fecha({ etiqueta, v, min, max, alCambiar }: { etiqueta: string; 
 }
 
 export interface Punto { id: string; fecha: string; v: number; texto: string }
+async function comparteArchivo(nombre: string, texto: string) {
+  const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]), { uri } = await Filesystem.writeFile({ path: nombre, data: texto, directory: Directory.Cache, encoding: Encoding.UTF8 })
+  // lleva datos de salud: no se queda en el móvil después de compartirlo
+  try { await Share.share({ title: nombre, files: [uri] }) } finally { await Filesystem.deleteFile({ path: nombre, directory: Directory.Cache }).catch(() => {}) }
+}
 export function descargar(nombre: string, datos: unknown, /** con tipo, `datos` ya es el texto del archivo */ tipo?: string) {
+  // dentro de la app de las tiendas no hay descargas: se guarda un momento y se abre la hoja de compartir
+  if (nativa()) return void comparteArchivo(nombre, tipo ? String(datos) : JSON.stringify(datos, null, 1)).catch(() => {})
   const u = URL.createObjectURL(new Blob([tipo ? String(datos) : JSON.stringify(datos, null, 1)], { type: tipo ?? 'application/json' }))
   Object.assign(document.createElement('a'), { href: u, download: nombre }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000)
 }

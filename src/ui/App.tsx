@@ -6,6 +6,7 @@ import { Guia } from './Guia.tsx'
 import { createPortal } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Premio } from '../progreso/Gloria.tsx'
+import { nativa } from '../salud/puente.ts'
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter'
 import { Almacen, fijarAlmacen, useDatos, type Modo } from '../datos/almacen.ts'
 import { ATLETA_DEMO, HIBRIDO, PREPARADOR } from '../datos/demo-ids.ts'
@@ -44,6 +45,7 @@ import { MiDia } from '../atleta/MiDia.tsx'
 import { Progreso } from '../atleta/Progreso.tsx'
 import { Revision } from '../atleta/Revision.tsx'
 
+const Dispositivos = lazy(() => import('../atleta/Dispositivos.tsx').then((m) => ({ default: m.Dispositivos })))
 const Gloria = lazy(() => import('../progreso/Gloria.tsx').then((m) => ({ default: m.Gloria })))
 const traeArena = () => import('../arena/ui/Arena.tsx'), Arena = lazy(traeArena)
 const traeCine = () => import('../estudio/Cine.tsx'), traeTecnica = () => import('../estudio/Tecnica.tsx')
@@ -110,10 +112,12 @@ function Raiz() {
     const real = almacen?.modo === 'servidor'
     localStorage.setItem('sayago-salida', '1'); localStorage.removeItem(ACCESO); await new Promise((ok) => setTimeout(ok, 80)) // las demás pestañas se cierran antes de vaciar
     if (real && vaciar) await comoMucho(3000, almacen.vaciar()); else almacen?.cerrar()
-    if (real) { await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
+    if (real) { await comoMucho(2000, import('../salud/motor.ts').then((q) => q.duerme())); await comoMucho(4000, quitarAvisos()); await comoMucho(4000, cerrarSesion()); olvidarSesion() }
     if (vaciar) { olvidaVista(); sessionStorage.removeItem('sayago-tanda'); localStorage.removeItem('sayago-jornada'); dispatchEvent(new Event('sayago-releer')) }
     localStorage.removeItem('sayago-descanso'); localStorage.removeItem('sayago-crono'); for (const k of Object.keys(localStorage)) if (k.startsWith('sayago-arena:')) localStorage.removeItem(k); fijarAlmacen(null); ponAlmacen(null); ir('/', { replace: true }); saliendo.current = false
   }, [almacen, ir])
+  // en la app del móvil, lo de Apple Salud o Health Connect se pone al día al abrirla; en la web no se descarga nada de esto
+  useEffect(() => { if (almacen?.usuario.rol !== 'atleta' || !(nativa() || (__DEMO__ && '__movilPrueba' in globalThis))) return; let m: { para: () => void } | undefined, vivo = true; void import('../salud/uso.ts').then((q) => { if (vivo) m = q.motorDe(almacen) }); return () => { vivo = false; m?.para() } }, [almacen])
   // si se sale o se cambia de cuenta en otra pestaña, esta no se queda con los datos de antes
   useEffect(() => {
     if (!almacen) return
@@ -220,6 +224,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
               <Route path="/tecnica/:que?">{(p) => <Suspense fallback={<Abriendo />}><Tecnica que={p.que} /></Suspense>}</Route>
               <Route path="/correccion/:id">{(p) => <Suspense fallback={<Abriendo />}><Tecnica que={'ver-' + p.id} /></Suspense>}</Route>
               <Route path="/cine/:id?">{(p) => p.id ? <Suspense fallback={<Abriendo />}><PaginaCine id={p.id} /></Suspense> : <Redirect to="/revision" replace />}</Route>
+              <Route path="/dispositivos"><Suspense fallback={<Abriendo />}><Dispositivos /></Suspense></Route>
               <Route path="/permiso">{d.tecnica(yo) ? <Redirect to={new URLSearchParams(location.search).get('para') === 'tecnica' ? '/tecnica' : '/dia'} replace /> : <Consentimiento ampliar />}</Route>
               <Route path="/progreso/:que?">{(p) => <Progreso que={p.que} />}</Route>
               <Route path="/revision/:que?">{(p) => <Revision que={p.que} />}</Route>

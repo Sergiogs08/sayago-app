@@ -1,3 +1,5 @@
+import { FUENTES, saludDe, type DiaCon } from '../dominio/salud.ts'
+import { Origen } from '../ui/Movil.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { mediaMovil, pesos, signo } from '../dominio/analisis.ts'
@@ -43,13 +45,23 @@ export function Peso({ fecha, listo }: { fecha: string; listo?: () => void }) {
   const ult = dd?.peso ?? pesos(x.dias.filter((q) => q.fecha < fecha)).at(-1)?.v ?? null, v = peso === undefined ? ult : peso, hecho = !!dd?.peso && (peso === undefined || peso === dd.peso), mover = (n: number) => { sonar('rueda'); pon((a) => Math.max(25, Math.min(350, Math.round(((a ?? ult ?? 70) + n * 0.1) * 100) / 100))) }
   // un dedo de más movería la media y el ritmo con el que se ajusta la dieta: se pregunta antes de guardarlo
   const guarda = (seguro = false) => { const q = seguro ? null : pesoDudoso(x.dias, fecha, v!); if (q !== null) return ponDuda(q); sonar('marca'); void guardarDia(d, x, fecha, { peso: v! }).then(() => { pon(undefined); listo?.() }) }
-  return <section className="peso-dia" aria-label={fecha === hoy() ? 'Peso de hoy' : 'Peso'}><header className="fila entre"><h2>{fecha === hoy() ? 'Peso de hoy' : 'Peso'}</h2>{hecho && <span className="pastilla bien">Anotado</span>}</header>
+  return <section className="peso-dia" aria-label={fecha === hoy() ? 'Peso de hoy' : 'Peso'}><header className="fila entre"><h2>{fecha === hoy() ? 'Peso de hoy' : 'Peso'}</h2><SegunMovil fecha={fecha} k="peso" />{hecho && <span className="pastilla bien">Anotado</span>}</header>
     <div className={'kg' + (peso === undefined && !dd?.peso ? ' tenue' : '')}><Mando nombre="Bajar peso" mover={() => mover(-1)} /><CifraGrande c="kg" nombre="Peso en kilos" foco={!dd?.peso} v={v} unidad="kg" alCambiar={pon} /><Mando mas nombre="Subir peso" mover={() => mover(1)} /></div>
     <Regla v={v ?? 70} paso={0.1} mover={mover} />
     <p className="antes num">{dd?.peso && m && md.length > 3 ? `Media de la semana, ${num(m.v)} kg${a ? ` (${signo(m.v - a.v)})` : ''}` : hecho ? 'Mañana, a la misma hora' : ult && !dd?.peso ? `Tu último peso, ${num(ult)} kg. Al levantarte, tras ir al baño` : 'Al levantarte, tras ir al baño'}</p>
     {!hecho && duda !== null && <div className="confirma" role="alert"><p><b>¿{num(v!, 2)} kg?</b> Tu peso de estos días ronda los {num(duda)} kg.</p><div className="fila"><button type="button" className="boton chico" onClick={() => { pon(undefined); document.querySelector<HTMLInputElement>('.peso-dia input')?.focus() }}>Corregir</button><button type="button" className="boton chico" data-son="no" onClick={() => guarda(true)}>Sí, guardar</button></div></div>}
     {!hecho && duda === null && <button type="button" className="boton principal lleno" data-son="no" disabled={!v || v < 25} onClick={() => guarda()}>{v ? `Guardar ${num(v, 2)} kg` : 'Escribe tu peso'}</button>}
     {peso === null && dd?.peso !== undefined && <button type="button" className="enlace" onClick={() => void guardarDia(d, x, fecha, { peso: null }).then(() => pon(undefined))}>Quitar el peso de {fecha === hoy() ? 'hoy' : 'ese día'}</button>}</section>
+}
+const MIDE = { pasos: 0, sueno: 1, peso: 1 } as const
+/** Lo que dice el móvil de ese dato: que lo ha puesto él, lo que lleva hoy, o que no coincide con lo apuntado. Lo escrito a mano no se cambia solo. */
+function SegunMovil({ fecha, k }: { fecha: string; k: 'pasos' | 'sueno' | 'peso' | 'cardio' }) {
+  const { d, x, soyPreparador } = useSujeto(), dd = x.dias.find((q) => q.fecha === fecha) as DiaCon | undefined, s = saludDe(x, fecha); if (dd?.de?.[k]) return <Origen dia={dd} k={k} />
+  if (!s || k === 'cardio' || s.v[k] === undefined) return null
+  const n = s.v[k]!, t = `${num(n, MIDE[k])}${k === 'sueno' ? ' h' : k === 'peso' ? ' kg' : ''}`
+  if (dd?.[k] === undefined && !s.completo) return <span className="origen"><Trazo n="movil" />{t} hasta ahora</span>
+  if (Math.abs((dd?.[k] ?? 0) - n) < (k === 'pasos' ? 50 : 0.1)) return null
+  return <span className="origen"><Trazo n="movil" />{FUENTES[s.de]}: {t}{!soyPreparador && <button type="button" className="enlace" data-son="no" onClick={() => void guardarDia(d, x, fecha, { [k]: n })}>Usar</button>}</span>
 }
 /** Una noche muy fuera de lo normal: se guarda tal cual y se pregunta. Hasta que se confirme no decide ninguna conclusión. */
 export function ConfirmaSueno({ dia, corrige }: { dia: Dia; corrige?: () => void }) {
@@ -67,7 +79,7 @@ export function Cifra({ fecha, k, titulo, ayuda, dec, max, paso, parte }: { fech
   const elige = (q: number | null) => { pon(q); pend.current = q; clearTimeout(h.current); h.current = window.setTimeout(() => alSalir.current(), 700) }
   const mover = (s: number) => { sonar('rueda'); elige(ver === null ? parte : Math.max(0, Math.min(max, Math.round((ver + s * paso) * 100) / 100))) }
   const dd = x.dias.find((q) => q.fecha === fecha), raro = k === 'sueno' && n === undefined && !!dd && v !== null && suenoRaro(v, x.dias.filter((q) => q.sueno !== undefined && q.fecha !== fecha).slice(-14).map((q) => q.sueno!)) && !confirmado(x, dd)
-  const caja = <section className="cifra-dia" data-vacia={ver === null || undefined}><label htmlFor={id}><h2>{titulo}</h2><span className="suave chica num">{ayuda}</span></label><div className="pozo"><button type="button" data-son="no" aria-label={`Bajar ${titulo.toLowerCase()}`} onClick={() => mover(-1)}><Trazo n="menos" /></button><Numero id={id} v={ver} alCambiar={elige} dec={dec} max={max} placeholder="–" enterKeyHint="done" data-foco={v === null ? '' : undefined} /><button type="button" data-son="no" aria-label={`Subir ${titulo.toLowerCase()}`} onClick={() => mover(1)}><Trazo n="mas" /></button></div></section>
+  const caja = <section className="cifra-dia" data-vacia={ver === null || undefined}><label htmlFor={id}><h2>{titulo}</h2><span className="suave chica num">{ayuda}</span>{k !== 'cardio' || dd ? <SegunMovil fecha={fecha} k={k} /> : null}</label><div className="pozo"><button type="button" data-son="no" aria-label={`Bajar ${titulo.toLowerCase()}`} onClick={() => mover(-1)}><Trazo n="menos" /></button><Numero id={id} v={ver} alCambiar={elige} dec={dec} max={max} placeholder="–" enterKeyHint="done" data-foco={v === null ? '' : undefined} /><button type="button" data-son="no" aria-label={`Subir ${titulo.toLowerCase()}`} onClick={() => mover(1)}><Trazo n="mas" /></button></div></section>
   return raro ? <>{caja}<ConfirmaSueno dia={dd!} /></> : caja
 }
 export const Pasos = ({ fecha }: { fecha: string }) => { const { x } = useSujeto(), m = x.ficha.pasos; return <Cifra fecha={fecha} k="pasos" paso={500} parte={m ?? x.dias.findLast((q) => q.pasos && q.fecha < fecha)?.pasos ?? 8000} titulo="Pasos" ayuda={m ? `Objetivo, ${num(m, 0)}` : 'Los que marque tu móvil o reloj'} dec={0} max={99999} /> }
