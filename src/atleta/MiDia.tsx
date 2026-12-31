@@ -59,9 +59,9 @@ function SegunMovil({ fecha, k }: { fecha: string; k: 'pasos' | 'sueno' | 'peso'
   const { d, x, soyPreparador } = useSujeto(), dd = x.dias.find((q) => q.fecha === fecha) as DiaCon | undefined, s = saludDe(x, fecha); if (dd?.de?.[k]) return <Origen dia={dd} k={k} />
   if (!s || k === 'cardio' || s.v[k] === undefined) return null
   const n = s.v[k]!, t = `${num(n, MIDE[k])}${k === 'sueno' ? ' h' : k === 'peso' ? ' kg' : ''}`
-  if (dd?.[k] === undefined && !s.completo) return <span className="origen"><Trazo n="movil" />{t} hasta ahora</span>
+  if (dd?.[k] === undefined && !s.completo) return <span className="segun-movil"><Trazo n="movil" />{t} hasta ahora</span>
   if (Math.abs((dd?.[k] ?? 0) - n) < (k === 'pasos' ? 50 : 0.1)) return null
-  return <span className="origen"><Trazo n="movil" />{FUENTES[s.de]}: {t}{!soyPreparador && <button type="button" className="enlace" data-son="no" onClick={() => void guardarDia(d, x, fecha, { [k]: n })}>Usar</button>}</span>
+  return <span className="segun-movil"><Trazo n="movil" />{FUENTES[s.de]}: {t}{!soyPreparador && <button type="button" className="enlace" data-son="no" onClick={() => void guardarDia(d, x, fecha, { [k]: n })}>Usar</button>}</span>
 }
 /** Una noche muy fuera de lo normal: se guarda tal cual y se pregunta. Hasta que se confirme no decide ninguna conclusión. */
 export function ConfirmaSueno({ dia, corrige }: { dia: Dia; corrige?: () => void }) {

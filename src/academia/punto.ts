@@ -14,6 +14,7 @@ export const NOVEDADES: Novedad[] = [
   { id: 'hoy-26', rol: 'atleta', f: '2026-12-30', t: 'Hoy, reordenado', q: 'Primero lo que te espera, después lo que se anota y tu semana.', leccion: 'hoy-lectura' },
   { id: 'comparar-26', rol: 'atleta', f: '2026-12-30', t: 'Compara dos etapas', q: 'Enfrenta dos periodos de la misma duración.', leccion: 'comparar-periodos' },
   { id: 'cambios-26', rol: 'atleta', f: '2026-12-30', t: 'Qué ha cambiado y por qué', q: 'Cada versión de tu plan, con el motivo.', leccion: 'cambios-plan' },
+  { id: 'movil-27', rol: 'preparador', f: '2026-12-31', t: 'Datos del móvil', q: 'Pasos, sueño y pulso de quien lo comparta, comparados con lo suyo.', leccion: 'datos-del-movil' },
   { id: 'decidir-27', rol: 'preparador', f: '2026-12-31', t: 'Decidir de una vez', q: 'El cambio, el mensaje y el seguimiento con una sola aprobación.', leccion: 'decidir-una-vez' },
   { id: 'reglas-27', rol: 'preparador', f: '2026-12-31', t: 'Tus reglas', q: 'Lo que fijas cuenta en cada propuesta, y los avisos quedan escritos.', leccion: 'tus-reglas' },
   { id: 'jornada-26', rol: 'preparador', f: '2026-12-31', t: 'Empezar jornada', q: 'Una cosa detrás de otra, con lo que hace falta para resolverla.', leccion: 'jornada' },

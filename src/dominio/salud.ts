@@ -15,7 +15,7 @@ export const METRICAS: readonly Metrica[] = [
   m('sueno', 'basico', 'Sueño', 'Saber si descansas lo suficiente para lo que entrenas.', 'h', 1, 0.2, 24, ['sueno', 'profundo', 'rem', 'ligero']),
   m('entrenos', 'basico', 'Entrenamientos', 'Contar el cardio que haces fuera de la app: duración, distancia y pulso medio.', '', 0, 0, 40),
   m('fcr', 'basico', 'Pulso en reposo', 'Compararlo con el tuyo de siempre para ver cómo recuperas.', 'lpm', 0, 25, 150),
-  m('distancia', 'basico', 'Distancia a pie', 'Completar los pasos cuando caminas o corres.', 'km', 2, 0.01, 300),
+  m('distancia', 'basico', 'Distancia', 'Completar los pasos cuando caminas o corres. En Android cuenta también la bici.', 'km', 2, 0.01, 300),
   m('activas', 'esfuerzo', 'Calorías activas', 'Ver si te mueves más o menos que otras semanas. Es una estimación.', 'kcal', 0, 1, 15000),
   m('basal', 'esfuerzo', 'Gasto en reposo', 'Contexto para tu dieta. Es una estimación del dispositivo.', 'kcal', 0, 300, 6000),
   m('hrv', 'esfuerzo', 'Variabilidad del pulso', 'Compararla con la tuya de siempre, medida igual.', 'ms', 0, 3, 400),

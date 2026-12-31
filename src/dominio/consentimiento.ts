@@ -38,11 +38,11 @@ export const VERSION_SALUD = '1'
 export const CONSENTIMIENTO_SALUD = {
   resumen: 'Tu móvil puede rellenar por ti los pasos, el peso, el sueño y lo demás que elijas. Es opcional: sin conectarlo, la app funciona igual.',
   puntos: [
-    ['Qué se lee', 'Solo lo que marques abajo. Se guarda un resumen por día, nunca lecturas sueltas ni dónde has estado. La app no escribe nada en Apple Salud ni en Health Connect.'],
+    ['Qué se lee', 'Solo lo que marques. Se guarda un resumen por día, nunca lecturas sueltas ni dónde has estado. La app no escribe nada en Apple Salud ni en Health Connect.'],
     ['Para qué', 'Para que no tengas que apuntarlo y para que tu plan se ajuste a lo que haces de verdad. No sirve para diagnosticar nada.'],
-    ['Quién lo ve', 'Tú. Tu preparador, solo si lo aceptas abajo. Nadie más: ni publicidad, ni terceros, ni servicios de inteligencia artificial.'],
+    ['Quién lo ve', 'Tú. Tu preparador, solo si lo aceptas. Nadie más: ni publicidad, ni terceros, ni servicios de inteligencia artificial.'],
     ['Durante cuánto', '13 meses, para poder comparar con el año anterior. Después se borra solo. Puedes borrarlo antes cuando quieras.'],
-    ['Si cambias de idea', 'Aquí mismo quitas un dato, dejas de compartirlo con tu preparador, desconectas el móvil o borras lo recogido.'],
+    ['Si cambias de idea', 'En Salud y dispositivos quitas un dato, dejas de compartirlo con tu preparador, desconectas el móvil o borras lo recogido.'],
   ],
   casilla: 'Acepto que SAYAGO lea de mi móvil los datos que he marcado para llevar mi asesoría.',
   compartir: 'Acepto que mi preparador vea estos datos.',

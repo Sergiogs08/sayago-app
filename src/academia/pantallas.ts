@@ -171,6 +171,9 @@ export const PANTALLAS: Pantalla[] = [
     ['css:.charla', 'La conversación con tu preparador. Solo la veis los dos.'], ['boton:Vídeo o foto', 'Adjunta un vídeo o una foto. Los vídeos de una serie es mejor mandarlos desde el entreno: van con su ejercicio.'],
     ['campo:Mensaje', 'Escribe aquí. Si sales a medias, el texto te espera.'], ['boton:Grabar nota de voz', 'Notas de voz de hasta tres minutos.'],
   ] },
+  { id: 'dispositivos', rol: 'atleta', t: 'Salud y dispositivos', ir: '/dispositivos', r: /^\/dispositivos$/, que: [
+    ['titulo:Salud y dispositivos', 'Tu móvil o tu reloj rellenan tu diario por ti. Solo lo que marques, y solo si quieres.'], ['titulo:Se conecta desde la app', 'La web no puede leer Apple Salud ni Health Connect. Hace falta la app instalada en el móvil.'], ['enlace:Tu día', 'Mientras tanto, o si no quieres conectarlo, se apunta aquí a mano.'],
+  ] },
   { id: 'ajustes', rol: 'atleta', t: 'Mi perfil', ir: '/ajustes', r: /^\/ajustes$/, que: [
     ['boton:Preferencias', 'Aspecto, fotos, animaciones, sonidos y calidad de los vídeos.'], ['boton:Cuenta', 'Contraseña, permisos, copia de tus datos y cierre de sesión.'], ['boton:Ayuda', 'Instalar la app, traer la última versión y resolver dudas.'],
     ['titulo:Cuánto quieres ver', 'Sencilla enseña lo que hay que hacer; completa añade cifras y análisis. Tu plan no cambia.'], ['titulo:Qué anotas en Hoy', 'Qué registros salen en Hoy y en qué orden.'], ['titulo:Accesos rápidos', 'Hasta cuatro atajos que salen en Hoy, debajo de tu entreno.'], ['titulo:Aspecto', 'Claro, oscuro o el que use tu móvil.'], ['titulo:Color de acento', 'El color del botón principal y de lo que ya has hecho.'], ['titulo:Efectos', 'Relieves, brillos y objetos en 3D. Quitarlos aligera la app.'], ['titulo:Calidad de los vídeos', 'Más calidad ocupa más datos al enviar. Para ver la técnica, normal es suficiente.'],

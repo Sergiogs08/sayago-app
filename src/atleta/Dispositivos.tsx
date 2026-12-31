@@ -14,7 +14,7 @@ const APP = { apple: 'Apple Salud', android: 'Health Connect' } as const
 /** Lo último que ha llegado de cada cosa, con su día y de qué aparato */
 function Ultimos({ salud, metricas }: { salud: Salud[]; metricas: string[] }) {
   const qs = metricas.flatMap((id) => { const m = metrica(id)!; if (id === 'entrenos') { const s = salud.findLast((q) => q.entrenos?.length), e = s?.entrenos?.at(-1); return e ? [{ id, t: 'Último entreno', v: num(e.min, 0), u: `min${e.km ? `, ${num(e.km, 1)} km` : ''}`, f: s!.fecha }] : [] } const k = m.trae[0]!, s = salud.findLast((q) => q.v[k] !== undefined); return s ? [{ id, t: m.t, v: num(s.v[k]!, m.dec), u: m.u, f: s.fecha }] : [] })
-  return <ul className="disp-ultimos">{qs.map((q) => <li key={q.id}><span className="suave chica">{q.t}</span><b>{q.v}{q.u && <small> {q.u}</small>}</b><p className="suave chica">{q.f === hoy() ? 'Hoy, hasta ahora' : corta(q.f)}</p></li>)}</ul>
+  return <ul className="disp-ultimos">{qs.map((q) => <li key={q.id}><span className="suave chica">{q.t}</span><b>{q.v}{q.u && <small> {q.u}</small>}</b><p className="suave chica">{q.f !== hoy() ? corta(q.f) : ['pasos', 'distancia', 'activas', 'basal', 'comida', 'agua'].includes(q.id) ? 'Hoy, hasta ahora' : 'Hoy'}</p></li>)}</ul>
 }
 /** Dato a dato, con su porqué a la vista. Nada viene marcado: marcarlo es aceptarlo. */
 function Elige({ v, pon }: { v: string[]; pon: (v: string[]) => void }) {

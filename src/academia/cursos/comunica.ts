@@ -104,6 +104,13 @@ export const COMUNICA: Curso = { id: 'comunicacion', t: 'Comunicación', s: 'Pre
 ] }
 
 export const AJUSTES: Curso = { id: 'configuracion', t: 'Configuración', s: 'Aspecto, avisos, instalación y cuenta.', rol: 'atleta', lecciones: [
+  { id: 'salud-dispositivos', t: 'Conectar tu móvil o tu reloj', s: 'Qué puede rellenar por ti y quién lo ve.', desde: '/ajustes', sale: ['/ajustes', '/dispositivos', '/dia'], claves: 'apple salud health connect reloj pulsera bascula pasos sueño peso conectar sincronizar permiso privacidad', pasos: [
+    { t: 'Entra en Salud y dispositivos.', en: 'enlace:Salud y dispositivos', haz: 'pulsa', hasta: 'titulo:Salud y dispositivos' },
+    { t: 'Se conecta desde la app instalada en tu móvil, no desde la web. Aquí te dice siempre qué puedes hacer en este dispositivo.', pq: 'Apple y Google solo dejan leer estos datos a una app instalada desde su tienda.', en: 'titulo:Se conecta desde la app' },
+    { t: 'Al conectarlo marcas dato a dato qué se lee. Nada viene marcado, y decides aparte si lo ve tu preparador.' },
+    { t: 'Has apuntado 4.000 pasos y tu reloj dice 9.000. ¿Con cuál se queda tu diario?', pregunta: { op: ['Con lo que he escrito yo', 'Con lo del reloj'], bien: 0, porque: 'El móvil solo rellena lo que está vacío. Verás los dos números y puedes cambiar al suyo con «Usar».' } },
+    { t: 'Un día no llevas el reloj. ¿Cuenta como cero pasos?', pregunta: { op: ['Sí', 'No, queda sin dato'], bien: 1, porque: 'Sin dato no es cero. No baja tus medias ni cuenta como fallo.' } },
+  ], criterio: 'Comparte solo lo que tu preparador vaya a usar. Pasos, peso y sueño bastan para casi todo.' },
   { id: 'cuanto-ver', t: 'Vista sencilla o completa', s: 'Elegir cuánto se enseña de entrada.', desde: '/ajustes', sale: ['/ajustes', '/hoy'], claves: 'vista sencilla completa simple menos cosas detalle calorias macros mucha informacion', pasos: [
     { t: 'La vista sencilla enseña lo que tienes que hacer. La completa añade cifras y análisis.', en: 'titulo:Cuánto quieres ver' },
     { t: 'Pasa a la completa.', en: 'boton:Completa', haz: 'pulsa' },

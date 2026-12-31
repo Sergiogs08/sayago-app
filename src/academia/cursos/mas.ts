@@ -246,6 +246,13 @@ export const MAS: Record<string, Leccion[]> = {
       { t: 'Cuándo volver a mirarlo. Ese día vuelve a tu lista, con lo que se ha medido.', en: 'campo:Volver a mirarlo' },
       { t: 'Aquí dice qué se va a publicar exactamente. Apruébalo.', pq: 'Entra todo o no entra nada. Si te llega algo suyo mientras decides, no se publica y te lo dice.', en: 'boton:Aprobar', haz: 'pulsa' },
     ], criterio: 'Un cambio cada vez es más fácil de valorar. Junta dos solo cuando tocan cosas distintas.', error: 'Aprobar sin leer qué cambia: la línea de encima del botón lo resume.' },
+    { id: 'datos-del-movil', t: 'Leer los datos del móvil', s: 'Qué dicen los pasos, el sueño y el pulso, y qué no.', desde: '/equipo/a11/decidir', sale: ['/equipo/a11/decidir'], claves: 'apple salud health connect reloj pasos sueño pulso hrv variabilidad movil sincronizacion sin datos', pasos: [
+      { t: 'Si alguien conecta su móvil y lo comparte contigo, aquí debajo aparece «Su móvil»: las medias de 7, 14 y 28 días junto a su franja de siempre.', en: 'boton:Dos, cuatro y ocho semanas' },
+      { t: 'Sus pasos, su peso y su sueño cuentan ya en todo lo demás: las medias, la revisión y las propuestas. Lo que apunta a mano manda siempre.' },
+      { t: 'Avisa cuando algo dura: cinco de siete días fuera de lo suyo. Una mala noche no avisa.', pq: 'Se compara a cada persona consigo misma, sin cifras generales.' },
+      { t: 'La variabilidad del pulso baja al cambiar de iPhone a Android. ¿Qué ha pasado?', pregunta: { op: ['Está peor recuperado', 'La miden de otra forma'], bien: 1, porque: 'iPhone usa SDNN y Android, RMSSD. Son números distintos, y la app no los mezcla.' } },
+      { t: 'Faltan tres días de pasos. ¿Ha incumplido?', pregunta: { op: ['Sí', 'No se sabe'], bien: 1, porque: 'Puede no haber llevado el móvil. En el Radar, el filtro «Sin datos del móvil» te enseña a quién se le ha cortado.' } },
+    ], criterio: 'Úsalo para preguntar mejor, no para decidir solo. Un reloj estima; quien decide eres tú.', error: 'Cambiar la dieta por las calorías que marca el reloj: son una estimación, y suele pasarse.' },
     { id: 'tus-reglas', t: 'Poner tus reglas', s: 'Que las propuestas respeten tu criterio.', desde: '/planificar/reglas', sale: ['/planificar/reglas'], claves: 'reglas criterio preferencias tope minimo calorias proteina saludo cierre estilo aprender', pasos: [
       { t: 'Lo que fijes aquí cuenta en todas las propuestas. Añade una.', en: 'boton:Añadir una regla', haz: 'pulsa', hasta: 'campo:Qué quieres fijar' },
       { t: 'Por ejemplo, cuánto se mueven las calorías como mucho en cada cambio.', en: 'campo:Qué quieres fijar' },

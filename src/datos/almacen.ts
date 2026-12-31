@@ -292,7 +292,7 @@ export class Almacen {
   /** Deja de leerse; lo recogido sigue como estaba. Con `borrar` se retira el permiso y desaparece todo, aquí, en el servidor y en los dispositivos de su preparador. */
   async retirarSalud(borrar: boolean) {
     const x = this.expediente(this.usuario.id); if (this.modo === 'servidor') await llamar('salud_retirar', { borrar })
-    else { for (const c of x?.conexiones ?? []) if (borrar) await this.borrar('conexion', c.id); else if (c.estado === 'activa') { const { id, ...q } = c; await this.guardar('conexion', id, this.usuario.id, { ...q, estado: 'quitada' }) } if (borrar) for (const s of x?.salud ?? []) await this.borrar('salud', s.id); if (borrar) await this.ponerPermisoSalud(this.usuario.id, null) }
+    else { /* los datos primero: mientras quede algo, la pantalla no dice que ya está */ if (borrar) for (const s of x?.salud ?? []) await this.borrar('salud', s.id); for (const c of x?.conexiones ?? []) if (borrar) await this.borrar('conexion', c.id); else if (c.estado === 'activa') { const { id, ...q } = c; await this.guardar('conexion', id, this.usuario.id, { ...q, estado: 'quitada' }) } if (borrar) await this.ponerPermisoSalud(this.usuario.id, null) }
     if (this.modo === 'servidor') await this.sincronizar()
   }
   private async ponerPermisoSalud(id: string, salud: PermisoSalud | null) { this.clientes = [...this.clientes.filter((c) => c.id !== id), { ...(this.clientes.find((c) => c.id === id) ?? { id, nombre: this.usuario.nombre, consiente: true }), salud }]; const t = this.db.transaction('meta', 'readwrite'); t.objectStore('meta').put(this.clientes, 'clientes'); await hecho(t); this.emitir() }
