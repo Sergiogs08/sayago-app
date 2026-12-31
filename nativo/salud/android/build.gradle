@@ -16,6 +16,7 @@ kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
 repositories { google(); mavenCentral() }
 dependencies {
     implementation project(':capacitor-android')
+    implementation "androidx.appcompat:appcompat:${rootProject.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.8.0'}"
     implementation 'androidx.health.connect:connect-client:1.1.0'
     implementation 'androidx.work:work-runtime-ktx:2.10.5'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
