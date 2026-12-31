@@ -3,6 +3,7 @@
 import { execSync, spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
+import { decidir } from './comun.mjs'
 import pg from 'pg'
 process.env.TZ = 'Europe/Madrid' // el mismo reloj que los navegadores: de noche, el día no coincide con el de UTC
 const { chromium } = createRequire('/')('playwright'), WC = +(process.argv[2] ?? 1440), WA = +(process.argv[3] ?? 390), PUERTO = 5200 + (WC % 100), FOTOS = process.env.FOTOS
@@ -82,7 +83,9 @@ try {
   await pest('Entreno', 'Sesiones'); await c.p.getByText('esfuerzo 7').waitFor(); await c.p.locator('.fila-boton').filter({ hasText: 'esfuerzo 7' }).click(); await c.p.getByText('40 × 8').waitFor(); paso('serie guardada sin conexión y enviada al volver')
   // Conversación privada en tiempo real
   await ir(c, 'Radar'); await a.p.getByRole('link', { name: 'Mensajes' }).click(); await a.p.getByRole('textbox', { name: 'Mensaje' }).fill('¿Subo peso la semana que viene?'); await a.p.getByRole('button', { name: 'Enviar' }).click(); await espera(c, 'Mensaje sin leer'); await c.foto('pendiente'); await atiende(c, 'Mensaje sin leer')
-  await a.p.getByText(/leído/).waitFor(); await c.p.getByRole('textbox', { name: 'Mensaje' }).fill('Sí, 2,5 kg.'); await c.p.getByRole('button', { name: 'Enviar' }).click(); await a.p.getByText('Sí, 2,5 kg.').waitFor(); await a.foto('chat'); await ir(c, 'Radar'); await c.p.waitForTimeout(300); assert.equal(await cuantas(c, 'Mensaje sin leer'), 0)
+  // se contesta donde se decide: su pregunta está delante, y al aprobar queda leída y contestada a la vez
+  { const D = decidir(c.p.locator('.tanda-una')); await D.listo(); await D.de.getByText('¿Subo peso la semana que viene?').first().waitFor(); assert.equal(await a.p.getByText(/, leído/).count(), 0); await D.caja.fill('Sí, 2,5 kg.'); if (await D.de.locator('.decide-pide .marcar').count()) await D.de.locator('.decide-pide .marcar').click(); await D.aprueba.click() }
+  await a.p.getByText(/, leído/).waitFor(); await a.p.getByText('Sí, 2,5 kg.').waitFor(); assert.equal(await a.p.getByText('Sí, 2,5 kg.').count(), 1); await a.foto('chat'); await ir(c, 'Radar'); await c.p.waitForTimeout(300); assert.equal(await cuantas(c, 'Mensaje sin leer'), 0)
   assert.ok(!(await local(b)).includes('Subo peso')); await b.p.goto(U + 'mensajes'); await b.p.getByText('Todavía no hay mensajes').waitFor(); paso('conversación en tiempo real, leídos y privada')
   // Vídeo pedido en la rutina: se manda sin conexión, sale solo al volver y va a su expediente técnico; el preparador lo abre en el estudio y le consta como hecho
   const graba = async (q) => { await q.setInputFiles('tests/e2e/serie.webm'); await a.p.getByText('Deja solo la serie').waitFor(); await a.p.getByLabel('Comentario, si quieres').fill('¿Bajo bien?') }, subidos = async () => (await bd.query("select 1 from storage.objects where bucket_id = 'tecnica' and name like $1 || '%'", [id])).rowCount
@@ -105,7 +108,8 @@ try {
   // Un dato que llega a mitad no puede borrar lo escrito
   await c.p.goto(`${U}equipo/${id}/mensajes`); await c.p.getByRole('textbox', { name: 'Mensaje' }).fill('Mándame la revisión cuando puedas.'); await c.p.getByRole('button', { name: 'Enviar' }).click(); await a.p.locator('.cabecera-app').getByRole('link', { name: /Mensajes.*1/ }).waitFor(); assert.equal(await a.p.getByLabel(/Molestias/).inputValue(), 'Rodilla al bajar')
   await a.p.getByRole('button', { name: 'Enviar revisión' }).click(); await a.p.getByText('Esperando respuesta').waitFor()
-  await ir(c, 'Radar'); await espera(c, 'Revisión con molestias'); assert.match(await c.p.locator('.pendientes li').first().innerText(), /Revisión con molestias/); await atiende(c, 'Revisión con molestias'); await c.p.getByLabel('Tu respuesta').fill('Baja más despacio y mándame un vídeo.'); await c.p.getByRole('button', { name: 'Responder revisión' }).click(); await a.p.getByText('Baja más despacio').waitFor()
+  await ir(c, 'Radar'); await espera(c, 'Revisión con molestias'); assert.match(await c.p.locator('.pendientes li').first().innerText(), /Revisión con molestias/); await atiende(c, 'Revisión con molestias'); { // con molestias no hay aprobación rápida ni nada escrito: hay que leerlo y marcarlo
+    const D = decidir(c.p.locator('.tanda-una')); await D.listo(); assert.ok(await D.frena(), 'con molestias se para'); assert.equal(await D.caja.inputValue(), ''); assert.ok(await D.aprueba.isDisabled()); await D.caja.fill('Baja más despacio y mándame un vídeo.'); assert.ok(await D.aprueba.isDisabled(), 'escribir no basta'); await D.de.locator('.decide-freno .marcar').click(); await D.aprueba.click() } await a.p.getByText('Baja más despacio').waitFor()
   await ir(c, 'Radar'); for (let i = 0; i < 40 && await cuantas(c, 'Revisión con molestias'); i++) await c.p.waitForTimeout(150); assert.equal(await cuantas(c, 'Revisión con molestias'), 0); paso('revisión enviada, primera por urgencia, respondida y fuera de la lista')
   // Vídeo propio del preparador: privado, y su cliente lo ve
   await c.p.goto(U + 'biblioteca'); await c.p.getByRole('searchbox').fill('press banca'); await c.p.getByRole('button', { name: 'Ver ejecución de Press banca', exact: true }).first().click(); await c.p.locator('input[type=file]').setInputFiles('tests/e2e/serie.webm'); await c.p.getByText('Vídeo guardado.').waitFor()
