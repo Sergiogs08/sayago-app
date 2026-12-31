@@ -38,7 +38,7 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
     }
     const med = x.medidas.filter((m) => !x.aplazadas.some((q) => q.clave === 'med:' + m.fecha)).at(-1)
     if (med) { const nf = Object.keys(med.fotos).length, k = Object.keys(med.v).length; add('medidas', med.fecha, 46, 'Medidas nuevas', `${k} ${k === 1 ? 'medida' : 'medidas'}${nf ? ` y ${nf} ${nf === 1 ? 'foto' : 'fotos'}` : ''} del ${corta(med.fecha)}.`, '/seguimiento/medidas') }
-    if (x.inicial?.enviada && !x.aplazadas.some((q) => q.clave === 'inicial:' + x.inicial!.enviada)) add('cuestionario', x.inicial.enviada, 72, 'Cuestionario respondido', x.inicial.meta ? `«${x.inicial.meta.slice(0, 90)}»` : 'Ya puedes preparar su plan.', '')
+    if (x.inicial?.enviada && !x.aplazadas.some((q) => q.clave === 'inicial:' + x.inicial!.enviada)) add('cuestionario', x.inicial.enviada, 72, 'Cuestionario respondido', x.inicial.meta ? `«${x.inicial.meta.slice(0, 90)}»` : 'Ya puedes preparar su plan.', '/alta')
     // Técnica: primero lo que cierra un ciclo, después lo nuevo
     if (x.tomas?.length || x.correcciones?.length || x.cines?.length) {
       for (const c of x.correcciones) {
@@ -76,7 +76,7 @@ export function pendientes(xs: Expediente[], charla: (atletaId: string) => Mensa
       else if (vence) add('caduca', act!.id, corre, `${tipo === 'rutina' ? 'Rutina' : 'Dieta'} ${queda < 0 ? 'caducada' : 'a punto de caducar'}`, queda < 0 ? `Terminó el ${corta(act!.hasta!)}.` : queda === 0 ? 'Termina hoy.' : `Le ${queda === 1 ? 'queda' : 'quedan'} ${dias(queda)}, hasta el ${corta(act!.hasta!)}.`, `/${tipo}`)
     }
     // Una persona sin plan es una sola cosa que hacer, no una por plan. Con el cuestionario por leer, eso va antes; sin cuestionario no se le puede preparar nada, así que no corre tanta prisa.
-    if (faltan.length && !leer) { const ya = x.inicial?.enviada, lleva = Math.max(0, diasEntre(ya ? iso(new Date(ya)) : x.ficha.alta, ref)); add('sin-plan', faltan.length > 1 ? 'plan' : faltan[0]!, ya ? 78 + Math.min(14, lleva * 2) : 52 + Math.min(20, lleva * 2), `Sin ${faltan.join(' ni ')}`, `Cliente desde ${hace(x.ficha.alta, ref)}. ${ya ? 'Ya ha respondido el cuestionario.' : 'Todavía no ha respondido el cuestionario.'}`, `/${faltan[0]}`) }
+    if (faltan.length && !leer) { const ya = x.inicial?.enviada, lleva = Math.max(0, diasEntre(ya ? iso(new Date(ya)) : x.ficha.alta, ref)); add('sin-plan', faltan.length > 1 ? 'plan' : faltan[0]!, ya ? 78 + Math.min(14, lleva * 2) : 52 + Math.min(20, lleva * 2), `Sin ${faltan.join(' ni ')}`, `Cliente desde ${hace(x.ficha.alta, ref)}. ${ya ? 'Ya ha respondido el cuestionario.' : 'Todavía no ha respondido el cuestionario.'}`, ya ? '/alta' : `/${faltan[0]}`) }
     // quien entrena más de un deporte: lo que dicen su carga y sus marcas. Como mucho dos, las que más pesan
     if (esMulti(x) || conPruebas(x)) for (const a of avisosCarga(x, ref).filter((q) => q.peso >= 55 && !vista(`rad:carga:${q.id}`.slice(0, 80))).slice(0, 2)) add('carga', a.id, a.peso, a.t, a.q, `/${a.ir}`)
     // Solo cuenta si ya tiene algo que registrar. Al escribirle se da por atendido durante tres días.

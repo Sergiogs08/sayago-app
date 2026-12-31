@@ -227,6 +227,9 @@ export function datosDemo(ref = hoy(), /** con la persona que prepara oposicione
     }
     if (p.id === 'a02') { valida('tec:sentadilla', 21, 'Profundidad estable en las cuatro series.'); lee('rir') }
   })
+  // Un alta reciente: ha respondido el cuestionario y todavía no tiene plan
+  poner('atleta', 'a13', 'a13', { nombre: 'Olga Marín', nivel: 'principiante', fase: 'mantenimiento', objetivo: '', alta: sumar(ref, -3), ritmo: [-0.3, 0.3], volumen: {}, activo: true }, ts(sumar(ref, -3), 10), PREPARADOR)
+  poner('inicial', 'a13:inicial', 'a13', { busca: 'ganar', meta: 'Ganar fuerza y mejorar la espalda y el glúteo.', experiencia: 'de1a3', dias: [1, 2, 4, 5], minutos: 60, lugar: 'gimnasio', prioridades: ['espalda', 'gluteo'], gusta: 'Hip thrust', evita: 'Burpees', lesiones: 'A veces me molesta la rodilla izquierda al bajar mucho', comidas: 4, horario: 'tarde', alergias: 'Lactosa', noCome: 'Coliflor', trabajo: 'sentado', sueno: 7, alturaCm: 165, nacimiento: 1995, sexo: 'mujer', peso: 61.5, enviada: new Date(ts(sumar(ref, -1), 19)).toISOString() }, ts(sumar(ref, -1), 19), 'a13')
   estudioDemo(ref, ts, poner); cineDemo(ref, ts, poner, out)
   if (conHibrido) out.push(...hibrido(ref))
   return { registros: out, mensajes }

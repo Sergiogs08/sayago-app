@@ -16,7 +16,7 @@ type Seccion = { nombre: string; /** qué botón de la barra se enciende */ de: 
 const ENTRENO: Seccion = { nombre: 'Apartados de Entreno', de: '/entreno', op: [{ ir: '/entreno', t: 'Rutina' }, { ir: '/progreso/historial', t: 'Sesiones' }, { ir: '/tecnica', t: 'Técnica' }] }
 const NUTRICION: Seccion = { nombre: 'Apartados de Nutrición', de: '/dieta', op: [{ ir: '/dieta', t: 'Comidas' }, { ir: '/dieta/semana', t: 'Semana' }, { ir: '/dieta/compra', t: 'Compra' }] }
 const PROGRESO: Seccion = { nombre: 'Apartados de Progreso', de: '/seguimiento', op: [{ ir: '/seguimiento', t: 'Resumen' }, { ir: '/progreso/peso', t: 'Cuerpo' }, { ir: '/progreso', t: 'Fuerza' }, { ir: '/revision', t: 'Revisión' }] }
-const PLANIFICAR: Seccion = { nombre: 'Apartados de Planificar', de: '/planificar', op: [{ ir: '/planificar', t: 'Calendario' }, { ir: '/biblioteca', t: 'Biblioteca' }, { ir: '/equipo/nutricion', t: 'Nutrición' }, { ir: '/planificar/intervenciones', t: 'Cambios' }, { ir: '/planificar/reglas', t: 'Reglas' }, { ir: '/estudio', t: 'Estudio', movil: true }] }
+const PLANIFICAR: Seccion = { nombre: 'Apartados de Planificar', de: '/planificar', op: [{ ir: '/planificar', t: 'Calendario' }, { ir: '/biblioteca', t: 'Biblioteca' }, { ir: '/equipo/nutricion', t: 'Nutrición' }, { ir: '/planificar/intervenciones', t: 'Cambios' }, { ir: '/planificar/reglas', t: 'Reglas' }] }
 /** Quien se prepara para algo más que el gimnasio ve también sus pruebas y su carga, dentro de Progreso */
 function suyas(ruta: string, mas: { pruebas?: boolean; multi?: boolean }): (Seccion & { v: string }) | null {
   if (!mas.pruebas && !mas.multi && !/^\/(pruebas|carga|rendimiento)(\/|$)/.test(ruta)) return null

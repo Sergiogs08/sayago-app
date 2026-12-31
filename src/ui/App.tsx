@@ -161,7 +161,7 @@ const ATLETA: Destino[] = [['/hoy','Hoy','hoy'],['/entreno','Entreno','entreno']
 function activa(ruta: string, r: string, prep: boolean) {
   if (!prep && /^\/(pruebas|carga|rendimiento)(\/|$)/.test(ruta)) return r === '/seguimiento'
   if (/^\/sesion(\/|$)/.test(ruta)) return r === '/hoy'
-  const v = vistasDe(ruta, prep); if (v) return r === (ruta === '/estudio' && innerWidth >= 900 ? ruta : v.de)
+  const v = vistasDe(ruta, prep); if (v) return r === v.de
   if (/^\/equipo\/[^/]+\/estudio/.test(ruta)) return r === '/estudio'
   if (ruta === '/equipo/jornada' || ruta === '/equipo/revisar') return r === '/equipo'
   if (ruta.startsWith('/equipo/')) return r === '/clientes'
@@ -235,7 +235,7 @@ function Dentro({ almacen, salir }: { almacen: Almacen; salir: (v?: boolean) => 
             </Switch>
           </Sujeto>
         )}</Red>
-        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA.filter(([r]) => !suyo || (r === '/dieta' ? conModulo(suyo.ficha, 'nutricion') || !!suyo.dieta : r === '/arena' ? conModulo(suyo.ficha, 'arena') : r === '/entreno' ? conModulo(suyo.ficha, 'gimnasio') || !!suyo.rutina : true))).map(([r, t, i]) => <Link key={r} href={r} className={r === '/estudio' ? 'solo-ancho' : undefined} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
+        {!enMarcha && <nav className="nav" aria-label="Secciones" ref={riel}><i className="corre" aria-hidden="true" />{(prep ? PREP : ATLETA.filter(([r]) => !suyo || (r === '/dieta' ? conModulo(suyo.ficha, 'nutricion') || !!suyo.dieta : r === '/arena' ? conModulo(suyo.ficha, 'arena') : r === '/entreno' ? conModulo(suyo.ficha, 'gimnasio') || !!suyo.rutina : true))).map(([r, t, i]) => <Link key={r} href={r} aria-current={activa(ruta, r, prep) ? 'page' : undefined}><Icono n={i} />{t}{prep && r === '/equipo' && esperan > 0 && <b className="cuenta" aria-label={esperan === 1 ? 'Te espera una persona' : `Te esperan ${esperan} personas`}>{esperan}</b>}{prep && i === 'mensajes' && sin > 0 && <b className="cuenta" aria-label={`${sin} sin leer`}>{sin}</b>}</Link>)}</nav>}
         {premios.length > 0 && <Suspense fallback={null}><Gloria ps={premios} cerrar={() => celebrar([])} /></Suspense>}
         {aviso ? <Flota {...aviso} cerrar={() => ponAviso(null)} /> : nueva && !enMarcha && <Flota abajo t="Hay una versión nueva de SAYAGO." a={{ texto: 'Actualizar', hacer: nueva }} cerrar={() => ponNueva(null)} />}
       </div>

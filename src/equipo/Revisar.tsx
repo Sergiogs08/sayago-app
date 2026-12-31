@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
 import { signo } from '../dominio/analisis.ts'
+import { decisiones } from '../dominio/decisiones.ts'
 import { balance } from '../dominio/balance.ts'
 import { corta, hoy, num, sumar } from '../dominio/fechas.ts'
 import { resumenMensaje } from '../dominio/envios.ts'
@@ -60,6 +61,13 @@ export function Revisar() {
   </div></Lamina>
 }
 
+/** Lo que ha pasado entre la revisión anterior y esta: qué se decidió, qué plan cambió y qué se midió. Solo hechos registrados. */
+function Desde({ previo, semana }: { previo: ReturnType<typeof useSujeto>['x']['revisiones'][number] | undefined; semana: string }) {
+  const { x } = useSujeto(); if (!previo) return <p className="suave chica">Es su primera revisión: todavía no hay con qué comparar.</p>
+  const hasta = sumar(semana, 13), q = decisiones(x.notas).filter((z) => z.semana >= previo.semana && z.semana < semana).sort((a, b) => b.semana.localeCompare(a.semana))[0], ps = x.planes.filter((p) => p.aprobado && p.version > 1 && p.aprobado.slice(0, 10) > sumar(previo.semana, 6) && p.aprobado.slice(0, 10) <= hasta), ms = x.medidas.filter((m) => m.fecha > sumar(previo.semana, 7) && m.fecha <= sumar(semana, 7)).length
+  const cs = [q && `Decidiste ${q.accion.toLowerCase()}: ${q.motivo.split('. ')[0]!.replace(/\.$/, '')}`, ...ps.map((p) => `${p.tipo === 'rutina' ? 'Rutina' : 'Dieta'} nueva, versión ${p.version}, desde el ${corta(p.aprobado!.slice(0, 10))}${p.cambios?.length ? `: ${p.cambios.slice(0, 2).join('; ').replace(/\.$/, '')}` : ''}`), ms ? `${ms === 1 ? 'Un control' : `${ms} controles`} de medidas` : ''].filter(Boolean)
+  return <section className="desde-anterior"><h3>Desde la revisión del {corta(previo.semana)}</h3>{cs.length ? <ul>{cs.map((c) => <li key={c as string}>{c}.</li>)}</ul> : <p className="suave chica">No cambiaste nada del plan. Las cifras de arriba se comparan con la semana anterior.</p>}</section>
+}
 /** Una revisión en una sola pantalla: qué pasa, en qué se apoya y qué contestarle */
 export function Una({ r, p, hecho, luego, ultima, posponer, pie }: { /** en la jornada, sus propias salidas */ pie?: React.ReactNode; r: ReturnType<typeof useSujeto>['x']['revisiones'][number]; p: Previa; hecho: () => void; luego: () => void; posponer: () => void; ultima: boolean }) {
   const { x, base } = useSujeto(), { c, sin } = useCaso(r), a = balance(x, r.semana), b = balance(x, sumar(r.semana, -7)), previo = x.revisiones.filter((q) => q.semana < r.semana).at(-1), nuevas = x.medidas.filter((m) => m.fecha >= r.semana && m.fecha <= sumar(r.semana, 7))
@@ -75,6 +83,7 @@ export function Una({ r, p, hecho, luego, ultima, posponer, pie }: { /** en la j
     <SinLeer ms={sin} />
     <dl className="tanda-cifras">{cifras.map(([t, v, z]) => <div key={t}><dt>{t}</dt><dd className="num">{v ? <><b>{v}</b>{z && <span className="suave chica">{z}</span>}</> : <span className="suave chica">Sin datos</span>}</dd></div>)}</dl>
     <p className="tanda-siente chica">{PREGUNTAS.map(([k, t]) => { const q = previo?.[k]; return <span key={k}>{t} <b className="num">{r[k]}</b>{q !== undefined && q !== r[k] && <span className="suave"> antes {q}</span>}</span> })}{a.pasos !== null && <span>Pasos <b className="num">{num(a.pasos, 0)}</b>{b.pasos !== null && Math.abs(a.pasos - b.pasos) >= 500 && <span className="suave"> antes {num(b.pasos, 0)}</span>}</span>}</p>
+    <Desde previo={previo} semana={r.semana} />
     <Fondo />
     <Memoria breve />
     <section><h3>De dónde viene</h3><Antecedentes />{nuevas.length > 0 && <p className="chica"><Link href={`${base}/seguimiento/medidas`}>{nuevas.some((m) => Object.keys(m.fotos).length) ? 'Medidas y fotos' : 'Medidas'} del {nuevas.map((m) => corta(m.fecha)).join(' y ')}</Link></p>}</section>

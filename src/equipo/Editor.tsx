@@ -11,7 +11,7 @@ import {Lote} from './Lote.tsx'
 import {SemanaDieta} from './Planificacion.tsx'
 import {mapa} from './planificacion.ts'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'wouter'
+import { Link, useLocation } from 'wouter'
 import { nuevoId } from '../datos/almacen.ts'
 import { descarga, dietaDe, diferencias, macros, macrosDia, nivelVolumen, volumenPrevisto } from '../dominio/analisis.ts'
 import { FotoEj } from '../ui/FotoEj.tsx'
@@ -53,11 +53,13 @@ export function EditorPlan({ tipo }: { tipo: Tipo }) {
 
 /** Lo que ve ahora el atleta. Modificarlo crea un borrador: lo aprobado nunca se edita. */
 function Vigente({ tipo }: { tipo: Tipo }) {
+  const [, ir] = useLocation()
   const { d, x, base } = useSujeto(), act = tipo === 'rutina' ? x.siguiente ?? x.rutina : x.dieta, [copia, ponC] = useState(false), [hoja, ponHoja] = useState(false), [todo, ponTodo] = useState(false), [menu, ponMenu] = useState(false), rut = tipo === 'rutina' && act ? act.contenido as Rutina : null, aqui = rut ? semanaBloque(rut, hoy()) : null, [k, ponK] = useState(aqui?.k ?? 0), n1 = x.ficha.nombre.split(' ')[0]
   const crear = async (contenido: Rutina | Dieta, motivo = '', hasta = tipo === 'rutina' ? finBloque(contenido as Rutina) : undefined) => { const id = nuevoId(); return await d.guardar('plan', id, x.id, { tipo, estado: 'borrador', version: 0, motivo, contenido, basadoEn: act?.id ?? null, creado: new Date().toISOString(), ...(hasta && { hasta }) }) ? id : null }
   const otros = d.atletas.flatMap((q) => { const p = tipo === 'rutina' ? q.rutina : q.dieta; return p && q.id !== x.id ? [{ id: q.id, nombre: p.contenido.nombre, detalle: `${q.ficha.nombre}, ${q.ficha.fase}`, c: p.contenido }] : [] })
   const deNuevo = (c: Rutina | Dieta) => tipo === 'rutina' ? desdeLunes(c as Rutina, hoy()) : c, sig = rut?.bloque && [sumar(finBloque(rut)!, 1), lunes(hoy())].sort().at(-1)!
   const opciones: [string, string, () => void][] = [
+    ...(x.inicial?.enviada ? [['Desde su cuestionario', 'La app la prepara con lo que ha respondido y te dice de dónde sale cada cosa.', () => ir(`${base}/alta`)] as [string, string, () => void]] : []),
     ...x.planes.filter(p=>p.tipo===tipo&&p.estado==='anterior').sort((a,b)=>b.version-a.version).map(p=>['Recuperar versión '+p.version,p.contenido.nombre+'. Abre una copia como borrador para revisar.',()=>void crear(deNuevo(structuredClone(p.contenido)))] as [string,string,()=>void]),
     ...(rut && sig ? [['Preparar el siguiente bloque', `Parte de este y empieza el ${corta(sig)}. Cambias lo que quieras.`, () => void crear(desdeLunes(rut, hoy(), sig))] as [string, string, () => void]] : []),
     tipo === 'rutina' ? ['Traer un bloque de Excel', 'Tu hoja de entrenamiento, con todas sus semanas.', () => ponHoja(true)] as [string, string, () => void] : ['Traer una dieta de Excel', 'Tu plan nutricional, con los siete días.', () => ponHoja(true)],

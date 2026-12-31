@@ -79,11 +79,16 @@ function Suelto({ p, salidas, sola, hecho = () => {} }: { /** sin nada en la col
 }
 /** Una sola persona, abierta desde el Radar o desde su ficha. Al aprobar pasa a la siguiente que tenga algo preparado. */
 export function Uno({ id }: { id: string }) {
-  const d = useDatos(), x = d.expediente(id), [, ir] = useLocation(), { todo } = useCola(), casos = useCasos(), ps = todo.filter((p) => p.atletaId === id), rev = ps.find((p) => p.clase === 'revision'), r = rev && x?.revisiones.find((q) => q.id === rev.huella), [abre, pon] = useState(false)
-  const pv = useMemo(() => x && r && previa(x, r, d.ejercicios, d.alimentos, hoy()), [x, r, d.ejercicios, d.alimentos]), sig = [...todo.filter((p) => p.clase === 'revision' || seDecide(p)).map((p) => p.atletaId), ...casos.filter((c) => c.listo).map((c) => c.id)].find((q) => q !== id), sigue = () => ir(sig ? `/equipo/${sig}/decidir` : '/equipo')
+  const d = useDatos(), x = d.expediente(id), [, ir] = useLocation(), { todo } = useCola(), casos = useCasos(), sig = [...todo.filter((p) => p.clase === 'revision' || seDecide(p)).map((p) => p.atletaId), ...casos.filter((c) => c.listo).map((c) => c.id)].find((q) => q !== id)
   // sin mandar a otro sitio: en un dispositivo recién abierto sus datos pueden estar llegando, y entonces aparece aquí mismo
   if (!x) return <Lamina titulo="Decidir"><h1>No puedes ver a este atleta</h1><p className="suave">Ya no es cliente tuyo o ha retirado su permiso.</p><Link href="/equipo" className="enlace">Volver al Radar</Link></Lamina>
-  return <Lamina titulo="Decidir" ancho={1320}><Sujeto id={id}><div className="tanda jornada"><header className="tanda-cab"><div className="crece"><h1 className="oculto">Decidir: {x.ficha.nombre}</h1><Link href="/equipo" className="enlace">Volver al Radar</Link></div></header>{r && pv ? <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={sigue} luego={sigue} ultima={!sig} posponer={() => pon(true)} />{abre && rev && <Apartar p={rev} cerrar={() => pon(false)} />}</div> : <Suelto p={ps.find((p) => seDecide(p))} sola={!sig} hecho={sigue} salidas={null} />}</div></Sujeto></Lamina>
+  return <Lamina titulo="Decidir" ancho={1320}><div className="tanda jornada"><header className="tanda-cab"><div className="crece"><h1 className="oculto">Decidir: {x.ficha.nombre}</h1><Link href="/equipo" className="enlace">Volver al Radar</Link></div></header><SuCaso id={id} sola={!sig} sigue={() => ir(sig ? `/equipo/${sig}/decidir` : '/equipo')} /></div></Lamina>
+}
+/** Todo lo que hace falta para decidir sobre una persona. Es lo mismo en su pantalla y dentro del Radar. */
+export function SuCaso({ id, sigue, sola }: { id: string; sigue: () => void; sola: boolean }) {
+  const d = useDatos(), x = d.expediente(id), { todo } = useCola(), ps = todo.filter((p) => p.atletaId === id), rev = ps.find((p) => p.clase === 'revision'), r = rev && x?.revisiones.find((q) => q.id === rev.huella), [abre, pon] = useState(false), pv = useMemo(() => x && r && previa(x, r, d.ejercicios, d.alimentos, hoy()), [x, r, d.ejercicios, d.alimentos])
+  if (!x) return null
+  return <Sujeto id={id}>{r && pv ? <div className="tanda-una jor-una"><Una r={r} p={pv} hecho={sigue} luego={sigue} ultima={sola} posponer={() => pon(true)} />{abre && rev && <Apartar p={rev} cerrar={() => pon(false)} />}</div> : <Suelto p={ps.find((p) => seDecide(p))} sola={sola} hecho={sigue} salidas={null} />}</Sujeto>
 }
 function Leido() { const { d, x, base } = useSujeto(); return <div className="fila envuelve"><button type="button" className="boton chico" onClick={() => void d.marcarLeidos(x.id)}>Visto, sin respuesta</button><Link className="enlace" href={`${base}/mensajes`} onClick={alSalir}>Conversación entera</Link></div> }
 

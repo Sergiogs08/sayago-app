@@ -137,6 +137,7 @@ export interface Excepcion { fecha: string; meta: Meta; motivo: string; creada: 
 export interface Aplazada { clave: string; hasta: string }
 
 /** Lo que cuenta el cliente antes de tener plan. Uno por cliente; se guarda a medias y se envía al final. */
+export type Grupo = 'pecho' | 'espalda' | 'hombro' | 'brazo' | 'pierna' | 'gluteo'
 export interface Inicial {
   meta?: string; para?: string
   experiencia?: 'nada' | 'menos1' | 'de1a3' | 'mas3'; dias?: number[]; minutos?: number
@@ -144,6 +145,7 @@ export interface Inicial {
   lesiones?: string; salud?: string
   comidas?: number; horario?: 'mañana' | 'mediodía' | 'tarde' | 'noche'; alergias?: string; noCome?: string
   trabajo?: 'sentado' | 'de pie' | 'físico'; sueno?: number; alturaCm?: number; nacimiento?: number; /** baremo de fuerza */ sexo?: 'hombre' | 'mujer'; mas?: string
+  /** qué busca, para poder preparar un borrador */ busca?: 'perder' | 'ganar' | 'mantener' | 'fuerza' | 'oposicion'; /** grupos que quiere mejorar antes */ prioridades?: Grupo[]; /** kg de hoy, dichos por él */ peso?: number
   enviada?: string
 }
 /** Coach DNA: con cuántas sesiones, qué caída y qué esfuerzo un preparador quiere que se le avise */
@@ -224,6 +226,6 @@ export interface Lote { opId: string; tipo: 'lote'; id: string; atletaId: string
 export type EnLote = Exclude<Operacion, Lote> | { tipo: 'mensaje'; id: string; texto: string } | { tipo: 'leidos'; hasta: string }
 
 /** Una regla del preparador: lo que quiere que se tenga en cuenta al proponer. Solo la ve él, la edita y la borra cuando quiere. */
-export interface Regla { que: 'mitad' | 'tope' | 'suelo' | 'proteina' | 'plazo' | 'sin' | 'pasos' | 'saludo' | 'cierre' | 'texto'; /** a qué propuesta se refiere, si es de una */ de?: string; n?: number; t?: string; activa: boolean; creada: string; /** la app la propuso al ver lo que decide y él la aceptó */ vista?: string }
+export interface Regla { que: 'mitad' | 'tope' | 'suelo' | 'proteina' | 'plazo' | 'sin' | 'pasos' | 'registros' | 'parado' | 'confianza' | 'bloque' | 'saludo' | 'cierre' | 'texto'; /** a qué propuesta se refiere, si es de una */ de?: string; n?: number; t?: string; activa: boolean; creada: string; /** la app la propuso al ver lo que decide y él la aceptó */ vista?: string }
 /** Un aviso administrativo preparado. Apagado mientras no lo encienda él; `solo` deja que salga sin que lo mire uno a uno. */
 export interface Flujo { que: 'cuestionario' | 'revision' | 'registros' | 'vence' | 'renovar' | 'cobro' | 'tras'; activo: boolean; solo: boolean; dias: number; desde: string; hasta: string; texto: string; /** cuándo dio permiso para que salga solo */ autorizado?: string }

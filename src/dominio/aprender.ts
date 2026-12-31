@@ -39,6 +39,10 @@ export function diceRegla(r: Regla): string {
     case 'proteina': return `Al menos ${num(r.n ?? 0, 1)} g de proteína por kilo`
     case 'plazo': return `Volver a mirar ${de || 'los cambios'} a los ${num(r.n ?? 0, 0)} días`
     case 'sin': return `No proponer ${de}`
+    case 'registros': return `No tocar la dieta con menos de ${num(r.n ?? 0, 0)} días de peso y comida en dos semanas`
+    case 'parado': return `Cambiar un ejercicio solo tras ${num(r.n ?? 0, 0)} sesiones sin mejorar`
+    case 'confianza': return `Proponer cambios solo con confianza ${r.n === 2 ? 'alta' : 'media o alta'}`
+    case 'bloque': return `Bloques de ${num(r.n ?? 0, 0)} semanas en los borradores`
     case 'saludo': return `Empezar los mensajes con «${r.t ?? ''}»`
     case 'cierre': return `Terminar los mensajes con «${r.t ?? ''}»`
     default: return r.t ?? ''

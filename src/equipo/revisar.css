@@ -10,3 +10,5 @@
 .tanda-escribe h2 { font-size: 26px; line-height: 1.1; margin: 0; } .tanda-escribe .decisiones { padding-top: 20px; border-top: 1px solid var(--linea); } .tanda-escribe .decisiones h2 { font-size: 20px; }
 .tanda-bien { display: flex; flex-wrap: wrap; gap: 0 20px; } .tanda-bien a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 560; text-decoration-color: var(--linea); text-underline-offset: 4px; }
 .tanda-fin { justify-items: start; } .tanda-fin .boton { justify-self: start; }
+
+.desde-anterior { padding-top: 14px; border-top: 1px solid var(--linea); } .desde-anterior h3 { font-size: 15px; font-weight: 640; margin-bottom: 4px; } .desde-anterior ul { list-style: none; margin: 0; padding: 0; line-height: 1.45; color: var(--media-2); }

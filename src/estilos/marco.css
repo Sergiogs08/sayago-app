@@ -95,3 +95,9 @@
 /* en un móvil estrecho la explicación ocupa todo el ancho y el mando va debajo */ @media (max-width: 374px) { .fila.ajuste-fila { flex-wrap: wrap; } .fila.ajuste-fila > .crece { flex-basis: 100%; } }
 /* un enlace dentro de una frase no separa las líneas */ p:not(.fila) > .enlace:not(:only-child, :first-child), .previsto-nota p > .enlace { display: inline; min-height: 0; padding-block: 10px; }
 .enlace.breve { min-width: 44px; justify-content: center; }
+
+/* Todos los apartados de una persona caben a la vez en el móvil: la letra se estrecha antes que esconder uno */
+@media (max-width: 899px) { .pestanas { padding: 4px 10px 6px; gap: 0; justify-content: space-between; } .pestanas a { flex: 1 1 auto; justify-content: center; padding: 0 3px; min-height: 44px; font-size: 13.5px; font-stretch: 78%; letter-spacing: -0.01em; } .pestanas .cuenta { position: absolute; top: 2px; right: -1px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 11px; } }
+@media (max-width: 389px) { .pestanas { padding-inline: 6px; } .pestanas a { padding: 0 2px; font-size: 13px; font-stretch: 70%; } }
+@media (max-width: 899px) { .vistas:has(> a:nth-of-type(5)) a { font-stretch: 86%; } } @media (max-width: 389px) { .vistas:has(> a:nth-of-type(5)) a { font-size: 13.5px; font-stretch: 78%; padding-inline: 5px; } }
+/* seis secciones en la barra del preparador */ @media (max-width: 899px) { .nav:has(> a:nth-of-type(6)) a { font-size: 11.5px; font-stretch: 86%; } .nav:has(> a:nth-of-type(6)) > .corre::before { left: 3px; right: 3px; } }

@@ -17,7 +17,7 @@ describe('un cliente nuevo', () => {
   test('la primera revisión es la de la semana en que empieza', () => { const x = exp(plan('2026-12-16T09:00:00.000Z')); expect(revisionPendiente(x, '2026-12-17')).toBeNull(); expect(revisionPendiente(x, '2026-12-20')).toBe('2026-12-14'); expect(revisionPendiente(x, '2026-12-22')).toBe('2026-12-14') })
   test('al enviar el cuestionario le llega al preparador, y a medias no', () => {
     const p = (x = exp()) => pendientes([x], () => [], 'c', new Date('2026-12-24T10:00:00Z')).filter((q) => q.clase === 'cuestionario'), { enviada: _, ...medias } = I
-    expect(p(exp(reg('inicial', 'i', medias)))).toEqual([]); expect(p(exp(reg('inicial', 'i', I)))[0]).toMatchObject({ detalle: '«Ganar fuerza»', ir: '/equipo/n' })
+    expect(p(exp(reg('inicial', 'i', medias)))).toEqual([]); expect(p(exp(reg('inicial', 'i', I)))[0]).toMatchObject({ detalle: '«Ganar fuerza»', ir: '/equipo/n/alta' })
     expect(p(exp(reg('inicial', 'i', I), reg('aplazada', 'a', { clave: 'inicial:' + I.enviada, hasta: '9999-12-31' })))).toEqual([])
   })
   test('las respuestas pasan a la ficha sin pisar lo que escribió el preparador', () => {
