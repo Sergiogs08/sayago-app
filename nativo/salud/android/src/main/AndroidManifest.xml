@@ -21,7 +21,7 @@
 
     <application>
         <!-- «Política de privacidad» dentro de Health Connect: hasta Android 13 y desde Android 14 -->
-        <activity android:name=".PrivacidadActivity" android:exported="true" android:label="SAYAGO" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+        <activity android:name=".PrivacidadActivity" android:exported="true" android:label="SAYAGO" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
             <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter>
         </activity>
         <activity-alias android:name=".UsoDePermisos" android:exported="true" android:targetActivity=".PrivacidadActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
