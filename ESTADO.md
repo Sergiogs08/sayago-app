@@ -2,6 +2,8 @@
 
 Para reanudar: leer este archivo y `DECISIONES.md`. Rama publicada: `claude/awesome-shannon-q0fj7m`. Rama de integración: `claude/optimistic-newton-pr3yp3` (`COORDINACION.md`). Las dos llevan lo mismo desde el 29/12/2026. Publicar: `PUESTA_EN_MARCHA.md`. Notas por apartado: `CALIDAD.md`. Última auditoría: `AUDITORIA.md`. Nutrición: `NUTRITION_PROGRESS.md`. Orden de las fases: `ROADMAP.md`. El historial está en los commits.
 
+**Candidata de lanzamiento, sin publicar** (31/12/2026), en `claude/inspiring-darwin-8nmq92`: seguridad de las contraseñas, Radar con la decisión dentro, primer plan desde el cuestionario, criterios, compra por periodo, Progreso con pocos datos e identidad nueva. Qué hay, pruebas y límites: `docs/ENTREGA_LANZAMIENTO.md`. **Espera el visto bueno de Sergio** para la identidad y para publicar; el orden, en `docs/PUBLICAR.md`.
+
 **Publicada** en <https://sayago-app.vercel.app>; se vuelve a publicar al subir a la rama publicada, si Vercel tiene compilaciones libres (`docs/PUBLICAR.md`). Base real: Supabase «SAYAGO App» (gratuito, Fráncfort).
 
 **Rediseño «Obsidiana editorial» publicado** (30/12/2026), en `claude/inspiring-darwin-8nmq92`. Qué cambia, pruebas y límites: `docs/AUDITORIA_REDISENO_2026-12-30.md`. Reglas de estilo: `docs/SISTEMA_DISENO.md`. Volver a la versión anterior: `docs/VOLVER_ATRAS.md`.
@@ -85,7 +87,7 @@ De `chatgpt/sayago-integrado` se tomaron las ideas, no el código (`DECISIONES.m
 - [ ] Activar en el panel de Supabase la comprobación de contraseñas filtradas (si el plan lo permite)
 
 ## Última fase del proyecto: SAYAGO Academy
-- [x] **Hecha y publicada.** 257 lecciones interactivas en 20 cursos, ayuda en cada pantalla, guías propias de Sergio y novedades. Cómo se mantiene: `docs/ACADEMY.md`.
+- [x] **Hecha y publicada.** 297 lecciones interactivas en 22 cursos, ayuda en cada pantalla, guías propias de Sergio y novedades. Cómo se mantiene: `docs/ACADEMY.md`.
 
 ## Límites conocidos
 - La base gratuita (500 MB) da para unas 115 personas con un año de datos y siete copias diarias. La copia completa de 100 clientes tarda 5,5 s y el límite es 8.

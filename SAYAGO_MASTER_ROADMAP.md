@@ -1,6 +1,6 @@
 # SAYAGO · Documento maestro
 
-Estado real del proyecto. Lo mantiene la conversación central, rama `claude/blissful-cori-spzm8r`. Se actualiza al cerrar cada bloque.
+Estado real del proyecto. Lo mantiene la conversación central, rama `claude/inspiring-darwin-8nmq92`. Se actualiza al cerrar cada bloque.
 
 Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · VALIDADO VISUALMENTE · BLOQUEADO · COMPLETADO.
 «PROBADO» lleva siempre el nombre de la prueba. Nada se marca por intuición.
@@ -9,7 +9,8 @@ Estados: PENDIENTE · EN DESARROLLO · IMPLEMENTADO · INTEGRADO · PROBADO · V
 
 | | |
 |---|---|
-| Rama de trabajo | `claude/blissful-cori-spzm8r` |
+| Rama de trabajo | `claude/inspiring-darwin-8nmq92` |
+| Candidata | Fase de lanzamiento, 31/12/2026: `docs/ENTREGA_LANZAMIENTO.md`. Sin publicar: falta que Sergio vea la identidad y autorice web y migración `clave_obligada` |
 | Publicado | `e375b5b` en `claude/awesome-shannon-q0fj7m`, desde el 31/12/2026. Antes, `13d2bf9` en `claude/awesome-shannon-q0fj7m`, desde el 30/12/2026 a las 12:28 UTC: muñeco 27 y sus fotos. La anterior era `73e4283` |
 | Publicado el 30/12 (`33eba70`) | Auditoría del 30/12 (`docs/AUDITORIA_2026-12-30.md`) y décima pasada. Sin migraciones. |
 | Muñeco | Versión 27, **publicada con el visto bueno de Sergio (30/12/2026)** junto con las 238 fotos hechas de nuevo (`foto28`): brazos de escultura anatómica, cuello y cráneo de escaneo, piel mate y la cara de siempre. Se rehace con `tools/render/entrenador/densa/todo.py`. Frente a la 25, cinco roces nuevos de un centímetro con aparatos |
@@ -221,7 +222,7 @@ Toda la batería repetida sobre la rama de trabajo: 604 de unidad y servidor, 25
 
 | Qué | Por qué |
 |---|---|
-| Clave provisional de su cuenta de preparador y sus sesiones abiertas (P0) | Esa cuenta ve a todos los clientes. La cambia él, y entonces se cierran las sesiones |
+| Clave provisional de su cuenta de preparador (P0) | Resuelto en la candidata: el servidor obliga a cambiarla. Hace falta publicar |
 | Publicar los arreglos de la auditoría y de la décima pasada | Cambia lo que ven los clientes |
 | Repetidor de voz (TURN) | Cuesta dinero. Sin él, la voz puede no conectar en algunas redes |
 | Borrar `respaldo_20261229` | Es una copia de datos reales |
@@ -238,6 +239,7 @@ Toda la batería repetida sobre la rama de trabajo: 604 de unidad y servidor, 25
 
 | Fecha | Qué |
 |---|---|
+| 31/12/2026 | Fase de lanzamiento, candidata: `docs/ENTREGA_LANZAMIENTO.md` |
 | 29/12/2026 | Dos ramas integradas. Pasadas 1 y 2 |
 | 29/12/2026 | Pasadas 3 a 6 y 8. Gráficos planos. Mensajes a dos paneles. Pruebas nuevas: `negocio`, `mensajes`, `estilos` |
 | 30/12/2026 | Portada nueva, Hoy según el día, cuerpo 24 con brazos y espalda, 238 fotos de ejercicios, Revisar seguidas |
