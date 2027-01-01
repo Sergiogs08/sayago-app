@@ -9,7 +9,7 @@ import { redactar } from '../dominio/decisiones.ts'
 import { DIAS, corta, diasEntre, hoy, lunes, num, sumar } from '../dominio/fechas.ts'
 import { CAMINO, DECISION, ENTORNO } from '../dominio/notas.ts'
 import type { EnLote } from '../dominio/tipos.ts'
-import { caminoDe, conDatos, diasDe, diasPara, encaje, entornoDe, escribeCamino, paso, pideBloque, preparar, proponer, RAZONES, repetida, volumenDe, type Contenido, type Entorno, type Preparada, type Razon, type Via } from '../dominio/rutas.ts'
+import { caminoDe, conDatos, diasDe, diasPara, encaje, entornoDe, escribeCamino, paso, pideBloque, preparar, proponer, RAZONES, repetida, volumenDe, type Contenido, type Entorno, type Preparada, type Razon, type Via, nivelSinPasar } from '../dominio/rutas.ts'
 import { MUSCULOS, type Equipo, type Musculo, type Rutina } from '../dominio/tipos.ts'
 import { useMarco, useSujeto } from '../ui/contexto.tsx'
 import { Trazo } from '../ui/iconos.tsx'
@@ -17,6 +17,8 @@ import { Dialogo, Lamina, Selector } from '../ui/piezas.tsx'
 import { Pliega } from '../ui/vista.tsx'
 import './alta.css'
 import './decidir.css'
+import type { Atleta } from '../dominio/tipos.ts'
+import { mayus, NIVELES_ } from './Equipo.tsx'
 import './proponer.css'
 
 const EQUIPO: Equipo[] = ['barra', 'mancuernas', 'máquina', 'polea', 'multipower', 'suspensión', 'pesa rusa'], VIA: Record<Via['id'], string> = { sigue: 'Sigue la ruta', empieza: 'Para empezar', repite: 'Repetir ajustado', descarga: 'Descarga antes', cambia: 'Cambiar de ruta' }
@@ -42,7 +44,7 @@ export function Tarjeta({ x, entera, hecho }: { x: Expediente; /** con todo lo q
   }, [via, ficha, c, x, d.ejercicios, dias.join(), inicio, extra, ref]) // eslint-disable-line
   if (b.estado === 'cargando') return <p className="suave" role="status">Leyendo tu biblioteca</p>
   const sinRed = b.estado === 'sin-red' || mal, nom = (id: string) => d.ejercicios.get(id)?.nombre ?? 'Un ejercicio'
-  if (!via || (!p.elegida && !pedida)) return <div className="pila"><p>{sinRed ? 'No se ha podido leer tu biblioteca. Comprueba la conexión.' : p.falta ?? 'Ahora mismo no toca preparar nada.'}</p><div className="fila envuelve">{sinRed && <button type="button" className="boton" onClick={b.otra}>Volver a intentarlo</button>}<Link className="boton" href={`${base}/rutina`}>Hacerla yo</Link>{!x.inicial?.enviada && <Link className="boton" href={`${base}/mensajes`}>Escribir a {n1}</Link>}</div></div>
+  if (!via || (!p.elegida && !pedida)) return <div className="pila"><SuFicha x={x} /><p>{sinRed ? 'No se ha podido leer tu biblioteca. Comprueba la conexión.' : p.falta ?? 'Ahora mismo no toca preparar nada.'}</p><div className="fila envuelve">{sinRed && <button type="button" className="boton" onClick={b.otra}>Volver a intentarlo</button>}<Link className="boton" href={`${base}/rutina`}>Hacerla yo</Link>{!x.inicial?.enviada && <Link className="boton" href={`${base}/mensajes`}>Escribir a {n1}</Link>}</div></div>
   const pares = act ? (() => { const a = new Set(act.contenido.dias.flatMap((q) => q.items.map((i) => i.ejercicioId))), z = new Set(pre?.rutina.dias.flatMap((q) => q.items.map((i) => i.ejercicioId))); return { entran: [...z].filter((q) => !a.has(q)), salen: [...a].filter((q) => !z.has(q)), siguen: [...z].filter((q) => a.has(q)).length } })() : null
   const va = act && volumenDe(act.contenido, d.ejercicios), vn = pre && regiones(pre.vol), v0 = va && regiones(va), revisa = pre?.revisar.length ? !visto : false, borrador = x.planes.find((q) => q.tipo === 'rutina' && q.estado === 'borrador')
   const motivo = pre ? `${VIA[via.id]}. ${via.motivo}${pre.cambios.length ? ` Cambios: ${pre.cambios.map((q) => `${min(nom(q.de))}${q.a ? ` por ${min(nom(q.a))}` : ' fuera'}`).join('; ')}.` : ''}`.slice(0, 900) : ''
@@ -63,6 +65,7 @@ export function Tarjeta({ x, entera, hecho }: { x: Expediente; /** con todo lo q
   const otra = () => { const n = vias.length; ponK(((k ?? i0) + 1) % n); ponExtra({}); ponNd(null) }
   return <article className="propuesta" aria-label={`Propuesta para ${x.ficha.nombre}`}>
     <header><div className="crece">{!entera && <p className="propuesta-quien"><Link href={base}>{x.ficha.nombre}</Link></p>}<p className="suave chica">{VIA[via.id]}{ficha && `. ${ficha.familia}, ${paso(ficha)}${ficha.variante ? `, ${ficha.variante}` : ''}`}</p><h2>{via.titulo}</h2><p>{via.motivo}</p></div></header>
+    <SuFicha x={x} />
     {sinRed && via.ref && <p role="alert">No se ha podido leer este bloque. <button type="button" className="enlace" onClick={() => { ponMal(false); ponC(null); void contenidoDe(via.ref!, b.modo).then((q) => ponC({ ref: via.ref!, c: q }), () => ponMal(true)) }}>Volver a intentarlo</button></p>}
     {!pre ? !sinRed && <p className="suave" role="status">{c?.ref === ficha?.ref && !c?.c && ficha ? 'Este bloque está vacío en la hoja original.' : 'Preparándolo'}</p> : <>
       <dl className="datos kpis"><div><dt>Empieza</dt><dd>{corta(inicio)}</dd></div><div><dt>Dura</dt><dd>{pre.semanas}<small> {pre.semanas === 1 ? 'semana' : 'sem.'}</small></dd></div><div><dt>Por semana</dt><dd>{pre.rutina.dias.length}<small> días</small></dd></div>{pre.minutos > 0 && <div><dt>Cada sesión</dt><dd>{pre.minutos}<small> min</small></dd></div>}<div><dt>Series</dt><dd>{total(pre.rutina)}<small> / sem.{act && ` (ahora ${total(act.contenido)})`}</small></dd></div></dl>
@@ -83,6 +86,15 @@ export function Tarjeta({ x, entera, hecho }: { x: Expediente; /** con todo lo q
     </>}
     {cambia && <Cambiar x={x} id={cambia} cerrar={() => ponCambia(null)} esta={(a) => ponExtra({ ...extra, [cambia]: a })} />}
   </article>
+}
+/** Lo que decide qué bloques salen. Lo elige el preparador y se guarda en la ficha. */
+function SuFicha({ x }: { x: Expediente }) {
+  const d = useDatos(), f = x.ficha, n = nivelSinPasar(x), guarda = (q: Partial<Atleta>) => void d.guardar('atleta', x.id, x.id, { ...f, ...q })
+  return <>
+    {n && <div className="decide-freno" role="status"><h3><Trazo n="atencion" />Revisa su nivel</h3><p>En su ficha pone {f.nivel}, pero por lo que contó en el cuestionario sería {n}. Los bloques por encima de su ficha no salen.</p><button type="button" className="boton chico" onClick={() => guarda({ nivel: n })}>Cambiar a {n}</button></div>}
+    <div className="propuesta-mandos"><label className="campo"><span>Nivel</span><select value={f.nivel} onChange={(e) => guarda({ nivel: e.target.value as Atleta['nivel'] })}>{NIVELES_.map((q) => <option key={q} value={q}>{mayus(q)}</option>)}</select></label>
+      <label className="campo"><span>Sexo</span><select value={f.sexo ?? ''} onChange={(e) => guarda({ sexo: (e.target.value || undefined) as Atleta['sexo'] })}><option value="">Sin elegir</option><option value="hombre">Chico</option><option value="mujer">Chica</option></select></label></div>
+  </>
 }
 function Semanas({ r, toca }: { r: Rutina; toca?: ((id: string) => void) | undefined }) {
   const d = useDatos(), n = r.bloque?.semanas.length ?? 1, [k, pon] = useState(0), w = Math.min(k, n - 1)

@@ -6,7 +6,7 @@ import { expediente, type Expediente } from '../src/dominio/analisis.ts'
 import { pautaDe, rutinaSemana } from '../src/dominio/bloque.ts'
 import { hoy, sumar } from '../src/dominio/fechas.ts'
 import { CAMINO, ENTORNO } from '../src/dominio/notas.ts'
-import { adaptar, bloqueDe, conDatos, desplegar, diasPara, encaje, preparar, proponer, siguientes, type FichaBib } from '../src/dominio/rutas.ts'
+import { adaptar, bloqueDe, conDatos, nivelSinPasar, desplegar, diasPara, encaje, preparar, proponer, puntua, siguientes, type FichaBib } from '../src/dominio/rutas.ts'
 import type { Registro } from '../src/dominio/tipos.ts'
 import { validar } from '../src/dominio/validar.ts'
 
@@ -67,5 +67,27 @@ describe('elegir', () => {
   it('la rutina preparada lleva fechas, no toca lo de fuera del gimnasio y no menciona de dónde sale', () => {
     const otras = [{ id: 'o1', nombre: 'Carrera', modalidad: 'carrera', dia: 1, pauta: { tramos: [] } }], x = listo(18, { rutina: { ...plan, contenido: { ...plan.contenido, otras } } as unknown as Expediente['rutina'] }), p = preparar(f('D-012'), CONTENIDO['D-012']!, x, ej, { dias: [1, 2, 4, 5], inicio: '2027-02-01' })
     expect(p.hasta).toBe('2027-03-07'); expect(p.rutina.otras).toEqual(otras); expect(p.avisos.join()).toMatch(/lunes/); expect(JSON.stringify(p.rutina)).not.toMatch(/D-0|Torso y pierna"/); expect(pautaDe(p.rutina.dias[0]!.items[0]!).series.length).toBeGreaterThan(0)
+  })
+})
+
+describe('ficha con menos nivel que el cuestionario', () => {
+  const avanzado = (nivel: Expediente['ficha']['nivel'], experiencia: 'nada' | 'menos1' | 'de1a3' | 'mas3' = 'mas3') => con({ rutina: null, siguiente: null, planes: [], notas: [], ficha: { ...x0.ficha, nivel }, inicial: { dias: [1, 3, 5], minutos: 90, experiencia, enviada: 'x' } })
+  it('reproduce el fallo: con la ficha en principiante solo salen bloques de principiante', () => {
+    const p = proponer(avanzado('principiante'), INDICE, ej, ref); expect(p.vias.length).toBeGreaterThan(0); expect(p.vias.every((v) => !v.ref || f(v.ref).nivel === 0)).toBe(true)
+  })
+  it('lo avisa, sin cambiar la ficha', () => {
+    const x = avanzado('principiante'); expect(nivelSinPasar(x)).toBe('avanzado'); expect(x.ficha.nivel).toBe('principiante')
+    expect(nivelSinPasar(avanzado('principiante', 'de1a3'))).toBe('intermedio'); expect(nivelSinPasar(avanzado('intermedio'))).toBe('avanzado')
+  })
+  it('no avisa si la ficha iguala o supera lo que contó, o no lo contó', () => {
+    for (const n of ['avanzado', 'competición'] as const) expect(nivelSinPasar(avanzado(n))).toBeNull()
+    expect(nivelSinPasar(avanzado('principiante', 'nada'))).toBeNull(); expect(nivelSinPasar(con({ inicial: undefined }))).toBeNull()
+  })
+  it('chico o chica inclina hacia la variante que le toca', () => {
+    const v = { ...f('D-001'), variante: 'mujer' }, nota = (sexo: 'hombre' | 'mujer') => puntua(v, { ...avanzado('avanzado'), ficha: { ...x0.ficha, nivel: 'avanzado', sexo } }, ej)!.n
+    expect(nota('mujer')).toBeGreaterThan(nota('hombre'))
+  })
+  it('al confirmar el nivel dejan de descartarse los bloques superiores', () => {
+    const p = proponer(avanzado('avanzado'), INDICE, ej, ref); expect(p.vias.some((v) => v.ref && f(v.ref).nivel > 0)).toBe(true)
   })
 })

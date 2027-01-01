@@ -5,7 +5,7 @@ import { DIAS, diasEntre, lunes, sumar } from './fechas.ts'
 import { molestia } from './molestia.ts'
 import { CAMINO, ENTORNO } from './notas.ts'
 import { balanceBloque, porRenovar, siguienteBloque } from './renovar.ts'
-import { MUSCULOS, type Ejercicio, type Equipo, type Grupo, type ItemRutina, type Musculo, type PautaSemana, type Rutina } from './tipos.ts'
+import { MUSCULOS, type Atleta, type Ejercicio, type Equipo, type Grupo, type Inicial, type ItemRutina, type Musculo, type PautaSemana, type Rutina } from './tipos.ts'
 
 /* La biblioteca privada del preparador: bloques ordenados en rutas. Aquí solo hay reglas; el contenido vive en el servidor y solo lo lee su dueño.
    Una plantilla no lleva fechas: dice qué toca cada vez que aparece una sesión. Al darla a alguien se reparte en semanas según los días que entrena. */
@@ -128,6 +128,10 @@ export function adaptar(base: Contenido, x: Expediente, ej: Ejercicios, extra: R
 }
 
 // ——— Elegir ———
+export const NIVEL_CONTADO: Record<NonNullable<Inicial['experiencia']>, Atleta['nivel']> = { nada: 'principiante', menos1: 'principiante', de1a3: 'intermedio', mas3: 'avanzado' }
+const ORDEN: Atleta['nivel'][] = ['principiante', 'intermedio', 'avanzado', 'competición']
+/** El nivel que sale del cuestionario cuando la ficha se ha quedado por debajo. Solo avisa: la ficha la cambia el preparador. */
+export function nivelSinPasar(x: Pick<Expediente, 'ficha' | 'inicial'>): Atleta['nivel'] | null { const e = x.inicial?.experiencia, n = e ? NIVEL_CONTADO[e] : null; return n && ORDEN.indexOf(n) > ORDEN.indexOf(x.ficha.nivel) ? n : null }
 const nivelDe = (x: Expediente): number => x.ficha.nivel === 'competición' ? 3 : x.ficha.nivel === 'avanzado' ? 2 : x.ficha.nivel === 'intermedio' ? 1 : 0
 export const diasDe = (x: Expediente): number[] => x.inicial?.dias?.length ? [...x.inicial.dias].sort((a, b) => a - b) : [...new Set((x.rutina?.contenido.dias ?? []).flatMap((d) => d.dia ? [d.dia] : []))].sort((a, b) => a - b)
 /** Cuántos días usar de los que admite: los suyos si caben; si le sobran, los más que pida el bloque */

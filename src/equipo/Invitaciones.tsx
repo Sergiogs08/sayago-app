@@ -14,18 +14,18 @@ const mensaje = (h: Hecha) => `Hola, ${pila(h.nombre)}. Ya tienes tu sitio en SA
 
 /** Nuevo cliente: lo básico, y sale su enlace con el mensaje escrito, el QR y todo para mandarlo. El enlace no lleva su nombre ni ninguna contraseña. */
 export function NuevoCliente({ cerrar, de }: { cerrar: () => void; /** una invitación renovada: directa a compartir */ de?: Hecha }) {
-  const d = useDatos(), [nombre, ponN] = useState(''), [fase, ponF] = useState<string>('volumen'), [nivel, ponL] = useState<string>('principiante'), [meta, ponM] = useState(''), [h, ponH] = useState<Hecha | null>(de ?? null), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
+  const d = useDatos(), [nombre, ponN] = useState(''), [fase, ponF] = useState<string>('volumen'), [nivel, ponL] = useState(''), [sexo, ponS] = useState(''), [meta, ponM] = useState(''), [h, ponH] = useState<Hecha | null>(de ?? null), [error, ponE] = useState(''), [ocupado, ponO] = useState(false)
   if (d.modo === 'demo') return <Dialogo titulo="Nuevo cliente" cerrar={cerrar}><p>En la demostración no se crean cuentas. Con la tuya, aquí sale un enlace para cada cliente, con el mensaje de WhatsApp ya escrito y un código QR. Vale una vez y caduca a los 7 días.</p></Dialogo>
   if (h) return <Compartir h={h} cerrar={cerrar} />
   const crea = async () => {
-    if (ocupado) return; ponO(true); ponE(''); const n = nombre.trim(), ficha = { fase, nivel, ...(meta.trim() && { objetivo: meta.trim() }) }
+    if (ocupado) return; ponO(true); ponE(''); const n = nombre.trim(), ficha = { fase, ...(nivel && { nivel }), ...(sexo && { sexo }), ...(meta.trim() && { objetivo: meta.trim() }) }
     try { ponH({ ...await llamar<{ id: string; codigo: string; caduca: string }>('nueva_invitacion', { nombre: n, ficha }), nombre: n }) }
     catch (x) { if ((x as { code?: string }).code !== 'PGRST202') { ponE(explicar(x)); ponO(false); return } try { ponH({ id: '', codigo: await llamar<string>('crear_invitacion', { nombre: n, ficha }), caduca: new Date(Date.now() + 7 * 864e5).toISOString(), nombre: n }) } catch (y) { ponE(explicar(y)); ponO(false) } }
   }
   return <Dialogo titulo="Nuevo cliente" cerrar={cerrar}><form className="pila" onSubmit={(e) => { e.preventDefault(); void crea() }}>
     <label className="campo"><span>Nombre</span><input value={nombre} onChange={(e) => ponN(e.target.value)} maxLength={80} required autoFocus autoComplete="off" /></label>
     <label className="campo"><span>Qué busca, si ya lo sabes</span><input value={meta} onChange={(e) => ponM(e.target.value)} maxLength={200} autoComplete="off" placeholder="También lo cuenta en el cuestionario" /></label>
-    <div className="rejilla"><label className="campo"><span>Fase</span><select value={fase} onChange={(e) => ponF(e.target.value)}>{FASES.map((f) => <option key={f} value={f}>{mayus(f)}</option>)}</select></label><label className="campo"><span>Nivel</span><select value={nivel} onChange={(e) => ponL(e.target.value)}>{NIVELES_.map((f) => <option key={f} value={f}>{mayus(f)}</option>)}</select></label></div>
+    <div className="rejilla"><label className="campo"><span>Fase</span><select value={fase} onChange={(e) => ponF(e.target.value)}>{FASES.map((f) => <option key={f} value={f}>{mayus(f)}</option>)}</select></label><label className="campo"><span>Nivel</span><select value={nivel} onChange={(e) => ponL(e.target.value)}><option value="">Sin decidir</option>{NIVELES_.map((f) => <option key={f} value={f}>{mayus(f)}</option>)}</select></label><label className="campo"><span>Sexo</span><select value={sexo} onChange={(e) => ponS(e.target.value)}><option value="">Sin elegir</option><option value="hombre">Chico</option><option value="mujer">Chica</option></select></label></div>
     {error && <p className="error" role="alert">{error}</p>}<button className="boton principal lleno" disabled={!nombre.trim() || ocupado}>Crear su enlace</button></form></Dialogo>
 }
 function Compartir({ h, cerrar }: { h: Hecha; cerrar: () => void }) {
