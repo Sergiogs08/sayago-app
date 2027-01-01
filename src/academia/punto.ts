@@ -6,6 +6,7 @@ import { leeAvance } from './progreso.ts'
 export const alcance = { multi: true }
 export interface Novedad { id: string; rol: Rol; para?: 'multi'; f: string; t: string; q: string; leccion: string }
 export const NOVEDADES: Novedad[] = [
+  { id: 'nivel-27', rol: 'preparador', f: '2027-01-01', t: 'El nivel y el sexo, a la vista', q: 'Elígelos al proponer una rutina. Te avisa si el cuestionario indica más nivel.', leccion: 'proponer-rutina' },
   { id: 'varias-27', rol: 'atleta', para: 'multi', f: '2027-01-01', t: 'Todas tus disciplinas, juntas', q: 'Varias sesiones al día, cronómetro, tus pruebas y tu carga.', leccion: 'varias-sesiones' },
   { id: 'hibrido-27', rol: 'preparador', f: '2027-01-01', t: 'Preparación híbrida y oposiciones', q: 'Carrera, agua, convocatorias, baremos y carga, para quien lo necesite.', leccion: 'configurar-hibrido' },
   { id: 'importar-27', rol: 'preparador', f: '2027-01-01', t: 'Trae una planificación entera', q: 'Entrenos, pruebas y menú desde un solo archivo.', leccion: 'importar-plan' },
@@ -23,7 +24,7 @@ export const NOVEDADES: Novedad[] = [
   { id: 'varios-26', rol: 'preparador', f: '2026-12-30', t: 'Escribir a varios', q: 'El mismo texto, a cada persona por separado.', leccion: 'escribir-varios' },
 ]
 /** Versión de cada lección que ha cambiado lo que enseña. Quien la hizo antes la vuelve a ver como novedad: `'rir': 2` */
-export const VERSIONES: Record<string, number> = { terminar: 2, descarga: 2, sueno: 2, peso: 2, 'resumen-progreso': 3, rir: 2, 'nota-voz': 2, 'movimiento-sonido': 2, radar: 2, atajos: 2 }
+export const VERSIONES: Record<string, number> = { terminar: 2, descarga: 2, sueno: 2, peso: 2, 'resumen-progreso': 3, rir: 2, 'nota-voz': 2, 'movimiento-sonido': 2, radar: 2, atajos: 2, 'proponer-rutina': 2, 'alta-enlace': 2 }
 /** Fecha de la última novedad sin ver, para el punto del «?». Se mira en cada arranque: por eso esto va aparte del catálogo de lecciones, que pesa. */
 export function ultima(id: string, rol: Rol): string | undefined {
   const a = leeAvance(id); if (a.callar) return undefined

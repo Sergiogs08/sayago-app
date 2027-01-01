@@ -91,6 +91,7 @@ export const CLIENTES: Curso = { id: 'clientes', t: 'Clientes', s: 'Alta, ficha,
   ], criterio: 'Comprueba la tendencia actual antes de fijar la cifra: debe ser posible a ese ritmo.' },
   { id: 'alta-enlace', t: 'Dar de alta a un cliente con su enlace', s: 'Del mensaje de WhatsApp a su primer plan.', desde: '/clientes', sale: ['/clientes', '/equipo'], claves: 'alta invitar invitacion enlace whatsapp qr nuevo cliente', pasos: [
     { t: 'Aquí se crea su enlace. En la práctica no se genera ninguno.', en: 'boton:Nuevo cliente', haz: 'pulsa', hasta: 'boton:Cerrar' },
+    { t: 'Con tu cuenta puedes elegir ahí fase, nivel y sexo. Si no lo sabes, deja «Sin decidir»: lo revisas después en su ficha.' },
     { t: 'Con tu cuenta salen el mensaje de WhatsApp escrito, el enlace y un QR. Ciérralo.', en: 'boton:Cerrar', haz: 'pulsa' },
     { t: 'Se te pierde el enlace. ¿Qué haces?', pregunta: { op: ['Le paso mi usuario', 'Creo uno nuevo en «Por entrar»'], bien: 1, porque: 'El de antes deja de valer en ese momento. Nunca compartas una cuenta: ahí hay datos de salud.' } },
   ], criterio: 'Mándalo y dile que te avise si se atasca. En «Por entrar» ves si lo ha abierto.' },
@@ -206,6 +207,7 @@ export const PROGRAMA: Curso = { id: 'programacion', t: 'Programación', s: 'Con
   { id: 'proponer-rutina', t: 'Proponer el bloque siguiente', s: 'Del bloque que se acaba al que toca, adaptado y con sus fechas.', desde: '/equipo/a11/proponer', sale: ['/equipo/a11/proponer', '/equipo', '/equipo/a11/rutina'], nivel: 2, claves: 'proponer rutina bloque siguiente ruta biblioteca renovar aprobar programar', criterio: 'Pasar de bloque depende de lo que ha hecho, no de que se acabe la fecha.', error: 'Cambiar de ruta porque el bloque se ha acabado, aunque siga subiendo.', pasos: [
     { t: 'La app compara lo que tiene ahora con lo que podría venir después y elige una opción. Aquí está, con su motivo.', en: 'titulo:Repetir el bloque de ahora', pq: 'Si ha hecho pocos entrenos, no propone avanzar: propone repetir.' },
     { t: 'Cuándo empieza, cuánto dura y cuántas series lleva frente a las de ahora.', en: 'css:.propuesta .kpis' },
+    { t: 'El nivel y el sexo los eliges tú aquí. Se guardan en su ficha y las propuestas se recalculan.', en: 'campo:Nivel', pq: 'Los bloques por encima del nivel de la ficha no salen. Si el cuestionario indica más, verás un aviso.' },
     { t: 'Mira las demás: repetir, descargar antes o un bloque de tu biblioteca. Toca «Volumen de entrada».', en: 'boton:Volumen de entrada', haz: 'pulsa' },
     { t: 'Al cambiar de bloque ves qué ejercicios entran y cuáles salen.', en: 'css:.propuesta .kpis' },
     { t: 'Si algo no le va, cámbialo aquí. Toca «Cambiar» en el primero.', en: 'css:.propuesta-dias .enlace', haz: 'pulsa', hasta: 'boton:No lo quiere' },
