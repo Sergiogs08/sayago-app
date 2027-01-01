@@ -51,6 +51,7 @@ export function Acceso({ demo, entrar: dentro }: { /** solo al desarrollar y en 
           <div className="enlaces">{vista !== 'entrar' && <button type="button" className="enlace" onClick={() => ir('entrar')}>Ya tengo cuenta</button>}{vista !== 'invitacion' && <button type="button" className="enlace" onClick={() => ir('invitacion')}>Tengo una invitación</button>}{vista === 'entrar' && <button type="button" className="enlace" onClick={() => ir('recuperar')}>He olvidado la contraseña</button>}</div>
         </form>}
         {__DEMO__ && demo && <div className="fila"><button type="button" className="boton crece" onClick={() => demo('atleta')}>Entrar como atleta</button><button type="button" className="boton crece" onClick={() => demo('preparador')}>Entrar como preparador</button><button type="button" className="boton crece" onClick={() => demo('opositor')}>Entrar como opositor</button></div>}
+        {vista === 'entrar' && !instalada() && <a className="enlace" href="/instalar" style={{ display: 'block', textAlign: 'center', paddingBlock: 12 }}>¿Cómo instalar SAYAGO?</a>}
         <p className="legal"><EnlacePrivacidad r={vale?.responsable} /></p>
       </div>
     </main>
