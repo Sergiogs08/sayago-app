@@ -5,8 +5,9 @@ const EDITAD: Paso = { t: '', en: 'boton:Modificar la dieta', haz: 'pulsa', hast
 const RUT = ['/equipo/a01'], EQ = ['/equipo']
 
 export const CENTRO: Curso = { id: 'centro', t: 'Centro de operaciones', s: 'Decidir a quién atender primero y con qué datos.', rol: 'preparador', lecciones: [
-  { id: 'radar', t: 'El radar: a quién atender primero', s: 'Cómo se ordena la cola y por qué.', desde: '/equipo', sale: EQ, claves: 'radar cola prioridad quien primero', pasos: [
+  { id: 'radar', t: 'El radar: a quién atender primero', s: 'Cómo se ordena la cola y por qué.', desde: '/equipo', sale: EQ, claves: 'radar cola prioridad quien primero asistente consultar', pasos: [
     { t: 'El encabezado indica cuántas personas requieren algo de ti.', en: 'css:main h1' },
+    { t: 'En Preguntar al asistente puedes consultar revisiones, mensajes o bloques. Para una simulación elige un cliente y escribe «Adaptar a 4 días».', pq: 'Nada se envía al consultar. Revisa los datos en Decidir antes de aprobar.', en: 'boton:Preguntar al asistente' },
     { t: 'Debajo, cuántas cosas son urgentes, cuáles son para hoy y cuáles pueden esperar.', en: 'css:.centro-prisas' },
     { t: 'Todo tu equipo de un vistazo: cuanto más alta la barra, más ha cumplido en cuatro semanas. En color, quien tiene algo urgente.', pq: 'Van de menos a más. Toca a cualquiera para abrir su ficha.', en: 'css:.pulso', opcional: true },
     { t: 'La cola se ordena por urgencia. Las molestias van delante de los mensajes, y estos de los asuntos administrativos.', en: 'enlace:Carmen Soto' },
