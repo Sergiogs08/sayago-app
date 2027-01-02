@@ -1,0 +1,16 @@
+.as-radar{min-width:0;grid-column:1/-1;color:var(--tinta)}
+.as-radar>.boton{width:100%;min-height:44px}
+.as-caja{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:1px solid var(--linea);border-radius:18px;padding:clamp(12px,2vw,24px);margin-top:10px;overflow-wrap:anywhere}
+.as-caja form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.as-caja label{display:grid;gap:6px;min-width:0;flex:1 1 190px}
+.as-caja label:first-child{flex:2 1 290px}
+.as-caja .entrada{width:100%;min-width:0;font-size:16px}
+.as-ideas{display:flex;gap:8px;overflow:auto;padding:3px 0 8px}
+.as-ideas button{flex:none;white-space:nowrap}
+.as-caja article,.as-info{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.as-caja article{border-top:1px solid var(--linea);padding-top:16px}
+.as-caja .enlace{justify-self:start;min-height:44px;display:inline-flex;align-items:center;text-align:left}
+.as-info{background:var(--hundido);padding:16px;border-radius:12px;line-height:1.55}
+.as-caja summary{cursor:pointer;min-height:44px}
+.as-caja :focus-visible{outline:2px solid var(--fuego);outline-offset:2px}
+@media(max-width:600px){.as-caja form>*{flex-basis:100%!important;width:100%}.as-caja .boton{min-height:44px}}
