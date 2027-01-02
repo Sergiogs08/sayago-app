@@ -62,14 +62,21 @@ function Marco({ ruta, t, pose, ocupado }: { ruta?: string; t: string; pose: str
 export function Comparador({ x }: { x: Expediente }) {
   const hay = FOTOS.filter(([k]) => x.medidas.filter((m) => m.fotos[k]).length >= 2), [lado, ponL] = useState<Foto3>(hay[0]?.[0] ?? 'frontal'), ms = x.medidas.filter((m) => m.fotos[lado]), [a, ponA] = useState(''), [b, ponB] = useState(''), [p, ponP] = useState(50), caja = useRef<HTMLDivElement>(null)
   const A = ms.find((m) => m.fecha === a) ?? ms[0], B = ms.find((m) => m.fecha === b) ?? ms.at(-1), ua = useFoto(A?.fotos[lado]), ub = useFoto(B?.fotos[lado])
+  const [ajuste,ajustar]=useState([0,0,100]),[guia,guiar]=useState(false)
+  useEffect(()=>{ajustar([0,0,100]);guiar(false)},[x.id,lado,A?.fecha,B?.fecha])
   if (!hay.length) return null
   const mueve = (cx: number) => { const r = caja.current!.getBoundingClientRect(); ponP(Math.max(0, Math.min(100, ((cx - r.left) / r.width) * 100))) }, lista = ms.map((m) => <option key={m.fecha} value={m.fecha}>{corta(m.fecha)}</option>)
   return <section className="pila"><h2>Antes y ahora</h2>
     {hay.length > 1 && <Segmento nombre="Ángulo" v={lado} op={hay} alCambiar={ponL} />}
     <div className="comparador" ref={caja} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); mueve(e.clientX) }} onPointerMove={(e) => { if (e.buttons) mueve(e.clientX) }}>
-      {ub.url && <img src={ub.url} alt={`Foto del ${corta(B!.fecha)}`} draggable={false} />}{ua.url && <img src={ua.url} alt={`Foto del ${corta(A!.fecha)}`} draggable={false} style={{ clipPath: `inset(0 ${100 - p}% 0 0)` }} />}<i style={{ left: `${p}%` }}><Trazo n="delante" /></i>
+      {ub.url && <img style={{transform:'translate('+ajuste[0]+'%,'+ajuste[1]+'%) scale('+ajuste[2]/100+')'}} src={ub.url} alt={`Foto del ${corta(B!.fecha)}`} draggable={false} />}{ua.url && <img src={ua.url} alt={`Foto del ${corta(A!.fecha)}`} draggable={false} style={{ clipPath: `inset(0 ${100 - p}% 0 0)` }} />}<i style={{ left: `${p}%` }}><Trazo n="delante" /></i>
+      {guia&&<span aria-hidden style={{position:'absolute',inset:0,pointerEvents:'none',background:'linear-gradient(#fff8 1px,transparent 1px),linear-gradient(90deg,#fff8 1px,transparent 1px)',backgroundSize:'25% 25%'}}/>}
       {(ua.error || ub.error) && <p className="error">{ua.error || ub.error}</p>}</div>
     <input type="range" className="linea-tiempo" aria-label="Pasar de una foto a otra" min={0} max={100} value={p} style={{ ['--p' as string]: p / 100 }} onChange={(e) => ponP(+e.target.value)} />
+    <details><summary>Alinear la segunda foto</summary><p>Iguala encuadre y escala. Los originales se conservan.</p>
+      <label><input type="checkbox" checked={guia} onChange={e=>guiar(e.target.checked)}/> Cuadrícula</label>
+      {['Horizontal','Vertical','Escala'].map((t,i)=><label className="campo" key={t}>{t} · {ajuste[i]} %<input type="range" min={i===2?70:-30} max={i===2?150:30} value={ajuste[i]} onChange={e=>ajustar(ajuste.map((n,j)=>i===j?Number(e.target.value):n))}/></label>)}
+      <button type="button" className="boton" onClick={()=>{ajustar([0,0,100]);guiar(false)}}>Restablecer</button></details>
     <div className="rejilla"><label className="campo"><span>Antes</span><select value={A?.fecha} onChange={(e) => ponA(e.target.value)}>{lista}</select></label><label className="campo"><span>Después</span><select value={B?.fecha} onChange={(e) => ponB(e.target.value)}>{lista}</select></label></div>
   </section>
 }

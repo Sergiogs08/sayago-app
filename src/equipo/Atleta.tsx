@@ -98,7 +98,9 @@ function AlLado() {
 }
 
 /** La persona en una pantalla: cómo va, qué se propone y qué hay que mirar. Lo demás, plegado con su dato a la vista. */
+const DNA=lazy(()=>import('./DNA.tsx'))
 function Resumen() {
+  const [dna,abrirDNA]=useState(false)
   // sin datos se dice una vez, arriba, y con lo que falta
   const { d, x, base } = useSujeto(), ref = hoy(), f0 = useInforme(x), f = useMemo(() => f0.estado === 'sin-datos' ? { ...f0, senales: f0.senales.filter((q) => q.id !== 'faltan') } : f0, [f0]), ad = adherencia(x, ref), dt = adherenciaDieta(x, ref), rp = ritmoPeso(x, ref), u = x.sesiones.filter(entrenada).at(-1), n1 = x.ficha.nombre.split(' ')[0]!
   const [nota, ponN] = useState(''), [k, semanas] = useState(1), l = sumar(lunes(ref), -7 * k), peso = x.dias.findLast((q) => q.peso), bor = x.planes.filter((p) => p.estado === 'borrador'), objs = x.objetivos.filter((o) => o.estado === 'abierto'), por = x.revisiones.find((r) => !x.respuestas.has(r.id)), { c } = useCaso(por), prop = c.opciones.find((o) => o.id === c.elegida)!, conPlan = !!x.rutina || !!x.dieta
@@ -112,6 +114,10 @@ function Resumen() {
             <Dato t="Entrenos" v={ad ? ad.pct : '–'} u={ad ? '%' : ''} /><Dato t="Dieta" v={dt ? dt.pct : '–'} u={dt ? '%' : ''} /><Dato t="Peso" v={peso ? num(peso.peso!) : '–'} u={peso ? 'kg' : ''} /><Dato t="A la semana" v={rp ? signo(rp.pct, 2) : '–'} u={rp ? '%' : ''} />
         </dl>}
         <div className="pila ancha">
+          {d.usuario.rol==='preparador'&&(d.modo==='demo'||d.clientes.some(a=>a.id===x.id&&a.consiente))&&<>
+            <button type="button" className="boton" aria-expanded={dna} onClick={()=>abrirDNA(!dna)}>{dna?'Cerrar SAYAGO DNA':'Abrir SAYAGO DNA'}</button>
+            {dna&&<Suspense fallback="Abriendo historial…"><DNA key={x.id} freno={!!(c.freno.length||c.pide.length)}/></Suspense>}
+          </>}
           {x.ficha.limitaciones && <p className="ojo-con"><b>Ten en cuenta.</b> {x.ficha.limitaciones}</p>}
           {conPlan && <section className="ficha-prop" aria-label="Qué se propone"><div className="crece"><small>{por ? 'Su revisión espera respuesta' : c.freno.length ? 'Léelo antes de decidir' : 'Qué valoraría'}</small><b>{c.freno.length ? c.freno[0]!.que : prop.titulo}</b><p className="suave">{c.freno[0]?.frase ? `«${c.freno[0].frase.replace(/^[«"]|[»"]$/g, '')}»` : prop.porque[0]}</p></div><Link className="boton principal" href={`${base}/decidir`}>{por ? 'Responder y decidir' : 'Decidir'}</Link></section>}
           {pideBloque(x, hoy()) && <Link href={`${base}/proponer`} className="fila-boton ficha-bor"><span className="crece"><b>Proponer rutina</b><br /><span className="suave chica">{x.rutina ? 'Su bloque se acaba y no hay otro detrás.' : 'Un bloque de tu biblioteca, adaptado a lo que ha contado.'}</span></span><Trazo n="delante" /></Link>}

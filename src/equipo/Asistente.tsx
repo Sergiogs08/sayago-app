@@ -1,3 +1,4 @@
+import { Dictado, RespuestaLocal } from './Dictado.tsx'
 import { useState } from 'react'
 import { Link } from 'wouter'
 import { useDatos } from '../datos/almacen.ts'
@@ -72,7 +73,7 @@ function Consulta(){
       <label>Consultar Radar<input className="entrada" value={texto} maxLength={160} autoComplete="off" placeholder="¿A quién tengo que escribir hoy?" onChange={e=>escribir(e.target.value)}/></label>
       <label>Cliente<select className="entrada" value={id} onChange={e=>{elegir(e.target.value);ampliar(6)}}><option value="">Todo el equipo</option>{equipo.map(x=><option key={x.id} value={x.id}>{nombre(x)}</option>)}</select></label>
       <button className="boton principal">Consultar</button>
-    </form>
+    </form><Dictado poner={s=>escribir(s.slice(0,160))}/>
     <div className="as-ideas">{ejemplos.map(s=><button key={s} type="button" className="boton" onClick={()=>consultar(s)}>{s}</button>)}</div>
     <p className="suave chica">Consultas locales. El selector de cliente tiene prioridad. Nada se publica ni se envía desde aquí.</p>
     <h3 role="status">{temas[tema]}{!ambiguo&&tema!=='desconocido'?' · '+filas.length:''}</h3>
@@ -113,7 +114,7 @@ function Informe({x,tema,n}:{x:Expediente;tema:Tema;n:number}){
       {o.planes.map((p,i)=><p key={i}>{p.cambios.join(' · ')}</p>)}
       <p>Confianza · {o.confianza.nivel}. {o.confianza.por} {o.limites.join(' ')}</p>
       <p>{o.espera} Revisar en {o.dias} días.</p>
-      {tema!=='bloque'&&<details><summary>Borrador de respuesta</summary><p>{mensajeDe(x,c,[o],d.ejercicios,{rev,reglas:d.reglas})}</p></details>}
+      {tema!=='bloque'&&<RespuestaLocal key={x.id+tema+ref+o.id+(rev?.id??"")} texto={mensajeDe(x,c,[o],d.ejercicios,{rev,reglas:d.reglas})}/>}
     </>:<p>Sin propuesta disponible. Revisa la ficha antes de preparar cambios.</p>}
   </div>
 }

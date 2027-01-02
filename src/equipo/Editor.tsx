@@ -1,3 +1,4 @@
+import { Auditoria } from './Auditoria.tsx'
 import { balanceBloque, type Suerte } from '../dominio/renovar.ts'
 import { OtrasSesiones } from './deporte/OtrasSesiones.tsx'
 import { CopiaSemana } from './deporte/CopiaSemana.tsx'
@@ -148,6 +149,7 @@ function Borrador({ plan }: { plan: Plan & { id: string } }) {
           <section className="pila" ref={decision}><h2>{base ? 'Qué cambia' : 'Qué incluye'}</h2>{cs.length ? <><ul className="cambios">{(todos ? cs : cs.slice(0, 6)).map((q) => <li key={q}>{q}</li>)}</ul>{cs.length > 6 && <button type="button" className="enlace" aria-expanded={todos} onClick={() => ponT(!todos)}>{todos ? 'Ver menos' : `Ver los ${cs.length} cambios`}</button>}</> : <p className="suave">Nada todavía.</p>}
             <label className="campo"><span>Motivo. Lo leerá {n1}</span><textarea value={motivo} maxLength={1000} onChange={(e) => ponM(e.target.value)} placeholder="Por qué haces este cambio" /></label>{!motivo.trim() && cs.length > 0 && <button type="button" className="enlace" onClick={() => ponM(`${cs.slice(0, 4).join('. ')}${cs.length > 4 ? `. Y ${cs.length - 4} cambios más` : ''}.`.slice(0, 1000))}>Empezar con lo que cambia</button>}
             <Fecha etiqueta="Dura hasta, si quieres que te avise para renovarla" min={hoy()} v={hasta} alCambiar={(q) => {if(q!==hasta){ponC(c);ponH(q)}}} />
+            <Auditoria tipo={plan.tipo} plan={c}/>
             <button type="button" className="boton principal lleno" disabled={!!falta || ocupado} onClick={() => void aprobar()}>{falta || `Aprobar ${plan.tipo}`}</button>
             <button type="button" className="boton lleno" disabled={!lleno} onClick={() => ponPl(true)}>Guardar como plantilla</button>
             <button type="button" className="boton lleno peligro" onClick={() => ponF(true)}>Descartar borrador</button></section>
